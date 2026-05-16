@@ -190,11 +190,9 @@ class _DhikrDateSwitcher extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, glow: false),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
           children: [
             PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
@@ -237,7 +235,6 @@ class _DhikrDateSwitcher extends ConsumerWidget {
                   ref.read(selectedDhikrDateProvider.notifier).nextDay(),
             ),
           ],
-        ),
       ),
     );
   }
@@ -351,11 +348,9 @@ class _DhikrProgressCard extends StatelessWidget {
         : (completedCount / targetCount).clamp(0.0, 1.0);
     final percent = (progress * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, glow: true),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Stack(
           children: [
             PositionedDirectional(
               top: -18,
@@ -436,13 +431,13 @@ class _DhikrProgressCard extends StatelessWidget {
                       icon: Icons.check_circle_outline_rounded,
                       label: l10n.completed,
                       value: '$completedItems/$totalItems',
-                      color: tokens.dhikr,
+                      accent: tokens.dhikr,
                     ),
                     PremiumMetricChip(
                       icon: Icons.flag_rounded,
                       label: l10n.targetCount,
                       value: targetCount == 0 ? l10n.noTarget : '$targetCount',
-                      color: tokens.dhikr,
+                      accent: tokens.dhikr,
                     ),
                   ],
                 ),
@@ -450,7 +445,6 @@ class _DhikrProgressCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -716,22 +710,12 @@ class _DhikrItemCard extends ConsumerWidget {
     final completed = log?.completedCount ?? 0;
     final target = _targetFor(item, log);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: selected
-              ? tokens.dhikr.withValues(alpha: 0.68)
-              : tokens.outlineSubtle,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onSelected,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+    return PremiumCard(
+      selected: selected,
+      accent: tokens.dhikr,
+      onTap: onSelected,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
             children: [
               PremiumRoundBadge(
                 icon: _iconForKey(item.iconKey),
@@ -792,8 +776,6 @@ class _DhikrItemCard extends ConsumerWidget {
                 tooltip: l10n.plusOne,
               ),
             ],
-          ),
-        ),
       ),
     );
   }
@@ -918,11 +900,9 @@ class _DhikrEmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, glow: false),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             PremiumRoundBadge(
@@ -952,7 +932,6 @@ class _DhikrEmptyState extends StatelessWidget {
               label: Text(l10n.addDhikr),
             ),
           ],
-        ),
       ),
     );
   }
@@ -1159,25 +1138,6 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       Navigator.of(context).pop();
     }
   }
-}
-
-BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.cardBackground,
-    borderRadius: BorderRadius.circular(tokens.panelRadius),
-    border: Border.all(color: tokens.borderColor),
-    boxShadow: glow
-        ? [
-            BoxShadow(
-              color: tokens.shadowColor.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ]
-        : null,
-  );
 }
 
 BoxDecoration _counterDecoration(BuildContext context) {

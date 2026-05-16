@@ -169,13 +169,11 @@ class _ReadingDateSwitcher extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          children: [
-            _SquareIconButton(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: [
+            PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
               onPressed: () =>
@@ -210,14 +208,13 @@ class _ReadingDateSwitcher extends ConsumerWidget {
                 ],
               ),
             ),
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_right_rounded,
               tooltip: l10n.nextDay,
               onPressed: () =>
                   ref.read(selectedReadingDateProvider.notifier).nextDay(),
             ),
           ],
-        ),
       ),
     );
   }
@@ -315,11 +312,9 @@ class _ReadingProgressCard extends StatelessWidget {
         : (completedValue / targetValue).clamp(0.0, 1.0);
     final percent = (progress * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Stack(
           children: [
             PositionedDirectional(
               top: -20,
@@ -335,7 +330,7 @@ class _ReadingProgressCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _RoundBadge(
+                    PremiumRoundBadge(
                       icon: Icons.auto_graph_rounded,
                       color: tokens.readingAccent,
                     ),
@@ -384,19 +379,19 @@ class _ReadingProgressCard extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    _MetricChip(
+                    PremiumMetricChip(
                       icon: Icons.check_circle_outline_rounded,
                       label: l10n.completed,
                       value: '$completedItems/$totalItems',
-                      color: tokens.readingAccent,
+                      accent: tokens.readingAccent,
                     ),
-                    _MetricChip(
+                    PremiumMetricChip(
                       icon: Icons.flag_rounded,
                       label: l10n.targetValue,
                       value: targetValue == 0
                           ? l10n.noTarget
                           : _numberText(targetValue),
-                      color: tokens.readingAccent,
+                      accent: tokens.readingAccent,
                     ),
                   ],
                 ),
@@ -404,7 +399,6 @@ class _ReadingProgressCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -472,31 +466,16 @@ class _ReadingItemCard extends ConsumerWidget {
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
     final unit = _unitFromValue(log?.unit ?? item.unit);
 
-    return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => _showReadingLogSheet(context, date, item, log),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: tokens.outlineSubtle),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
+    return PremiumCard(
+      onTap: () => _showReadingLogSheet(context, date, item, log),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      glow: true,
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  _RoundBadge(
+                  PremiumRoundBadge(
                     icon: Icons.menu_book_rounded,
                     color: tokens.readingAccent,
                   ),
@@ -584,8 +563,6 @@ class _ReadingItemCard extends ConsumerWidget {
               ],
             ],
           ),
-        ),
-      ),
     );
   }
 }
@@ -1172,14 +1149,12 @@ class _ReadingEmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RoundBadge(
+            PremiumRoundBadge(
               icon: Icons.menu_book_rounded,
               color: tokens.readingAccent,
             ),
@@ -1206,121 +1181,12 @@ class _ReadingEmptyState extends StatelessWidget {
               label: Text(l10n.addReading),
             ),
           ],
-        ),
       ),
     );
   }
 }
 
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
 
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Icon(icon, color: color, size: 24),
-      ),
-    );
-  }
-}
-
-class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onPressed,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: tokens.readingAccent),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _ReadingLoadingCard extends StatelessWidget {
   const _ReadingLoadingCard();
@@ -1342,22 +1208,6 @@ class _ReadingErrorCard extends StatelessWidget {
   }
 }
 
-BoxDecoration _panelDecoration(BuildContext context) {
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.cardBackground,
-    borderRadius: BorderRadius.circular(tokens.panelRadius),
-    border: Border.all(color: tokens.borderColor),
-    boxShadow: [
-      BoxShadow(
-        color: tokens.shadowColor.withValues(alpha: 0.05),
-        blurRadius: 12,
-        offset: const Offset(0, 5),
-      ),
-    ],
-  );
-}
 
 Future<void> _showAddReadingSheet(BuildContext context) {
   return showModalBottomSheet<void>(

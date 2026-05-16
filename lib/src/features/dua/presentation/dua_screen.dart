@@ -632,7 +632,12 @@ class _DuaCard extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
-                  _SourcePill(source: entry.sourceReference),
+                  PremiumMetricChip(
+                    icon: Icons.verified_outlined,
+                    label: l10n.source,
+                    value: entry.sourceReference,
+                    accent: tokens.dua,
+                  ),
                   const Spacer(),
                   Icon(
                     Icons.chevron_right_rounded,
@@ -762,7 +767,8 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            _DetailPanel(
+            PremiumPanel(
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Text(
                 widget.entry.arabicText,
                 textAlign: TextAlign.right,
@@ -859,7 +865,8 @@ class _DetailTextBlock extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return _DetailPanel(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -884,70 +891,6 @@ class _DetailTextBlock extends StatelessWidget {
   }
 }
 
-class _DetailPanel extends StatelessWidget {
-  const _DetailPanel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _SourcePill extends StatelessWidget {
-  const _SourcePill({required this.source});
-
-  final String source;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.dua.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.dua.withValues(alpha: 0.36)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.verified_outlined, color: tokens.dua, size: 16),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '${l10n.source}: $source',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // Local utilities ────────────────────────────────────────────────────────────
 

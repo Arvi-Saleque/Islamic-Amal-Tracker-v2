@@ -358,15 +358,15 @@ class _PeriodCard extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              _SmallStatPill(
+              PremiumMetricChip(
                 icon: Icons.check_circle_outline_rounded,
-                color: color,
+                accent: color,
                 label: l10n.activeDays,
                 value: '${report.activeDays}/${report.totalDays}',
               ),
-              _SmallStatPill(
+              PremiumMetricChip(
                 icon: Icons.timeline_rounded,
-                color: color,
+                accent: color,
                 label: l10n.bestStretch,
                 value: l10n.daysCount(report.bestStretch),
               ),
@@ -434,53 +434,6 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-class _SmallStatPill extends StatelessWidget {
-  const _SmallStatPill({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: color),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});

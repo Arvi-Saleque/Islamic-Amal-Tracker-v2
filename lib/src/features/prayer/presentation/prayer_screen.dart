@@ -229,11 +229,9 @@ class _PrayerProgressCard extends StatelessWidget {
     final tokens = context.tokens;
     final percent = (progress * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, glow: true),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Stack(
           children: [
             PositionedDirectional(
               top: -18,
@@ -249,7 +247,7 @@ class _PrayerProgressCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _RoundBadge(
+                    PremiumRoundBadge(
                       icon: Icons.trending_up_rounded,
                       color: tokens.prayer,
                     ),
@@ -327,23 +325,23 @@ class _PrayerProgressCard extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    _PrayerMetricChip(
+                    PremiumMetricChip(
                       icon: Icons.check_circle_outline_rounded,
                       label: l10n.kaza,
                       value: '$kaza',
-                      color: tokens.prayer,
+                      accent: tokens.prayer,
                     ),
-                    _PrayerMetricChip(
+                    PremiumMetricChip(
                       icon: Icons.error_outline_rounded,
                       label: l10n.missed,
                       value: '$missed',
-                      color: colorScheme.error,
+                      accent: colorScheme.error,
                     ),
-                    _PrayerMetricChip(
+                    PremiumMetricChip(
                       icon: Icons.groups_rounded,
                       label: l10n.congregation,
                       value: '$jamaat/$completed',
-                      color: tokens.warning,
+                      accent: tokens.warning,
                     ),
                   ],
                 ),
@@ -374,54 +372,6 @@ class _PrayerProgressCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PrayerMetricChip extends StatelessWidget {
-  const _PrayerMetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -490,21 +440,12 @@ class _PrayerLogCard extends ConsumerWidget {
     final fardStatus = _fardStatusFromValue(log.fardStatus);
     final statusColor = _statusColor(context, fardStatus);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      decoration: _prayerCardDecoration(
-        context,
-        isExpanded: isExpanded,
-        statusColor: statusColor,
-      ),
-      child: Material(
-        color: context.tokens.cardBackground.withValues(alpha: 0),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onSelected,
-          child: Padding(
-            padding: EdgeInsets.all(isExpanded ? AppSpacing.lg : AppSpacing.md),
-            child: Column(
+    return PremiumCard(
+      selected: isExpanded,
+      accent: statusColor,
+      onTap: onSelected,
+      padding: EdgeInsets.all(isExpanded ? AppSpacing.lg : AppSpacing.md),
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _PrayerCardHeader(
@@ -519,9 +460,6 @@ class _PrayerLogCard extends ConsumerWidget {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -577,7 +515,7 @@ class _PrayerCardHeader extends StatelessWidget {
           ),
         ),
         if (isExpanded)
-          _SquareIconButton(
+          PremiumSquareIconButton(
             icon: log.note == null || log.note!.trim().isEmpty
                 ? Icons.note_add_outlined
                 : Icons.sticky_note_2_rounded,
@@ -880,7 +818,7 @@ class _PrayerNoteCard extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RoundBadge(icon: Icons.edit_note_rounded, color: tokens.prayer),
+            PremiumRoundBadge(icon: Icons.edit_note_rounded, color: tokens.prayer),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -905,7 +843,7 @@ class _PrayerNoteCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.edit_rounded,
               tooltip: l10n.note,
               color: tokens.warning,
@@ -1198,72 +1136,6 @@ class _StatusOrb extends StatelessWidget {
   }
 }
 
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Icon(icon, color: color, size: 22),
-      ),
-    );
-  }
-}
-
-class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.color,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveColor = color ?? tokens.warning;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onPressed,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: effectiveColor),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 Future<void> _showPrayerNoteSheet(
   BuildContext context,
   WidgetRef ref,
@@ -1338,56 +1210,6 @@ Future<void> _showPrayerNoteSheet(
   );
 
   controller.dispose();
-}
-
-BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.cardBackground,
-    borderRadius: BorderRadius.circular(tokens.panelRadius),
-    border: Border.all(color: tokens.borderColor),
-    boxShadow: glow
-        ? [
-            BoxShadow(
-              color: tokens.shadowColor.withValues(alpha: 0.05),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ]
-        : null,
-  );
-}
-
-BoxDecoration _prayerCardDecoration(
-  BuildContext context, {
-  required bool isExpanded,
-  required Color statusColor,
-}) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: isExpanded
-        ? tokens.prayer.withValues(alpha: 0.08)
-        : colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(
-      color: isExpanded
-          ? statusColor.withValues(alpha: 0.66)
-          : tokens.warning.withValues(alpha: 0.38),
-      width: isExpanded ? 1.4 : 1,
-    ),
-    boxShadow: isExpanded
-        ? [
-            BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ]
-        : null,
-  );
 }
 
 List<PrayerLog> _sortPrayerLogs(List<PrayerLog> logs) {

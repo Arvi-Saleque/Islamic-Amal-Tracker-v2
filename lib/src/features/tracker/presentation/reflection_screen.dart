@@ -174,13 +174,11 @@ class _ReflectionDateSwitcher extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
           children: [
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
               onPressed: () => ref
@@ -216,14 +214,13 @@ class _ReflectionDateSwitcher extends ConsumerWidget {
                 ],
               ),
             ),
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_right_rounded,
               tooltip: l10n.nextDay,
               onPressed: () =>
                   ref.read(selectedReflectionDateProvider.notifier).nextDay(),
             ),
           ],
-        ),
       ),
     );
   }
@@ -308,11 +305,9 @@ class _ReflectionProgressCard extends StatelessWidget {
         : (supportiveCount / totalItems).clamp(0.0, 1.0);
     final percent = (progress * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Stack(
           children: [
             PositionedDirectional(
               top: -20,
@@ -328,7 +323,7 @@ class _ReflectionProgressCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _RoundBadge(
+                    PremiumRoundBadge(
                       icon: Icons.auto_graph_rounded,
                       color: tokens.reflectionAccent,
                     ),
@@ -376,7 +371,6 @@ class _ReflectionProgressCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -441,28 +435,13 @@ class _ReflectionItemCard extends StatelessWidget {
     final tokens = context.tokens;
     final status = _statusFromValue(log?.status);
 
-    return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => _showReflectionLogSheet(context, date, item, log),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: tokens.outlineSubtle),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
+    return PremiumCard(
+      onTap: () => _showReflectionLogSheet(context, date, item, log),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      glow: true,
+      child: Row(
             children: [
-              _RoundBadge(
+              PremiumRoundBadge(
                 icon: Icons.shield_outlined,
                 color: tokens.reflectionAccent,
               ),
@@ -518,8 +497,6 @@ class _ReflectionItemCard extends StatelessWidget {
               _ReflectionItemMenu(item: item, reminder: reminder),
             ],
           ),
-        ),
-      ),
     );
   }
 }
@@ -974,14 +951,12 @@ class _ReflectionEmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
+    return PremiumPanel(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RoundBadge(
+            PremiumRoundBadge(
               icon: Icons.shield_outlined,
               color: tokens.reflectionAccent,
             ),
@@ -1008,74 +983,12 @@ class _ReflectionEmptyState extends StatelessWidget {
               label: Text(l10n.addReflection),
             ),
           ],
-        ),
       ),
     );
   }
 }
 
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
 
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Icon(icon, color: color, size: 24),
-      ),
-    );
-  }
-}
-
-class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onPressed,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: tokens.reflectionAccent),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _ReflectionLoadingCard extends StatelessWidget {
   const _ReflectionLoadingCard();
@@ -1097,22 +1010,6 @@ class _ReflectionErrorCard extends StatelessWidget {
   }
 }
 
-BoxDecoration _panelDecoration(BuildContext context) {
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.cardBackground,
-    borderRadius: BorderRadius.circular(tokens.panelRadius),
-    border: Border.all(color: tokens.borderColor),
-    boxShadow: [
-      BoxShadow(
-        color: tokens.shadowColor.withValues(alpha: 0.05),
-        blurRadius: 12,
-        offset: const Offset(0, 5),
-      ),
-    ],
-  );
-}
 
 Future<void> _showAddReflectionSheet(BuildContext context) {
   return showModalBottomSheet<void>(

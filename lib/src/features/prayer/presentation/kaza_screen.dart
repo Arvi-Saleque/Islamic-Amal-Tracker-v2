@@ -249,7 +249,7 @@ class _KazaDateSwitcher extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Row(
           children: [
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
               onPressed: () =>
@@ -287,7 +287,7 @@ class _KazaDateSwitcher extends ConsumerWidget {
                 ],
               ),
             ),
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_right_rounded,
               tooltip: l10n.nextDay,
               onPressed: isToday
@@ -449,24 +449,27 @@ class _KazaPrayerRow extends ConsumerWidget {
             // Metrics row
             Row(
               children: [
-                _MetricChip(
+                PremiumMetricChip(
                   label: l10n.kazaPendingLabel,
                   value: '${tracker.pendingCount}',
-                  color: hasPending ? tokens.warning : tokens.success,
+                  accent: hasPending ? tokens.warning : tokens.success,
+                  orientation: Axis.vertical,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                _MetricChip(
+                PremiumMetricChip(
                   label: l10n.kazaCompletedLabel,
                   value: '${tracker.completedCount}',
-                  color: tokens.success,
+                  accent: tokens.success,
+                  orientation: Axis.vertical,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                _MetricChip(
+                PremiumMetricChip(
                   label: l10n.kazaDailyTarget,
                   value: tracker.dailyTarget != null
                       ? '${tracker.dailyTarget}'
                       : '—',
-                  color: tokens.prayer,
+                  accent: tokens.prayer,
+                  orientation: Axis.vertical,
                   onTap: () => _showEditTargetDialog(context, ref),
                 ),
               ],
@@ -808,63 +811,6 @@ class _KazaEditDialogState extends State<_KazaEditDialog> {
   }
 }
 
-// ─── Shared widgets ──────────────────────────────────────────────────────────
-
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.label,
-    required this.value,
-    required this.color,
-    this.onTap,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final chip = Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: color.withValues(alpha: 0.22)),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              color: color,
-            ),
-          ),
-          Text(
-            label,
-            style: textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              fontSize: 9,
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (onTap != null) {
-      return GestureDetector(onTap: onTap, child: chip);
-    }
-    return chip;
-  }
-}
-
 class _CounterButton extends StatelessWidget {
   const _CounterButton({
     required this.icon,
@@ -903,32 +849,6 @@ class _CounterButton extends StatelessWidget {
           color: enabled ? tokens.prayer : colorScheme.onSurfaceVariant,
         ),
       ),
-    );
-  }
-}
-
-class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return IconButton(
-      icon: Icon(icon),
-      tooltip: tooltip,
-      onPressed: onPressed,
-      color: onPressed != null
-          ? colorScheme.onSurface
-          : colorScheme.onSurfaceVariant,
     );
   }
 }
