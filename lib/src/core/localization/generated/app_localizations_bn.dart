@@ -33,6 +33,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reflection => 'রিফ্লেকশন';
 
   @override
+  String get reports => 'রিপোর্ট';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override
@@ -59,6 +62,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reflectionSubtitle =>
       'নিজের উন্নতি, সংযম, তাওবা এবং নোট ব্যক্তিগতভাবে রাখুন।';
+
+  @override
+  String get reportsSubtitle =>
+      'নরম ভাষায় অগ্রগতি, ধারাবাহিকতা এবং কামব্যাক স্ট্রিক দেখুন।';
 
   @override
   String get settingsSubtitle =>
@@ -681,6 +688,49 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderBlocked => 'নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।';
+
+  @override
+  String get mercyProgress => 'রহমত-কেন্দ্রিক অগ্রগতি';
+
+  @override
+  String get reportsMercyNote =>
+      'এই রিপোর্ট ব্যক্তিগত ধারাবাহিকতার জন্য, আধ্যাত্মিক বিচার নয়।';
+
+  @override
+  String get consistency => 'ধারাবাহিকতা';
+
+  @override
+  String get thisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get thisMonth => 'এই মাস';
+
+  @override
+  String get activeDays => 'সক্রিয় দিন';
+
+  @override
+  String get bestStretch => 'সেরা ধারাবাহিকতা';
+
+  @override
+  String get comebackStreak => 'কামব্যাক স্ট্রিক';
+
+  @override
+  String get noReportTarget => 'এখনো কোনো সক্রিয় লক্ষ্য নেই';
+
+  @override
+  String reportMetricValue(String completed, String total) {
+    return '$completed / $total';
+  }
+
+  @override
+  String daysCount(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String bestStretchValue(int count) {
+    return 'সেরা ধারাবাহিকতা: $count দিন';
+  }
 
   @override
   String get cancel => 'বাতিল';

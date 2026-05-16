@@ -8,6 +8,7 @@
   "reading": "Reading",
   "dua": "Dua",
   "reflection": "Reflection",
+  "reports": "Reports",
   "settings": "Settings",
   "todaySubtitle": "Track today's prayers, routines, and progress.",
   "prayerSubtitle": "Record fard, sunnah, jamaat, late, missed, and kaza states.",
@@ -16,6 +17,7 @@
   "readingSubtitle": "Track Quran, hadith, tafsir, and Islamic reading progress.",
   "duaSubtitle": "Browse curated duas and attach them to routines.",
   "reflectionSubtitle": "Privately track growth, resistance, repentance, and notes.",
+  "reportsSubtitle": "Review progress with gentle consistency and comeback streaks.",
   "settingsSubtitle": "Manage language, theme, privacy, reminders, and sync.",
   "foundationStatus": "Foundation ready",
   "foundationDescription": "The app shell, routes, theme tokens, and localization are in place. Feature modules can now be added on top of this structure.",
@@ -307,6 +309,42 @@
   "reminderSaved": "Reminder saved",
   "reminderRemoved": "Reminder removed",
   "reminderBlocked": "Notifications are not allowed yet.",
+  "mercyProgress": "Mercy-based progress",
+  "reportsMercyNote": "These reports are for personal consistency, not spiritual judgment.",
+  "consistency": "Consistency",
+  "thisWeek": "This week",
+  "thisMonth": "This month",
+  "activeDays": "Active days",
+  "bestStretch": "Best stretch",
+  "comebackStreak": "Comeback streak",
+  "noReportTarget": "No active target yet",
+  "reportMetricValue": "{completed} of {total}",
+  "@reportMetricValue": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bestStretchValue": "Best stretch: {count} days",
+  "@bestStretchValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cancel": "Cancel",
   "save": "Save"
 }

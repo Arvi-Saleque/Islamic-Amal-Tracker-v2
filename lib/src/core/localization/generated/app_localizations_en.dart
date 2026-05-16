@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reflection => 'Reflection';
 
   @override
+  String get reports => 'Reports';
+
+  @override
   String get settings => 'Settings';
 
   @override
@@ -60,6 +63,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reflectionSubtitle =>
       'Privately track growth, resistance, repentance, and notes.';
+
+  @override
+  String get reportsSubtitle =>
+      'Review progress with gentle consistency and comeback streaks.';
 
   @override
   String get settingsSubtitle =>
@@ -682,6 +689,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderBlocked => 'Notifications are not allowed yet.';
+
+  @override
+  String get mercyProgress => 'Mercy-based progress';
+
+  @override
+  String get reportsMercyNote =>
+      'These reports are for personal consistency, not spiritual judgment.';
+
+  @override
+  String get consistency => 'Consistency';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get activeDays => 'Active days';
+
+  @override
+  String get bestStretch => 'Best stretch';
+
+  @override
+  String get comebackStreak => 'Comeback streak';
+
+  @override
+  String get noReportTarget => 'No active target yet';
+
+  @override
+  String reportMetricValue(String completed, String total) {
+    return '$completed of $total';
+  }
+
+  @override
+  String daysCount(int count) {
+    return '$count days';
+  }
+
+  @override
+  String bestStretchValue(int count) {
+    return 'Best stretch: $count days';
+  }
 
   @override
   String get cancel => 'Cancel';

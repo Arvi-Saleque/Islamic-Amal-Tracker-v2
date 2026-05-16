@@ -8,6 +8,7 @@
   "reading": "পড়া",
   "dua": "দোয়া",
   "reflection": "রিফ্লেকশন",
+  "reports": "রিপোর্ট",
   "settings": "সেটিংস",
   "todaySubtitle": "আজকের নামাজ, রুটিন এবং অগ্রগতি ট্র্যাক করুন।",
   "prayerSubtitle": "ফরজ, সুন্নাহ, জামাত, দেরি, মিসড এবং কাযা অবস্থা সংরক্ষণ করুন।",
@@ -16,6 +17,7 @@
   "readingSubtitle": "কুরআন, হাদিস, তাফসির এবং ইসলামিক বই পড়ার অগ্রগতি রাখুন।",
   "duaSubtitle": "নির্বাচিত দোয়া দেখুন এবং রুটিনে যুক্ত করুন।",
   "reflectionSubtitle": "নিজের উন্নতি, সংযম, তাওবা এবং নোট ব্যক্তিগতভাবে রাখুন।",
+  "reportsSubtitle": "নরম ভাষায় অগ্রগতি, ধারাবাহিকতা এবং কামব্যাক স্ট্রিক দেখুন।",
   "settingsSubtitle": "ভাষা, থিম, প্রাইভেসি, রিমাইন্ডার এবং সিঙ্ক পরিচালনা করুন।",
   "foundationStatus": "ফাউন্ডেশন প্রস্তুত",
   "foundationDescription": "অ্যাপ শেল, রুট, থিম টোকেন এবং লোকালাইজেশন তৈরি হয়েছে। এখন এই কাঠামোর উপর ফিচার মডিউল যোগ করা যাবে।",
@@ -307,6 +309,42 @@
   "reminderSaved": "রিমাইন্ডার সেভ হয়েছে",
   "reminderRemoved": "রিমাইন্ডার সরানো হয়েছে",
   "reminderBlocked": "নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।",
+  "mercyProgress": "রহমত-কেন্দ্রিক অগ্রগতি",
+  "reportsMercyNote": "এই রিপোর্ট ব্যক্তিগত ধারাবাহিকতার জন্য, আধ্যাত্মিক বিচার নয়।",
+  "consistency": "ধারাবাহিকতা",
+  "thisWeek": "এই সপ্তাহ",
+  "thisMonth": "এই মাস",
+  "activeDays": "সক্রিয় দিন",
+  "bestStretch": "সেরা ধারাবাহিকতা",
+  "comebackStreak": "কামব্যাক স্ট্রিক",
+  "noReportTarget": "এখনো কোনো সক্রিয় লক্ষ্য নেই",
+  "reportMetricValue": "{completed} / {total}",
+  "@reportMetricValue": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "daysCount": "{count} দিন",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bestStretchValue": "সেরা ধারাবাহিকতা: {count} দিন",
+  "@bestStretchValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cancel": "বাতিল",
   "save": "সেভ"
 }

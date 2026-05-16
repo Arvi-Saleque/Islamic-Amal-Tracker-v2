@@ -40,6 +40,7 @@ enum AppRoute {
   reading('/reading', AppSection.reading),
   dua('/dua', AppSection.dua),
   reflection('/reflection', AppSection.reflection),
+  reports('/reports', AppSection.reports),
   settings('/settings', AppSection.settings);
 
   const AppRoute(this.path, this.section);

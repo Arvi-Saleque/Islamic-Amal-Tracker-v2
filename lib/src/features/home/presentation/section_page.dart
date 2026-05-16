@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
+import '../../progress_reports/presentation/reports_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
 import '../../tracker/presentation/reflection_screen.dart';
@@ -39,6 +40,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.reflection) {
       return const ReflectionScreen();
+    }
+    if (section == AppSection.reports) {
+      return const ReportsScreen();
     }
 
     final l10n = AppLocalizations.of(context);
@@ -338,6 +342,7 @@ enum AppSection {
   reading,
   dua,
   reflection,
+  reports,
   settings;
 
   IconData get icon {
@@ -349,6 +354,7 @@ enum AppSection {
       AppSection.reading => Icons.auto_stories_outlined,
       AppSection.dua => Icons.menu_book_outlined,
       AppSection.reflection => Icons.shield_outlined,
+      AppSection.reports => Icons.insights_outlined,
       AppSection.settings => Icons.settings_outlined,
     };
   }
@@ -362,6 +368,7 @@ enum AppSection {
       AppSection.reading => Icons.auto_stories,
       AppSection.dua => Icons.menu_book,
       AppSection.reflection => Icons.shield,
+      AppSection.reports => Icons.insights,
       AppSection.settings => Icons.settings,
     };
   }
@@ -375,6 +382,7 @@ enum AppSection {
       AppSection.reading => l10n.reading,
       AppSection.dua => l10n.dua,
       AppSection.reflection => l10n.reflection,
+      AppSection.reports => l10n.reports,
       AppSection.settings => l10n.settings,
     };
   }
@@ -388,6 +396,7 @@ enum AppSection {
       AppSection.reading => l10n.readingSubtitle,
       AppSection.dua => l10n.duaSubtitle,
       AppSection.reflection => l10n.reflectionSubtitle,
+      AppSection.reports => l10n.reportsSubtitle,
       AppSection.settings => l10n.settingsSubtitle,
     };
   }
@@ -401,6 +410,7 @@ enum AppSection {
       AppSection.reading => tokens.dua,
       AppSection.dua => tokens.dua,
       AppSection.reflection => tokens.warning,
+      AppSection.reports => tokens.success,
       AppSection.settings => tokens.warning,
     };
   }

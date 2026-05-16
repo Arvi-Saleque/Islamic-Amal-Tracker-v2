@@ -25,6 +25,7 @@ This file must be updated after every implementation session.
 - Daily Amal screen has been visually redesigned: centered header with subtitle and tune menu (presets + manage categories), pill-style category chips with icons, decorated progress hero card with mosque silhouette + gradient progress bar with star marker, timeline-style item list (connector line + circular check + icon avatar + status pill), and a large gradient "Add new amal" pill button replaces the FAB. All visuals use theme tokens and `ColorScheme` so they adapt across the 10 themes.
 - Dua library, Reading tracker, and private Reflection/Gunah tracker are implemented with local repositories, localized UI, and tests.
 - Local reminders are implemented across Daily Amal, Dhikr, Reading, Reflection, and Dua with one shared reminder UI and theme-consistent section accents.
+- Reports screen is implemented with offline daily section progress, week/month consistency summaries, and mercy-based comeback streak metrics.
 
 ## Key Product Decisions
 
@@ -41,7 +42,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Start the reports/streaks phase with mercy-based daily, weekly, and monthly progress summaries.
+Implement Kaza manager/Jumuah support and routine builder next.
 
 ## Work Log
 
@@ -174,3 +175,9 @@ Start the reports/streaks phase with mercy-based daily, weekly, and monthly prog
 - Extended reminder controls to Dhikr, Reading, Reflection, and Dua with the same time picker, every-day/weekday chips, save/remove actions, local notification scheduling, and active reminder indicators.
 - Kept reminder UI theme-consistent by passing each section's semantic accent token into the shared reminder sheet and using neutral `ColorScheme` surfaces.
 - Verification completed after cross-screen reminder work: `flutter analyze` passed, `flutter test` passed, and `flutter build apk --debug` produced `build\app\outputs\flutter-apk\app-debug.apk`.
+- Added a Reports tab and screen with daily overall progress, Prayer/Amal/Dhikr/Reading/Reflection section metrics, weekly active-day consistency, monthly active-day consistency, and comeback/best streak cards.
+- Added `ReportsRepository` to compute reports from existing offline SQLite logs without adding schema or sync complexity.
+- Reports use mercy-focused wording and theme tokens only: success, prayer, amal, dhikr, dua, and warning accents are used by section, with neutral `ColorScheme` surfaces.
+- Added English and Bangla localization keys for reports and regenerated localization classes.
+- Added repository tests for daily section progress, active days, best stretch, and current comeback streak.
+- Verification completed after reports/streaks foundation: `flutter analyze` passed, `flutter test` passed, and `flutter build apk --debug` produced `build\app\outputs\flutter-apk\app-debug.apk`.

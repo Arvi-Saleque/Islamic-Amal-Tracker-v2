@@ -146,6 +146,12 @@ abstract class AppLocalizations {
   /// **'Reflection'**
   String get reflection;
 
+  /// No description provided for @reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reports;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -193,6 +199,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privately track growth, resistance, repentance, and notes.'**
   String get reflectionSubtitle;
+
+  /// No description provided for @reportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review progress with gentle consistency and comeback streaks.'**
+  String get reportsSubtitle;
 
   /// No description provided for @settingsSubtitle.
   ///
@@ -1357,6 +1369,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are not allowed yet.'**
   String get reminderBlocked;
+
+  /// No description provided for @mercyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Mercy-based progress'**
+  String get mercyProgress;
+
+  /// No description provided for @reportsMercyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These reports are for personal consistency, not spiritual judgment.'**
+  String get reportsMercyNote;
+
+  /// No description provided for @consistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get consistency;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
+  /// No description provided for @activeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get activeDays;
+
+  /// No description provided for @bestStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Best stretch'**
+  String get bestStretch;
+
+  /// No description provided for @comebackStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Comeback streak'**
+  String get comebackStreak;
+
+  /// No description provided for @noReportTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No active target yet'**
+  String get noReportTarget;
+
+  /// No description provided for @reportMetricValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total}'**
+  String reportMetricValue(String completed, String total);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String daysCount(int count);
+
+  /// No description provided for @bestStretchValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Best stretch: {count} days'**
+  String bestStretchValue(int count);
 
   /// No description provided for @cancel.
   ///
