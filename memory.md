@@ -9,6 +9,9 @@ This file must be updated after every implementation session.
 - `README.md` and `.gitignore` exist.
 - `instructions.md` has been added to define implementation rules for future work.
 - Admin panel is intentionally skipped for the first implementation stage.
+- Flutter app scaffold has been created directly in the repository root.
+- Android package/application ID is `com.arvisaleque.islamic_amal_tracker_v2`.
+- Initial app shell, routing, localization, and theme token foundation are implemented.
 
 ## Key Product Decisions
 
@@ -23,7 +26,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Start the Flutter project scaffold and establish the theme/token system before building feature screens.
+Build the local database foundation and dynamic tracker engine using the offline-first definition/log model.
 
 ## Work Log
 
@@ -32,3 +35,12 @@ Start the Flutter project scaffold and establish the theme/token system before b
 - Created initial repository commit with planning files, `.gitignore`, and `README.md`.
 - Added `instructions.md` for future Copilot/agent implementation rules.
 - Added this `memory.md` file as the persistent project memory.
+- Created Android-first Flutter scaffold in the `IAM v2` root folder, not a nested project folder.
+- Added Riverpod, GoRouter, Flutter localization, and `intl`.
+- Replaced the generated counter app with an Amal Tracker app shell.
+- Added six foundation sections: Today, Prayer, Amal, Dhikr, Dua, and Settings.
+- Added English and Bangla ARB localization files plus generated localization classes.
+- Added semantic theme tokens and four theme presets: Minimal White, Soft Green, Ivory Gold, and Black Gold.
+- Updated Android app label to `Amal Tracker` and application ID to `com.arvisaleque.islamic_amal_tracker_v2`.
+- Added a widget test for the foundation shell.
+- Verification completed: `flutter analyze` passed and `flutter test` passed.

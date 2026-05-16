@@ -22,6 +22,26 @@ The goal is to let users track prayers, daily amals, dhikr, Quran reading, duas,
 - Jobs: Redis and BullMQ later for background processing.
 - Observability: Sentry.
 
+## Current Foundation
+
+The Flutter foundation has started directly in this repository root.
+
+- Android-only Flutter scaffold.
+- Riverpod app root.
+- GoRouter shell with core sections: Today, Prayer, Amal, Dhikr, Dua, Settings.
+- English and Bangla localization setup.
+- Semantic theme token foundation with four initial theme presets.
+- Basic widget test for the app shell.
+
+## Development Commands
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
 ## Repository Status
 
-This repository currently contains planning material for the v2 rebuild. Implementation will begin after the architecture and MVP scope are finalized.
+Implementation has begun with the mobile app foundation. The next major step is the local database and dynamic tracker engine.

@@ -1,0 +1,81 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Amal Tracker';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get prayer => 'Prayer';
+
+  @override
+  String get amal => 'Amal';
+
+  @override
+  String get dhikr => 'Dhikr';
+
+  @override
+  String get dua => 'Dua';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get todaySubtitle => 'Track today\'s prayers, routines, and progress.';
+
+  @override
+  String get prayerSubtitle =>
+      'Record fard, sunnah, jamaat, late, missed, and kaza states.';
+
+  @override
+  String get amalSubtitle =>
+      'Create fully custom daily amal items and routines.';
+
+  @override
+  String get dhikrSubtitle =>
+      'Count dhikr, durood, miswak, and other repeatable targets.';
+
+  @override
+  String get duaSubtitle => 'Browse curated duas and attach them to routines.';
+
+  @override
+  String get settingsSubtitle =>
+      'Manage language, theme, privacy, reminders, and sync.';
+
+  @override
+  String get foundationStatus => 'Foundation ready';
+
+  @override
+  String get foundationDescription =>
+      'The app shell, routes, theme tokens, and localization are in place. Feature modules can now be added on top of this structure.';
+
+  @override
+  String get offlineFirst => 'Offline-first';
+
+  @override
+  String get offlineFirstDescription =>
+      'Local data will be the source of truth so tracking works without internet.';
+
+  @override
+  String get dynamicEngine => 'Dynamic tracker engine';
+
+  @override
+  String get dynamicEngineDescription =>
+      'Prayer, amal, dhikr, reading, dua, and reflection will share one flexible foundation.';
+
+  @override
+  String get privacyFirst => 'Privacy-first';
+
+  @override
+  String get privacyFirstDescription =>
+      'Sensitive reflection data should stay local unless the user explicitly enables sync.';
+}

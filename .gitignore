@@ -34,7 +34,7 @@ pnpm-debug.log*
 build/
 coverage/
 *.lockfile
-pubspec.lock
+*.iml
 
 # Android
 android/.gradle/
