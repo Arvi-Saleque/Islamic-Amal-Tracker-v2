@@ -26,7 +26,6 @@ class ReportsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(reportsSummaryProvider);
-    final tokens = context.tokens;
 
     return Scaffold(
       body: SafeArea(

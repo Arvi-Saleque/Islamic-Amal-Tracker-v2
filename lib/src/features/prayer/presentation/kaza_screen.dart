@@ -69,8 +69,10 @@ class _KazaBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final totalPending =
-        trackers.fold<int>(0, (sum, t) => sum + t.pendingCount);
+    final totalPending = trackers.fold<int>(
+      0,
+      (sum, t) => sum + t.pendingCount,
+    );
     final isToday = AppDateUtils.isSameDate(selectedDate, DateTime.now());
 
     Map<String, int> logCountByPrayer = {
@@ -146,9 +148,7 @@ class _KazaHeader extends ConsumerWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: tokens.prayer.withValues(alpha: 0.12),
-            border: Border.all(
-              color: tokens.prayer.withValues(alpha: 0.35),
-            ),
+            border: Border.all(color: tokens.prayer.withValues(alpha: 0.35)),
           ),
           child: SizedBox(
             width: 52,
@@ -289,9 +289,8 @@ class _KazaDateSwitcher extends ConsumerWidget {
             _SquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
-              onPressed: () => ref
-                  .read(_selectedKazaDateProvider.notifier)
-                  .previousDay(),
+              onPressed: () =>
+                  ref.read(_selectedKazaDateProvider.notifier).previousDay(),
             ),
             Expanded(
               child: Column(
@@ -330,9 +329,8 @@ class _KazaDateSwitcher extends ConsumerWidget {
               tooltip: l10n.nextDay,
               onPressed: isToday
                   ? null
-                  : () => ref
-                      .read(_selectedKazaDateProvider.notifier)
-                      .nextDay(),
+                  : () =>
+                        ref.read(_selectedKazaDateProvider.notifier).nextDay(),
             ),
           ],
         ),
@@ -342,8 +340,18 @@ class _KazaDateSwitcher extends ConsumerWidget {
 
   String _shortDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
@@ -600,10 +608,9 @@ class _KazaPrayerRow extends ConsumerWidget {
     );
 
     if (result != null || controller.text.isEmpty) {
-      await ref.read(kazaRepositoryProvider).setDailyTarget(
-        prayerName: tracker.prayerName,
-        dailyTarget: result,
-      );
+      await ref
+          .read(kazaRepositoryProvider)
+          .setDailyTarget(prayerName: tracker.prayerName, dailyTarget: result);
     }
   }
 }
@@ -627,9 +634,10 @@ class _KazaEstimateCard extends StatelessWidget {
 
     const order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
     final sorted = List<KazaTracker>.from(trackers)
-      ..sort((a, b) => order.indexOf(a.prayerName).compareTo(
-            order.indexOf(b.prayerName),
-          ));
+      ..sort(
+        (a, b) =>
+            order.indexOf(a.prayerName).compareTo(order.indexOf(b.prayerName)),
+      );
 
     return _panelCard(
       context,
@@ -735,9 +743,7 @@ class _KazaEncouragementCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.prayer.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: tokens.prayer.withValues(alpha: 0.18),
-        ),
+        border: Border.all(color: tokens.prayer.withValues(alpha: 0.18)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -819,10 +825,7 @@ class _KazaEditDialogState extends State<_KazaEditDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(l10n.save),
-        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.save)),
       ],
     );
   }
@@ -986,9 +989,7 @@ class _KazaErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: Text(message, style: textTheme.bodyMedium),
-    );
+    return Center(child: Text(message, style: textTheme.bodyMedium));
   }
 }
 

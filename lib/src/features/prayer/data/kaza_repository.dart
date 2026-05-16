@@ -24,10 +24,12 @@ final kazaTrackersProvider = StreamProvider<List<KazaTracker>>((ref) {
   return ref.watch(kazaRepositoryProvider).watchKazaTrackers();
 });
 
-final kazaLogsForDateProvider =
-    StreamProvider.family<List<KazaLog>, DateTime>((ref, date) {
-      return ref.watch(kazaRepositoryProvider).watchKazaLogsForDate(date);
-    });
+final kazaLogsForDateProvider = StreamProvider.family<List<KazaLog>, DateTime>((
+  ref,
+  date,
+) {
+  return ref.watch(kazaRepositoryProvider).watchKazaLogsForDate(date);
+});
 
 class KazaRepository {
   KazaRepository({
@@ -74,9 +76,9 @@ class KazaRepository {
 
   Stream<List<KazaLog>> watchKazaLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
-    return (_database.select(_database.kazaLogs)
-          ..where((l) => l.logDate.equals(logDate)))
-        .watch();
+    return (_database.select(
+      _database.kazaLogs,
+    )..where((l) => l.logDate.equals(logDate))).watch();
   }
 
   Future<void> setPendingCount({
@@ -84,32 +86,31 @@ class KazaRepository {
     required int count,
   }) async {
     final clamped = count < 0 ? 0 : count;
-    await (_database.update(_database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(prayerName)))
-        .write(
-          KazaTrackersCompanion(
-            pendingCount: Value(clamped),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+    await (_database.update(
+      _database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(prayerName))).write(
+      KazaTrackersCompanion(
+        pendingCount: Value(clamped),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> setDailyTarget({
     required String prayerName,
     required int? dailyTarget,
   }) async {
-    final target =
-        dailyTarget != null && dailyTarget <= 0 ? null : dailyTarget;
-    await (_database.update(_database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(prayerName)))
-        .write(
-          KazaTrackersCompanion(
-            dailyTarget: Value(target),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+    final target = dailyTarget != null && dailyTarget <= 0 ? null : dailyTarget;
+    await (_database.update(
+      _database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(prayerName))).write(
+      KazaTrackersCompanion(
+        dailyTarget: Value(target),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> incrementKaza({
@@ -119,51 +120,53 @@ class KazaRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
 
-    final existing = await (_database.select(_database.kazaLogs)
-          ..where(
-            (l) =>
-                l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
-          ))
-        .getSingleOrNull();
+    final existing =
+        await (_database.select(_database.kazaLogs)..where(
+              (l) =>
+                  l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
+            ))
+            .getSingleOrNull();
 
     await _database.transaction(() async {
       if (existing == null) {
-        await _database.into(_database.kazaLogs).insert(
-          KazaLogsCompanion.insert(
-            id: _idGenerator.newId(),
-            prayerName: prayerName,
-            logDate: logDate,
-            count: const Value(1),
-            createdAt: now,
-            updatedAt: now,
+        await _database
+            .into(_database.kazaLogs)
+            .insert(
+              KazaLogsCompanion.insert(
+                id: _idGenerator.newId(),
+                prayerName: prayerName,
+                logDate: logDate,
+                count: const Value(1),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+      } else {
+        await (_database.update(
+          _database.kazaLogs,
+        )..where((l) => l.id.equals(existing.id))).write(
+          KazaLogsCompanion(
+            count: Value(existing.count + 1),
+            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            updatedAt: Value(now),
           ),
         );
-      } else {
-        await (_database.update(_database.kazaLogs)
-              ..where((l) => l.id.equals(existing.id)))
-            .write(
-              KazaLogsCompanion(
-                count: Value(existing.count + 1),
-                syncStatus: Value(SyncStatus.pendingUpdate.value),
-                updatedAt: Value(now),
-              ),
-            );
       }
 
-      final tracker = await (_database.select(_database.kazaTrackers)
-            ..where((t) => t.prayerName.equals(prayerName)))
-          .getSingleOrNull();
+      final tracker = await (_database.select(
+        _database.kazaTrackers,
+      )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
       if (tracker != null && tracker.pendingCount > 0) {
-        await (_database.update(_database.kazaTrackers)
-              ..where((t) => t.prayerName.equals(prayerName)))
-            .write(
-              KazaTrackersCompanion(
-                pendingCount: Value(tracker.pendingCount - 1),
-                completedCount: Value(tracker.completedCount + 1),
-                syncStatus: Value(SyncStatus.pendingUpdate.value),
-                updatedAt: Value(now),
-              ),
-            );
+        await (_database.update(
+          _database.kazaTrackers,
+        )..where((t) => t.prayerName.equals(prayerName))).write(
+          KazaTrackersCompanion(
+            pendingCount: Value(tracker.pendingCount - 1),
+            completedCount: Value(tracker.completedCount + 1),
+            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            updatedAt: Value(now),
+          ),
+        );
       }
     });
   }
@@ -175,42 +178,43 @@ class KazaRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
 
-    final existing = await (_database.select(_database.kazaLogs)
-          ..where(
-            (l) =>
-                l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
-          ))
-        .getSingleOrNull();
+    final existing =
+        await (_database.select(_database.kazaLogs)..where(
+              (l) =>
+                  l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
+            ))
+            .getSingleOrNull();
 
     if (existing == null || existing.count <= 0) return;
 
     await _database.transaction(() async {
-      await (_database.update(_database.kazaLogs)
-            ..where((l) => l.id.equals(existing.id)))
-          .write(
-            KazaLogsCompanion(
-              count: Value(existing.count - 1),
-              syncStatus: Value(SyncStatus.pendingUpdate.value),
-              updatedAt: Value(now),
-            ),
-          );
+      await (_database.update(
+        _database.kazaLogs,
+      )..where((l) => l.id.equals(existing.id))).write(
+        KazaLogsCompanion(
+          count: Value(existing.count - 1),
+          syncStatus: Value(SyncStatus.pendingUpdate.value),
+          updatedAt: Value(now),
+        ),
+      );
 
-      final tracker = await (_database.select(_database.kazaTrackers)
-            ..where((t) => t.prayerName.equals(prayerName)))
-          .getSingleOrNull();
+      final tracker = await (_database.select(
+        _database.kazaTrackers,
+      )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
       if (tracker != null) {
-        final newCompleted =
-            tracker.completedCount > 0 ? tracker.completedCount - 1 : 0;
-        await (_database.update(_database.kazaTrackers)
-              ..where((t) => t.prayerName.equals(prayerName)))
-            .write(
-              KazaTrackersCompanion(
-                pendingCount: Value(tracker.pendingCount + 1),
-                completedCount: Value(newCompleted),
-                syncStatus: Value(SyncStatus.pendingUpdate.value),
-                updatedAt: Value(now),
-              ),
-            );
+        final newCompleted = tracker.completedCount > 0
+            ? tracker.completedCount - 1
+            : 0;
+        await (_database.update(
+          _database.kazaTrackers,
+        )..where((t) => t.prayerName.equals(prayerName))).write(
+          KazaTrackersCompanion(
+            pendingCount: Value(tracker.pendingCount + 1),
+            completedCount: Value(newCompleted),
+            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            updatedAt: Value(now),
+          ),
+        );
       }
     });
   }

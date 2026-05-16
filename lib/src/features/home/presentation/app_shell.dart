@@ -33,9 +33,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: _PremiumBottomBar(
-        navigationShell: navigationShell,
-      ),
+      bottomNavigationBar: _PremiumBottomBar(navigationShell: navigationShell),
     );
   }
 }
@@ -89,8 +87,7 @@ class _PremiumBottomBar extends StatelessWidget {
                   Expanded(
                     child: _NavItem.section(
                       section: section,
-                      isSelected:
-                          AppSection.values[_currentIndex] == section,
+                      isSelected: AppSection.values[_currentIndex] == section,
                       onTap: () => _goToSection(section),
                     ),
                   ),
@@ -98,7 +95,6 @@ class _PremiumBottomBar extends StatelessWidget {
                   child: _NavItem.custom(
                     icon: Icons.grid_view_rounded,
                     label: l10n.more,
-                    accent: tokens.amal,
                     isSelected: _isOnMoreSection,
                     onTap: () => _openMoreSheet(context),
                   ),
@@ -140,41 +136,39 @@ class _NavItem extends StatelessWidget {
     required AppSection this.section,
     required this.isSelected,
     required this.onTap,
-  })  : _customIcon = null,
-        _customLabel = null,
-        _customAccent = null;
+  }) : _customIcon = null,
+       _customLabel = null;
 
   const _NavItem.custom({
     required IconData icon,
     required String label,
-    required Color accent,
     required this.isSelected,
     required this.onTap,
-  })  : section = null,
-        _customIcon = icon,
-        _customLabel = label,
-        _customAccent = accent;
+  }) : section = null,
+       _customIcon = icon,
+       _customLabel = label;
 
   final AppSection? section;
   final bool isSelected;
   final VoidCallback onTap;
   final IconData? _customIcon;
   final String? _customLabel;
-  final Color? _customAccent;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    final icon = _customIcon ?? (isSelected ? section!.selectedIcon : section!.icon);
+    final icon =
+        _customIcon ?? (isSelected ? section!.selectedIcon : section!.icon);
     final label = _customLabel ?? section!.label(l10n);
-    final accent = _customAccent ?? section!.accentColor(tokens);
 
-    final iconColor = isSelected ? accent : colorScheme.onSurfaceVariant;
+    // Use semantic nav tokens so every theme uses consistent selected/unselected colours.
+    final iconColor = isSelected
+        ? tokens.selectedNavForeground
+        : tokens.unselectedNavForeground;
     final bgColor = isSelected
-        ? accent.withValues(alpha: 0.12)
+        ? tokens.selectedNavBackground
         : Colors.transparent;
 
     return InkWell(

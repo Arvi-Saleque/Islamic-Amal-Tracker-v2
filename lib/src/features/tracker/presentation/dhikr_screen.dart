@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../core/database/app_database.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
@@ -126,14 +127,15 @@ class DhikrScreen extends ConsumerWidget {
                     onAddPressed: () => _showAddDhikrSheet(context),
                   ),
                   error: (error, _) =>
-                      _DhikrErrorCard(message: error.toString()),
-                  loading: () => const _DhikrLoadingCard(),
+                      PremiumErrorCard(message: error.toString()),
+                  loading: () => const PremiumLoadingCard(),
                 ),
-                error: (error, _) => _DhikrErrorCard(message: error.toString()),
-                loading: () => const _DhikrLoadingCard(),
+                error: (error, _) =>
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => const PremiumLoadingCard(),
               ),
-              error: (error, _) => _DhikrErrorCard(message: error.toString()),
-              loading: () => const _DhikrLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => const PremiumLoadingCard(),
             ),
           ],
         ),
@@ -229,7 +231,7 @@ class _DhikrHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              _SquareIconButton(
+              PremiumSquareIconButton(
                 icon: Icons.add_rounded,
                 tooltip: l10n.addDhikr,
                 color: tokens.dhikr,
@@ -261,7 +263,7 @@ class _DhikrDateSwitcher extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Row(
           children: [
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_left_rounded,
               tooltip: l10n.previousDay,
               onPressed: () =>
@@ -295,7 +297,7 @@ class _DhikrDateSwitcher extends ConsumerWidget {
                 ],
               ),
             ),
-            _SquareIconButton(
+            PremiumSquareIconButton(
               icon: Icons.chevron_right_rounded,
               tooltip: l10n.nextDay,
               onPressed: () =>
@@ -436,7 +438,7 @@ class _DhikrProgressCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    _RoundBadge(
+                    PremiumRoundBadge(
                       icon: Icons.auto_graph_rounded,
                       color: tokens.dhikr,
                     ),
@@ -502,13 +504,13 @@ class _DhikrProgressCard extends StatelessWidget {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    _MetricChip(
+                    PremiumMetricChip(
                       icon: Icons.check_circle_outline_rounded,
                       label: l10n.completed,
                       value: '$completedItems/$totalItems',
                       color: tokens.dhikr,
                     ),
-                    _MetricChip(
+                    PremiumMetricChip(
                       icon: Icons.flag_rounded,
                       label: l10n.targetCount,
                       value: targetCount == 0 ? l10n.noTarget : '$targetCount',
@@ -558,7 +560,7 @@ class _DhikrCounterPanel extends ConsumerWidget {
           children: [
             Row(
               children: [
-                _RoundBadge(
+                PremiumRoundBadge(
                   icon: _iconForKey(item.iconKey),
                   color: tokens.dhikr,
                 ),
@@ -755,7 +757,7 @@ class _DhikrListTitle extends StatelessWidget {
             ),
           ),
         ),
-        _SquareIconButton(
+        PremiumSquareIconButton(
           icon: Icons.add_rounded,
           tooltip: l10n.addDhikr,
           color: tokens.dhikr,
@@ -811,7 +813,10 @@ class _DhikrItemCard extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              _RoundBadge(icon: _iconForKey(item.iconKey), color: tokens.dhikr),
+              PremiumRoundBadge(
+                icon: _iconForKey(item.iconKey),
+                color: tokens.dhikr,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -1000,7 +1005,7 @@ class _DhikrEmptyState extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RoundBadge(
+            PremiumRoundBadge(
               icon: Icons.motion_photos_on_rounded,
               color: tokens.dhikr,
             ),
@@ -1153,8 +1158,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                     },
                   );
                 },
-                error: (error, _) => _DhikrErrorCard(message: error.toString()),
-                loading: () => const _DhikrLoadingCard(),
+                error: (error, _) =>
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => const PremiumLoadingCard(),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -1235,164 +1241,6 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   }
 }
 
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Icon(icon, color: color, size: 24),
-      ),
-    );
-  }
-}
-
-class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.color,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveColor = color ?? tokens.dhikr;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onPressed,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: effectiveColor),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DhikrLoadingCard extends StatelessWidget {
-  const _DhikrLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: CircularProgressIndicator(color: context.tokens.dhikr),
-        ),
-      ),
-    );
-  }
-}
-
-class _DhikrErrorCard extends StatelessWidget {
-  const _DhikrErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
   final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
@@ -1400,7 +1248,7 @@ BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
   return BoxDecoration(
     color: colorScheme.surface,
     borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.dhikr.withValues(alpha: 0.35)),
+    border: Border.all(color: tokens.outlineSubtle),
     boxShadow: glow
         ? [
             BoxShadow(

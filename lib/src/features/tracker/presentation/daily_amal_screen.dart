@@ -6,6 +6,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
@@ -76,7 +77,6 @@ class DailyAmalScreen extends ConsumerWidget {
     final logs = ref.watch(dailyAmalLogsProvider);
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
     final reminders = ref.watch(dailyAmalReminderRulesProvider);
-    final tokens = context.tokens;
 
     return Scaffold(
       body: SafeArea(
@@ -105,15 +105,17 @@ class DailyAmalScreen extends ConsumerWidget {
                           const <ReminderRule>[],
                       onAddPressed: () => _showAddDailyAmalSheet(context),
                     ),
-                    error: (error, _) => _ErrorCard(message: error.toString()),
-                    loading: () => const _LoadingCard(),
+                    error: (error, _) =>
+                        PremiumErrorCard(message: error.toString()),
+                    loading: () => const PremiumLoadingCard(),
                   ),
-                  error: (error, _) => _ErrorCard(message: error.toString()),
-                  loading: () => const _LoadingCard(),
+                  error: (error, _) =>
+                      PremiumErrorCard(message: error.toString()),
+                  loading: () => const PremiumLoadingCard(),
                 );
               },
-              error: (error, _) => _ErrorCard(message: error.toString()),
-              loading: () => const _LoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => const PremiumLoadingCard(),
             ),
           ],
         ),
@@ -1364,8 +1366,9 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                     ],
                   );
                 },
-                error: (error, _) => _ErrorCard(message: error.toString()),
-                loading: () => const _LoadingCard(),
+                error: (error, _) =>
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => const PremiumLoadingCard(),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -1684,8 +1687,8 @@ class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
                 ],
               ],
             ),
-            error: (error, _) => _ErrorCard(message: error.toString()),
-            loading: () => const _LoadingCard(),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () => const PremiumLoadingCard(),
           ),
         ],
       ),
@@ -1904,49 +1907,6 @@ Future<void> _showManageCategoriesSheet(BuildContext context) {
     useSafeArea: true,
     builder: (context) => const ManageDailyAmalCategoriesSheet(),
   );
-}
-
-class _LoadingCard extends StatelessWidget {
-  const _LoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
-      ),
-    );
-  }
-}
-
-class _ErrorCard extends StatelessWidget {
-  const _ErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 TrackerCategory? _findCategory(List<TrackerCategory> categories, String id) {

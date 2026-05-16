@@ -93,10 +93,7 @@ class AppTheme {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -189,6 +186,14 @@ class AppTheme {
           amal: seed.amal,
           dhikr: seed.dhikr,
           dua: seed.dua,
+          // Nav tokens — derived from colorScheme so they work for every theme
+          selectedNavBackground: colorScheme.primary.withValues(alpha: 0.12),
+          selectedNavForeground: colorScheme.primary,
+          unselectedNavForeground: colorScheme.onSurfaceVariant,
+          // Card shadow — the base shadow colour (alpha applied at usage site)
+          cardShadow: colorScheme.shadow,
+          // Progress bar track — subtle outline colour
+          progressTrack: seed.outline,
         ),
       ],
     );
@@ -196,6 +201,18 @@ class AppTheme {
 
   static TextTheme _buildTextTheme(Color onSurface, Color onSurfaceVariant) {
     return TextTheme(
+      displayLarge: TextStyle(
+        color: onSurface,
+        fontSize: 52,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -1.0,
+      ),
+      displayMedium: TextStyle(
+        color: onSurface,
+        fontSize: 42,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.8,
+      ),
       displaySmall: TextStyle(
         color: onSurface,
         fontSize: 32,

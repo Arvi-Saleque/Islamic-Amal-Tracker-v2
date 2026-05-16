@@ -8,6 +8,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
 import 'kaza_screen.dart';
 
@@ -92,11 +93,11 @@ class PrayerScreen extends ConsumerWidget {
                   return _PrayerDashboard(logs: orderedLogs);
                 },
                 error: (error, _) =>
-                    _PrayerErrorCard(message: error.toString()),
-                loading: () => const _PrayerLoadingCard(),
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => const PremiumLoadingCard(),
               ),
-              error: (error, _) => _PrayerErrorCard(message: error.toString()),
-              loading: () => const _PrayerLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => const PremiumLoadingCard(),
             ),
           ],
         ),
@@ -1384,51 +1385,6 @@ class _SquareIconButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Icon(icon, color: effectiveColor),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerLoadingCard extends StatelessWidget {
-  const _PrayerLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: CircularProgressIndicator(color: context.tokens.prayer),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerErrorCard extends StatelessWidget {
-  const _PrayerErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
         ),
       ),
     );
