@@ -231,6 +231,114 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get addNewAmal => 'নতুন আমল যোগ করুন';
+
+  @override
+  String get done => 'সম্পন্ন';
+
+  @override
+  String get pending => 'বাকি';
+
+  @override
+  String get onPathOfPleasure => 'আল্লাহর সন্তুষ্টির পথে';
+
+  @override
+  String amongTotalAmal(int total) {
+    return '$total টি আমলের মধ্যে';
+  }
+
+  @override
+  String get previousDay => 'আগের দিন';
+
+  @override
+  String get nextDay => 'পরের দিন';
+
+  @override
+  String get goToToday => 'আজকে যান';
+
+  @override
+  String get prayerProgress => 'নামাজের অগ্রগতি';
+
+  @override
+  String get fardComplete => 'ফরজ সম্পন্ন';
+
+  @override
+  String get prayerChecklist => 'নামাজ চেকলিস্ট';
+
+  @override
+  String get fard => 'ফরজ';
+
+  @override
+  String fardRakat(int count) {
+    return '$count রাকাত ফরজ';
+  }
+
+  @override
+  String sunnahBeforeRakat(int count) {
+    return 'আগের সুন্নাহ: $count রাকাত';
+  }
+
+  @override
+  String sunnahAfterRakat(int count) {
+    return 'পরের সুন্নাহ: $count রাকাত';
+  }
+
+  @override
+  String witrRakat(int count) {
+    return 'বিতর: $count রাকাত';
+  }
+
+  @override
+  String get onTime => 'সময়মতো';
+
+  @override
+  String get late => 'দেরি';
+
+  @override
+  String get kaza => 'কাযা';
+
+  @override
+  String get missed => 'মিসড';
+
+  @override
+  String get excused => 'ছাড়';
+
+  @override
+  String get congregation => 'জামাত';
+
+  @override
+  String get alone => 'একাকী';
+
+  @override
+  String get prayed => 'পড়া হয়েছে';
+
+  @override
+  String get notApplicable => 'প্রযোজ্য নয়';
+
+  @override
+  String get note => 'নোট';
+
+  @override
+  String prayerNoteTitle(String prayerName) {
+    return '$prayerName নোট';
+  }
+
+  @override
+  String get fajr => 'ফজর';
+
+  @override
+  String get dhuhr => 'যোহর';
+
+  @override
+  String get asr => 'আসর';
+
+  @override
+  String get maghrib => 'মাগরিব';
+
+  @override
+  String get isha => 'ইশা';
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

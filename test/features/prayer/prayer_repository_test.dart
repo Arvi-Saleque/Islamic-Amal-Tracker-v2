@@ -66,4 +66,52 @@ void main() {
       expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
     },
   );
+
+  test('updates sunnah, witr, and note fields', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+    final isha = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.isha.value);
+
+    await repository.updateSunnahAfterStatus(
+      prayerLogId: isha.id,
+      status: SunnahStatus.prayed,
+    );
+    await repository.updateWitrStatus(
+      prayerLogId: isha.id,
+      status: WitrStatus.prayed,
+    );
+    await repository.updateNote(
+      prayerLogId: isha.id,
+      note: 'Prayed after returning home',
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == isha.id);
+
+    expect(updated.sunnahAfterStatus, SunnahStatus.prayed.value);
+    expect(updated.witrStatus, WitrStatus.prayed.value);
+    expect(updated.note, 'Prayed after returning home');
+    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
+  test('clears blank prayer notes', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+    await repository.updateNote(prayerLogId: fajr.id, note: '  ');
+
+    final updated = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == fajr.id);
+
+    expect(updated.note, isNull);
+  });
 }

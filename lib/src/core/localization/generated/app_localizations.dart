@@ -506,6 +506,198 @@ abstract class AppLocalizations {
   /// **'{completed} of {total} complete • {percent}%'**
   String categoryProgressValue(int completed, int total, int percent);
 
+  /// No description provided for @addNewAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new amal'**
+  String get addNewAmal;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @onPathOfPleasure.
+  ///
+  /// In en, this message translates to:
+  /// **'On the path of Allah\'s pleasure'**
+  String get onPathOfPleasure;
+
+  /// No description provided for @amongTotalAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Among {total} amal today'**
+  String amongTotalAmal(int total);
+
+  /// No description provided for @previousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
+  /// No description provided for @goToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to today'**
+  String get goToToday;
+
+  /// No description provided for @prayerProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer progress'**
+  String get prayerProgress;
+
+  /// No description provided for @fardComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'fard complete'**
+  String get fardComplete;
+
+  /// No description provided for @prayerChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer checklist'**
+  String get prayerChecklist;
+
+  /// No description provided for @fard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard'**
+  String get fard;
+
+  /// No description provided for @fardRakat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fard rakat'**
+  String fardRakat(int count);
+
+  /// No description provided for @sunnahBeforeRakat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah before: {count} rakat'**
+  String sunnahBeforeRakat(int count);
+
+  /// No description provided for @sunnahAfterRakat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah after: {count} rakat'**
+  String sunnahAfterRakat(int count);
+
+  /// No description provided for @witrRakat.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr: {count} rakat'**
+  String witrRakat(int count);
+
+  /// No description provided for @onTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get onTime;
+
+  /// No description provided for @late.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get late;
+
+  /// No description provided for @kaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get kaza;
+
+  /// No description provided for @missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get missed;
+
+  /// No description provided for @excused.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get excused;
+
+  /// No description provided for @congregation.
+  ///
+  /// In en, this message translates to:
+  /// **'Congregation'**
+  String get congregation;
+
+  /// No description provided for @alone.
+  ///
+  /// In en, this message translates to:
+  /// **'Alone'**
+  String get alone;
+
+  /// No description provided for @prayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed'**
+  String get prayed;
+
+  /// No description provided for @notApplicable.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get notApplicable;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @prayerNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} note'**
+  String prayerNoteTitle(String prayerName);
+
+  /// No description provided for @fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get fajr;
+
+  /// No description provided for @dhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr'**
+  String get dhuhr;
+
+  /// No description provided for @asr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr'**
+  String get asr;
+
+  /// No description provided for @maghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib'**
+  String get maghrib;
+
+  /// No description provided for @isha.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha'**
+  String get isha;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

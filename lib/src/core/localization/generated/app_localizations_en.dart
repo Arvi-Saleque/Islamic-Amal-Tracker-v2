@@ -232,6 +232,114 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addNewAmal => 'Add new amal';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get onPathOfPleasure => 'On the path of Allah\'s pleasure';
+
+  @override
+  String amongTotalAmal(int total) {
+    return 'Among $total amal today';
+  }
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get goToToday => 'Go to today';
+
+  @override
+  String get prayerProgress => 'Prayer progress';
+
+  @override
+  String get fardComplete => 'fard complete';
+
+  @override
+  String get prayerChecklist => 'Prayer checklist';
+
+  @override
+  String get fard => 'Fard';
+
+  @override
+  String fardRakat(int count) {
+    return '$count fard rakat';
+  }
+
+  @override
+  String sunnahBeforeRakat(int count) {
+    return 'Sunnah before: $count rakat';
+  }
+
+  @override
+  String sunnahAfterRakat(int count) {
+    return 'Sunnah after: $count rakat';
+  }
+
+  @override
+  String witrRakat(int count) {
+    return 'Witr: $count rakat';
+  }
+
+  @override
+  String get onTime => 'On time';
+
+  @override
+  String get late => 'Late';
+
+  @override
+  String get kaza => 'Kaza';
+
+  @override
+  String get missed => 'Missed';
+
+  @override
+  String get excused => 'Excused';
+
+  @override
+  String get congregation => 'Congregation';
+
+  @override
+  String get alone => 'Alone';
+
+  @override
+  String get prayed => 'Prayed';
+
+  @override
+  String get notApplicable => 'N/A';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String prayerNoteTitle(String prayerName) {
+    return '$prayerName note';
+  }
+
+  @override
+  String get fajr => 'Fajr';
+
+  @override
+  String get dhuhr => 'Dhuhr';
+
+  @override
+  String get asr => 'Asr';
+
+  @override
+  String get maghrib => 'Maghrib';
+
+  @override
+  String get isha => 'Isha';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

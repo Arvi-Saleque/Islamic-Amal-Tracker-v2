@@ -95,6 +95,80 @@
       }
     }
   },
+  "addNewAmal": "নতুন আমল যোগ করুন",
+  "done": "সম্পন্ন",
+  "pending": "বাকি",
+  "onPathOfPleasure": "আল্লাহর সন্তুষ্টির পথে",
+  "amongTotalAmal": "{total} টি আমলের মধ্যে",
+  "@amongTotalAmal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previousDay": "আগের দিন",
+  "nextDay": "পরের দিন",
+  "goToToday": "আজকে যান",
+  "prayerProgress": "নামাজের অগ্রগতি",
+  "fardComplete": "ফরজ সম্পন্ন",
+  "prayerChecklist": "নামাজ চেকলিস্ট",
+  "fard": "ফরজ",
+  "fardRakat": "{count} রাকাত ফরজ",
+  "@fardRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnahBeforeRakat": "আগের সুন্নাহ: {count} রাকাত",
+  "@sunnahBeforeRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnahAfterRakat": "পরের সুন্নাহ: {count} রাকাত",
+  "@sunnahAfterRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "witrRakat": "বিতর: {count} রাকাত",
+  "@witrRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onTime": "সময়মতো",
+  "late": "দেরি",
+  "kaza": "কাযা",
+  "missed": "মিসড",
+  "excused": "ছাড়",
+  "congregation": "জামাত",
+  "alone": "একাকী",
+  "prayed": "পড়া হয়েছে",
+  "notApplicable": "প্রযোজ্য নয়",
+  "note": "নোট",
+  "prayerNoteTitle": "{prayerName} নোট",
+  "@prayerNoteTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "fajr": "ফজর",
+  "dhuhr": "যোহর",
+  "asr": "আসর",
+  "maghrib": "মাগরিব",
+  "isha": "ইশা",
   "cancel": "বাতিল",
   "save": "সেভ"
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../prayer/presentation/prayer_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import 'today_dashboard.dart';
 
@@ -19,6 +20,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.amal) {
       return const DailyAmalScreen();
+    }
+    if (section == AppSection.prayer) {
+      return const PrayerScreen();
     }
 
     final l10n = AppLocalizations.of(context);

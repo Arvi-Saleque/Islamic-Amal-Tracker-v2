@@ -54,39 +54,26 @@ class DailyAmalScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final items = ref.watch(dailyAmalItemsProvider);
     final logs = ref.watch(dailyAmalLogsProvider);
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
+    final tokens = context.tokens;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddDailyAmalSheet(context),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addDailyAmal),
-      ),
+      backgroundColor: tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
           children: [
-            Text(
-              l10n.amal,
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
-              ),
+            _DailyAmalHeader(
+              onMenuPressed: () => _showHeaderMenu(context, ref),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.amalSubtitle,
-              style: textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.lg),
             items.when(
               data: (dailyItems) {
                 return logs.when(
@@ -119,6 +106,145 @@ class DailyAmalScreen extends ConsumerWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => const AddDailyAmalSheet(),
+    );
+  }
+
+  Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final categories =
+        ref.read(dailyAmalScreenCategoriesProvider).whenOrNull(
+              data: (value) => value,
+            ) ??
+        const <TrackerCategory>[];
+    final items =
+        ref.read(dailyAmalItemsProvider).whenOrNull(
+              data: (value) => value,
+            ) ??
+        const <TrackerItem>[];
+
+    final selection = await showModalBottomSheet<_DailyAmalHeaderAction>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.auto_awesome_rounded),
+              title: Text(l10n.addFromPresets),
+              onTap: () => Navigator.of(
+                context,
+              ).pop(_DailyAmalHeaderAction.presets),
+            ),
+            ListTile(
+              leading: const Icon(Icons.tune_rounded),
+              title: Text(l10n.manageCategories),
+              onTap: () => Navigator.of(
+                context,
+              ).pop(_DailyAmalHeaderAction.manageCategories),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (selection == null || !context.mounted) return;
+
+    switch (selection) {
+      case _DailyAmalHeaderAction.presets:
+        await _showPresetSheet(
+          context: context,
+          categories: categories,
+          existingItems: items,
+        );
+      case _DailyAmalHeaderAction.manageCategories:
+        await _showManageCategoriesSheet(context);
+    }
+  }
+}
+
+enum _DailyAmalHeaderAction { presets, manageCategories }
+
+class _DailyAmalHeader extends StatelessWidget {
+  const _DailyAmalHeader({required this.onMenuPressed});
+
+  final VoidCallback onMenuPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final canPop = Navigator.of(context).canPop();
+
+    Widget circleButton({
+      required IconData icon,
+      required VoidCallback onPressed,
+      String? tooltip,
+    }) {
+      return Material(
+        color: colorScheme.surface,
+        shape: const CircleBorder(),
+        elevation: 0,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: tokens.outlineSubtle),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 20, color: colorScheme.onSurface),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 44,
+          height: 44,
+          child: canPop
+              ? circleButton(
+                  icon: Icons.arrow_back_rounded,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Text(
+                l10n.amal,
+                textAlign: TextAlign.center,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: tokens.amal,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.amalSubtitle,
+                textAlign: TextAlign.center,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+        circleButton(
+          icon: Icons.tune_rounded,
+          onPressed: onMenuPressed,
+        ),
+      ],
     );
   }
 }
@@ -156,25 +282,11 @@ class _DailyAmalDashboard extends ConsumerWidget {
               .where((item) => item.categoryId == effectiveSelectedCategoryId)
               .toList(growable: false);
     final totalCompleted = _completedCount(items, logsByItemId);
-    final selectedCategory = effectiveSelectedCategoryId == null
-        ? null
-        : _findCategory(categories, effectiveSelectedCategoryId);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
-        const SizedBox(height: AppSpacing.md),
-        _DailyAmalActionsRow(
-          onAddPressed: onAddPressed,
-          onPresetPressed: () => _showPresetSheet(
-            context: context,
-            categories: categories,
-            existingItems: items,
-          ),
-        ),
-        if (categoriesWithItems.length > 1) ...[
-          const SizedBox(height: AppSpacing.lg),
+        if (categoriesWithItems.isNotEmpty) ...[
           _CategoryFilterChips(
             categories: categoriesWithItems,
             selectedCategoryId: effectiveSelectedCategoryId,
@@ -184,18 +296,10 @@ class _DailyAmalDashboard extends ConsumerWidget {
                   .select(categoryId);
             },
           ),
+          const SizedBox(height: AppSpacing.lg),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          selectedCategory == null
-              ? l10n.dailyChecklist
-              : selectedCategory.name,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
+        const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
           _DailyAmalEmptyState(
             onAddPressed: onAddPressed,
@@ -208,26 +312,32 @@ class _DailyAmalDashboard extends ConsumerWidget {
         else if (visibleItems.isEmpty)
           _NoItemsInCategoryCard()
         else
-          for (final item in visibleItems) ...[
-            _DailyAmalItemCard(
-              item: item,
-              category: _findCategory(categories, item.categoryId),
-              isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
-              onEdit: () => _showEditItemSheet(context, item),
-              onRemove: () => _confirmRemoveItem(context, ref, item),
+          for (var i = 0; i < visibleItems.length; i++)
+            _TimelineAmalItem(
+              item: visibleItems[i],
+              category: _findCategory(categories, visibleItems[i].categoryId),
+              isCompleted:
+                  logsByItemId[visibleItems[i].id]?.isCompleted ?? false,
+              isFirst: i == 0,
+              isLast: i == visibleItems.length - 1,
+              onEdit: () => _showEditItemSheet(context, visibleItems[i]),
+              onRemove: () =>
+                  _confirmRemoveItem(context, ref, visibleItems[i]),
               onChanged: (value) {
                 ref
                     .read(trackerRepositoryProvider)
                     .setDailyAmalCompletion(
-                      trackerItemId: item.id,
+                      trackerItemId: visibleItems[i].id,
                       date: DateTime.now(),
-                      isCompleted: value ?? false,
+                      isCompleted: value,
                     );
               },
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-        const SizedBox(height: 72),
+        const SizedBox(height: AppSpacing.xl),
+        _AddAmalPillButton(
+          label: l10n.addNewAmal,
+          onPressed: onAddPressed,
+        ),
       ],
     );
   }
@@ -259,11 +369,13 @@ class _DailyAmalDashboard extends ConsumerWidget {
   }
 }
 
-class _DailyAmalItemCard extends StatelessWidget {
-  const _DailyAmalItemCard({
+class _TimelineAmalItem extends StatelessWidget {
+  const _TimelineAmalItem({
     required this.item,
     required this.category,
     required this.isCompleted,
+    required this.isFirst,
+    required this.isLast,
     required this.onEdit,
     required this.onRemove,
     required this.onChanged,
@@ -272,99 +384,247 @@ class _DailyAmalItemCard extends StatelessWidget {
   final TrackerItem item;
   final TrackerCategory? category;
   final bool isCompleted;
+  final bool isFirst;
+  final bool isLast;
   final VoidCallback onEdit;
   final VoidCallback onRemove;
-  final ValueChanged<bool?> onChanged;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => onChanged(!isCompleted),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isCompleted
-                      ? tokens.amal.withValues(alpha: 0.16)
-                      : tokens.surfaceMuted,
-                  border: Border.all(
-                    color: isCompleted ? tokens.amal : tokens.outlineSubtle,
+    final cardBg = isCompleted
+        ? tokens.amal.withValues(alpha: 0.10)
+        : colorScheme.surface;
+    final cardBorder = isCompleted
+        ? tokens.amal.withValues(alpha: 0.35)
+        : tokens.outlineSubtle;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Timeline: connector + circular check
+          SizedBox(
+            width: 36,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isFirst
+                        ? Colors.transparent
+                        : tokens.outlineSubtle,
                   ),
                 ),
-                child: Icon(
-                  isCompleted ? Icons.check : _iconForKey(item.iconKey),
-                  color: isCompleted
-                      ? tokens.amal
-                      : colorScheme.onSurfaceVariant,
+                _TimelineCheck(
+                  isCompleted: isCompleted,
+                  onTap: () => onChanged(!isCompleted),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                      ),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isLast ? Colors.transparent : tokens.outlineSubtle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          // Item card
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Material(
+                color: cardBg,
+                elevation: 0,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  onTap: () => onChanged(!isCompleted),
+                  onLongPress: onEdit,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      border: Border.all(color: cardBorder),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      category?.name ?? '',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Row(
+                      children: [
+                        _ItemIconAvatar(
+                          iconKey: item.iconKey,
+                          color: tokens.amal,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.w800,
+                                  decoration: isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                  decorationColor: tokens.amal,
+                                ),
+                              ),
+                              if ((category?.name ?? '').isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  category!.name,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _StatusPill(
+                          label: isCompleted ? l10n.done : l10n.pending,
+                          color: isCompleted ? tokens.amal : tokens.warning,
+                          icon: isCompleted
+                              ? Icons.check_rounded
+                              : Icons.schedule_rounded,
+                        ),
+                        PopupMenuButton<_DailyAmalItemAction>(
+                          tooltip: '',
+                          icon: Icon(
+                            Icons.chevron_right_rounded,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          onSelected: (action) {
+                            switch (action) {
+                              case _DailyAmalItemAction.edit:
+                                onEdit();
+                              case _DailyAmalItemAction.remove:
+                                onRemove();
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: _DailyAmalItemAction.edit,
+                              child: Text(l10n.edit),
+                            ),
+                            PopupMenuItem(
+                              value: _DailyAmalItemAction.remove,
+                              child: Text(l10n.archive),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Checkbox(
-                value: isCompleted,
-                onChanged: onChanged,
-                activeColor: tokens.amal,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-              ),
-              PopupMenuButton<_DailyAmalItemAction>(
-                tooltip: '',
-                onSelected: (action) {
-                  switch (action) {
-                    case _DailyAmalItemAction.edit:
-                      onEdit();
-                    case _DailyAmalItemAction.remove:
-                      onRemove();
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: _DailyAmalItemAction.edit,
-                    child: Text(AppLocalizations.of(context).edit),
-                  ),
-                  PopupMenuItem(
-                    value: _DailyAmalItemAction.remove,
-                    child: Text(AppLocalizations.of(context).archive),
-                  ),
-                ],
-              ),
-            ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineCheck extends StatelessWidget {
+  const _TimelineCheck({required this.isCompleted, required this.onTap});
+
+  final bool isCompleted;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isCompleted ? tokens.amal : colorScheme.surface,
+          border: Border.all(
+            color: isCompleted ? tokens.amal : tokens.outlineSubtle,
+            width: 2,
           ),
         ),
+        child: isCompleted
+            ? Icon(Icons.check_rounded, size: 18, color: colorScheme.onPrimary)
+            : null,
+      ),
+    );
+  }
+}
+
+class _ItemIconAvatar extends StatelessWidget {
+  const _ItemIconAvatar({required this.iconKey, required this.color});
+
+  final String iconKey;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.14),
+        border: Border.all(color: color.withValues(alpha: 0.30)),
+      ),
+      alignment: Alignment.center,
+      child: Icon(_iconForKey(iconKey), color: color, size: 22),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.color,
+    required this.icon,
+  });
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: textTheme.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -387,93 +647,224 @@ class _DailyAmalProgressHero extends StatelessWidget {
     final progress = total == 0 ? 0.0 : completed / total;
     final percent = (progress * 100).round();
 
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
-        color: tokens.surfaceMuted,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colorScheme.surface,
+            tokens.surfaceMuted,
+          ],
+        ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.outlineSubtle),
+        border: Border.all(color: tokens.amal.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.amal.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Stack(
+        children: [
+          // Decorative mosque silhouette on the right
+          Positioned(
+            right: -8,
+            top: -8,
+            bottom: -8,
+            child: Opacity(
+              opacity: 0.18,
+              child: Icon(
+                Icons.mosque_rounded,
+                size: 140,
+                color: tokens.amal,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.todaysProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      RichText(
-                        text: TextSpan(
-                          style: textTheme.headlineMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                l10n.todaysProgress,
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 14,
+                                color: tokens.amal,
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: AppSpacing.sm),
+                          RichText(
+                            text: TextSpan(
+                              style: textTheme.displaySmall?.copyWith(
+                                color: tokens.amal,
+                                fontWeight: FontWeight.w900,
+                                height: 1.0,
+                              ),
+                              children: [
+                                TextSpan(text: '$completed'),
+                                TextSpan(
+                                  text: '/$total ',
+                                  style: textTheme.headlineMedium?.copyWith(
+                                    color: tokens.amal.withValues(alpha: 0.65),
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: l10n.completed,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            l10n.amongTotalAmal(total),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$percent%',
+                          style: textTheme.displaySmall?.copyWith(
+                            color: tokens.amal,
+                            fontWeight: FontWeight.w900,
+                            height: 1.0,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            TextSpan(text: '$completed'),
-                            TextSpan(
-                              text: '/$total ',
-                              style: textTheme.headlineSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w700,
+                            Flexible(
+                              child: Text(
+                                l10n.onPathOfPleasure,
+                                textAlign: TextAlign.end,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                            TextSpan(
-                              text: l10n.completed,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.favorite_border_rounded,
+                              size: 14,
+                              color: tokens.amal,
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.amal.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+                      ],
                     ),
-                    child: Text(
-                      '$percent%',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.amal,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                _GradientProgressBar(progress: progress),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: LinearProgressIndicator(
-                minHeight: 10,
-                value: progress,
-                color: tokens.amal,
-                backgroundColor: tokens.outlineSubtle,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _GradientProgressBar extends StatelessWidget {
+  const _GradientProgressBar({required this.progress});
+
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final clamped = progress.clamp(0.0, 1.0);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return SizedBox(
+          height: 16,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Track
+              Container(
+                height: 10,
+                margin: const EdgeInsets.symmetric(vertical: 3),
+                decoration: BoxDecoration(
+                  color: tokens.outlineSubtle,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                ),
+              ),
+              // Fill
+              FractionallySizedBox(
+                widthFactor: clamped,
+                child: Container(
+                  height: 10,
+                  margin: const EdgeInsets.symmetric(vertical: 3),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        tokens.amal.withValues(alpha: 0.85),
+                        tokens.amal,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                ),
+              ),
+              // Star marker
+              if (clamped > 0)
+                Positioned(
+                  left: (width * clamped) - 10,
+                  top: -2,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).colorScheme.surface,
+                      border: Border.all(color: tokens.amal, width: 2),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.star_rounded,
+                      size: 12,
+                      color: tokens.amal,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -526,6 +917,87 @@ class _DailyAmalActionsRow extends StatelessWidget {
   }
 }
 
+class _AddAmalPillButton extends StatelessWidget {
+  const _AddAmalPillButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(40),
+        onTap: onPressed,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                tokens.amal,
+                Color.lerp(tokens.amal, Colors.black, 0.15) ?? tokens.amal,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(40),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.amal.withValues(alpha: 0.35),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 14,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  color: colorScheme.onPrimary,
+                  size: 18,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colorScheme.onPrimary.withValues(alpha: 0.20),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: colorScheme.onPrimary,
+                    size: 18,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CategoryFilterChips extends StatelessWidget {
   const _CategoryFilterChips({
     required this.categories,
@@ -540,10 +1012,9 @@ class _CategoryFilterChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
 
     return SizedBox(
-      height: 48,
+      height: 56,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length + 1,
@@ -556,19 +1027,85 @@ class _CategoryFilterChips extends StatelessWidget {
               ? selectedCategoryId == null
               : selectedCategoryId == category!.id;
 
-          return ChoiceChip(
+          return _CategoryPill(
+            label: isAll ? l10n.all : category!.name,
+            icon: isAll
+                ? Icons.grid_view_rounded
+                : _iconForKey(category!.iconKey),
             selected: selected,
-            onSelected: (_) => onSelected(category?.id),
-            avatar: Icon(
-              isAll ? Icons.grid_view_rounded : _iconForKey(category!.iconKey),
-              size: 18,
-              color: selected
-                  ? tokens.amal
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            label: Text(isAll ? l10n.all : category!.name),
+            onTap: () => onSelected(category?.id),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CategoryPill extends StatelessWidget {
+  const _CategoryPill({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    final bg = selected ? tokens.amal : colorScheme.surface;
+    final fg = selected ? colorScheme.onPrimary : colorScheme.onSurface;
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(40),
+      elevation: selected ? 0 : 0,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(40),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(
+              color: selected
+                  ? Colors.transparent
+                  : tokens.outlineSubtle,
+            ),
+            boxShadow: [
+              if (!selected)
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 10,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: fg),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: textTheme.labelLarge?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

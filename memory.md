@@ -16,10 +16,12 @@ This file must be updated after every implementation session.
 - Drift/SQLite local database foundation is implemented with sync-ready tables.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
+- Prayer tracker screen is implemented with selected-date navigation, fixed five prayer logs, fard status controls, jamaat/alone, sunnah before/after, Witr, notes, and progress summary.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
 - Daily Amal is now checklist-first with overall progress, optional category filters only for categories that contain active items, and no empty default category clutter.
 - Daily Amal items and categories can be created, edited, and removed from the UI while preserving old logs internally.
 - Daily Amal has optional preset packs for quickly adding starter routines.
+- Daily Amal screen has been visually redesigned: centered header with subtitle and tune menu (presets + manage categories), pill-style category chips with icons, decorated progress hero card with mosque silhouette + gradient progress bar with star marker, timeline-style item list (connector line + circular check + icon avatar + status pill), and a large gradient "Add new amal" pill button replaces the FAB. All visuals use theme tokens and `ColorScheme` so they adapt across the 10 themes.
 
 ## Key Product Decisions
 
@@ -99,3 +101,16 @@ Start the dedicated Prayer tracker screen using existing `PrayerRepository` logs
 - Added three optional Daily Amal preset packs: Beginner Daily Amal, Sunnah Routine, and Quran Starter.
 - Added `TrackerRepository.getItems` plus a repository test confirming removed items are hidden from active item reads.
 - Verification completed after Daily Amal simplification: `flutter analyze` passed and `flutter test` passed.
+- Redesigned Daily Amal screen visuals to match the new design reference: pill chips with icons, decorated hero progress card with mosque silhouette and star-marker progress bar, timeline-style item rows with circular check + status pill, and a gradient pill "Add new amal" button at the bottom (FAB removed).
+- Replaced the in-screen actions row with a tune-icon menu in the header containing "Add from presets" and "Manage categories".
+- Added new localization keys: `addNewAmal`, `done`, `pending`, `onPathOfPleasure`, `amongTotalAmal` (EN + BN); regenerated AppLocalizations via `flutter gen-l10n`.
+- All redesigned widgets use `AppThemeTokens` and `ColorScheme` only — no hardcoded palette values — so the new look adapts across all 10 themes.
+- Verification completed after Daily Amal redesign: `flutter gen-l10n` succeeded and `flutter analyze` reported no issues.
+- Added a dedicated `PrayerScreen` and routed the Prayer tab to it.
+- Prayer screen now ensures local prayer logs exist for the selected date, supports previous/next/today date navigation, and displays the fixed five prayers in proper prayer order.
+- Added Prayer progress summary for fard completed, kaza, and missed counts.
+- Added per-prayer controls for fard on-time/late/kaza/missed/excused, jamaat vs alone when fard is prayed, sunnah before/after, Witr for Isha, and notes.
+- Extended `PrayerRepository` with update methods for sunnah before, sunnah after, Witr, and notes.
+- Added English and Bangla localization keys for Prayer screen labels and regenerated localization classes.
+- Added repository tests for sunnah/Witr/note updates and blank note clearing.
+- Verification completed after Prayer tracker work: `flutter analyze` passed and `flutter test` passed.

@@ -95,6 +95,80 @@
       }
     }
   },
+  "addNewAmal": "Add new amal",
+  "done": "Done",
+  "pending": "Pending",
+  "onPathOfPleasure": "On the path of Allah's pleasure",
+  "amongTotalAmal": "Among {total} amal today",
+  "@amongTotalAmal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "goToToday": "Go to today",
+  "prayerProgress": "Prayer progress",
+  "fardComplete": "fard complete",
+  "prayerChecklist": "Prayer checklist",
+  "fard": "Fard",
+  "fardRakat": "{count} fard rakat",
+  "@fardRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnahBeforeRakat": "Sunnah before: {count} rakat",
+  "@sunnahBeforeRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sunnahAfterRakat": "Sunnah after: {count} rakat",
+  "@sunnahAfterRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "witrRakat": "Witr: {count} rakat",
+  "@witrRakat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onTime": "On time",
+  "late": "Late",
+  "kaza": "Kaza",
+  "missed": "Missed",
+  "excused": "Excused",
+  "congregation": "Congregation",
+  "alone": "Alone",
+  "prayed": "Prayed",
+  "notApplicable": "N/A",
+  "note": "Note",
+  "prayerNoteTitle": "{prayerName} note",
+  "@prayerNoteTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "fajr": "Fajr",
+  "dhuhr": "Dhuhr",
+  "asr": "Asr",
+  "maghrib": "Maghrib",
+  "isha": "Isha",
   "cancel": "Cancel",
   "save": "Save"
 }
