@@ -297,6 +297,16 @@
   "struggled": "Struggled",
   "repented": "Repented",
   "needsReflection": "Needs reflection",
+  "reminder": "Reminder",
+  "addReminder": "Add reminder",
+  "editReminder": "Edit reminder",
+  "removeReminder": "Remove reminder",
+  "reminderTime": "Reminder time",
+  "repeatDays": "Repeat days",
+  "everyDay": "Every day",
+  "reminderSaved": "Reminder saved",
+  "reminderRemoved": "Reminder removed",
+  "reminderBlocked": "Notifications are not allowed yet.",
   "cancel": "Cancel",
   "save": "Save"
 }

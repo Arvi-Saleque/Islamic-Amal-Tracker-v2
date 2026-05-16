@@ -654,6 +654,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsReflection => 'Needs reflection';
 
   @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get addReminder => 'Add reminder';
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get removeReminder => 'Remove reminder';
+
+  @override
+  String get reminderTime => 'Reminder time';
+
+  @override
+  String get repeatDays => 'Repeat days';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get reminderSaved => 'Reminder saved';
+
+  @override
+  String get reminderRemoved => 'Reminder removed';
+
+  @override
+  String get reminderBlocked => 'Notifications are not allowed yet.';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

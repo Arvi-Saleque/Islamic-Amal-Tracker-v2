@@ -151,3 +151,33 @@ enum GunahStatus {
 
   final String value;
 }
+
+enum ReminderTargetType {
+  trackerItem('tracker_item'),
+  duaEntry('dua_entry'),
+  prayer('prayer');
+
+  const ReminderTargetType(this.value);
+
+  final String value;
+}
+
+enum ReminderScheduleType {
+  fixedTime('fixed_time'),
+  beforePrayer('before_prayer'),
+  afterPrayer('after_prayer');
+
+  const ReminderScheduleType(this.value);
+
+  final String value;
+}
+
+enum ReminderTone {
+  gentle('gentle'),
+  normal('normal'),
+  strong('strong');
+
+  const ReminderTone(this.value);
+
+  final String value;
+}

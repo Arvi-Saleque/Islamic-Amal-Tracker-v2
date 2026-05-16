@@ -6,6 +6,8 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../reminders/data/reminder_notification_service.dart';
+import '../../reminders/data/reminder_repository.dart';
 import '../data/tracker_repository.dart';
 
 final dailyAmalBootstrapProvider = FutureProvider<void>((ref) async {
@@ -35,6 +37,22 @@ final dailyAmalScreenCategoriesProvider = StreamProvider<List<TrackerCategory>>(
   },
 );
 
+final dailyAmalReminderRulesProvider = StreamProvider<List<ReminderRule>>((
+  ref,
+) {
+  ref.watch(dailyAmalBootstrapProvider);
+  final items =
+      ref.watch(dailyAmalItemsProvider).whenOrNull(data: (value) => value) ??
+      const <TrackerItem>[];
+
+  return ref
+      .watch(reminderRepositoryProvider)
+      .watchRulesForTargets(
+        targetType: ReminderTargetType.trackerItem,
+        targetIds: [for (final item in items) item.id],
+      );
+});
+
 final selectedDailyAmalCategoryProvider =
     NotifierProvider<_SelectedDailyAmalCategoryController, String?>(
       _SelectedDailyAmalCategoryController.new,
@@ -57,6 +75,7 @@ class DailyAmalScreen extends ConsumerWidget {
     final items = ref.watch(dailyAmalItemsProvider);
     final logs = ref.watch(dailyAmalLogsProvider);
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
+    final reminders = ref.watch(dailyAmalReminderRulesProvider);
     final tokens = context.tokens;
 
     return Scaffold(
@@ -82,6 +101,9 @@ class DailyAmalScreen extends ConsumerWidget {
                       categories: dailyCategories,
                       items: dailyItems,
                       logs: dailyLogs,
+                      reminders:
+                          reminders.whenOrNull(data: (value) => value) ??
+                          const <ReminderRule>[],
                       onAddPressed: () => _showAddDailyAmalSheet(context),
                     ),
                     error: (error, _) => _ErrorCard(message: error.toString()),
@@ -248,12 +270,14 @@ class _DailyAmalDashboard extends ConsumerWidget {
     required this.categories,
     required this.items,
     required this.logs,
+    required this.reminders,
     required this.onAddPressed,
   });
 
   final List<TrackerCategory> categories;
   final List<TrackerItem> items;
   final List<DailyAmalLog> logs;
+  final List<ReminderRule> reminders;
   final VoidCallback onAddPressed;
 
   @override
@@ -261,6 +285,9 @@ class _DailyAmalDashboard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final selectedCategoryId = ref.watch(selectedDailyAmalCategoryProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
     final activeCategoryIds = items.map((item) => item.categoryId).toSet();
     final categoriesWithItems = categories
         .where((category) => activeCategoryIds.contains(category.id))
@@ -315,6 +342,11 @@ class _DailyAmalDashboard extends ConsumerWidget {
               isFirst: i == 0,
               isLast: i == visibleItems.length - 1,
               onEdit: () => _showEditItemSheet(context, visibleItems[i]),
+              onReminder: () => _showReminderSheet(
+                context,
+                visibleItems[i],
+                remindersByItemId[visibleItems[i].id],
+              ),
               onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
               onChanged: (value) {
                 ref
@@ -338,6 +370,20 @@ class _DailyAmalDashboard extends ConsumerWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => AddDailyAmalSheet(item: item),
+    );
+  }
+
+  Future<void> _showReminderSheet(
+    BuildContext context,
+    TrackerItem item,
+    ReminderRule? reminder,
+  ) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) =>
+          DailyAmalReminderSheet(item: item, reminder: reminder),
     );
   }
 
@@ -367,6 +413,7 @@ class _TimelineAmalItem extends StatelessWidget {
     required this.isFirst,
     required this.isLast,
     required this.onEdit,
+    required this.onReminder,
     required this.onRemove,
     required this.onChanged,
   });
@@ -377,6 +424,7 @@ class _TimelineAmalItem extends StatelessWidget {
   final bool isFirst;
   final bool isLast;
   final VoidCallback onEdit;
+  final VoidCallback onReminder;
   final VoidCallback onRemove;
   final ValueChanged<bool> onChanged;
 
@@ -463,13 +511,28 @@ class _TimelineAmalItem extends StatelessWidget {
                                   decorationColor: tokens.amal,
                                 ),
                               ),
-                              if ((category?.name ?? '').isNotEmpty) ...[
+                              if ((category?.name ?? '').isNotEmpty ||
+                                  item.reminderEnabled) ...[
                                 const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  category!.name,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
+                                Wrap(
+                                  spacing: AppSpacing.sm,
+                                  runSpacing: AppSpacing.xs,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    if ((category?.name ?? '').isNotEmpty)
+                                      Text(
+                                        category!.name,
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    if (item.reminderEnabled)
+                                      Icon(
+                                        Icons.notifications_active_outlined,
+                                        size: 16,
+                                        color: tokens.amal,
+                                      ),
+                                  ],
                                 ),
                               ],
                             ],
@@ -495,6 +558,8 @@ class _TimelineAmalItem extends StatelessWidget {
                             switch (action) {
                               case _DailyAmalItemAction.edit:
                                 onEdit();
+                              case _DailyAmalItemAction.reminder:
+                                onReminder();
                               case _DailyAmalItemAction.remove:
                                 onRemove();
                             }
@@ -503,6 +568,10 @@ class _TimelineAmalItem extends StatelessWidget {
                             PopupMenuItem(
                               value: _DailyAmalItemAction.edit,
                               child: Text(l10n.edit),
+                            ),
+                            PopupMenuItem(
+                              value: _DailyAmalItemAction.reminder,
+                              child: Text(l10n.reminder),
                             ),
                             PopupMenuItem(
                               value: _DailyAmalItemAction.remove,
@@ -620,7 +689,7 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-enum _DailyAmalItemAction { edit, remove }
+enum _DailyAmalItemAction { edit, reminder, remove }
 
 class _DailyAmalProgressHero extends StatelessWidget {
   const _DailyAmalProgressHero({required this.completed, required this.total});
@@ -1366,6 +1435,247 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   }
 }
 
+class DailyAmalReminderSheet extends ConsumerStatefulWidget {
+  const DailyAmalReminderSheet({
+    required this.item,
+    required this.reminder,
+    super.key,
+  });
+
+  final TrackerItem item;
+  final ReminderRule? reminder;
+
+  @override
+  ConsumerState<DailyAmalReminderSheet> createState() =>
+      _DailyAmalReminderSheetState();
+}
+
+class _DailyAmalReminderSheetState
+    extends ConsumerState<DailyAmalReminderSheet> {
+  late TimeOfDay _selectedTime;
+  final Set<int> _selectedDays = {};
+  bool _saving = false;
+
+  bool get _hasEnabledReminder => widget.reminder?.isEnabled ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    final reminder = widget.reminder;
+    _selectedTime = reminder?.hour == null || reminder?.minute == null
+        ? TimeOfDay.now()
+        : TimeOfDay(hour: reminder!.hour!, minute: reminder.minute!);
+    _selectedDays.addAll(decodeReminderDaysOfWeek(reminder?.daysOfWeek));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+    final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: tokens.amal.withValues(alpha: 0.12),
+                  foregroundColor: tokens.amal,
+                  child: const Icon(Icons.notifications_active_outlined),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _hasEnabledReminder
+                            ? l10n.editReminder
+                            : l10n.addReminder,
+                        style: textTheme.titleLarge?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        widget.item.title,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.schedule_rounded),
+              title: Text(l10n.reminderTime),
+              subtitle: Text(_selectedTime.format(context)),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: _pickTime,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.repeatDays,
+              style: textTheme.titleSmall?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                FilterChip(
+                  label: Text(l10n.everyDay),
+                  selected: _selectedDays.isEmpty,
+                  onSelected: (_) {
+                    setState(_selectedDays.clear);
+                  },
+                ),
+                for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+                  FilterChip(
+                    label: Text(_weekdayLabel(context, day)),
+                    selected: _selectedDays.contains(day),
+                    onSelected: (selected) {
+                      setState(() {
+                        if (selected) {
+                          _selectedDays.add(day);
+                        } else {
+                          _selectedDays.remove(day);
+                        }
+                      });
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            if (_hasEnabledReminder) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _saving ? null : _disableReminder,
+                  icon: const Icon(Icons.notifications_off_outlined),
+                  label: Text(l10n.removeReminder),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _saving ? null : Navigator.of(context).pop,
+                    child: Text(l10n.cancel),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: _saving ? null : _saveReminder,
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: Text(l10n.save),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickTime() async {
+    final selected = await showTimePicker(
+      context: context,
+      initialTime: _selectedTime,
+    );
+    if (selected != null) {
+      setState(() => _selectedTime = selected);
+    }
+  }
+
+  Future<void> _saveReminder() async {
+    setState(() => _saving = true);
+
+    final service = ref.read(reminderNotificationServiceProvider);
+    final permissionGranted = await service.requestNotificationPermission();
+    if (!mounted) {
+      return;
+    }
+    if (!permissionGranted) {
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).reminderBlocked)),
+      );
+      return;
+    }
+
+    final rule = await ref
+        .read(reminderRepositoryProvider)
+        .saveFixedTimeReminder(
+          targetType: ReminderTargetType.trackerItem,
+          targetId: widget.item.id,
+          title: widget.item.title,
+          hour: _selectedTime.hour,
+          minute: _selectedTime.minute,
+          daysOfWeek: _selectedDays.toList(growable: false),
+        );
+    await service.scheduleReminder(rule);
+
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
+    );
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _disableReminder() async {
+    setState(() => _saving = true);
+
+    final reminder = widget.reminder;
+    if (reminder != null) {
+      await ref
+          .read(reminderRepositoryProvider)
+          .disableReminderForTarget(
+            targetType: ReminderTargetType.trackerItem,
+            targetId: widget.item.id,
+          );
+      await ref
+          .read(reminderNotificationServiceProvider)
+          .cancelReminder(reminder);
+    }
+
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
+    );
+    Navigator.of(context).pop();
+  }
+}
+
+String _weekdayLabel(BuildContext context, int weekday) {
+  final labels = MaterialLocalizations.of(context).narrowWeekdays;
+  return labels[weekday % DateTime.daysPerWeek];
+}
+
 Future<void> _showPresetSheet({
   required BuildContext context,
   required List<TrackerCategory> categories,
@@ -1679,6 +1989,8 @@ class _CategoryManagementTile extends ConsumerWidget {
                       .read(trackerRepositoryProvider)
                       .archiveCategory(category.id);
                 }
+              case _DailyAmalItemAction.reminder:
+                break;
             }
           },
           itemBuilder: (context) => [

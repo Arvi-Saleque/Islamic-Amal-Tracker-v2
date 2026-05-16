@@ -653,6 +653,36 @@ class AppLocalizationsBn extends AppLocalizations {
   String get needsReflection => 'ভাবনার প্রয়োজন';
 
   @override
+  String get reminder => 'রিমাইন্ডার';
+
+  @override
+  String get addReminder => 'রিমাইন্ডার যোগ করুন';
+
+  @override
+  String get editReminder => 'রিমাইন্ডার সম্পাদনা করুন';
+
+  @override
+  String get removeReminder => 'রিমাইন্ডার সরান';
+
+  @override
+  String get reminderTime => 'রিমাইন্ডারের সময়';
+
+  @override
+  String get repeatDays => 'কোন দিনগুলোতে';
+
+  @override
+  String get everyDay => 'প্রতিদিন';
+
+  @override
+  String get reminderSaved => 'রিমাইন্ডার সেভ হয়েছে';
+
+  @override
+  String get reminderRemoved => 'রিমাইন্ডার সরানো হয়েছে';
+
+  @override
+  String get reminderBlocked => 'নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।';
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

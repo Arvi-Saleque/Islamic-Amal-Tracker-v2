@@ -297,6 +297,16 @@
   "struggled": "কষ্ট হয়েছে",
   "repented": "তাওবা করেছেন",
   "needsReflection": "ভাবনার প্রয়োজন",
+  "reminder": "রিমাইন্ডার",
+  "addReminder": "রিমাইন্ডার যোগ করুন",
+  "editReminder": "রিমাইন্ডার সম্পাদনা করুন",
+  "removeReminder": "রিমাইন্ডার সরান",
+  "reminderTime": "রিমাইন্ডারের সময়",
+  "repeatDays": "কোন দিনগুলোতে",
+  "everyDay": "প্রতিদিন",
+  "reminderSaved": "রিমাইন্ডার সেভ হয়েছে",
+  "reminderRemoved": "রিমাইন্ডার সরানো হয়েছে",
+  "reminderBlocked": "নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।",
   "cancel": "বাতিল",
   "save": "সেভ"
 }

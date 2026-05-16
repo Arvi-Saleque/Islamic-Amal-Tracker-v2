@@ -23,6 +23,8 @@ This file must be updated after every implementation session.
 - Daily Amal items and categories can be created, edited, and removed from the UI while preserving old logs internally.
 - Daily Amal has optional preset packs for quickly adding starter routines.
 - Daily Amal screen has been visually redesigned: centered header with subtitle and tune menu (presets + manage categories), pill-style category chips with icons, decorated progress hero card with mosque silhouette + gradient progress bar with star marker, timeline-style item list (connector line + circular check + icon avatar + status pill), and a large gradient "Add new amal" pill button replaces the FAB. All visuals use theme tokens and `ColorScheme` so they adapt across the 10 themes.
+- Dua library, Reading tracker, and private Reflection/Gunah tracker are implemented with local repositories, localized UI, and tests.
+- Local reminder foundation is implemented with a sync-ready reminder table, Android notification scheduling, and Daily Amal reminder controls.
 
 ## Key Product Decisions
 
@@ -39,7 +41,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Start the Dua or Reading tracker next, depending on whether curated dua content or reading progress should be prioritized.
+Extend reminders to Dhikr, Reading, Reflection, and Dua, then start the reports/streaks phase.
 
 ## Work Log
 
@@ -160,3 +162,11 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Added English and Bangla localization keys for Reflection and regenerated localization classes.
 - Added repository test coverage for reflection status saving, resistance count clamping, private default, and sync-ready state.
 - Verification completed after Reflection tracker work: `flutter analyze` passed and `flutter test` passed.
+- Local reminder foundation is implemented with a sync-ready `reminder_rules` table, fixed-time schedule type, optional weekday repetition, target type/id links, tone metadata, and Drift schema v3 migration.
+- Added `ReminderRepository` with save/update/disable flows for fixed-time reminders and tracker item `reminderEnabled` flag synchronization.
+- Added Android local notification foundation using `flutter_local_notifications`, `timezone`, and `flutter_timezone`; app startup initializes notification/timezone services without prompting, and scheduling requests notification permission only when saving a reminder.
+- Added Android manifest receivers for scheduled notifications, boot rescheduling support, desugaring config, and disabled Kotlin incremental compilation to avoid cross-drive cache errors from the timezone plugin on this Windows workspace.
+- Wired Daily Amal item menus to a reminder sheet with time picker, every-day/weekday chips, save, and remove reminder actions; saved reminders schedule local notifications and show a reminder icon on checklist rows.
+- Added English and Bangla localization keys for the reminder UI and regenerated localization classes.
+- Added reminder repository tests covering save, update-without-duplicate, disable, tracker item flag clearing, and invalid time rejection.
+- Verification completed after reminder foundation work: `flutter analyze` passed, `flutter test` passed, and `flutter build apk --debug` produced `build\app\outputs\flutter-apk\app-debug.apk`.

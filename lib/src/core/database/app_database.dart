@@ -22,6 +22,7 @@ part 'app_database.g.dart';
     DuaCategories,
     DuaEntries,
     DuaUserStates,
+    ReminderRules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -30,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,6 +40,9 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(duaCategories);
         await migrator.createTable(duaEntries);
         await migrator.createTable(duaUserStates);
+      }
+      if (from < 3) {
+        await migrator.createTable(reminderRules);
       }
     },
   );
@@ -315,4 +319,32 @@ class DuaUserStates extends Table {
 
   @override
   List<String> get customConstraints => ['UNIQUE(dua_id)'];
+}
+
+class ReminderRules extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get targetType => text()();
+  TextColumn get targetId => text()();
+  TextColumn get title => text()();
+  TextColumn get scheduleType =>
+      text().withDefault(Constant(ReminderScheduleType.fixedTime.value))();
+  IntColumn get hour => integer().nullable()();
+  IntColumn get minute => integer().nullable()();
+  TextColumn get daysOfWeek => text().nullable()();
+  TextColumn get tone =>
+      text().withDefault(Constant(ReminderTone.gentle.value))();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(target_type, target_id)'];
 }

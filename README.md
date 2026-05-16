@@ -39,12 +39,16 @@ The Flutter foundation has started directly in this repository root.
 - Today screen reads seeded local prayer/category data.
 - Prayer tracker screen is data-backed with date navigation, fixed five prayer logs, fard status tracking, jamaat/alone, sunnah before/after, Witr, notes, progress summary, and a theme-token Islamic visual style.
 - Dhikr tracker screen is data-backed with date navigation, custom dhikr items, optional targets, quick counter actions, reset, edit/remove flows, and theme-token progress UI.
+- Dua library is data-backed with curated offline Quranic duas, categories, search, favorites, detail sheets, source metadata, and personal notes.
+- Reading tracker is data-backed with date navigation, reading plans, flexible units/types, daily progress logging, notes, and remove flows.
+- Reflection tracker is data-backed with private, mercy-focused growth items, daily status logging, resistance count, notes, and local-first privacy defaults.
 - Daily Amal screen lists local checkbox items.
 - Add Daily Amal bottom sheet creates local checkbox tracker items.
 - Daily Amal checkbox changes are stored in local daily logs.
 - Daily Amal is now a checklist-first screen with overall progress and optional category filters only for categories that contain active items.
 - Daily Amal supports custom item/category create/edit flows, user-facing Remove actions, and soft-delete history preservation internally.
 - Daily Amal includes optional preset packs for quickly adding starter routines.
+- Local reminder foundation with a sync-ready reminder table, Android local notifications, timezone-aware scheduling, and Daily Amal reminder controls.
 - Tests for database seeds, repositories, and the settings/theme shell.
 
 ## Development Commands
@@ -71,4 +75,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation, local database schema, repository layer, a data-backed Today screen, a complete checklist-first Daily Amal flow, and a styled Prayer tracker screen. The next major step is the Dhikr tracker.
+Implementation has begun with the mobile app foundation, local database schema, repository layer, data-backed Today, Prayer, Daily Amal, Dhikr, Dua, Reading, Reflection, and the first local reminder flow for Daily Amal. The next major step is extending reminders across the remaining tracker sections, then reports and streaks.
