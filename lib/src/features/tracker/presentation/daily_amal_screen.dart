@@ -86,15 +86,6 @@ class DailyAmalScreen extends ConsumerWidget {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () => _showManageCategoriesSheet(context),
-                icon: const Icon(Icons.tune_rounded),
-                label: Text(l10n.manageCategories),
-              ),
-            ),
             const SizedBox(height: AppSpacing.xl),
             items.when(
               data: (dailyItems) {
@@ -130,15 +121,6 @@ class DailyAmalScreen extends ConsumerWidget {
       builder: (context) => const AddDailyAmalSheet(),
     );
   }
-
-  Future<void> _showManageCategoriesSheet(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => const ManageDailyAmalCategoriesSheet(),
-    );
-  }
 }
 
 class _DailyAmalDashboard extends ConsumerWidget {
@@ -159,45 +141,49 @@ class _DailyAmalDashboard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final selectedCategoryId = ref.watch(selectedDailyAmalCategoryProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
-    final visibleItems = selectedCategoryId == null
+    final activeCategoryIds = items.map((item) => item.categoryId).toSet();
+    final categoriesWithItems = categories
+        .where((category) => activeCategoryIds.contains(category.id))
+        .toList(growable: false);
+    final effectiveSelectedCategoryId =
+        selectedCategoryId != null &&
+            activeCategoryIds.contains(selectedCategoryId)
+        ? selectedCategoryId
+        : null;
+    final visibleItems = effectiveSelectedCategoryId == null
         ? items
         : items
-              .where((item) => item.categoryId == selectedCategoryId)
+              .where((item) => item.categoryId == effectiveSelectedCategoryId)
               .toList(growable: false);
     final totalCompleted = _completedCount(items, logsByItemId);
-    final selectedCategory = selectedCategoryId == null
+    final selectedCategory = effectiveSelectedCategoryId == null
         ? null
-        : _findCategory(categories, selectedCategoryId);
+        : _findCategory(categories, effectiveSelectedCategoryId);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
-        const SizedBox(height: AppSpacing.lg),
-        _CategoryFilterChips(
-          categories: categories,
-          selectedCategoryId: selectedCategoryId,
-          onSelected: (categoryId) {
-            ref
-                .read(selectedDailyAmalCategoryProvider.notifier)
-                .select(categoryId);
-          },
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          l10n.categoryProgress,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
         const SizedBox(height: AppSpacing.md),
-        for (final category in categories) ...[
-          _CategoryProgressCard(
-            category: category,
-            stats: _categoryStats(category, items, logsByItemId),
+        _DailyAmalActionsRow(
+          onAddPressed: onAddPressed,
+          onPresetPressed: () => _showPresetSheet(
+            context: context,
+            categories: categories,
+            existingItems: items,
           ),
-          const SizedBox(height: AppSpacing.md),
+        ),
+        if (categoriesWithItems.length > 1) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _CategoryFilterChips(
+            categories: categoriesWithItems,
+            selectedCategoryId: effectiveSelectedCategoryId,
+            onSelected: (categoryId) {
+              ref
+                  .read(selectedDailyAmalCategoryProvider.notifier)
+                  .select(categoryId);
+            },
+          ),
         ],
         const SizedBox(height: AppSpacing.lg),
         Text(
@@ -211,9 +197,16 @@ class _DailyAmalDashboard extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         if (items.isEmpty)
-          _DailyAmalEmptyState(onAddPressed: onAddPressed)
+          _DailyAmalEmptyState(
+            onAddPressed: onAddPressed,
+            onPresetPressed: () => _showPresetSheet(
+              context: context,
+              categories: categories,
+              existingItems: items,
+            ),
+          )
         else if (visibleItems.isEmpty)
-          _NoItemsInCategoryCard(onAddPressed: onAddPressed)
+          _NoItemsInCategoryCard()
         else
           for (final item in visibleItems) ...[
             _DailyAmalItemCard(
@@ -221,7 +214,7 @@ class _DailyAmalDashboard extends ConsumerWidget {
               category: _findCategory(categories, item.categoryId),
               isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
               onEdit: () => _showEditItemSheet(context, item),
-              onArchive: () => _confirmArchiveItem(context, ref, item),
+              onRemove: () => _confirmRemoveItem(context, ref, item),
               onChanged: (value) {
                 ref
                     .read(trackerRepositoryProvider)
@@ -248,7 +241,7 @@ class _DailyAmalDashboard extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmArchiveItem(
+  Future<void> _confirmRemoveItem(
     BuildContext context,
     WidgetRef ref,
     TrackerItem item,
@@ -272,7 +265,7 @@ class _DailyAmalItemCard extends StatelessWidget {
     required this.category,
     required this.isCompleted,
     required this.onEdit,
-    required this.onArchive,
+    required this.onRemove,
     required this.onChanged,
   });
 
@@ -280,7 +273,7 @@ class _DailyAmalItemCard extends StatelessWidget {
   final TrackerCategory? category;
   final bool isCompleted;
   final VoidCallback onEdit;
-  final VoidCallback onArchive;
+  final VoidCallback onRemove;
   final ValueChanged<bool?> onChanged;
 
   @override
@@ -354,8 +347,8 @@ class _DailyAmalItemCard extends StatelessWidget {
                   switch (action) {
                     case _DailyAmalItemAction.edit:
                       onEdit();
-                    case _DailyAmalItemAction.archive:
-                      onArchive();
+                    case _DailyAmalItemAction.remove:
+                      onRemove();
                   }
                 },
                 itemBuilder: (context) => [
@@ -364,7 +357,7 @@ class _DailyAmalItemCard extends StatelessWidget {
                     child: Text(AppLocalizations.of(context).edit),
                   ),
                   PopupMenuItem(
-                    value: _DailyAmalItemAction.archive,
+                    value: _DailyAmalItemAction.remove,
                     child: Text(AppLocalizations.of(context).archive),
                   ),
                 ],
@@ -377,7 +370,7 @@ class _DailyAmalItemCard extends StatelessWidget {
   }
 }
 
-enum _DailyAmalItemAction { edit, archive }
+enum _DailyAmalItemAction { edit, remove }
 
 class _DailyAmalProgressHero extends StatelessWidget {
   const _DailyAmalProgressHero({required this.completed, required this.total});
@@ -485,6 +478,54 @@ class _DailyAmalProgressHero extends StatelessWidget {
   }
 }
 
+class _DailyAmalActionsRow extends StatelessWidget {
+  const _DailyAmalActionsRow({
+    required this.onAddPressed,
+    required this.onPresetPressed,
+  });
+
+  final VoidCallback onAddPressed;
+  final VoidCallback onPresetPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final presetButton = OutlinedButton.icon(
+      onPressed: onPresetPressed,
+      icon: const Icon(Icons.auto_awesome_rounded),
+      label: FittedBox(child: Text(l10n.addFromPresets)),
+    );
+    final addButton = FilledButton.icon(
+      onPressed: onAddPressed,
+      icon: const Icon(Icons.add),
+      label: FittedBox(child: Text(l10n.addDailyAmal)),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 420) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              presetButton,
+              const SizedBox(height: AppSpacing.sm),
+              addButton,
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: presetButton),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: addButton),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _CategoryFilterChips extends StatelessWidget {
   const _CategoryFilterChips({
     required this.categories,
@@ -533,87 +574,8 @@ class _CategoryFilterChips extends StatelessWidget {
   }
 }
 
-class _CategoryProgressCard extends StatelessWidget {
-  const _CategoryProgressCard({required this.category, required this.stats});
-
-  final TrackerCategory category;
-  final _CategoryStats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: tokens.amal.withValues(alpha: 0.12),
-                  foregroundColor: tokens.amal,
-                  child: Icon(_iconForKey(category.iconKey)),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    category.name,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${stats.completed}/${stats.total}',
-                  style: textTheme.titleMedium?.copyWith(
-                    color: stats.total == 0
-                        ? colorScheme.onSurfaceVariant
-                        : tokens.amal,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: LinearProgressIndicator(
-                minHeight: 8,
-                value: stats.progress,
-                color: tokens.amal,
-                backgroundColor: tokens.outlineSubtle,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                l10n.categoryProgressValue(
-                  stats.completed,
-                  stats.total,
-                  (stats.progress * 100).round(),
-                ),
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _NoItemsInCategoryCard extends StatelessWidget {
-  const _NoItemsInCategoryCard({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
+  const _NoItemsInCategoryCard();
 
   @override
   Widget build(BuildContext context) {
@@ -633,7 +595,6 @@ class _NoItemsInCategoryCard extends StatelessWidget {
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
             ),
-            TextButton(onPressed: onAddPressed, child: Text(l10n.addDailyAmal)),
           ],
         ),
       ),
@@ -642,9 +603,13 @@ class _NoItemsInCategoryCard extends StatelessWidget {
 }
 
 class _DailyAmalEmptyState extends StatelessWidget {
-  const _DailyAmalEmptyState({required this.onAddPressed});
+  const _DailyAmalEmptyState({
+    required this.onAddPressed,
+    required this.onPresetPressed,
+  });
 
   final VoidCallback onAddPressed;
+  final VoidCallback onPresetPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -677,10 +642,9 @@ class _DailyAmalEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: onAddPressed,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addDailyAmal),
+            _DailyAmalActionsRow(
+              onAddPressed: onAddPressed,
+              onPresetPressed: onPresetPressed,
             ),
           ],
         ),
@@ -766,22 +730,33 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                       _selectedCategoryId ??
                       (categoryList.isEmpty ? null : categoryList.first.id);
 
-                  return DropdownButtonFormField<String>(
-                    initialValue: selectedValue,
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final category in categoryList)
-                        DropdownMenuItem(
-                          value: category.id,
-                          child: Text(category.name),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedValue,
+                        decoration: InputDecoration(
+                          labelText: l10n.category,
+                          border: const OutlineInputBorder(),
                         ),
+                        items: [
+                          for (final category in categoryList)
+                            DropdownMenuItem(
+                              value: category.id,
+                              child: Text(category.name),
+                            ),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedCategoryId = value);
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      TextButton.icon(
+                        onPressed: () => _showManageCategoriesSheet(context),
+                        icon: const Icon(Icons.tune_rounded),
+                        label: Text(l10n.manageCategories),
+                      ),
                     ],
-                    onChanged: (value) {
-                      setState(() => _selectedCategoryId = value);
-                    },
                   );
                 },
                 error: (error, _) => _ErrorCard(message: error.toString()),
@@ -858,6 +833,209 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
       Navigator.of(context).pop();
     }
   }
+}
+
+Future<void> _showPresetSheet({
+  required BuildContext context,
+  required List<TrackerCategory> categories,
+  required List<TrackerItem> existingItems,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => _DailyAmalPresetSheet(
+      categories: categories,
+      existingItems: existingItems,
+    ),
+  );
+}
+
+class _DailyAmalPresetSheet extends ConsumerWidget {
+  const _DailyAmalPresetSheet({
+    required this.categories,
+    required this.existingItems,
+  });
+
+  final List<TrackerCategory> categories;
+  final List<TrackerItem> existingItems;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final packs = _presetPacks(l10n);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.presets,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          for (final pack in packs) ...[
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded),
+                title: Text(pack.title),
+                subtitle: Text(pack.description),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _applyPreset(context, ref, pack),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _applyPreset(
+    BuildContext context,
+    WidgetRef ref,
+    _DailyAmalPresetPack pack,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final repository = ref.read(trackerRepositoryProvider);
+    final categoryIdsByName = {
+      for (final category in categories)
+        category.name.toLowerCase(): category.id,
+    };
+    final existingTitles = {
+      for (final item in existingItems) item.title.trim().toLowerCase(),
+    };
+
+    for (final presetItem in pack.items) {
+      final normalizedTitle = presetItem.title.trim().toLowerCase();
+      if (existingTitles.contains(normalizedTitle)) {
+        continue;
+      }
+
+      final normalizedCategory = presetItem.categoryName.toLowerCase();
+      final categoryId =
+          categoryIdsByName[normalizedCategory] ??
+          await repository.createCategory(
+            section: TrackerSection.dailyAmal,
+            name: presetItem.categoryName,
+            iconKey: presetItem.iconKey,
+            colorToken: 'amal',
+          );
+      categoryIdsByName[normalizedCategory] = categoryId;
+
+      await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: presetItem.title,
+        trackerType: TrackerType.boolean,
+        iconKey: presetItem.iconKey,
+        colorToken: 'amal',
+      );
+      existingTitles.add(normalizedTitle);
+    }
+
+    if (context.mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.presetAdded)));
+    }
+  }
+}
+
+List<_DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
+  return [
+    _DailyAmalPresetPack(
+      title: l10n.presetBeginnerDailyAmal,
+      description: l10n.presetBeginnerDailyAmalDescription,
+      items: const [
+        _DailyAmalPresetItem(
+          title: 'Use miswak',
+          categoryName: 'Miswak',
+          iconKey: 'checklist',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Read Surah Mulk',
+          categoryName: 'Quran',
+          iconKey: 'menu_book',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Make dua for parents',
+          categoryName: 'Dua',
+          iconKey: 'checklist',
+        ),
+      ],
+    ),
+    _DailyAmalPresetPack(
+      title: l10n.presetSunnahRoutine,
+      description: l10n.presetSunnahRoutineDescription,
+      items: const [
+        _DailyAmalPresetItem(
+          title: 'Morning azkar',
+          categoryName: 'Masnun Amal',
+          iconKey: 'repeat',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Evening azkar',
+          categoryName: 'Masnun Amal',
+          iconKey: 'repeat',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Two rakah nafl',
+          categoryName: 'Nafl Prayer',
+          iconKey: 'checklist',
+        ),
+      ],
+    ),
+    _DailyAmalPresetPack(
+      title: l10n.presetQuranStarter,
+      description: l10n.presetQuranStarterDescription,
+      items: const [
+        _DailyAmalPresetItem(
+          title: 'Read one page Quran',
+          categoryName: 'Quran',
+          iconKey: 'menu_book',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Review a short surah',
+          categoryName: 'Quran',
+          iconKey: 'menu_book',
+        ),
+        _DailyAmalPresetItem(
+          title: 'Listen to Quran recitation',
+          categoryName: 'Quran',
+          iconKey: 'menu_book',
+        ),
+      ],
+    ),
+  ];
+}
+
+class _DailyAmalPresetPack {
+  const _DailyAmalPresetPack({
+    required this.title,
+    required this.description,
+    required this.items,
+  });
+
+  final String title;
+  final String description;
+  final List<_DailyAmalPresetItem> items;
+}
+
+class _DailyAmalPresetItem {
+  const _DailyAmalPresetItem({
+    required this.title,
+    required this.categoryName,
+    required this.iconKey,
+  });
+
+  final String title;
+  final String categoryName;
+  final String iconKey;
 }
 
 class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
@@ -959,7 +1137,7 @@ class _CategoryManagementTile extends ConsumerWidget {
                   builder: (context) =>
                       AddEditDailyAmalCategorySheet(category: category),
                 );
-              case _DailyAmalItemAction.archive:
+              case _DailyAmalItemAction.remove:
                 final confirmed = await _showConfirmDialog(
                   context: context,
                   title: l10n.archiveCategoryTitle,
@@ -978,7 +1156,7 @@ class _CategoryManagementTile extends ConsumerWidget {
               child: Text(l10n.edit),
             ),
             PopupMenuItem(
-              value: _DailyAmalItemAction.archive,
+              value: _DailyAmalItemAction.remove,
               child: Text(l10n.archive),
             ),
           ],
@@ -1112,6 +1290,15 @@ class _AddEditDailyAmalCategorySheetState
   }
 }
 
+Future<void> _showManageCategoriesSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => const ManageDailyAmalCategoriesSheet(),
+  );
+}
+
 class _LoadingCard extends StatelessWidget {
   const _LoadingCard();
 
@@ -1173,19 +1360,6 @@ int _completedCount(
       .length;
 }
 
-_CategoryStats _categoryStats(
-  TrackerCategory category,
-  List<TrackerItem> items,
-  Map<String, DailyAmalLog> logsByItemId,
-) {
-  final categoryItems = items
-      .where((item) => item.categoryId == category.id)
-      .toList(growable: false);
-  final completed = _completedCount(categoryItems, logsByItemId);
-
-  return _CategoryStats(completed: completed, total: categoryItems.length);
-}
-
 IconData _iconForKey(String iconKey) {
   return switch (iconKey) {
     'repeat' => Icons.repeat_rounded,
@@ -1194,15 +1368,6 @@ IconData _iconForKey(String iconKey) {
     'school' => Icons.school_outlined,
     _ => Icons.checklist_rounded,
   };
-}
-
-class _CategoryStats {
-  const _CategoryStats({required this.completed, required this.total});
-
-  final int completed;
-  final int total;
-
-  double get progress => total == 0 ? 0 : completed / total;
 }
 
 Future<bool> _showConfirmDialog({

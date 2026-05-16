@@ -60,6 +60,17 @@ class TrackerRepository {
     return query.watch();
   }
 
+  Future<List<TrackerItem>> getItems(TrackerSection section) {
+    final query = _database.select(_database.trackerItems)
+      ..where(
+        (item) =>
+            item.section.equals(section.value) & item.isArchived.equals(false),
+      )
+      ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
+
+    return query.get();
+  }
+
   Stream<List<DailyAmalLog>> watchDailyAmalLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.dailyAmalLogs)

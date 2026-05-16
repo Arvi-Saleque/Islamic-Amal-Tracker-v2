@@ -47,9 +47,9 @@
   "categoryNameRequired": "ক্যাটাগরির নাম লিখুন",
   "defaultCategory": "ডিফল্ট ক্যাটাগরি",
   "edit": "সম্পাদনা",
-  "archive": "আর্কাইভ",
-  "archiveItemTitle": "আমল আর্কাইভ করবেন?",
-  "archiveItemMessage": "{itemName} আর্কাইভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
+  "archive": "রিমুভ",
+  "archiveItemTitle": "আমল রিমুভ করবেন?",
+  "archiveItemMessage": "{itemName} চেকলিস্ট থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
   "@archiveItemMessage": {
     "placeholders": {
       "itemName": {
@@ -57,8 +57,8 @@
       }
     }
   },
-  "archiveCategoryTitle": "ক্যাটাগরি আর্কাইভ করবেন?",
-  "archiveCategoryMessage": "{categoryName} আর্কাইভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
+  "archiveCategoryTitle": "ক্যাটাগরি রিমুভ করবেন?",
+  "archiveCategoryMessage": "{categoryName} রিমুভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
   "@archiveCategoryMessage": {
     "placeholders": {
       "categoryName": {
@@ -72,6 +72,15 @@
   "categoryProgress": "ক্যাটাগরি অগ্রগতি",
   "dailyChecklist": "দৈনিক চেকলিস্ট",
   "noItemsInCategory": "এই ক্যাটাগরিতে এখনো কোনো আইটেম নেই।",
+  "addFromPresets": "প্রিসেট থেকে যোগ করুন",
+  "presets": "প্রিসেট",
+  "presetAdded": "প্রিসেট আপনার চেকলিস্টে যোগ হয়েছে",
+  "presetBeginnerDailyAmal": "শুরুর দৈনিক আমল",
+  "presetBeginnerDailyAmalDescription": "মিসওয়াক, কুরআন ও দোয়ার হালকা স্টার্টার সেট।",
+  "presetSunnahRoutine": "সুন্নাহ রুটিন",
+  "presetSunnahRoutineDescription": "আজকার ও নফল নামাজের ব্যালান্সড রুটিন।",
+  "presetQuranStarter": "কুরআন স্টার্টার",
+  "presetQuranStarterDescription": "কুরআন পড়া ও রিভিউর সহজ চেকলিস্ট।",
   "categoryProgressValue": "{completed} এর {total} সম্পন্ন • {percent}%",
   "@categoryProgressValue": {
     "placeholders": {

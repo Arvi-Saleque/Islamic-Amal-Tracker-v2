@@ -40,8 +40,9 @@ The Flutter foundation has started directly in this repository root.
 - Daily Amal screen lists local checkbox items.
 - Add Daily Amal bottom sheet creates local checkbox tracker items.
 - Daily Amal checkbox changes are stored in local daily logs.
-- Daily Amal dashboard includes overall progress, category filters, and per-category progress bars.
-- Daily Amal items and categories support edit/archive flows while preserving history.
+- Daily Amal is now a checklist-first screen with overall progress and optional category filters only for categories that contain active items.
+- Daily Amal supports custom item/category create/edit flows, user-facing Remove actions, and soft-delete history preservation internally.
+- Daily Amal includes optional preset packs for quickly adding starter routines.
 - Tests for database seeds, repositories, and the settings/theme shell.
 
 ## Development Commands
@@ -68,4 +69,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation, local database schema, repository layer, a data-backed Today screen, and a complete Daily Amal create/edit/archive flow. The next major step is the dedicated Prayer tracker screen.
+Implementation has begun with the mobile app foundation, local database schema, repository layer, a data-backed Today screen, and a complete checklist-first Daily Amal flow. The next major step is the dedicated Prayer tracker screen.

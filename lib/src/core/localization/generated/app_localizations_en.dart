@@ -160,22 +160,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edit => 'Edit';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Remove';
 
   @override
-  String get archiveItemTitle => 'Archive amal?';
+  String get archiveItemTitle => 'Remove amal?';
 
   @override
   String archiveItemMessage(String itemName) {
-    return 'Archive $itemName? Its old history will stay safe.';
+    return 'Remove $itemName from the checklist? Old history will stay safe.';
   }
 
   @override
-  String get archiveCategoryTitle => 'Archive category?';
+  String get archiveCategoryTitle => 'Remove category?';
 
   @override
   String archiveCategoryMessage(String categoryName) {
-    return 'Archive $categoryName? Items in this category will be hidden, but old history will stay safe.';
+    return 'Remove $categoryName? Items in this category will be hidden, but old history will stay safe.';
   }
 
   @override
@@ -195,6 +195,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noItemsInCategory => 'No items in this category yet.';
+
+  @override
+  String get addFromPresets => 'Add from presets';
+
+  @override
+  String get presets => 'Presets';
+
+  @override
+  String get presetAdded => 'Preset added to your checklist';
+
+  @override
+  String get presetBeginnerDailyAmal => 'Beginner Daily Amal';
+
+  @override
+  String get presetBeginnerDailyAmalDescription =>
+      'A light starter set for miswak, Quran, and dua.';
+
+  @override
+  String get presetSunnahRoutine => 'Sunnah Routine';
+
+  @override
+  String get presetSunnahRoutineDescription =>
+      'A balanced routine for azkar and nafl prayer.';
+
+  @override
+  String get presetQuranStarter => 'Quran Starter';
+
+  @override
+  String get presetQuranStarterDescription =>
+      'A simple Quran reading and review checklist.';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {

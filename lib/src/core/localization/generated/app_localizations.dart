@@ -383,31 +383,31 @@ abstract class AppLocalizations {
   /// No description provided for @archive.
   ///
   /// In en, this message translates to:
-  /// **'Archive'**
+  /// **'Remove'**
   String get archive;
 
   /// No description provided for @archiveItemTitle.
   ///
   /// In en, this message translates to:
-  /// **'Archive amal?'**
+  /// **'Remove amal?'**
   String get archiveItemTitle;
 
   /// No description provided for @archiveItemMessage.
   ///
   /// In en, this message translates to:
-  /// **'Archive {itemName}? Its old history will stay safe.'**
+  /// **'Remove {itemName} from the checklist? Old history will stay safe.'**
   String archiveItemMessage(String itemName);
 
   /// No description provided for @archiveCategoryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Archive category?'**
+  /// **'Remove category?'**
   String get archiveCategoryTitle;
 
   /// No description provided for @archiveCategoryMessage.
   ///
   /// In en, this message translates to:
-  /// **'Archive {categoryName}? Items in this category will be hidden, but old history will stay safe.'**
+  /// **'Remove {categoryName}? Items in this category will be hidden, but old history will stay safe.'**
   String archiveCategoryMessage(String categoryName);
 
   /// No description provided for @all.
@@ -445,6 +445,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No items in this category yet.'**
   String get noItemsInCategory;
+
+  /// No description provided for @addFromPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from presets'**
+  String get addFromPresets;
+
+  /// No description provided for @presets.
+  ///
+  /// In en, this message translates to:
+  /// **'Presets'**
+  String get presets;
+
+  /// No description provided for @presetAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset added to your checklist'**
+  String get presetAdded;
+
+  /// No description provided for @presetBeginnerDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner Daily Amal'**
+  String get presetBeginnerDailyAmal;
+
+  /// No description provided for @presetBeginnerDailyAmalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A light starter set for miswak, Quran, and dua.'**
+  String get presetBeginnerDailyAmalDescription;
+
+  /// No description provided for @presetSunnahRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah Routine'**
+  String get presetSunnahRoutine;
+
+  /// No description provided for @presetSunnahRoutineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A balanced routine for azkar and nafl prayer.'**
+  String get presetSunnahRoutineDescription;
+
+  /// No description provided for @presetQuranStarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran Starter'**
+  String get presetQuranStarter;
+
+  /// No description provided for @presetQuranStarterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple Quran reading and review checklist.'**
+  String get presetQuranStarterDescription;
 
   /// No description provided for @categoryProgressValue.
   ///

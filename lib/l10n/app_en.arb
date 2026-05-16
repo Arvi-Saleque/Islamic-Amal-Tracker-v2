@@ -47,9 +47,9 @@
   "categoryNameRequired": "Enter a category name",
   "defaultCategory": "Default category",
   "edit": "Edit",
-  "archive": "Archive",
-  "archiveItemTitle": "Archive amal?",
-  "archiveItemMessage": "Archive {itemName}? Its old history will stay safe.",
+  "archive": "Remove",
+  "archiveItemTitle": "Remove amal?",
+  "archiveItemMessage": "Remove {itemName} from the checklist? Old history will stay safe.",
   "@archiveItemMessage": {
     "placeholders": {
       "itemName": {
@@ -57,8 +57,8 @@
       }
     }
   },
-  "archiveCategoryTitle": "Archive category?",
-  "archiveCategoryMessage": "Archive {categoryName}? Items in this category will be hidden, but old history will stay safe.",
+  "archiveCategoryTitle": "Remove category?",
+  "archiveCategoryMessage": "Remove {categoryName}? Items in this category will be hidden, but old history will stay safe.",
   "@archiveCategoryMessage": {
     "placeholders": {
       "categoryName": {
@@ -72,6 +72,15 @@
   "categoryProgress": "Category progress",
   "dailyChecklist": "Daily checklist",
   "noItemsInCategory": "No items in this category yet.",
+  "addFromPresets": "Add from presets",
+  "presets": "Presets",
+  "presetAdded": "Preset added to your checklist",
+  "presetBeginnerDailyAmal": "Beginner Daily Amal",
+  "presetBeginnerDailyAmalDescription": "A light starter set for miswak, Quran, and dua.",
+  "presetSunnahRoutine": "Sunnah Routine",
+  "presetSunnahRoutineDescription": "A balanced routine for azkar and nafl prayer.",
+  "presetQuranStarter": "Quran Starter",
+  "presetQuranStarterDescription": "A simple Quran reading and review checklist.",
   "categoryProgressValue": "{completed} of {total} complete • {percent}%",
   "@categoryProgressValue": {
     "placeholders": {

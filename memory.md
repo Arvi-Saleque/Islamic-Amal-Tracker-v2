@@ -17,8 +17,9 @@ This file must be updated after every implementation session.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
-- Daily Amal UI now includes overall progress, category filters, and per-category progress bars using theme tokens.
-- Daily Amal items and categories can now be created, edited, and archived while preserving old logs.
+- Daily Amal is now checklist-first with overall progress, optional category filters only for categories that contain active items, and no empty default category clutter.
+- Daily Amal items and categories can be created, edited, and removed from the UI while preserving old logs internally.
+- Daily Amal has optional preset packs for quickly adding starter routines.
 
 ## Key Product Decisions
 
@@ -90,3 +91,11 @@ Start the dedicated Prayer tracker screen using existing `PrayerRepository` logs
 - Added English and Bangla strings for Daily Amal management confirmations and forms.
 - Added repository tests for item update and category archive behavior.
 - Verification completed after Daily Amal management work: `flutter analyze` passed and `flutter test` passed.
+- Simplified Daily Amal back to a daily checklist-first UI based on latest product direction.
+- Removed the main-page category management button and kept category management inside the add/edit flow.
+- Category chips now appear only for categories that contain active checklist items; empty seeded categories are hidden from the main checklist UI.
+- Removed per-category progress cards from the main Daily Amal screen.
+- Changed frontend wording from Archive to Remove while keeping internal soft-delete/archive behavior to preserve history and future sync safety.
+- Added three optional Daily Amal preset packs: Beginner Daily Amal, Sunnah Routine, and Quran Starter.
+- Added `TrackerRepository.getItems` plus a repository test confirming removed items are hidden from active item reads.
+- Verification completed after Daily Amal simplification: `flutter analyze` passed and `flutter test` passed.

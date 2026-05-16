@@ -74,6 +74,35 @@ void main() {
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
   });
 
+  test('gets only active tracker items for a section', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final activeItemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Active amal',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    final archivedItemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Removed amal',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await repository.archiveTrackerItem(archivedItemId);
+
+    final activeItems = await repository.getItems(TrackerSection.dailyAmal);
+
+    expect(activeItems.map((item) => item.id), contains(activeItemId));
+    expect(activeItems.map((item) => item.id), isNot(contains(archivedItemId)));
+  });
+
   test('archives tracker item without deleting existing logs', () async {
     final category = (await repository.getCategories(
       TrackerSection.dailyAmal,

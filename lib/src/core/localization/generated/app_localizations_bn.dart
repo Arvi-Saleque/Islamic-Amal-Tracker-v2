@@ -159,22 +159,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get edit => 'সম্পাদনা';
 
   @override
-  String get archive => 'আর্কাইভ';
+  String get archive => 'রিমুভ';
 
   @override
-  String get archiveItemTitle => 'আমল আর্কাইভ করবেন?';
+  String get archiveItemTitle => 'আমল রিমুভ করবেন?';
 
   @override
   String archiveItemMessage(String itemName) {
-    return '$itemName আর্কাইভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+    return '$itemName চেকলিস্ট থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
   }
 
   @override
-  String get archiveCategoryTitle => 'ক্যাটাগরি আর্কাইভ করবেন?';
+  String get archiveCategoryTitle => 'ক্যাটাগরি রিমুভ করবেন?';
 
   @override
   String archiveCategoryMessage(String categoryName) {
-    return '$categoryName আর্কাইভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+    return '$categoryName রিমুভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
   }
 
   @override
@@ -194,6 +194,36 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get noItemsInCategory => 'এই ক্যাটাগরিতে এখনো কোনো আইটেম নেই।';
+
+  @override
+  String get addFromPresets => 'প্রিসেট থেকে যোগ করুন';
+
+  @override
+  String get presets => 'প্রিসেট';
+
+  @override
+  String get presetAdded => 'প্রিসেট আপনার চেকলিস্টে যোগ হয়েছে';
+
+  @override
+  String get presetBeginnerDailyAmal => 'শুরুর দৈনিক আমল';
+
+  @override
+  String get presetBeginnerDailyAmalDescription =>
+      'মিসওয়াক, কুরআন ও দোয়ার হালকা স্টার্টার সেট।';
+
+  @override
+  String get presetSunnahRoutine => 'সুন্নাহ রুটিন';
+
+  @override
+  String get presetSunnahRoutineDescription =>
+      'আজকার ও নফল নামাজের ব্যালান্সড রুটিন।';
+
+  @override
+  String get presetQuranStarter => 'কুরআন স্টার্টার';
+
+  @override
+  String get presetQuranStarterDescription =>
+      'কুরআন পড়া ও রিভিউর সহজ চেকলিস্ট।';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
