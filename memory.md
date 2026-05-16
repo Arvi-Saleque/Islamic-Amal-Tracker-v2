@@ -154,3 +154,9 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Added English and Bangla localization keys for Reading and regenerated localization classes.
 - Added repository test coverage for reading progress saving, negative value clamping, and blank note cleanup.
 - Verification completed after Reading tracker work: `flutter analyze` passed and `flutter test` passed.
+- Added private Reflection/Gunah repository support for watching daily logs and saving mercy-focused status, resistance count, private note, and local-first privacy metadata.
+- Built and routed a real Reflection tab with date navigation, progress summary, create/edit/remove reflection items, and per-day private reflection logging.
+- Reflection UI avoids shame wording and uses only the reflection/warning accent plus neutral `ColorScheme` values; no gradients, raw colors, transparent styling, or cross-feature accent tokens were introduced.
+- Added English and Bangla localization keys for Reflection and regenerated localization classes.
+- Added repository test coverage for reflection status saving, resistance count clamping, private default, and sync-ready state.
+- Verification completed after Reflection tracker work: `flutter analyze` passed and `flutter test` passed.

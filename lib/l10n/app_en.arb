@@ -7,6 +7,7 @@
   "dhikr": "Dhikr",
   "reading": "Reading",
   "dua": "Dua",
+  "reflection": "Reflection",
   "settings": "Settings",
   "todaySubtitle": "Track today's prayers, routines, and progress.",
   "prayerSubtitle": "Record fard, sunnah, jamaat, late, missed, and kaza states.",
@@ -14,6 +15,7 @@
   "dhikrSubtitle": "Count dhikr, durood, miswak, and other repeatable targets.",
   "readingSubtitle": "Track Quran, hadith, tafsir, and Islamic reading progress.",
   "duaSubtitle": "Browse curated duas and attach them to routines.",
+  "reflectionSubtitle": "Privately track growth, resistance, repentance, and notes.",
   "settingsSubtitle": "Manage language, theme, privacy, reminders, and sync.",
   "foundationStatus": "Foundation ready",
   "foundationDescription": "The app shell, routes, theme tokens, and localization are in place. Feature modules can now be added on top of this structure.",
@@ -266,6 +268,35 @@
   "tafsir": "Tafsir",
   "seerah": "Seerah",
   "islamicBook": "Islamic book",
+  "addReflection": "Add Reflection",
+  "editReflection": "Edit Reflection",
+  "reflectionName": "Reflection item name",
+  "reflectionNameRequired": "Enter a reflection item name",
+  "reflectionProgress": "Reflection progress",
+  "supportiveReflectionToday": "Supportive reflections today",
+  "reflectionList": "Reflection list",
+  "noReflectionItems": "No reflection items yet",
+  "addFirstReflection": "Add a private growth area and track it with mercy-focused notes.",
+  "logReflection": "Log reflection",
+  "privateReflectionHint": "This is private local-first reflection data. Keep notes practical and mercy-focused.",
+  "reflectionStatus": "Reflection status",
+  "resistanceCount": "Times resisted",
+  "privateNote": "Private note",
+  "removeReflectionTitle": "Remove reflection item?",
+  "removeReflectionMessage": "Remove {reflectionName} from your reflection list? Old history will stay safe.",
+  "@removeReflectionMessage": {
+    "placeholders": {
+      "reflectionName": {
+        "type": "String"
+      }
+    }
+  },
+  "notMarked": "Pending",
+  "cleanDay": "Clean day",
+  "resisted": "Resisted",
+  "struggled": "Struggled",
+  "repented": "Repented",
+  "needsReflection": "Needs reflection",
   "cancel": "Cancel",
   "save": "Save"
 }

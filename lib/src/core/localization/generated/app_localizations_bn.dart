@@ -30,6 +30,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dua => 'দোয়া';
 
   @override
+  String get reflection => 'রিফ্লেকশন';
+
+  @override
   String get settings => 'সেটিংস';
 
   @override
@@ -52,6 +55,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get duaSubtitle => 'নির্বাচিত দোয়া দেখুন এবং রুটিনে যুক্ত করুন।';
+
+  @override
+  String get reflectionSubtitle =>
+      'নিজের উন্নতি, সংযম, তাওবা এবং নোট ব্যক্তিগতভাবে রাখুন।';
 
   @override
   String get settingsSubtitle =>
@@ -574,6 +581,76 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get islamicBook => 'ইসলামিক বই';
+
+  @override
+  String get addReflection => 'রিফ্লেকশন যোগ করুন';
+
+  @override
+  String get editReflection => 'রিফ্লেকশন সম্পাদনা করুন';
+
+  @override
+  String get reflectionName => 'রিফ্লেকশন আইটেমের নাম';
+
+  @override
+  String get reflectionNameRequired => 'রিফ্লেকশন আইটেমের নাম লিখুন';
+
+  @override
+  String get reflectionProgress => 'রিফ্লেকশন অগ্রগতি';
+
+  @override
+  String get supportiveReflectionToday => 'আজকের সহায়ক রিফ্লেকশন';
+
+  @override
+  String get reflectionList => 'রিফ্লেকশন তালিকা';
+
+  @override
+  String get noReflectionItems => 'এখনো কোনো রিফ্লেকশন আইটেম নেই';
+
+  @override
+  String get addFirstReflection =>
+      'নিজের উন্নতির একটি ব্যক্তিগত ক্ষেত্র যোগ করুন এবং রহমত-কেন্দ্রিক নোট রাখুন।';
+
+  @override
+  String get logReflection => 'রিফ্লেকশন লগ করুন';
+
+  @override
+  String get privateReflectionHint =>
+      'এটি ব্যক্তিগত লোকাল-ফার্স্ট রিফ্লেকশন ডেটা। নোটকে বাস্তবসম্মত এবং রহমত-কেন্দ্রিক রাখুন।';
+
+  @override
+  String get reflectionStatus => 'রিফ্লেকশন স্ট্যাটাস';
+
+  @override
+  String get resistanceCount => 'যতবার সংযম করেছেন';
+
+  @override
+  String get privateNote => 'ব্যক্তিগত নোট';
+
+  @override
+  String get removeReflectionTitle => 'রিফ্লেকশন আইটেম রিমুভ করবেন?';
+
+  @override
+  String removeReflectionMessage(String reflectionName) {
+    return '$reflectionName রিফ্লেকশন তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+  }
+
+  @override
+  String get notMarked => 'বাকি';
+
+  @override
+  String get cleanDay => 'পরিষ্কার দিন';
+
+  @override
+  String get resisted => 'সংযম করেছেন';
+
+  @override
+  String get struggled => 'কষ্ট হয়েছে';
+
+  @override
+  String get repented => 'তাওবা করেছেন';
+
+  @override
+  String get needsReflection => 'ভাবনার প্রয়োজন';
 
   @override
   String get cancel => 'বাতিল';

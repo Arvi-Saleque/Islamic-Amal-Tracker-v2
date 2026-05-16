@@ -178,6 +178,38 @@ void main() {
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
   });
 
+  test('sets private reflection status and clamps resistance count', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.gunah,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.gunah,
+      categoryId: category.id,
+      title: 'Lower gaze',
+      trackerType: TrackerType.reflection,
+      iconKey: 'lock',
+      colorToken: 'warning',
+    );
+
+    await repository.setGunahReflection(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      status: GunahStatus.resisted,
+      resistanceCount: -2,
+      note: 'Stayed careful.',
+    );
+
+    final logs = await repository
+        .watchGunahLogsForDate(DateTime(2026, 5, 16))
+        .first;
+
+    expect(logs.single.status, GunahStatus.resisted.value);
+    expect(logs.single.resistanceCount, 0);
+    expect(logs.single.note, 'Stayed careful.');
+    expect(logs.single.isPrivate, isTrue);
+    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+  });
+
   test('gets only active tracker items for a section', () async {
     final category = (await repository.getCategories(
       TrackerSection.dailyAmal,

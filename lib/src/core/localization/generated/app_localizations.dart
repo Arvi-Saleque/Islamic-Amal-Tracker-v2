@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Dua'**
   String get dua;
 
+  /// No description provided for @reflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get reflection;
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
@@ -181,6 +187,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse curated duas and attach them to routines.'**
   String get duaSubtitle;
+
+  /// No description provided for @reflectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privately track growth, resistance, repentance, and notes.'**
+  String get reflectionSubtitle;
 
   /// No description provided for @settingsSubtitle.
   ///
@@ -1153,6 +1165,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Islamic book'**
   String get islamicBook;
+
+  /// No description provided for @addReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reflection'**
+  String get addReflection;
+
+  /// No description provided for @editReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reflection'**
+  String get editReflection;
+
+  /// No description provided for @reflectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection item name'**
+  String get reflectionName;
+
+  /// No description provided for @reflectionNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reflection item name'**
+  String get reflectionNameRequired;
+
+  /// No description provided for @reflectionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection progress'**
+  String get reflectionProgress;
+
+  /// No description provided for @supportiveReflectionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Supportive reflections today'**
+  String get supportiveReflectionToday;
+
+  /// No description provided for @reflectionList.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection list'**
+  String get reflectionList;
+
+  /// No description provided for @noReflectionItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No reflection items yet'**
+  String get noReflectionItems;
+
+  /// No description provided for @addFirstReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a private growth area and track it with mercy-focused notes.'**
+  String get addFirstReflection;
+
+  /// No description provided for @logReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Log reflection'**
+  String get logReflection;
+
+  /// No description provided for @privateReflectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is private local-first reflection data. Keep notes practical and mercy-focused.'**
+  String get privateReflectionHint;
+
+  /// No description provided for @reflectionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection status'**
+  String get reflectionStatus;
+
+  /// No description provided for @resistanceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Times resisted'**
+  String get resistanceCount;
+
+  /// No description provided for @privateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private note'**
+  String get privateNote;
+
+  /// No description provided for @removeReflectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reflection item?'**
+  String get removeReflectionTitle;
+
+  /// No description provided for @removeReflectionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {reflectionName} from your reflection list? Old history will stay safe.'**
+  String removeReflectionMessage(String reflectionName);
+
+  /// No description provided for @notMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get notMarked;
+
+  /// No description provided for @cleanDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean day'**
+  String get cleanDay;
+
+  /// No description provided for @resisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Resisted'**
+  String get resisted;
+
+  /// No description provided for @struggled.
+  ///
+  /// In en, this message translates to:
+  /// **'Struggled'**
+  String get struggled;
+
+  /// No description provided for @repented.
+  ///
+  /// In en, this message translates to:
+  /// **'Repented'**
+  String get repented;
+
+  /// No description provided for @needsReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs reflection'**
+  String get needsReflection;
 
   /// No description provided for @cancel.
   ///

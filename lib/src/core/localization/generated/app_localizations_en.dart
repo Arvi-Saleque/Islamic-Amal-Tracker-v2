@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dua => 'Dua';
 
   @override
+  String get reflection => 'Reflection';
+
+  @override
   String get settings => 'Settings';
 
   @override
@@ -53,6 +56,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duaSubtitle => 'Browse curated duas and attach them to routines.';
+
+  @override
+  String get reflectionSubtitle =>
+      'Privately track growth, resistance, repentance, and notes.';
 
   @override
   String get settingsSubtitle =>
@@ -575,6 +582,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get islamicBook => 'Islamic book';
+
+  @override
+  String get addReflection => 'Add Reflection';
+
+  @override
+  String get editReflection => 'Edit Reflection';
+
+  @override
+  String get reflectionName => 'Reflection item name';
+
+  @override
+  String get reflectionNameRequired => 'Enter a reflection item name';
+
+  @override
+  String get reflectionProgress => 'Reflection progress';
+
+  @override
+  String get supportiveReflectionToday => 'Supportive reflections today';
+
+  @override
+  String get reflectionList => 'Reflection list';
+
+  @override
+  String get noReflectionItems => 'No reflection items yet';
+
+  @override
+  String get addFirstReflection =>
+      'Add a private growth area and track it with mercy-focused notes.';
+
+  @override
+  String get logReflection => 'Log reflection';
+
+  @override
+  String get privateReflectionHint =>
+      'This is private local-first reflection data. Keep notes practical and mercy-focused.';
+
+  @override
+  String get reflectionStatus => 'Reflection status';
+
+  @override
+  String get resistanceCount => 'Times resisted';
+
+  @override
+  String get privateNote => 'Private note';
+
+  @override
+  String get removeReflectionTitle => 'Remove reflection item?';
+
+  @override
+  String removeReflectionMessage(String reflectionName) {
+    return 'Remove $reflectionName from your reflection list? Old history will stay safe.';
+  }
+
+  @override
+  String get notMarked => 'Pending';
+
+  @override
+  String get cleanDay => 'Clean day';
+
+  @override
+  String get resisted => 'Resisted';
+
+  @override
+  String get struggled => 'Struggled';
+
+  @override
+  String get repented => 'Repented';
+
+  @override
+  String get needsReflection => 'Needs reflection';
 
   @override
   String get cancel => 'Cancel';

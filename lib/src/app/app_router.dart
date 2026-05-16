@@ -39,6 +39,7 @@ enum AppRoute {
   dhikr('/dhikr', AppSection.dhikr),
   reading('/reading', AppSection.reading),
   dua('/dua', AppSection.dua),
+  reflection('/reflection', AppSection.reflection),
   settings('/settings', AppSection.settings);
 
   const AppRoute(this.path, this.section);

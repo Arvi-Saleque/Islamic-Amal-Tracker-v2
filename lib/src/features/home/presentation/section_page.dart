@@ -8,6 +8,7 @@ import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
+import '../../tracker/presentation/reflection_screen.dart';
 import '../../tracker/presentation/reading_screen.dart';
 import 'today_dashboard.dart';
 
@@ -35,6 +36,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.dua) {
       return const DuaScreen();
+    }
+    if (section == AppSection.reflection) {
+      return const ReflectionScreen();
     }
 
     final l10n = AppLocalizations.of(context);
@@ -333,6 +337,7 @@ enum AppSection {
   dhikr,
   reading,
   dua,
+  reflection,
   settings;
 
   IconData get icon {
@@ -343,6 +348,7 @@ enum AppSection {
       AppSection.dhikr => Icons.repeat_outlined,
       AppSection.reading => Icons.auto_stories_outlined,
       AppSection.dua => Icons.menu_book_outlined,
+      AppSection.reflection => Icons.shield_outlined,
       AppSection.settings => Icons.settings_outlined,
     };
   }
@@ -355,6 +361,7 @@ enum AppSection {
       AppSection.dhikr => Icons.repeat,
       AppSection.reading => Icons.auto_stories,
       AppSection.dua => Icons.menu_book,
+      AppSection.reflection => Icons.shield,
       AppSection.settings => Icons.settings,
     };
   }
@@ -367,6 +374,7 @@ enum AppSection {
       AppSection.dhikr => l10n.dhikr,
       AppSection.reading => l10n.reading,
       AppSection.dua => l10n.dua,
+      AppSection.reflection => l10n.reflection,
       AppSection.settings => l10n.settings,
     };
   }
@@ -379,6 +387,7 @@ enum AppSection {
       AppSection.dhikr => l10n.dhikrSubtitle,
       AppSection.reading => l10n.readingSubtitle,
       AppSection.dua => l10n.duaSubtitle,
+      AppSection.reflection => l10n.reflectionSubtitle,
       AppSection.settings => l10n.settingsSubtitle,
     };
   }
@@ -391,6 +400,7 @@ enum AppSection {
       AppSection.dhikr => tokens.dhikr,
       AppSection.reading => tokens.dua,
       AppSection.dua => tokens.dua,
+      AppSection.reflection => tokens.warning,
       AppSection.settings => tokens.warning,
     };
   }
