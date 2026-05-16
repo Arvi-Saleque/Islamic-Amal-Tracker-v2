@@ -82,35 +82,29 @@ class DhikrScreen extends ConsumerWidget {
     final categories = ref.watch(dhikrCategoriesProvider);
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DecoratedBox(
-        decoration: _screenBackground(context),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xl,
-            ),
-            children: [
-              _DhikrHeader(onAddPressed: () => _showAddDhikrSheet(context)),
-              const SizedBox(height: AppSpacing.lg),
-              _DhikrDateSwitcher(date: selectedDate),
-              const SizedBox(height: AppSpacing.lg),
-              items.when(
-                data: (dhikrItems) => logs.when(
-                  data: (dhikrLogs) => categories.when(
-                    data: (dhikrCategories) => _DhikrDashboard(
-                      date: selectedDate,
-                      items: dhikrItems,
-                      logs: dhikrLogs,
-                      categories: dhikrCategories,
-                      onAddPressed: () => _showAddDhikrSheet(context),
-                    ),
-                    error: (error, _) =>
-                        _DhikrErrorCard(message: error.toString()),
-                    loading: () => const _DhikrLoadingCard(),
+      backgroundColor: context.tokens.surfaceMuted,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: [
+            _DhikrHeader(onAddPressed: () => _showAddDhikrSheet(context)),
+            const SizedBox(height: AppSpacing.lg),
+            _DhikrDateSwitcher(date: selectedDate),
+            const SizedBox(height: AppSpacing.lg),
+            items.when(
+              data: (dhikrItems) => logs.when(
+                data: (dhikrLogs) => categories.when(
+                  data: (dhikrCategories) => _DhikrDashboard(
+                    date: selectedDate,
+                    items: dhikrItems,
+                    logs: dhikrLogs,
+                    categories: dhikrCategories,
+                    onAddPressed: () => _showAddDhikrSheet(context),
                   ),
                   error: (error, _) =>
                       _DhikrErrorCard(message: error.toString()),
@@ -119,8 +113,10 @@ class DhikrScreen extends ConsumerWidget {
                 error: (error, _) => _DhikrErrorCard(message: error.toString()),
                 loading: () => const _DhikrLoadingCard(),
               ),
-            ],
-          ),
+              error: (error, _) => _DhikrErrorCard(message: error.toString()),
+              loading: () => const _DhikrLoadingCard(),
+            ),
+          ],
         ),
       ),
     );
@@ -167,20 +163,15 @@ class _DhikrHeader extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      tokens.dhikr.withValues(alpha: 0.22),
-                      tokens.dhikr.withValues(alpha: 0.06),
-                    ],
-                  ),
+                  color: tokens.dhikr.withValues(alpha: 0.12),
                   border: Border.all(
-                    color: tokens.warning.withValues(alpha: 0.65),
+                    color: tokens.dhikr.withValues(alpha: 0.35),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: tokens.dhikr.withValues(alpha: 0.22),
-                      blurRadius: 22,
-                      offset: const Offset(0, 8),
+                      color: colorScheme.shadow.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -189,7 +180,7 @@ class _DhikrHeader extends StatelessWidget {
                   height: 76,
                   child: Icon(
                     Icons.motion_photos_on_rounded,
-                    color: tokens.warning,
+                    color: tokens.dhikr,
                     size: 42,
                   ),
                 ),
@@ -222,7 +213,7 @@ class _DhikrHeader extends StatelessWidget {
               _SquareIconButton(
                 icon: Icons.add_rounded,
                 tooltip: l10n.addDhikr,
-                color: tokens.warning,
+                color: tokens.dhikr,
                 onPressed: onAddPressed,
               ),
             ],
@@ -495,7 +486,7 @@ class _DhikrProgressCard extends StatelessWidget {
                       icon: Icons.flag_rounded,
                       label: l10n.targetCount,
                       value: targetCount == 0 ? l10n.noTarget : '$targetCount',
-                      color: tokens.warning,
+                      color: tokens.dhikr,
                     ),
                   ],
                 ),
@@ -655,7 +646,7 @@ class _CounterButtons extends StatelessWidget {
           child: _CounterButton(
             label: '-1',
             icon: Icons.remove_rounded,
-            color: tokens.warning,
+            color: tokens.dhikr,
             onTap: onMinusOne,
           ),
         ),
@@ -739,7 +730,7 @@ class _DhikrListTitle extends StatelessWidget {
         _SquareIconButton(
           icon: Icons.add_rounded,
           tooltip: l10n.addDhikr,
-          color: tokens.warning,
+          color: tokens.dhikr,
           onPressed: onAddPressed,
         ),
       ],
@@ -775,12 +766,12 @@ class _DhikrItemCard extends ConsumerWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.86),
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: selected
               ? tokens.dhikr.withValues(alpha: 0.68)
-              : tokens.warning.withValues(alpha: 0.32),
+              : tokens.outlineSubtle,
         ),
       ),
       child: InkWell(
@@ -1269,12 +1260,12 @@ class _SquareIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    final effectiveColor = color ?? tokens.warning;
+    final effectiveColor = color ?? tokens.dhikr;
 
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: colorScheme.surface.withValues(alpha: 0.62),
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -1340,37 +1331,20 @@ class _DhikrErrorCard extends StatelessWidget {
   }
 }
 
-BoxDecoration _screenBackground(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        colorScheme.surface,
-        tokens.surfaceMuted,
-        tokens.dhikr.withValues(alpha: 0.08),
-      ],
-    ),
-  );
-}
-
 BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
   final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
 
   return BoxDecoration(
-    color: colorScheme.surface.withValues(alpha: 0.86),
+    color: colorScheme.surface,
     borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.warning.withValues(alpha: 0.52)),
+    border: Border.all(color: tokens.dhikr.withValues(alpha: 0.35)),
     boxShadow: glow
         ? [
             BoxShadow(
-              color: tokens.dhikr.withValues(alpha: 0.14),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              color: colorScheme.shadow.withValues(alpha: 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
           ]
         : null,
@@ -1382,22 +1356,14 @@ BoxDecoration _counterDecoration(BuildContext context) {
   final tokens = context.tokens;
 
   return BoxDecoration(
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        tokens.dhikr.withValues(alpha: 0.14),
-        colorScheme.surface.withValues(alpha: 0.94),
-        tokens.dhikr.withValues(alpha: 0.06),
-      ],
-    ),
+    color: tokens.dhikr.withValues(alpha: 0.08),
     borderRadius: BorderRadius.circular(AppRadius.lg),
     border: Border.all(color: tokens.dhikr.withValues(alpha: 0.58)),
     boxShadow: [
       BoxShadow(
-        color: tokens.dhikr.withValues(alpha: 0.18),
-        blurRadius: 24,
-        offset: const Offset(0, 10),
+        color: colorScheme.shadow.withValues(alpha: 0.08),
+        blurRadius: 18,
+        offset: const Offset(0, 6),
       ),
     ],
   );

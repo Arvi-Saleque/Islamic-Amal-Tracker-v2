@@ -138,3 +138,5 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Added a Prayer fard `Pending` option so accidental fard selections can be unmarked and reset to not-applicable punctuality/jamaat states.
 - Added repository test coverage for unmarking fard after accidental selection.
 - Verification completed after theme consistency/unmark fix: `flutter analyze` passed and `flutter test` passed.
+- Removed gradients and cross-feature accent usage from the Dhikr screen so it now uses only the Dhikr token plus neutral `ColorScheme` surfaces, borders, and shadows.
+- Verification completed after Dhikr theme consistency fix: `flutter analyze` passed and `flutter test` passed.
