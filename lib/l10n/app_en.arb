@@ -382,5 +382,9 @@
   "kazaEstimateNoTarget": "Set a daily target to see estimate",
   "kazaEncouragement": "Every kaza prayer completed is a step toward peace. Take it one prayer at a time.",
   "kazaCountInvalid": "Enter 0 or a positive number",
-  "kazaTargetInvalid": "Enter a positive number or leave blank"
+  "kazaTargetInvalid": "Enter a positive number or leave blank",
+  "more": "More",
+  "moreSections": "More sections",
+  "moreSectionsSubtitle": "Quickly jump to other parts of your tracker.",
+  "close": "Close"
 }

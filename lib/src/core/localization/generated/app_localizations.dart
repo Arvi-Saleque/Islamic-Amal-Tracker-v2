@@ -1585,6 +1585,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a positive number or leave blank'**
   String get kazaTargetInvalid;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @moreSections.
+  ///
+  /// In en, this message translates to:
+  /// **'More sections'**
+  String get moreSections;
+
+  /// No description provided for @moreSectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quickly jump to other parts of your tracker.'**
+  String get moreSectionsSubtitle;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

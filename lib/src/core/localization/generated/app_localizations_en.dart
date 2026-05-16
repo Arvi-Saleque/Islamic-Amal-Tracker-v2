@@ -810,4 +810,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kazaTargetInvalid => 'Enter a positive number or leave blank';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get moreSections => 'More sections';
+
+  @override
+  String get moreSectionsSubtitle =>
+      'Quickly jump to other parts of your tracker.';
+
+  @override
+  String get close => 'Close';
 }

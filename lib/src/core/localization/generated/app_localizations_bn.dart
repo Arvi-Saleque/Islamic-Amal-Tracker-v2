@@ -810,4 +810,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaTargetInvalid => 'ধনাত্মক সংখ্যা দিন বা খালি রাখুন';
+
+  @override
+  String get more => 'আরও';
+
+  @override
+  String get moreSections => 'অন্যান্য সেকশন';
+
+  @override
+  String get moreSectionsSubtitle => 'ট্র্যাকারের অন্যান্য অংশে দ্রুত যান।';
+
+  @override
+  String get close => 'বন্ধ করুন';
 }
