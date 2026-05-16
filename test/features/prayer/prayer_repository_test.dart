@@ -67,6 +67,34 @@ void main() {
     },
   );
 
+  test('can unmark fard status after accidental selection', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+    await repository.updateFardStatus(
+      prayerLogId: fajr.id,
+      fardStatus: FardStatus.prayed,
+      punctualityStatus: PunctualityStatus.onTime,
+      jamaatStatus: JamaatStatus.congregation,
+    );
+    await repository.updateFardStatus(
+      prayerLogId: fajr.id,
+      fardStatus: FardStatus.notMarked,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == fajr.id);
+
+    expect(updated.fardStatus, FardStatus.notMarked.value);
+    expect(updated.punctualityStatus, PunctualityStatus.notApplicable.value);
+    expect(updated.jamaatStatus, JamaatStatus.notApplicable.value);
+  });
+
   test('updates sunnah, witr, and note fields', () async {
     final date = DateTime(2026, 5, 16);
 

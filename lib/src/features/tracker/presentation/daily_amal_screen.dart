@@ -478,7 +478,9 @@ class _TimelineAmalItem extends StatelessWidget {
                         const SizedBox(width: AppSpacing.sm),
                         _StatusPill(
                           label: isCompleted ? l10n.done : l10n.pending,
-                          color: isCompleted ? tokens.amal : tokens.warning,
+                          color: isCompleted
+                              ? tokens.amal
+                              : colorScheme.onSurfaceVariant,
                           icon: isCompleted
                               ? Icons.check_rounded
                               : Icons.schedule_rounded,

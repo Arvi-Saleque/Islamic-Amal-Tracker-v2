@@ -133,3 +133,8 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Removed gradients from Prayer cards/background/header badge and aligned Prayer surfaces with the Amal screen's flat `surface`/`surfaceMuted` + token border style.
 - Softened Prayer selected controls to use token-tinted surfaces instead of heavy filled states, improving consistency across all themes.
 - Verification completed after Prayer theme consistency fix: `flutter analyze` passed and `flutter test` passed.
+- Tightened Daily Amal colors so the screen uses only its Amal accent plus neutral `ColorScheme` values; pending items no longer pull in a separate warning accent.
+- Adjusted the Black Gold theme feature tokens so Prayer, Amal, Dhikr, Dua, success, and secondary accents stay in the black/gold/neutral family instead of introducing cyan/blue.
+- Added a Prayer fard `Pending` option so accidental fard selections can be unmarked and reset to not-applicable punctuality/jamaat states.
+- Added repository test coverage for unmarking fard after accidental selection.
+- Verification completed after theme consistency/unmark fix: `flutter analyze` passed and `flutter test` passed.

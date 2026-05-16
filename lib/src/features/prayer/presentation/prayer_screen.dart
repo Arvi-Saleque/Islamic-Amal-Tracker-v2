@@ -760,6 +760,13 @@ class _ExpandedPrayerControls extends ConsumerWidget {
               ),
             ),
             _PrayerOptionButton(
+              icon: Icons.radio_button_unchecked_rounded,
+              label: l10n.pending,
+              selected: fardStatus == FardStatus.notMarked,
+              color: colorScheme.onSurfaceVariant,
+              onTap: () => _updateFard(ref, FardStatus.notMarked),
+            ),
+            _PrayerOptionButton(
               label: l10n.late,
               selected:
                   isFardPrayed &&
