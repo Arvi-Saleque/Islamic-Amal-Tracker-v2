@@ -114,4 +114,29 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get themeLanternGold => 'ল্যান্টার্ন গোল্ড';
+
+  @override
+  String get addDailyAmal => 'আমল যোগ করুন';
+
+  @override
+  String get noDailyAmalItems => 'এখনো কোনো দৈনিক আমল নেই';
+
+  @override
+  String get addFirstAmal =>
+      'আপনার প্রথম দৈনিক আমল তৈরি করুন, এটি আজকের চেকলিস্টে দেখা যাবে।';
+
+  @override
+  String get itemName => 'আইটেমের নাম';
+
+  @override
+  String get itemNameRequired => 'আইটেমের নাম লিখুন';
+
+  @override
+  String get category => 'ক্যাটাগরি';
+
+  @override
+  String get cancel => 'বাতিল';
+
+  @override
+  String get save => 'সেভ';
 }

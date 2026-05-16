@@ -37,6 +37,9 @@ The Flutter foundation has started directly in this repository root.
 - Seed helpers for fixed prayer definitions and default dynamic categories.
 - Prayer and tracker repository layer.
 - Today screen reads seeded local prayer/category data.
+- Daily Amal screen lists local checkbox items.
+- Add Daily Amal bottom sheet creates local checkbox tracker items.
+- Daily Amal checkbox changes are stored in local daily logs.
 - Tests for database seeds, repositories, and the settings/theme shell.
 
 ## Development Commands
@@ -63,4 +66,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation, local database schema, repository layer, and a data-backed Today screen. The next major step is the first create/edit Daily Amal item UI.
+Implementation has begun with the mobile app foundation, local database schema, repository layer, a data-backed Today screen, and the first Daily Amal create/log flow. The next major step is edit/archive UI for Daily Amal items or the Prayer tracker screen.

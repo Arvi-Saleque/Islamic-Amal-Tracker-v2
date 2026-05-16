@@ -16,6 +16,7 @@ This file must be updated after every implementation session.
 - Drift/SQLite local database foundation is implemented with sync-ready tables.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
+- Daily Amal screen can create local checkbox items and mark them done/not done.
 
 ## Key Product Decisions
 
@@ -31,7 +32,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Build the first create/edit Daily Amal item UI and connect it to `TrackerRepository.createTrackerItem`.
+Add Daily Amal edit/archive actions, then start the dedicated Prayer tracker screen.
 
 ## Work Log
 
@@ -68,3 +69,9 @@ Build the first create/edit Daily Amal item UI and connect it to `TrackerReposit
 - Connected the Today tab to real local data: database seeding, today's prayer logs, and default category counts for Daily Amal, Dhikr, Reading, and Gunah.
 - Kept the Settings/theme widget test database-free and added repository tests for prayer log creation/status updates, daily amal completion, and archive-with-history behavior.
 - Verification completed after repository/Today work: `flutter analyze` passed and `flutter test` passed.
+- Added the first real Daily Amal screen for dynamic checkbox items.
+- Added an Add Daily Amal bottom sheet with item name and category selection from seeded local categories.
+- Connected the Amal tab to local tracker items and daily amal logs.
+- Users can mark Daily Amal items done/not done; changes are stored through `TrackerRepository.setDailyAmalCompletion`.
+- Added English and Bangla strings for the Daily Amal create flow.
+- Verification completed after Daily Amal UI work: `flutter analyze` passed and `flutter test` passed.

@@ -60,6 +60,14 @@ class TrackerRepository {
     return query.watch();
   }
 
+  Stream<List<DailyAmalLog>> watchDailyAmalLogsForDate(DateTime date) {
+    final logDate = AppDateUtils.dateOnly(date);
+    final query = _database.select(_database.dailyAmalLogs)
+      ..where((log) => log.logDate.equals(logDate));
+
+    return query.watch();
+  }
+
   Future<String> createCategory({
     required TrackerSection section,
     required String name,

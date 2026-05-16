@@ -115,4 +115,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeLanternGold => 'Lantern Gold';
+
+  @override
+  String get addDailyAmal => 'Add Amal';
+
+  @override
+  String get noDailyAmalItems => 'No daily amal items yet';
+
+  @override
+  String get addFirstAmal =>
+      'Create your first daily amal and it will appear here for today\'s checklist.';
+
+  @override
+  String get itemName => 'Item name';
+
+  @override
+  String get itemNameRequired => 'Enter an item name';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
 }

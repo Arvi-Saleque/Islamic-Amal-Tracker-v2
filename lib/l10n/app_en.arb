@@ -32,5 +32,13 @@
   "themeEmeraldEmber": "Emerald Ember",
   "themeDeepTealNight": "Deep Teal Night",
   "themeManuscriptSepia": "Manuscript Sepia",
-  "themeLanternGold": "Lantern Gold"
+  "themeLanternGold": "Lantern Gold",
+  "addDailyAmal": "Add Amal",
+  "noDailyAmalItems": "No daily amal items yet",
+  "addFirstAmal": "Create your first daily amal and it will appear here for today's checklist.",
+  "itemName": "Item name",
+  "itemNameRequired": "Enter an item name",
+  "category": "Category",
+  "cancel": "Cancel",
+  "save": "Save"
 }

@@ -295,6 +295,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lantern Gold'**
   String get themeLanternGold;
+
+  /// No description provided for @addDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Amal'**
+  String get addDailyAmal;
+
+  /// No description provided for @noDailyAmalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily amal items yet'**
+  String get noDailyAmalItems;
+
+  /// No description provided for @addFirstAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first daily amal and it will appear here for today\'s checklist.'**
+  String get addFirstAmal;
+
+  /// No description provided for @itemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get itemName;
+
+  /// No description provided for @itemNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an item name'**
+  String get itemNameRequired;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate
