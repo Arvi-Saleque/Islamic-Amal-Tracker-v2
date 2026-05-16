@@ -20,5 +20,17 @@
   "dynamicEngine": "ডাইনামিক ট্র্যাকার ইঞ্জিন",
   "dynamicEngineDescription": "নামাজ, আমল, যিকির, পড়া, দোয়া এবং রিফ্লেকশন একই নমনীয় ভিত্তি ব্যবহার করবে।",
   "privacyFirst": "প্রাইভেসি-ফার্স্ট",
-  "privacyFirstDescription": "সংবেদনশীল রিফ্লেকশন ডেটা ব্যবহারকারী অনুমতি না দিলে লোকাল থাকবে।"
+  "privacyFirstDescription": "সংবেদনশীল রিফ্লেকশন ডেটা ব্যবহারকারী অনুমতি না দিলে লোকাল থাকবে।",
+  "themeSectionTitle": "থিম",
+  "themeSectionDescription": "অ্যাপের জন্য একটি শান্ত ইসলামিক ভিজ্যুয়াল মুড বেছে নিন।",
+  "themeMinimalWhite": "মিনিমাল হোয়াইট",
+  "themeSoftGreen": "সফট গ্রিন",
+  "themeIvoryGold": "আইভরি গোল্ড",
+  "themeBlackGold": "ব্ল্যাক গোল্ড",
+  "themeRamadanEmber": "রামাদান এমবার",
+  "themeMosqueAqua": "মসজিদ অ্যাকুয়া",
+  "themeEmeraldEmber": "এমেরাল্ড এমবার",
+  "themeDeepTealNight": "ডিপ টিল নাইট",
+  "themeManuscriptSepia": "ম্যানুস্ক্রিপ্ট সেপিয়া",
+  "themeLanternGold": "ল্যান্টার্ন গোল্ড"
 }

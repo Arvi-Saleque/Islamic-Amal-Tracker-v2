@@ -20,5 +20,17 @@
   "dynamicEngine": "Dynamic tracker engine",
   "dynamicEngineDescription": "Prayer, amal, dhikr, reading, dua, and reflection will share one flexible foundation.",
   "privacyFirst": "Privacy-first",
-  "privacyFirstDescription": "Sensitive reflection data should stay local unless the user explicitly enables sync."
+  "privacyFirstDescription": "Sensitive reflection data should stay local unless the user explicitly enables sync.",
+  "themeSectionTitle": "Theme",
+  "themeSectionDescription": "Choose a calm Islamic visual mood for the app foundation.",
+  "themeMinimalWhite": "Minimal White",
+  "themeSoftGreen": "Soft Green",
+  "themeIvoryGold": "Ivory Gold",
+  "themeBlackGold": "Black Gold",
+  "themeRamadanEmber": "Ramadan Ember",
+  "themeMosqueAqua": "Mosque Aqua",
+  "themeEmeraldEmber": "Emerald Ember",
+  "themeDeepTealNight": "Deep Teal Night",
+  "themeManuscriptSepia": "Manuscript Sepia",
+  "themeLanternGold": "Lantern Gold"
 }

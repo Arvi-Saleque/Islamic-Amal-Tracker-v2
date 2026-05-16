@@ -77,4 +77,41 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get privacyFirstDescription =>
       'সংবেদনশীল রিফ্লেকশন ডেটা ব্যবহারকারী অনুমতি না দিলে লোকাল থাকবে।';
+
+  @override
+  String get themeSectionTitle => 'থিম';
+
+  @override
+  String get themeSectionDescription =>
+      'অ্যাপের জন্য একটি শান্ত ইসলামিক ভিজ্যুয়াল মুড বেছে নিন।';
+
+  @override
+  String get themeMinimalWhite => 'মিনিমাল হোয়াইট';
+
+  @override
+  String get themeSoftGreen => 'সফট গ্রিন';
+
+  @override
+  String get themeIvoryGold => 'আইভরি গোল্ড';
+
+  @override
+  String get themeBlackGold => 'ব্ল্যাক গোল্ড';
+
+  @override
+  String get themeRamadanEmber => 'রামাদান এমবার';
+
+  @override
+  String get themeMosqueAqua => 'মসজিদ অ্যাকুয়া';
+
+  @override
+  String get themeEmeraldEmber => 'এমেরাল্ড এমবার';
+
+  @override
+  String get themeDeepTealNight => 'ডিপ টিল নাইট';
+
+  @override
+  String get themeManuscriptSepia => 'ম্যানুস্ক্রিপ্ট সেপিয়া';
+
+  @override
+  String get themeLanternGold => 'ল্যান্টার্ন গোল্ড';
 }

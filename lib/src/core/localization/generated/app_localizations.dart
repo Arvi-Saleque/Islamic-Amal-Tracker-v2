@@ -223,6 +223,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sensitive reflection data should stay local unless the user explicitly enables sync.'**
   String get privacyFirstDescription;
+
+  /// No description provided for @themeSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeSectionTitle;
+
+  /// No description provided for @themeSectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calm Islamic visual mood for the app foundation.'**
+  String get themeSectionDescription;
+
+  /// No description provided for @themeMinimalWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal White'**
+  String get themeMinimalWhite;
+
+  /// No description provided for @themeSoftGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Green'**
+  String get themeSoftGreen;
+
+  /// No description provided for @themeIvoryGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Ivory Gold'**
+  String get themeIvoryGold;
+
+  /// No description provided for @themeBlackGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Black Gold'**
+  String get themeBlackGold;
+
+  /// No description provided for @themeRamadanEmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Ember'**
+  String get themeRamadanEmber;
+
+  /// No description provided for @themeMosqueAqua.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque Aqua'**
+  String get themeMosqueAqua;
+
+  /// No description provided for @themeEmeraldEmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald Ember'**
+  String get themeEmeraldEmber;
+
+  /// No description provided for @themeDeepTealNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Teal Night'**
+  String get themeDeepTealNight;
+
+  /// No description provided for @themeManuscriptSepia.
+  ///
+  /// In en, this message translates to:
+  /// **'Manuscript Sepia'**
+  String get themeManuscriptSepia;
+
+  /// No description provided for @themeLanternGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Lantern Gold'**
+  String get themeLanternGold;
 }
 
 class _AppLocalizationsDelegate

@@ -78,4 +78,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyFirstDescription =>
       'Sensitive reflection data should stay local unless the user explicitly enables sync.';
+
+  @override
+  String get themeSectionTitle => 'Theme';
+
+  @override
+  String get themeSectionDescription =>
+      'Choose a calm Islamic visual mood for the app foundation.';
+
+  @override
+  String get themeMinimalWhite => 'Minimal White';
+
+  @override
+  String get themeSoftGreen => 'Soft Green';
+
+  @override
+  String get themeIvoryGold => 'Ivory Gold';
+
+  @override
+  String get themeBlackGold => 'Black Gold';
+
+  @override
+  String get themeRamadanEmber => 'Ramadan Ember';
+
+  @override
+  String get themeMosqueAqua => 'Mosque Aqua';
+
+  @override
+  String get themeEmeraldEmber => 'Emerald Ember';
+
+  @override
+  String get themeDeepTealNight => 'Deep Teal Night';
+
+  @override
+  String get themeManuscriptSepia => 'Manuscript Sepia';
+
+  @override
+  String get themeLanternGold => 'Lantern Gold';
 }

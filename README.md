@@ -30,7 +30,8 @@ The Flutter foundation has started directly in this repository root.
 - Riverpod app root.
 - GoRouter shell with core sections: Today, Prayer, Amal, Dhikr, Dua, Settings.
 - English and Bangla localization setup.
-- Semantic theme token foundation with four initial theme presets.
+- Semantic theme token foundation with 10 Islamic theme presets.
+- Settings theme picker with preview swatches.
 - Basic widget test for the app shell.
 
 ## Development Commands
@@ -41,6 +42,19 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+## Theme Presets
+
+- Minimal White
+- Soft Green
+- Ivory Gold
+- Black Gold
+- Ramadan Ember
+- Mosque Aqua
+- Emerald Ember
+- Deep Teal Night
+- Manuscript Sepia
+- Lantern Gold
 
 ## Repository Status
 

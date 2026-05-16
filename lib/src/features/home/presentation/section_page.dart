@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/theme/theme_controller.dart';
 
-class SectionPage extends StatelessWidget {
+class SectionPage extends ConsumerWidget {
   const SectionPage({required this.section, super.key});
 
   final AppSection section;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -57,6 +59,15 @@ class SectionPage extends StatelessWidget {
             title: l10n.privacyFirst,
             description: l10n.privacyFirstDescription,
           ),
+          if (section == AppSection.settings) ...[
+            const SizedBox(height: AppSpacing.xl),
+            _ThemePicker(
+              selectedTheme: ref.watch(themeControllerProvider),
+              onThemeSelected: (theme) {
+                ref.read(themeControllerProvider.notifier).selectTheme(theme);
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -170,6 +181,126 @@ class _PrincipleCard extends StatelessWidget {
   }
 }
 
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker({
+    required this.selectedTheme,
+    required this.onThemeSelected,
+  });
+
+  final AppThemePreset selectedTheme;
+  final ValueChanged<AppThemePreset> onThemeSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.themeSectionTitle,
+          style: textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.themeSectionDescription,
+          style: textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final theme in AppThemePreset.values) ...[
+          _ThemeOption(
+            theme: theme,
+            selected: selectedTheme == theme,
+            onTap: () => onThemeSelected(theme),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ],
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.theme,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppThemePreset theme;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              _ThemeSwatch(theme: theme),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  theme.label(l10n),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: selected ? tokens.success : colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeSwatch extends StatelessWidget {
+  const _ThemeSwatch({required this.theme});
+
+  final AppThemePreset theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = theme.previewColors;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: SizedBox(
+        width: 48,
+        height: 32,
+        child: Row(
+          children: [
+            for (final color in colors)
+              Expanded(child: ColoredBox(color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 enum AppSection {
   today,
   prayer,
@@ -230,6 +361,23 @@ enum AppSection {
       AppSection.dhikr => tokens.dhikr,
       AppSection.dua => tokens.dua,
       AppSection.settings => tokens.warning,
+    };
+  }
+}
+
+extension AppThemePresetPresentation on AppThemePreset {
+  String label(AppLocalizations l10n) {
+    return switch (this) {
+      AppThemePreset.minimalWhite => l10n.themeMinimalWhite,
+      AppThemePreset.softGreen => l10n.themeSoftGreen,
+      AppThemePreset.ivoryGold => l10n.themeIvoryGold,
+      AppThemePreset.blackGold => l10n.themeBlackGold,
+      AppThemePreset.ramadanEmber => l10n.themeRamadanEmber,
+      AppThemePreset.mosqueAqua => l10n.themeMosqueAqua,
+      AppThemePreset.emeraldEmber => l10n.themeEmeraldEmber,
+      AppThemePreset.deepTealNight => l10n.themeDeepTealNight,
+      AppThemePreset.manuscriptSepia => l10n.themeManuscriptSepia,
+      AppThemePreset.lanternGold => l10n.themeLanternGold,
     };
   }
 }
