@@ -9,6 +9,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../reminders/data/reminder_repository.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
 
 final selectedDhikrDateProvider =
@@ -71,6 +73,20 @@ final dhikrLogsProvider = StreamProvider.family<List<DhikrLog>, DateTime>((
   return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
 });
 
+final dhikrReminderRulesProvider = StreamProvider<List<ReminderRule>>((ref) {
+  ref.watch(dhikrBootstrapProvider);
+  final items =
+      ref.watch(dhikrItemsProvider).whenOrNull(data: (value) => value) ??
+      const <TrackerItem>[];
+
+  return ref
+      .watch(reminderRepositoryProvider)
+      .watchRulesForTargets(
+        targetType: ReminderTargetType.trackerItem,
+        targetIds: [for (final item in items) item.id],
+      );
+});
+
 class DhikrScreen extends ConsumerWidget {
   const DhikrScreen({super.key});
 
@@ -80,6 +96,7 @@ class DhikrScreen extends ConsumerWidget {
     final items = ref.watch(dhikrItemsProvider);
     final logs = ref.watch(dhikrLogsProvider(selectedDate));
     final categories = ref.watch(dhikrCategoriesProvider);
+    final reminders = ref.watch(dhikrReminderRulesProvider);
 
     return Scaffold(
       backgroundColor: context.tokens.surfaceMuted,
@@ -104,6 +121,9 @@ class DhikrScreen extends ConsumerWidget {
                     items: dhikrItems,
                     logs: dhikrLogs,
                     categories: dhikrCategories,
+                    reminders:
+                        reminders.whenOrNull(data: (value) => value) ??
+                        const <ReminderRule>[],
                     onAddPressed: () => _showAddDhikrSheet(context),
                   ),
                   error: (error, _) =>
@@ -295,6 +315,7 @@ class _DhikrDashboard extends ConsumerWidget {
     required this.items,
     required this.logs,
     required this.categories,
+    required this.reminders,
     required this.onAddPressed,
   });
 
@@ -302,12 +323,16 @@ class _DhikrDashboard extends ConsumerWidget {
   final List<TrackerItem> items;
   final List<DhikrLog> logs;
   final List<TrackerCategory> categories;
+  final List<ReminderRule> reminders;
   final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
     final effectiveItem = _effectiveSelectedItem(items, selectedItemId);
     final totalCompleted = logs.fold<int>(
       0,
@@ -342,6 +367,7 @@ class _DhikrDashboard extends ConsumerWidget {
               item: effectiveItem,
               log: logsByItemId[effectiveItem.id],
               category: _findCategory(categories, effectiveItem.categoryId),
+              reminder: remindersByItemId[effectiveItem.id],
             ),
             const SizedBox(height: AppSpacing.xl),
           ],
@@ -353,6 +379,7 @@ class _DhikrDashboard extends ConsumerWidget {
               item: item,
               log: logsByItemId[item.id],
               category: _findCategory(categories, item.categoryId),
+              reminder: remindersByItemId[item.id],
               selected: item.id == effectiveItem?.id,
               onSelected: () => ref
                   .read(selectedDhikrItemIdProvider.notifier)
@@ -505,12 +532,14 @@ class _DhikrCounterPanel extends ConsumerWidget {
     required this.item,
     required this.log,
     required this.category,
+    required this.reminder,
   });
 
   final DateTime date;
   final TrackerItem item;
   final DhikrLog? log;
   final TrackerCategory? category;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -556,7 +585,7 @@ class _DhikrCounterPanel extends ConsumerWidget {
                     ],
                   ),
                 ),
-                _DhikrItemMenu(item: item),
+                _DhikrItemMenu(item: item, reminder: reminder),
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -744,6 +773,7 @@ class _DhikrItemCard extends ConsumerWidget {
     required this.item,
     required this.log,
     required this.category,
+    required this.reminder,
     required this.selected,
     required this.onSelected,
   });
@@ -752,6 +782,7 @@ class _DhikrItemCard extends ConsumerWidget {
   final TrackerItem item;
   final DhikrLog? log;
   final TrackerCategory? category;
+  final ReminderRule? reminder;
   final bool selected;
   final VoidCallback onSelected;
 
@@ -795,11 +826,24 @@ class _DhikrItemCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      category?.name ?? l10n.dhikr,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          category?.name ?? l10n.dhikr,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        if (item.reminderEnabled)
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            size: 16,
+                            color: tokens.dhikr,
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -873,9 +917,10 @@ class _CountPill extends StatelessWidget {
 }
 
 class _DhikrItemMenu extends StatelessWidget {
-  const _DhikrItemMenu({required this.item});
+  const _DhikrItemMenu({required this.item, required this.reminder});
 
   final TrackerItem item;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context) {
@@ -891,6 +936,20 @@ class _DhikrItemMenu extends StatelessWidget {
               isScrollControlled: true,
               useSafeArea: true,
               builder: (context) => AddEditDhikrSheet(item: item),
+            );
+          case _DhikrItemAction.reminder:
+            await showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (context) => ReminderSheet(
+                targetType: ReminderTargetType.trackerItem,
+                targetId: item.id,
+                title: item.title,
+                accentColor: context.tokens.dhikr,
+                icon: Icons.notifications_active_outlined,
+                reminder: reminder,
+              ),
             );
           case _DhikrItemAction.remove:
             final confirmed = await _showConfirmDialog(
@@ -909,6 +968,10 @@ class _DhikrItemMenu extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem(value: _DhikrItemAction.edit, child: Text(l10n.edit)),
         PopupMenuItem(
+          value: _DhikrItemAction.reminder,
+          child: Text(l10n.reminder),
+        ),
+        PopupMenuItem(
           value: _DhikrItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -917,7 +980,7 @@ class _DhikrItemMenu extends StatelessWidget {
   }
 }
 
-enum _DhikrItemAction { edit, remove }
+enum _DhikrItemAction { edit, reminder, remove }
 
 class _DhikrEmptyState extends StatelessWidget {
   const _DhikrEmptyState({required this.onAddPressed});

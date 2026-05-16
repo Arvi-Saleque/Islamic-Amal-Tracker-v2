@@ -9,6 +9,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../reminders/data/reminder_repository.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
 
 final selectedReadingDateProvider =
@@ -59,6 +61,20 @@ final readingLogsProvider = StreamProvider.family<List<ReadingLog>, DateTime>((
   return ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(date);
 });
 
+final readingReminderRulesProvider = StreamProvider<List<ReminderRule>>((ref) {
+  ref.watch(readingBootstrapProvider);
+  final items =
+      ref.watch(readingItemsProvider).whenOrNull(data: (value) => value) ??
+      const <TrackerItem>[];
+
+  return ref
+      .watch(reminderRepositoryProvider)
+      .watchRulesForTargets(
+        targetType: ReminderTargetType.trackerItem,
+        targetIds: [for (final item in items) item.id],
+      );
+});
+
 class ReadingScreen extends ConsumerWidget {
   const ReadingScreen({super.key});
 
@@ -68,6 +84,7 @@ class ReadingScreen extends ConsumerWidget {
     final items = ref.watch(readingItemsProvider);
     final logs = ref.watch(readingLogsProvider(selectedDate));
     final categories = ref.watch(readingCategoriesProvider);
+    final reminders = ref.watch(readingReminderRulesProvider);
 
     return Scaffold(
       backgroundColor: context.tokens.surfaceMuted,
@@ -92,6 +109,9 @@ class ReadingScreen extends ConsumerWidget {
                     items: readingItems,
                     logs: readingLogs,
                     categories: readingCategories,
+                    reminders:
+                        reminders.whenOrNull(data: (value) => value) ??
+                        const <ReminderRule>[],
                     onAddPressed: () => _showAddReadingSheet(context),
                   ),
                   error: (error, _) =>
@@ -273,6 +293,7 @@ class _ReadingDashboard extends StatelessWidget {
     required this.items,
     required this.logs,
     required this.categories,
+    required this.reminders,
     required this.onAddPressed,
   });
 
@@ -280,11 +301,15 @@ class _ReadingDashboard extends StatelessWidget {
   final List<TrackerItem> items;
   final List<ReadingLog> logs;
   final List<TrackerCategory> categories;
+  final List<ReminderRule> reminders;
   final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context) {
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
     final totalCompleted = logs.fold<double>(
       0,
       (sum, log) => sum + log.completedValue,
@@ -320,6 +345,7 @@ class _ReadingDashboard extends StatelessWidget {
               item: item,
               log: logsByItemId[item.id],
               category: _findCategory(categories, item.categoryId),
+              reminder: remindersByItemId[item.id],
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -495,12 +521,14 @@ class _ReadingItemCard extends ConsumerWidget {
     required this.item,
     required this.log,
     required this.category,
+    required this.reminder,
   });
 
   final DateTime date;
   final TrackerItem item;
   final ReadingLog? log;
   final TrackerCategory? category;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -551,17 +579,30 @@ class _ReadingItemCard extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          category?.name ?? l10n.reading,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              category?.name ?? l10n.reading,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (item.reminderEnabled)
+                              Icon(
+                                Icons.notifications_active_outlined,
+                                size: 16,
+                                color: tokens.dua,
+                              ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  _ReadingItemMenu(item: item),
+                  _ReadingItemMenu(item: item, reminder: reminder),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -620,9 +661,10 @@ class _ReadingItemCard extends ConsumerWidget {
 }
 
 class _ReadingItemMenu extends StatelessWidget {
-  const _ReadingItemMenu({required this.item});
+  const _ReadingItemMenu({required this.item, required this.reminder});
 
   final TrackerItem item;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context) {
@@ -638,6 +680,20 @@ class _ReadingItemMenu extends StatelessWidget {
               isScrollControlled: true,
               useSafeArea: true,
               builder: (context) => AddEditReadingSheet(item: item),
+            );
+          case _ReadingItemAction.reminder:
+            await showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (context) => ReminderSheet(
+                targetType: ReminderTargetType.trackerItem,
+                targetId: item.id,
+                title: item.title,
+                accentColor: context.tokens.dua,
+                icon: Icons.notifications_active_outlined,
+                reminder: reminder,
+              ),
             );
           case _ReadingItemAction.remove:
             final confirmed = await _showConfirmDialog(
@@ -656,6 +712,10 @@ class _ReadingItemMenu extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem(value: _ReadingItemAction.edit, child: Text(l10n.edit)),
         PopupMenuItem(
+          value: _ReadingItemAction.reminder,
+          child: Text(l10n.reminder),
+        ),
+        PopupMenuItem(
           value: _ReadingItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -664,7 +724,7 @@ class _ReadingItemMenu extends StatelessWidget {
   }
 }
 
-enum _ReadingItemAction { edit, remove }
+enum _ReadingItemAction { edit, reminder, remove }
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});

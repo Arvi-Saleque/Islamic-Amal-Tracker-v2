@@ -9,6 +9,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../reminders/data/reminder_repository.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
 
 final selectedReflectionDateProvider =
@@ -59,6 +61,22 @@ final reflectionLogsProvider = StreamProvider.family<List<GunahLog>, DateTime>((
   return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date);
 });
 
+final reflectionReminderRulesProvider = StreamProvider<List<ReminderRule>>((
+  ref,
+) {
+  ref.watch(reflectionBootstrapProvider);
+  final items =
+      ref.watch(reflectionItemsProvider).whenOrNull(data: (value) => value) ??
+      const <TrackerItem>[];
+
+  return ref
+      .watch(reminderRepositoryProvider)
+      .watchRulesForTargets(
+        targetType: ReminderTargetType.trackerItem,
+        targetIds: [for (final item in items) item.id],
+      );
+});
+
 class ReflectionScreen extends ConsumerWidget {
   const ReflectionScreen({super.key});
 
@@ -68,6 +86,7 @@ class ReflectionScreen extends ConsumerWidget {
     final items = ref.watch(reflectionItemsProvider);
     final logs = ref.watch(reflectionLogsProvider(selectedDate));
     final categories = ref.watch(reflectionCategoriesProvider);
+    final reminders = ref.watch(reflectionReminderRulesProvider);
 
     return Scaffold(
       backgroundColor: context.tokens.surfaceMuted,
@@ -94,6 +113,9 @@ class ReflectionScreen extends ConsumerWidget {
                     items: reflectionItems,
                     logs: reflectionLogs,
                     categories: reflectionCategories,
+                    reminders:
+                        reminders.whenOrNull(data: (value) => value) ??
+                        const <ReminderRule>[],
                     onAddPressed: () => _showAddReflectionSheet(context),
                   ),
                   error: (error, _) =>
@@ -279,6 +301,7 @@ class _ReflectionDashboard extends StatelessWidget {
     required this.items,
     required this.logs,
     required this.categories,
+    required this.reminders,
     required this.onAddPressed,
   });
 
@@ -286,11 +309,15 @@ class _ReflectionDashboard extends StatelessWidget {
   final List<TrackerItem> items;
   final List<GunahLog> logs;
   final List<TrackerCategory> categories;
+  final List<ReminderRule> reminders;
   final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context) {
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final remindersByItemId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
     final supportiveCount = logs.where((log) {
       final status = _statusFromValue(log.status);
       return status == GunahStatus.cleanDay ||
@@ -317,6 +344,7 @@ class _ReflectionDashboard extends StatelessWidget {
               item: item,
               log: logsByItemId[item.id],
               category: _findCategory(categories, item.categoryId),
+              reminder: remindersByItemId[item.id],
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -467,12 +495,14 @@ class _ReflectionItemCard extends StatelessWidget {
     required this.item,
     required this.log,
     required this.category,
+    required this.reminder,
   });
 
   final DateTime date;
   final TrackerItem item;
   final GunahLog? log;
   final TrackerCategory? category;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context) {
@@ -517,12 +547,25 @@ class _ReflectionItemCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      category?.name ?? l10n.reflection,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          category?.name ?? l10n.reflection,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (item.reminderEnabled)
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            size: 16,
+                            color: tokens.warning,
+                          ),
+                      ],
                     ),
                     if (log?.note != null) ...[
                       const SizedBox(height: AppSpacing.xs),
@@ -540,7 +583,7 @@ class _ReflectionItemCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               _StatusPill(status: status),
-              _ReflectionItemMenu(item: item),
+              _ReflectionItemMenu(item: item, reminder: reminder),
             ],
           ),
         ),
@@ -588,9 +631,10 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _ReflectionItemMenu extends StatelessWidget {
-  const _ReflectionItemMenu({required this.item});
+  const _ReflectionItemMenu({required this.item, required this.reminder});
 
   final TrackerItem item;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context) {
@@ -606,6 +650,20 @@ class _ReflectionItemMenu extends StatelessWidget {
               isScrollControlled: true,
               useSafeArea: true,
               builder: (context) => AddEditReflectionSheet(item: item),
+            );
+          case _ReflectionItemAction.reminder:
+            await showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (context) => ReminderSheet(
+                targetType: ReminderTargetType.trackerItem,
+                targetId: item.id,
+                title: item.title,
+                accentColor: context.tokens.warning,
+                icon: Icons.notifications_active_outlined,
+                reminder: reminder,
+              ),
             );
           case _ReflectionItemAction.remove:
             final confirmed = await _showConfirmDialog(
@@ -627,6 +685,10 @@ class _ReflectionItemMenu extends StatelessWidget {
           child: Text(l10n.edit),
         ),
         PopupMenuItem(
+          value: _ReflectionItemAction.reminder,
+          child: Text(l10n.reminder),
+        ),
+        PopupMenuItem(
           value: _ReflectionItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -635,7 +697,7 @@ class _ReflectionItemMenu extends StatelessWidget {
   }
 }
 
-enum _ReflectionItemAction { edit, remove }
+enum _ReflectionItemAction { edit, reminder, remove }
 
 class AddEditReflectionSheet extends ConsumerStatefulWidget {
   const AddEditReflectionSheet({super.key, this.item});

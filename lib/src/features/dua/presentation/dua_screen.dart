@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../reminders/data/reminder_repository.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/dua_repository.dart';
 
 const _favoriteFilterId = '__favorite_duas__';
@@ -26,6 +29,20 @@ final duaEntriesProvider = StreamProvider<List<DuaEntry>>((ref) {
 final duaStatesProvider = StreamProvider<List<DuaUserState>>((ref) {
   ref.watch(duaBootstrapProvider);
   return ref.watch(duaRepositoryProvider).watchUserStates();
+});
+
+final duaReminderRulesProvider = StreamProvider<List<ReminderRule>>((ref) {
+  ref.watch(duaBootstrapProvider);
+  final entries =
+      ref.watch(duaEntriesProvider).whenOrNull(data: (value) => value) ??
+      const <DuaEntry>[];
+
+  return ref
+      .watch(reminderRepositoryProvider)
+      .watchRulesForTargets(
+        targetType: ReminderTargetType.duaEntry,
+        targetIds: [for (final entry in entries) entry.id],
+      );
 });
 
 final selectedDuaFilterProvider =
@@ -72,6 +89,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final categories = ref.watch(duaCategoriesProvider);
     final entries = ref.watch(duaEntriesProvider);
     final states = ref.watch(duaStatesProvider);
+    final reminders = ref.watch(duaReminderRulesProvider);
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
 
     return Scaffold(
@@ -96,6 +114,9 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     categories: categoryList,
                     entries: entryList,
                     states: stateList,
+                    reminders:
+                        reminders.whenOrNull(data: (value) => value) ??
+                        const <ReminderRule>[],
                     selectedFilter: selectedFilter,
                     query: _query,
                     onClearSearch: _searchController.clear,
@@ -244,6 +265,7 @@ class _DuaLibraryBody extends ConsumerWidget {
     required this.categories,
     required this.entries,
     required this.states,
+    required this.reminders,
     required this.selectedFilter,
     required this.query,
     required this.onClearSearch,
@@ -252,6 +274,7 @@ class _DuaLibraryBody extends ConsumerWidget {
   final List<DuaCategory> categories;
   final List<DuaEntry> entries;
   final List<DuaUserState> states;
+  final List<ReminderRule> reminders;
   final String? selectedFilter;
   final String query;
   final VoidCallback onClearSearch;
@@ -259,6 +282,9 @@ class _DuaLibraryBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statesByDuaId = {for (final state in states) state.duaId: state};
+    final remindersByDuaId = {
+      for (final reminder in reminders) reminder.targetId: reminder,
+    };
     final favoriteCount = states.where((state) => state.isFavorite).length;
     final filteredEntries = _filteredEntries(
       entries: entries,
@@ -292,6 +318,7 @@ class _DuaLibraryBody extends ConsumerWidget {
               entry: entry,
               category: _findCategory(categories, entry.categoryId),
               state: statesByDuaId[entry.id],
+              reminder: remindersByDuaId[entry.id],
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -516,11 +543,13 @@ class _DuaCard extends ConsumerWidget {
     required this.entry,
     required this.category,
     required this.state,
+    required this.reminder,
   });
 
   final DuaEntry entry;
   final DuaCategory? category;
   final DuaUserState? state;
+  final ReminderRule? reminder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -535,7 +564,8 @@ class _DuaCard extends ConsumerWidget {
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => _showDuaDetailSheet(context, entry, category, state),
+        onTap: () =>
+            _showDuaDetailSheet(context, entry, category, state, reminder),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -579,7 +609,43 @@ class _DuaCard extends ConsumerWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        if (reminder?.isEnabled ?? false) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.notifications_active_outlined,
+                                size: 16,
+                                color: tokens.dua,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  reminderSummary(context, reminder),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: tokens.dua,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.reminder,
+                    onPressed: () =>
+                        _showDuaReminderSheet(context, entry, reminder),
+                    icon: Icon(
+                      reminder?.isEnabled ?? false
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_none_rounded,
+                      color: tokens.dua,
                     ),
                   ),
                   IconButton(
@@ -641,11 +707,13 @@ class _DuaDetailSheet extends ConsumerStatefulWidget {
     required this.entry,
     required this.category,
     required this.state,
+    required this.reminder,
   });
 
   final DuaEntry entry;
   final DuaCategory? category;
   final DuaUserState? state;
+  final ReminderRule? reminder;
 
   @override
   ConsumerState<_DuaDetailSheet> createState() => _DuaDetailSheetState();
@@ -714,6 +782,20 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.reminder,
+                  onPressed: () => _showDuaReminderSheet(
+                    context,
+                    widget.entry,
+                    widget.reminder,
+                  ),
+                  icon: Icon(
+                    widget.reminder?.isEnabled ?? false
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_none_rounded,
+                    color: tokens.dua,
                   ),
                 ),
                 IconButton(
@@ -1100,13 +1182,38 @@ Future<void> _showDuaDetailSheet(
   DuaEntry entry,
   DuaCategory? category,
   DuaUserState? state,
+  ReminderRule? reminder,
 ) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) =>
-        _DuaDetailSheet(entry: entry, category: category, state: state),
+    builder: (context) => _DuaDetailSheet(
+      entry: entry,
+      category: category,
+      state: state,
+      reminder: reminder,
+    ),
+  );
+}
+
+Future<void> _showDuaReminderSheet(
+  BuildContext context,
+  DuaEntry entry,
+  ReminderRule? reminder,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => ReminderSheet(
+      targetType: ReminderTargetType.duaEntry,
+      targetId: entry.id,
+      title: entry.title,
+      accentColor: context.tokens.dua,
+      icon: Icons.notifications_active_outlined,
+      reminder: reminder,
+    ),
   );
 }
 

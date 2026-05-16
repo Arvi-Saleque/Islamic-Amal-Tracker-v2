@@ -6,8 +6,8 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../reminders/data/reminder_notification_service.dart';
 import '../../reminders/data/reminder_repository.dart';
+import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
 
 final dailyAmalBootstrapProvider = FutureProvider<void>((ref) async {
@@ -382,8 +382,14 @@ class _DailyAmalDashboard extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) =>
-          DailyAmalReminderSheet(item: item, reminder: reminder),
+      builder: (context) => ReminderSheet(
+        targetType: ReminderTargetType.trackerItem,
+        targetId: item.id,
+        title: item.title,
+        accentColor: context.tokens.amal,
+        icon: Icons.notifications_active_outlined,
+        reminder: reminder,
+      ),
     );
   }
 
@@ -1433,247 +1439,6 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
       Navigator.of(context).pop();
     }
   }
-}
-
-class DailyAmalReminderSheet extends ConsumerStatefulWidget {
-  const DailyAmalReminderSheet({
-    required this.item,
-    required this.reminder,
-    super.key,
-  });
-
-  final TrackerItem item;
-  final ReminderRule? reminder;
-
-  @override
-  ConsumerState<DailyAmalReminderSheet> createState() =>
-      _DailyAmalReminderSheetState();
-}
-
-class _DailyAmalReminderSheetState
-    extends ConsumerState<DailyAmalReminderSheet> {
-  late TimeOfDay _selectedTime;
-  final Set<int> _selectedDays = {};
-  bool _saving = false;
-
-  bool get _hasEnabledReminder => widget.reminder?.isEnabled ?? false;
-
-  @override
-  void initState() {
-    super.initState();
-    final reminder = widget.reminder;
-    _selectedTime = reminder?.hour == null || reminder?.minute == null
-        ? TimeOfDay.now()
-        : TimeOfDay(hour: reminder!.hour!, minute: reminder.minute!);
-    _selectedDays.addAll(decodeReminderDaysOfWeek(reminder?.daysOfWeek));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final tokens = context.tokens;
-    final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomPadding),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: tokens.amal.withValues(alpha: 0.12),
-                  foregroundColor: tokens.amal,
-                  child: const Icon(Icons.notifications_active_outlined),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _hasEnabledReminder
-                            ? l10n.editReminder
-                            : l10n.addReminder,
-                        style: textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        widget.item.title,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.schedule_rounded),
-              title: Text(l10n.reminderTime),
-              subtitle: Text(_selectedTime.format(context)),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _pickTime,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.repeatDays,
-              style: textTheme.titleSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                FilterChip(
-                  label: Text(l10n.everyDay),
-                  selected: _selectedDays.isEmpty,
-                  onSelected: (_) {
-                    setState(_selectedDays.clear);
-                  },
-                ),
-                for (var day = DateTime.monday; day <= DateTime.sunday; day++)
-                  FilterChip(
-                    label: Text(_weekdayLabel(context, day)),
-                    selected: _selectedDays.contains(day),
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedDays.add(day);
-                        } else {
-                          _selectedDays.remove(day);
-                        }
-                      });
-                    },
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (_hasEnabledReminder) ...[
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _saving ? null : _disableReminder,
-                  icon: const Icon(Icons.notifications_off_outlined),
-                  label: Text(l10n.removeReminder),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _saving ? null : Navigator.of(context).pop,
-                    child: Text(l10n.cancel),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _saving ? null : _saveReminder,
-                    icon: const Icon(Icons.notifications_active_outlined),
-                    label: Text(l10n.save),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickTime() async {
-    final selected = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime,
-    );
-    if (selected != null) {
-      setState(() => _selectedTime = selected);
-    }
-  }
-
-  Future<void> _saveReminder() async {
-    setState(() => _saving = true);
-
-    final service = ref.read(reminderNotificationServiceProvider);
-    final permissionGranted = await service.requestNotificationPermission();
-    if (!mounted) {
-      return;
-    }
-    if (!permissionGranted) {
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).reminderBlocked)),
-      );
-      return;
-    }
-
-    final rule = await ref
-        .read(reminderRepositoryProvider)
-        .saveFixedTimeReminder(
-          targetType: ReminderTargetType.trackerItem,
-          targetId: widget.item.id,
-          title: widget.item.title,
-          hour: _selectedTime.hour,
-          minute: _selectedTime.minute,
-          daysOfWeek: _selectedDays.toList(growable: false),
-        );
-    await service.scheduleReminder(rule);
-
-    if (!mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
-    );
-    Navigator.of(context).pop();
-  }
-
-  Future<void> _disableReminder() async {
-    setState(() => _saving = true);
-
-    final reminder = widget.reminder;
-    if (reminder != null) {
-      await ref
-          .read(reminderRepositoryProvider)
-          .disableReminderForTarget(
-            targetType: ReminderTargetType.trackerItem,
-            targetId: widget.item.id,
-          );
-      await ref
-          .read(reminderNotificationServiceProvider)
-          .cancelReminder(reminder);
-    }
-
-    if (!mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
-    );
-    Navigator.of(context).pop();
-  }
-}
-
-String _weekdayLabel(BuildContext context, int weekday) {
-  final labels = MaterialLocalizations.of(context).narrowWeekdays;
-  return labels[weekday % DateTime.daysPerWeek];
 }
 
 Future<void> _showPresetSheet({

@@ -48,7 +48,7 @@ The Flutter foundation has started directly in this repository root.
 - Daily Amal is now a checklist-first screen with overall progress and optional category filters only for categories that contain active items.
 - Daily Amal supports custom item/category create/edit flows, user-facing Remove actions, and soft-delete history preservation internally.
 - Daily Amal includes optional preset packs for quickly adding starter routines.
-- Local reminder foundation with a sync-ready reminder table, Android local notifications, timezone-aware scheduling, and Daily Amal reminder controls.
+- Local reminders with a sync-ready reminder table, Android local notifications, timezone-aware scheduling, and shared reminder controls across Daily Amal, Dhikr, Reading, Reflection, and Dua.
 - Tests for database seeds, repositories, and the settings/theme shell.
 
 ## Development Commands
@@ -75,4 +75,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation, local database schema, repository layer, data-backed Today, Prayer, Daily Amal, Dhikr, Dua, Reading, Reflection, and the first local reminder flow for Daily Amal. The next major step is extending reminders across the remaining tracker sections, then reports and streaks.
+Implementation has begun with the mobile app foundation, local database schema, repository layer, data-backed Today, Prayer, Daily Amal, Dhikr, Dua, Reading, Reflection, and local reminders across the major tracker/content sections. The next major step is mercy-based reports and streaks.

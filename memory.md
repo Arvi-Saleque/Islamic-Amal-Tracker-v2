@@ -24,7 +24,7 @@ This file must be updated after every implementation session.
 - Daily Amal has optional preset packs for quickly adding starter routines.
 - Daily Amal screen has been visually redesigned: centered header with subtitle and tune menu (presets + manage categories), pill-style category chips with icons, decorated progress hero card with mosque silhouette + gradient progress bar with star marker, timeline-style item list (connector line + circular check + icon avatar + status pill), and a large gradient "Add new amal" pill button replaces the FAB. All visuals use theme tokens and `ColorScheme` so they adapt across the 10 themes.
 - Dua library, Reading tracker, and private Reflection/Gunah tracker are implemented with local repositories, localized UI, and tests.
-- Local reminder foundation is implemented with a sync-ready reminder table, Android notification scheduling, and Daily Amal reminder controls.
+- Local reminders are implemented across Daily Amal, Dhikr, Reading, Reflection, and Dua with one shared reminder UI and theme-consistent section accents.
 
 ## Key Product Decisions
 
@@ -41,7 +41,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Extend reminders to Dhikr, Reading, Reflection, and Dua, then start the reports/streaks phase.
+Start the reports/streaks phase with mercy-based daily, weekly, and monthly progress summaries.
 
 ## Work Log
 
@@ -170,3 +170,7 @@ Extend reminders to Dhikr, Reading, Reflection, and Dua, then start the reports/
 - Added English and Bangla localization keys for the reminder UI and regenerated localization classes.
 - Added reminder repository tests covering save, update-without-duplicate, disable, tracker item flag clearing, and invalid time rejection.
 - Verification completed after reminder foundation work: `flutter analyze` passed, `flutter test` passed, and `flutter build apk --debug` produced `build\app\outputs\flutter-apk\app-debug.apk`.
+- Extracted a reusable reminder sheet so fixed-time reminder UX is consistent across feature screens.
+- Extended reminder controls to Dhikr, Reading, Reflection, and Dua with the same time picker, every-day/weekday chips, save/remove actions, local notification scheduling, and active reminder indicators.
+- Kept reminder UI theme-consistent by passing each section's semantic accent token into the shared reminder sheet and using neutral `ColorScheme` surfaces.
+- Verification completed after cross-screen reminder work: `flutter analyze` passed, `flutter test` passed, and `flutter build apk --debug` produced `build\app\outputs\flutter-apk\app-debug.apk`.
