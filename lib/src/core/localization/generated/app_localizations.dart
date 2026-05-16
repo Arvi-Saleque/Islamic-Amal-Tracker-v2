@@ -128,6 +128,12 @@ abstract class AppLocalizations {
   /// **'Dhikr'**
   String get dhikr;
 
+  /// No description provided for @reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get reading;
+
   /// No description provided for @dua.
   ///
   /// In en, this message translates to:
@@ -163,6 +169,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Count dhikr, durood, miswak, and other repeatable targets.'**
   String get dhikrSubtitle;
+
+  /// No description provided for @readingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Quran, hadith, tafsir, and Islamic reading progress.'**
+  String get readingSubtitle;
 
   /// No description provided for @duaSubtitle.
   ///
@@ -919,6 +931,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove saved dua'**
   String get removeFavorite;
+
+  /// No description provided for @addReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Reading'**
+  String get addReading;
+
+  /// No description provided for @editReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reading'**
+  String get editReading;
+
+  /// No description provided for @readingPlanName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading plan name'**
+  String get readingPlanName;
+
+  /// No description provided for @readingPlanNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reading plan name'**
+  String get readingPlanNameRequired;
+
+  /// No description provided for @readingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading progress'**
+  String get readingProgress;
+
+  /// No description provided for @totalReadingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Total reading today'**
+  String get totalReadingToday;
+
+  /// No description provided for @readingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading list'**
+  String get readingList;
+
+  /// No description provided for @addNewReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new reading'**
+  String get addNewReading;
+
+  /// No description provided for @noReadingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading plans yet'**
+  String get noReadingItems;
+
+  /// No description provided for @addFirstReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Quran, hadith, tafsir, or book reading plan and track daily progress here.'**
+  String get addFirstReading;
+
+  /// No description provided for @completedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedValue;
+
+  /// No description provided for @completedValueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid completed value'**
+  String get completedValueRequired;
+
+  /// No description provided for @targetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get targetValue;
+
+  /// No description provided for @readingUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get readingUnit;
+
+  /// No description provided for @readingType.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading type'**
+  String get readingType;
+
+  /// No description provided for @sourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Source name'**
+  String get sourceName;
+
+  /// No description provided for @startReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reference'**
+  String get startReference;
+
+  /// No description provided for @endReference.
+  ///
+  /// In en, this message translates to:
+  /// **'End reference'**
+  String get endReference;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration minutes'**
+  String get durationMinutes;
+
+  /// No description provided for @readingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading note'**
+  String get readingNote;
+
+  /// No description provided for @logReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Log reading'**
+  String get logReading;
+
+  /// No description provided for @updateProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateProgress;
+
+  /// No description provided for @removeReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove reading plan?'**
+  String get removeReadingTitle;
+
+  /// No description provided for @removeReadingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {readingName} from your reading list? Old history will stay safe.'**
+  String removeReadingMessage(String readingName);
+
+  /// No description provided for @pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get pages;
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutes;
+
+  /// No description provided for @ayah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayah'**
+  String get ayah;
+
+  /// No description provided for @surah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get surah;
+
+  /// No description provided for @juz.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get juz;
+
+  /// No description provided for @chapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get chapters;
+
+  /// No description provided for @hadithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith'**
+  String get hadithCount;
+
+  /// No description provided for @custom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get custom;
+
+  /// No description provided for @quran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get quran;
+
+  /// No description provided for @hadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith'**
+  String get hadith;
+
+  /// No description provided for @tafsir.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir'**
+  String get tafsir;
+
+  /// No description provided for @seerah.
+  ///
+  /// In en, this message translates to:
+  /// **'Seerah'**
+  String get seerah;
+
+  /// No description provided for @islamicBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic book'**
+  String get islamicBook;
 
   /// No description provided for @cancel.
   ///

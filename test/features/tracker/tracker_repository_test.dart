@@ -137,6 +137,47 @@ void main() {
     expect(logs.single.targetCount, 100);
   });
 
+  test('sets reading progress and clamps negative completed value', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.reading,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.reading,
+      categoryId: category.id,
+      title: 'Read Quran',
+      trackerType: TrackerType.readingProgress,
+      targetValue: 5,
+      unit: ReadingUnit.pages.value,
+      iconKey: 'menu_book',
+      colorToken: 'dua',
+    );
+
+    await repository.setReadingProgress(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      readingType: ReadingType.quran,
+      completedValue: -3,
+      targetValue: 5,
+      unit: ReadingUnit.pages,
+      sourceName: 'Quran',
+      startReference: 'Al-Fatihah',
+      endReference: 'Al-Baqarah 5',
+      durationMinutes: 12,
+      note: '  ',
+    );
+
+    final logs = await repository
+        .watchReadingLogsForDate(DateTime(2026, 5, 16))
+        .first;
+
+    expect(logs.single.completedValue, 0);
+    expect(logs.single.targetValue, 5);
+    expect(logs.single.unit, ReadingUnit.pages.value);
+    expect(logs.single.sourceName, 'Quran');
+    expect(logs.single.note, isNull);
+    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+  });
+
   test('gets only active tracker items for a section', () async {
     final category = (await repository.getCategories(
       TrackerSection.dailyAmal,

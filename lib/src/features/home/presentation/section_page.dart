@@ -8,6 +8,7 @@ import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
+import '../../tracker/presentation/reading_screen.dart';
 import 'today_dashboard.dart';
 
 class SectionPage extends ConsumerWidget {
@@ -28,6 +29,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.dhikr) {
       return const DhikrScreen();
+    }
+    if (section == AppSection.reading) {
+      return const ReadingScreen();
     }
     if (section == AppSection.dua) {
       return const DuaScreen();
@@ -327,6 +331,7 @@ enum AppSection {
   prayer,
   amal,
   dhikr,
+  reading,
   dua,
   settings;
 
@@ -336,6 +341,7 @@ enum AppSection {
       AppSection.prayer => Icons.mosque_outlined,
       AppSection.amal => Icons.checklist_outlined,
       AppSection.dhikr => Icons.repeat_outlined,
+      AppSection.reading => Icons.auto_stories_outlined,
       AppSection.dua => Icons.menu_book_outlined,
       AppSection.settings => Icons.settings_outlined,
     };
@@ -347,6 +353,7 @@ enum AppSection {
       AppSection.prayer => Icons.mosque,
       AppSection.amal => Icons.checklist,
       AppSection.dhikr => Icons.repeat,
+      AppSection.reading => Icons.auto_stories,
       AppSection.dua => Icons.menu_book,
       AppSection.settings => Icons.settings,
     };
@@ -358,6 +365,7 @@ enum AppSection {
       AppSection.prayer => l10n.prayer,
       AppSection.amal => l10n.amal,
       AppSection.dhikr => l10n.dhikr,
+      AppSection.reading => l10n.reading,
       AppSection.dua => l10n.dua,
       AppSection.settings => l10n.settings,
     };
@@ -369,6 +377,7 @@ enum AppSection {
       AppSection.prayer => l10n.prayerSubtitle,
       AppSection.amal => l10n.amalSubtitle,
       AppSection.dhikr => l10n.dhikrSubtitle,
+      AppSection.reading => l10n.readingSubtitle,
       AppSection.dua => l10n.duaSubtitle,
       AppSection.settings => l10n.settingsSubtitle,
     };
@@ -380,6 +389,7 @@ enum AppSection {
       AppSection.prayer => tokens.prayer,
       AppSection.amal => tokens.amal,
       AppSection.dhikr => tokens.dhikr,
+      AppSection.reading => tokens.dua,
       AppSection.dua => tokens.dua,
       AppSection.settings => tokens.warning,
     };

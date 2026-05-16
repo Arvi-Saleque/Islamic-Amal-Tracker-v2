@@ -37,6 +37,7 @@ enum AppRoute {
   prayer('/prayer', AppSection.prayer),
   amal('/amal', AppSection.amal),
   dhikr('/dhikr', AppSection.dhikr),
+  reading('/reading', AppSection.reading),
   dua('/dua', AppSection.dua),
   settings('/settings', AppSection.settings);
 

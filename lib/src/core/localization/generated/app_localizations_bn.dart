@@ -24,6 +24,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhikr => 'যিকির';
 
   @override
+  String get reading => 'পড়া';
+
+  @override
   String get dua => 'দোয়া';
 
   @override
@@ -42,6 +45,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get dhikrSubtitle =>
       'যিকির, দরুদ, মিসওয়াক এবং অন্যান্য কাউন্টার লক্ষ্য রাখুন।';
+
+  @override
+  String get readingSubtitle =>
+      'কুরআন, হাদিস, তাফসির এবং ইসলামিক বই পড়ার অগ্রগতি রাখুন।';
 
   @override
   String get duaSubtitle => 'নির্বাচিত দোয়া দেখুন এবং রুটিনে যুক্ত করুন।';
@@ -453,6 +460,120 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get removeFavorite => 'সেভ থেকে সরান';
+
+  @override
+  String get addReading => 'পড়া যোগ করুন';
+
+  @override
+  String get editReading => 'পড়া সম্পাদনা করুন';
+
+  @override
+  String get readingPlanName => 'পড়ার পরিকল্পনার নাম';
+
+  @override
+  String get readingPlanNameRequired => 'পড়ার পরিকল্পনার নাম লিখুন';
+
+  @override
+  String get readingProgress => 'পড়ার অগ্রগতি';
+
+  @override
+  String get totalReadingToday => 'আজকের মোট পড়া';
+
+  @override
+  String get readingList => 'পড়ার তালিকা';
+
+  @override
+  String get addNewReading => 'নতুন পড়া যোগ করুন';
+
+  @override
+  String get noReadingItems => 'এখনো কোনো পড়ার পরিকল্পনা নেই';
+
+  @override
+  String get addFirstReading =>
+      'কুরআন, হাদিস, তাফসির বা বই পড়ার পরিকল্পনা যোগ করুন এবং এখানে প্রতিদিনের অগ্রগতি রাখুন।';
+
+  @override
+  String get completedValue => 'সম্পন্ন';
+
+  @override
+  String get completedValueRequired => 'সঠিক সম্পন্ন ভ্যালু লিখুন';
+
+  @override
+  String get targetValue => 'টার্গেট';
+
+  @override
+  String get readingUnit => 'ইউনিট';
+
+  @override
+  String get readingType => 'পড়ার ধরন';
+
+  @override
+  String get sourceName => 'সোর্সের নাম';
+
+  @override
+  String get startReference => 'শুরুর রেফারেন্স';
+
+  @override
+  String get endReference => 'শেষ রেফারেন্স';
+
+  @override
+  String get durationMinutes => 'সময় মিনিটে';
+
+  @override
+  String get readingNote => 'পড়ার নোট';
+
+  @override
+  String get logReading => 'পড়া লগ করুন';
+
+  @override
+  String get updateProgress => 'আপডেট';
+
+  @override
+  String get removeReadingTitle => 'পড়ার পরিকল্পনা রিমুভ করবেন?';
+
+  @override
+  String removeReadingMessage(String readingName) {
+    return '$readingName পড়ার তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+  }
+
+  @override
+  String get pages => 'পৃষ্ঠা';
+
+  @override
+  String get minutes => 'মিনিট';
+
+  @override
+  String get ayah => 'আয়াত';
+
+  @override
+  String get surah => 'সুরা';
+
+  @override
+  String get juz => 'পারা';
+
+  @override
+  String get chapters => 'অধ্যায়';
+
+  @override
+  String get hadithCount => 'হাদিস';
+
+  @override
+  String get custom => 'কাস্টম';
+
+  @override
+  String get quran => 'কুরআন';
+
+  @override
+  String get hadith => 'হাদিস';
+
+  @override
+  String get tafsir => 'তাফসির';
+
+  @override
+  String get seerah => 'সিরাহ';
+
+  @override
+  String get islamicBook => 'ইসলামিক বই';
 
   @override
   String get cancel => 'বাতিল';

@@ -148,3 +148,9 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Added English and Bangla localization keys for the Dua library and regenerated localization classes.
 - Added tests for Dua seed content and favorite/note repository behavior.
 - Verification completed after Dua library work: `flutter analyze` passed and `flutter test` passed.
+- Added Reading tracker repository support for watching daily reading logs and saving reading progress with type, unit, source/reference, duration, and note metadata.
+- Built and routed a real Reading tab with date navigation, progress summary, create/edit/remove reading plans, and per-day progress logging.
+- Reading screen uses the library/Dua accent plus neutral `ColorScheme` values only; no gradients, raw colors, transparent styling, or cross-feature accent tokens were introduced.
+- Added English and Bangla localization keys for Reading and regenerated localization classes.
+- Added repository test coverage for reading progress saving, negative value clamping, and blank note cleanup.
+- Verification completed after Reading tracker work: `flutter analyze` passed and `flutter test` passed.

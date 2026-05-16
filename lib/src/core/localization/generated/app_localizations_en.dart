@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhikr => 'Dhikr';
 
   @override
+  String get reading => 'Reading';
+
+  @override
   String get dua => 'Dua';
 
   @override
@@ -43,6 +46,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dhikrSubtitle =>
       'Count dhikr, durood, miswak, and other repeatable targets.';
+
+  @override
+  String get readingSubtitle =>
+      'Track Quran, hadith, tafsir, and Islamic reading progress.';
 
   @override
   String get duaSubtitle => 'Browse curated duas and attach them to routines.';
@@ -454,6 +461,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeFavorite => 'Remove saved dua';
+
+  @override
+  String get addReading => 'Add Reading';
+
+  @override
+  String get editReading => 'Edit Reading';
+
+  @override
+  String get readingPlanName => 'Reading plan name';
+
+  @override
+  String get readingPlanNameRequired => 'Enter a reading plan name';
+
+  @override
+  String get readingProgress => 'Reading progress';
+
+  @override
+  String get totalReadingToday => 'Total reading today';
+
+  @override
+  String get readingList => 'Reading list';
+
+  @override
+  String get addNewReading => 'Add new reading';
+
+  @override
+  String get noReadingItems => 'No reading plans yet';
+
+  @override
+  String get addFirstReading =>
+      'Add a Quran, hadith, tafsir, or book reading plan and track daily progress here.';
+
+  @override
+  String get completedValue => 'Completed';
+
+  @override
+  String get completedValueRequired => 'Enter a valid completed value';
+
+  @override
+  String get targetValue => 'Target';
+
+  @override
+  String get readingUnit => 'Unit';
+
+  @override
+  String get readingType => 'Reading type';
+
+  @override
+  String get sourceName => 'Source name';
+
+  @override
+  String get startReference => 'Start reference';
+
+  @override
+  String get endReference => 'End reference';
+
+  @override
+  String get durationMinutes => 'Duration minutes';
+
+  @override
+  String get readingNote => 'Reading note';
+
+  @override
+  String get logReading => 'Log reading';
+
+  @override
+  String get updateProgress => 'Update';
+
+  @override
+  String get removeReadingTitle => 'Remove reading plan?';
+
+  @override
+  String removeReadingMessage(String readingName) {
+    return 'Remove $readingName from your reading list? Old history will stay safe.';
+  }
+
+  @override
+  String get pages => 'Pages';
+
+  @override
+  String get minutes => 'Minutes';
+
+  @override
+  String get ayah => 'Ayah';
+
+  @override
+  String get surah => 'Surah';
+
+  @override
+  String get juz => 'Juz';
+
+  @override
+  String get chapters => 'Chapters';
+
+  @override
+  String get hadithCount => 'Hadith';
+
+  @override
+  String get custom => 'Custom';
+
+  @override
+  String get quran => 'Quran';
+
+  @override
+  String get hadith => 'Hadith';
+
+  @override
+  String get tafsir => 'Tafsir';
+
+  @override
+  String get seerah => 'Seerah';
+
+  @override
+  String get islamicBook => 'Islamic book';
 
   @override
   String get cancel => 'Cancel';
