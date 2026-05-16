@@ -1,0 +1,153 @@
+enum SyncStatus {
+  localOnly('local_only'),
+  pendingCreate('pending_create'),
+  pendingUpdate('pending_update'),
+  pendingDelete('pending_delete'),
+  synced('synced'),
+  conflict('conflict');
+
+  const SyncStatus(this.value);
+
+  final String value;
+}
+
+enum PrayerName {
+  fajr('fajr'),
+  dhuhr('dhuhr'),
+  asr('asr'),
+  maghrib('maghrib'),
+  isha('isha');
+
+  const PrayerName(this.value);
+
+  final String value;
+}
+
+enum FardStatus {
+  notMarked('not_marked'),
+  prayed('prayed'),
+  kaza('kaza'),
+  missed('missed'),
+  excused('excused');
+
+  const FardStatus(this.value);
+
+  final String value;
+}
+
+enum PunctualityStatus {
+  onTime('on_time'),
+  lateWithinTime('late_within_time'),
+  notApplicable('not_applicable');
+
+  const PunctualityStatus(this.value);
+
+  final String value;
+}
+
+enum JamaatStatus {
+  congregation('congregation'),
+  alone('alone'),
+  notApplicable('not_applicable');
+
+  const JamaatStatus(this.value);
+
+  final String value;
+}
+
+enum SunnahStatus {
+  notMarked('not_marked'),
+  prayed('prayed'),
+  missed('missed'),
+  notApplicable('not_applicable');
+
+  const SunnahStatus(this.value);
+
+  final String value;
+}
+
+enum WitrStatus {
+  notMarked('not_marked'),
+  prayed('prayed'),
+  missed('missed'),
+  notApplicable('not_applicable');
+
+  const WitrStatus(this.value);
+
+  final String value;
+}
+
+enum JumuahStatus {
+  notMarked('not_marked'),
+  prayedJumuah('prayed_jumuah'),
+  prayedDhuhrInstead('prayed_dhuhr_instead'),
+  missed('missed'),
+  excused('excused');
+
+  const JumuahStatus(this.value);
+
+  final String value;
+}
+
+enum TrackerSection {
+  dailyAmal('daily_amal'),
+  dhikr('dhikr'),
+  reading('reading'),
+  gunah('gunah');
+
+  const TrackerSection(this.value);
+
+  final String value;
+}
+
+enum TrackerType {
+  boolean('boolean'),
+  counter('counter'),
+  readingProgress('reading_progress'),
+  reflection('reflection');
+
+  const TrackerType(this.value);
+
+  final String value;
+}
+
+enum ReadingType {
+  quran('quran'),
+  hadith('hadith'),
+  tafsir('tafsir'),
+  seerah('seerah'),
+  islamicBook('islamic_book'),
+  custom('custom');
+
+  const ReadingType(this.value);
+
+  final String value;
+}
+
+enum ReadingUnit {
+  pages('pages'),
+  minutes('minutes'),
+  ayah('ayah'),
+  surah('surah'),
+  juz('juz'),
+  chapters('chapters'),
+  hadithCount('hadith_count'),
+  custom('custom');
+
+  const ReadingUnit(this.value);
+
+  final String value;
+}
+
+enum GunahStatus {
+  notMarked('not_marked'),
+  cleanDay('clean_day'),
+  resisted('resisted'),
+  struggled('struggled'),
+  repented('repented'),
+  needsReflection('needs_reflection');
+
+  const GunahStatus(this.value);
+
+  final String value;
+}

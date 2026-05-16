@@ -1,0 +1,11834 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $PrayerDefinitionsTable extends PrayerDefinitions
+    with TableInfo<$PrayerDefinitionsTable, PrayerDefinition> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrayerDefinitionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prayerNameMeta = const VerificationMeta(
+    'prayerName',
+  );
+  @override
+  late final GeneratedColumn<String> prayerName = GeneratedColumn<String>(
+    'prayer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameKeyMeta = const VerificationMeta(
+    'displayNameKey',
+  );
+  @override
+  late final GeneratedColumn<String> displayNameKey = GeneratedColumn<String>(
+    'display_name_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayOrderMeta = const VerificationMeta(
+    'displayOrder',
+  );
+  @override
+  late final GeneratedColumn<int> displayOrder = GeneratedColumn<int>(
+    'display_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fardRakatMeta = const VerificationMeta(
+    'fardRakat',
+  );
+  @override
+  late final GeneratedColumn<int> fardRakat = GeneratedColumn<int>(
+    'fard_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sunnahBeforeRakatMeta = const VerificationMeta(
+    'sunnahBeforeRakat',
+  );
+  @override
+  late final GeneratedColumn<int> sunnahBeforeRakat = GeneratedColumn<int>(
+    'sunnah_before_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sunnahAfterRakatMeta = const VerificationMeta(
+    'sunnahAfterRakat',
+  );
+  @override
+  late final GeneratedColumn<int> sunnahAfterRakat = GeneratedColumn<int>(
+    'sunnah_after_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hasWitrMeta = const VerificationMeta(
+    'hasWitr',
+  );
+  @override
+  late final GeneratedColumn<bool> hasWitr = GeneratedColumn<bool>(
+    'has_witr',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_witr" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _witrRakatMeta = const VerificationMeta(
+    'witrRakat',
+  );
+  @override
+  late final GeneratedColumn<int> witrRakat = GeneratedColumn<int>(
+    'witr_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    prayerName,
+    displayNameKey,
+    displayOrder,
+    fardRakat,
+    sunnahBeforeRakat,
+    sunnahAfterRakat,
+    hasWitr,
+    witrRakat,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prayer_definitions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrayerDefinition> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('prayer_name')) {
+      context.handle(
+        _prayerNameMeta,
+        prayerName.isAcceptableOrUnknown(data['prayer_name']!, _prayerNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prayerNameMeta);
+    }
+    if (data.containsKey('display_name_key')) {
+      context.handle(
+        _displayNameKeyMeta,
+        displayNameKey.isAcceptableOrUnknown(
+          data['display_name_key']!,
+          _displayNameKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameKeyMeta);
+    }
+    if (data.containsKey('display_order')) {
+      context.handle(
+        _displayOrderMeta,
+        displayOrder.isAcceptableOrUnknown(
+          data['display_order']!,
+          _displayOrderMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayOrderMeta);
+    }
+    if (data.containsKey('fard_rakat')) {
+      context.handle(
+        _fardRakatMeta,
+        fardRakat.isAcceptableOrUnknown(data['fard_rakat']!, _fardRakatMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fardRakatMeta);
+    }
+    if (data.containsKey('sunnah_before_rakat')) {
+      context.handle(
+        _sunnahBeforeRakatMeta,
+        sunnahBeforeRakat.isAcceptableOrUnknown(
+          data['sunnah_before_rakat']!,
+          _sunnahBeforeRakatMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sunnahBeforeRakatMeta);
+    }
+    if (data.containsKey('sunnah_after_rakat')) {
+      context.handle(
+        _sunnahAfterRakatMeta,
+        sunnahAfterRakat.isAcceptableOrUnknown(
+          data['sunnah_after_rakat']!,
+          _sunnahAfterRakatMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sunnahAfterRakatMeta);
+    }
+    if (data.containsKey('has_witr')) {
+      context.handle(
+        _hasWitrMeta,
+        hasWitr.isAcceptableOrUnknown(data['has_witr']!, _hasWitrMeta),
+      );
+    }
+    if (data.containsKey('witr_rakat')) {
+      context.handle(
+        _witrRakatMeta,
+        witrRakat.isAcceptableOrUnknown(data['witr_rakat']!, _witrRakatMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrayerDefinition map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrayerDefinition(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      prayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prayer_name'],
+      )!,
+      displayNameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name_key'],
+      )!,
+      displayOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}display_order'],
+      )!,
+      fardRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fard_rakat'],
+      )!,
+      sunnahBeforeRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sunnah_before_rakat'],
+      )!,
+      sunnahAfterRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sunnah_after_rakat'],
+      )!,
+      hasWitr: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_witr'],
+      )!,
+      witrRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}witr_rakat'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PrayerDefinitionsTable createAlias(String alias) {
+    return $PrayerDefinitionsTable(attachedDatabase, alias);
+  }
+}
+
+class PrayerDefinition extends DataClass
+    implements Insertable<PrayerDefinition> {
+  final String id;
+  final String prayerName;
+  final String displayNameKey;
+  final int displayOrder;
+  final int fardRakat;
+  final int sunnahBeforeRakat;
+  final int sunnahAfterRakat;
+  final bool hasWitr;
+  final int witrRakat;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const PrayerDefinition({
+    required this.id,
+    required this.prayerName,
+    required this.displayNameKey,
+    required this.displayOrder,
+    required this.fardRakat,
+    required this.sunnahBeforeRakat,
+    required this.sunnahAfterRakat,
+    required this.hasWitr,
+    required this.witrRakat,
+    required this.isActive,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['prayer_name'] = Variable<String>(prayerName);
+    map['display_name_key'] = Variable<String>(displayNameKey);
+    map['display_order'] = Variable<int>(displayOrder);
+    map['fard_rakat'] = Variable<int>(fardRakat);
+    map['sunnah_before_rakat'] = Variable<int>(sunnahBeforeRakat);
+    map['sunnah_after_rakat'] = Variable<int>(sunnahAfterRakat);
+    map['has_witr'] = Variable<bool>(hasWitr);
+    map['witr_rakat'] = Variable<int>(witrRakat);
+    map['is_active'] = Variable<bool>(isActive);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  PrayerDefinitionsCompanion toCompanion(bool nullToAbsent) {
+    return PrayerDefinitionsCompanion(
+      id: Value(id),
+      prayerName: Value(prayerName),
+      displayNameKey: Value(displayNameKey),
+      displayOrder: Value(displayOrder),
+      fardRakat: Value(fardRakat),
+      sunnahBeforeRakat: Value(sunnahBeforeRakat),
+      sunnahAfterRakat: Value(sunnahAfterRakat),
+      hasWitr: Value(hasWitr),
+      witrRakat: Value(witrRakat),
+      isActive: Value(isActive),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory PrayerDefinition.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrayerDefinition(
+      id: serializer.fromJson<String>(json['id']),
+      prayerName: serializer.fromJson<String>(json['prayerName']),
+      displayNameKey: serializer.fromJson<String>(json['displayNameKey']),
+      displayOrder: serializer.fromJson<int>(json['displayOrder']),
+      fardRakat: serializer.fromJson<int>(json['fardRakat']),
+      sunnahBeforeRakat: serializer.fromJson<int>(json['sunnahBeforeRakat']),
+      sunnahAfterRakat: serializer.fromJson<int>(json['sunnahAfterRakat']),
+      hasWitr: serializer.fromJson<bool>(json['hasWitr']),
+      witrRakat: serializer.fromJson<int>(json['witrRakat']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'prayerName': serializer.toJson<String>(prayerName),
+      'displayNameKey': serializer.toJson<String>(displayNameKey),
+      'displayOrder': serializer.toJson<int>(displayOrder),
+      'fardRakat': serializer.toJson<int>(fardRakat),
+      'sunnahBeforeRakat': serializer.toJson<int>(sunnahBeforeRakat),
+      'sunnahAfterRakat': serializer.toJson<int>(sunnahAfterRakat),
+      'hasWitr': serializer.toJson<bool>(hasWitr),
+      'witrRakat': serializer.toJson<int>(witrRakat),
+      'isActive': serializer.toJson<bool>(isActive),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  PrayerDefinition copyWith({
+    String? id,
+    String? prayerName,
+    String? displayNameKey,
+    int? displayOrder,
+    int? fardRakat,
+    int? sunnahBeforeRakat,
+    int? sunnahAfterRakat,
+    bool? hasWitr,
+    int? witrRakat,
+    bool? isActive,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => PrayerDefinition(
+    id: id ?? this.id,
+    prayerName: prayerName ?? this.prayerName,
+    displayNameKey: displayNameKey ?? this.displayNameKey,
+    displayOrder: displayOrder ?? this.displayOrder,
+    fardRakat: fardRakat ?? this.fardRakat,
+    sunnahBeforeRakat: sunnahBeforeRakat ?? this.sunnahBeforeRakat,
+    sunnahAfterRakat: sunnahAfterRakat ?? this.sunnahAfterRakat,
+    hasWitr: hasWitr ?? this.hasWitr,
+    witrRakat: witrRakat ?? this.witrRakat,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  PrayerDefinition copyWithCompanion(PrayerDefinitionsCompanion data) {
+    return PrayerDefinition(
+      id: data.id.present ? data.id.value : this.id,
+      prayerName: data.prayerName.present
+          ? data.prayerName.value
+          : this.prayerName,
+      displayNameKey: data.displayNameKey.present
+          ? data.displayNameKey.value
+          : this.displayNameKey,
+      displayOrder: data.displayOrder.present
+          ? data.displayOrder.value
+          : this.displayOrder,
+      fardRakat: data.fardRakat.present ? data.fardRakat.value : this.fardRakat,
+      sunnahBeforeRakat: data.sunnahBeforeRakat.present
+          ? data.sunnahBeforeRakat.value
+          : this.sunnahBeforeRakat,
+      sunnahAfterRakat: data.sunnahAfterRakat.present
+          ? data.sunnahAfterRakat.value
+          : this.sunnahAfterRakat,
+      hasWitr: data.hasWitr.present ? data.hasWitr.value : this.hasWitr,
+      witrRakat: data.witrRakat.present ? data.witrRakat.value : this.witrRakat,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerDefinition(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('displayNameKey: $displayNameKey, ')
+          ..write('displayOrder: $displayOrder, ')
+          ..write('fardRakat: $fardRakat, ')
+          ..write('sunnahBeforeRakat: $sunnahBeforeRakat, ')
+          ..write('sunnahAfterRakat: $sunnahAfterRakat, ')
+          ..write('hasWitr: $hasWitr, ')
+          ..write('witrRakat: $witrRakat, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    prayerName,
+    displayNameKey,
+    displayOrder,
+    fardRakat,
+    sunnahBeforeRakat,
+    sunnahAfterRakat,
+    hasWitr,
+    witrRakat,
+    isActive,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrayerDefinition &&
+          other.id == this.id &&
+          other.prayerName == this.prayerName &&
+          other.displayNameKey == this.displayNameKey &&
+          other.displayOrder == this.displayOrder &&
+          other.fardRakat == this.fardRakat &&
+          other.sunnahBeforeRakat == this.sunnahBeforeRakat &&
+          other.sunnahAfterRakat == this.sunnahAfterRakat &&
+          other.hasWitr == this.hasWitr &&
+          other.witrRakat == this.witrRakat &&
+          other.isActive == this.isActive &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class PrayerDefinitionsCompanion extends UpdateCompanion<PrayerDefinition> {
+  final Value<String> id;
+  final Value<String> prayerName;
+  final Value<String> displayNameKey;
+  final Value<int> displayOrder;
+  final Value<int> fardRakat;
+  final Value<int> sunnahBeforeRakat;
+  final Value<int> sunnahAfterRakat;
+  final Value<bool> hasWitr;
+  final Value<int> witrRakat;
+  final Value<bool> isActive;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const PrayerDefinitionsCompanion({
+    this.id = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.displayNameKey = const Value.absent(),
+    this.displayOrder = const Value.absent(),
+    this.fardRakat = const Value.absent(),
+    this.sunnahBeforeRakat = const Value.absent(),
+    this.sunnahAfterRakat = const Value.absent(),
+    this.hasWitr = const Value.absent(),
+    this.witrRakat = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrayerDefinitionsCompanion.insert({
+    required String id,
+    required String prayerName,
+    required String displayNameKey,
+    required int displayOrder,
+    required int fardRakat,
+    required int sunnahBeforeRakat,
+    required int sunnahAfterRakat,
+    this.hasWitr = const Value.absent(),
+    this.witrRakat = const Value.absent(),
+    this.isActive = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       prayerName = Value(prayerName),
+       displayNameKey = Value(displayNameKey),
+       displayOrder = Value(displayOrder),
+       fardRakat = Value(fardRakat),
+       sunnahBeforeRakat = Value(sunnahBeforeRakat),
+       sunnahAfterRakat = Value(sunnahAfterRakat),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PrayerDefinition> custom({
+    Expression<String>? id,
+    Expression<String>? prayerName,
+    Expression<String>? displayNameKey,
+    Expression<int>? displayOrder,
+    Expression<int>? fardRakat,
+    Expression<int>? sunnahBeforeRakat,
+    Expression<int>? sunnahAfterRakat,
+    Expression<bool>? hasWitr,
+    Expression<int>? witrRakat,
+    Expression<bool>? isActive,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (prayerName != null) 'prayer_name': prayerName,
+      if (displayNameKey != null) 'display_name_key': displayNameKey,
+      if (displayOrder != null) 'display_order': displayOrder,
+      if (fardRakat != null) 'fard_rakat': fardRakat,
+      if (sunnahBeforeRakat != null) 'sunnah_before_rakat': sunnahBeforeRakat,
+      if (sunnahAfterRakat != null) 'sunnah_after_rakat': sunnahAfterRakat,
+      if (hasWitr != null) 'has_witr': hasWitr,
+      if (witrRakat != null) 'witr_rakat': witrRakat,
+      if (isActive != null) 'is_active': isActive,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrayerDefinitionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? prayerName,
+    Value<String>? displayNameKey,
+    Value<int>? displayOrder,
+    Value<int>? fardRakat,
+    Value<int>? sunnahBeforeRakat,
+    Value<int>? sunnahAfterRakat,
+    Value<bool>? hasWitr,
+    Value<int>? witrRakat,
+    Value<bool>? isActive,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return PrayerDefinitionsCompanion(
+      id: id ?? this.id,
+      prayerName: prayerName ?? this.prayerName,
+      displayNameKey: displayNameKey ?? this.displayNameKey,
+      displayOrder: displayOrder ?? this.displayOrder,
+      fardRakat: fardRakat ?? this.fardRakat,
+      sunnahBeforeRakat: sunnahBeforeRakat ?? this.sunnahBeforeRakat,
+      sunnahAfterRakat: sunnahAfterRakat ?? this.sunnahAfterRakat,
+      hasWitr: hasWitr ?? this.hasWitr,
+      witrRakat: witrRakat ?? this.witrRakat,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (prayerName.present) {
+      map['prayer_name'] = Variable<String>(prayerName.value);
+    }
+    if (displayNameKey.present) {
+      map['display_name_key'] = Variable<String>(displayNameKey.value);
+    }
+    if (displayOrder.present) {
+      map['display_order'] = Variable<int>(displayOrder.value);
+    }
+    if (fardRakat.present) {
+      map['fard_rakat'] = Variable<int>(fardRakat.value);
+    }
+    if (sunnahBeforeRakat.present) {
+      map['sunnah_before_rakat'] = Variable<int>(sunnahBeforeRakat.value);
+    }
+    if (sunnahAfterRakat.present) {
+      map['sunnah_after_rakat'] = Variable<int>(sunnahAfterRakat.value);
+    }
+    if (hasWitr.present) {
+      map['has_witr'] = Variable<bool>(hasWitr.value);
+    }
+    if (witrRakat.present) {
+      map['witr_rakat'] = Variable<int>(witrRakat.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerDefinitionsCompanion(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('displayNameKey: $displayNameKey, ')
+          ..write('displayOrder: $displayOrder, ')
+          ..write('fardRakat: $fardRakat, ')
+          ..write('sunnahBeforeRakat: $sunnahBeforeRakat, ')
+          ..write('sunnahAfterRakat: $sunnahAfterRakat, ')
+          ..write('hasWitr: $hasWitr, ')
+          ..write('witrRakat: $witrRakat, ')
+          ..write('isActive: $isActive, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PrayerLogsTable extends PrayerLogs
+    with TableInfo<$PrayerLogsTable, PrayerLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrayerLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prayerDateMeta = const VerificationMeta(
+    'prayerDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> prayerDate = GeneratedColumn<DateTime>(
+    'prayer_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prayerNameMeta = const VerificationMeta(
+    'prayerName',
+  );
+  @override
+  late final GeneratedColumn<String> prayerName = GeneratedColumn<String>(
+    'prayer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fardRakatMeta = const VerificationMeta(
+    'fardRakat',
+  );
+  @override
+  late final GeneratedColumn<int> fardRakat = GeneratedColumn<int>(
+    'fard_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fardStatusMeta = const VerificationMeta(
+    'fardStatus',
+  );
+  @override
+  late final GeneratedColumn<String> fardStatus = GeneratedColumn<String>(
+    'fard_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(FardStatus.notMarked.value),
+  );
+  static const VerificationMeta _punctualityStatusMeta = const VerificationMeta(
+    'punctualityStatus',
+  );
+  @override
+  late final GeneratedColumn<String> punctualityStatus =
+      GeneratedColumn<String>(
+        'punctuality_status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(PunctualityStatus.notApplicable.value),
+      );
+  static const VerificationMeta _jamaatStatusMeta = const VerificationMeta(
+    'jamaatStatus',
+  );
+  @override
+  late final GeneratedColumn<String> jamaatStatus = GeneratedColumn<String>(
+    'jamaat_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(JamaatStatus.notApplicable.value),
+  );
+  static const VerificationMeta _sunnahBeforeRakatMeta = const VerificationMeta(
+    'sunnahBeforeRakat',
+  );
+  @override
+  late final GeneratedColumn<int> sunnahBeforeRakat = GeneratedColumn<int>(
+    'sunnah_before_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sunnahBeforeStatusMeta =
+      const VerificationMeta('sunnahBeforeStatus');
+  @override
+  late final GeneratedColumn<String> sunnahBeforeStatus =
+      GeneratedColumn<String>(
+        'sunnah_before_status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SunnahStatus.notApplicable.value),
+      );
+  static const VerificationMeta _sunnahAfterRakatMeta = const VerificationMeta(
+    'sunnahAfterRakat',
+  );
+  @override
+  late final GeneratedColumn<int> sunnahAfterRakat = GeneratedColumn<int>(
+    'sunnah_after_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sunnahAfterStatusMeta = const VerificationMeta(
+    'sunnahAfterStatus',
+  );
+  @override
+  late final GeneratedColumn<String> sunnahAfterStatus =
+      GeneratedColumn<String>(
+        'sunnah_after_status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(SunnahStatus.notApplicable.value),
+      );
+  static const VerificationMeta _witrRakatMeta = const VerificationMeta(
+    'witrRakat',
+  );
+  @override
+  late final GeneratedColumn<int> witrRakat = GeneratedColumn<int>(
+    'witr_rakat',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _witrStatusMeta = const VerificationMeta(
+    'witrStatus',
+  );
+  @override
+  late final GeneratedColumn<String> witrStatus = GeneratedColumn<String>(
+    'witr_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(WitrStatus.notApplicable.value),
+  );
+  static const VerificationMeta _isJumuahMeta = const VerificationMeta(
+    'isJumuah',
+  );
+  @override
+  late final GeneratedColumn<bool> isJumuah = GeneratedColumn<bool>(
+    'is_jumuah',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_jumuah" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _jumuahStatusMeta = const VerificationMeta(
+    'jumuahStatus',
+  );
+  @override
+  late final GeneratedColumn<String> jumuahStatus = GeneratedColumn<String>(
+    'jumuah_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(JumuahStatus.notMarked.value),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
+    'isArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+    'is_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    prayerDate,
+    prayerName,
+    fardRakat,
+    fardStatus,
+    punctualityStatus,
+    jamaatStatus,
+    sunnahBeforeRakat,
+    sunnahBeforeStatus,
+    sunnahAfterRakat,
+    sunnahAfterStatus,
+    witrRakat,
+    witrStatus,
+    isJumuah,
+    jumuahStatus,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    isArchived,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prayer_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrayerLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('prayer_date')) {
+      context.handle(
+        _prayerDateMeta,
+        prayerDate.isAcceptableOrUnknown(data['prayer_date']!, _prayerDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prayerDateMeta);
+    }
+    if (data.containsKey('prayer_name')) {
+      context.handle(
+        _prayerNameMeta,
+        prayerName.isAcceptableOrUnknown(data['prayer_name']!, _prayerNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prayerNameMeta);
+    }
+    if (data.containsKey('fard_rakat')) {
+      context.handle(
+        _fardRakatMeta,
+        fardRakat.isAcceptableOrUnknown(data['fard_rakat']!, _fardRakatMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fardRakatMeta);
+    }
+    if (data.containsKey('fard_status')) {
+      context.handle(
+        _fardStatusMeta,
+        fardStatus.isAcceptableOrUnknown(data['fard_status']!, _fardStatusMeta),
+      );
+    }
+    if (data.containsKey('punctuality_status')) {
+      context.handle(
+        _punctualityStatusMeta,
+        punctualityStatus.isAcceptableOrUnknown(
+          data['punctuality_status']!,
+          _punctualityStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('jamaat_status')) {
+      context.handle(
+        _jamaatStatusMeta,
+        jamaatStatus.isAcceptableOrUnknown(
+          data['jamaat_status']!,
+          _jamaatStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sunnah_before_rakat')) {
+      context.handle(
+        _sunnahBeforeRakatMeta,
+        sunnahBeforeRakat.isAcceptableOrUnknown(
+          data['sunnah_before_rakat']!,
+          _sunnahBeforeRakatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sunnah_before_status')) {
+      context.handle(
+        _sunnahBeforeStatusMeta,
+        sunnahBeforeStatus.isAcceptableOrUnknown(
+          data['sunnah_before_status']!,
+          _sunnahBeforeStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sunnah_after_rakat')) {
+      context.handle(
+        _sunnahAfterRakatMeta,
+        sunnahAfterRakat.isAcceptableOrUnknown(
+          data['sunnah_after_rakat']!,
+          _sunnahAfterRakatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sunnah_after_status')) {
+      context.handle(
+        _sunnahAfterStatusMeta,
+        sunnahAfterStatus.isAcceptableOrUnknown(
+          data['sunnah_after_status']!,
+          _sunnahAfterStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('witr_rakat')) {
+      context.handle(
+        _witrRakatMeta,
+        witrRakat.isAcceptableOrUnknown(data['witr_rakat']!, _witrRakatMeta),
+      );
+    }
+    if (data.containsKey('witr_status')) {
+      context.handle(
+        _witrStatusMeta,
+        witrStatus.isAcceptableOrUnknown(data['witr_status']!, _witrStatusMeta),
+      );
+    }
+    if (data.containsKey('is_jumuah')) {
+      context.handle(
+        _isJumuahMeta,
+        isJumuah.isAcceptableOrUnknown(data['is_jumuah']!, _isJumuahMeta),
+      );
+    }
+    if (data.containsKey('jumuah_status')) {
+      context.handle(
+        _jumuahStatusMeta,
+        jumuahStatus.isAcceptableOrUnknown(
+          data['jumuah_status']!,
+          _jumuahStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+        _isArchivedMeta,
+        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrayerLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrayerLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      prayerDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}prayer_date'],
+      )!,
+      prayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prayer_name'],
+      )!,
+      fardRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fard_rakat'],
+      )!,
+      fardStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fard_status'],
+      )!,
+      punctualityStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}punctuality_status'],
+      )!,
+      jamaatStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jamaat_status'],
+      )!,
+      sunnahBeforeRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sunnah_before_rakat'],
+      )!,
+      sunnahBeforeStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sunnah_before_status'],
+      )!,
+      sunnahAfterRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sunnah_after_rakat'],
+      )!,
+      sunnahAfterStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sunnah_after_status'],
+      )!,
+      witrRakat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}witr_rakat'],
+      )!,
+      witrStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}witr_status'],
+      )!,
+      isJumuah: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_jumuah'],
+      )!,
+      jumuahStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jumuah_status'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_archived'],
+      )!,
+    );
+  }
+
+  @override
+  $PrayerLogsTable createAlias(String alias) {
+    return $PrayerLogsTable(attachedDatabase, alias);
+  }
+}
+
+class PrayerLog extends DataClass implements Insertable<PrayerLog> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final DateTime prayerDate;
+  final String prayerName;
+  final int fardRakat;
+  final String fardStatus;
+  final String punctualityStatus;
+  final String jamaatStatus;
+  final int sunnahBeforeRakat;
+  final String sunnahBeforeStatus;
+  final int sunnahAfterRakat;
+  final String sunnahAfterStatus;
+  final int witrRakat;
+  final String witrStatus;
+  final bool isJumuah;
+  final String jumuahStatus;
+  final String? note;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final bool isArchived;
+  const PrayerLog({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.prayerDate,
+    required this.prayerName,
+    required this.fardRakat,
+    required this.fardStatus,
+    required this.punctualityStatus,
+    required this.jamaatStatus,
+    required this.sunnahBeforeRakat,
+    required this.sunnahBeforeStatus,
+    required this.sunnahAfterRakat,
+    required this.sunnahAfterStatus,
+    required this.witrRakat,
+    required this.witrStatus,
+    required this.isJumuah,
+    required this.jumuahStatus,
+    this.note,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.isArchived,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['prayer_date'] = Variable<DateTime>(prayerDate);
+    map['prayer_name'] = Variable<String>(prayerName);
+    map['fard_rakat'] = Variable<int>(fardRakat);
+    map['fard_status'] = Variable<String>(fardStatus);
+    map['punctuality_status'] = Variable<String>(punctualityStatus);
+    map['jamaat_status'] = Variable<String>(jamaatStatus);
+    map['sunnah_before_rakat'] = Variable<int>(sunnahBeforeRakat);
+    map['sunnah_before_status'] = Variable<String>(sunnahBeforeStatus);
+    map['sunnah_after_rakat'] = Variable<int>(sunnahAfterRakat);
+    map['sunnah_after_status'] = Variable<String>(sunnahAfterStatus);
+    map['witr_rakat'] = Variable<int>(witrRakat);
+    map['witr_status'] = Variable<String>(witrStatus);
+    map['is_jumuah'] = Variable<bool>(isJumuah);
+    map['jumuah_status'] = Variable<String>(jumuahStatus);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['is_archived'] = Variable<bool>(isArchived);
+    return map;
+  }
+
+  PrayerLogsCompanion toCompanion(bool nullToAbsent) {
+    return PrayerLogsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      prayerDate: Value(prayerDate),
+      prayerName: Value(prayerName),
+      fardRakat: Value(fardRakat),
+      fardStatus: Value(fardStatus),
+      punctualityStatus: Value(punctualityStatus),
+      jamaatStatus: Value(jamaatStatus),
+      sunnahBeforeRakat: Value(sunnahBeforeRakat),
+      sunnahBeforeStatus: Value(sunnahBeforeStatus),
+      sunnahAfterRakat: Value(sunnahAfterRakat),
+      sunnahAfterStatus: Value(sunnahAfterStatus),
+      witrRakat: Value(witrRakat),
+      witrStatus: Value(witrStatus),
+      isJumuah: Value(isJumuah),
+      jumuahStatus: Value(jumuahStatus),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      isArchived: Value(isArchived),
+    );
+  }
+
+  factory PrayerLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrayerLog(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      prayerDate: serializer.fromJson<DateTime>(json['prayerDate']),
+      prayerName: serializer.fromJson<String>(json['prayerName']),
+      fardRakat: serializer.fromJson<int>(json['fardRakat']),
+      fardStatus: serializer.fromJson<String>(json['fardStatus']),
+      punctualityStatus: serializer.fromJson<String>(json['punctualityStatus']),
+      jamaatStatus: serializer.fromJson<String>(json['jamaatStatus']),
+      sunnahBeforeRakat: serializer.fromJson<int>(json['sunnahBeforeRakat']),
+      sunnahBeforeStatus: serializer.fromJson<String>(
+        json['sunnahBeforeStatus'],
+      ),
+      sunnahAfterRakat: serializer.fromJson<int>(json['sunnahAfterRakat']),
+      sunnahAfterStatus: serializer.fromJson<String>(json['sunnahAfterStatus']),
+      witrRakat: serializer.fromJson<int>(json['witrRakat']),
+      witrStatus: serializer.fromJson<String>(json['witrStatus']),
+      isJumuah: serializer.fromJson<bool>(json['isJumuah']),
+      jumuahStatus: serializer.fromJson<String>(json['jumuahStatus']),
+      note: serializer.fromJson<String?>(json['note']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'prayerDate': serializer.toJson<DateTime>(prayerDate),
+      'prayerName': serializer.toJson<String>(prayerName),
+      'fardRakat': serializer.toJson<int>(fardRakat),
+      'fardStatus': serializer.toJson<String>(fardStatus),
+      'punctualityStatus': serializer.toJson<String>(punctualityStatus),
+      'jamaatStatus': serializer.toJson<String>(jamaatStatus),
+      'sunnahBeforeRakat': serializer.toJson<int>(sunnahBeforeRakat),
+      'sunnahBeforeStatus': serializer.toJson<String>(sunnahBeforeStatus),
+      'sunnahAfterRakat': serializer.toJson<int>(sunnahAfterRakat),
+      'sunnahAfterStatus': serializer.toJson<String>(sunnahAfterStatus),
+      'witrRakat': serializer.toJson<int>(witrRakat),
+      'witrStatus': serializer.toJson<String>(witrStatus),
+      'isJumuah': serializer.toJson<bool>(isJumuah),
+      'jumuahStatus': serializer.toJson<String>(jumuahStatus),
+      'note': serializer.toJson<String?>(note),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'isArchived': serializer.toJson<bool>(isArchived),
+    };
+  }
+
+  PrayerLog copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    DateTime? prayerDate,
+    String? prayerName,
+    int? fardRakat,
+    String? fardStatus,
+    String? punctualityStatus,
+    String? jamaatStatus,
+    int? sunnahBeforeRakat,
+    String? sunnahBeforeStatus,
+    int? sunnahAfterRakat,
+    String? sunnahAfterStatus,
+    int? witrRakat,
+    String? witrStatus,
+    bool? isJumuah,
+    String? jumuahStatus,
+    Value<String?> note = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? isArchived,
+  }) => PrayerLog(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    prayerDate: prayerDate ?? this.prayerDate,
+    prayerName: prayerName ?? this.prayerName,
+    fardRakat: fardRakat ?? this.fardRakat,
+    fardStatus: fardStatus ?? this.fardStatus,
+    punctualityStatus: punctualityStatus ?? this.punctualityStatus,
+    jamaatStatus: jamaatStatus ?? this.jamaatStatus,
+    sunnahBeforeRakat: sunnahBeforeRakat ?? this.sunnahBeforeRakat,
+    sunnahBeforeStatus: sunnahBeforeStatus ?? this.sunnahBeforeStatus,
+    sunnahAfterRakat: sunnahAfterRakat ?? this.sunnahAfterRakat,
+    sunnahAfterStatus: sunnahAfterStatus ?? this.sunnahAfterStatus,
+    witrRakat: witrRakat ?? this.witrRakat,
+    witrStatus: witrStatus ?? this.witrStatus,
+    isJumuah: isJumuah ?? this.isJumuah,
+    jumuahStatus: jumuahStatus ?? this.jumuahStatus,
+    note: note.present ? note.value : this.note,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    isArchived: isArchived ?? this.isArchived,
+  );
+  PrayerLog copyWithCompanion(PrayerLogsCompanion data) {
+    return PrayerLog(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      prayerDate: data.prayerDate.present
+          ? data.prayerDate.value
+          : this.prayerDate,
+      prayerName: data.prayerName.present
+          ? data.prayerName.value
+          : this.prayerName,
+      fardRakat: data.fardRakat.present ? data.fardRakat.value : this.fardRakat,
+      fardStatus: data.fardStatus.present
+          ? data.fardStatus.value
+          : this.fardStatus,
+      punctualityStatus: data.punctualityStatus.present
+          ? data.punctualityStatus.value
+          : this.punctualityStatus,
+      jamaatStatus: data.jamaatStatus.present
+          ? data.jamaatStatus.value
+          : this.jamaatStatus,
+      sunnahBeforeRakat: data.sunnahBeforeRakat.present
+          ? data.sunnahBeforeRakat.value
+          : this.sunnahBeforeRakat,
+      sunnahBeforeStatus: data.sunnahBeforeStatus.present
+          ? data.sunnahBeforeStatus.value
+          : this.sunnahBeforeStatus,
+      sunnahAfterRakat: data.sunnahAfterRakat.present
+          ? data.sunnahAfterRakat.value
+          : this.sunnahAfterRakat,
+      sunnahAfterStatus: data.sunnahAfterStatus.present
+          ? data.sunnahAfterStatus.value
+          : this.sunnahAfterStatus,
+      witrRakat: data.witrRakat.present ? data.witrRakat.value : this.witrRakat,
+      witrStatus: data.witrStatus.present
+          ? data.witrStatus.value
+          : this.witrStatus,
+      isJumuah: data.isJumuah.present ? data.isJumuah.value : this.isJumuah,
+      jumuahStatus: data.jumuahStatus.present
+          ? data.jumuahStatus.value
+          : this.jumuahStatus,
+      note: data.note.present ? data.note.value : this.note,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerLog(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('prayerDate: $prayerDate, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('fardRakat: $fardRakat, ')
+          ..write('fardStatus: $fardStatus, ')
+          ..write('punctualityStatus: $punctualityStatus, ')
+          ..write('jamaatStatus: $jamaatStatus, ')
+          ..write('sunnahBeforeRakat: $sunnahBeforeRakat, ')
+          ..write('sunnahBeforeStatus: $sunnahBeforeStatus, ')
+          ..write('sunnahAfterRakat: $sunnahAfterRakat, ')
+          ..write('sunnahAfterStatus: $sunnahAfterStatus, ')
+          ..write('witrRakat: $witrRakat, ')
+          ..write('witrStatus: $witrStatus, ')
+          ..write('isJumuah: $isJumuah, ')
+          ..write('jumuahStatus: $jumuahStatus, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isArchived: $isArchived')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    remoteId,
+    userId,
+    prayerDate,
+    prayerName,
+    fardRakat,
+    fardStatus,
+    punctualityStatus,
+    jamaatStatus,
+    sunnahBeforeRakat,
+    sunnahBeforeStatus,
+    sunnahAfterRakat,
+    sunnahAfterStatus,
+    witrRakat,
+    witrStatus,
+    isJumuah,
+    jumuahStatus,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    isArchived,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrayerLog &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.prayerDate == this.prayerDate &&
+          other.prayerName == this.prayerName &&
+          other.fardRakat == this.fardRakat &&
+          other.fardStatus == this.fardStatus &&
+          other.punctualityStatus == this.punctualityStatus &&
+          other.jamaatStatus == this.jamaatStatus &&
+          other.sunnahBeforeRakat == this.sunnahBeforeRakat &&
+          other.sunnahBeforeStatus == this.sunnahBeforeStatus &&
+          other.sunnahAfterRakat == this.sunnahAfterRakat &&
+          other.sunnahAfterStatus == this.sunnahAfterStatus &&
+          other.witrRakat == this.witrRakat &&
+          other.witrStatus == this.witrStatus &&
+          other.isJumuah == this.isJumuah &&
+          other.jumuahStatus == this.jumuahStatus &&
+          other.note == this.note &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.isArchived == this.isArchived);
+}
+
+class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<DateTime> prayerDate;
+  final Value<String> prayerName;
+  final Value<int> fardRakat;
+  final Value<String> fardStatus;
+  final Value<String> punctualityStatus;
+  final Value<String> jamaatStatus;
+  final Value<int> sunnahBeforeRakat;
+  final Value<String> sunnahBeforeStatus;
+  final Value<int> sunnahAfterRakat;
+  final Value<String> sunnahAfterStatus;
+  final Value<int> witrRakat;
+  final Value<String> witrStatus;
+  final Value<bool> isJumuah;
+  final Value<String> jumuahStatus;
+  final Value<String?> note;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> isArchived;
+  final Value<int> rowid;
+  const PrayerLogsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.prayerDate = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.fardRakat = const Value.absent(),
+    this.fardStatus = const Value.absent(),
+    this.punctualityStatus = const Value.absent(),
+    this.jamaatStatus = const Value.absent(),
+    this.sunnahBeforeRakat = const Value.absent(),
+    this.sunnahBeforeStatus = const Value.absent(),
+    this.sunnahAfterRakat = const Value.absent(),
+    this.sunnahAfterStatus = const Value.absent(),
+    this.witrRakat = const Value.absent(),
+    this.witrStatus = const Value.absent(),
+    this.isJumuah = const Value.absent(),
+    this.jumuahStatus = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrayerLogsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required DateTime prayerDate,
+    required String prayerName,
+    required int fardRakat,
+    this.fardStatus = const Value.absent(),
+    this.punctualityStatus = const Value.absent(),
+    this.jamaatStatus = const Value.absent(),
+    this.sunnahBeforeRakat = const Value.absent(),
+    this.sunnahBeforeStatus = const Value.absent(),
+    this.sunnahAfterRakat = const Value.absent(),
+    this.sunnahAfterStatus = const Value.absent(),
+    this.witrRakat = const Value.absent(),
+    this.witrStatus = const Value.absent(),
+    this.isJumuah = const Value.absent(),
+    this.jumuahStatus = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       prayerDate = Value(prayerDate),
+       prayerName = Value(prayerName),
+       fardRakat = Value(fardRakat),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<PrayerLog> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<DateTime>? prayerDate,
+    Expression<String>? prayerName,
+    Expression<int>? fardRakat,
+    Expression<String>? fardStatus,
+    Expression<String>? punctualityStatus,
+    Expression<String>? jamaatStatus,
+    Expression<int>? sunnahBeforeRakat,
+    Expression<String>? sunnahBeforeStatus,
+    Expression<int>? sunnahAfterRakat,
+    Expression<String>? sunnahAfterStatus,
+    Expression<int>? witrRakat,
+    Expression<String>? witrStatus,
+    Expression<bool>? isJumuah,
+    Expression<String>? jumuahStatus,
+    Expression<String>? note,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? isArchived,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (prayerDate != null) 'prayer_date': prayerDate,
+      if (prayerName != null) 'prayer_name': prayerName,
+      if (fardRakat != null) 'fard_rakat': fardRakat,
+      if (fardStatus != null) 'fard_status': fardStatus,
+      if (punctualityStatus != null) 'punctuality_status': punctualityStatus,
+      if (jamaatStatus != null) 'jamaat_status': jamaatStatus,
+      if (sunnahBeforeRakat != null) 'sunnah_before_rakat': sunnahBeforeRakat,
+      if (sunnahBeforeStatus != null)
+        'sunnah_before_status': sunnahBeforeStatus,
+      if (sunnahAfterRakat != null) 'sunnah_after_rakat': sunnahAfterRakat,
+      if (sunnahAfterStatus != null) 'sunnah_after_status': sunnahAfterStatus,
+      if (witrRakat != null) 'witr_rakat': witrRakat,
+      if (witrStatus != null) 'witr_status': witrStatus,
+      if (isJumuah != null) 'is_jumuah': isJumuah,
+      if (jumuahStatus != null) 'jumuah_status': jumuahStatus,
+      if (note != null) 'note': note,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrayerLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<DateTime>? prayerDate,
+    Value<String>? prayerName,
+    Value<int>? fardRakat,
+    Value<String>? fardStatus,
+    Value<String>? punctualityStatus,
+    Value<String>? jamaatStatus,
+    Value<int>? sunnahBeforeRakat,
+    Value<String>? sunnahBeforeStatus,
+    Value<int>? sunnahAfterRakat,
+    Value<String>? sunnahAfterStatus,
+    Value<int>? witrRakat,
+    Value<String>? witrStatus,
+    Value<bool>? isJumuah,
+    Value<String>? jumuahStatus,
+    Value<String?>? note,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? isArchived,
+    Value<int>? rowid,
+  }) {
+    return PrayerLogsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      prayerDate: prayerDate ?? this.prayerDate,
+      prayerName: prayerName ?? this.prayerName,
+      fardRakat: fardRakat ?? this.fardRakat,
+      fardStatus: fardStatus ?? this.fardStatus,
+      punctualityStatus: punctualityStatus ?? this.punctualityStatus,
+      jamaatStatus: jamaatStatus ?? this.jamaatStatus,
+      sunnahBeforeRakat: sunnahBeforeRakat ?? this.sunnahBeforeRakat,
+      sunnahBeforeStatus: sunnahBeforeStatus ?? this.sunnahBeforeStatus,
+      sunnahAfterRakat: sunnahAfterRakat ?? this.sunnahAfterRakat,
+      sunnahAfterStatus: sunnahAfterStatus ?? this.sunnahAfterStatus,
+      witrRakat: witrRakat ?? this.witrRakat,
+      witrStatus: witrStatus ?? this.witrStatus,
+      isJumuah: isJumuah ?? this.isJumuah,
+      jumuahStatus: jumuahStatus ?? this.jumuahStatus,
+      note: note ?? this.note,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      isArchived: isArchived ?? this.isArchived,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (prayerDate.present) {
+      map['prayer_date'] = Variable<DateTime>(prayerDate.value);
+    }
+    if (prayerName.present) {
+      map['prayer_name'] = Variable<String>(prayerName.value);
+    }
+    if (fardRakat.present) {
+      map['fard_rakat'] = Variable<int>(fardRakat.value);
+    }
+    if (fardStatus.present) {
+      map['fard_status'] = Variable<String>(fardStatus.value);
+    }
+    if (punctualityStatus.present) {
+      map['punctuality_status'] = Variable<String>(punctualityStatus.value);
+    }
+    if (jamaatStatus.present) {
+      map['jamaat_status'] = Variable<String>(jamaatStatus.value);
+    }
+    if (sunnahBeforeRakat.present) {
+      map['sunnah_before_rakat'] = Variable<int>(sunnahBeforeRakat.value);
+    }
+    if (sunnahBeforeStatus.present) {
+      map['sunnah_before_status'] = Variable<String>(sunnahBeforeStatus.value);
+    }
+    if (sunnahAfterRakat.present) {
+      map['sunnah_after_rakat'] = Variable<int>(sunnahAfterRakat.value);
+    }
+    if (sunnahAfterStatus.present) {
+      map['sunnah_after_status'] = Variable<String>(sunnahAfterStatus.value);
+    }
+    if (witrRakat.present) {
+      map['witr_rakat'] = Variable<int>(witrRakat.value);
+    }
+    if (witrStatus.present) {
+      map['witr_status'] = Variable<String>(witrStatus.value);
+    }
+    if (isJumuah.present) {
+      map['is_jumuah'] = Variable<bool>(isJumuah.value);
+    }
+    if (jumuahStatus.present) {
+      map['jumuah_status'] = Variable<String>(jumuahStatus.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('prayerDate: $prayerDate, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('fardRakat: $fardRakat, ')
+          ..write('fardStatus: $fardStatus, ')
+          ..write('punctualityStatus: $punctualityStatus, ')
+          ..write('jamaatStatus: $jamaatStatus, ')
+          ..write('sunnahBeforeRakat: $sunnahBeforeRakat, ')
+          ..write('sunnahBeforeStatus: $sunnahBeforeStatus, ')
+          ..write('sunnahAfterRakat: $sunnahAfterRakat, ')
+          ..write('sunnahAfterStatus: $sunnahAfterStatus, ')
+          ..write('witrRakat: $witrRakat, ')
+          ..write('witrStatus: $witrStatus, ')
+          ..write('isJumuah: $isJumuah, ')
+          ..write('jumuahStatus: $jumuahStatus, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TrackerCategoriesTable extends TrackerCategories
+    with TableInfo<$TrackerCategoriesTable, TrackerCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackerCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
+  );
+  @override
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconKeyMeta = const VerificationMeta(
+    'iconKey',
+  );
+  @override
+  late final GeneratedColumn<String> iconKey = GeneratedColumn<String>(
+    'icon_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorTokenMeta = const VerificationMeta(
+    'colorToken',
+  );
+  @override
+  late final GeneratedColumn<String> colorToken = GeneratedColumn<String>(
+    'color_token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
+    'isArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+    'is_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    section,
+    name,
+    description,
+    iconKey,
+    colorToken,
+    sortOrder,
+    isDefault,
+    isArchived,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tracker_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrackerCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('section')) {
+      context.handle(
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sectionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_key')) {
+      context.handle(
+        _iconKeyMeta,
+        iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconKeyMeta);
+    }
+    if (data.containsKey('color_token')) {
+      context.handle(
+        _colorTokenMeta,
+        colorToken.isAcceptableOrUnknown(data['color_token']!, _colorTokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorTokenMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+        _isArchivedMeta,
+        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrackerCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrackerCategory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      section: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}section'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      iconKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key'],
+      )!,
+      colorToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_archived'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrackerCategoriesTable createAlias(String alias) {
+    return $TrackerCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String section;
+  final String name;
+  final String? description;
+  final String iconKey;
+  final String colorToken;
+  final int sortOrder;
+  final bool isDefault;
+  final bool isArchived;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const TrackerCategory({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.section,
+    required this.name,
+    this.description,
+    required this.iconKey,
+    required this.colorToken,
+    required this.sortOrder,
+    required this.isDefault,
+    required this.isArchived,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['section'] = Variable<String>(section);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['icon_key'] = Variable<String>(iconKey);
+    map['color_token'] = Variable<String>(colorToken);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['is_archived'] = Variable<bool>(isArchived);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  TrackerCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return TrackerCategoriesCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      section: Value(section),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      iconKey: Value(iconKey),
+      colorToken: Value(colorToken),
+      sortOrder: Value(sortOrder),
+      isDefault: Value(isDefault),
+      isArchived: Value(isArchived),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TrackerCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrackerCategory(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      section: serializer.fromJson<String>(json['section']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      iconKey: serializer.fromJson<String>(json['iconKey']),
+      colorToken: serializer.fromJson<String>(json['colorToken']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'section': serializer.toJson<String>(section),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'iconKey': serializer.toJson<String>(iconKey),
+      'colorToken': serializer.toJson<String>(colorToken),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'isArchived': serializer.toJson<bool>(isArchived),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  TrackerCategory copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? section,
+    String? name,
+    Value<String?> description = const Value.absent(),
+    String? iconKey,
+    String? colorToken,
+    int? sortOrder,
+    bool? isDefault,
+    bool? isArchived,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => TrackerCategory(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    section: section ?? this.section,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    iconKey: iconKey ?? this.iconKey,
+    colorToken: colorToken ?? this.colorToken,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isDefault: isDefault ?? this.isDefault,
+    isArchived: isArchived ?? this.isArchived,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TrackerCategory copyWithCompanion(TrackerCategoriesCompanion data) {
+    return TrackerCategory(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      section: data.section.present ? data.section.value : this.section,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
+      colorToken: data.colorToken.present
+          ? data.colorToken.value
+          : this.colorToken,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerCategory(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('section: $section, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    section,
+    name,
+    description,
+    iconKey,
+    colorToken,
+    sortOrder,
+    isDefault,
+    isArchived,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrackerCategory &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.section == this.section &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.iconKey == this.iconKey &&
+          other.colorToken == this.colorToken &&
+          other.sortOrder == this.sortOrder &&
+          other.isDefault == this.isDefault &&
+          other.isArchived == this.isArchived &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> section;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String> iconKey;
+  final Value<String> colorToken;
+  final Value<int> sortOrder;
+  final Value<bool> isDefault;
+  final Value<bool> isArchived;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const TrackerCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.section = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.iconKey = const Value.absent(),
+    this.colorToken = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrackerCategoriesCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String section,
+    required String name,
+    this.description = const Value.absent(),
+    required String iconKey,
+    required String colorToken,
+    required int sortOrder,
+    this.isDefault = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       section = Value(section),
+       name = Value(name),
+       iconKey = Value(iconKey),
+       colorToken = Value(colorToken),
+       sortOrder = Value(sortOrder),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrackerCategory> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? section,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? iconKey,
+    Expression<String>? colorToken,
+    Expression<int>? sortOrder,
+    Expression<bool>? isDefault,
+    Expression<bool>? isArchived,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (section != null) 'section': section,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (iconKey != null) 'icon_key': iconKey,
+      if (colorToken != null) 'color_token': colorToken,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrackerCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? section,
+    Value<String>? name,
+    Value<String?>? description,
+    Value<String>? iconKey,
+    Value<String>? colorToken,
+    Value<int>? sortOrder,
+    Value<bool>? isDefault,
+    Value<bool>? isArchived,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TrackerCategoriesCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      section: section ?? this.section,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      iconKey: iconKey ?? this.iconKey,
+      colorToken: colorToken ?? this.colorToken,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isDefault: isDefault ?? this.isDefault,
+      isArchived: isArchived ?? this.isArchived,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (iconKey.present) {
+      map['icon_key'] = Variable<String>(iconKey.value);
+    }
+    if (colorToken.present) {
+      map['color_token'] = Variable<String>(colorToken.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('section: $section, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TrackerItemsTable extends TrackerItems
+    with TableInfo<$TrackerItemsTable, TrackerItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackerItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
+  );
+  @override
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracker_categories (id)',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerTypeMeta = const VerificationMeta(
+    'trackerType',
+  );
+  @override
+  late final GeneratedColumn<String> trackerType = GeneratedColumn<String>(
+    'tracker_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetValueMeta = const VerificationMeta(
+    'targetValue',
+  );
+  @override
+  late final GeneratedColumn<double> targetValue = GeneratedColumn<double>(
+    'target_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconKeyMeta = const VerificationMeta(
+    'iconKey',
+  );
+  @override
+  late final GeneratedColumn<String> iconKey = GeneratedColumn<String>(
+    'icon_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorTokenMeta = const VerificationMeta(
+    'colorToken',
+  );
+  @override
+  late final GeneratedColumn<String> colorToken = GeneratedColumn<String>(
+    'color_token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
+  @override
+  late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isArchivedMeta = const VerificationMeta(
+    'isArchived',
+  );
+  @override
+  late final GeneratedColumn<bool> isArchived = GeneratedColumn<bool>(
+    'is_archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
+    'reminderEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> reminderEnabled = GeneratedColumn<bool>(
+    'reminder_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reminder_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    section,
+    categoryId,
+    title,
+    description,
+    trackerType,
+    targetValue,
+    unit,
+    iconKey,
+    colorToken,
+    sortOrder,
+    isDefault,
+    isFavorite,
+    isArchived,
+    reminderEnabled,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tracker_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrackerItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('section')) {
+      context.handle(
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sectionMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tracker_type')) {
+      context.handle(
+        _trackerTypeMeta,
+        trackerType.isAcceptableOrUnknown(
+          data['tracker_type']!,
+          _trackerTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackerTypeMeta);
+    }
+    if (data.containsKey('target_value')) {
+      context.handle(
+        _targetValueMeta,
+        targetValue.isAcceptableOrUnknown(
+          data['target_value']!,
+          _targetValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('icon_key')) {
+      context.handle(
+        _iconKeyMeta,
+        iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconKeyMeta);
+    }
+    if (data.containsKey('color_token')) {
+      context.handle(
+        _colorTokenMeta,
+        colorToken.isAcceptableOrUnknown(data['color_token']!, _colorTokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorTokenMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('is_favorite')) {
+      context.handle(
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
+    }
+    if (data.containsKey('is_archived')) {
+      context.handle(
+        _isArchivedMeta,
+        isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
+      );
+    }
+    if (data.containsKey('reminder_enabled')) {
+      context.handle(
+        _reminderEnabledMeta,
+        reminderEnabled.isAcceptableOrUnknown(
+          data['reminder_enabled']!,
+          _reminderEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrackerItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrackerItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      section: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}section'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      trackerType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_type'],
+      )!,
+      targetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value'],
+      ),
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      ),
+      iconKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key'],
+      )!,
+      colorToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      isArchived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_archived'],
+      )!,
+      reminderEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reminder_enabled'],
+      )!,
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrackerItemsTable createAlias(String alias) {
+    return $TrackerItemsTable(attachedDatabase, alias);
+  }
+}
+
+class TrackerItem extends DataClass implements Insertable<TrackerItem> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String section;
+  final String categoryId;
+  final String title;
+  final String? description;
+  final String trackerType;
+  final double? targetValue;
+  final String? unit;
+  final String iconKey;
+  final String colorToken;
+  final int sortOrder;
+  final bool isDefault;
+  final bool isFavorite;
+  final bool isArchived;
+  final bool reminderEnabled;
+  final String? metadataJson;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const TrackerItem({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.section,
+    required this.categoryId,
+    required this.title,
+    this.description,
+    required this.trackerType,
+    this.targetValue,
+    this.unit,
+    required this.iconKey,
+    required this.colorToken,
+    required this.sortOrder,
+    required this.isDefault,
+    required this.isFavorite,
+    required this.isArchived,
+    required this.reminderEnabled,
+    this.metadataJson,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['section'] = Variable<String>(section);
+    map['category_id'] = Variable<String>(categoryId);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['tracker_type'] = Variable<String>(trackerType);
+    if (!nullToAbsent || targetValue != null) {
+      map['target_value'] = Variable<double>(targetValue);
+    }
+    if (!nullToAbsent || unit != null) {
+      map['unit'] = Variable<String>(unit);
+    }
+    map['icon_key'] = Variable<String>(iconKey);
+    map['color_token'] = Variable<String>(colorToken);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['is_favorite'] = Variable<bool>(isFavorite);
+    map['is_archived'] = Variable<bool>(isArchived);
+    map['reminder_enabled'] = Variable<bool>(reminderEnabled);
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  TrackerItemsCompanion toCompanion(bool nullToAbsent) {
+    return TrackerItemsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      section: Value(section),
+      categoryId: Value(categoryId),
+      title: Value(title),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      trackerType: Value(trackerType),
+      targetValue: targetValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetValue),
+      unit: unit == null && nullToAbsent ? const Value.absent() : Value(unit),
+      iconKey: Value(iconKey),
+      colorToken: Value(colorToken),
+      sortOrder: Value(sortOrder),
+      isDefault: Value(isDefault),
+      isFavorite: Value(isFavorite),
+      isArchived: Value(isArchived),
+      reminderEnabled: Value(reminderEnabled),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TrackerItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrackerItem(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      section: serializer.fromJson<String>(json['section']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String?>(json['description']),
+      trackerType: serializer.fromJson<String>(json['trackerType']),
+      targetValue: serializer.fromJson<double?>(json['targetValue']),
+      unit: serializer.fromJson<String?>(json['unit']),
+      iconKey: serializer.fromJson<String>(json['iconKey']),
+      colorToken: serializer.fromJson<String>(json['colorToken']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      isFavorite: serializer.fromJson<bool>(json['isFavorite']),
+      isArchived: serializer.fromJson<bool>(json['isArchived']),
+      reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'section': serializer.toJson<String>(section),
+      'categoryId': serializer.toJson<String>(categoryId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String?>(description),
+      'trackerType': serializer.toJson<String>(trackerType),
+      'targetValue': serializer.toJson<double?>(targetValue),
+      'unit': serializer.toJson<String?>(unit),
+      'iconKey': serializer.toJson<String>(iconKey),
+      'colorToken': serializer.toJson<String>(colorToken),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'isFavorite': serializer.toJson<bool>(isFavorite),
+      'isArchived': serializer.toJson<bool>(isArchived),
+      'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  TrackerItem copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? section,
+    String? categoryId,
+    String? title,
+    Value<String?> description = const Value.absent(),
+    String? trackerType,
+    Value<double?> targetValue = const Value.absent(),
+    Value<String?> unit = const Value.absent(),
+    String? iconKey,
+    String? colorToken,
+    int? sortOrder,
+    bool? isDefault,
+    bool? isFavorite,
+    bool? isArchived,
+    bool? reminderEnabled,
+    Value<String?> metadataJson = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => TrackerItem(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    section: section ?? this.section,
+    categoryId: categoryId ?? this.categoryId,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    trackerType: trackerType ?? this.trackerType,
+    targetValue: targetValue.present ? targetValue.value : this.targetValue,
+    unit: unit.present ? unit.value : this.unit,
+    iconKey: iconKey ?? this.iconKey,
+    colorToken: colorToken ?? this.colorToken,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isDefault: isDefault ?? this.isDefault,
+    isFavorite: isFavorite ?? this.isFavorite,
+    isArchived: isArchived ?? this.isArchived,
+    reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TrackerItem copyWithCompanion(TrackerItemsCompanion data) {
+    return TrackerItem(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      section: data.section.present ? data.section.value : this.section,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      trackerType: data.trackerType.present
+          ? data.trackerType.value
+          : this.trackerType,
+      targetValue: data.targetValue.present
+          ? data.targetValue.value
+          : this.targetValue,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
+      colorToken: data.colorToken.present
+          ? data.colorToken.value
+          : this.colorToken,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
+      isArchived: data.isArchived.present
+          ? data.isArchived.value
+          : this.isArchived,
+      reminderEnabled: data.reminderEnabled.present
+          ? data.reminderEnabled.value
+          : this.reminderEnabled,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerItem(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('section: $section, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('trackerType: $trackerType, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('unit: $unit, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    remoteId,
+    userId,
+    section,
+    categoryId,
+    title,
+    description,
+    trackerType,
+    targetValue,
+    unit,
+    iconKey,
+    colorToken,
+    sortOrder,
+    isDefault,
+    isFavorite,
+    isArchived,
+    reminderEnabled,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrackerItem &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.section == this.section &&
+          other.categoryId == this.categoryId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.trackerType == this.trackerType &&
+          other.targetValue == this.targetValue &&
+          other.unit == this.unit &&
+          other.iconKey == this.iconKey &&
+          other.colorToken == this.colorToken &&
+          other.sortOrder == this.sortOrder &&
+          other.isDefault == this.isDefault &&
+          other.isFavorite == this.isFavorite &&
+          other.isArchived == this.isArchived &&
+          other.reminderEnabled == this.reminderEnabled &&
+          other.metadataJson == this.metadataJson &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> section;
+  final Value<String> categoryId;
+  final Value<String> title;
+  final Value<String?> description;
+  final Value<String> trackerType;
+  final Value<double?> targetValue;
+  final Value<String?> unit;
+  final Value<String> iconKey;
+  final Value<String> colorToken;
+  final Value<int> sortOrder;
+  final Value<bool> isDefault;
+  final Value<bool> isFavorite;
+  final Value<bool> isArchived;
+  final Value<bool> reminderEnabled;
+  final Value<String?> metadataJson;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const TrackerItemsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.section = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.trackerType = const Value.absent(),
+    this.targetValue = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.iconKey = const Value.absent(),
+    this.colorToken = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrackerItemsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String section,
+    required String categoryId,
+    required String title,
+    this.description = const Value.absent(),
+    required String trackerType,
+    this.targetValue = const Value.absent(),
+    this.unit = const Value.absent(),
+    required String iconKey,
+    required String colorToken,
+    required int sortOrder,
+    this.isDefault = const Value.absent(),
+    this.isFavorite = const Value.absent(),
+    this.isArchived = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       section = Value(section),
+       categoryId = Value(categoryId),
+       title = Value(title),
+       trackerType = Value(trackerType),
+       iconKey = Value(iconKey),
+       colorToken = Value(colorToken),
+       sortOrder = Value(sortOrder),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrackerItem> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? section,
+    Expression<String>? categoryId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? trackerType,
+    Expression<double>? targetValue,
+    Expression<String>? unit,
+    Expression<String>? iconKey,
+    Expression<String>? colorToken,
+    Expression<int>? sortOrder,
+    Expression<bool>? isDefault,
+    Expression<bool>? isFavorite,
+    Expression<bool>? isArchived,
+    Expression<bool>? reminderEnabled,
+    Expression<String>? metadataJson,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (section != null) 'section': section,
+      if (categoryId != null) 'category_id': categoryId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (trackerType != null) 'tracker_type': trackerType,
+      if (targetValue != null) 'target_value': targetValue,
+      if (unit != null) 'unit': unit,
+      if (iconKey != null) 'icon_key': iconKey,
+      if (colorToken != null) 'color_token': colorToken,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isFavorite != null) 'is_favorite': isFavorite,
+      if (isArchived != null) 'is_archived': isArchived,
+      if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrackerItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? section,
+    Value<String>? categoryId,
+    Value<String>? title,
+    Value<String?>? description,
+    Value<String>? trackerType,
+    Value<double?>? targetValue,
+    Value<String?>? unit,
+    Value<String>? iconKey,
+    Value<String>? colorToken,
+    Value<int>? sortOrder,
+    Value<bool>? isDefault,
+    Value<bool>? isFavorite,
+    Value<bool>? isArchived,
+    Value<bool>? reminderEnabled,
+    Value<String?>? metadataJson,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TrackerItemsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      section: section ?? this.section,
+      categoryId: categoryId ?? this.categoryId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      trackerType: trackerType ?? this.trackerType,
+      targetValue: targetValue ?? this.targetValue,
+      unit: unit ?? this.unit,
+      iconKey: iconKey ?? this.iconKey,
+      colorToken: colorToken ?? this.colorToken,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isDefault: isDefault ?? this.isDefault,
+      isFavorite: isFavorite ?? this.isFavorite,
+      isArchived: isArchived ?? this.isArchived,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      metadataJson: metadataJson ?? this.metadataJson,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (trackerType.present) {
+      map['tracker_type'] = Variable<String>(trackerType.value);
+    }
+    if (targetValue.present) {
+      map['target_value'] = Variable<double>(targetValue.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (iconKey.present) {
+      map['icon_key'] = Variable<String>(iconKey.value);
+    }
+    if (colorToken.present) {
+      map['color_token'] = Variable<String>(colorToken.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (isFavorite.present) {
+      map['is_favorite'] = Variable<bool>(isFavorite.value);
+    }
+    if (isArchived.present) {
+      map['is_archived'] = Variable<bool>(isArchived.value);
+    }
+    if (reminderEnabled.present) {
+      map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('section: $section, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('trackerType: $trackerType, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('unit: $unit, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isFavorite: $isFavorite, ')
+          ..write('isArchived: $isArchived, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DailyAmalLogsTable extends DailyAmalLogs
+    with TableInfo<$DailyAmalLogsTable, DailyAmalLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DailyAmalLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerItemIdMeta = const VerificationMeta(
+    'trackerItemId',
+  );
+  @override
+  late final GeneratedColumn<String> trackerItemId = GeneratedColumn<String>(
+    'tracker_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracker_items (id)',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isCompletedMeta = const VerificationMeta(
+    'isCompleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isCompleted = GeneratedColumn<bool>(
+    'is_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    isCompleted,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'daily_amal_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DailyAmalLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('tracker_item_id')) {
+      context.handle(
+        _trackerItemIdMeta,
+        trackerItemId.isAcceptableOrUnknown(
+          data['tracker_item_id']!,
+          _trackerItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackerItemIdMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('is_completed')) {
+      context.handle(
+        _isCompletedMeta,
+        isCompleted.isAcceptableOrUnknown(
+          data['is_completed']!,
+          _isCompletedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DailyAmalLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DailyAmalLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      trackerItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_item_id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}log_date'],
+      )!,
+      isCompleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_completed'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $DailyAmalLogsTable createAlias(String alias) {
+    return $DailyAmalLogsTable(attachedDatabase, alias);
+  }
+}
+
+class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String trackerItemId;
+  final DateTime logDate;
+  final bool isCompleted;
+  final String? note;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const DailyAmalLog({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.trackerItemId,
+    required this.logDate,
+    required this.isCompleted,
+    this.note,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['tracker_item_id'] = Variable<String>(trackerItemId);
+    map['log_date'] = Variable<DateTime>(logDate);
+    map['is_completed'] = Variable<bool>(isCompleted);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  DailyAmalLogsCompanion toCompanion(bool nullToAbsent) {
+    return DailyAmalLogsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      trackerItemId: Value(trackerItemId),
+      logDate: Value(logDate),
+      isCompleted: Value(isCompleted),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory DailyAmalLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DailyAmalLog(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
+      logDate: serializer.fromJson<DateTime>(json['logDate']),
+      isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      note: serializer.fromJson<String?>(json['note']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'trackerItemId': serializer.toJson<String>(trackerItemId),
+      'logDate': serializer.toJson<DateTime>(logDate),
+      'isCompleted': serializer.toJson<bool>(isCompleted),
+      'note': serializer.toJson<String?>(note),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  DailyAmalLog copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? trackerItemId,
+    DateTime? logDate,
+    bool? isCompleted,
+    Value<String?> note = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => DailyAmalLog(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    trackerItemId: trackerItemId ?? this.trackerItemId,
+    logDate: logDate ?? this.logDate,
+    isCompleted: isCompleted ?? this.isCompleted,
+    note: note.present ? note.value : this.note,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  DailyAmalLog copyWithCompanion(DailyAmalLogsCompanion data) {
+    return DailyAmalLog(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      trackerItemId: data.trackerItemId.present
+          ? data.trackerItemId.value
+          : this.trackerItemId,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      isCompleted: data.isCompleted.present
+          ? data.isCompleted.value
+          : this.isCompleted,
+      note: data.note.present ? data.note.value : this.note,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyAmalLog(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    isCompleted,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DailyAmalLog &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.trackerItemId == this.trackerItemId &&
+          other.logDate == this.logDate &&
+          other.isCompleted == this.isCompleted &&
+          other.note == this.note &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> trackerItemId;
+  final Value<DateTime> logDate;
+  final Value<bool> isCompleted;
+  final Value<String?> note;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const DailyAmalLogsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.trackerItemId = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.isCompleted = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DailyAmalLogsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String trackerItemId,
+    required DateTime logDate,
+    this.isCompleted = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       trackerItemId = Value(trackerItemId),
+       logDate = Value(logDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DailyAmalLog> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? trackerItemId,
+    Expression<DateTime>? logDate,
+    Expression<bool>? isCompleted,
+    Expression<String>? note,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (trackerItemId != null) 'tracker_item_id': trackerItemId,
+      if (logDate != null) 'log_date': logDate,
+      if (isCompleted != null) 'is_completed': isCompleted,
+      if (note != null) 'note': note,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DailyAmalLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? trackerItemId,
+    Value<DateTime>? logDate,
+    Value<bool>? isCompleted,
+    Value<String?>? note,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return DailyAmalLogsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      trackerItemId: trackerItemId ?? this.trackerItemId,
+      logDate: logDate ?? this.logDate,
+      isCompleted: isCompleted ?? this.isCompleted,
+      note: note ?? this.note,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (trackerItemId.present) {
+      map['tracker_item_id'] = Variable<String>(trackerItemId.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<DateTime>(logDate.value);
+    }
+    if (isCompleted.present) {
+      map['is_completed'] = Variable<bool>(isCompleted.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DailyAmalLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('isCompleted: $isCompleted, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DhikrLogsTable extends DhikrLogs
+    with TableInfo<$DhikrLogsTable, DhikrLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DhikrLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerItemIdMeta = const VerificationMeta(
+    'trackerItemId',
+  );
+  @override
+  late final GeneratedColumn<String> trackerItemId = GeneratedColumn<String>(
+    'tracker_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracker_items (id)',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetCountMeta = const VerificationMeta(
+    'targetCount',
+  );
+  @override
+  late final GeneratedColumn<int> targetCount = GeneratedColumn<int>(
+    'target_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedCountMeta = const VerificationMeta(
+    'completedCount',
+  );
+  @override
+  late final GeneratedColumn<int> completedCount = GeneratedColumn<int>(
+    'completed_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sessionCountMeta = const VerificationMeta(
+    'sessionCount',
+  );
+  @override
+  late final GeneratedColumn<int> sessionCount = GeneratedColumn<int>(
+    'session_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    targetCount,
+    completedCount,
+    sessionCount,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dhikr_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DhikrLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('tracker_item_id')) {
+      context.handle(
+        _trackerItemIdMeta,
+        trackerItemId.isAcceptableOrUnknown(
+          data['tracker_item_id']!,
+          _trackerItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackerItemIdMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('target_count')) {
+      context.handle(
+        _targetCountMeta,
+        targetCount.isAcceptableOrUnknown(
+          data['target_count']!,
+          _targetCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_count')) {
+      context.handle(
+        _completedCountMeta,
+        completedCount.isAcceptableOrUnknown(
+          data['completed_count']!,
+          _completedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_count')) {
+      context.handle(
+        _sessionCountMeta,
+        sessionCount.isAcceptableOrUnknown(
+          data['session_count']!,
+          _sessionCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DhikrLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DhikrLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      trackerItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_item_id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}log_date'],
+      )!,
+      targetCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_count'],
+      ),
+      completedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_count'],
+      )!,
+      sessionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}session_count'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $DhikrLogsTable createAlias(String alias) {
+    return $DhikrLogsTable(attachedDatabase, alias);
+  }
+}
+
+class DhikrLog extends DataClass implements Insertable<DhikrLog> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String trackerItemId;
+  final DateTime logDate;
+  final int? targetCount;
+  final int completedCount;
+  final int sessionCount;
+  final String? note;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const DhikrLog({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.trackerItemId,
+    required this.logDate,
+    this.targetCount,
+    required this.completedCount,
+    required this.sessionCount,
+    this.note,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['tracker_item_id'] = Variable<String>(trackerItemId);
+    map['log_date'] = Variable<DateTime>(logDate);
+    if (!nullToAbsent || targetCount != null) {
+      map['target_count'] = Variable<int>(targetCount);
+    }
+    map['completed_count'] = Variable<int>(completedCount);
+    map['session_count'] = Variable<int>(sessionCount);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  DhikrLogsCompanion toCompanion(bool nullToAbsent) {
+    return DhikrLogsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      trackerItemId: Value(trackerItemId),
+      logDate: Value(logDate),
+      targetCount: targetCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetCount),
+      completedCount: Value(completedCount),
+      sessionCount: Value(sessionCount),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory DhikrLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DhikrLog(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
+      logDate: serializer.fromJson<DateTime>(json['logDate']),
+      targetCount: serializer.fromJson<int?>(json['targetCount']),
+      completedCount: serializer.fromJson<int>(json['completedCount']),
+      sessionCount: serializer.fromJson<int>(json['sessionCount']),
+      note: serializer.fromJson<String?>(json['note']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'trackerItemId': serializer.toJson<String>(trackerItemId),
+      'logDate': serializer.toJson<DateTime>(logDate),
+      'targetCount': serializer.toJson<int?>(targetCount),
+      'completedCount': serializer.toJson<int>(completedCount),
+      'sessionCount': serializer.toJson<int>(sessionCount),
+      'note': serializer.toJson<String?>(note),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  DhikrLog copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? trackerItemId,
+    DateTime? logDate,
+    Value<int?> targetCount = const Value.absent(),
+    int? completedCount,
+    int? sessionCount,
+    Value<String?> note = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => DhikrLog(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    trackerItemId: trackerItemId ?? this.trackerItemId,
+    logDate: logDate ?? this.logDate,
+    targetCount: targetCount.present ? targetCount.value : this.targetCount,
+    completedCount: completedCount ?? this.completedCount,
+    sessionCount: sessionCount ?? this.sessionCount,
+    note: note.present ? note.value : this.note,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  DhikrLog copyWithCompanion(DhikrLogsCompanion data) {
+    return DhikrLog(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      trackerItemId: data.trackerItemId.present
+          ? data.trackerItemId.value
+          : this.trackerItemId,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      targetCount: data.targetCount.present
+          ? data.targetCount.value
+          : this.targetCount,
+      completedCount: data.completedCount.present
+          ? data.completedCount.value
+          : this.completedCount,
+      sessionCount: data.sessionCount.present
+          ? data.sessionCount.value
+          : this.sessionCount,
+      note: data.note.present ? data.note.value : this.note,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DhikrLog(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('sessionCount: $sessionCount, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    targetCount,
+    completedCount,
+    sessionCount,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DhikrLog &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.trackerItemId == this.trackerItemId &&
+          other.logDate == this.logDate &&
+          other.targetCount == this.targetCount &&
+          other.completedCount == this.completedCount &&
+          other.sessionCount == this.sessionCount &&
+          other.note == this.note &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> trackerItemId;
+  final Value<DateTime> logDate;
+  final Value<int?> targetCount;
+  final Value<int> completedCount;
+  final Value<int> sessionCount;
+  final Value<String?> note;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const DhikrLogsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.trackerItemId = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.targetCount = const Value.absent(),
+    this.completedCount = const Value.absent(),
+    this.sessionCount = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DhikrLogsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String trackerItemId,
+    required DateTime logDate,
+    this.targetCount = const Value.absent(),
+    this.completedCount = const Value.absent(),
+    this.sessionCount = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       trackerItemId = Value(trackerItemId),
+       logDate = Value(logDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<DhikrLog> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? trackerItemId,
+    Expression<DateTime>? logDate,
+    Expression<int>? targetCount,
+    Expression<int>? completedCount,
+    Expression<int>? sessionCount,
+    Expression<String>? note,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (trackerItemId != null) 'tracker_item_id': trackerItemId,
+      if (logDate != null) 'log_date': logDate,
+      if (targetCount != null) 'target_count': targetCount,
+      if (completedCount != null) 'completed_count': completedCount,
+      if (sessionCount != null) 'session_count': sessionCount,
+      if (note != null) 'note': note,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DhikrLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? trackerItemId,
+    Value<DateTime>? logDate,
+    Value<int?>? targetCount,
+    Value<int>? completedCount,
+    Value<int>? sessionCount,
+    Value<String?>? note,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return DhikrLogsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      trackerItemId: trackerItemId ?? this.trackerItemId,
+      logDate: logDate ?? this.logDate,
+      targetCount: targetCount ?? this.targetCount,
+      completedCount: completedCount ?? this.completedCount,
+      sessionCount: sessionCount ?? this.sessionCount,
+      note: note ?? this.note,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (trackerItemId.present) {
+      map['tracker_item_id'] = Variable<String>(trackerItemId.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<DateTime>(logDate.value);
+    }
+    if (targetCount.present) {
+      map['target_count'] = Variable<int>(targetCount.value);
+    }
+    if (completedCount.present) {
+      map['completed_count'] = Variable<int>(completedCount.value);
+    }
+    if (sessionCount.present) {
+      map['session_count'] = Variable<int>(sessionCount.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DhikrLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('targetCount: $targetCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('sessionCount: $sessionCount, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReadingLogsTable extends ReadingLogs
+    with TableInfo<$ReadingLogsTable, ReadingLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerItemIdMeta = const VerificationMeta(
+    'trackerItemId',
+  );
+  @override
+  late final GeneratedColumn<String> trackerItemId = GeneratedColumn<String>(
+    'tracker_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracker_items (id)',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readingTypeMeta = const VerificationMeta(
+    'readingType',
+  );
+  @override
+  late final GeneratedColumn<String> readingType = GeneratedColumn<String>(
+    'reading_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(ReadingType.custom.value),
+  );
+  static const VerificationMeta _targetValueMeta = const VerificationMeta(
+    'targetValue',
+  );
+  @override
+  late final GeneratedColumn<double> targetValue = GeneratedColumn<double>(
+    'target_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedValueMeta = const VerificationMeta(
+    'completedValue',
+  );
+  @override
+  late final GeneratedColumn<double> completedValue = GeneratedColumn<double>(
+    'completed_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(ReadingUnit.custom.value),
+  );
+  static const VerificationMeta _sourceNameMeta = const VerificationMeta(
+    'sourceName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceName = GeneratedColumn<String>(
+    'source_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startReferenceMeta = const VerificationMeta(
+    'startReference',
+  );
+  @override
+  late final GeneratedColumn<String> startReference = GeneratedColumn<String>(
+    'start_reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endReferenceMeta = const VerificationMeta(
+    'endReference',
+  );
+  @override
+  late final GeneratedColumn<String> endReference = GeneratedColumn<String>(
+    'end_reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationMinutesMeta = const VerificationMeta(
+    'durationMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> durationMinutes = GeneratedColumn<int>(
+    'duration_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    readingType,
+    targetValue,
+    completedValue,
+    unit,
+    sourceName,
+    startReference,
+    endReference,
+    durationMinutes,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('tracker_item_id')) {
+      context.handle(
+        _trackerItemIdMeta,
+        trackerItemId.isAcceptableOrUnknown(
+          data['tracker_item_id']!,
+          _trackerItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackerItemIdMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('reading_type')) {
+      context.handle(
+        _readingTypeMeta,
+        readingType.isAcceptableOrUnknown(
+          data['reading_type']!,
+          _readingTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_value')) {
+      context.handle(
+        _targetValueMeta,
+        targetValue.isAcceptableOrUnknown(
+          data['target_value']!,
+          _targetValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_value')) {
+      context.handle(
+        _completedValueMeta,
+        completedValue.isAcceptableOrUnknown(
+          data['completed_value']!,
+          _completedValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
+    }
+    if (data.containsKey('source_name')) {
+      context.handle(
+        _sourceNameMeta,
+        sourceName.isAcceptableOrUnknown(data['source_name']!, _sourceNameMeta),
+      );
+    }
+    if (data.containsKey('start_reference')) {
+      context.handle(
+        _startReferenceMeta,
+        startReference.isAcceptableOrUnknown(
+          data['start_reference']!,
+          _startReferenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('end_reference')) {
+      context.handle(
+        _endReferenceMeta,
+        endReference.isAcceptableOrUnknown(
+          data['end_reference']!,
+          _endReferenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('duration_minutes')) {
+      context.handle(
+        _durationMinutesMeta,
+        durationMinutes.isAcceptableOrUnknown(
+          data['duration_minutes']!,
+          _durationMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReadingLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      trackerItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_item_id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}log_date'],
+      )!,
+      readingType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reading_type'],
+      )!,
+      targetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value'],
+      ),
+      completedValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}completed_value'],
+      )!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
+      sourceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_name'],
+      ),
+      startReference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_reference'],
+      ),
+      endReference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_reference'],
+      ),
+      durationMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_minutes'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $ReadingLogsTable createAlias(String alias) {
+    return $ReadingLogsTable(attachedDatabase, alias);
+  }
+}
+
+class ReadingLog extends DataClass implements Insertable<ReadingLog> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String trackerItemId;
+  final DateTime logDate;
+  final String readingType;
+  final double? targetValue;
+  final double completedValue;
+  final String unit;
+  final String? sourceName;
+  final String? startReference;
+  final String? endReference;
+  final int? durationMinutes;
+  final String? note;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ReadingLog({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.trackerItemId,
+    required this.logDate,
+    required this.readingType,
+    this.targetValue,
+    required this.completedValue,
+    required this.unit,
+    this.sourceName,
+    this.startReference,
+    this.endReference,
+    this.durationMinutes,
+    this.note,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['tracker_item_id'] = Variable<String>(trackerItemId);
+    map['log_date'] = Variable<DateTime>(logDate);
+    map['reading_type'] = Variable<String>(readingType);
+    if (!nullToAbsent || targetValue != null) {
+      map['target_value'] = Variable<double>(targetValue);
+    }
+    map['completed_value'] = Variable<double>(completedValue);
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || sourceName != null) {
+      map['source_name'] = Variable<String>(sourceName);
+    }
+    if (!nullToAbsent || startReference != null) {
+      map['start_reference'] = Variable<String>(startReference);
+    }
+    if (!nullToAbsent || endReference != null) {
+      map['end_reference'] = Variable<String>(endReference);
+    }
+    if (!nullToAbsent || durationMinutes != null) {
+      map['duration_minutes'] = Variable<int>(durationMinutes);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ReadingLogsCompanion toCompanion(bool nullToAbsent) {
+    return ReadingLogsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      trackerItemId: Value(trackerItemId),
+      logDate: Value(logDate),
+      readingType: Value(readingType),
+      targetValue: targetValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetValue),
+      completedValue: Value(completedValue),
+      unit: Value(unit),
+      sourceName: sourceName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceName),
+      startReference: startReference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startReference),
+      endReference: endReference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endReference),
+      durationMinutes: durationMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durationMinutes),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ReadingLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingLog(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
+      logDate: serializer.fromJson<DateTime>(json['logDate']),
+      readingType: serializer.fromJson<String>(json['readingType']),
+      targetValue: serializer.fromJson<double?>(json['targetValue']),
+      completedValue: serializer.fromJson<double>(json['completedValue']),
+      unit: serializer.fromJson<String>(json['unit']),
+      sourceName: serializer.fromJson<String?>(json['sourceName']),
+      startReference: serializer.fromJson<String?>(json['startReference']),
+      endReference: serializer.fromJson<String?>(json['endReference']),
+      durationMinutes: serializer.fromJson<int?>(json['durationMinutes']),
+      note: serializer.fromJson<String?>(json['note']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'trackerItemId': serializer.toJson<String>(trackerItemId),
+      'logDate': serializer.toJson<DateTime>(logDate),
+      'readingType': serializer.toJson<String>(readingType),
+      'targetValue': serializer.toJson<double?>(targetValue),
+      'completedValue': serializer.toJson<double>(completedValue),
+      'unit': serializer.toJson<String>(unit),
+      'sourceName': serializer.toJson<String?>(sourceName),
+      'startReference': serializer.toJson<String?>(startReference),
+      'endReference': serializer.toJson<String?>(endReference),
+      'durationMinutes': serializer.toJson<int?>(durationMinutes),
+      'note': serializer.toJson<String?>(note),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ReadingLog copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? trackerItemId,
+    DateTime? logDate,
+    String? readingType,
+    Value<double?> targetValue = const Value.absent(),
+    double? completedValue,
+    String? unit,
+    Value<String?> sourceName = const Value.absent(),
+    Value<String?> startReference = const Value.absent(),
+    Value<String?> endReference = const Value.absent(),
+    Value<int?> durationMinutes = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => ReadingLog(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    trackerItemId: trackerItemId ?? this.trackerItemId,
+    logDate: logDate ?? this.logDate,
+    readingType: readingType ?? this.readingType,
+    targetValue: targetValue.present ? targetValue.value : this.targetValue,
+    completedValue: completedValue ?? this.completedValue,
+    unit: unit ?? this.unit,
+    sourceName: sourceName.present ? sourceName.value : this.sourceName,
+    startReference: startReference.present
+        ? startReference.value
+        : this.startReference,
+    endReference: endReference.present ? endReference.value : this.endReference,
+    durationMinutes: durationMinutes.present
+        ? durationMinutes.value
+        : this.durationMinutes,
+    note: note.present ? note.value : this.note,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  ReadingLog copyWithCompanion(ReadingLogsCompanion data) {
+    return ReadingLog(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      trackerItemId: data.trackerItemId.present
+          ? data.trackerItemId.value
+          : this.trackerItemId,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      readingType: data.readingType.present
+          ? data.readingType.value
+          : this.readingType,
+      targetValue: data.targetValue.present
+          ? data.targetValue.value
+          : this.targetValue,
+      completedValue: data.completedValue.present
+          ? data.completedValue.value
+          : this.completedValue,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      sourceName: data.sourceName.present
+          ? data.sourceName.value
+          : this.sourceName,
+      startReference: data.startReference.present
+          ? data.startReference.value
+          : this.startReference,
+      endReference: data.endReference.present
+          ? data.endReference.value
+          : this.endReference,
+      durationMinutes: data.durationMinutes.present
+          ? data.durationMinutes.value
+          : this.durationMinutes,
+      note: data.note.present ? data.note.value : this.note,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingLog(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('readingType: $readingType, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('completedValue: $completedValue, ')
+          ..write('unit: $unit, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('startReference: $startReference, ')
+          ..write('endReference: $endReference, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    readingType,
+    targetValue,
+    completedValue,
+    unit,
+    sourceName,
+    startReference,
+    endReference,
+    durationMinutes,
+    note,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingLog &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.trackerItemId == this.trackerItemId &&
+          other.logDate == this.logDate &&
+          other.readingType == this.readingType &&
+          other.targetValue == this.targetValue &&
+          other.completedValue == this.completedValue &&
+          other.unit == this.unit &&
+          other.sourceName == this.sourceName &&
+          other.startReference == this.startReference &&
+          other.endReference == this.endReference &&
+          other.durationMinutes == this.durationMinutes &&
+          other.note == this.note &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> trackerItemId;
+  final Value<DateTime> logDate;
+  final Value<String> readingType;
+  final Value<double?> targetValue;
+  final Value<double> completedValue;
+  final Value<String> unit;
+  final Value<String?> sourceName;
+  final Value<String?> startReference;
+  final Value<String?> endReference;
+  final Value<int?> durationMinutes;
+  final Value<String?> note;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ReadingLogsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.trackerItemId = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.readingType = const Value.absent(),
+    this.targetValue = const Value.absent(),
+    this.completedValue = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.startReference = const Value.absent(),
+    this.endReference = const Value.absent(),
+    this.durationMinutes = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReadingLogsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String trackerItemId,
+    required DateTime logDate,
+    this.readingType = const Value.absent(),
+    this.targetValue = const Value.absent(),
+    this.completedValue = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.sourceName = const Value.absent(),
+    this.startReference = const Value.absent(),
+    this.endReference = const Value.absent(),
+    this.durationMinutes = const Value.absent(),
+    this.note = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       trackerItemId = Value(trackerItemId),
+       logDate = Value(logDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReadingLog> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? trackerItemId,
+    Expression<DateTime>? logDate,
+    Expression<String>? readingType,
+    Expression<double>? targetValue,
+    Expression<double>? completedValue,
+    Expression<String>? unit,
+    Expression<String>? sourceName,
+    Expression<String>? startReference,
+    Expression<String>? endReference,
+    Expression<int>? durationMinutes,
+    Expression<String>? note,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (trackerItemId != null) 'tracker_item_id': trackerItemId,
+      if (logDate != null) 'log_date': logDate,
+      if (readingType != null) 'reading_type': readingType,
+      if (targetValue != null) 'target_value': targetValue,
+      if (completedValue != null) 'completed_value': completedValue,
+      if (unit != null) 'unit': unit,
+      if (sourceName != null) 'source_name': sourceName,
+      if (startReference != null) 'start_reference': startReference,
+      if (endReference != null) 'end_reference': endReference,
+      if (durationMinutes != null) 'duration_minutes': durationMinutes,
+      if (note != null) 'note': note,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReadingLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? trackerItemId,
+    Value<DateTime>? logDate,
+    Value<String>? readingType,
+    Value<double?>? targetValue,
+    Value<double>? completedValue,
+    Value<String>? unit,
+    Value<String?>? sourceName,
+    Value<String?>? startReference,
+    Value<String?>? endReference,
+    Value<int?>? durationMinutes,
+    Value<String?>? note,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return ReadingLogsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      trackerItemId: trackerItemId ?? this.trackerItemId,
+      logDate: logDate ?? this.logDate,
+      readingType: readingType ?? this.readingType,
+      targetValue: targetValue ?? this.targetValue,
+      completedValue: completedValue ?? this.completedValue,
+      unit: unit ?? this.unit,
+      sourceName: sourceName ?? this.sourceName,
+      startReference: startReference ?? this.startReference,
+      endReference: endReference ?? this.endReference,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      note: note ?? this.note,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (trackerItemId.present) {
+      map['tracker_item_id'] = Variable<String>(trackerItemId.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<DateTime>(logDate.value);
+    }
+    if (readingType.present) {
+      map['reading_type'] = Variable<String>(readingType.value);
+    }
+    if (targetValue.present) {
+      map['target_value'] = Variable<double>(targetValue.value);
+    }
+    if (completedValue.present) {
+      map['completed_value'] = Variable<double>(completedValue.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (sourceName.present) {
+      map['source_name'] = Variable<String>(sourceName.value);
+    }
+    if (startReference.present) {
+      map['start_reference'] = Variable<String>(startReference.value);
+    }
+    if (endReference.present) {
+      map['end_reference'] = Variable<String>(endReference.value);
+    }
+    if (durationMinutes.present) {
+      map['duration_minutes'] = Variable<int>(durationMinutes.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('readingType: $readingType, ')
+          ..write('targetValue: $targetValue, ')
+          ..write('completedValue: $completedValue, ')
+          ..write('unit: $unit, ')
+          ..write('sourceName: $sourceName, ')
+          ..write('startReference: $startReference, ')
+          ..write('endReference: $endReference, ')
+          ..write('durationMinutes: $durationMinutes, ')
+          ..write('note: $note, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $GunahLogsTable extends GunahLogs
+    with TableInfo<$GunahLogsTable, GunahLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GunahLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerItemIdMeta = const VerificationMeta(
+    'trackerItemId',
+  );
+  @override
+  late final GeneratedColumn<String> trackerItemId = GeneratedColumn<String>(
+    'tracker_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tracker_items (id)',
+    ),
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(GunahStatus.notMarked.value),
+  );
+  static const VerificationMeta _resistanceCountMeta = const VerificationMeta(
+    'resistanceCount',
+  );
+  @override
+  late final GeneratedColumn<int> resistanceCount = GeneratedColumn<int>(
+    'resistance_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isPrivateMeta = const VerificationMeta(
+    'isPrivate',
+  );
+  @override
+  late final GeneratedColumn<bool> isPrivate = GeneratedColumn<bool>(
+    'is_private',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_private" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    status,
+    resistanceCount,
+    note,
+    isPrivate,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gunah_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GunahLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('tracker_item_id')) {
+      context.handle(
+        _trackerItemIdMeta,
+        trackerItemId.isAcceptableOrUnknown(
+          data['tracker_item_id']!,
+          _trackerItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackerItemIdMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('resistance_count')) {
+      context.handle(
+        _resistanceCountMeta,
+        resistanceCount.isAcceptableOrUnknown(
+          data['resistance_count']!,
+          _resistanceCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('is_private')) {
+      context.handle(
+        _isPrivateMeta,
+        isPrivate.isAcceptableOrUnknown(data['is_private']!, _isPrivateMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  GunahLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GunahLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      trackerItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_item_id'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}log_date'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      resistanceCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}resistance_count'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      isPrivate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_private'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $GunahLogsTable createAlias(String alias) {
+    return $GunahLogsTable(attachedDatabase, alias);
+  }
+}
+
+class GunahLog extends DataClass implements Insertable<GunahLog> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String trackerItemId;
+  final DateTime logDate;
+  final String status;
+  final int? resistanceCount;
+  final String? note;
+  final bool isPrivate;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const GunahLog({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.trackerItemId,
+    required this.logDate,
+    required this.status,
+    this.resistanceCount,
+    this.note,
+    required this.isPrivate,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['tracker_item_id'] = Variable<String>(trackerItemId);
+    map['log_date'] = Variable<DateTime>(logDate);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || resistanceCount != null) {
+      map['resistance_count'] = Variable<int>(resistanceCount);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['is_private'] = Variable<bool>(isPrivate);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  GunahLogsCompanion toCompanion(bool nullToAbsent) {
+    return GunahLogsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      trackerItemId: Value(trackerItemId),
+      logDate: Value(logDate),
+      status: Value(status),
+      resistanceCount: resistanceCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resistanceCount),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      isPrivate: Value(isPrivate),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory GunahLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GunahLog(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
+      logDate: serializer.fromJson<DateTime>(json['logDate']),
+      status: serializer.fromJson<String>(json['status']),
+      resistanceCount: serializer.fromJson<int?>(json['resistanceCount']),
+      note: serializer.fromJson<String?>(json['note']),
+      isPrivate: serializer.fromJson<bool>(json['isPrivate']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'trackerItemId': serializer.toJson<String>(trackerItemId),
+      'logDate': serializer.toJson<DateTime>(logDate),
+      'status': serializer.toJson<String>(status),
+      'resistanceCount': serializer.toJson<int?>(resistanceCount),
+      'note': serializer.toJson<String?>(note),
+      'isPrivate': serializer.toJson<bool>(isPrivate),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  GunahLog copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? trackerItemId,
+    DateTime? logDate,
+    String? status,
+    Value<int?> resistanceCount = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    bool? isPrivate,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => GunahLog(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    trackerItemId: trackerItemId ?? this.trackerItemId,
+    logDate: logDate ?? this.logDate,
+    status: status ?? this.status,
+    resistanceCount: resistanceCount.present
+        ? resistanceCount.value
+        : this.resistanceCount,
+    note: note.present ? note.value : this.note,
+    isPrivate: isPrivate ?? this.isPrivate,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  GunahLog copyWithCompanion(GunahLogsCompanion data) {
+    return GunahLog(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      trackerItemId: data.trackerItemId.present
+          ? data.trackerItemId.value
+          : this.trackerItemId,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      status: data.status.present ? data.status.value : this.status,
+      resistanceCount: data.resistanceCount.present
+          ? data.resistanceCount.value
+          : this.resistanceCount,
+      note: data.note.present ? data.note.value : this.note,
+      isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GunahLog(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('status: $status, ')
+          ..write('resistanceCount: $resistanceCount, ')
+          ..write('note: $note, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    trackerItemId,
+    logDate,
+    status,
+    resistanceCount,
+    note,
+    isPrivate,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GunahLog &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.trackerItemId == this.trackerItemId &&
+          other.logDate == this.logDate &&
+          other.status == this.status &&
+          other.resistanceCount == this.resistanceCount &&
+          other.note == this.note &&
+          other.isPrivate == this.isPrivate &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> trackerItemId;
+  final Value<DateTime> logDate;
+  final Value<String> status;
+  final Value<int?> resistanceCount;
+  final Value<String?> note;
+  final Value<bool> isPrivate;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const GunahLogsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.trackerItemId = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.status = const Value.absent(),
+    this.resistanceCount = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GunahLogsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String trackerItemId,
+    required DateTime logDate,
+    this.status = const Value.absent(),
+    this.resistanceCount = const Value.absent(),
+    this.note = const Value.absent(),
+    this.isPrivate = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       trackerItemId = Value(trackerItemId),
+       logDate = Value(logDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<GunahLog> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? trackerItemId,
+    Expression<DateTime>? logDate,
+    Expression<String>? status,
+    Expression<int>? resistanceCount,
+    Expression<String>? note,
+    Expression<bool>? isPrivate,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (trackerItemId != null) 'tracker_item_id': trackerItemId,
+      if (logDate != null) 'log_date': logDate,
+      if (status != null) 'status': status,
+      if (resistanceCount != null) 'resistance_count': resistanceCount,
+      if (note != null) 'note': note,
+      if (isPrivate != null) 'is_private': isPrivate,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GunahLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? trackerItemId,
+    Value<DateTime>? logDate,
+    Value<String>? status,
+    Value<int?>? resistanceCount,
+    Value<String?>? note,
+    Value<bool>? isPrivate,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return GunahLogsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      trackerItemId: trackerItemId ?? this.trackerItemId,
+      logDate: logDate ?? this.logDate,
+      status: status ?? this.status,
+      resistanceCount: resistanceCount ?? this.resistanceCount,
+      note: note ?? this.note,
+      isPrivate: isPrivate ?? this.isPrivate,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (trackerItemId.present) {
+      map['tracker_item_id'] = Variable<String>(trackerItemId.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<DateTime>(logDate.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (resistanceCount.present) {
+      map['resistance_count'] = Variable<int>(resistanceCount.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (isPrivate.present) {
+      map['is_private'] = Variable<bool>(isPrivate.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GunahLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('trackerItemId: $trackerItemId, ')
+          ..write('logDate: $logDate, ')
+          ..write('status: $status, ')
+          ..write('resistanceCount: $resistanceCount, ')
+          ..write('note: $note, ')
+          ..write('isPrivate: $isPrivate, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $PrayerDefinitionsTable prayerDefinitions =
+      $PrayerDefinitionsTable(this);
+  late final $PrayerLogsTable prayerLogs = $PrayerLogsTable(this);
+  late final $TrackerCategoriesTable trackerCategories =
+      $TrackerCategoriesTable(this);
+  late final $TrackerItemsTable trackerItems = $TrackerItemsTable(this);
+  late final $DailyAmalLogsTable dailyAmalLogs = $DailyAmalLogsTable(this);
+  late final $DhikrLogsTable dhikrLogs = $DhikrLogsTable(this);
+  late final $ReadingLogsTable readingLogs = $ReadingLogsTable(this);
+  late final $GunahLogsTable gunahLogs = $GunahLogsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    prayerDefinitions,
+    prayerLogs,
+    trackerCategories,
+    trackerItems,
+    dailyAmalLogs,
+    dhikrLogs,
+    readingLogs,
+    gunahLogs,
+  ];
+}
+
+typedef $$PrayerDefinitionsTableCreateCompanionBuilder =
+    PrayerDefinitionsCompanion Function({
+      required String id,
+      required String prayerName,
+      required String displayNameKey,
+      required int displayOrder,
+      required int fardRakat,
+      required int sunnahBeforeRakat,
+      required int sunnahAfterRakat,
+      Value<bool> hasWitr,
+      Value<int> witrRakat,
+      Value<bool> isActive,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$PrayerDefinitionsTableUpdateCompanionBuilder =
+    PrayerDefinitionsCompanion Function({
+      Value<String> id,
+      Value<String> prayerName,
+      Value<String> displayNameKey,
+      Value<int> displayOrder,
+      Value<int> fardRakat,
+      Value<int> sunnahBeforeRakat,
+      Value<int> sunnahAfterRakat,
+      Value<bool> hasWitr,
+      Value<int> witrRakat,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$PrayerDefinitionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PrayerDefinitionsTable> {
+  $$PrayerDefinitionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayNameKey => $composableBuilder(
+    column: $table.displayNameKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fardRakat => $composableBuilder(
+    column: $table.fardRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasWitr => $composableBuilder(
+    column: $table.hasWitr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get witrRakat => $composableBuilder(
+    column: $table.witrRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrayerDefinitionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrayerDefinitionsTable> {
+  $$PrayerDefinitionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayNameKey => $composableBuilder(
+    column: $table.displayNameKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fardRakat => $composableBuilder(
+    column: $table.fardRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasWitr => $composableBuilder(
+    column: $table.hasWitr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get witrRakat => $composableBuilder(
+    column: $table.witrRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrayerDefinitionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrayerDefinitionsTable> {
+  $$PrayerDefinitionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get displayNameKey => $composableBuilder(
+    column: $table.displayNameKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get displayOrder => $composableBuilder(
+    column: $table.displayOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fardRakat =>
+      $composableBuilder(column: $table.fardRakat, builder: (column) => column);
+
+  GeneratedColumn<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasWitr =>
+      $composableBuilder(column: $table.hasWitr, builder: (column) => column);
+
+  GeneratedColumn<int> get witrRakat =>
+      $composableBuilder(column: $table.witrRakat, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$PrayerDefinitionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrayerDefinitionsTable,
+          PrayerDefinition,
+          $$PrayerDefinitionsTableFilterComposer,
+          $$PrayerDefinitionsTableOrderingComposer,
+          $$PrayerDefinitionsTableAnnotationComposer,
+          $$PrayerDefinitionsTableCreateCompanionBuilder,
+          $$PrayerDefinitionsTableUpdateCompanionBuilder,
+          (
+            PrayerDefinition,
+            BaseReferences<
+              _$AppDatabase,
+              $PrayerDefinitionsTable,
+              PrayerDefinition
+            >,
+          ),
+          PrayerDefinition,
+          PrefetchHooks Function()
+        > {
+  $$PrayerDefinitionsTableTableManager(
+    _$AppDatabase db,
+    $PrayerDefinitionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrayerDefinitionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrayerDefinitionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrayerDefinitionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> prayerName = const Value.absent(),
+                Value<String> displayNameKey = const Value.absent(),
+                Value<int> displayOrder = const Value.absent(),
+                Value<int> fardRakat = const Value.absent(),
+                Value<int> sunnahBeforeRakat = const Value.absent(),
+                Value<int> sunnahAfterRakat = const Value.absent(),
+                Value<bool> hasWitr = const Value.absent(),
+                Value<int> witrRakat = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerDefinitionsCompanion(
+                id: id,
+                prayerName: prayerName,
+                displayNameKey: displayNameKey,
+                displayOrder: displayOrder,
+                fardRakat: fardRakat,
+                sunnahBeforeRakat: sunnahBeforeRakat,
+                sunnahAfterRakat: sunnahAfterRakat,
+                hasWitr: hasWitr,
+                witrRakat: witrRakat,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String prayerName,
+                required String displayNameKey,
+                required int displayOrder,
+                required int fardRakat,
+                required int sunnahBeforeRakat,
+                required int sunnahAfterRakat,
+                Value<bool> hasWitr = const Value.absent(),
+                Value<int> witrRakat = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerDefinitionsCompanion.insert(
+                id: id,
+                prayerName: prayerName,
+                displayNameKey: displayNameKey,
+                displayOrder: displayOrder,
+                fardRakat: fardRakat,
+                sunnahBeforeRakat: sunnahBeforeRakat,
+                sunnahAfterRakat: sunnahAfterRakat,
+                hasWitr: hasWitr,
+                witrRakat: witrRakat,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrayerDefinitionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrayerDefinitionsTable,
+      PrayerDefinition,
+      $$PrayerDefinitionsTableFilterComposer,
+      $$PrayerDefinitionsTableOrderingComposer,
+      $$PrayerDefinitionsTableAnnotationComposer,
+      $$PrayerDefinitionsTableCreateCompanionBuilder,
+      $$PrayerDefinitionsTableUpdateCompanionBuilder,
+      (
+        PrayerDefinition,
+        BaseReferences<
+          _$AppDatabase,
+          $PrayerDefinitionsTable,
+          PrayerDefinition
+        >,
+      ),
+      PrayerDefinition,
+      PrefetchHooks Function()
+    >;
+typedef $$PrayerLogsTableCreateCompanionBuilder =
+    PrayerLogsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required DateTime prayerDate,
+      required String prayerName,
+      required int fardRakat,
+      Value<String> fardStatus,
+      Value<String> punctualityStatus,
+      Value<String> jamaatStatus,
+      Value<int> sunnahBeforeRakat,
+      Value<String> sunnahBeforeStatus,
+      Value<int> sunnahAfterRakat,
+      Value<String> sunnahAfterStatus,
+      Value<int> witrRakat,
+      Value<String> witrStatus,
+      Value<bool> isJumuah,
+      Value<String> jumuahStatus,
+      Value<String?> note,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isArchived,
+      Value<int> rowid,
+    });
+typedef $$PrayerLogsTableUpdateCompanionBuilder =
+    PrayerLogsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<DateTime> prayerDate,
+      Value<String> prayerName,
+      Value<int> fardRakat,
+      Value<String> fardStatus,
+      Value<String> punctualityStatus,
+      Value<String> jamaatStatus,
+      Value<int> sunnahBeforeRakat,
+      Value<String> sunnahBeforeStatus,
+      Value<int> sunnahAfterRakat,
+      Value<String> sunnahAfterStatus,
+      Value<int> witrRakat,
+      Value<String> witrStatus,
+      Value<bool> isJumuah,
+      Value<String> jumuahStatus,
+      Value<String?> note,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isArchived,
+      Value<int> rowid,
+    });
+
+class $$PrayerLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $PrayerLogsTable> {
+  $$PrayerLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get prayerDate => $composableBuilder(
+    column: $table.prayerDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fardRakat => $composableBuilder(
+    column: $table.fardRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fardStatus => $composableBuilder(
+    column: $table.fardStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get punctualityStatus => $composableBuilder(
+    column: $table.punctualityStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get jamaatStatus => $composableBuilder(
+    column: $table.jamaatStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sunnahBeforeStatus => $composableBuilder(
+    column: $table.sunnahBeforeStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sunnahAfterStatus => $composableBuilder(
+    column: $table.sunnahAfterStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get witrRakat => $composableBuilder(
+    column: $table.witrRakat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get witrStatus => $composableBuilder(
+    column: $table.witrStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isJumuah => $composableBuilder(
+    column: $table.isJumuah,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get jumuahStatus => $composableBuilder(
+    column: $table.jumuahStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrayerLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrayerLogsTable> {
+  $$PrayerLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get prayerDate => $composableBuilder(
+    column: $table.prayerDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fardRakat => $composableBuilder(
+    column: $table.fardRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fardStatus => $composableBuilder(
+    column: $table.fardStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get punctualityStatus => $composableBuilder(
+    column: $table.punctualityStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get jamaatStatus => $composableBuilder(
+    column: $table.jamaatStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sunnahBeforeStatus => $composableBuilder(
+    column: $table.sunnahBeforeStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sunnahAfterStatus => $composableBuilder(
+    column: $table.sunnahAfterStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get witrRakat => $composableBuilder(
+    column: $table.witrRakat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get witrStatus => $composableBuilder(
+    column: $table.witrStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isJumuah => $composableBuilder(
+    column: $table.isJumuah,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get jumuahStatus => $composableBuilder(
+    column: $table.jumuahStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrayerLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrayerLogsTable> {
+  $$PrayerLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get prayerDate => $composableBuilder(
+    column: $table.prayerDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fardRakat =>
+      $composableBuilder(column: $table.fardRakat, builder: (column) => column);
+
+  GeneratedColumn<String> get fardStatus => $composableBuilder(
+    column: $table.fardStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get punctualityStatus => $composableBuilder(
+    column: $table.punctualityStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get jamaatStatus => $composableBuilder(
+    column: $table.jamaatStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sunnahBeforeRakat => $composableBuilder(
+    column: $table.sunnahBeforeRakat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sunnahBeforeStatus => $composableBuilder(
+    column: $table.sunnahBeforeStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sunnahAfterRakat => $composableBuilder(
+    column: $table.sunnahAfterRakat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sunnahAfterStatus => $composableBuilder(
+    column: $table.sunnahAfterStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get witrRakat =>
+      $composableBuilder(column: $table.witrRakat, builder: (column) => column);
+
+  GeneratedColumn<String> get witrStatus => $composableBuilder(
+    column: $table.witrStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isJumuah =>
+      $composableBuilder(column: $table.isJumuah, builder: (column) => column);
+
+  GeneratedColumn<String> get jumuahStatus => $composableBuilder(
+    column: $table.jumuahStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => column,
+  );
+}
+
+class $$PrayerLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrayerLogsTable,
+          PrayerLog,
+          $$PrayerLogsTableFilterComposer,
+          $$PrayerLogsTableOrderingComposer,
+          $$PrayerLogsTableAnnotationComposer,
+          $$PrayerLogsTableCreateCompanionBuilder,
+          $$PrayerLogsTableUpdateCompanionBuilder,
+          (
+            PrayerLog,
+            BaseReferences<_$AppDatabase, $PrayerLogsTable, PrayerLog>,
+          ),
+          PrayerLog,
+          PrefetchHooks Function()
+        > {
+  $$PrayerLogsTableTableManager(_$AppDatabase db, $PrayerLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrayerLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrayerLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrayerLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime> prayerDate = const Value.absent(),
+                Value<String> prayerName = const Value.absent(),
+                Value<int> fardRakat = const Value.absent(),
+                Value<String> fardStatus = const Value.absent(),
+                Value<String> punctualityStatus = const Value.absent(),
+                Value<String> jamaatStatus = const Value.absent(),
+                Value<int> sunnahBeforeRakat = const Value.absent(),
+                Value<String> sunnahBeforeStatus = const Value.absent(),
+                Value<int> sunnahAfterRakat = const Value.absent(),
+                Value<String> sunnahAfterStatus = const Value.absent(),
+                Value<int> witrRakat = const Value.absent(),
+                Value<String> witrStatus = const Value.absent(),
+                Value<bool> isJumuah = const Value.absent(),
+                Value<String> jumuahStatus = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerLogsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                prayerDate: prayerDate,
+                prayerName: prayerName,
+                fardRakat: fardRakat,
+                fardStatus: fardStatus,
+                punctualityStatus: punctualityStatus,
+                jamaatStatus: jamaatStatus,
+                sunnahBeforeRakat: sunnahBeforeRakat,
+                sunnahBeforeStatus: sunnahBeforeStatus,
+                sunnahAfterRakat: sunnahAfterRakat,
+                sunnahAfterStatus: sunnahAfterStatus,
+                witrRakat: witrRakat,
+                witrStatus: witrStatus,
+                isJumuah: isJumuah,
+                jumuahStatus: jumuahStatus,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                isArchived: isArchived,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required DateTime prayerDate,
+                required String prayerName,
+                required int fardRakat,
+                Value<String> fardStatus = const Value.absent(),
+                Value<String> punctualityStatus = const Value.absent(),
+                Value<String> jamaatStatus = const Value.absent(),
+                Value<int> sunnahBeforeRakat = const Value.absent(),
+                Value<String> sunnahBeforeStatus = const Value.absent(),
+                Value<int> sunnahAfterRakat = const Value.absent(),
+                Value<String> sunnahAfterStatus = const Value.absent(),
+                Value<int> witrRakat = const Value.absent(),
+                Value<String> witrStatus = const Value.absent(),
+                Value<bool> isJumuah = const Value.absent(),
+                Value<String> jumuahStatus = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerLogsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                prayerDate: prayerDate,
+                prayerName: prayerName,
+                fardRakat: fardRakat,
+                fardStatus: fardStatus,
+                punctualityStatus: punctualityStatus,
+                jamaatStatus: jamaatStatus,
+                sunnahBeforeRakat: sunnahBeforeRakat,
+                sunnahBeforeStatus: sunnahBeforeStatus,
+                sunnahAfterRakat: sunnahAfterRakat,
+                sunnahAfterStatus: sunnahAfterStatus,
+                witrRakat: witrRakat,
+                witrStatus: witrStatus,
+                isJumuah: isJumuah,
+                jumuahStatus: jumuahStatus,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                isArchived: isArchived,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrayerLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrayerLogsTable,
+      PrayerLog,
+      $$PrayerLogsTableFilterComposer,
+      $$PrayerLogsTableOrderingComposer,
+      $$PrayerLogsTableAnnotationComposer,
+      $$PrayerLogsTableCreateCompanionBuilder,
+      $$PrayerLogsTableUpdateCompanionBuilder,
+      (PrayerLog, BaseReferences<_$AppDatabase, $PrayerLogsTable, PrayerLog>),
+      PrayerLog,
+      PrefetchHooks Function()
+    >;
+typedef $$TrackerCategoriesTableCreateCompanionBuilder =
+    TrackerCategoriesCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String section,
+      required String name,
+      Value<String?> description,
+      required String iconKey,
+      required String colorToken,
+      required int sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isArchived,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TrackerCategoriesTableUpdateCompanionBuilder =
+    TrackerCategoriesCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> section,
+      Value<String> name,
+      Value<String?> description,
+      Value<String> iconKey,
+      Value<String> colorToken,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isArchived,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$TrackerCategoriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $TrackerCategoriesTable,
+          TrackerCategory
+        > {
+  $$TrackerCategoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$TrackerItemsTable, List<TrackerItem>>
+  _trackerItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.trackerItems,
+    aliasName: $_aliasNameGenerator(
+      db.trackerCategories.id,
+      db.trackerItems.categoryId,
+    ),
+  );
+
+  $$TrackerItemsTableProcessedTableManager get trackerItemsRefs {
+    final manager = $$TrackerItemsTableTableManager(
+      $_db,
+      $_db.trackerItems,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_trackerItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TrackerCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackerCategoriesTable> {
+  $$TrackerCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> trackerItemsRefs(
+    Expression<bool> Function($$TrackerItemsTableFilterComposer f) f,
+  ) {
+    final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrackerCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackerCategoriesTable> {
+  $$TrackerCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrackerCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackerCategoriesTable> {
+  $$TrackerCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconKey =>
+      $composableBuilder(column: $table.iconKey, builder: (column) => column);
+
+  GeneratedColumn<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> trackerItemsRefs<T extends Object>(
+    Expression<T> Function($$TrackerItemsTableAnnotationComposer a) f,
+  ) {
+    final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrackerCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackerCategoriesTable,
+          TrackerCategory,
+          $$TrackerCategoriesTableFilterComposer,
+          $$TrackerCategoriesTableOrderingComposer,
+          $$TrackerCategoriesTableAnnotationComposer,
+          $$TrackerCategoriesTableCreateCompanionBuilder,
+          $$TrackerCategoriesTableUpdateCompanionBuilder,
+          (TrackerCategory, $$TrackerCategoriesTableReferences),
+          TrackerCategory,
+          PrefetchHooks Function({bool trackerItemsRefs})
+        > {
+  $$TrackerCategoriesTableTableManager(
+    _$AppDatabase db,
+    $TrackerCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackerCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackerCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrackerCategoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> section = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> iconKey = const Value.absent(),
+                Value<String> colorToken = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerCategoriesCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                section: section,
+                name: name,
+                description: description,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isArchived: isArchived,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String section,
+                required String name,
+                Value<String?> description = const Value.absent(),
+                required String iconKey,
+                required String colorToken,
+                required int sortOrder,
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerCategoriesCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                section: section,
+                name: name,
+                description: description,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isArchived: isArchived,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TrackerCategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackerItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (trackerItemsRefs) db.trackerItems],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (trackerItemsRefs)
+                    await $_getPrefetchedData<
+                      TrackerCategory,
+                      $TrackerCategoriesTable,
+                      TrackerItem
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TrackerCategoriesTableReferences
+                          ._trackerItemsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TrackerCategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).trackerItemsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.categoryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$TrackerCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackerCategoriesTable,
+      TrackerCategory,
+      $$TrackerCategoriesTableFilterComposer,
+      $$TrackerCategoriesTableOrderingComposer,
+      $$TrackerCategoriesTableAnnotationComposer,
+      $$TrackerCategoriesTableCreateCompanionBuilder,
+      $$TrackerCategoriesTableUpdateCompanionBuilder,
+      (TrackerCategory, $$TrackerCategoriesTableReferences),
+      TrackerCategory,
+      PrefetchHooks Function({bool trackerItemsRefs})
+    >;
+typedef $$TrackerItemsTableCreateCompanionBuilder =
+    TrackerItemsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String section,
+      required String categoryId,
+      required String title,
+      Value<String?> description,
+      required String trackerType,
+      Value<double?> targetValue,
+      Value<String?> unit,
+      required String iconKey,
+      required String colorToken,
+      required int sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isFavorite,
+      Value<bool> isArchived,
+      Value<bool> reminderEnabled,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TrackerItemsTableUpdateCompanionBuilder =
+    TrackerItemsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> section,
+      Value<String> categoryId,
+      Value<String> title,
+      Value<String?> description,
+      Value<String> trackerType,
+      Value<double?> targetValue,
+      Value<String?> unit,
+      Value<String> iconKey,
+      Value<String> colorToken,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isFavorite,
+      Value<bool> isArchived,
+      Value<bool> reminderEnabled,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$TrackerItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $TrackerItemsTable, TrackerItem> {
+  $$TrackerItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TrackerCategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.trackerCategories.createAlias(
+        $_aliasNameGenerator(
+          db.trackerItems.categoryId,
+          db.trackerCategories.id,
+        ),
+      );
+
+  $$TrackerCategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<String>('category_id')!;
+
+    final manager = $$TrackerCategoriesTableTableManager(
+      $_db,
+      $_db.trackerCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$DailyAmalLogsTable, List<DailyAmalLog>>
+  _dailyAmalLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.dailyAmalLogs,
+    aliasName: $_aliasNameGenerator(
+      db.trackerItems.id,
+      db.dailyAmalLogs.trackerItemId,
+    ),
+  );
+
+  $$DailyAmalLogsTableProcessedTableManager get dailyAmalLogsRefs {
+    final manager = $$DailyAmalLogsTableTableManager(
+      $_db,
+      $_db.dailyAmalLogs,
+    ).filter((f) => f.trackerItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_dailyAmalLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DhikrLogsTable, List<DhikrLog>>
+  _dhikrLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.dhikrLogs,
+    aliasName: $_aliasNameGenerator(
+      db.trackerItems.id,
+      db.dhikrLogs.trackerItemId,
+    ),
+  );
+
+  $$DhikrLogsTableProcessedTableManager get dhikrLogsRefs {
+    final manager = $$DhikrLogsTableTableManager(
+      $_db,
+      $_db.dhikrLogs,
+    ).filter((f) => f.trackerItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_dhikrLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ReadingLogsTable, List<ReadingLog>>
+  _readingLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.readingLogs,
+    aliasName: $_aliasNameGenerator(
+      db.trackerItems.id,
+      db.readingLogs.trackerItemId,
+    ),
+  );
+
+  $$ReadingLogsTableProcessedTableManager get readingLogsRefs {
+    final manager = $$ReadingLogsTableTableManager(
+      $_db,
+      $_db.readingLogs,
+    ).filter((f) => f.trackerItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_readingLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$GunahLogsTable, List<GunahLog>>
+  _gunahLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.gunahLogs,
+    aliasName: $_aliasNameGenerator(
+      db.trackerItems.id,
+      db.gunahLogs.trackerItemId,
+    ),
+  );
+
+  $$GunahLogsTableProcessedTableManager get gunahLogsRefs {
+    final manager = $$GunahLogsTableTableManager(
+      $_db,
+      $_db.gunahLogs,
+    ).filter((f) => f.trackerItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_gunahLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$TrackerItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackerType => $composableBuilder(
+    column: $table.trackerType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrackerCategoriesTableFilterComposer get categoryId {
+    final $$TrackerCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.trackerCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> dailyAmalLogsRefs(
+    Expression<bool> Function($$DailyAmalLogsTableFilterComposer f) f,
+  ) {
+    final $$DailyAmalLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dailyAmalLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyAmalLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.dailyAmalLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> dhikrLogsRefs(
+    Expression<bool> Function($$DhikrLogsTableFilterComposer f) f,
+  ) {
+    final $$DhikrLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dhikrLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DhikrLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.dhikrLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> readingLogsRefs(
+    Expression<bool> Function($$ReadingLogsTableFilterComposer f) f,
+  ) {
+    final $$ReadingLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.readingLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> gunahLogsRefs(
+    Expression<bool> Function($$GunahLogsTableFilterComposer f) f,
+  ) {
+    final $$GunahLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gunahLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GunahLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.gunahLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrackerItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackerType => $composableBuilder(
+    column: $table.trackerType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrackerCategoriesTableOrderingComposer get categoryId {
+    final $$TrackerCategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.trackerCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.trackerCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$TrackerItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackerItemsTable> {
+  $$TrackerItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trackerType => $composableBuilder(
+    column: $table.trackerType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get iconKey =>
+      $composableBuilder(column: $table.iconKey, builder: (column) => column);
+
+  GeneratedColumn<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isArchived => $composableBuilder(
+    column: $table.isArchived,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
+    column: $table.reminderEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$TrackerCategoriesTableAnnotationComposer get categoryId {
+    final $$TrackerCategoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.trackerCategories,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$TrackerCategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.trackerCategories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  Expression<T> dailyAmalLogsRefs<T extends Object>(
+    Expression<T> Function($$DailyAmalLogsTableAnnotationComposer a) f,
+  ) {
+    final $$DailyAmalLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dailyAmalLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyAmalLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dailyAmalLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> dhikrLogsRefs<T extends Object>(
+    Expression<T> Function($$DhikrLogsTableAnnotationComposer a) f,
+  ) {
+    final $$DhikrLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.dhikrLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DhikrLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dhikrLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> readingLogsRefs<T extends Object>(
+    Expression<T> Function($$ReadingLogsTableAnnotationComposer a) f,
+  ) {
+    final $$ReadingLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.readingLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> gunahLogsRefs<T extends Object>(
+    Expression<T> Function($$GunahLogsTableAnnotationComposer a) f,
+  ) {
+    final $$GunahLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.gunahLogs,
+      getReferencedColumn: (t) => t.trackerItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GunahLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gunahLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$TrackerItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackerItemsTable,
+          TrackerItem,
+          $$TrackerItemsTableFilterComposer,
+          $$TrackerItemsTableOrderingComposer,
+          $$TrackerItemsTableAnnotationComposer,
+          $$TrackerItemsTableCreateCompanionBuilder,
+          $$TrackerItemsTableUpdateCompanionBuilder,
+          (TrackerItem, $$TrackerItemsTableReferences),
+          TrackerItem,
+          PrefetchHooks Function({
+            bool categoryId,
+            bool dailyAmalLogsRefs,
+            bool dhikrLogsRefs,
+            bool readingLogsRefs,
+            bool gunahLogsRefs,
+          })
+        > {
+  $$TrackerItemsTableTableManager(_$AppDatabase db, $TrackerItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackerItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackerItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrackerItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> section = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> trackerType = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                Value<String> iconKey = const Value.absent(),
+                Value<String> colorToken = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerItemsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                section: section,
+                categoryId: categoryId,
+                title: title,
+                description: description,
+                trackerType: trackerType,
+                targetValue: targetValue,
+                unit: unit,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isFavorite: isFavorite,
+                isArchived: isArchived,
+                reminderEnabled: reminderEnabled,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String section,
+                required String categoryId,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                required String trackerType,
+                Value<double?> targetValue = const Value.absent(),
+                Value<String?> unit = const Value.absent(),
+                required String iconKey,
+                required String colorToken,
+                required int sortOrder,
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<bool> isArchived = const Value.absent(),
+                Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerItemsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                section: section,
+                categoryId: categoryId,
+                title: title,
+                description: description,
+                trackerType: trackerType,
+                targetValue: targetValue,
+                unit: unit,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isFavorite: isFavorite,
+                isArchived: isArchived,
+                reminderEnabled: reminderEnabled,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$TrackerItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                categoryId = false,
+                dailyAmalLogsRefs = false,
+                dhikrLogsRefs = false,
+                readingLogsRefs = false,
+                gunahLogsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (dailyAmalLogsRefs) db.dailyAmalLogs,
+                    if (dhikrLogsRefs) db.dhikrLogs,
+                    if (readingLogsRefs) db.readingLogs,
+                    if (gunahLogsRefs) db.gunahLogs,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (categoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryId,
+                                    referencedTable:
+                                        $$TrackerItemsTableReferences
+                                            ._categoryIdTable(db),
+                                    referencedColumn:
+                                        $$TrackerItemsTableReferences
+                                            ._categoryIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (dailyAmalLogsRefs)
+                        await $_getPrefetchedData<
+                          TrackerItem,
+                          $TrackerItemsTable,
+                          DailyAmalLog
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TrackerItemsTableReferences
+                              ._dailyAmalLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TrackerItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dailyAmalLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackerItemId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (dhikrLogsRefs)
+                        await $_getPrefetchedData<
+                          TrackerItem,
+                          $TrackerItemsTable,
+                          DhikrLog
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TrackerItemsTableReferences
+                              ._dhikrLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TrackerItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).dhikrLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackerItemId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (readingLogsRefs)
+                        await $_getPrefetchedData<
+                          TrackerItem,
+                          $TrackerItemsTable,
+                          ReadingLog
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TrackerItemsTableReferences
+                              ._readingLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TrackerItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).readingLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackerItemId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (gunahLogsRefs)
+                        await $_getPrefetchedData<
+                          TrackerItem,
+                          $TrackerItemsTable,
+                          GunahLog
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TrackerItemsTableReferences
+                              ._gunahLogsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TrackerItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).gunahLogsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.trackerItemId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$TrackerItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackerItemsTable,
+      TrackerItem,
+      $$TrackerItemsTableFilterComposer,
+      $$TrackerItemsTableOrderingComposer,
+      $$TrackerItemsTableAnnotationComposer,
+      $$TrackerItemsTableCreateCompanionBuilder,
+      $$TrackerItemsTableUpdateCompanionBuilder,
+      (TrackerItem, $$TrackerItemsTableReferences),
+      TrackerItem,
+      PrefetchHooks Function({
+        bool categoryId,
+        bool dailyAmalLogsRefs,
+        bool dhikrLogsRefs,
+        bool readingLogsRefs,
+        bool gunahLogsRefs,
+      })
+    >;
+typedef $$DailyAmalLogsTableCreateCompanionBuilder =
+    DailyAmalLogsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String trackerItemId,
+      required DateTime logDate,
+      Value<bool> isCompleted,
+      Value<String?> note,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$DailyAmalLogsTableUpdateCompanionBuilder =
+    DailyAmalLogsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> trackerItemId,
+      Value<DateTime> logDate,
+      Value<bool> isCompleted,
+      Value<String?> note,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$DailyAmalLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $DailyAmalLogsTable, DailyAmalLog> {
+  $$DailyAmalLogsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $TrackerItemsTable _trackerItemIdTable(_$AppDatabase db) =>
+      db.trackerItems.createAlias(
+        $_aliasNameGenerator(
+          db.dailyAmalLogs.trackerItemId,
+          db.trackerItems.id,
+        ),
+      );
+
+  $$TrackerItemsTableProcessedTableManager get trackerItemId {
+    final $_column = $_itemColumn<String>('tracker_item_id')!;
+
+    final manager = $$TrackerItemsTableTableManager(
+      $_db,
+      $_db.trackerItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackerItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DailyAmalLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $DailyAmalLogsTable> {
+  $$DailyAmalLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrackerItemsTableFilterComposer get trackerItemId {
+    final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DailyAmalLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DailyAmalLogsTable> {
+  $$DailyAmalLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrackerItemsTableOrderingComposer get trackerItemId {
+    final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DailyAmalLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DailyAmalLogsTable> {
+  $$DailyAmalLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCompleted => $composableBuilder(
+    column: $table.isCompleted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$TrackerItemsTableAnnotationComposer get trackerItemId {
+    final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DailyAmalLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DailyAmalLogsTable,
+          DailyAmalLog,
+          $$DailyAmalLogsTableFilterComposer,
+          $$DailyAmalLogsTableOrderingComposer,
+          $$DailyAmalLogsTableAnnotationComposer,
+          $$DailyAmalLogsTableCreateCompanionBuilder,
+          $$DailyAmalLogsTableUpdateCompanionBuilder,
+          (DailyAmalLog, $$DailyAmalLogsTableReferences),
+          DailyAmalLog,
+          PrefetchHooks Function({bool trackerItemId})
+        > {
+  $$DailyAmalLogsTableTableManager(_$AppDatabase db, $DailyAmalLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DailyAmalLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DailyAmalLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DailyAmalLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> trackerItemId = const Value.absent(),
+                Value<DateTime> logDate = const Value.absent(),
+                Value<bool> isCompleted = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyAmalLogsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                isCompleted: isCompleted,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String trackerItemId,
+                required DateTime logDate,
+                Value<bool> isCompleted = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DailyAmalLogsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                isCompleted: isCompleted,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DailyAmalLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackerItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackerItemId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.trackerItemId,
+                                referencedTable: $$DailyAmalLogsTableReferences
+                                    ._trackerItemIdTable(db),
+                                referencedColumn: $$DailyAmalLogsTableReferences
+                                    ._trackerItemIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DailyAmalLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DailyAmalLogsTable,
+      DailyAmalLog,
+      $$DailyAmalLogsTableFilterComposer,
+      $$DailyAmalLogsTableOrderingComposer,
+      $$DailyAmalLogsTableAnnotationComposer,
+      $$DailyAmalLogsTableCreateCompanionBuilder,
+      $$DailyAmalLogsTableUpdateCompanionBuilder,
+      (DailyAmalLog, $$DailyAmalLogsTableReferences),
+      DailyAmalLog,
+      PrefetchHooks Function({bool trackerItemId})
+    >;
+typedef $$DhikrLogsTableCreateCompanionBuilder =
+    DhikrLogsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String trackerItemId,
+      required DateTime logDate,
+      Value<int?> targetCount,
+      Value<int> completedCount,
+      Value<int> sessionCount,
+      Value<String?> note,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$DhikrLogsTableUpdateCompanionBuilder =
+    DhikrLogsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> trackerItemId,
+      Value<DateTime> logDate,
+      Value<int?> targetCount,
+      Value<int> completedCount,
+      Value<int> sessionCount,
+      Value<String?> note,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$DhikrLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $DhikrLogsTable, DhikrLog> {
+  $$DhikrLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TrackerItemsTable _trackerItemIdTable(_$AppDatabase db) =>
+      db.trackerItems.createAlias(
+        $_aliasNameGenerator(db.dhikrLogs.trackerItemId, db.trackerItems.id),
+      );
+
+  $$TrackerItemsTableProcessedTableManager get trackerItemId {
+    final $_column = $_itemColumn<String>('tracker_item_id')!;
+
+    final manager = $$TrackerItemsTableTableManager(
+      $_db,
+      $_db.trackerItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackerItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DhikrLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $DhikrLogsTable> {
+  $$DhikrLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetCount => $composableBuilder(
+    column: $table.targetCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sessionCount => $composableBuilder(
+    column: $table.sessionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrackerItemsTableFilterComposer get trackerItemId {
+    final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DhikrLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $DhikrLogsTable> {
+  $$DhikrLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetCount => $composableBuilder(
+    column: $table.targetCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sessionCount => $composableBuilder(
+    column: $table.sessionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrackerItemsTableOrderingComposer get trackerItemId {
+    final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DhikrLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DhikrLogsTable> {
+  $$DhikrLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<int> get targetCount => $composableBuilder(
+    column: $table.targetCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sessionCount => $composableBuilder(
+    column: $table.sessionCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$TrackerItemsTableAnnotationComposer get trackerItemId {
+    final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DhikrLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DhikrLogsTable,
+          DhikrLog,
+          $$DhikrLogsTableFilterComposer,
+          $$DhikrLogsTableOrderingComposer,
+          $$DhikrLogsTableAnnotationComposer,
+          $$DhikrLogsTableCreateCompanionBuilder,
+          $$DhikrLogsTableUpdateCompanionBuilder,
+          (DhikrLog, $$DhikrLogsTableReferences),
+          DhikrLog,
+          PrefetchHooks Function({bool trackerItemId})
+        > {
+  $$DhikrLogsTableTableManager(_$AppDatabase db, $DhikrLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DhikrLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DhikrLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DhikrLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> trackerItemId = const Value.absent(),
+                Value<DateTime> logDate = const Value.absent(),
+                Value<int?> targetCount = const Value.absent(),
+                Value<int> completedCount = const Value.absent(),
+                Value<int> sessionCount = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DhikrLogsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                targetCount: targetCount,
+                completedCount: completedCount,
+                sessionCount: sessionCount,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String trackerItemId,
+                required DateTime logDate,
+                Value<int?> targetCount = const Value.absent(),
+                Value<int> completedCount = const Value.absent(),
+                Value<int> sessionCount = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DhikrLogsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                targetCount: targetCount,
+                completedCount: completedCount,
+                sessionCount: sessionCount,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DhikrLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackerItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackerItemId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.trackerItemId,
+                                referencedTable: $$DhikrLogsTableReferences
+                                    ._trackerItemIdTable(db),
+                                referencedColumn: $$DhikrLogsTableReferences
+                                    ._trackerItemIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DhikrLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DhikrLogsTable,
+      DhikrLog,
+      $$DhikrLogsTableFilterComposer,
+      $$DhikrLogsTableOrderingComposer,
+      $$DhikrLogsTableAnnotationComposer,
+      $$DhikrLogsTableCreateCompanionBuilder,
+      $$DhikrLogsTableUpdateCompanionBuilder,
+      (DhikrLog, $$DhikrLogsTableReferences),
+      DhikrLog,
+      PrefetchHooks Function({bool trackerItemId})
+    >;
+typedef $$ReadingLogsTableCreateCompanionBuilder =
+    ReadingLogsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String trackerItemId,
+      required DateTime logDate,
+      Value<String> readingType,
+      Value<double?> targetValue,
+      Value<double> completedValue,
+      Value<String> unit,
+      Value<String?> sourceName,
+      Value<String?> startReference,
+      Value<String?> endReference,
+      Value<int?> durationMinutes,
+      Value<String?> note,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$ReadingLogsTableUpdateCompanionBuilder =
+    ReadingLogsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> trackerItemId,
+      Value<DateTime> logDate,
+      Value<String> readingType,
+      Value<double?> targetValue,
+      Value<double> completedValue,
+      Value<String> unit,
+      Value<String?> sourceName,
+      Value<String?> startReference,
+      Value<String?> endReference,
+      Value<int?> durationMinutes,
+      Value<String?> note,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$ReadingLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $ReadingLogsTable, ReadingLog> {
+  $$ReadingLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TrackerItemsTable _trackerItemIdTable(_$AppDatabase db) =>
+      db.trackerItems.createAlias(
+        $_aliasNameGenerator(db.readingLogs.trackerItemId, db.trackerItems.id),
+      );
+
+  $$TrackerItemsTableProcessedTableManager get trackerItemId {
+    final $_column = $_itemColumn<String>('tracker_item_id')!;
+
+    final manager = $$TrackerItemsTableTableManager(
+      $_db,
+      $_db.trackerItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackerItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReadingLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReadingLogsTable> {
+  $$ReadingLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get readingType => $composableBuilder(
+    column: $table.readingType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startReference => $composableBuilder(
+    column: $table.startReference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endReference => $composableBuilder(
+    column: $table.endReference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrackerItemsTableFilterComposer get trackerItemId {
+    final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReadingLogsTable> {
+  $$ReadingLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get readingType => $composableBuilder(
+    column: $table.readingType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startReference => $composableBuilder(
+    column: $table.startReference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endReference => $composableBuilder(
+    column: $table.endReference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrackerItemsTableOrderingComposer get trackerItemId {
+    final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReadingLogsTable> {
+  $$ReadingLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<String> get readingType => $composableBuilder(
+    column: $table.readingType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get targetValue => $composableBuilder(
+    column: $table.targetValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceName => $composableBuilder(
+    column: $table.sourceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get startReference => $composableBuilder(
+    column: $table.startReference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get endReference => $composableBuilder(
+    column: $table.endReference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get durationMinutes => $composableBuilder(
+    column: $table.durationMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$TrackerItemsTableAnnotationComposer get trackerItemId {
+    final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReadingLogsTable,
+          ReadingLog,
+          $$ReadingLogsTableFilterComposer,
+          $$ReadingLogsTableOrderingComposer,
+          $$ReadingLogsTableAnnotationComposer,
+          $$ReadingLogsTableCreateCompanionBuilder,
+          $$ReadingLogsTableUpdateCompanionBuilder,
+          (ReadingLog, $$ReadingLogsTableReferences),
+          ReadingLog,
+          PrefetchHooks Function({bool trackerItemId})
+        > {
+  $$ReadingLogsTableTableManager(_$AppDatabase db, $ReadingLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> trackerItemId = const Value.absent(),
+                Value<DateTime> logDate = const Value.absent(),
+                Value<String> readingType = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<double> completedValue = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
+                Value<String?> startReference = const Value.absent(),
+                Value<String?> endReference = const Value.absent(),
+                Value<int?> durationMinutes = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingLogsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                readingType: readingType,
+                targetValue: targetValue,
+                completedValue: completedValue,
+                unit: unit,
+                sourceName: sourceName,
+                startReference: startReference,
+                endReference: endReference,
+                durationMinutes: durationMinutes,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String trackerItemId,
+                required DateTime logDate,
+                Value<String> readingType = const Value.absent(),
+                Value<double?> targetValue = const Value.absent(),
+                Value<double> completedValue = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String?> sourceName = const Value.absent(),
+                Value<String?> startReference = const Value.absent(),
+                Value<String?> endReference = const Value.absent(),
+                Value<int?> durationMinutes = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReadingLogsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                readingType: readingType,
+                targetValue: targetValue,
+                completedValue: completedValue,
+                unit: unit,
+                sourceName: sourceName,
+                startReference: startReference,
+                endReference: endReference,
+                durationMinutes: durationMinutes,
+                note: note,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ReadingLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackerItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackerItemId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.trackerItemId,
+                                referencedTable: $$ReadingLogsTableReferences
+                                    ._trackerItemIdTable(db),
+                                referencedColumn: $$ReadingLogsTableReferences
+                                    ._trackerItemIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReadingLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReadingLogsTable,
+      ReadingLog,
+      $$ReadingLogsTableFilterComposer,
+      $$ReadingLogsTableOrderingComposer,
+      $$ReadingLogsTableAnnotationComposer,
+      $$ReadingLogsTableCreateCompanionBuilder,
+      $$ReadingLogsTableUpdateCompanionBuilder,
+      (ReadingLog, $$ReadingLogsTableReferences),
+      ReadingLog,
+      PrefetchHooks Function({bool trackerItemId})
+    >;
+typedef $$GunahLogsTableCreateCompanionBuilder =
+    GunahLogsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String trackerItemId,
+      required DateTime logDate,
+      Value<String> status,
+      Value<int?> resistanceCount,
+      Value<String?> note,
+      Value<bool> isPrivate,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$GunahLogsTableUpdateCompanionBuilder =
+    GunahLogsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> trackerItemId,
+      Value<DateTime> logDate,
+      Value<String> status,
+      Value<int?> resistanceCount,
+      Value<String?> note,
+      Value<bool> isPrivate,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$GunahLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $GunahLogsTable, GunahLog> {
+  $$GunahLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TrackerItemsTable _trackerItemIdTable(_$AppDatabase db) =>
+      db.trackerItems.createAlias(
+        $_aliasNameGenerator(db.gunahLogs.trackerItemId, db.trackerItems.id),
+      );
+
+  $$TrackerItemsTableProcessedTableManager get trackerItemId {
+    final $_column = $_itemColumn<String>('tracker_item_id')!;
+
+    final manager = $$TrackerItemsTableTableManager(
+      $_db,
+      $_db.trackerItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_trackerItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$GunahLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $GunahLogsTable> {
+  $$GunahLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get resistanceCount => $composableBuilder(
+    column: $table.resistanceCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TrackerItemsTableFilterComposer get trackerItemId {
+    final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GunahLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GunahLogsTable> {
+  $$GunahLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get resistanceCount => $composableBuilder(
+    column: $table.resistanceCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isPrivate => $composableBuilder(
+    column: $table.isPrivate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TrackerItemsTableOrderingComposer get trackerItemId {
+    final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GunahLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GunahLogsTable> {
+  $$GunahLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get resistanceCount => $composableBuilder(
+    column: $table.resistanceCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPrivate =>
+      $composableBuilder(column: $table.isPrivate, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$TrackerItemsTableAnnotationComposer get trackerItemId {
+    final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.trackerItemId,
+      referencedTable: $db.trackerItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TrackerItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.trackerItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GunahLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GunahLogsTable,
+          GunahLog,
+          $$GunahLogsTableFilterComposer,
+          $$GunahLogsTableOrderingComposer,
+          $$GunahLogsTableAnnotationComposer,
+          $$GunahLogsTableCreateCompanionBuilder,
+          $$GunahLogsTableUpdateCompanionBuilder,
+          (GunahLog, $$GunahLogsTableReferences),
+          GunahLog,
+          PrefetchHooks Function({bool trackerItemId})
+        > {
+  $$GunahLogsTableTableManager(_$AppDatabase db, $GunahLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GunahLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GunahLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GunahLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> trackerItemId = const Value.absent(),
+                Value<DateTime> logDate = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int?> resistanceCount = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GunahLogsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                status: status,
+                resistanceCount: resistanceCount,
+                note: note,
+                isPrivate: isPrivate,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String trackerItemId,
+                required DateTime logDate,
+                Value<String> status = const Value.absent(),
+                Value<int?> resistanceCount = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<bool> isPrivate = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GunahLogsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                status: status,
+                resistanceCount: resistanceCount,
+                note: note,
+                isPrivate: isPrivate,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$GunahLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({trackerItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (trackerItemId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.trackerItemId,
+                                referencedTable: $$GunahLogsTableReferences
+                                    ._trackerItemIdTable(db),
+                                referencedColumn: $$GunahLogsTableReferences
+                                    ._trackerItemIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$GunahLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GunahLogsTable,
+      GunahLog,
+      $$GunahLogsTableFilterComposer,
+      $$GunahLogsTableOrderingComposer,
+      $$GunahLogsTableAnnotationComposer,
+      $$GunahLogsTableCreateCompanionBuilder,
+      $$GunahLogsTableUpdateCompanionBuilder,
+      (GunahLog, $$GunahLogsTableReferences),
+      GunahLog,
+      PrefetchHooks Function({bool trackerItemId})
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$PrayerDefinitionsTableTableManager get prayerDefinitions =>
+      $$PrayerDefinitionsTableTableManager(_db, _db.prayerDefinitions);
+  $$PrayerLogsTableTableManager get prayerLogs =>
+      $$PrayerLogsTableTableManager(_db, _db.prayerLogs);
+  $$TrackerCategoriesTableTableManager get trackerCategories =>
+      $$TrackerCategoriesTableTableManager(_db, _db.trackerCategories);
+  $$TrackerItemsTableTableManager get trackerItems =>
+      $$TrackerItemsTableTableManager(_db, _db.trackerItems);
+  $$DailyAmalLogsTableTableManager get dailyAmalLogs =>
+      $$DailyAmalLogsTableTableManager(_db, _db.dailyAmalLogs);
+  $$DhikrLogsTableTableManager get dhikrLogs =>
+      $$DhikrLogsTableTableManager(_db, _db.dhikrLogs);
+  $$ReadingLogsTableTableManager get readingLogs =>
+      $$ReadingLogsTableTableManager(_db, _db.readingLogs);
+  $$GunahLogsTableTableManager get gunahLogs =>
+      $$GunahLogsTableTableManager(_db, _db.gunahLogs);
+}

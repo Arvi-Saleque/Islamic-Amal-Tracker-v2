@@ -13,6 +13,7 @@ This file must be updated after every implementation session.
 - Android package/application ID is `com.arvisaleque.islamic_amal_tracker_v2`.
 - Initial app shell, routing, localization, and theme token foundation are implemented.
 - Theme system now includes 10 Islamic theme presets with a Settings theme picker.
+- Drift/SQLite local database foundation is implemented with sync-ready tables.
 
 ## Key Product Decisions
 
@@ -28,7 +29,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Build the local database foundation and dynamic tracker engine using the offline-first definition/log model.
+Build the repository layer for prayer definitions, tracker categories/items, and daily logs, then connect the Today screen to real local data.
 
 ## Work Log
 
@@ -50,3 +51,12 @@ Build the local database foundation and dynamic tracker engine using the offline
 - Added a Settings theme picker with color swatches so themes can be selected in-app.
 - Skipped repeated/similar palette references instead of adding duplicate theme variants.
 - Verification completed after theme work: `flutter analyze` passed and `flutter test` passed.
+- Added Drift/SQLite packages and generated the first local database layer.
+- Added schema enums for sync, prayer, punctuality, jamaat, sunnah, Witr, Jumuah, tracker sections/types, reading units, and gunah statuses.
+- Added local tables for `prayer_definitions`, `prayer_logs`, `tracker_categories`, `tracker_items`, `daily_amal_logs`, `dhikr_logs`, `reading_logs`, and `gunah_logs`.
+- Prayer schema now supports fixed five prayers, detailed fard status, punctuality, jamaat, sunnah before/after, Witr under Isha, and Jumuah-ready fields.
+- Dynamic tracker schema now supports Daily Amal checkbox items, Dhikr counters with optional targets, Reading progress, and private Gunah/Muhasabah reflection logs.
+- User-created/log tables include sync-ready fields such as `remote_id`, `user_id`, `sync_status`, `deleted_at`, and archive flags where applicable.
+- Added seed helpers for five prayer definitions and default categories for Daily Amal, Dhikr, Reading, and Gunah.
+- Added database tests covering prayer seeds, category seeds, default sync-ready prayer log states, and open-ended dhikr counters.
+- Verification completed after database work: `flutter analyze` passed and `flutter test` passed.

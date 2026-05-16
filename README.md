@@ -32,6 +32,9 @@ The Flutter foundation has started directly in this repository root.
 - English and Bangla localization setup.
 - Semantic theme token foundation with 10 Islamic theme presets.
 - Settings theme picker with preview swatches.
+- Drift/SQLite local database foundation.
+- Sync-ready schema fields for future optional backup/sync.
+- Seed helpers for fixed prayer definitions and default dynamic categories.
 - Basic widget test for the app shell.
 
 ## Development Commands
@@ -58,4 +61,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation. The next major step is the local database and dynamic tracker engine.
+Implementation has begun with the mobile app foundation and local database schema. The next major step is the repository layer and first real tracker flows on the Today screen.
