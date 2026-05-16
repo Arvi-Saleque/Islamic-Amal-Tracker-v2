@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../data/reports_repository.dart';
 
@@ -41,8 +42,8 @@ class ReportsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             summary.when(
               data: (report) => _ReportsDashboard(summary: report),
-              error: (error, _) => _ReportsErrorCard(message: error.toString()),
-              loading: () => const _ReportsLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => const PremiumLoadingCard(),
             ),
           ],
         ),
@@ -86,7 +87,7 @@ class _ReportsHeader extends StatelessWidget {
             ],
           ),
         ),
-        _RoundBadge(icon: Icons.insights_rounded, color: tokens.success),
+        PremiumRoundBadge(icon: Icons.insights_rounded, color: tokens.success),
       ],
     );
   }
@@ -181,79 +182,72 @@ class _OverallCard extends StatelessWidget {
     final tokens = context.tokens;
     final percent = (summary.daily.overallProgress * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, tokens.success),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -24,
-              end: -12,
-              child: Icon(
-                Icons.auto_graph_rounded,
-                color: tokens.success.withValues(alpha: 0.06),
-                size: 140,
-              ),
+    return PremiumCard(
+      accent: tokens.success,
+      glow: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: -24,
+            end: -12,
+            child: Icon(
+              Icons.auto_graph_rounded,
+              color: tokens.success.withValues(alpha: 0.06),
+              size: 140,
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _RoundBadge(
-                      icon: Icons.favorite_rounded,
-                      color: tokens.success,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.mercyProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.success,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PremiumRoundBadge(
+                    icon: Icons.favorite_rounded,
+                    color: tokens.success,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      l10n.mercyProgress,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  dateText,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: LinearProgressIndicator(
-                    minHeight: 10,
-                    value: summary.daily.overallProgress,
-                    color: tokens.success,
-                    backgroundColor: tokens.outlineSubtle,
+                  Text(
+                    '$percent%',
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: tokens.success,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                dateText,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  l10n.reportsMercyNote,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              PremiumProgressBar(
+                progress: summary.daily.overallProgress,
+                color: tokens.success,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.reportsMercyNote,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.4,
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -277,63 +271,56 @@ class _MetricCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
     final percent = (metric.ratio * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, color),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            _RoundBadge(icon: icon, color: color),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
+    return PremiumCard(
+      accent: color,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          PremiumRoundBadge(icon: icon, color: color),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    metric.total == 0
-                        ? l10n.noReportTarget
-                        : l10n.reportMetricValue(
-                            _numberText(metric.completed),
-                            _numberText(metric.total),
-                          ),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  metric.total == 0
+                      ? l10n.noReportTarget
+                      : l10n.reportMetricValue(
+                          _numberText(metric.completed),
+                          _numberText(metric.total),
+                        ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: LinearProgressIndicator(
-                      minHeight: 6,
-                      value: metric.ratio,
-                      color: color,
-                      backgroundColor: tokens.outlineSubtle,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                PremiumProgressBar(
+                  progress: metric.ratio,
+                  color: color,
+                  height: 6,
+                ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.md),
-            Text(
-              '$percent%',
-              style: textTheme.titleLarge?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w900,
-              ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Text(
+            '$percent%',
+            style: textTheme.titleLarge?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w900,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -355,69 +342,62 @@ class _PeriodCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
     final percent = (report.ratio * 100).round();
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, color),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _RoundBadge(icon: Icons.calendar_month_rounded, color: color),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$percent%',
-                  style: textTheme.titleLarge?.copyWith(
-                    color: color,
+    return PremiumCard(
+      accent: color,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PremiumRoundBadge(icon: Icons.calendar_month_rounded, color: color),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: LinearProgressIndicator(
-                minHeight: 8,
-                value: report.ratio,
-                color: color,
-                backgroundColor: tokens.outlineSubtle,
               ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                _SmallStatPill(
-                  icon: Icons.check_circle_outline_rounded,
+              Text(
+                '$percent%',
+                style: textTheme.titleLarge?.copyWith(
                   color: color,
-                  label: l10n.activeDays,
-                  value: '${report.activeDays}/${report.totalDays}',
+                  fontWeight: FontWeight.w900,
                 ),
-                _SmallStatPill(
-                  icon: Icons.timeline_rounded,
-                  color: color,
-                  label: l10n.bestStretch,
-                  value: l10n.daysCount(report.bestStretch),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PremiumProgressBar(
+            progress: report.ratio,
+            color: color,
+            height: 8,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              _SmallStatPill(
+                icon: Icons.check_circle_outline_rounded,
+                color: color,
+                label: l10n.activeDays,
+                value: '${report.activeDays}/${report.totalDays}',
+              ),
+              _SmallStatPill(
+                icon: Icons.timeline_rounded,
+                color: color,
+                label: l10n.bestStretch,
+                value: l10n.daysCount(report.bestStretch),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -435,47 +415,45 @@ class _StreakCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, tokens.amal),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            _RoundBadge(
-              icon: Icons.local_fire_department_rounded,
+    return PremiumCard(
+      accent: tokens.amal,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          PremiumRoundBadge(
+            icon: Icons.local_fire_department_rounded,
+            color: tokens.amal,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.comebackStreak,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.bestStretchValue(streak.bestDays),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            l10n.daysCount(streak.currentDays),
+            style: textTheme.titleLarge?.copyWith(
               color: tokens.amal,
+              fontWeight: FontWeight.w900,
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.comebackStreak,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.bestStretchValue(streak.bestDays),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              l10n.daysCount(streak.currentDays),
-              style: textTheme.titleLarge?.copyWith(
-                color: tokens.amal,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -546,84 +524,6 @@ class _SectionTitle extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.12),
-      foregroundColor: color,
-      child: Icon(icon),
-    );
-  }
-}
-
-class _ReportsLoadingCard extends StatelessWidget {
-  const _ReportsLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: CircularProgressIndicator(color: context.tokens.success),
-        ),
-      ),
-    );
-  }
-}
-
-class _ReportsErrorCard extends StatelessWidget {
-  const _ReportsErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline_rounded, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-BoxDecoration _panelDecoration(BuildContext context, Color accent) {
-  final colorScheme = Theme.of(context).colorScheme;
-
-  return BoxDecoration(
-    color: colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: accent.withValues(alpha: 0.25)),
-    boxShadow: [
-      BoxShadow(
-        color: colorScheme.shadow.withValues(alpha: 0.06),
-        blurRadius: 14,
-        offset: const Offset(0, 5),
-      ),
-    ],
-  );
 }
 
 String _numberText(double value) {

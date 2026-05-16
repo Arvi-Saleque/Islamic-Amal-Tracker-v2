@@ -6,6 +6,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/dua_repository.dart';
@@ -120,14 +121,14 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     query: _query,
                     onClearSearch: _searchController.clear,
                   ),
-                  error: (error, _) => _DuaErrorCard(message: error.toString()),
-                  loading: () => const _DuaLoadingCard(),
+                  error: (error, _) => PremiumErrorCard(message: error.toString()),
+                  loading: () => const PremiumLoadingCard(),
                 ),
-                error: (error, _) => _DuaErrorCard(message: error.toString()),
-                loading: () => const _DuaLoadingCard(),
+                error: (error, _) => PremiumErrorCard(message: error.toString()),
+                loading: () => const PremiumLoadingCard(),
               ),
-              error: (error, _) => _DuaErrorCard(message: error.toString()),
-              loading: () => const _DuaLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => const PremiumLoadingCard(),
             ),
           ],
         ),
@@ -310,7 +311,17 @@ class _DuaLibraryBody extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         if (filteredEntries.isEmpty)
-          _DuaEmptyState(onClearSearch: onClearSearch)
+          PremiumEmptyState(
+            icon: Icons.search_off_rounded,
+            title: AppLocalizations.of(context).noDuasFound,
+            body: '',
+            accentColor: context.tokens.dua,
+            action: OutlinedButton.icon(
+              onPressed: onClearSearch,
+              icon: const Icon(Icons.close_rounded),
+              label: Text(AppLocalizations.of(context).clearSearch),
+            ),
+          )
         else
           for (final entry in filteredEntries) ...[
             _DuaCard(
@@ -344,72 +355,70 @@ class _DuaSummaryCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -20,
-              end: -10,
-              child: Icon(
-                Icons.volunteer_activism_rounded,
-                size: 112,
-                color: tokens.dua.withValues(alpha: 0.06),
-              ),
+    return PremiumCard(
+      accent: tokens.dua,
+      glow: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: -20,
+            end: -10,
+            child: Icon(
+              Icons.volunteer_activism_rounded,
+              size: 112,
+              color: tokens.dua.withValues(alpha: 0.06),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _RoundBadge(
-                      icon: Icons.auto_stories_rounded,
-                      color: tokens.dua,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.duaLibrary,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$visibleCount',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.dua,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PremiumRoundBadge(
+                    icon: Icons.auto_stories_rounded,
+                    color: tokens.dua,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      l10n.duaLibrary,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    _MetricChip(
-                      icon: Icons.menu_book_rounded,
-                      label: l10n.duasAvailable,
-                      value: '$totalCount',
+                  ),
+                  Text(
+                    '$visibleCount',
+                    style: textTheme.headlineSmall?.copyWith(
                       color: tokens.dua,
+                      fontWeight: FontWeight.w900,
                     ),
-                    _MetricChip(
-                      icon: Icons.favorite_rounded,
-                      label: l10n.savedDuas,
-                      value: '$favoriteCount',
-                      color: tokens.dua,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  PremiumMetricChip(
+                    icon: Icons.menu_book_rounded,
+                    label: l10n.duasAvailable,
+                    value: '$totalCount',
+                    color: tokens.dua,
+                  ),
+                  PremiumMetricChip(
+                    icon: Icons.favorite_rounded,
+                    label: l10n.savedDuas,
+                    value: '$favoriteCount',
+                    color: tokens.dua,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -584,7 +593,7 @@ class _DuaCard extends ConsumerWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _RoundBadge(
+                  PremiumRoundBadge(
                     icon: _iconForKey(category?.iconKey ?? 'menu_book'),
                     color: tokens.dua,
                   ),
@@ -756,7 +765,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _RoundBadge(
+                PremiumRoundBadge(
                   icon: _iconForKey(widget.category?.iconKey ?? 'menu_book'),
                   color: tokens.dua,
                 ),
@@ -1002,179 +1011,7 @@ class _SourcePill extends StatelessWidget {
   }
 }
 
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundBadge extends StatelessWidget {
-  const _RoundBadge({required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Icon(icon, color: color, size: 24),
-      ),
-    );
-  }
-}
-
-class _DuaEmptyState extends StatelessWidget {
-  const _DuaEmptyState({required this.onClearSearch});
-
-  final VoidCallback onClearSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return DecoratedBox(
-      decoration: _panelDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _RoundBadge(icon: Icons.search_off_rounded, color: tokens.dua),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.noDuasFound,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            OutlinedButton.icon(
-              onPressed: onClearSearch,
-              icon: const Icon(Icons.close_rounded),
-              label: Text(l10n.clearSearch),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DuaLoadingCard extends StatelessWidget {
-  const _DuaLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: CircularProgressIndicator(color: context.tokens.dua),
-        ),
-      ),
-    );
-  }
-}
-
-class _DuaErrorCard extends StatelessWidget {
-  const _DuaErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-BoxDecoration _panelDecoration(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
-    boxShadow: [
-      BoxShadow(
-        color: colorScheme.shadow.withValues(alpha: 0.08),
-        blurRadius: 18,
-        offset: const Offset(0, 6),
-      ),
-    ],
-  );
-}
+// Local utilities ────────────────────────────────────────────────────────────
 
 Future<void> _showDuaDetailSheet(
   BuildContext context,
