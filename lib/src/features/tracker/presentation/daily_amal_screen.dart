@@ -112,14 +112,12 @@ class DailyAmalScreen extends ConsumerWidget {
   Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final categories =
-        ref.read(dailyAmalScreenCategoriesProvider).whenOrNull(
-              data: (value) => value,
-            ) ??
+        ref
+            .read(dailyAmalScreenCategoriesProvider)
+            .whenOrNull(data: (value) => value) ??
         const <TrackerCategory>[];
     final items =
-        ref.read(dailyAmalItemsProvider).whenOrNull(
-              data: (value) => value,
-            ) ??
+        ref.read(dailyAmalItemsProvider).whenOrNull(data: (value) => value) ??
         const <TrackerItem>[];
 
     final selection = await showModalBottomSheet<_DailyAmalHeaderAction>(
@@ -132,9 +130,8 @@ class DailyAmalScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.auto_awesome_rounded),
               title: Text(l10n.addFromPresets),
-              onTap: () => Navigator.of(
-                context,
-              ).pop(_DailyAmalHeaderAction.presets),
+              onTap: () =>
+                  Navigator.of(context).pop(_DailyAmalHeaderAction.presets),
             ),
             ListTile(
               leading: const Icon(Icons.tune_rounded),
@@ -240,10 +237,7 @@ class _DailyAmalHeader extends StatelessWidget {
             ],
           ),
         ),
-        circleButton(
-          icon: Icons.tune_rounded,
-          onPressed: onMenuPressed,
-        ),
+        circleButton(icon: Icons.tune_rounded, onPressed: onMenuPressed),
       ],
     );
   }
@@ -321,8 +315,7 @@ class _DailyAmalDashboard extends ConsumerWidget {
               isFirst: i == 0,
               isLast: i == visibleItems.length - 1,
               onEdit: () => _showEditItemSheet(context, visibleItems[i]),
-              onRemove: () =>
-                  _confirmRemoveItem(context, ref, visibleItems[i]),
+              onRemove: () => _confirmRemoveItem(context, ref, visibleItems[i]),
               onChanged: (value) {
                 ref
                     .read(trackerRepositoryProvider)
@@ -334,10 +327,7 @@ class _DailyAmalDashboard extends ConsumerWidget {
               },
             ),
         const SizedBox(height: AppSpacing.xl),
-        _AddAmalPillButton(
-          label: l10n.addNewAmal,
-          onPressed: onAddPressed,
-        ),
+        _AddAmalPillButton(label: l10n.addNewAmal, onPressed: onAddPressed),
       ],
     );
   }
@@ -416,9 +406,7 @@ class _TimelineAmalItem extends StatelessWidget {
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isFirst
-                        ? Colors.transparent
-                        : tokens.outlineSubtle,
+                    color: isFirst ? Colors.transparent : tokens.outlineSubtle,
                   ),
                 ),
                 _TimelineCheck(
@@ -652,10 +640,7 @@ class _DailyAmalProgressHero extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            colorScheme.surface,
-            tokens.surfaceMuted,
-          ],
+          colors: [colorScheme.surface, tokens.surfaceMuted],
         ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: tokens.amal.withValues(alpha: 0.35)),
@@ -676,11 +661,7 @@ class _DailyAmalProgressHero extends StatelessWidget {
             bottom: -8,
             child: Opacity(
               opacity: 0.18,
-              child: Icon(
-                Icons.mosque_rounded,
-                size: 140,
-                color: tokens.amal,
-              ),
+              child: Icon(Icons.mosque_rounded, size: 140, color: tokens.amal),
             ),
           ),
           Padding(
@@ -697,11 +678,15 @@ class _DailyAmalProgressHero extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                l10n.todaysProgress,
-                                style: textTheme.titleSmall?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.w700,
+                              Flexible(
+                                child: Text(
+                                  l10n.todaysProgress,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: colorScheme.onSurface,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 4),
@@ -749,39 +734,47 @@ class _DailyAmalProgressHero extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$percent%',
-                          style: textTheme.displaySmall?.copyWith(
-                            color: tokens.amal,
-                            fontWeight: FontWeight.w900,
-                            height: 1.0,
+                    const SizedBox(width: AppSpacing.md),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 132),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '$percent%',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.displaySmall?.copyWith(
+                              color: tokens.amal,
+                              fontWeight: FontWeight.w900,
+                              height: 1.0,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                l10n.onPathOfPleasure,
-                                textAlign: TextAlign.end,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  l10n.onPathOfPleasure,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.favorite_border_rounded,
-                              size: 14,
-                              color: tokens.amal,
-                            ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(width: 4),
+                              Icon(
+                                Icons.favorite_border_rounded,
+                                size: 14,
+                                color: tokens.amal,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -939,7 +932,8 @@ class _AddAmalPillButton extends StatelessWidget {
             gradient: LinearGradient(
               colors: [
                 tokens.amal,
-                Color.lerp(tokens.amal, Colors.black, 0.15) ?? tokens.amal,
+                Color.lerp(tokens.amal, colorScheme.onSurface, 0.14) ??
+                    tokens.amal,
               ],
             ),
             borderRadius: BorderRadius.circular(40),
@@ -1074,14 +1068,12 @@ class _CategoryPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(40),
             border: Border.all(
-              color: selected
-                  ? Colors.transparent
-                  : tokens.outlineSubtle,
+              color: selected ? Colors.transparent : tokens.outlineSubtle,
             ),
             boxShadow: [
               if (!selected)
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
+                  color: colorScheme.shadow.withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),

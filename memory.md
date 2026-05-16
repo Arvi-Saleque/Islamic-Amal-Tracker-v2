@@ -127,3 +127,6 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Added English and Bangla localization keys for Dhikr labels and regenerated localization classes.
 - Added repository tests for Dhikr count increments, session count, target persistence, and negative count clamping.
 - Verification completed after Dhikr tracker work: `flutter analyze` passed and `flutter test` passed.
+- Fixed a Daily Amal progress hero horizontal overflow caused by the progress title and icon being squeezed beside the percent column on narrow devices.
+- Tightened Daily Amal hero layout with ellipsis/wrapping constraints and replaced remaining black-derived visual styling with `ColorScheme` values for better theme consistency.
+- Verification completed after Daily Amal overflow/theme fix: `flutter analyze` passed and `flutter test` passed.
