@@ -16,7 +16,7 @@ This file must be updated after every implementation session.
 - Drift/SQLite local database foundation is implemented with sync-ready tables.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
-- Prayer tracker screen is implemented with selected-date navigation, fixed five prayer logs, fard status controls, jamaat/alone, sunnah before/after, Witr, notes, and progress summary.
+- Prayer tracker screen is implemented with selected-date navigation, fixed five prayer logs, fard status controls, jamaat/alone, sunnah before/after, Witr, notes, progress summary, and a theme-token Islamic visual style.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
 - Daily Amal is now checklist-first with overall progress, optional category filters only for categories that contain active items, and no empty default category clutter.
 - Daily Amal items and categories can be created, edited, and removed from the UI while preserving old logs internally.
@@ -38,7 +38,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Start the dedicated Prayer tracker screen using existing `PrayerRepository` logs/status updates.
+Start the Dhikr tracker using the dynamic tracker schema and a local counter log flow.
 
 ## Work Log
 
@@ -114,3 +114,7 @@ Start the dedicated Prayer tracker screen using existing `PrayerRepository` logs
 - Added English and Bangla localization keys for Prayer screen labels and regenerated localization classes.
 - Added repository tests for sunnah/Witr/note updates and blank note clearing.
 - Verification completed after Prayer tracker work: `flutter analyze` passed and `flutter test` passed.
+- Restyled the Prayer tracker to match the provided reference direction: expressive mosque header, decorative selected-date panel, rich progress card, checklist divider, compact prayer rows, and one expanded prayer detail card at a time.
+- Added theme-consistent Prayer visuals using only `ColorScheme` and `AppThemeTokens` for background gradients, borders, status orbs, metric chips, selected controls, and note cards.
+- Added an expanded-card controller so the screen behaves like a focused checklist rather than showing all controls at once.
+- Verification completed after Prayer visual restyle: `flutter analyze` passed and `flutter test` passed.
