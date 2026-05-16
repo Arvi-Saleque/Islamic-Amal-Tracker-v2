@@ -130,3 +130,6 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Fixed a Daily Amal progress hero horizontal overflow caused by the progress title and icon being squeezed beside the percent column on narrow devices.
 - Tightened Daily Amal hero layout with ellipsis/wrapping constraints and replaced remaining black-derived visual styling with `ColorScheme` values for better theme consistency.
 - Verification completed after Daily Amal overflow/theme fix: `flutter analyze` passed and `flutter test` passed.
+- Removed gradients from Prayer cards/background/header badge and aligned Prayer surfaces with the Amal screen's flat `surface`/`surfaceMuted` + token border style.
+- Softened Prayer selected controls to use token-tinted surfaces instead of heavy filled states, improving consistency across all themes.
+- Verification completed after Prayer theme consistency fix: `flutter analyze` passed and `flutter test` passed.

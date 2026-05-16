@@ -70,39 +70,35 @@ class PrayerScreen extends ConsumerWidget {
     final logs = ref.watch(prayerScreenLogsProvider(selectedDate));
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DecoratedBox(
-        decoration: _screenBackground(context),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xl,
-            ),
-            children: [
-              const _PrayerHeader(),
-              const SizedBox(height: AppSpacing.lg),
-              _PrayerDateSwitcher(date: selectedDate),
-              const SizedBox(height: AppSpacing.lg),
-              bootstrap.when(
-                data: (_) => logs.when(
-                  data: (prayerLogs) {
-                    final orderedLogs = _sortPrayerLogs(prayerLogs);
+      backgroundColor: context.tokens.surfaceMuted,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: [
+            const _PrayerHeader(),
+            const SizedBox(height: AppSpacing.lg),
+            _PrayerDateSwitcher(date: selectedDate),
+            const SizedBox(height: AppSpacing.lg),
+            bootstrap.when(
+              data: (_) => logs.when(
+                data: (prayerLogs) {
+                  final orderedLogs = _sortPrayerLogs(prayerLogs);
 
-                    return _PrayerDashboard(logs: orderedLogs);
-                  },
-                  error: (error, _) =>
-                      _PrayerErrorCard(message: error.toString()),
-                  loading: () => const _PrayerLoadingCard(),
-                ),
+                  return _PrayerDashboard(logs: orderedLogs);
+                },
                 error: (error, _) =>
                     _PrayerErrorCard(message: error.toString()),
                 loading: () => const _PrayerLoadingCard(),
               ),
-            ],
-          ),
+              error: (error, _) => _PrayerErrorCard(message: error.toString()),
+              loading: () => const _PrayerLoadingCard(),
+            ),
+          ],
         ),
       ),
     );
@@ -138,22 +134,15 @@ class _PrayerHeader extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      tokens.prayer.withValues(alpha: 0.22),
-                      tokens.prayer.withValues(alpha: 0.06),
-                    ],
-                  ),
+                  color: tokens.prayer.withValues(alpha: 0.12),
                   border: Border.all(
-                    color: tokens.warning.withValues(alpha: 0.7),
+                    color: tokens.prayer.withValues(alpha: 0.35),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: tokens.prayer.withValues(alpha: 0.22),
-                      blurRadius: 22,
-                      offset: const Offset(0, 8),
+                      color: colorScheme.shadow.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -162,7 +151,7 @@ class _PrayerHeader extends StatelessWidget {
                   height: 76,
                   child: Icon(
                     Icons.mosque_rounded,
-                    color: tokens.warning,
+                    color: tokens.prayer,
                     size: 40,
                   ),
                 ),
@@ -1054,11 +1043,11 @@ class _PrayerOptionButton extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.78) : Colors.transparent,
+          color: selected ? color.withValues(alpha: 0.14) : colorScheme.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
             color: selected
-                ? color.withValues(alpha: 0.88)
+                ? color.withValues(alpha: 0.58)
                 : colorScheme.outline.withValues(alpha: 0.4),
           ),
         ),
@@ -1066,17 +1055,13 @@ class _PrayerOptionButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
-                size: 18,
-                color: selected ? colorScheme.onPrimary : color,
-              ),
+              Icon(icon, size: 18, color: color),
               const SizedBox(width: AppSpacing.xs),
             ],
             Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
+                color: selected ? color : colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1236,7 +1221,7 @@ class _SegmentItem extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? color.withValues(alpha: 0.74)
+                ? color.withValues(alpha: 0.14)
                 : Colors.transparent,
             border: BorderDirectional(
               end: BorderSide(
@@ -1249,19 +1234,13 @@ class _SegmentItem extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: selected ? colorScheme.onPrimary : color,
-                  ),
+                  Icon(icon, size: 18, color: color),
                   const SizedBox(width: AppSpacing.xs),
                 ],
                 Text(
                   label,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: selected
-                        ? colorScheme.onPrimary
-                        : colorScheme.onSurface,
+                    color: selected ? color : colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1502,37 +1481,20 @@ Future<void> _showPrayerNoteSheet(
   controller.dispose();
 }
 
-BoxDecoration _screenBackground(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [
-        colorScheme.surface,
-        tokens.surfaceMuted,
-        tokens.prayer.withValues(alpha: 0.08),
-      ],
-    ),
-  );
-}
-
 BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
   final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
 
   return BoxDecoration(
-    color: colorScheme.surface.withValues(alpha: 0.86),
+    color: colorScheme.surface,
     borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.warning.withValues(alpha: 0.52)),
+    border: Border.all(color: tokens.prayer.withValues(alpha: 0.35)),
     boxShadow: glow
         ? [
             BoxShadow(
-              color: tokens.prayer.withValues(alpha: 0.14),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              color: colorScheme.shadow.withValues(alpha: 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
           ]
         : null,
@@ -1548,18 +1510,9 @@ BoxDecoration _prayerCardDecoration(
   final tokens = context.tokens;
 
   return BoxDecoration(
-    gradient: isExpanded
-        ? LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              tokens.prayer.withValues(alpha: 0.12),
-              colorScheme.surface.withValues(alpha: 0.94),
-              tokens.prayer.withValues(alpha: 0.06),
-            ],
-          )
-        : null,
-    color: isExpanded ? null : colorScheme.surface.withValues(alpha: 0.86),
+    color: isExpanded
+        ? tokens.prayer.withValues(alpha: 0.08)
+        : colorScheme.surface,
     borderRadius: BorderRadius.circular(AppRadius.md),
     border: Border.all(
       color: isExpanded
@@ -1570,9 +1523,9 @@ BoxDecoration _prayerCardDecoration(
     boxShadow: isExpanded
         ? [
             BoxShadow(
-              color: statusColor.withValues(alpha: 0.16),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              color: colorScheme.shadow.withValues(alpha: 0.08),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
           ]
         : null,
