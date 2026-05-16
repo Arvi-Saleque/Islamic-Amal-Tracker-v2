@@ -404,6 +404,57 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get duaLibrary => 'দোয়া লাইব্রেরি';
+
+  @override
+  String get duaSearchHint => 'দোয়া, অর্থ বা সোর্স খুঁজুন...';
+
+  @override
+  String get allDuas => 'সব দোয়া';
+
+  @override
+  String get favoriteDuas => 'সেভ করা';
+
+  @override
+  String get duasAvailable => 'দোয়া';
+
+  @override
+  String get savedDuas => 'সেভ করা';
+
+  @override
+  String get source => 'সোর্স';
+
+  @override
+  String get transliteration => 'উচ্চারণ';
+
+  @override
+  String get meaning => 'অর্থ';
+
+  @override
+  String get banglaMeaning => 'বাংলা অর্থ';
+
+  @override
+  String get personalNote => 'ব্যক্তিগত নোট';
+
+  @override
+  String get addPersonalNote => 'আপনার নোট লিখুন';
+
+  @override
+  String get saveNote => 'নোট সেভ করুন';
+
+  @override
+  String get noDuasFound => 'কোনো দোয়া পাওয়া যায়নি';
+
+  @override
+  String get clearSearch => 'সার্চ মুছুন';
+
+  @override
+  String get favorite => 'দোয়া সেভ করুন';
+
+  @override
+  String get removeFavorite => 'সেভ থেকে সরান';
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
@@ -27,6 +28,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.dhikr) {
       return const DhikrScreen();
+    }
+    if (section == AppSection.dua) {
+      return const DuaScreen();
     }
 
     final l10n = AppLocalizations.of(context);

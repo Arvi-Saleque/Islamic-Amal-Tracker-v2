@@ -203,6 +203,23 @@
       }
     }
   },
+  "duaLibrary": "Dua library",
+  "duaSearchHint": "Search dua, meaning, source...",
+  "allDuas": "All duas",
+  "favoriteDuas": "Favorites",
+  "duasAvailable": "Duas",
+  "savedDuas": "Saved",
+  "source": "Source",
+  "transliteration": "Transliteration",
+  "meaning": "Meaning",
+  "banglaMeaning": "Bangla meaning",
+  "personalNote": "Personal note",
+  "addPersonalNote": "Add your own note",
+  "saveNote": "Save note",
+  "noDuasFound": "No duas found",
+  "clearSearch": "Clear search",
+  "favorite": "Save dua",
+  "removeFavorite": "Remove saved dua",
   "cancel": "Cancel",
   "save": "Save"
 }

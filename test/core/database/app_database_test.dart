@@ -67,6 +67,21 @@ void main() {
     );
   });
 
+  test('seeds curated dua categories and Quranic dua entries', () async {
+    await database.seedInitialData();
+
+    final categories = await database.select(database.duaCategories).get();
+    final entries = await database.select(database.duaEntries).get();
+    final rabbanaAtina = entries.singleWhere(
+      (entry) => entry.id == 'dua_rabbana_atina',
+    );
+
+    expect(categories, hasLength(4));
+    expect(entries, hasLength(6));
+    expect(rabbanaAtina.sourceReference, 'Quran 2:201');
+    expect(rabbanaAtina.arabicText, contains('رَبَّنَا'));
+  });
+
   test('prayer logs default to sync-ready unmarked states', () async {
     final now = DateTime.now();
 

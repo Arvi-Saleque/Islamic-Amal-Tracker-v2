@@ -203,6 +203,23 @@
       }
     }
   },
+  "duaLibrary": "দোয়া লাইব্রেরি",
+  "duaSearchHint": "দোয়া, অর্থ বা সোর্স খুঁজুন...",
+  "allDuas": "সব দোয়া",
+  "favoriteDuas": "সেভ করা",
+  "duasAvailable": "দোয়া",
+  "savedDuas": "সেভ করা",
+  "source": "সোর্স",
+  "transliteration": "উচ্চারণ",
+  "meaning": "অর্থ",
+  "banglaMeaning": "বাংলা অর্থ",
+  "personalNote": "ব্যক্তিগত নোট",
+  "addPersonalNote": "আপনার নোট লিখুন",
+  "saveNote": "নোট সেভ করুন",
+  "noDuasFound": "কোনো দোয়া পাওয়া যায়নি",
+  "clearSearch": "সার্চ মুছুন",
+  "favorite": "দোয়া সেভ করুন",
+  "removeFavorite": "সেভ থেকে সরান",
   "cancel": "বাতিল",
   "save": "সেভ"
 }

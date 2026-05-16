@@ -140,3 +140,11 @@ Start the Dua or Reading tracker next, depending on whether curated dua content 
 - Verification completed after theme consistency/unmark fix: `flutter analyze` passed and `flutter test` passed.
 - Removed gradients and cross-feature accent usage from the Dhikr screen so it now uses only the Dhikr token plus neutral `ColorScheme` surfaces, borders, and shadows.
 - Verification completed after Dhikr theme consistency fix: `flutter analyze` passed and `flutter test` passed.
+- Added local Dua library schema with `dua_categories`, `dua_entries`, and `dua_user_states`, plus a Drift migration from schema v1 to v2.
+- Seeded the first curated offline Quranic dua set with Arabic text, transliteration, English meaning, Bangla meaning, source references, and benefit notes.
+- Added `DuaRepository` for watching seeded categories/entries and saving user favorite/personal-note state with sync-ready metadata.
+- Built and routed the real Dua tab with search, category/favorite filters, source pills, detail sheets, favorite toggles, and personal notes.
+- Kept Dua screen theme-consistent: no gradients, raw colors, transparent styling, or cross-feature accent tokens; it uses only the Dua token plus neutral `ColorScheme` values.
+- Added English and Bangla localization keys for the Dua library and regenerated localization classes.
+- Added tests for Dua seed content and favorite/note repository behavior.
+- Verification completed after Dua library work: `flutter analyze` passed and `flutter test` passed.

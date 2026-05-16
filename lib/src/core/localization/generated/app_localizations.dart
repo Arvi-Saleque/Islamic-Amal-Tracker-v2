@@ -818,6 +818,108 @@ abstract class AppLocalizations {
   /// **'Remove {dhikrName} from your dhikr list? Old history will stay safe.'**
   String removeDhikrMessage(String dhikrName);
 
+  /// No description provided for @duaLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua library'**
+  String get duaLibrary;
+
+  /// No description provided for @duaSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search dua, meaning, source...'**
+  String get duaSearchHint;
+
+  /// No description provided for @allDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'All duas'**
+  String get allDuas;
+
+  /// No description provided for @favoriteDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favoriteDuas;
+
+  /// No description provided for @duasAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas'**
+  String get duasAvailable;
+
+  /// No description provided for @savedDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get savedDuas;
+
+  /// No description provided for @source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get source;
+
+  /// No description provided for @transliteration.
+  ///
+  /// In en, this message translates to:
+  /// **'Transliteration'**
+  String get transliteration;
+
+  /// No description provided for @meaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning'**
+  String get meaning;
+
+  /// No description provided for @banglaMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla meaning'**
+  String get banglaMeaning;
+
+  /// No description provided for @personalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal note'**
+  String get personalNote;
+
+  /// No description provided for @addPersonalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own note'**
+  String get addPersonalNote;
+
+  /// No description provided for @saveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get saveNote;
+
+  /// No description provided for @noDuasFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No duas found'**
+  String get noDuasFound;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Save dua'**
+  String get favorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved dua'**
+  String get removeFavorite;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

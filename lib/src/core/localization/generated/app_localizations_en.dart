@@ -405,6 +405,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get duaLibrary => 'Dua library';
+
+  @override
+  String get duaSearchHint => 'Search dua, meaning, source...';
+
+  @override
+  String get allDuas => 'All duas';
+
+  @override
+  String get favoriteDuas => 'Favorites';
+
+  @override
+  String get duasAvailable => 'Duas';
+
+  @override
+  String get savedDuas => 'Saved';
+
+  @override
+  String get source => 'Source';
+
+  @override
+  String get transliteration => 'Transliteration';
+
+  @override
+  String get meaning => 'Meaning';
+
+  @override
+  String get banglaMeaning => 'Bangla meaning';
+
+  @override
+  String get personalNote => 'Personal note';
+
+  @override
+  String get addPersonalNote => 'Add your own note';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noDuasFound => 'No duas found';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get favorite => 'Save dua';
+
+  @override
+  String get removeFavorite => 'Remove saved dua';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
