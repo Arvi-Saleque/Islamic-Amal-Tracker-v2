@@ -737,4 +737,77 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get save => 'সেভ';
+
+  @override
+  String get kazaManager => 'কাযা ম্যানেজার';
+
+  @override
+  String get kazaManagerSubtitle =>
+      'ধাপে ধাপে মিস হওয়া নামাজের কাযা আদায় করুন।';
+
+  @override
+  String get kazaTotalPending => 'মোট বাকি';
+
+  @override
+  String kazaPendingPrayers(int count) {
+    return '$countটি নামাজ';
+  }
+
+  @override
+  String get kazaAllClear => 'সব পরিষ্কার';
+
+  @override
+  String get kazaAllClearSubtitle => 'কোনো কাযা নামাজ বাকি নেই।';
+
+  @override
+  String get kazaTodayMakeup => 'আজকের কাযা';
+
+  @override
+  String get kazaPendingLabel => 'বাকি';
+
+  @override
+  String get kazaCompletedLabel => 'মোট আদায়';
+
+  @override
+  String get kazaTodayLabel => 'আজ';
+
+  @override
+  String get kazaDailyTarget => 'দৈনিক লক্ষ্য';
+
+  @override
+  String get kazaNoDailyTarget => 'কোনো লক্ষ্য নেই';
+
+  @override
+  String get kazaEditPending => 'বাকি সংখ্যা সম্পাদনা করুন';
+
+  @override
+  String get kazaEditTarget => 'দৈনিক লক্ষ্য সম্পাদনা করুন';
+
+  @override
+  String get kazaPendingCount => 'বাকি কাযা নামাজের সংখ্যা';
+
+  @override
+  String get kazaDailyTargetHint => 'প্রতিদিন কতটি কাযা (ঐচ্ছিক)';
+
+  @override
+  String get kazaEstimate => 'অগ্রগতির আনুমানিক হিসাব';
+
+  @override
+  String kazaEstimateDays(int days) {
+    return 'লক্ষ্য অনুযায়ী ~$days দিন';
+  }
+
+  @override
+  String get kazaEstimateNoTarget =>
+      'আনুমানিক হিসাব দেখতে দৈনিক লক্ষ্য নির্ধারণ করুন';
+
+  @override
+  String get kazaEncouragement =>
+      'প্রতিটি কাযা আদায় শান্তির দিকে একটি পদক্ষেপ। একটি করে এগিয়ে যান।';
+
+  @override
+  String get kazaCountInvalid => '০ বা ধনাত্মক সংখ্যা দিন';
+
+  @override
+  String get kazaTargetInvalid => 'ধনাত্মক সংখ্যা দিন বা খালি রাখুন';
 }

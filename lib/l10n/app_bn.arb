@@ -346,5 +346,41 @@
     }
   },
   "cancel": "বাতিল",
-  "save": "সেভ"
+  "save": "সেভ",
+  "kazaManager": "কাযা ম্যানেজার",
+  "kazaManagerSubtitle": "ধাপে ধাপে মিস হওয়া নামাজের কাযা আদায় করুন।",
+  "kazaTotalPending": "মোট বাকি",
+  "kazaPendingPrayers": "{count}টি নামাজ",
+  "@kazaPendingPrayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kazaAllClear": "সব পরিষ্কার",
+  "kazaAllClearSubtitle": "কোনো কাযা নামাজ বাকি নেই।",
+  "kazaTodayMakeup": "আজকের কাযা",
+  "kazaPendingLabel": "বাকি",
+  "kazaCompletedLabel": "মোট আদায়",
+  "kazaTodayLabel": "আজ",
+  "kazaDailyTarget": "দৈনিক লক্ষ্য",
+  "kazaNoDailyTarget": "কোনো লক্ষ্য নেই",
+  "kazaEditPending": "বাকি সংখ্যা সম্পাদনা করুন",
+  "kazaEditTarget": "দৈনিক লক্ষ্য সম্পাদনা করুন",
+  "kazaPendingCount": "বাকি কাযা নামাজের সংখ্যা",
+  "kazaDailyTargetHint": "প্রতিদিন কতটি কাযা (ঐচ্ছিক)",
+  "kazaEstimate": "অগ্রগতির আনুমানিক হিসাব",
+  "kazaEstimateDays": "লক্ষ্য অনুযায়ী ~{days} দিন",
+  "@kazaEstimateDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "kazaEstimateNoTarget": "আনুমানিক হিসাব দেখতে দৈনিক লক্ষ্য নির্ধারণ করুন",
+  "kazaEncouragement": "প্রতিটি কাযা আদায় শান্তির দিকে একটি পদক্ষেপ। একটি করে এগিয়ে যান।",
+  "kazaCountInvalid": "০ বা ধনাত্মক সংখ্যা দিন",
+  "kazaTargetInvalid": "ধনাত্মক সংখ্যা দিন বা খালি রাখুন"
 }

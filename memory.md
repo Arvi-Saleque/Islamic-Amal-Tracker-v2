@@ -26,6 +26,7 @@ This file must be updated after every implementation session.
 - Dua library, Reading tracker, and private Reflection/Gunah tracker are implemented with local repositories, localized UI, and tests.
 - Local reminders are implemented across Daily Amal, Dhikr, Reading, Reflection, and Dua with one shared reminder UI and theme-consistent section accents.
 - Reports screen is implemented with offline daily section progress, week/month consistency summaries, and mercy-based comeback streak metrics.
+- Kaza Manager is implemented with a KazaTrackers table (pending count, completed count, daily target per prayer) and KazaLogs table (daily makeup completions). Database bumped to schema v4 with migration. KazaRepository supports ensureKazaTrackersExist, watchKazaTrackers, watchKazaLogsForDate, setPendingCount, setDailyTarget, incrementKaza, decrementKaza, and computeDaysEstimate. KazaScreen provides a full-screen pushed page with summary card, date navigation, per-prayer pending/target editing, +/- daily makeup controls, progress estimate, and encouragement card. The Prayer progress card now has a Kaza Manager link. 13 Kaza repository tests added. Verification: flutter analyze clean, all 43 tests pass.
 
 ## Key Product Decisions
 
@@ -42,7 +43,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Implement Kaza manager/Jumuah support and routine builder next.
+Implement Jumuah support (Friday Dhuhr → Jumuah toggle in settings) and Routine Builder next.
 
 ## Work Log
 

@@ -10181,6 +10181,993 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   }
 }
 
+class $KazaTrackersTable extends KazaTrackers
+    with TableInfo<$KazaTrackersTable, KazaTracker> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KazaTrackersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prayerNameMeta = const VerificationMeta(
+    'prayerName',
+  );
+  @override
+  late final GeneratedColumn<String> prayerName = GeneratedColumn<String>(
+    'prayer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingCountMeta = const VerificationMeta(
+    'pendingCount',
+  );
+  @override
+  late final GeneratedColumn<int> pendingCount = GeneratedColumn<int>(
+    'pending_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _completedCountMeta = const VerificationMeta(
+    'completedCount',
+  );
+  @override
+  late final GeneratedColumn<int> completedCount = GeneratedColumn<int>(
+    'completed_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dailyTargetMeta = const VerificationMeta(
+    'dailyTarget',
+  );
+  @override
+  late final GeneratedColumn<int> dailyTarget = GeneratedColumn<int>(
+    'daily_target',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    prayerName,
+    pendingCount,
+    completedCount,
+    dailyTarget,
+    syncStatus,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kaza_trackers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KazaTracker> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('prayer_name')) {
+      context.handle(
+        _prayerNameMeta,
+        prayerName.isAcceptableOrUnknown(data['prayer_name']!, _prayerNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prayerNameMeta);
+    }
+    if (data.containsKey('pending_count')) {
+      context.handle(
+        _pendingCountMeta,
+        pendingCount.isAcceptableOrUnknown(
+          data['pending_count']!,
+          _pendingCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_count')) {
+      context.handle(
+        _completedCountMeta,
+        completedCount.isAcceptableOrUnknown(
+          data['completed_count']!,
+          _completedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('daily_target')) {
+      context.handle(
+        _dailyTargetMeta,
+        dailyTarget.isAcceptableOrUnknown(
+          data['daily_target']!,
+          _dailyTargetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KazaTracker map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KazaTracker(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      prayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prayer_name'],
+      )!,
+      pendingCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pending_count'],
+      )!,
+      completedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_count'],
+      )!,
+      dailyTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_target'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $KazaTrackersTable createAlias(String alias) {
+    return $KazaTrackersTable(attachedDatabase, alias);
+  }
+}
+
+class KazaTracker extends DataClass implements Insertable<KazaTracker> {
+  final String id;
+  final String prayerName;
+  final int pendingCount;
+  final int completedCount;
+  final int? dailyTarget;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const KazaTracker({
+    required this.id,
+    required this.prayerName,
+    required this.pendingCount,
+    required this.completedCount,
+    this.dailyTarget,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['prayer_name'] = Variable<String>(prayerName);
+    map['pending_count'] = Variable<int>(pendingCount);
+    map['completed_count'] = Variable<int>(completedCount);
+    if (!nullToAbsent || dailyTarget != null) {
+      map['daily_target'] = Variable<int>(dailyTarget);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  KazaTrackersCompanion toCompanion(bool nullToAbsent) {
+    return KazaTrackersCompanion(
+      id: Value(id),
+      prayerName: Value(prayerName),
+      pendingCount: Value(pendingCount),
+      completedCount: Value(completedCount),
+      dailyTarget: dailyTarget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dailyTarget),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory KazaTracker.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KazaTracker(
+      id: serializer.fromJson<String>(json['id']),
+      prayerName: serializer.fromJson<String>(json['prayerName']),
+      pendingCount: serializer.fromJson<int>(json['pendingCount']),
+      completedCount: serializer.fromJson<int>(json['completedCount']),
+      dailyTarget: serializer.fromJson<int?>(json['dailyTarget']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'prayerName': serializer.toJson<String>(prayerName),
+      'pendingCount': serializer.toJson<int>(pendingCount),
+      'completedCount': serializer.toJson<int>(completedCount),
+      'dailyTarget': serializer.toJson<int?>(dailyTarget),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  KazaTracker copyWith({
+    String? id,
+    String? prayerName,
+    int? pendingCount,
+    int? completedCount,
+    Value<int?> dailyTarget = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => KazaTracker(
+    id: id ?? this.id,
+    prayerName: prayerName ?? this.prayerName,
+    pendingCount: pendingCount ?? this.pendingCount,
+    completedCount: completedCount ?? this.completedCount,
+    dailyTarget: dailyTarget.present ? dailyTarget.value : this.dailyTarget,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  KazaTracker copyWithCompanion(KazaTrackersCompanion data) {
+    return KazaTracker(
+      id: data.id.present ? data.id.value : this.id,
+      prayerName: data.prayerName.present
+          ? data.prayerName.value
+          : this.prayerName,
+      pendingCount: data.pendingCount.present
+          ? data.pendingCount.value
+          : this.pendingCount,
+      completedCount: data.completedCount.present
+          ? data.completedCount.value
+          : this.completedCount,
+      dailyTarget: data.dailyTarget.present
+          ? data.dailyTarget.value
+          : this.dailyTarget,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KazaTracker(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('pendingCount: $pendingCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('dailyTarget: $dailyTarget, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    prayerName,
+    pendingCount,
+    completedCount,
+    dailyTarget,
+    syncStatus,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KazaTracker &&
+          other.id == this.id &&
+          other.prayerName == this.prayerName &&
+          other.pendingCount == this.pendingCount &&
+          other.completedCount == this.completedCount &&
+          other.dailyTarget == this.dailyTarget &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
+  final Value<String> id;
+  final Value<String> prayerName;
+  final Value<int> pendingCount;
+  final Value<int> completedCount;
+  final Value<int?> dailyTarget;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const KazaTrackersCompanion({
+    this.id = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.pendingCount = const Value.absent(),
+    this.completedCount = const Value.absent(),
+    this.dailyTarget = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KazaTrackersCompanion.insert({
+    required String id,
+    required String prayerName,
+    this.pendingCount = const Value.absent(),
+    this.completedCount = const Value.absent(),
+    this.dailyTarget = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       prayerName = Value(prayerName),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<KazaTracker> custom({
+    Expression<String>? id,
+    Expression<String>? prayerName,
+    Expression<int>? pendingCount,
+    Expression<int>? completedCount,
+    Expression<int>? dailyTarget,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (prayerName != null) 'prayer_name': prayerName,
+      if (pendingCount != null) 'pending_count': pendingCount,
+      if (completedCount != null) 'completed_count': completedCount,
+      if (dailyTarget != null) 'daily_target': dailyTarget,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KazaTrackersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? prayerName,
+    Value<int>? pendingCount,
+    Value<int>? completedCount,
+    Value<int?>? dailyTarget,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return KazaTrackersCompanion(
+      id: id ?? this.id,
+      prayerName: prayerName ?? this.prayerName,
+      pendingCount: pendingCount ?? this.pendingCount,
+      completedCount: completedCount ?? this.completedCount,
+      dailyTarget: dailyTarget ?? this.dailyTarget,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (prayerName.present) {
+      map['prayer_name'] = Variable<String>(prayerName.value);
+    }
+    if (pendingCount.present) {
+      map['pending_count'] = Variable<int>(pendingCount.value);
+    }
+    if (completedCount.present) {
+      map['completed_count'] = Variable<int>(completedCount.value);
+    }
+    if (dailyTarget.present) {
+      map['daily_target'] = Variable<int>(dailyTarget.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KazaTrackersCompanion(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('pendingCount: $pendingCount, ')
+          ..write('completedCount: $completedCount, ')
+          ..write('dailyTarget: $dailyTarget, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KazaLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prayerNameMeta = const VerificationMeta(
+    'prayerName',
+  );
+  @override
+  late final GeneratedColumn<String> prayerName = GeneratedColumn<String>(
+    'prayer_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _logDateMeta = const VerificationMeta(
+    'logDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> logDate = GeneratedColumn<DateTime>(
+    'log_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    prayerName,
+    logDate,
+    count,
+    syncStatus,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kaza_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KazaLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('prayer_name')) {
+      context.handle(
+        _prayerNameMeta,
+        prayerName.isAcceptableOrUnknown(data['prayer_name']!, _prayerNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prayerNameMeta);
+    }
+    if (data.containsKey('log_date')) {
+      context.handle(
+        _logDateMeta,
+        logDate.isAcceptableOrUnknown(data['log_date']!, _logDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_logDateMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KazaLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KazaLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      prayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prayer_name'],
+      )!,
+      logDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}log_date'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $KazaLogsTable createAlias(String alias) {
+    return $KazaLogsTable(attachedDatabase, alias);
+  }
+}
+
+class KazaLog extends DataClass implements Insertable<KazaLog> {
+  final String id;
+  final String prayerName;
+  final DateTime logDate;
+  final int count;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const KazaLog({
+    required this.id,
+    required this.prayerName,
+    required this.logDate,
+    required this.count,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['prayer_name'] = Variable<String>(prayerName);
+    map['log_date'] = Variable<DateTime>(logDate);
+    map['count'] = Variable<int>(count);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  KazaLogsCompanion toCompanion(bool nullToAbsent) {
+    return KazaLogsCompanion(
+      id: Value(id),
+      prayerName: Value(prayerName),
+      logDate: Value(logDate),
+      count: Value(count),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory KazaLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KazaLog(
+      id: serializer.fromJson<String>(json['id']),
+      prayerName: serializer.fromJson<String>(json['prayerName']),
+      logDate: serializer.fromJson<DateTime>(json['logDate']),
+      count: serializer.fromJson<int>(json['count']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'prayerName': serializer.toJson<String>(prayerName),
+      'logDate': serializer.toJson<DateTime>(logDate),
+      'count': serializer.toJson<int>(count),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  KazaLog copyWith({
+    String? id,
+    String? prayerName,
+    DateTime? logDate,
+    int? count,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => KazaLog(
+    id: id ?? this.id,
+    prayerName: prayerName ?? this.prayerName,
+    logDate: logDate ?? this.logDate,
+    count: count ?? this.count,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  KazaLog copyWithCompanion(KazaLogsCompanion data) {
+    return KazaLog(
+      id: data.id.present ? data.id.value : this.id,
+      prayerName: data.prayerName.present
+          ? data.prayerName.value
+          : this.prayerName,
+      logDate: data.logDate.present ? data.logDate.value : this.logDate,
+      count: data.count.present ? data.count.value : this.count,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KazaLog(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('logDate: $logDate, ')
+          ..write('count: $count, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    prayerName,
+    logDate,
+    count,
+    syncStatus,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KazaLog &&
+          other.id == this.id &&
+          other.prayerName == this.prayerName &&
+          other.logDate == this.logDate &&
+          other.count == this.count &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
+  final Value<String> id;
+  final Value<String> prayerName;
+  final Value<DateTime> logDate;
+  final Value<int> count;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const KazaLogsCompanion({
+    this.id = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.logDate = const Value.absent(),
+    this.count = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KazaLogsCompanion.insert({
+    required String id,
+    required String prayerName,
+    required DateTime logDate,
+    this.count = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       prayerName = Value(prayerName),
+       logDate = Value(logDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<KazaLog> custom({
+    Expression<String>? id,
+    Expression<String>? prayerName,
+    Expression<DateTime>? logDate,
+    Expression<int>? count,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (prayerName != null) 'prayer_name': prayerName,
+      if (logDate != null) 'log_date': logDate,
+      if (count != null) 'count': count,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KazaLogsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? prayerName,
+    Value<DateTime>? logDate,
+    Value<int>? count,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return KazaLogsCompanion(
+      id: id ?? this.id,
+      prayerName: prayerName ?? this.prayerName,
+      logDate: logDate ?? this.logDate,
+      count: count ?? this.count,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (prayerName.present) {
+      map['prayer_name'] = Variable<String>(prayerName.value);
+    }
+    if (logDate.present) {
+      map['log_date'] = Variable<DateTime>(logDate.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KazaLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('logDate: $logDate, ')
+          ..write('count: $count, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10198,6 +11185,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DuaEntriesTable duaEntries = $DuaEntriesTable(this);
   late final $DuaUserStatesTable duaUserStates = $DuaUserStatesTable(this);
   late final $ReminderRulesTable reminderRules = $ReminderRulesTable(this);
+  late final $KazaTrackersTable kazaTrackers = $KazaTrackersTable(this);
+  late final $KazaLogsTable kazaLogs = $KazaLogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10215,6 +11204,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     duaEntries,
     duaUserStates,
     reminderRules,
+    kazaTrackers,
+    kazaLogs,
   ];
 }
 
@@ -16500,6 +17491,509 @@ typedef $$ReminderRulesTableProcessedTableManager =
       ReminderRule,
       PrefetchHooks Function()
     >;
+typedef $$KazaTrackersTableCreateCompanionBuilder =
+    KazaTrackersCompanion Function({
+      required String id,
+      required String prayerName,
+      Value<int> pendingCount,
+      Value<int> completedCount,
+      Value<int?> dailyTarget,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$KazaTrackersTableUpdateCompanionBuilder =
+    KazaTrackersCompanion Function({
+      Value<String> id,
+      Value<String> prayerName,
+      Value<int> pendingCount,
+      Value<int> completedCount,
+      Value<int?> dailyTarget,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$KazaTrackersTableFilterComposer
+    extends Composer<_$AppDatabase, $KazaTrackersTable> {
+  $$KazaTrackersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pendingCount => $composableBuilder(
+    column: $table.pendingCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyTarget => $composableBuilder(
+    column: $table.dailyTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KazaTrackersTableOrderingComposer
+    extends Composer<_$AppDatabase, $KazaTrackersTable> {
+  $$KazaTrackersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pendingCount => $composableBuilder(
+    column: $table.pendingCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dailyTarget => $composableBuilder(
+    column: $table.dailyTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KazaTrackersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KazaTrackersTable> {
+  $$KazaTrackersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pendingCount => $composableBuilder(
+    column: $table.pendingCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedCount => $composableBuilder(
+    column: $table.completedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dailyTarget => $composableBuilder(
+    column: $table.dailyTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$KazaTrackersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KazaTrackersTable,
+          KazaTracker,
+          $$KazaTrackersTableFilterComposer,
+          $$KazaTrackersTableOrderingComposer,
+          $$KazaTrackersTableAnnotationComposer,
+          $$KazaTrackersTableCreateCompanionBuilder,
+          $$KazaTrackersTableUpdateCompanionBuilder,
+          (
+            KazaTracker,
+            BaseReferences<_$AppDatabase, $KazaTrackersTable, KazaTracker>,
+          ),
+          KazaTracker,
+          PrefetchHooks Function()
+        > {
+  $$KazaTrackersTableTableManager(_$AppDatabase db, $KazaTrackersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KazaTrackersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KazaTrackersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KazaTrackersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> prayerName = const Value.absent(),
+                Value<int> pendingCount = const Value.absent(),
+                Value<int> completedCount = const Value.absent(),
+                Value<int?> dailyTarget = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KazaTrackersCompanion(
+                id: id,
+                prayerName: prayerName,
+                pendingCount: pendingCount,
+                completedCount: completedCount,
+                dailyTarget: dailyTarget,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String prayerName,
+                Value<int> pendingCount = const Value.absent(),
+                Value<int> completedCount = const Value.absent(),
+                Value<int?> dailyTarget = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KazaTrackersCompanion.insert(
+                id: id,
+                prayerName: prayerName,
+                pendingCount: pendingCount,
+                completedCount: completedCount,
+                dailyTarget: dailyTarget,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KazaTrackersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KazaTrackersTable,
+      KazaTracker,
+      $$KazaTrackersTableFilterComposer,
+      $$KazaTrackersTableOrderingComposer,
+      $$KazaTrackersTableAnnotationComposer,
+      $$KazaTrackersTableCreateCompanionBuilder,
+      $$KazaTrackersTableUpdateCompanionBuilder,
+      (
+        KazaTracker,
+        BaseReferences<_$AppDatabase, $KazaTrackersTable, KazaTracker>,
+      ),
+      KazaTracker,
+      PrefetchHooks Function()
+    >;
+typedef $$KazaLogsTableCreateCompanionBuilder =
+    KazaLogsCompanion Function({
+      required String id,
+      required String prayerName,
+      required DateTime logDate,
+      Value<int> count,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$KazaLogsTableUpdateCompanionBuilder =
+    KazaLogsCompanion Function({
+      Value<String> id,
+      Value<String> prayerName,
+      Value<DateTime> logDate,
+      Value<int> count,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$KazaLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $KazaLogsTable> {
+  $$KazaLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KazaLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $KazaLogsTable> {
+  $$KazaLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get logDate => $composableBuilder(
+    column: $table.logDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KazaLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $KazaLogsTable> {
+  $$KazaLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get logDate =>
+      $composableBuilder(column: $table.logDate, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$KazaLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $KazaLogsTable,
+          KazaLog,
+          $$KazaLogsTableFilterComposer,
+          $$KazaLogsTableOrderingComposer,
+          $$KazaLogsTableAnnotationComposer,
+          $$KazaLogsTableCreateCompanionBuilder,
+          $$KazaLogsTableUpdateCompanionBuilder,
+          (KazaLog, BaseReferences<_$AppDatabase, $KazaLogsTable, KazaLog>),
+          KazaLog,
+          PrefetchHooks Function()
+        > {
+  $$KazaLogsTableTableManager(_$AppDatabase db, $KazaLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KazaLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KazaLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KazaLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> prayerName = const Value.absent(),
+                Value<DateTime> logDate = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KazaLogsCompanion(
+                id: id,
+                prayerName: prayerName,
+                logDate: logDate,
+                count: count,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String prayerName,
+                required DateTime logDate,
+                Value<int> count = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => KazaLogsCompanion.insert(
+                id: id,
+                prayerName: prayerName,
+                logDate: logDate,
+                count: count,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KazaLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $KazaLogsTable,
+      KazaLog,
+      $$KazaLogsTableFilterComposer,
+      $$KazaLogsTableOrderingComposer,
+      $$KazaLogsTableAnnotationComposer,
+      $$KazaLogsTableCreateCompanionBuilder,
+      $$KazaLogsTableUpdateCompanionBuilder,
+      (KazaLog, BaseReferences<_$AppDatabase, $KazaLogsTable, KazaLog>),
+      KazaLog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16528,4 +18022,8 @@ class $AppDatabaseManager {
       $$DuaUserStatesTableTableManager(_db, _db.duaUserStates);
   $$ReminderRulesTableTableManager get reminderRules =>
       $$ReminderRulesTableTableManager(_db, _db.reminderRules);
+  $$KazaTrackersTableTableManager get kazaTrackers =>
+      $$KazaTrackersTableTableManager(_db, _db.kazaTrackers);
+  $$KazaLogsTableTableManager get kazaLogs =>
+      $$KazaLogsTableTableManager(_db, _db.kazaLogs);
 }

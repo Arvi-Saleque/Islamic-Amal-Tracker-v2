@@ -1,0 +1,245 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/kaza_repository.dart';
+
+void main() {
+  late AppDatabase database;
+  late KazaRepository repository;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = KazaRepository(
+      database: database,
+      idGenerator: IdGenerator(),
+    );
+    await database.seedInitialData();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('ensureKazaTrackersExist seeds one row per fixed prayer', () async {
+    await repository.ensureKazaTrackersExist();
+
+    final trackers = await database.select(database.kazaTrackers).get();
+    expect(trackers, hasLength(5));
+
+    final names = trackers.map((t) => t.prayerName).toSet();
+    expect(
+      names,
+      containsAll([
+        PrayerName.fajr.value,
+        PrayerName.dhuhr.value,
+        PrayerName.asr.value,
+        PrayerName.maghrib.value,
+        PrayerName.isha.value,
+      ]),
+    );
+  });
+
+  test('ensureKazaTrackersExist is idempotent', () async {
+    await repository.ensureKazaTrackersExist();
+    await repository.ensureKazaTrackersExist();
+
+    final trackers = await database.select(database.kazaTrackers).get();
+    expect(trackers, hasLength(5));
+  });
+
+  test('setPendingCount updates the pending count', () async {
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: 42,
+    );
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 42);
+  });
+
+  test('setPendingCount clamps negative input to 0', () async {
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: -5,
+    );
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 0);
+  });
+
+  test('setDailyTarget stores daily target', () async {
+    await repository.ensureKazaTrackersExist();
+    await repository.setDailyTarget(
+      prayerName: PrayerName.dhuhr.value,
+      dailyTarget: 3,
+    );
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.dhuhr.value)))
+        .getSingle();
+
+    expect(tracker.dailyTarget, 3);
+  });
+
+  test('setDailyTarget clears target when set to 0 or null', () async {
+    await repository.ensureKazaTrackersExist();
+    await repository.setDailyTarget(
+      prayerName: PrayerName.dhuhr.value,
+      dailyTarget: 0,
+    );
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.dhuhr.value)))
+        .getSingle();
+
+    expect(tracker.dailyTarget, isNull);
+  });
+
+  test('incrementKaza creates a log entry and reduces pendingCount', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: 10,
+    );
+
+    await repository.incrementKaza(
+      prayerName: PrayerName.fajr.value,
+      date: date,
+    );
+
+    final logs = await (database.select(database.kazaLogs)
+          ..where((l) => l.prayerName.equals(PrayerName.fajr.value)))
+        .get();
+
+    expect(logs, hasLength(1));
+    expect(logs.first.count, 1);
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 9);
+    expect(tracker.completedCount, 1);
+  });
+
+  test('incrementKaza accumulates on the same date', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: 20,
+    );
+
+    await repository.incrementKaza(
+      prayerName: PrayerName.fajr.value,
+      date: date,
+    );
+    await repository.incrementKaza(
+      prayerName: PrayerName.fajr.value,
+      date: date,
+    );
+
+    final logs = await (database.select(database.kazaLogs)
+          ..where((l) => l.prayerName.equals(PrayerName.fajr.value)))
+        .get();
+
+    expect(logs, hasLength(1));
+    expect(logs.first.count, 2);
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 18);
+    expect(tracker.completedCount, 2);
+  });
+
+  test('decrementKaza undoes an increment and restores pendingCount', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.asr.value,
+      count: 10,
+    );
+
+    await repository.incrementKaza(
+      prayerName: PrayerName.asr.value,
+      date: date,
+    );
+    await repository.decrementKaza(
+      prayerName: PrayerName.asr.value,
+      date: date,
+    );
+
+    final logs = await (database.select(database.kazaLogs)
+          ..where((l) => l.prayerName.equals(PrayerName.asr.value)))
+        .get();
+
+    expect(logs.first.count, 0);
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.asr.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 10);
+    expect(tracker.completedCount, 0);
+  });
+
+  test('decrementKaza is a no-op when count is already 0', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensureKazaTrackersExist();
+    await repository.setPendingCount(
+      prayerName: PrayerName.isha.value,
+      count: 5,
+    );
+
+    await repository.decrementKaza(
+      prayerName: PrayerName.isha.value,
+      date: date,
+    );
+
+    final tracker = await (database.select(database.kazaTrackers)
+          ..where((t) => t.prayerName.equals(PrayerName.isha.value)))
+        .getSingle();
+
+    expect(tracker.pendingCount, 5);
+    expect(tracker.completedCount, 0);
+  });
+
+  test('computeDaysEstimate returns 0 when no pending', () {
+    expect(
+      repository.computeDaysEstimate(pendingCount: 0, dailyTarget: 3),
+      0,
+    );
+  });
+
+  test('computeDaysEstimate returns -1 when no target', () {
+    expect(
+      repository.computeDaysEstimate(pendingCount: 15, dailyTarget: null),
+      -1,
+    );
+  });
+
+  test('computeDaysEstimate rounds up days correctly', () {
+    expect(
+      repository.computeDaysEstimate(pendingCount: 10, dailyTarget: 3),
+      4,
+    );
+    expect(
+      repository.computeDaysEstimate(pendingCount: 9, dailyTarget: 3),
+      3,
+    );
+  });
+}

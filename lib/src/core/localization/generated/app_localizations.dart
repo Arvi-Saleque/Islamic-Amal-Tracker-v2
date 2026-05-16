@@ -1453,6 +1453,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @kazaManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza Manager'**
+  String get kazaManager;
+
+  /// No description provided for @kazaManagerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track and make up your missed prayers step by step.'**
+  String get kazaManagerSubtitle;
+
+  /// No description provided for @kazaTotalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Total pending'**
+  String get kazaTotalPending;
+
+  /// No description provided for @kazaPendingPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} prayers'**
+  String kazaPendingPrayers(int count);
+
+  /// No description provided for @kazaAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'All clear'**
+  String get kazaAllClear;
+
+  /// No description provided for @kazaAllClearSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending kaza prayers recorded.'**
+  String get kazaAllClearSubtitle;
+
+  /// No description provided for @kazaTodayMakeup.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s makeup'**
+  String get kazaTodayMakeup;
+
+  /// No description provided for @kazaPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get kazaPendingLabel;
+
+  /// No description provided for @kazaCompletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed total'**
+  String get kazaCompletedLabel;
+
+  /// No description provided for @kazaTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get kazaTodayLabel;
+
+  /// No description provided for @kazaDailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily target'**
+  String get kazaDailyTarget;
+
+  /// No description provided for @kazaNoDailyTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target set'**
+  String get kazaNoDailyTarget;
+
+  /// No description provided for @kazaEditPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit pending count'**
+  String get kazaEditPending;
+
+  /// No description provided for @kazaEditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit daily target'**
+  String get kazaEditTarget;
+
+  /// No description provided for @kazaPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending prayers owed'**
+  String get kazaPendingCount;
+
+  /// No description provided for @kazaDailyTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How many kaza per day (optional)'**
+  String get kazaDailyTargetHint;
+
+  /// No description provided for @kazaEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress estimate'**
+  String get kazaEstimate;
+
+  /// No description provided for @kazaEstimateDays.
+  ///
+  /// In en, this message translates to:
+  /// **'~{days} days at current target'**
+  String kazaEstimateDays(int days);
+
+  /// No description provided for @kazaEstimateNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a daily target to see estimate'**
+  String get kazaEstimateNoTarget;
+
+  /// No description provided for @kazaEncouragement.
+  ///
+  /// In en, this message translates to:
+  /// **'Every kaza prayer completed is a step toward peace. Take it one prayer at a time.'**
+  String get kazaEncouragement;
+
+  /// No description provided for @kazaCountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0 or a positive number'**
+  String get kazaCountInvalid;
+
+  /// No description provided for @kazaTargetInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive number or leave blank'**
+  String get kazaTargetInvalid;
 }
 
 class _AppLocalizationsDelegate

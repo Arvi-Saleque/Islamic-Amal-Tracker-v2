@@ -346,5 +346,41 @@
     }
   },
   "cancel": "Cancel",
-  "save": "Save"
+  "save": "Save",
+  "kazaManager": "Kaza Manager",
+  "kazaManagerSubtitle": "Track and make up your missed prayers step by step.",
+  "kazaTotalPending": "Total pending",
+  "kazaPendingPrayers": "{count} prayers",
+  "@kazaPendingPrayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kazaAllClear": "All clear",
+  "kazaAllClearSubtitle": "No pending kaza prayers recorded.",
+  "kazaTodayMakeup": "Today's makeup",
+  "kazaPendingLabel": "Pending",
+  "kazaCompletedLabel": "Completed total",
+  "kazaTodayLabel": "Today",
+  "kazaDailyTarget": "Daily target",
+  "kazaNoDailyTarget": "No target set",
+  "kazaEditPending": "Edit pending count",
+  "kazaEditTarget": "Edit daily target",
+  "kazaPendingCount": "Pending prayers owed",
+  "kazaDailyTargetHint": "How many kaza per day (optional)",
+  "kazaEstimate": "Progress estimate",
+  "kazaEstimateDays": "~{days} days at current target",
+  "@kazaEstimateDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "kazaEstimateNoTarget": "Set a daily target to see estimate",
+  "kazaEncouragement": "Every kaza prayer completed is a step toward peace. Take it one prayer at a time.",
+  "kazaCountInvalid": "Enter 0 or a positive number",
+  "kazaTargetInvalid": "Enter a positive number or leave blank"
 }

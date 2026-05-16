@@ -9,6 +9,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../data/prayer_repository.dart';
+import 'kaza_screen.dart';
 
 final selectedPrayerDateProvider =
     NotifierProvider<_SelectedPrayerDateController, DateTime>(
@@ -472,6 +473,29 @@ class _PrayerProgressCard extends StatelessWidget {
                       color: tokens.warning,
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const KazaScreen(),
+                      ),
+                    ),
+                    icon: Icon(
+                      Icons.history_edu_rounded,
+                      size: 16,
+                      color: tokens.prayer,
+                    ),
+                    label: Text(
+                      l10n.kazaManager,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: tokens.prayer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

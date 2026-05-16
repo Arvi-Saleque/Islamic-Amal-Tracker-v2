@@ -23,6 +23,8 @@ part 'app_database.g.dart';
     DuaEntries,
     DuaUserStates,
     ReminderRules,
+    KazaTrackers,
+    KazaLogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +33,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +45,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await migrator.createTable(reminderRules);
+      }
+      if (from < 4) {
+        await migrator.createTable(kazaTrackers);
+        await migrator.createTable(kazaLogs);
       }
     },
   );
@@ -347,4 +353,39 @@ class ReminderRules extends Table {
 
   @override
   List<String> get customConstraints => ['UNIQUE(target_type, target_id)'];
+}
+
+class KazaTrackers extends Table {
+  TextColumn get id => text()();
+  TextColumn get prayerName => text()();
+  IntColumn get pendingCount => integer().withDefault(const Constant(0))();
+  IntColumn get completedCount => integer().withDefault(const Constant(0))();
+  IntColumn get dailyTarget => integer().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(prayer_name)'];
+}
+
+class KazaLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get prayerName => text()();
+  DateTimeColumn get logDate => dateTime()();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(prayer_name, log_date)'];
 }

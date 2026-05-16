@@ -738,4 +738,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get kazaManager => 'Kaza Manager';
+
+  @override
+  String get kazaManagerSubtitle =>
+      'Track and make up your missed prayers step by step.';
+
+  @override
+  String get kazaTotalPending => 'Total pending';
+
+  @override
+  String kazaPendingPrayers(int count) {
+    return '$count prayers';
+  }
+
+  @override
+  String get kazaAllClear => 'All clear';
+
+  @override
+  String get kazaAllClearSubtitle => 'No pending kaza prayers recorded.';
+
+  @override
+  String get kazaTodayMakeup => 'Today\'s makeup';
+
+  @override
+  String get kazaPendingLabel => 'Pending';
+
+  @override
+  String get kazaCompletedLabel => 'Completed total';
+
+  @override
+  String get kazaTodayLabel => 'Today';
+
+  @override
+  String get kazaDailyTarget => 'Daily target';
+
+  @override
+  String get kazaNoDailyTarget => 'No target set';
+
+  @override
+  String get kazaEditPending => 'Edit pending count';
+
+  @override
+  String get kazaEditTarget => 'Edit daily target';
+
+  @override
+  String get kazaPendingCount => 'Pending prayers owed';
+
+  @override
+  String get kazaDailyTargetHint => 'How many kaza per day (optional)';
+
+  @override
+  String get kazaEstimate => 'Progress estimate';
+
+  @override
+  String kazaEstimateDays(int days) {
+    return '~$days days at current target';
+  }
+
+  @override
+  String get kazaEstimateNoTarget => 'Set a daily target to see estimate';
+
+  @override
+  String get kazaEncouragement =>
+      'Every kaza prayer completed is a step toward peace. Take it one prayer at a time.';
+
+  @override
+  String get kazaCountInvalid => 'Enter 0 or a positive number';
+
+  @override
+  String get kazaTargetInvalid => 'Enter a positive number or leave blank';
 }
