@@ -340,6 +340,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isha => 'Isha';
 
   @override
+  String get addDhikr => 'Add Dhikr';
+
+  @override
+  String get editDhikr => 'Edit Dhikr';
+
+  @override
+  String get dhikrName => 'Dhikr name';
+
+  @override
+  String get dhikrNameRequired => 'Enter a dhikr name';
+
+  @override
+  String get optionalTarget => 'Target count (optional)';
+
+  @override
+  String get targetCount => 'Target';
+
+  @override
+  String get targetCountInvalid => 'Enter a positive target count';
+
+  @override
+  String get dhikrProgress => 'Dhikr progress';
+
+  @override
+  String get totalDhikrToday => 'Total dhikr today';
+
+  @override
+  String get dhikrList => 'Dhikr list';
+
+  @override
+  String get dhikrCounter => 'Dhikr counter';
+
+  @override
+  String get addNewDhikr => 'Add new dhikr';
+
+  @override
+  String get plusOne => '+1';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get noTarget => 'No target';
+
+  @override
+  String ofTarget(int target) {
+    return 'of $target';
+  }
+
+  @override
+  String get noDhikrItems => 'No dhikr items yet';
+
+  @override
+  String get addFirstDhikr =>
+      'Add a dhikr with an optional target, then count it from here every day.';
+
+  @override
+  String get removeDhikrTitle => 'Remove dhikr?';
+
+  @override
+  String removeDhikrMessage(String dhikrName) {
+    return 'Remove $dhikrName from your dhikr list? Old history will stay safe.';
+  }
+
+  @override
   String get cancel => 'Cancel';
 
   @override

@@ -169,6 +169,40 @@
   "asr": "আসর",
   "maghrib": "মাগরিব",
   "isha": "ইশা",
+  "addDhikr": "যিকির যোগ করুন",
+  "editDhikr": "যিকির সম্পাদনা করুন",
+  "dhikrName": "যিকিরের নাম",
+  "dhikrNameRequired": "যিকিরের নাম লিখুন",
+  "optionalTarget": "টার্গেট সংখ্যা (ঐচ্ছিক)",
+  "targetCount": "টার্গেট",
+  "targetCountInvalid": "পজিটিভ টার্গেট সংখ্যা লিখুন",
+  "dhikrProgress": "যিকির অগ্রগতি",
+  "totalDhikrToday": "আজকের মোট যিকির",
+  "dhikrList": "যিকির তালিকা",
+  "dhikrCounter": "যিকির কাউন্টার",
+  "addNewDhikr": "নতুন যিকির যোগ করুন",
+  "plusOne": "+১",
+  "reset": "রিসেট",
+  "noTarget": "টার্গেট নেই",
+  "ofTarget": "{target} এর মধ্যে",
+  "@ofTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "noDhikrItems": "এখনো কোনো যিকির নেই",
+  "addFirstDhikr": "ঐচ্ছিক টার্গেটসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।",
+  "removeDhikrTitle": "যিকির রিমুভ করবেন?",
+  "removeDhikrMessage": "{dhikrName} আপনার যিকির তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
+  "@removeDhikrMessage": {
+    "placeholders": {
+      "dhikrName": {
+        "type": "String"
+      }
+    }
+  },
   "cancel": "বাতিল",
   "save": "সেভ"
 }

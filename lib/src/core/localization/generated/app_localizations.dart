@@ -698,6 +698,126 @@ abstract class AppLocalizations {
   /// **'Isha'**
   String get isha;
 
+  /// No description provided for @addDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Dhikr'**
+  String get addDhikr;
+
+  /// No description provided for @editDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Dhikr'**
+  String get editDhikr;
+
+  /// No description provided for @dhikrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr name'**
+  String get dhikrName;
+
+  /// No description provided for @dhikrNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a dhikr name'**
+  String get dhikrNameRequired;
+
+  /// No description provided for @optionalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target count (optional)'**
+  String get optionalTarget;
+
+  /// No description provided for @targetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get targetCount;
+
+  /// No description provided for @targetCountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive target count'**
+  String get targetCountInvalid;
+
+  /// No description provided for @dhikrProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr progress'**
+  String get dhikrProgress;
+
+  /// No description provided for @totalDhikrToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Total dhikr today'**
+  String get totalDhikrToday;
+
+  /// No description provided for @dhikrList.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr list'**
+  String get dhikrList;
+
+  /// No description provided for @dhikrCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr counter'**
+  String get dhikrCounter;
+
+  /// No description provided for @addNewDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new dhikr'**
+  String get addNewDhikr;
+
+  /// No description provided for @plusOne.
+  ///
+  /// In en, this message translates to:
+  /// **'+1'**
+  String get plusOne;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @noTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get noTarget;
+
+  /// No description provided for @ofTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'of {target}'**
+  String ofTarget(int target);
+
+  /// No description provided for @noDhikrItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No dhikr items yet'**
+  String get noDhikrItems;
+
+  /// No description provided for @addFirstDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a dhikr with an optional target, then count it from here every day.'**
+  String get addFirstDhikr;
+
+  /// No description provided for @removeDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove dhikr?'**
+  String get removeDhikrTitle;
+
+  /// No description provided for @removeDhikrMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {dhikrName} from your dhikr list? Old history will stay safe.'**
+  String removeDhikrMessage(String dhikrName);
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

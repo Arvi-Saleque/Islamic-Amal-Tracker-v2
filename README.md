@@ -38,6 +38,7 @@ The Flutter foundation has started directly in this repository root.
 - Prayer and tracker repository layer.
 - Today screen reads seeded local prayer/category data.
 - Prayer tracker screen is data-backed with date navigation, fixed five prayer logs, fard status tracking, jamaat/alone, sunnah before/after, Witr, notes, progress summary, and a theme-token Islamic visual style.
+- Dhikr tracker screen is data-backed with date navigation, custom dhikr items, optional targets, quick counter actions, reset, edit/remove flows, and theme-token progress UI.
 - Daily Amal screen lists local checkbox items.
 - Add Daily Amal bottom sheet creates local checkbox tracker items.
 - Daily Amal checkbox changes are stored in local daily logs.

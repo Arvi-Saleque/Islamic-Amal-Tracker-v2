@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
+import '../../tracker/presentation/dhikr_screen.dart';
 import 'today_dashboard.dart';
 
 class SectionPage extends ConsumerWidget {
@@ -23,6 +24,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.prayer) {
       return const PrayerScreen();
+    }
+    if (section == AppSection.dhikr) {
+      return const DhikrScreen();
     }
 
     final l10n = AppLocalizations.of(context);

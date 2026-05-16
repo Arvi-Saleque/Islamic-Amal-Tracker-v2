@@ -339,6 +339,71 @@ class AppLocalizationsBn extends AppLocalizations {
   String get isha => 'ইশা';
 
   @override
+  String get addDhikr => 'যিকির যোগ করুন';
+
+  @override
+  String get editDhikr => 'যিকির সম্পাদনা করুন';
+
+  @override
+  String get dhikrName => 'যিকিরের নাম';
+
+  @override
+  String get dhikrNameRequired => 'যিকিরের নাম লিখুন';
+
+  @override
+  String get optionalTarget => 'টার্গেট সংখ্যা (ঐচ্ছিক)';
+
+  @override
+  String get targetCount => 'টার্গেট';
+
+  @override
+  String get targetCountInvalid => 'পজিটিভ টার্গেট সংখ্যা লিখুন';
+
+  @override
+  String get dhikrProgress => 'যিকির অগ্রগতি';
+
+  @override
+  String get totalDhikrToday => 'আজকের মোট যিকির';
+
+  @override
+  String get dhikrList => 'যিকির তালিকা';
+
+  @override
+  String get dhikrCounter => 'যিকির কাউন্টার';
+
+  @override
+  String get addNewDhikr => 'নতুন যিকির যোগ করুন';
+
+  @override
+  String get plusOne => '+১';
+
+  @override
+  String get reset => 'রিসেট';
+
+  @override
+  String get noTarget => 'টার্গেট নেই';
+
+  @override
+  String ofTarget(int target) {
+    return '$target এর মধ্যে';
+  }
+
+  @override
+  String get noDhikrItems => 'এখনো কোনো যিকির নেই';
+
+  @override
+  String get addFirstDhikr =>
+      'ঐচ্ছিক টার্গেটসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
+
+  @override
+  String get removeDhikrTitle => 'যিকির রিমুভ করবেন?';
+
+  @override
+  String removeDhikrMessage(String dhikrName) {
+    return '$dhikrName আপনার যিকির তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+  }
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

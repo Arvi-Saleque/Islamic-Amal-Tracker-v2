@@ -17,6 +17,7 @@ This file must be updated after every implementation session.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
 - Prayer tracker screen is implemented with selected-date navigation, fixed five prayer logs, fard status controls, jamaat/alone, sunnah before/after, Witr, notes, progress summary, and a theme-token Islamic visual style.
+- Dhikr tracker screen is implemented with selected-date navigation, dynamic custom dhikr items, optional targets, quick counter actions, reset, edit/remove, and theme-token progress UI.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
 - Daily Amal is now checklist-first with overall progress, optional category filters only for categories that contain active items, and no empty default category clutter.
 - Daily Amal items and categories can be created, edited, and removed from the UI while preserving old logs internally.
@@ -38,7 +39,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Start the Dhikr tracker using the dynamic tracker schema and a local counter log flow.
+Start the Dua or Reading tracker next, depending on whether curated dua content or reading progress should be prioritized.
 
 ## Work Log
 
@@ -118,3 +119,11 @@ Start the Dhikr tracker using the dynamic tracker schema and a local counter log
 - Added theme-consistent Prayer visuals using only `ColorScheme` and `AppThemeTokens` for background gradients, borders, status orbs, metric chips, selected controls, and note cards.
 - Added an expanded-card controller so the screen behaves like a focused checklist rather than showing all controls at once.
 - Verification completed after Prayer visual restyle: `flutter analyze` passed and `flutter test` passed.
+- Added Dhikr repository log support: watch daily dhikr logs, increment/decrement counts, set/reset count, keep optional target count, update sync status, and clamp negative counts to zero.
+- Added a dedicated `DhikrScreen` and routed the Dhikr tab to it.
+- Dhikr screen now supports selected-date navigation, daily progress summary, active counter panel, quick `+1`, `+10`, `-1`, reset, list-level quick increment, and item selection.
+- Added Dhikr add/edit bottom sheet with name, optional target count, and category selection from seeded Dhikr categories.
+- Added user-facing remove flow for Dhikr items while preserving old logs internally via existing archive behavior.
+- Added English and Bangla localization keys for Dhikr labels and regenerated localization classes.
+- Added repository tests for Dhikr count increments, session count, target persistence, and negative count clamping.
+- Verification completed after Dhikr tracker work: `flutter analyze` passed and `flutter test` passed.

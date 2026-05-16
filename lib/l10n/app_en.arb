@@ -169,6 +169,40 @@
   "asr": "Asr",
   "maghrib": "Maghrib",
   "isha": "Isha",
+  "addDhikr": "Add Dhikr",
+  "editDhikr": "Edit Dhikr",
+  "dhikrName": "Dhikr name",
+  "dhikrNameRequired": "Enter a dhikr name",
+  "optionalTarget": "Target count (optional)",
+  "targetCount": "Target",
+  "targetCountInvalid": "Enter a positive target count",
+  "dhikrProgress": "Dhikr progress",
+  "totalDhikrToday": "Total dhikr today",
+  "dhikrList": "Dhikr list",
+  "dhikrCounter": "Dhikr counter",
+  "addNewDhikr": "Add new dhikr",
+  "plusOne": "+1",
+  "reset": "Reset",
+  "noTarget": "No target",
+  "ofTarget": "of {target}",
+  "@ofTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "noDhikrItems": "No dhikr items yet",
+  "addFirstDhikr": "Add a dhikr with an optional target, then count it from here every day.",
+  "removeDhikrTitle": "Remove dhikr?",
+  "removeDhikrMessage": "Remove {dhikrName} from your dhikr list? Old history will stay safe.",
+  "@removeDhikrMessage": {
+    "placeholders": {
+      "dhikrName": {
+        "type": "String"
+      }
+    }
+  },
   "cancel": "Cancel",
   "save": "Save"
 }

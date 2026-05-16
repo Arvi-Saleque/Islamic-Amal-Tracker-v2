@@ -74,6 +74,69 @@ void main() {
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
   });
 
+  test('adds dhikr count and keeps target metadata', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dhikr,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: category.id,
+      title: 'SubhanAllah',
+      trackerType: TrackerType.counter,
+      targetValue: 33,
+      unit: 'count',
+      iconKey: 'repeat',
+      colorToken: 'dhikr',
+    );
+
+    await repository.addDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      amount: 1,
+      targetCount: 33,
+    );
+    await repository.addDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      amount: 10,
+      targetCount: 33,
+    );
+
+    final logs = await database.select(database.dhikrLogs).get();
+
+    expect(logs, hasLength(1));
+    expect(logs.single.completedCount, 11);
+    expect(logs.single.sessionCount, 2);
+    expect(logs.single.targetCount, 33);
+    expect(logs.single.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
+  test('sets dhikr count and clamps negative values', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dhikr,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: category.id,
+      title: 'Alhamdulillah',
+      trackerType: TrackerType.counter,
+      iconKey: 'repeat',
+      colorToken: 'dhikr',
+    );
+
+    await repository.setDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      completedCount: -5,
+      targetCount: 100,
+    );
+
+    final logs = await database.select(database.dhikrLogs).get();
+
+    expect(logs.single.completedCount, 0);
+    expect(logs.single.targetCount, 100);
+  });
+
   test('gets only active tracker items for a section', () async {
     final category = (await repository.getCategories(
       TrackerSection.dailyAmal,
