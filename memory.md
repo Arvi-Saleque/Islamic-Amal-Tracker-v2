@@ -14,6 +14,8 @@ This file must be updated after every implementation session.
 - Initial app shell, routing, localization, and theme token foundation are implemented.
 - Theme system now includes 10 Islamic theme presets with a Settings theme picker.
 - Drift/SQLite local database foundation is implemented with sync-ready tables.
+- Prayer and tracker repositories are implemented.
+- Today screen now reads real local database data after seeding.
 
 ## Key Product Decisions
 
@@ -29,7 +31,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Build the repository layer for prayer definitions, tracker categories/items, and daily logs, then connect the Today screen to real local data.
+Build the first create/edit Daily Amal item UI and connect it to `TrackerRepository.createTrackerItem`.
 
 ## Work Log
 
@@ -60,3 +62,9 @@ Build the repository layer for prayer definitions, tracker categories/items, and
 - Added seed helpers for five prayer definitions and default categories for Daily Amal, Dhikr, Reading, and Gunah.
 - Added database tests covering prayer seeds, category seeds, default sync-ready prayer log states, and open-ended dhikr counters.
 - Verification completed after database work: `flutter analyze` passed and `flutter test` passed.
+- Added shared helpers for local date normalization and UUID generation.
+- Added `PrayerRepository` for reading prayer definitions, creating today's fixed prayer logs, watching today's prayer logs, and updating fard status with punctuality/jamaat details.
+- Added `TrackerRepository` for reading categories/items, creating categories/items, archiving tracker items, and marking daily amal completion.
+- Connected the Today tab to real local data: database seeding, today's prayer logs, and default category counts for Daily Amal, Dhikr, Reading, and Gunah.
+- Kept the Settings/theme widget test database-free and added repository tests for prayer log creation/status updates, daily amal completion, and archive-with-history behavior.
+- Verification completed after repository/Today work: `flutter analyze` passed and `flutter test` passed.

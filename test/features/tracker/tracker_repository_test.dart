@@ -1,0 +1,106 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+
+void main() {
+  late AppDatabase database;
+  late TrackerRepository repository;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = TrackerRepository(
+      database: database,
+      idGenerator: IdGenerator(),
+    );
+    await database.seedInitialData();
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('creates custom categories and tracker items', () async {
+    final categoryId = await repository.createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Study',
+      iconKey: 'school',
+      colorToken: 'amal',
+    );
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: 'Read Islamic notes',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    final items = await database.select(database.trackerItems).get();
+    final item = items.singleWhere((item) => item.id == itemId);
+
+    expect(item.title, 'Read Islamic notes');
+    expect(item.syncStatus, SyncStatus.pendingCreate.value);
+    expect(item.isArchived, isFalse);
+  });
+
+  test('marks daily amal completion for a date', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Read Surah Mulk',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: true,
+    );
+
+    final logs = await database.select(database.dailyAmalLogs).get();
+
+    expect(logs, hasLength(1));
+    expect(logs.single.isCompleted, isTrue);
+    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+  });
+
+  test('archives tracker item without deleting existing logs', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Call parents',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: true,
+    );
+    await repository.archiveTrackerItem(itemId);
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((item) => item.id == itemId);
+    final logs = await database.select(database.dailyAmalLogs).get();
+
+    expect(item.isArchived, isTrue);
+    expect(item.deletedAt, isNotNull);
+    expect(item.syncStatus, SyncStatus.pendingDelete.value);
+    expect(logs, hasLength(1));
+  });
+}

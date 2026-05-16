@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import 'today_dashboard.dart';
 
 class SectionPage extends ConsumerWidget {
   const SectionPage({required this.section, super.key});
@@ -12,6 +13,10 @@ class SectionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (section == AppSection.today) {
+      return const TodayDashboard();
+    }
+
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;

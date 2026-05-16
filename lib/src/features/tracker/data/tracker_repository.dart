@@ -1,0 +1,190 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
+import '../../../core/database/database_provider.dart';
+import '../../../core/utils/app_date_utils.dart';
+import '../../../core/utils/id_generator.dart';
+import '../../../core/utils/id_generator_provider.dart';
+
+final trackerRepositoryProvider = Provider<TrackerRepository>((ref) {
+  return TrackerRepository(
+    database: ref.watch(appDatabaseProvider),
+    idGenerator: ref.watch(idGeneratorProvider),
+  );
+});
+
+class TrackerRepository {
+  TrackerRepository({
+    required AppDatabase database,
+    required IdGenerator idGenerator,
+  }) : _database = database,
+       _idGenerator = idGenerator;
+
+  final AppDatabase _database;
+  final IdGenerator _idGenerator;
+
+  Stream<List<TrackerCategory>> watchCategories(TrackerSection section) {
+    final query = _database.select(_database.trackerCategories)
+      ..where(
+        (category) =>
+            category.section.equals(section.value) &
+            category.isArchived.equals(false),
+      )
+      ..orderBy([(category) => OrderingTerm.asc(category.sortOrder)]);
+
+    return query.watch();
+  }
+
+  Future<List<TrackerCategory>> getCategories(TrackerSection section) {
+    final query = _database.select(_database.trackerCategories)
+      ..where(
+        (category) =>
+            category.section.equals(section.value) &
+            category.isArchived.equals(false),
+      )
+      ..orderBy([(category) => OrderingTerm.asc(category.sortOrder)]);
+
+    return query.get();
+  }
+
+  Stream<List<TrackerItem>> watchItems(TrackerSection section) {
+    final query = _database.select(_database.trackerItems)
+      ..where(
+        (item) =>
+            item.section.equals(section.value) & item.isArchived.equals(false),
+      )
+      ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
+
+    return query.watch();
+  }
+
+  Future<String> createCategory({
+    required TrackerSection section,
+    required String name,
+    String? description,
+    required String iconKey,
+    required String colorToken,
+  }) async {
+    final now = DateTime.now();
+    final existingCategories = await getCategories(section);
+    final id = _idGenerator.newId();
+
+    await _database
+        .into(_database.trackerCategories)
+        .insert(
+          TrackerCategoriesCompanion.insert(
+            id: id,
+            section: section.value,
+            name: name,
+            description: Value(description),
+            iconKey: iconKey,
+            colorToken: colorToken,
+            sortOrder: existingCategories.length + 1,
+            syncStatus: Value(SyncStatus.pendingCreate.value),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  Future<String> createTrackerItem({
+    required TrackerSection section,
+    required String categoryId,
+    required String title,
+    required TrackerType trackerType,
+    String? description,
+    double? targetValue,
+    String? unit,
+    required String iconKey,
+    required String colorToken,
+  }) async {
+    final now = DateTime.now();
+    final existingItems = await (_database.select(
+      _database.trackerItems,
+    )..where((item) => item.section.equals(section.value))).get();
+    final id = _idGenerator.newId();
+
+    await _database
+        .into(_database.trackerItems)
+        .insert(
+          TrackerItemsCompanion.insert(
+            id: id,
+            section: section.value,
+            categoryId: categoryId,
+            title: title,
+            description: Value(description),
+            trackerType: trackerType.value,
+            targetValue: Value(targetValue),
+            unit: Value(unit),
+            iconKey: iconKey,
+            colorToken: colorToken,
+            sortOrder: existingItems.length + 1,
+            syncStatus: Value(SyncStatus.pendingCreate.value),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    return id;
+  }
+
+  Future<void> archiveTrackerItem(String trackerItemId) async {
+    await (_database.update(
+      _database.trackerItems,
+    )..where((item) => item.id.equals(trackerItemId))).write(
+      TrackerItemsCompanion(
+        isArchived: const Value(true),
+        deletedAt: Value(DateTime.now()),
+        syncStatus: Value(SyncStatus.pendingDelete.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> setDailyAmalCompletion({
+    required String trackerItemId,
+    required DateTime date,
+    required bool isCompleted,
+  }) async {
+    final logDate = AppDateUtils.dateOnly(date);
+    final now = DateTime.now();
+    final existing =
+        await (_database.select(_database.dailyAmalLogs)..where(
+              (log) =>
+                  log.trackerItemId.equals(trackerItemId) &
+                  log.logDate.equals(logDate),
+            ))
+            .getSingleOrNull();
+
+    if (existing == null) {
+      await _database
+          .into(_database.dailyAmalLogs)
+          .insert(
+            DailyAmalLogsCompanion.insert(
+              id: _idGenerator.newId(),
+              trackerItemId: trackerItemId,
+              logDate: logDate,
+              isCompleted: Value(isCompleted),
+              syncStatus: Value(SyncStatus.pendingCreate.value),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return;
+    }
+
+    await (_database.update(
+      _database.dailyAmalLogs,
+    )..where((log) => log.id.equals(existing.id))).write(
+      DailyAmalLogsCompanion(
+        isCompleted: Value(isCompleted),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(now),
+      ),
+    );
+  }
+}

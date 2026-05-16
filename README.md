@@ -35,7 +35,9 @@ The Flutter foundation has started directly in this repository root.
 - Drift/SQLite local database foundation.
 - Sync-ready schema fields for future optional backup/sync.
 - Seed helpers for fixed prayer definitions and default dynamic categories.
-- Basic widget test for the app shell.
+- Prayer and tracker repository layer.
+- Today screen reads seeded local prayer/category data.
+- Tests for database seeds, repositories, and the settings/theme shell.
 
 ## Development Commands
 
@@ -61,4 +63,4 @@ flutter run
 
 ## Repository Status
 
-Implementation has begun with the mobile app foundation and local database schema. The next major step is the repository layer and first real tracker flows on the Today screen.
+Implementation has begun with the mobile app foundation, local database schema, repository layer, and a data-backed Today screen. The next major step is the first create/edit Daily Amal item UI.
