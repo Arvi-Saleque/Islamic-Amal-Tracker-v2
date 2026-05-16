@@ -1,0 +1,462 @@
+1. Fully Dynamic Amal System
+
+This is your strongest feature.
+
+Most apps give fixed items like:
+
+Fajr
+Dhuhr
+Asr
+Maghrib
+Isha
+Quran reading
+Dhikr
+
+But your app should allow users to create anything.
+
+Example:
+
+Read Surah Mulk after Isha
+100x Durood after Fajr
+Avoid backbiting today
+Call parents
+Give sadaqah every Friday
+Read 2 pages of Quran
+Tahajjud 2 rakah
+Morning Azkar
+Evening Azkar
+No music today
+No anger today
+
+Each item can have its own:
+
+name
+category
+target
+counter
+reminder
+color
+icon
+schedule
+streak
+note
+priority
+
+This makes the app personal for every user.
+
+2. Prayer Tracking with Depth
+
+Not just “prayed or not”.
+
+You can track:
+
+Prayer	Options
+Fard	Done / Missed / Kaza
+Sunnah	Done / Not Done
+Jamaat	With congregation / Alone
+Time	On time / Late / Kaza
+Note	Optional reflection
+
+Example:
+
+Fajr
+Fard: Done
+Jamaat: Yes
+Sunnah: Done
+Time: On time
+
+This is much deeper than normal prayer apps.
+
+3. Kaza Prayer Manager
+
+This can become a very powerful feature.
+
+Many people have missed prayers from the past but do not know how to manage them.
+
+You can add:
+
+total missed Fajr
+total missed Dhuhr
+total missed Asr
+total missed Maghrib
+total missed Isha
+daily kaza target
+progress chart
+completion estimate
+
+Example:
+
+You completed 3 kaza prayers today.
+At this speed, your pending kaza will finish in 8 months.
+
+This is a very useful and emotional feature.
+
+4. Gunah Tracker
+
+This is rare and unique.
+
+Most apps only track good deeds. Your app can also help users reduce bad habits.
+
+Examples:
+
+Backbiting
+Anger
+Wasting time
+Missing prayer
+Lying
+Music addiction
+Social media overuse
+Bad language
+Lowering gaze
+
+But design it positively, not shamefully.
+
+Instead of showing:
+
+You failed 5 times
+
+Show:
+
+You controlled yourself 3 times today.
+Keep going.
+
+Unique idea:
+
+Gunah Resistance Counter
+
+The user can tap when they successfully avoided a sin.
+
+5. Daily Islamic Routine Builder
+
+The app can help users build a complete day plan.
+
+Example routine:
+
+After Fajr:
+- Morning azkar
+- Quran 2 pages
+- 100x SubhanAllah
+
+Before sleeping:
+- Surah Mulk
+- Ayatul Kursi
+- Istighfar
+
+Users can create custom routine blocks:
+
+After Fajr
+Morning
+Before work
+After Asr
+After Maghrib
+Before sleep
+Friday routine
+Ramadan routine
+
+This makes the app feel like a personal Islamic planner.
+
+6. Smart Reminder System
+
+Not just fixed alarm reminders.
+
+You can add reminder types:
+
+Reminder Type	Example
+Prayer-based	Remind me after Fajr
+Time-based	9:00 PM daily
+Habit-based	If I miss Quran reading for 2 days
+Motivation-based	Send hadith when I miss prayer
+Custom	Every Monday and Thursday fasting
+Gentle reminder	Soft message, no pressure
+Strong reminder	More serious tone
+
+Example:
+
+You usually complete Surah Mulk after Isha. Want to continue tonight?
+
+This feels personal.
+
+7. Dua Library Like a Card System
+
+Your dua section can be better than a simple list.
+
+Use categories:
+
+Morning
+Evening
+Before sleep
+Stress
+Forgiveness
+Parents
+Study
+Rizq
+Protection
+Jannah
+Illness
+Travel
+Marriage
+Exams
+
+Each dua card opens details:
+
+Arabic
+transliteration
+meaning
+source
+benefits
+audio
+favorite button
+add to routine
+reminder button
+personal note
+
+Unique feature:
+
+Add this dua to my daily routine
+
+So dua becomes actionable, not just readable.
+
+8. Hadith and Quran Motivation Engine
+
+Instead of showing random quotes, connect motivation with user behavior.
+
+Example:
+
+If user misses Fajr:
+
+Show prayer-related ayah/hadith motivation.
+
+If user tracks anger:
+
+Show hadith about controlling anger.
+
+If user adds sadaqah habit:
+
+Show ayah/hadith about charity.
+
+This makes the content contextual.
+
+9. Islamic Habit Templates
+
+New users may not know what to add.
+
+So provide ready-made packs:
+
+Beginner Muslim Routine
+5-Minute Daily Amal
+Student Routine
+Busy Professional Routine
+Ramadan Routine
+Friday Routine
+Before Sleep Routine
+Dhikr Starter Pack
+Quran Reading Pack
+Gunah Control Pack
+Tahajjud Starter Pack
+
+User can tap:
+
+Add this routine to my tracker
+
+This is very powerful for onboarding.
+
+10. Personal Amal Score
+
+You can create a soft progress system.
+
+Not like a game that makes worship look like only points, but as a personal progress indicator.
+
+Example:
+
+Today’s Amal Completion: 72%
+Prayer Consistency: 85%
+Dhikr Progress: 60%
+Quran Reading: 2 pages
+Gunah Resistance: 4 wins
+
+Use careful language:
+
+This score is only for personal discipline, not spiritual judgment.
+11. Streaks with Mercy Mode
+
+Normal streaks can demotivate users.
+
+If someone misses one day, they feel bad.
+
+So add:
+
+Mercy Mode
+
+Instead of breaking streak harshly, show:
+
+You missed yesterday, but your journey continues.
+Complete today to continue your weekly progress.
+
+Better metrics:
+
+7-day consistency
+monthly consistency
+best week
+comeback streak
+recovery day
+
+This is emotionally better than normal habit apps.
+
+12. AI Amal Assistant
+
+This can become one of the most unique features.
+
+User says:
+
+I want to improve my prayer and read Quran daily.
+
+AI suggests:
+
+Start with:
+- Pray 5 fard daily
+- Read 1 page Quran after Fajr
+- 100x Istighfar after Asr
+- Surah Mulk before sleep
+
+Then user taps:
+
+Create this routine
+
+The app automatically creates tracker items and reminders.
+
+13. AI Dua Finder
+
+User says:
+
+I am anxious.
+
+The app suggests duas related to:
+
+anxiety
+patience
+reliance on Allah
+protection
+forgiveness
+
+But important: AI should only use approved dua database, not invent duas.
+
+14. AI Reflection Summary
+
+At the end of the week:
+
+This week, you were very consistent with Isha and dhikr.
+Fajr was difficult on 3 days.
+Try sleeping 20 minutes earlier and setting a softer reminder before Fajr.
+
+This makes the app feel intelligent.
+
+15. Custom Theme System
+
+Your app can have many Islamic visual moods:
+
+Ivory + Gold
+Black + Gold
+Emerald Mosque
+Ramadan Night
+Makkah Premium
+Minimal White
+Soft Green
+Blue Quranic
+
+Since your code will use dynamic theme tokens, you can add new themes later without rewriting UI.
+
+This is important for premium feel.
+
+16. Widgets
+
+Very useful future feature.
+
+Home screen widgets:
+
+Today’s prayer progress
+Dhikr counter
+Next prayer
+Today’s amal checklist
+Dua of the day
+
+This increases daily retention.
+
+17. Family / Group Amal
+
+Later, you can add:
+
+Family prayer goal
+Friends dhikr challenge
+Ramadan group progress
+Parent-child Islamic habit tracker
+
+Example:
+
+Family Goal: Everyone reads Surah Mulk tonight.
+
+This can make the app viral.
+
+18. Ramadan Mode
+
+Special Ramadan mode can include:
+
+fasting tracker
+suhoor reminder
+iftar reminder
+taraweeh tracker
+Quran khatam planner
+daily Ramadan duas
+sadaqah goal
+Laylatul Qadr checklist
+
+This can bring huge seasonal growth.
+
+19. Friday / Jummah Mode
+
+Every Friday, app can show:
+
+Read Surah Kahf
+Send durood
+Make dua before Maghrib
+Prepare for Jummah
+Give sadaqah
+
+This is simple but very useful.
+
+20. One App for Complete Islamic Self-Discipline
+
+Your strongest tagline can be:
+
+Track your prayers, build daily amals, remember Allah, and improve yourself one day at a time.
+
+Or:
+
+Your complete Islamic habit and amal companion.
+Final Unique Feature List
+
+Your app’s best unique features should be:
+
+1. Fully dynamic custom amal tracker
+2. Detailed prayer tracker with Fard, Sunnah, Jamaat, late, and Kaza
+3. Kaza prayer recovery manager
+4. Gunah resistance tracker
+5. Smart Islamic routine builder
+6. Contextual Quran/Hadith motivation
+7. Dua card library with add-to-routine feature
+8. Dynamic reminder system
+9. Beginner routine templates
+10. Mercy-based streak system
+11. AI amal assistant
+12. AI dua finder
+13. Weekly self-reflection summary
+14. Theme engine with premium Islamic themes
+15. Ramadan and Jummah special modes
+
+The biggest uniqueness is this:
+
+Most Islamic apps give content. Your app should help users turn Islamic content into daily action.
+
+
+App has multiple themes 
+and each and and everyt color/style/data 
+must be dynamic no hardcoded things........

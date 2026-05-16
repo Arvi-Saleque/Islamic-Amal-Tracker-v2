@@ -1,0 +1,129 @@
+# Amal Tracker Deep Research
+
+## Product thesis and rebuild goal
+
+The market already proves there is demand for multiple kinds of Islamic apps, but it is fragmented by job-to-be-done. Muslim Pro has become a broad companion app with prayer times, Quran, widgets, custom themes, community features, and an AI chatbot. Pillars emphasizes prayer, privacy, and an ad-free experience. Quranly focuses much more narrowly on habit formation around Qur’an reading, with daily streaks and a weekly tracker. That combination shows users value utility, privacy, and habit-building, but they are usually getting them from different product philosophies rather than from one deeply personalized system. citeturn21view14turn21view11turn21view13
+
+That creates a strong opening for **Amal Tracker**. The strongest version of this app is not simply another prayer-times app and not simply another Quran habit app. It should be a **personalization-first worship operating system**: one place where salah, sunnah and nafl prayers, dhikr, Quran reading, duas, daily habits like miswak, and even private muhasabah or “gunah” reflection all sit on top of one flexible tracker engine. If you rebuild it that way, every future feature becomes a new configuration of the same platform rather than a one-off hard-coded screen. citeturn21view14turn21view13turn22view1turn19view0
+
+Since you already have roughly 1,000 users and want to grow much further, the rebuild should optimize for modularity, velocity, and correctness before distributed complexity. Flutter’s own architecture guidance is written for feature-rich apps with growing teams, while both Martin Fowler and Microsoft explicitly warn that microservices introduce significant operational complexity. For a target on the order of 100,000 users, a **well-structured modular monolith with asynchronous workers** is the most sensible starting point. citeturn22view1turn25view6turn20view1turn20view2
+
+## Feature set the rebuilt app should have
+
+The most important product decision is structural: do **not** build separate hard-coded logic for “prayer page,” “dhikr page,” “reading page,” “dua page,” and “gunah page.” Build a small set of tracking primitives, then let each section become a specialized view over those primitives. That approach is how you stay dynamic without losing clarity.
+
+| Tracker primitive | What it should handle | Examples |
+| --- | --- | --- |
+| Enum state | A status chosen from a small list | Fajr prayed with jama'ah, prayed alone, qada, missed |
+| Boolean completion | Done / not done | Surah al-Mulk, Ishraq, Tahajjud |
+| Counter | Integer target and progress | Miswak 5 times, dhikr count, durood count |
+| Duration | Time-based tracking | Quran reading minutes, study minutes |
+| Numeric | Flexible measurable target | Pages read, ayat reviewed, duas completed |
+| Text or reflection | Private journaling and notes | Muhasabah, repentance notes, triggers |
+| Collection | Reusable grouped items | Morning duas pack, travel duas pack, Ramadan routine |
+
+For **prayer tracking**, each obligatory prayer should support richer status than a checkbox. At minimum, use states such as prayed on time, with congregation, without congregation, qada, missed, and optional note. Sunnah, witr, tahajjud, ishraq, chasht or duha, Surah al-Mulk, and similar practices can use boolean or count-based tracking depending on the item. Prayer-time settings must let users choose calculation method and location behavior, because prayer timings vary by method and geography; AlAdhan notes that methods differ by Fajr and Isha angles and even country-specific adjustments can shift results by a few minutes, while Pillars explicitly attributes timetable differences to calculation method or location. A “one timing fits all” model will create trust problems very quickly. citeturn19view4turn22view10turn21view12
+
+For **content and motivation**, separate canonical religious content from user-authored content. Quran Foundation’s content APIs expose verses, translations, tafsir, audio, and search, and its user-related APIs explicitly include notes, bookmarks, goals, streaks, and reading sessions. Sunnah.com also provides a developer API, but it states that the API currently exposes only a portion of its data while manual checks continue. That means you should keep your own reviewed ingestion layer and source metadata rather than depending blindly on third-party live calls for every card shown in the app. citeturn21view8turn21view10turn21view9
+
+Your **Dua** section should behave more like a pack builder than a static list. Users should be able to create a dua “collection,” open a detailed view, keep adding items, reorder them, annotate them, decide when they should appear, and optionally attach reminders. This becomes much more powerful if default packs come with references and translations, while user-created packs can mix canonical duas with custom notes. That is the right place for the “cart-like” interaction you described.
+
+Widgets and lightweight habit surfaces should be part of the initial scope, not an afterthought. Quranly uses daily streaks and a weekly tracker to reinforce consistency. Muslim Pro’s current widget system includes prayer-time widgets with tracking, Quran widgets, dua widgets, tasbih widgets, and daily inspiration. In other words, users are already trained by the category to expect home-screen and lock-screen access to routines and progress. Amal Tracker should meet that expectation, but with more personalization and less clutter. citeturn21view13turn27view0turn27view1
+
+Your **reminder system** should have three classes of reminders: prayer-relative reminders, calendar or time-based reminders, and custom rule-based reminders. Prayer-relative means things like “10 minutes before Asr” or “15 minutes after Maghrib.” Calendar-based means things like “every morning after wake-up” or “every Friday after Jumu’ah.” Rule-based means things like “if I miss Fajr, remind me after sunrise to review my morning routine.” Technically, reminders must be designed around mobile platform realities. Apple’s local notification model lets the system deliver scheduled local notifications even when the app is not running. Android is stricter: exact alarms require special user-granted access, and repeating alarms are inexact. That means you need a daily re-scheduling strategy, a permission explainer, and a notification health-check page. Firebase Cloud Messaging then covers server-driven notifications, campaigns, and cross-device sync. citeturn21view1turn20view10turn18search5turn21view2
+
+The app should also be **offline-first**. Flutter’s architecture guidance for offline-first apps recommends repositories as the single source of truth across local and remote data sources, and SQLite is both reliable and ACID while Flutter provides first-party guidance for using it. That matters because daily worship tracking is one of the worst places to lose user trust through sync failures. If someone checks off Fajr while offline, that action should feel final and safe, then sync when connectivity returns. citeturn19view1turn20view9turn22view9
+
+For the **gunah or muhasabah** section, I strongly recommend a privacy-first design. This area should be opt-in, private by default, and optionally local-only. If cloud sync exists, it should be clearly explained and ideally protected with encryption keys stored in platform-secure key stores such as iOS Keychain and Android Keystore. Pillars is useful here as a product signal: it markets privacy directly and says location-based prayer calculations happen on-device rather than being sent to its servers. For a sensitive reflection section, that philosophy is a real differentiator, not just a technical detail. citeturn21view11turn16search0turn22view13
+
+## Unique features worth building
+
+The most distinctive feature you can build is a **user-defined worship graph**. Today’s leading apps tend to excel at either broad utilities or one specific routine. Amal Tracker can stand out by letting users define their own categories, labels, wording, targets, and schedules while still preserving strong analytics under the hood. In practical terms, that means a person can create “Morning routine,” “Work-break dhikr,” “Friday prep,” “Ramadan night plan,” or “Private repentance plan” without asking you to ship new code. That is much harder to copy than simply adding another dua library or another tasbih screen. citeturn21view14turn21view11turn21view13
+
+A second standout feature is a **restorative muhasabah vault** rather than a shame-based “sin counter.” If the product literally tracks “gunah,” its language and UX should still push the user toward tawbah, recovery, and consistency rather than guilt gamification. A private note could trigger a related dua pack, a relevant ayah or hadith card, or a gentle reminder plan. That creates a feedback loop between tracking, content, and healing. It also fits a privacy-first positioning that current prayer apps have only partially explored. citeturn21view11turn21view8turn21view9
+
+A third unique feature is a **notification diagnostics center**. This sounds small, but it will save support cost and improve trust. Pillars’ support content shows that reminder problems often come from Do Not Disturb, battery optimization, app inactivity, or disabled per-prayer settings. Android’s alarm and notification rules add another layer of complexity. If Amal Tracker can detect the likely problem and walk the user through fixing it, you turn one of the highest-friction parts of religious apps into a strength. citeturn21view12turn20view10turn18search16turn18search9
+
+A fourth differentiator should be your **theme system**. Material Design treats design tokens as the building blocks of UI, and Flutter supports app-wide theming plus `ThemeExtension` for custom additions to `ThemeData`. If you define semantic tokens for color, type, spacing, motion, and iconography from the start, you can add dark mode, Ramadan themes, premium color packs, accessibility-first themes, and sponsor or regional skins without rewriting screens or scattering hard-coded constants. Firebase Remote Config and Firebase A/B Testing are then a strong fit for safely rolling out theme experiments, onboarding variants, and notification-copy changes without forcing app updates. citeturn14search0turn19view10turn22view2turn21view5turn22view11
+
+## Recommended technology stack and why
+
+**Mobile client: Flutter.** Flutter describes itself as a portable UI toolkit for natively compiled apps from a single codebase, and its own architecture documentation is explicitly aimed at scalable, feature-rich apps with growing teams. Its theming model, `ThemeData`, Material 3 support, and `ThemeExtension` give you exactly the kind of “no raw hard-coded colors, fonts, or themes” foundation you asked for. For this app, Flutter is the best default because the product is UI-heavy, highly stateful, and will likely need multiple branded themes over time. citeturn22view0turn22view1turn19view0turn22view2turn22view3turn19view10
+
+**Best alternative on the client: React Native with Expo.** If your team is already very strong in JavaScript and TypeScript, React Native plus Expo is the strongest alternative. Expo documents a single JavaScript or TypeScript project that runs natively across devices, and React Native’s new architecture is production-ready and enabled by default from 0.76 onward. I still would not choose it first unless that team-skills advantage is decisive, because your product requirements emphasize persistent design-system control and a single long-lived UI foundation, which is where Flutter fits especially well. citeturn22view6turn22view5turn22view4
+
+**Application API: NestJS as a modular monolith.** NestJS describes itself as an efficient, scalable Node.js framework with full TypeScript support. That matters because your backend will do much more than CRUD. It will enforce tracker rules, create daily schedules, handle imports, manage content permissions, orchestrate reminders, and broker AI tool calls. A modular monolith in NestJS gives you strong module boundaries without paying the distributed-systems tax too early. citeturn20view0turn20view1turn20view2
+
+**Core data platform: PostgreSQL, ideally managed through Supabase at first.** Supabase bundles Postgres, Auth, Storage, Realtime, and Edge Functions, which is a great managed base for a small team. PostgreSQL is the right core database because your domain is both relational and dynamic: users, custom categories, item definitions, prayer logs, dua collections, reminders, and source cards all relate to one another, but some fields must remain flexible. PostgreSQL gives you `jsonb`, generated columns, full-text search, GIN indexes, and row-level security. Supabase also strongly recommends RLS on exposed schemas, which is crucial if any client-facing tables are directly accessible. citeturn22view7turn19view2turn19view3turn20view8turn7search3turn20view7turn25view3turn25view4
+
+**On-device persistence: SQLite.** Flutter documents SQLite usage directly, and SQLite itself describes its engine as heavily tested, highly reliable, and ACID-compliant. That makes it the correct local source of truth for check-ins, pending sync actions, cached schedules, and private notes. If you later need advanced local-first multi-device sync, you can layer additional sync tooling on top, but SQLite should still remain the local foundation. citeturn22view9turn20view9turn8search5
+
+**Search: PostgreSQL full-text first, vector search second.** For exact matching of duas, tags, and custom labels, PostgreSQL full-text search is excellent and GIN is the preferred text-search index type. For meaning-based search across user notes and curated content, add pgvector or a hosted retrieval layer. Supabase’s semantic and hybrid-search guidance is useful here because hybrid search combines exact keyword matches with semantic understanding, which is a very strong fit for Islamic content where users may search by theme, wording, transliteration, or approximate memory rather than exact text. citeturn20view7turn25view3turn22view8turn25view1turn20view6
+
+**Jobs and background orchestration: Redis plus BullMQ.** BullMQ is a Redis-backed queue system designed for robust background work, and Redis itself is suited for caching, queues, and event processing. You will need this for daily schedule generation, reminder fanout, digest creation, streak recalculation, content ingestion, and AI embedding refresh jobs. This is one of the most important scale decisions because it prevents the mobile app and API from carrying expensive work inline. citeturn20view4turn4search8
+
+**Notifications, analytics, and experimentation: Firebase.** Even if your main data platform is Postgres, Firebase is still a very good companion stack. FCM is a cross-platform messaging system for reliable notification delivery, topic messaging is useful for language or campaign segmentation, Remote Config lets you change app behavior and appearance without a new release, A/B Testing works with both Remote Config and Messaging, and Google Analytics gives usage and engagement insight. This hybrid approach is common sense here: use the best tool for the job instead of forcing one vendor to solve everything. citeturn21view2turn21view3turn21view5turn21view15turn22view11turn21view6
+
+**Observability: Sentry plus OpenTelemetry.** Sentry’s Flutter SDK automatically reports errors and performance data, while OpenTelemetry provides a vendor-neutral framework for traces, metrics, and logs. That combination gives you both developer-friendly crash visibility and long-term infrastructure observability. When you start handling reminders and background jobs at scale, this stops being optional. citeturn21view7turn20view5
+
+**Admin and CMS: Next.js.** You will need an internal tool for reviewing ayah and hadith cards, managing default templates, support workflows, and push experiments. Next.js describes itself as a full-stack React framework, which makes it a strong fit for internal admin work. If you want a customizable UI foundation rather than a locked component library, shadcn/ui is intentionally positioned as a foundation for building your own component system. citeturn17search1turn17search3turn17search8
+
+## System design and architecture for scale
+
+Begin with a **modular monolith, event-driven where it matters**. Fowler’s “monolith first” argument and Microsoft’s microservices trade-off guidance both fit your situation well: start with clear internal module boundaries, not network boundaries. Then use asynchronous events and workers for all high-latency or high-volume side effects. AWS’s event-driven guidance is useful here because it emphasizes decoupled producers and consumers that can be scaled independently, which is exactly what you want for reminders, AI jobs, and content processing. citeturn20view1turn20view2turn20view3
+
+```text
+Flutter app
+  ├─ View + ViewModel feature modules
+  ├─ Local SQLite cache
+  ├─ Local notification scheduler
+  └─ Sync/API client
+
+NestJS modular monolith
+  ├─ Auth and profile
+  ├─ Tracker domain
+  ├─ Prayer and schedule domain
+  ├─ Reminder domain
+  ├─ Dua and content domain
+  ├─ Analytics domain
+  └─ AI orchestration domain
+
+Core platform
+  ├─ PostgreSQL
+  ├─ Supabase Auth / Storage / Realtime
+  ├─ Redis + BullMQ workers
+  ├─ FCM / APNs
+  ├─ Search indexes / pgvector
+  └─ Admin CMS
+```
+
+Inside that architecture, split the domain into **definitions** and **events**. Definitions are the user-created or system-created items: a prayer setting, a custom dhikr target, a Quran plan, a dua pack, or a reflection category. Events are the logs: “Fajr prayed with congregation,” “miswak count +1,” “read 4 pages,” “added private note,” “reminder snoozed,” and so on. That split is crucial because definitions are flexible and editable, while logs should be append-friendly and reliable for analytics. PostgreSQL’s `jsonb` fields let each definition carry dynamic properties, while generated columns and indexed text-search fields help reporting and search remain fast even though the front-end is highly customizable. RLS then ensures each user sees only their own rows. citeturn20view8turn7search3turn25view3turn25view4turn19view3
+
+For prayer times specifically, calculate schedules with a well-tested library such as Adhan and store the day’s computed times plus the method used. That gives you determinism, offline resilience, and auditability when users ask why a prayer time differs. Recompute daily or when location or method changes, then schedule the next notification set from those stored results. This avoids constant recalculation in the UI and makes debugging much easier. Because official app support content shows users often run into notification issues caused by DND, battery optimization, or inactive app states, store a “notification health” status alongside reminder settings and expose a diagnostics screen. citeturn22view10turn19view4turn21view12
+
+On the scaling path, split **workers first**, not the CRUD API first. Your first extracted workloads should be reminder generation, push delivery, search indexing, embedding generation, reporting digests, and content ingestion. That is where queues and event fanout pay off. AWS’s event-driven architecture guidance and BullMQ’s Redis-backed queue model both support this pattern well. Keep the main application logic in one codebase until a real bottleneck justifies extraction. citeturn20view3turn20view4
+
+Finally, plan operations from the start. OpenTelemetry is designed to emit traces, metrics, and logs, and Sentry adds mobile crash and performance visibility. Google Analytics is useful for product questions such as onboarding completion, reminder opt-in, first-week retention, streak survival, and which sections actually drive repeat opens. This is the difference between “an app that works” and “a product you can improve intentionally.” citeturn20view5turn21view7turn21view6
+
+## AI agent opportunities and guardrails
+
+Yes, there is a very real opportunity to use an AI agent in Amal Tracker, but it should be introduced as a **bounded assistant**, not as an unquestionable religious authority. The category already shows appetite for AI-assisted Islamic experiences: Muslim Pro publicly promotes an AI chatbot grounded in Quran and authentic hadith. The opportunity for Amal Tracker is to do something more practical and more disciplined: use AI to reduce setup friction, surface the right content, and personalize routines around the user’s own data. citeturn21view14turn9search22turn9search24
+
+The most valuable AI use cases are these:
+
+- **A setup agent** that turns natural language into structured tracker items. A user could write, “Track 100 durood after Fajr every day and remind me if I miss it,” and the model could return a clean JSON object for category, target type, schedule, and reminder rules using Structured Outputs. OpenAI’s Structured Outputs and function-calling tools are built for exactly this kind of schema-constrained action. citeturn19view6turn19view7
+- **A source-grounded knowledge agent** that searches only your reviewed corpus of ayat, hadith, duas, and app content rather than improvising from memory. OpenAI’s file search and retrieval tools, plus embeddings and vector stores, are designed for semantic search over curated knowledge bases, and PostgreSQL plus pgvector or Supabase hybrid search can provide the same pattern in your own stack. citeturn19view5turn26view3turn26view2turn22view8turn20view6
+- **A personal coaching agent** that reads the user’s streaks, misses, and settings through safe tool calls, then suggests next actions such as “reduce this target,” “move this reminder,” or “bundle these duas into one routine.” Function calling is specifically meant to give models access to external data and actions outside their training data. citeturn19view7
+- **An internal ops agent** for your team that drafts reminder copy, tags new content, summarizes support issues, and proposes experiments. This becomes even more useful when paired with Remote Config and A/B Testing for quick iteration. citeturn21view5turn22view11turn24view0
+
+For model selection, keep the expensive reasoning models away from routine tasks. OpenAI’s current docs recommend a flagship model for complex reasoning and smaller variants for lower-latency, lower-cost workloads. In practice, that means using a smaller model for natural-language setup, tagging, and summaries, and reserving a higher-end reasoning model for premium, source-grounded Q&A or deeper planning tasks. citeturn26view1
+
+The guardrails matter at least as much as the features. OpenAI’s guidance is explicit about moderation, adversarial testing, and human oversight, and its guardrails guidance explicitly supports automatic validation plus human review. In Amal Tracker, that should translate into five rules: the AI should only answer from reviewed sources for religious content; it should always show citations or references when quoting Islamic material; it should never present itself as a mufti or scholar; it should use moderation and escalation paths for sensitive or unsafe user inputs; and any high-stakes content workflow should remain reviewable by a human. The right mental model is “assistant with tools and sources,” not “oracle.” citeturn26view0turn19view8turn19view6
+
+## Final recommendation
+
+The right overall idea is to rebuild Amal Tracker as **one dynamic ibadah engine with multiple specialized experiences on top of it**, not as a collection of hard-coded Islamic mini-apps. Use Flutter for the main app, NestJS for a modular monolith API, PostgreSQL as the source of truth, Supabase for managed platform services, SQLite for offline reliability, Redis and BullMQ for background work, Firebase for notifications and experimentation, and a small Next.js admin for content and operations. That stack gives you speed now, clean extension points later, and a path to scale without premature complexity. citeturn22view0turn20view0turn22view7turn22view9turn20view4turn21view2turn21view5turn17search1
+
+If I were sequencing this rebuild, I would do it in three waves. **Foundation wave:** ship the tracker engine, prayer times, dynamic categories, reminders, offline-first sync, and a token-based theme system. **Scale wave:** add widgets, admin tooling, curated content ingestion, analytics, experiments, and worker-based background jobs. **AI wave:** add natural-language setup first, then a citation-grounded assistant over your curated corpus, and only later deeper personalization once you have enough clean event data to make it useful. citeturn19view1turn14search0turn21view13turn27view0turn19view5turn26view3
+
+Assuming your “1 lakh users” target means roughly 100,000 registered users or normal mobile active-user patterns rather than 100,000 simultaneous live users, this architecture is enough. If you instead mean very high real-time concurrency, you would revisit regional deployment, queue partitioning, and database topology earlier. But for the problem you described, the biggest success factor is not exotic infrastructure. It is whether you build the app around a durable, dynamic worship data model from day one. That is what will let Amal Tracker keep growing without another rebuild.
