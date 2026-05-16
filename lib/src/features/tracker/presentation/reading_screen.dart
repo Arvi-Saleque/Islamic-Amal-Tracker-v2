@@ -87,7 +87,6 @@ class ReadingScreen extends ConsumerWidget {
     final reminders = ref.watch(readingReminderRulesProvider);
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

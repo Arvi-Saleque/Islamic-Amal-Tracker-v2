@@ -71,7 +71,6 @@ class PrayerScreen extends ConsumerWidget {
     final logs = ref.watch(prayerScreenLogsProvider(selectedDate));
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

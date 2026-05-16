@@ -36,7 +36,6 @@ class KazaScreen extends ConsumerWidget {
     final kazaLogs = ref.watch(kazaLogsForDateProvider(selectedDate));
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: trackers.when(
           data: (trackerList) => kazaLogs.when(

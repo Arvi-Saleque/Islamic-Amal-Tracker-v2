@@ -89,7 +89,6 @@ class ReflectionScreen extends ConsumerWidget {
     final reminders = ref.watch(reflectionReminderRulesProvider);
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

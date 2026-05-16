@@ -99,7 +99,6 @@ class DhikrScreen extends ConsumerWidget {
     final reminders = ref.watch(dhikrReminderRulesProvider);
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

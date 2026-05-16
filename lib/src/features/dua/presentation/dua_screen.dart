@@ -93,7 +93,6 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
 
     return Scaffold(
-      backgroundColor: context.tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

@@ -29,7 +29,6 @@ class ReportsScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return Scaffold(
-      backgroundColor: tokens.surfaceMuted,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
