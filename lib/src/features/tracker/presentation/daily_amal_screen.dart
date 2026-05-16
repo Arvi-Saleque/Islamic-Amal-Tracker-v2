@@ -193,75 +193,26 @@ class _DailyAmalHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final canPop = Navigator.of(context).canPop();
 
-    Widget circleButton({
-      required IconData icon,
-      required VoidCallback onPressed,
-      String? tooltip,
-    }) {
-      return Material(
-        color: colorScheme.surface,
-        shape: const CircleBorder(),
-        elevation: 0,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: 20, color: colorScheme.onSurface),
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 44,
-          height: 44,
-          child: canPop
-              ? circleButton(
-                  icon: Icons.arrow_back_rounded,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                )
-              : null,
-        ),
-        Expanded(
-          child: Column(
-            children: [
-              Text(
-                l10n.amal,
-                textAlign: TextAlign.center,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: tokens.amal,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.amalSubtitle,
-                textAlign: TextAlign.center,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-        circleButton(icon: Icons.tune_rounded, onPressed: onMenuPressed),
-      ],
+    return PremiumScreenHeader(
+      title: l10n.amal,
+      subtitle: l10n.amalSubtitle,
+      icon: Icons.checklist_rounded,
+      accent: tokens.amalAccent,
+      leading: canPop
+          ? PremiumSquareIconButton(
+              icon: Icons.arrow_back_rounded,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+            )
+          : null,
+      trailing: PremiumSquareIconButton(
+        icon: Icons.tune_rounded,
+        tooltip: l10n.manageCategories,
+        onPressed: onMenuPressed,
+      ),
     );
   }
 }
@@ -461,7 +412,9 @@ class _TimelineAmalItem extends StatelessWidget {
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isFirst ? Colors.transparent : tokens.outlineSubtle,
+                    color: isFirst
+                        ? tokens.cardBackground.withValues(alpha: 0)
+                        : tokens.outlineSubtle,
                   ),
                 ),
                 _TimelineCheck(
@@ -471,7 +424,9 @@ class _TimelineAmalItem extends StatelessWidget {
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isLast ? Colors.transparent : tokens.outlineSubtle,
+                    color: isLast
+                        ? tokens.cardBackground.withValues(alpha: 0)
+                        : tokens.outlineSubtle,
                   ),
                 ),
               ],
@@ -707,235 +662,30 @@ class _DailyAmalProgressHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final progress = total == 0 ? 0.0 : completed / total;
     final percent = (progress * 100).round();
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [colorScheme.surface, tokens.surfaceMuted],
+    return PremiumProgressCard(
+      title: l10n.todaysProgress,
+      subtitle: l10n.amongTotalAmal(total),
+      progress: progress,
+      icon: Icons.checklist_rounded,
+      accent: tokens.amalAccent,
+      valueLabel: '$percent%',
+      metrics: [
+        PremiumMetricChip(
+          icon: Icons.check_circle_outline_rounded,
+          label: l10n.completed,
+          value: '$completed/$total',
+          color: tokens.amalAccent,
         ),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.amal.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.amal.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Decorative mosque silhouette on the right
-          Positioned(
-            right: -8,
-            top: -8,
-            bottom: -8,
-            child: Opacity(
-              opacity: 0.18,
-              child: Icon(Icons.mosque_rounded, size: 140, color: tokens.amal),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  l10n.todaysProgress,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.titleSmall?.copyWith(
-                                    color: colorScheme.onSurface,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 14,
-                                color: tokens.amal,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          RichText(
-                            text: TextSpan(
-                              style: textTheme.displaySmall?.copyWith(
-                                color: tokens.amal,
-                                fontWeight: FontWeight.w900,
-                                height: 1.0,
-                              ),
-                              children: [
-                                TextSpan(text: '$completed'),
-                                TextSpan(
-                                  text: '/$total ',
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    color: tokens.amal.withValues(alpha: 0.65),
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: l10n.completed,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.amongTotalAmal(total),
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 132),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '$percent%',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.displaySmall?.copyWith(
-                              color: tokens.amal,
-                              fontWeight: FontWeight.w900,
-                              height: 1.0,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  l10n.onPathOfPleasure,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.end,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.favorite_border_rounded,
-                                size: 14,
-                                color: tokens.amal,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _GradientProgressBar(progress: progress),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GradientProgressBar extends StatelessWidget {
-  const _GradientProgressBar({required this.progress});
-
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final clamped = progress.clamp(0.0, 1.0);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return SizedBox(
-          height: 16,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Track
-              Container(
-                height: 10,
-                margin: const EdgeInsets.symmetric(vertical: 3),
-                decoration: BoxDecoration(
-                  color: tokens.outlineSubtle,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-              ),
-              // Fill
-              FractionallySizedBox(
-                widthFactor: clamped,
-                child: Container(
-                  height: 10,
-                  margin: const EdgeInsets.symmetric(vertical: 3),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        tokens.amal.withValues(alpha: 0.85),
-                        tokens.amal,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                ),
-              ),
-              // Star marker
-              if (clamped > 0)
-                Positioned(
-                  left: (width * clamped) - 10,
-                  top: -2,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Theme.of(context).colorScheme.surface,
-                      border: Border.all(color: tokens.amal, width: 2),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.star_rounded,
-                      size: 12,
-                      color: tokens.amal,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+        PremiumMetricChip(
+          icon: Icons.favorite_border_rounded,
+          label: l10n.onPathOfPleasure,
+          color: tokens.secondaryAccent,
+        ),
+      ],
     );
   }
 }
@@ -997,74 +747,15 @@ class _AddAmalPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(40),
-        onTap: onPressed,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                tokens.amal,
-                Color.lerp(tokens.amal, colorScheme.onSurface, 0.14) ??
-                    tokens.amal,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(40),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.amal.withValues(alpha: 0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: 14,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.auto_awesome_rounded,
-                  color: colorScheme.onPrimary,
-                  size: 18,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colorScheme.onPrimary.withValues(alpha: 0.20),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.add_rounded,
-                    color: colorScheme.onPrimary,
-                    size: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return SizedBox(
+      width: double.infinity,
+      child: PremiumPillButton(
+        label: label,
+        onPressed: onPressed,
+        accentColor: tokens.primaryAccent,
+        leadingIcon: Icons.auto_awesome_rounded,
+        trailingIcon: Icons.add_rounded,
       ),
     );
   }
@@ -1146,7 +837,9 @@ class _CategoryPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(40),
             border: Border.all(
-              color: selected ? Colors.transparent : tokens.outlineSubtle,
+              color: selected
+                  ? tokens.cardBackground.withValues(alpha: 0)
+                  : tokens.outlineSubtle,
             ),
             boxShadow: [
               if (!selected)

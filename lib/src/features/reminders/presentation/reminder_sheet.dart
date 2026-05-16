@@ -5,6 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../data/reminder_notification_service.dart';
 import '../data/reminder_repository.dart';
 
@@ -52,6 +53,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -64,10 +66,9 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: widget.accentColor.withValues(alpha: 0.12),
-                  foregroundColor: widget.accentColor,
-                  child: Icon(widget.icon),
+                PremiumRoundIconBadge(
+                  icon: widget.icon,
+                  accent: widget.accentColor,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -96,13 +97,25 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.schedule_rounded),
-              title: Text(l10n.reminderTime),
-              subtitle: Text(_selectedTime.format(context)),
-              trailing: const Icon(Icons.chevron_right_rounded),
+            PremiumCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
               onTap: _pickTime,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.schedule_rounded,
+                  color: widget.accentColor,
+                ),
+                title: Text(l10n.reminderTime),
+                subtitle: Text(_selectedTime.format(context)),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: tokens.textSecondary,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -117,15 +130,17 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                FilterChip(
-                  label: Text(l10n.everyDay),
+                PremiumCategoryChip(
+                  label: l10n.everyDay,
                   selected: _selectedDays.isEmpty,
                   onSelected: (_) => setState(_selectedDays.clear),
+                  accent: widget.accentColor,
                 ),
                 for (var day = DateTime.monday; day <= DateTime.sunday; day++)
-                  FilterChip(
-                    label: Text(_weekdayLabel(context, day)),
+                  PremiumCategoryChip(
+                    label: _weekdayLabel(context, day),
                     selected: _selectedDays.contains(day),
+                    accent: widget.accentColor,
                     onSelected: (selected) {
                       setState(() {
                         if (selected) {

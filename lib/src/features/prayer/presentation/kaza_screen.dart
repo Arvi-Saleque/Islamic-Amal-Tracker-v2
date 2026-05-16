@@ -6,6 +6,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../data/kaza_repository.dart';
 
 final _selectedKazaDateProvider =
@@ -132,57 +133,19 @@ class _KazaHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return Row(
-      children: [
-        IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          color: colorScheme.onSurface,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: tokens.prayer.withValues(alpha: 0.12),
-            border: Border.all(color: tokens.prayer.withValues(alpha: 0.35)),
-          ),
-          child: SizedBox(
-            width: 52,
-            height: 52,
-            child: Icon(
-              Icons.history_edu_rounded,
-              color: tokens.prayer,
-              size: 28,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.kazaManager,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              Text(
-                l10n.kazaManagerSubtitle,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return PremiumScreenHeader(
+      title: l10n.kazaManager,
+      subtitle: l10n.kazaManagerSubtitle,
+      icon: Icons.history_edu_rounded,
+      accent: tokens.prayerAccent,
+      leading: PremiumSquareIconButton(
+        icon: Icons.arrow_back_ios_new_rounded,
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () => Navigator.of(context).pop(),
+        color: tokens.prayerAccent,
+      ),
     );
   }
 }
@@ -977,7 +940,12 @@ class _KazaLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
+      ),
+    );
   }
 }
 
@@ -988,30 +956,17 @@ class _KazaErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Center(child: Text(message, style: textTheme.bodyMedium));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: PremiumErrorCard(message: message),
+      ),
+    );
   }
 }
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 
 Widget _panelCard(BuildContext context, {required Widget child}) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      border: Border.all(color: tokens.outlineSubtle),
-      boxShadow: [
-        BoxShadow(
-          color: colorScheme.shadow.withValues(alpha: 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
-    child: child,
-  );
+  return PremiumCard(padding: EdgeInsets.zero, child: child);
 }

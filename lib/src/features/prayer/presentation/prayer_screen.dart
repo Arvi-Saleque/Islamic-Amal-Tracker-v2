@@ -112,79 +112,13 @@ class _PrayerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 116),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            child: Icon(
-              Icons.architecture_rounded,
-              size: 118,
-              color: tokens.prayer.withValues(alpha: 0.08),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tokens.prayer.withValues(alpha: 0.12),
-                  border: Border.all(
-                    color: tokens.prayer.withValues(alpha: 0.35),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: SizedBox(
-                  width: 76,
-                  height: 76,
-                  child: Icon(
-                    Icons.mosque_rounded,
-                    color: tokens.prayer,
-                    size: 40,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.prayer,
-                      style: textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.prayerSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return PremiumScreenHeader(
+      title: l10n.prayer,
+      subtitle: l10n.prayerSubtitle,
+      icon: Icons.mosque_rounded,
+      accent: tokens.prayerAccent,
     );
   }
 }
@@ -197,75 +131,19 @@ class _PrayerDateSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return DecoratedBox(
-      decoration: _panelDecoration(context, glow: false),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          children: [
-            _SquareIconButton(
-              icon: Icons.chevron_left_rounded,
-              tooltip: l10n.previousDay,
-              onPressed: () =>
-                  ref.read(selectedPrayerDateProvider.notifier).previousDay(),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.calendar_month_rounded,
-                        color: tokens.warning,
-                        size: 22,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Flexible(
-                        child: Text(
-                          isToday ? l10n.today : _shortDate(date),
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleLarge?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _longDate(context, date),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (!isToday)
-                    TextButton(
-                      onPressed: () =>
-                          ref.read(selectedPrayerDateProvider.notifier).today(),
-                      child: Text(l10n.goToToday),
-                    ),
-                ],
-              ),
-            ),
-            _SquareIconButton(
-              icon: Icons.chevron_right_rounded,
-              tooltip: l10n.nextDay,
-              onPressed: () =>
-                  ref.read(selectedPrayerDateProvider.notifier).nextDay(),
-            ),
-          ],
-        ),
-      ),
+    return PremiumDateSwitcher(
+      label: isToday ? l10n.today : _shortDate(date),
+      sublabel: _longDate(context, date),
+      previousTooltip: l10n.previousDay,
+      nextTooltip: l10n.nextDay,
+      onPrevious: () =>
+          ref.read(selectedPrayerDateProvider.notifier).previousDay(),
+      onNext: () => ref.read(selectedPrayerDateProvider.notifier).nextDay(),
+      showTodayButton: !isToday,
+      todayLabel: l10n.goToToday,
+      onToday: () => ref.read(selectedPrayerDateProvider.notifier).today(),
     );
   }
 }
@@ -440,14 +318,9 @@ class _PrayerProgressCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: LinearProgressIndicator(
-                    minHeight: 10,
-                    value: progress,
-                    color: tokens.prayer,
-                    backgroundColor: tokens.outlineSubtle,
-                  ),
+                PremiumProgressBar(
+                  progress: progress,
+                  color: tokens.progressFill,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Wrap(
@@ -625,7 +498,7 @@ class _PrayerLogCard extends ConsumerWidget {
         statusColor: statusColor,
       ),
       child: Material(
-        color: Colors.transparent,
+        color: context.tokens.cardBackground.withValues(alpha: 0),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onSelected,
@@ -1253,7 +1126,7 @@ class _SegmentItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected
                 ? color.withValues(alpha: 0.14)
-                : Colors.transparent,
+                : context.tokens.cardBackground.withValues(alpha: 0),
             border: BorderDirectional(
               end: BorderSide(
                 color: colorScheme.outline.withValues(alpha: 0.14),
@@ -1468,19 +1341,18 @@ Future<void> _showPrayerNoteSheet(
 }
 
 BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
-  final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
 
   return BoxDecoration(
-    color: colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.prayer.withValues(alpha: 0.35)),
+    color: tokens.cardBackground,
+    borderRadius: BorderRadius.circular(tokens.panelRadius),
+    border: Border.all(color: tokens.borderColor),
     boxShadow: glow
         ? [
             BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+              color: tokens.shadowColor.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
             ),
           ]
         : null,

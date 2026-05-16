@@ -1,615 +1,146 @@
-/// Shared premium widget library.
-///
-/// Every widget here reads colours exclusively from
-///   - [Theme.of(context).colorScheme]
-///   - [context.tokens]  (AppThemeTokens extension)
-///
-/// No raw [Color] literals appear in this file.  All screens should use
-/// these widgets instead of maintaining per-screen duplicates.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme_tokens.dart';
 
-// ─── Panel / Card ────────────────────────────────────────────────────────────
-
-/// A surface card with a consistent border, radius and subtle drop-shadow.
-///
-/// Use [accent] to tint the border with a section colour; omit it for a
-/// purely neutral border ([tokens.outlineSubtle]).
-class PremiumCard extends StatelessWidget {
-  const PremiumCard({
-    required this.child,
+class PremiumPageScaffold extends StatelessWidget {
+  const PremiumPageScaffold({
     super.key,
-    this.accent,
-    this.padding = const EdgeInsets.all(AppSpacing.lg),
-    this.borderWidth = 1.0,
-    this.glow = false,
-  });
+    this.header,
+    this.children,
+    this.child,
+    this.padding,
+    this.bottomPadding = 96,
+    this.safeArea = true,
+  }) : assert(
+         children != null || child != null,
+         'PremiumPageScaffold needs children or child.',
+       );
 
-  final Widget child;
-  final Color? accent;
-  final EdgeInsetsGeometry padding;
-  final double borderWidth;
-
-  /// When [true] a subtle glow box-shadow is added using [accent].
-  final bool glow;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveBorder =
-        accent?.withValues(alpha: 0.42) ?? tokens.outlineSubtle;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: effectiveBorder, width: borderWidth),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.cardShadow.withValues(alpha: glow ? 0.10 : 0.05),
-            blurRadius: glow ? 18 : 8,
-            offset: const Offset(0, 4),
-          ),
-          if (glow && accent != null)
-            BoxShadow(
-              color: accent!.withValues(alpha: 0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-        ],
-      ),
-      child: Padding(padding: padding, child: child),
-    );
-  }
-}
-
-/// A tinted panel — uses [surfaceMuted] as background instead of surface.
-class PremiumPanel extends StatelessWidget {
-  const PremiumPanel({
-    required this.child,
-    super.key,
-    this.accent,
-    this.padding = const EdgeInsets.all(AppSpacing.lg),
-  });
-
-  final Widget child;
-  final Color? accent;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveBorder =
-        accent?.withValues(alpha: 0.35) ?? tokens.outlineSubtle;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: effectiveBorder),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.cardShadow.withValues(alpha: 0.07),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(padding: padding, child: child),
-    );
-  }
-}
-
-// ─── Progress ────────────────────────────────────────────────────────────────
-
-/// A uniform progress bar used across all feature screens.
-class PremiumProgressBar extends StatelessWidget {
-  const PremiumProgressBar({
-    required this.progress,
-    required this.color,
-    super.key,
-    this.height = 10,
-    this.withStarMarker = false,
-  });
-
-  final double progress;
-  final Color color;
-  final double height;
-
-  /// Show a ★ marker at the progress head (used on the Amal hero card).
-  final bool withStarMarker;
+  final Widget? header;
+  final List<Widget>? children;
+  final Widget? child;
+  final EdgeInsetsGeometry? padding;
+  final double bottomPadding;
+  final bool safeArea;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final clamped = progress.clamp(0.0, 1.0);
-
-    if (!withStarMarker) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: LinearProgressIndicator(
-          minHeight: height,
-          value: clamped,
-          color: color,
-          backgroundColor: tokens.progressTrack,
-        ),
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return SizedBox(
-          height: height + 6,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Track
-              Positioned.fill(
-                top: 3,
-                bottom: 3,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.progressTrack,
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                ),
-              ),
-              // Fill
-              FractionallySizedBox(
-                widthFactor: clamped,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(vertical: 3),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [color.withValues(alpha: 0.85), color],
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                ),
-              ),
-              // Star marker
-              if (clamped > 0)
-                Positioned(
-                  left: (width * clamped) - 10,
-                  top: -2,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Theme.of(context).colorScheme.surface,
-                      border: Border.all(color: color, width: 2),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(Icons.star_rounded, size: 12, color: color),
-                  ),
-                ),
-            ],
-          ),
+    final contentPadding =
+        padding ??
+        EdgeInsets.fromLTRB(
+          tokens.pagePadding,
+          tokens.pagePadding,
+          tokens.pagePadding,
+          bottomPadding,
         );
-      },
-    );
-  }
-}
-
-// ─── Icon badge ──────────────────────────────────────────────────────────────
-
-/// A circular icon badge — accent tinted background with accent border.
-class PremiumRoundBadge extends StatelessWidget {
-  const PremiumRoundBadge({
-    required this.icon,
-    required this.color,
-    super.key,
-    this.size = 44,
-    this.iconSize = 24,
-  });
-
-  final IconData icon;
-  final Color color;
-  final double size;
-  final double iconSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Icon(icon, color: color, size: iconSize),
-      ),
-    );
-  }
-}
-
-// ─── Icon button ─────────────────────────────────────────────────────────────
-
-/// A 48×48 square icon button — surface background, outline border.
-class PremiumSquareIconButton extends StatelessWidget {
-  const PremiumSquareIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    super.key,
-    this.color,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveColor = color ?? colorScheme.onSurface;
-
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onPressed,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tokens.outlineSubtle),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, color: effectiveColor),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Circle icon button ───────────────────────────────────────────────────────
-
-/// A 44×44 circular icon button — surface background, outline border.
-class PremiumCircleIconButton extends StatelessWidget {
-  const PremiumCircleIconButton({
-    required this.icon,
-    required this.onPressed,
-    super.key,
-    this.tooltip,
-    this.color,
-  });
-
-  final IconData icon;
-  final VoidCallback onPressed;
-  final String? tooltip;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final effectiveColor = color ?? colorScheme.onSurface;
-    final content = Material(
-      color: colorScheme.surface,
-      shape: const CircleBorder(),
-      elevation: 0,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: tokens.outlineSubtle),
-          ),
-          alignment: Alignment.center,
-          child: Icon(icon, size: 20, color: effectiveColor),
-        ),
-      ),
-    );
-
-    return tooltip != null
-        ? Tooltip(message: tooltip!, child: content)
-        : content;
-  }
-}
-
-// ─── Metric chip ─────────────────────────────────────────────────────────────
-
-/// A small pill-shaped chip showing an icon + "label: value" text.
-class PremiumMetricChip extends StatelessWidget {
-  const PremiumMetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.42)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              '$label: $value',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Pill button ─────────────────────────────────────────────────────────────
-
-/// A full-width gradient pill button — uses [accentColor] as the fill.
-class PremiumPillButton extends StatelessWidget {
-  const PremiumPillButton({
-    required this.label,
-    required this.accentColor,
-    required this.onPressed,
-    super.key,
-    this.leadingIcon = Icons.auto_awesome_rounded,
-    this.trailingIcon = Icons.add_rounded,
-  });
-
-  final String label;
-  final Color accentColor;
-  final VoidCallback onPressed;
-  final IconData leadingIcon;
-  final IconData trailingIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        onTap: onPressed,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                accentColor,
-                Color.lerp(accentColor, colorScheme.onSurface, 0.14) ??
-                    accentColor,
+    final body = child != null
+        ? Padding(padding: contentPadding, child: child)
+        : ListView(
+            padding: contentPadding,
+            children: [
+              if (header != null) ...[
+                header!,
+                const SizedBox(height: AppSpacing.xl),
               ],
-            ),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: [
-              BoxShadow(
-                color: accentColor.withValues(alpha: 0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
+              ...children!,
             ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: 14,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(leadingIcon, color: colorScheme.onPrimary, size: 18),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colorScheme.onPrimary.withValues(alpha: 0.20),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    trailingIcon,
-                    color: colorScheme.onPrimary,
-                    size: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+          );
+
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      body: safeArea ? SafeArea(child: body) : body,
     );
   }
 }
 
-// ─── Section title ────────────────────────────────────────────────────────────
+class PremiumScreenHeader extends StatelessWidget {
+  const PremiumScreenHeader({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    super.key,
+    this.accent,
+    this.leading,
+    this.trailing,
+  });
 
-/// A section heading row optionally followed by a trailing action widget.
-class PremiumSectionTitle extends StatelessWidget {
-  const PremiumSectionTitle({required this.label, super.key, this.trailing});
-
-  final String label;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color? accent;
+  final Widget? leading;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
+    final effectiveAccent = accent ?? tokens.primaryAccent;
 
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: textTheme.headlineSmall?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w900,
-            ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.headerBackground,
+        borderRadius: BorderRadius.circular(tokens.panelRadius),
+        border: Border.all(color: tokens.borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(tokens.cardPadding),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 76),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 12)],
+              PremiumRoundIconBadge(icon: icon, accent: effectiveAccent),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textSecondary,
+                        height: 1.28,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: AppSpacing.md),
+                trailing!,
+              ],
+            ],
           ),
         ),
-        if (trailing != null) trailing!,
-      ],
-    );
-  }
-}
-
-// ─── State widgets ────────────────────────────────────────────────────────────
-
-/// A card shown while data is loading. Adapts its indicator to [accentColor].
-class PremiumLoadingCard extends StatelessWidget {
-  const PremiumLoadingCard({super.key, this.accentColor});
-
-  final Color? accentColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final effectiveColor = accentColor ?? Theme.of(context).colorScheme.primary;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Center(child: CircularProgressIndicator(color: effectiveColor)),
       ),
     );
   }
 }
 
-/// A card shown when an error occurred.
-class PremiumErrorCard extends StatelessWidget {
-  const PremiumErrorCard({required this.message, super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A general-purpose empty-state card.
-class PremiumEmptyState extends StatelessWidget {
-  const PremiumEmptyState({
-    required this.icon,
-    required this.title,
-    required this.body,
-    super.key,
-    this.accentColor,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final Color? accentColor;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final effectiveColor = accentColor ?? colorScheme.primary;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: effectiveColor, size: 28),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              title,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              body,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
-            ),
-            if (action != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              action!,
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Date switcher panel ──────────────────────────────────────────────────────
-
-/// A date-navigation panel shared by Prayer, Dhikr, Reading, and Kaza screens.
 class PremiumDateSwitcher extends StatelessWidget {
   const PremiumDateSwitcher({
     required this.label,
@@ -636,8 +167,8 @@ class PremiumDateSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return PremiumPanel(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -653,8 +184,11 @@ class PremiumDateSwitcher extends StatelessWidget {
               children: [
                 Text(
                   label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
+                    color: tokens.textPrimary,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -662,8 +196,10 @@ class PremiumDateSwitcher extends StatelessWidget {
                 Text(
                   sublabel,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: tokens.textSecondary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -678,6 +214,745 @@ class PremiumDateSwitcher extends StatelessWidget {
             onPressed: onNext,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class PremiumPanel extends StatelessWidget {
+  const PremiumPanel({
+    required this.child,
+    super.key,
+    this.padding,
+    this.background,
+    this.accent,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final Color? background;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final borderColor = accent == null
+        ? tokens.borderColor
+        : Color.alphaBlend(accent!.withValues(alpha: 0.22), tokens.borderColor);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background ?? tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.panelRadius),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: colorScheme.shadow.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: padding ?? EdgeInsets.all(tokens.cardPadding),
+        child: child,
+      ),
+    );
+  }
+}
+
+class PremiumCard extends StatelessWidget {
+  const PremiumCard({
+    required this.child,
+    super.key,
+    this.padding,
+    this.accent,
+    this.onTap,
+    this.selected = false,
+    this.borderWidth = 1,
+    this.glow = false,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final Color? accent;
+  final VoidCallback? onTap;
+  final bool selected;
+  final double borderWidth;
+  final bool glow;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final borderColor = selected
+        ? tokens.borderStrongColor
+        : accent == null
+        ? tokens.borderColor
+        : Color.alphaBlend(accent!.withValues(alpha: 0.18), tokens.borderColor);
+    final fill = selected ? tokens.cardBackgroundSoft : tokens.cardBackground;
+    final radius = BorderRadius.circular(tokens.cardRadius);
+
+    final card = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: radius,
+        border: Border.all(color: borderColor, width: borderWidth),
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: tokens.shadowColor.withValues(alpha: 0.08),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ]
+            : null,
+      ),
+      child: Padding(
+        padding: padding ?? EdgeInsets.all(tokens.cardPadding),
+        child: child,
+      ),
+    );
+
+    if (onTap == null) return card;
+
+    return Material(
+      color: tokens.cardBackground.withValues(alpha: 0),
+      borderRadius: radius,
+      child: InkWell(borderRadius: radius, onTap: onTap, child: card),
+    );
+  }
+}
+
+class PremiumProgressCard extends StatelessWidget {
+  const PremiumProgressCard({
+    required this.title,
+    required this.subtitle,
+    required this.progress,
+    super.key,
+    this.icon,
+    this.accent,
+    this.valueLabel,
+    this.metrics = const [],
+    this.footer,
+  });
+
+  final String title;
+  final String subtitle;
+  final double progress;
+  final IconData? icon;
+  final Color? accent;
+  final String? valueLabel;
+  final List<Widget> metrics;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final effectiveAccent = accent ?? tokens.progressFill;
+
+    return PremiumCard(
+      accent: effectiveAccent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                PremiumRoundIconBadge(
+                  icon: icon!,
+                  accent: effectiveAccent,
+                  size: 40,
+                  iconSize: 20,
+                ),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleLarge?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (valueLabel != null) ...[
+                const SizedBox(width: AppSpacing.md),
+                PremiumMetricChip(
+                  icon: Icons.insights_rounded,
+                  label: valueLabel!,
+                  accent: effectiveAccent,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          PremiumProgressBar(progress: progress, accent: effectiveAccent),
+          if (metrics.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: metrics,
+            ),
+          ],
+          if (footer != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            footer!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class PremiumProgressBar extends StatelessWidget {
+  const PremiumProgressBar({
+    required this.progress,
+    super.key,
+    this.accent,
+    this.color,
+    this.height = 10,
+    this.withStarMarker = false,
+  });
+
+  final double progress;
+  final Color? accent;
+  final Color? color;
+  final double height;
+  final bool withStarMarker;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final clamped = progress.clamp(0.0, 1.0);
+    final fill = accent ?? color ?? tokens.progressFill;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(tokens.pillRadius),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: tokens.progressTrack),
+            FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: clamped,
+              child: ColoredBox(color: fill),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PremiumRoundIconBadge extends StatelessWidget {
+  const PremiumRoundIconBadge({
+    required this.icon,
+    super.key,
+    this.accent,
+    this.size = 48,
+    this.iconSize = 22,
+  });
+
+  final IconData icon;
+  final Color? accent;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final effectiveAccent = accent ?? tokens.primaryAccent;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: effectiveAccent.withValues(alpha: 0.10),
+        border: Border.all(color: effectiveAccent.withValues(alpha: 0.26)),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, color: effectiveAccent, size: iconSize),
+    );
+  }
+}
+
+class PremiumRoundBadge extends StatelessWidget {
+  const PremiumRoundBadge({
+    required this.icon,
+    required this.color,
+    super.key,
+    this.size = 44,
+    this.iconSize = 24,
+  });
+
+  final IconData icon;
+  final Color color;
+  final double size;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumRoundIconBadge(
+      icon: icon,
+      accent: color,
+      size: size,
+      iconSize: iconSize,
+    );
+  }
+}
+
+class PremiumSquareIconButton extends StatelessWidget {
+  const PremiumSquareIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    super.key,
+    this.accent,
+    this.color,
+    this.size = 44,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Color? accent;
+  final Color? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final effectiveAccent = accent ?? color ?? tokens.textSecondary;
+    final radius = BorderRadius.circular(AppRadius.md);
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onPressed,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: tokens.borderColor),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: effectiveAccent, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PremiumCircleIconButton extends StatelessWidget {
+  const PremiumCircleIconButton({
+    required this.icon,
+    required this.onPressed,
+    super.key,
+    this.tooltip,
+    this.color,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+  final String? tooltip;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumSquareIconButton(
+      icon: icon,
+      tooltip: tooltip ?? '',
+      onPressed: onPressed,
+      accent: color,
+      size: 44,
+    );
+  }
+}
+
+class PremiumPillButton extends StatelessWidget {
+  const PremiumPillButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+    this.accentColor,
+    this.leadingIcon,
+    this.trailingIcon,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final Color? accentColor;
+  final IconData? leadingIcon;
+  final IconData? trailingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final accent = accentColor ?? tokens.primaryAccent;
+
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: accent,
+        foregroundColor: tokens.textInverse,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.pillRadius),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (leadingIcon != null) ...[
+            Icon(leadingIcon, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          if (trailingIcon != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(trailingIcon, size: 18),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class PremiumMetricChip extends StatelessWidget {
+  const PremiumMetricChip({
+    required this.icon,
+    required this.label,
+    super.key,
+    this.value,
+    this.accent,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final Color? accent;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final effectiveAccent = accent ?? color ?? tokens.primaryAccent;
+    final text = value == null ? label : '$label: $value';
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: effectiveAccent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(color: effectiveAccent.withValues(alpha: 0.22)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: effectiveAccent, size: 17),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelLarge?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class PremiumSectionTitle extends StatelessWidget {
+  const PremiumSectionTitle({required this.label, super.key, this.trailing});
+
+  final String label;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    );
+  }
+}
+
+class PremiumEmptyState extends StatelessWidget {
+  const PremiumEmptyState({
+    required this.icon,
+    required this.title,
+    required this.body,
+    super.key,
+    this.accentColor,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final Color? accentColor;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = accentColor ?? tokens.primaryAccent;
+
+    return PremiumCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundIconBadge(icon: icon, accent: accent),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            title,
+            style: textTheme.titleLarge?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            body,
+            style: textTheme.bodyMedium?.copyWith(
+              color: tokens.textSecondary,
+              height: 1.35,
+            ),
+          ),
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            action!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class PremiumLoadingCard extends StatelessWidget {
+  const PremiumLoadingCard({super.key, this.accentColor});
+
+  final Color? accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final accent = accentColor ?? tokens.primaryAccent;
+
+    return PremiumCard(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Center(child: CircularProgressIndicator(color: accent)),
+      ),
+    );
+  }
+}
+
+class PremiumErrorCard extends StatelessWidget {
+  const PremiumErrorCard({required this.message, super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return PremiumCard(
+      accent: tokens.dangerColor,
+      child: Row(
+        children: [
+          PremiumRoundIconBadge(
+            icon: Icons.error_outline_rounded,
+            accent: tokens.dangerColor,
+            size: 40,
+            iconSize: 20,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PremiumBottomSheet extends StatelessWidget {
+  const PremiumBottomSheet({
+    required this.children,
+    super.key,
+    this.controller,
+    this.title,
+    this.subtitle,
+  });
+
+  final ScrollController? controller;
+  final String? title;
+  final String? subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.elevatedCardBackground,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(tokens.panelRadius),
+        ),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: ListView(
+        controller: controller,
+        padding: EdgeInsets.fromLTRB(
+          tokens.pagePadding,
+          AppSpacing.md,
+          tokens.pagePadding,
+          AppSpacing.xl,
+        ),
+        children: [
+          Center(
+            child: Container(
+              width: 44,
+              height: 4,
+              decoration: BoxDecoration(
+                color: tokens.borderStrongColor,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          if (title != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              title!,
+              style: textTheme.headlineSmall?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+          if (subtitle != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              subtitle!,
+              style: textTheme.bodyMedium?.copyWith(
+                color: tokens.textSecondary,
+                height: 1.35,
+              ),
+            ),
+          ],
+          if (title != null || subtitle != null)
+            const SizedBox(height: AppSpacing.lg),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+class PremiumCategoryChip extends StatelessWidget {
+  const PremiumCategoryChip({
+    required this.label,
+    super.key,
+    this.selected = false,
+    this.accent,
+    this.onSelected,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final Color? accent;
+  final ValueChanged<bool>? onSelected;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final effectiveAccent = accent ?? tokens.primaryAccent;
+
+    return FilterChip(
+      selected: selected,
+      onSelected: onSelected,
+      avatar: icon == null ? null : Icon(icon, size: 16),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      backgroundColor: tokens.cardBackgroundSoft,
+      selectedColor: effectiveAccent.withValues(alpha: 0.12),
+      checkmarkColor: effectiveAccent,
+      side: BorderSide(
+        color: selected
+            ? effectiveAccent.withValues(alpha: 0.34)
+            : tokens.borderColor,
+      ),
+      labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+        color: selected ? effectiveAccent : tokens.textSecondary,
+        fontWeight: FontWeight.w800,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
       ),
     );
   }

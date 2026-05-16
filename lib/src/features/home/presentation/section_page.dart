@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
@@ -46,63 +47,48 @@ class SectionPage extends ConsumerWidget {
     }
 
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Text(
-            section.label(l10n),
-            style: textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            section.subtitle(l10n),
-            style: textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          _FoundationBanner(section: section),
-          const SizedBox(height: AppSpacing.lg),
-          _PrincipleCard(
-            icon: Icons.offline_bolt_outlined,
-            color: tokens.success,
-            title: l10n.offlineFirst,
-            description: l10n.offlineFirstDescription,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _PrincipleCard(
-            icon: Icons.tune_outlined,
-            color: section.accentColor(tokens),
-            title: l10n.dynamicEngine,
-            description: l10n.dynamicEngineDescription,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _PrincipleCard(
-            icon: Icons.lock_outline,
-            color: tokens.warning,
-            title: l10n.privacyFirst,
-            description: l10n.privacyFirstDescription,
-          ),
-          if (section == AppSection.settings) ...[
-            const SizedBox(height: AppSpacing.xl),
-            _ThemePicker(
-              selectedTheme: ref.watch(themeControllerProvider),
-              onThemeSelected: (theme) {
-                ref.read(themeControllerProvider.notifier).selectTheme(theme);
-              },
-            ),
-          ],
-        ],
+    return PremiumPageScaffold(
+      header: PremiumScreenHeader(
+        title: section.label(l10n),
+        subtitle: section.subtitle(l10n),
+        icon: section.selectedIcon,
+        accent: section.accentColor(tokens),
       ),
+      children: [
+        _FoundationBanner(section: section),
+        const SizedBox(height: AppSpacing.lg),
+        _PrincipleCard(
+          icon: Icons.offline_bolt_outlined,
+          color: tokens.success,
+          title: l10n.offlineFirst,
+          description: l10n.offlineFirstDescription,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _PrincipleCard(
+          icon: Icons.tune_outlined,
+          color: section.accentColor(tokens),
+          title: l10n.dynamicEngine,
+          description: l10n.dynamicEngineDescription,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _PrincipleCard(
+          icon: Icons.lock_outline,
+          color: tokens.warning,
+          title: l10n.privacyFirst,
+          description: l10n.privacyFirstDescription,
+        ),
+        if (section == AppSection.settings) ...[
+          const SizedBox(height: AppSpacing.xl),
+          _ThemePicker(
+            selectedTheme: ref.watch(themeControllerProvider),
+            onThemeSelected: (theme) {
+              ref.read(themeControllerProvider.notifier).selectTheme(theme);
+            },
+          ),
+        ],
+      ],
     );
   }
 }
@@ -120,40 +106,30 @@ class _FoundationBanner extends StatelessWidget {
     final tokens = context.tokens;
     final accent = section.accentColor(tokens);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              backgroundColor: accent.withValues(alpha: 0.14),
-              foregroundColor: accent,
-              child: Icon(section.selectedIcon),
+    return PremiumPanel(
+      background: tokens.cardBackgroundSoft,
+      accent: accent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundIconBadge(icon: section.selectedIcon, accent: accent),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            l10n.foundationStatus,
+            style: textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: colorScheme.onSurface,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.foundationStatus,
-              style: textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.foundationDescription,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.45,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.foundationDescription,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.45,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -177,38 +153,36 @@ class _PrincipleCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.onSurface,
-                    ),
+    return PremiumCard(
+      accent: color,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundIconBadge(icon: icon, accent: color, size: 40),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colorScheme.onSurface,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    description,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  description,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.35,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -278,32 +252,30 @@ class _ThemeOption extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              _ThemeSwatch(theme: theme),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  theme.label(l10n),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+    return PremiumCard(
+      onTap: onTap,
+      selected: selected,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          _ThemeSwatch(theme: theme),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              theme.label(l10n),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
               ),
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected ? tokens.success : colorScheme.onSurfaceVariant,
-              ),
-            ],
+            ),
           ),
-        ),
+          Icon(
+            selected ? Icons.radio_button_checked : Icons.radio_button_off,
+            color: selected
+                ? tokens.successColor
+                : colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }
@@ -407,11 +379,11 @@ enum AppSection {
       AppSection.prayer => tokens.prayer,
       AppSection.amal => tokens.amal,
       AppSection.dhikr => tokens.dhikr,
-      AppSection.reading => tokens.dua,
+      AppSection.reading => tokens.readingAccent,
       AppSection.dua => tokens.dua,
-      AppSection.reflection => tokens.warning,
-      AppSection.reports => tokens.success,
-      AppSection.settings => tokens.warning,
+      AppSection.reflection => tokens.reflectionAccent,
+      AppSection.reports => tokens.reportsAccent,
+      AppSection.settings => tokens.settingsAccent,
     };
   }
 }

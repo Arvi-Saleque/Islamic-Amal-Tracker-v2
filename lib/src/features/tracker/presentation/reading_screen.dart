@@ -9,6 +9,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
 import '../data/tracker_repository.dart';
@@ -139,82 +140,18 @@ class _ReadingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 112),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -8,
-            end: 0,
-            child: Icon(
-              Icons.auto_stories_rounded,
-              size: 118,
-              color: tokens.dua.withValues(alpha: 0.08),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tokens.dua.withValues(alpha: 0.12),
-                  border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: SizedBox(
-                  width: 76,
-                  height: 76,
-                  child: Icon(
-                    Icons.menu_book_rounded,
-                    color: tokens.dua,
-                    size: 42,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.reading,
-                      style: textTheme.displaySmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.readingSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _SquareIconButton(
-                icon: Icons.add_rounded,
-                tooltip: l10n.addReading,
-                onPressed: onAddPressed,
-              ),
-            ],
-          ),
-        ],
+    return PremiumScreenHeader(
+      title: l10n.reading,
+      subtitle: l10n.readingSubtitle,
+      icon: Icons.menu_book_rounded,
+      accent: tokens.readingAccent,
+      trailing: PremiumSquareIconButton(
+        icon: Icons.add_rounded,
+        tooltip: l10n.addReading,
+        color: tokens.readingAccent,
+        onPressed: onAddPressed,
       ),
     );
   }
@@ -389,7 +326,7 @@ class _ReadingProgressCard extends StatelessWidget {
               end: -10,
               child: Icon(
                 Icons.auto_stories_rounded,
-                color: tokens.dua.withValues(alpha: 0.06),
+                color: tokens.readingAccent.withValues(alpha: 0.06),
                 size: 128,
               ),
             ),
@@ -400,7 +337,7 @@ class _ReadingProgressCard extends StatelessWidget {
                   children: [
                     _RoundBadge(
                       icon: Icons.auto_graph_rounded,
-                      color: tokens.dua,
+                      color: tokens.readingAccent,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -415,7 +352,7 @@ class _ReadingProgressCard extends StatelessWidget {
                     Text(
                       '$percent%',
                       style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.dua,
+                        color: tokens.readingAccent,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -425,7 +362,7 @@ class _ReadingProgressCard extends StatelessWidget {
                 Text(
                   _numberText(completedValue),
                   style: textTheme.displaySmall?.copyWith(
-                    color: tokens.dua,
+                    color: tokens.readingAccent,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -438,14 +375,9 @@ class _ReadingProgressCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: LinearProgressIndicator(
-                    minHeight: 10,
-                    value: progress,
-                    color: tokens.dua,
-                    backgroundColor: tokens.outlineSubtle,
-                  ),
+                PremiumProgressBar(
+                  progress: progress,
+                  color: tokens.progressFill,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Wrap(
@@ -456,7 +388,7 @@ class _ReadingProgressCard extends StatelessWidget {
                       icon: Icons.check_circle_outline_rounded,
                       label: l10n.completed,
                       value: '$completedItems/$totalItems',
-                      color: tokens.dua,
+                      color: tokens.readingAccent,
                     ),
                     _MetricChip(
                       icon: Icons.flag_rounded,
@@ -464,7 +396,7 @@ class _ReadingProgressCard extends StatelessWidget {
                       value: targetValue == 0
                           ? l10n.noTarget
                           : _numberText(targetValue),
-                      color: tokens.dua,
+                      color: tokens.readingAccent,
                     ),
                   ],
                 ),
@@ -506,7 +438,7 @@ class _ReadingListTitle extends StatelessWidget {
         ),
         IconButton(
           onPressed: onAddPressed,
-          icon: Icon(Icons.add_circle_rounded, color: tokens.dua),
+          icon: Icon(Icons.add_circle_rounded, color: tokens.readingAccent),
           tooltip: l10n.addReading,
         ),
       ],
@@ -564,7 +496,10 @@ class _ReadingItemCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  _RoundBadge(icon: Icons.menu_book_rounded, color: tokens.dua),
+                  _RoundBadge(
+                    icon: Icons.menu_book_rounded,
+                    color: tokens.readingAccent,
+                  ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -594,7 +529,7 @@ class _ReadingItemCard extends ConsumerWidget {
                               Icon(
                                 Icons.notifications_active_outlined,
                                 size: 16,
-                                color: tokens.dua,
+                                color: tokens.readingAccent,
                               ),
                           ],
                         ),
@@ -605,14 +540,10 @@ class _ReadingItemCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                child: LinearProgressIndicator(
-                  minHeight: 8,
-                  value: progress,
-                  color: tokens.dua,
-                  backgroundColor: tokens.outlineSubtle,
-                ),
+              PremiumProgressBar(
+                progress: progress,
+                color: tokens.progressFill,
+                height: 8,
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -689,7 +620,7 @@ class _ReadingItemMenu extends StatelessWidget {
                 targetType: ReminderTargetType.trackerItem,
                 targetId: item.id,
                 title: item.title,
-                accentColor: context.tokens.dua,
+                accentColor: context.tokens.readingAccent,
                 icon: Icons.notifications_active_outlined,
                 reminder: reminder,
               ),
@@ -1248,7 +1179,10 @@ class _ReadingEmptyState extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _RoundBadge(icon: Icons.menu_book_rounded, color: tokens.dua),
+            _RoundBadge(
+              icon: Icons.menu_book_rounded,
+              color: tokens.readingAccent,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.noReadingItems,
@@ -1380,7 +1314,7 @@ class _SquareIconButton extends StatelessWidget {
               border: Border.all(color: tokens.outlineSubtle),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, color: tokens.dua),
+            child: Icon(icon, color: tokens.readingAccent),
           ),
         ),
       ),
@@ -1393,14 +1327,7 @@ class _ReadingLoadingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: CircularProgressIndicator(color: context.tokens.dua),
-        ),
-      ),
-    );
+    return PremiumLoadingCard(accentColor: context.tokens.readingAccent);
   }
 }
 
@@ -1411,41 +1338,22 @@ class _ReadingErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: colorScheme.error),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return PremiumErrorCard(message: message);
   }
 }
 
 BoxDecoration _panelDecoration(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
 
   return BoxDecoration(
-    color: colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
+    color: tokens.cardBackground,
+    borderRadius: BorderRadius.circular(tokens.panelRadius),
+    border: Border.all(color: tokens.borderColor),
     boxShadow: [
       BoxShadow(
-        color: colorScheme.shadow.withValues(alpha: 0.08),
-        blurRadius: 18,
-        offset: const Offset(0, 6),
+        color: tokens.shadowColor.withValues(alpha: 0.05),
+        blurRadius: 12,
+        offset: const Offset(0, 5),
       ),
     ],
   );

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import 'section_page.dart';
 
 /// The 4 primary tabs always visible in the bottom bar. A dedicated "More"
@@ -50,7 +51,6 @@ class _PremiumBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
@@ -65,12 +65,12 @@ class _PremiumBottomBar extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg + 12),
-            border: Border.all(color: tokens.outlineSubtle),
+            color: tokens.elevatedCardBackground,
+            borderRadius: BorderRadius.circular(tokens.bottomNavRadius),
+            border: Border.all(color: tokens.borderColor),
             boxShadow: [
               BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.10),
+                color: tokens.shadowColor.withValues(alpha: 0.10),
                 blurRadius: 18,
                 offset: const Offset(0, 6),
               ),
@@ -116,9 +116,11 @@ class _PremiumBottomBar extends StatelessWidget {
   }
 
   void _openMoreSheet(BuildContext context) {
+    final tokens = context.tokens;
+
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: tokens.elevatedCardBackground.withValues(alpha: 0),
       isScrollControlled: true,
       builder: (sheetContext) => _MoreSheet(
         currentSection: AppSection.values[_currentIndex],
@@ -165,11 +167,11 @@ class _NavItem extends StatelessWidget {
 
     // Use semantic nav tokens so every theme uses consistent selected/unselected colours.
     final iconColor = isSelected
-        ? tokens.selectedNavForeground
-        : tokens.unselectedNavForeground;
+        ? tokens.selectedNavColor
+        : tokens.unselectedNavColor;
     final bgColor = isSelected
         ? tokens.selectedNavBackground
-        : Colors.transparent;
+        : tokens.cardBackground.withValues(alpha: 0);
 
     return InkWell(
       onTap: onTap,
@@ -217,9 +219,6 @@ class _MoreSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.55,
@@ -227,68 +226,28 @@ class _MoreSheet extends StatelessWidget {
       minChildSize: 0.35,
       expand: false,
       builder: (context, scrollController) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.lg + 12),
-            ),
-            border: Border.all(color: tokens.outlineSubtle),
-          ),
-          child: ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xl,
-            ),
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: tokens.outlineSubtle,
-                    borderRadius: BorderRadius.circular(2),
+        return PremiumBottomSheet(
+          controller: scrollController,
+          title: l10n.moreSections,
+          subtitle: l10n.moreSectionsSubtitle,
+          children: [
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              mainAxisSpacing: AppSpacing.md,
+              crossAxisSpacing: AppSpacing.md,
+              childAspectRatio: 1.25,
+              children: [
+                for (final section in _moreSections)
+                  _MoreSheetTile(
+                    section: section,
+                    isCurrent: section == currentSection,
+                    onTap: () => onSelected(section),
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                l10n.moreSections,
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.moreSectionsSubtitle,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              GridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: AppSpacing.md,
-                crossAxisSpacing: AppSpacing.md,
-                childAspectRatio: 1.25,
-                children: [
-                  for (final section in _moreSections)
-                    _MoreSheetTile(
-                      section: section,
-                      isCurrent: section == currentSection,
-                      onTap: () => onSelected(section),
-                    ),
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         );
       },
     );
@@ -310,71 +269,46 @@ class _MoreSheetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final accent = section.accentColor(tokens);
 
-    return InkWell(
+    return PremiumCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: isCurrent
-              ? accent.withValues(alpha: 0.10)
-              : colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-          border: Border.all(
-            color: isCurrent
-                ? accent.withValues(alpha: 0.42)
-                : tokens.outlineSubtle,
+      selected: isCurrent,
+      accent: accent,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundIconBadge(
+            icon: section.selectedIcon,
+            accent: accent,
+            size: 38,
+            iconSize: 20,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            section.label(l10n),
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: tokens.textPrimary,
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accent.withValues(alpha: 0.14),
-                border: Border.all(color: accent.withValues(alpha: 0.30)),
-              ),
-              child: Icon(section.selectedIcon, color: accent, size: 20),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              section.label(l10n),
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
+          ),
+          const SizedBox(height: 2),
+          Flexible(
+            child: Text(
+              section.subtitle(l10n),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: tokens.textSecondary,
+                height: 1.25,
+                fontSize: 11,
               ),
             ),
-            const SizedBox(height: 2),
-            Flexible(
-              child: Text(
-                section.subtitle(l10n),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.25,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

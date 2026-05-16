@@ -121,10 +121,12 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     query: _query,
                     onClearSearch: _searchController.clear,
                   ),
-                  error: (error, _) => PremiumErrorCard(message: error.toString()),
+                  error: (error, _) =>
+                      PremiumErrorCard(message: error.toString()),
                   loading: () => const PremiumLoadingCard(),
                 ),
-                error: (error, _) => PremiumErrorCard(message: error.toString()),
+                error: (error, _) =>
+                    PremiumErrorCard(message: error.toString()),
                 loading: () => const PremiumLoadingCard(),
               ),
               error: (error, _) => PremiumErrorCard(message: error.toString()),
@@ -143,77 +145,13 @@ class _DuaHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 112),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -8,
-            end: 0,
-            child: Icon(
-              Icons.menu_book_rounded,
-              size: 118,
-              color: tokens.dua.withValues(alpha: 0.08),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tokens.dua.withValues(alpha: 0.12),
-                  border: Border.all(color: tokens.dua.withValues(alpha: 0.35)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: SizedBox(
-                  width: 76,
-                  height: 76,
-                  child: Icon(
-                    Icons.volunteer_activism_rounded,
-                    color: tokens.dua,
-                    size: 42,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.dua,
-                      style: textTheme.displaySmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.duaSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return PremiumScreenHeader(
+      title: l10n.dua,
+      subtitle: l10n.duaSubtitle,
+      icon: Icons.volunteer_activism_rounded,
+      accent: tokens.duaAccent,
     );
   }
 }

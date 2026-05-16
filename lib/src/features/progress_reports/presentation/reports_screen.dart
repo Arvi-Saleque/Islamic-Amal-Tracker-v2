@@ -58,37 +58,13 @@ class _ReportsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.reports,
-                style: textTheme.headlineMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.reportsSubtitle,
-                style: textTheme.bodyLarge?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-        PremiumRoundBadge(icon: Icons.insights_rounded, color: tokens.success),
-      ],
+    return PremiumScreenHeader(
+      title: l10n.reports,
+      subtitle: l10n.reportsSubtitle,
+      icon: Icons.insights_rounded,
+      accent: tokens.reportsAccent,
     );
   }
 }
@@ -153,7 +129,7 @@ class _ReportsDashboard extends StatelessWidget {
         _PeriodCard(
           title: l10n.thisWeek,
           report: summary.week,
-          color: tokens.success,
+          color: tokens.reportsAccent,
         ),
         const SizedBox(height: AppSpacing.md),
         _PeriodCard(
@@ -183,7 +159,7 @@ class _OverallCard extends StatelessWidget {
     final percent = (summary.daily.overallProgress * 100).round();
 
     return PremiumCard(
-      accent: tokens.success,
+      accent: tokens.reportsAccent,
       glow: true,
       child: Stack(
         children: [
@@ -192,7 +168,7 @@ class _OverallCard extends StatelessWidget {
             end: -12,
             child: Icon(
               Icons.auto_graph_rounded,
-              color: tokens.success.withValues(alpha: 0.06),
+              color: tokens.reportsAccent.withValues(alpha: 0.06),
               size: 140,
             ),
           ),
@@ -203,7 +179,7 @@ class _OverallCard extends StatelessWidget {
                 children: [
                   PremiumRoundBadge(
                     icon: Icons.favorite_rounded,
-                    color: tokens.success,
+                    color: tokens.reportsAccent,
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -218,7 +194,7 @@ class _OverallCard extends StatelessWidget {
                   Text(
                     '$percent%',
                     style: textTheme.headlineSmall?.copyWith(
-                      color: tokens.success,
+                      color: tokens.reportsAccent,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -235,7 +211,7 @@ class _OverallCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               PremiumProgressBar(
                 progress: summary.daily.overallProgress,
-                color: tokens.success,
+                color: tokens.reportsAccent,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -352,7 +328,10 @@ class _PeriodCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              PremiumRoundBadge(icon: Icons.calendar_month_rounded, color: color),
+              PremiumRoundBadge(
+                icon: Icons.calendar_month_rounded,
+                color: color,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -373,11 +352,7 @@ class _PeriodCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          PremiumProgressBar(
-            progress: report.ratio,
-            color: color,
-            height: 8,
-          ),
+          PremiumProgressBar(progress: report.ratio, color: color, height: 8),
           const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,

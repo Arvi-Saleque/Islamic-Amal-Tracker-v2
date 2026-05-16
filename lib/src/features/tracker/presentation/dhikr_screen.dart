@@ -161,85 +161,18 @@ class _DhikrHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 112),
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -8,
-            end: 0,
-            child: Icon(
-              Icons.brightness_3_rounded,
-              size: 118,
-              color: tokens.dhikr.withValues(alpha: 0.08),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: tokens.dhikr.withValues(alpha: 0.12),
-                  border: Border.all(
-                    color: tokens.dhikr.withValues(alpha: 0.35),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.08),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: SizedBox(
-                  width: 76,
-                  height: 76,
-                  child: Icon(
-                    Icons.motion_photos_on_rounded,
-                    color: tokens.dhikr,
-                    size: 42,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.dhikr,
-                      style: textTheme.displaySmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.dhikrSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              PremiumSquareIconButton(
-                icon: Icons.add_rounded,
-                tooltip: l10n.addDhikr,
-                color: tokens.dhikr,
-                onPressed: onAddPressed,
-              ),
-            ],
-          ),
-        ],
+    return PremiumScreenHeader(
+      title: l10n.dhikr,
+      subtitle: l10n.dhikrSubtitle,
+      icon: Icons.motion_photos_on_rounded,
+      accent: tokens.dhikrAccent,
+      trailing: PremiumSquareIconButton(
+        icon: Icons.add_rounded,
+        tooltip: l10n.addDhikr,
+        color: tokens.dhikrAccent,
+        onPressed: onAddPressed,
       ),
     );
   }
@@ -490,14 +423,9 @@ class _DhikrProgressCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: LinearProgressIndicator(
-                    minHeight: 10,
-                    value: progress,
-                    color: tokens.dhikr,
-                    backgroundColor: tokens.outlineSubtle,
-                  ),
+                PremiumProgressBar(
+                  progress: progress,
+                  color: tokens.progressFill,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Wrap(
@@ -606,15 +534,7 @@ class _DhikrCounterPanel extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: LinearProgressIndicator(
-                minHeight: 10,
-                value: progress,
-                color: tokens.dhikr,
-                backgroundColor: tokens.outlineSubtle,
-              ),
-            ),
+            PremiumProgressBar(progress: progress, color: tokens.progressFill),
             const SizedBox(height: AppSpacing.xl),
             _CounterButtons(
               onMinusOne: () => _addCount(ref, -1),
@@ -1242,19 +1162,18 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
 }
 
 BoxDecoration _panelDecoration(BuildContext context, {required bool glow}) {
-  final colorScheme = Theme.of(context).colorScheme;
   final tokens = context.tokens;
 
   return BoxDecoration(
-    color: colorScheme.surface,
-    borderRadius: BorderRadius.circular(AppRadius.md),
-    border: Border.all(color: tokens.outlineSubtle),
+    color: tokens.cardBackground,
+    borderRadius: BorderRadius.circular(tokens.panelRadius),
+    border: Border.all(color: tokens.borderColor),
     boxShadow: glow
         ? [
             BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
+              color: tokens.shadowColor.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
             ),
           ]
         : null,

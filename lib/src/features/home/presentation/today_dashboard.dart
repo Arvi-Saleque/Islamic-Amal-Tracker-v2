@@ -6,6 +6,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
 
@@ -63,91 +64,75 @@ class TodayDashboard extends ConsumerWidget {
     final dhikrCategories = ref.watch(dhikrCategoriesProvider);
     final readingCategories = ref.watch(readingCategoriesProvider);
     final gunahCategories = ref.watch(gunahCategoriesProvider);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Text(
-            l10n.today,
-            style: textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.todaySubtitle,
-            style: textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          switch (bootstrap) {
-            AsyncData() => const SizedBox.shrink(),
-            AsyncError(:final error) => _StatusCard(
-              icon: Icons.error_outline,
-              color: colorScheme.error,
-              title: 'Local database error',
-              value: error.toString(),
-            ),
-            _ => _StatusCard(
-              icon: Icons.storage_outlined,
-              color: tokens.dua,
-              title: 'Preparing offline data',
-              value: 'Creating today prayer logs and default categories',
-            ),
-          },
-          _AsyncSummaryCard(
-            value: prayerLogs,
-            icon: Icons.mosque_outlined,
-            color: tokens.prayer,
-            title: 'Today prayer logs',
-            labelBuilder: (logs) => '${logs.length} fixed prayers ready',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _AsyncSummaryCard(
-            value: dailyAmalCategories,
-            icon: Icons.checklist_outlined,
-            color: tokens.amal,
-            title: 'Daily Amal categories',
-            labelBuilder: (categories) =>
-                '${categories.length} default categories',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _AsyncSummaryCard(
-            value: dhikrCategories,
-            icon: Icons.repeat_outlined,
-            color: tokens.dhikr,
-            title: 'Dhikr categories',
-            labelBuilder: (categories) => '${categories.length} counter groups',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _AsyncSummaryCard(
-            value: readingCategories,
-            icon: Icons.menu_book_outlined,
-            color: tokens.dua,
-            title: 'Reading categories',
-            labelBuilder: (categories) =>
-                '${categories.length} progress groups',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          _AsyncSummaryCard(
-            value: gunahCategories,
-            icon: Icons.lock_outline,
-            color: tokens.warning,
-            title: 'Private reflection categories',
-            labelBuilder: (categories) =>
-                '${categories.length} positive tracking groups',
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          _PrayerPreview(prayerLogs: prayerLogs),
-        ],
+    return PremiumPageScaffold(
+      header: PremiumScreenHeader(
+        title: l10n.today,
+        subtitle: l10n.todaySubtitle,
+        icon: Icons.today_rounded,
+        accent: tokens.primaryAccent,
       ),
+      children: [
+        switch (bootstrap) {
+          AsyncData() => const SizedBox.shrink(),
+          AsyncError(:final error) => _StatusCard(
+            icon: Icons.error_outline,
+            color: tokens.dangerColor,
+            title: 'Local database error',
+            value: error.toString(),
+          ),
+          _ => _StatusCard(
+            icon: Icons.storage_outlined,
+            color: tokens.dua,
+            title: 'Preparing offline data',
+            value: 'Creating today prayer logs and default categories',
+          ),
+        },
+        _AsyncSummaryCard(
+          value: prayerLogs,
+          icon: Icons.mosque_outlined,
+          color: tokens.prayer,
+          title: 'Today prayer logs',
+          labelBuilder: (logs) => '${logs.length} fixed prayers ready',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _AsyncSummaryCard(
+          value: dailyAmalCategories,
+          icon: Icons.checklist_outlined,
+          color: tokens.amal,
+          title: 'Daily Amal categories',
+          labelBuilder: (categories) =>
+              '${categories.length} default categories',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _AsyncSummaryCard(
+          value: dhikrCategories,
+          icon: Icons.repeat_outlined,
+          color: tokens.dhikr,
+          title: 'Dhikr categories',
+          labelBuilder: (categories) => '${categories.length} counter groups',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _AsyncSummaryCard(
+          value: readingCategories,
+          icon: Icons.menu_book_outlined,
+          color: tokens.dua,
+          title: 'Reading categories',
+          labelBuilder: (categories) => '${categories.length} progress groups',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _AsyncSummaryCard(
+          value: gunahCategories,
+          icon: Icons.lock_outline,
+          color: tokens.warning,
+          title: 'Private reflection categories',
+          labelBuilder: (categories) =>
+              '${categories.length} positive tracking groups',
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _PrayerPreview(prayerLogs: prayerLogs),
+      ],
     );
   }
 }
@@ -255,38 +240,36 @@ class _StatusCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
+    return PremiumCard(
+      accent: color,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundIconBadge(icon: icon, accent: color, size: 40),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    value,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  value,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.35,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

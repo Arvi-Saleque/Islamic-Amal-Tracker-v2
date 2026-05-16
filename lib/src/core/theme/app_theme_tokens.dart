@@ -17,89 +17,203 @@ class AppRadius {
   static const double sm = 6;
   static const double md = 8;
   static const double lg = 12;
-
-  // Shared radii used by premium widgets so every screen uses identical values.
-  static const double card = 16; // cards / panels
-  static const double pill = 40; // pill buttons / category chips
-  static const double badge = 99; // circle badges
+  static const double card = 16;
+  static const double panel = 20;
+  static const double pill = 40;
+  static const double badge = 99;
+  static const double bottomNav = 24;
 }
 
 @immutable
 class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   const AppThemeTokens({
-    // ── Surface / layout ──────────────────────────────────────────────────────
-    required this.surfaceMuted,
-    required this.outlineSubtle,
-
-    // ── Section accent colours ─────────────────────────────────────────────
-    required this.success,
-    required this.warning,
-    required this.prayer,
-    required this.amal,
-    required this.dhikr,
-    required this.dua,
-
-    // ── Navigation ─────────────────────────────────────────────────────────
-    required this.selectedNavBackground,
-    required this.selectedNavForeground,
-    required this.unselectedNavForeground,
-
-    // ── Cards / elevation ──────────────────────────────────────────────────
-    required this.cardShadow,
-
-    // ── Progress bars ──────────────────────────────────────────────────────
+    required this.pagePadding,
+    required this.cardPadding,
+    required this.cardRadius,
+    required this.panelRadius,
+    required this.pillRadius,
+    required this.iconBadgeRadius,
+    required this.bottomNavRadius,
+    required this.pageBackground,
+    required this.cardBackground,
+    required this.cardBackgroundSoft,
+    required this.elevatedCardBackground,
+    required this.headerBackground,
+    required this.borderColor,
+    required this.borderStrongColor,
+    required this.dividerColor,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.textInverse,
+    required this.primaryAccent,
+    required this.secondaryAccent,
+    required this.mutedAccent,
+    required this.progressFill,
     required this.progressTrack,
+    required this.selectedNavBackground,
+    required this.selectedNavColor,
+    required this.unselectedNavColor,
+    required this.successColor,
+    required this.warningColor,
+    required this.dangerColor,
+    required this.infoColor,
+    required this.prayerAccent,
+    required this.amalAccent,
+    required this.dhikrAccent,
+    required this.duaAccent,
+    required this.readingAccent,
+    required this.reflectionAccent,
+    required this.reportsAccent,
+    required this.settingsAccent,
+    required this.shadowColor,
   });
 
-  final Color surfaceMuted;
-  final Color outlineSubtle;
-  final Color success;
-  final Color warning;
-  final Color prayer;
-  final Color amal;
-  final Color dhikr;
-  final Color dua;
+  final double pagePadding;
+  final double cardPadding;
+  final double cardRadius;
+  final double panelRadius;
+  final double pillRadius;
+  final double iconBadgeRadius;
+  final double bottomNavRadius;
+
+  final Color pageBackground;
+  final Color cardBackground;
+  final Color cardBackgroundSoft;
+  final Color elevatedCardBackground;
+  final Color headerBackground;
+  final Color borderColor;
+  final Color borderStrongColor;
+  final Color dividerColor;
+
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
+  final Color textInverse;
+
+  final Color primaryAccent;
+  final Color secondaryAccent;
+  final Color mutedAccent;
+  final Color progressFill;
+  final Color progressTrack;
 
   final Color selectedNavBackground;
-  final Color selectedNavForeground;
-  final Color unselectedNavForeground;
+  final Color selectedNavColor;
+  final Color unselectedNavColor;
 
-  final Color cardShadow;
-  final Color progressTrack;
+  final Color successColor;
+  final Color warningColor;
+  final Color dangerColor;
+  final Color infoColor;
+
+  final Color prayerAccent;
+  final Color amalAccent;
+  final Color dhikrAccent;
+  final Color duaAccent;
+  final Color readingAccent;
+  final Color reflectionAccent;
+  final Color reportsAccent;
+  final Color settingsAccent;
+  final Color shadowColor;
+
+  Color get surfaceMuted => cardBackgroundSoft;
+  Color get outlineSubtle => borderColor;
+  Color get success => successColor;
+  Color get warning => warningColor;
+  Color get prayer => prayerAccent;
+  Color get amal => amalAccent;
+  Color get dhikr => dhikrAccent;
+  Color get dua => duaAccent;
+  Color get selectedNavForeground => selectedNavColor;
+  Color get unselectedNavForeground => unselectedNavColor;
+  Color get cardShadow => shadowColor;
 
   @override
   AppThemeTokens copyWith({
-    Color? surfaceMuted,
-    Color? outlineSubtle,
-    Color? success,
-    Color? warning,
-    Color? prayer,
-    Color? amal,
-    Color? dhikr,
-    Color? dua,
-    Color? selectedNavBackground,
-    Color? selectedNavForeground,
-    Color? unselectedNavForeground,
-    Color? cardShadow,
+    double? pagePadding,
+    double? cardPadding,
+    double? cardRadius,
+    double? panelRadius,
+    double? pillRadius,
+    double? iconBadgeRadius,
+    double? bottomNavRadius,
+    Color? pageBackground,
+    Color? cardBackground,
+    Color? cardBackgroundSoft,
+    Color? elevatedCardBackground,
+    Color? headerBackground,
+    Color? borderColor,
+    Color? borderStrongColor,
+    Color? dividerColor,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textMuted,
+    Color? textInverse,
+    Color? primaryAccent,
+    Color? secondaryAccent,
+    Color? mutedAccent,
+    Color? progressFill,
     Color? progressTrack,
+    Color? selectedNavBackground,
+    Color? selectedNavColor,
+    Color? unselectedNavColor,
+    Color? successColor,
+    Color? warningColor,
+    Color? dangerColor,
+    Color? infoColor,
+    Color? prayerAccent,
+    Color? amalAccent,
+    Color? dhikrAccent,
+    Color? duaAccent,
+    Color? readingAccent,
+    Color? reflectionAccent,
+    Color? reportsAccent,
+    Color? settingsAccent,
+    Color? shadowColor,
   }) {
     return AppThemeTokens(
-      surfaceMuted: surfaceMuted ?? this.surfaceMuted,
-      outlineSubtle: outlineSubtle ?? this.outlineSubtle,
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-      prayer: prayer ?? this.prayer,
-      amal: amal ?? this.amal,
-      dhikr: dhikr ?? this.dhikr,
-      dua: dua ?? this.dua,
+      pagePadding: pagePadding ?? this.pagePadding,
+      cardPadding: cardPadding ?? this.cardPadding,
+      cardRadius: cardRadius ?? this.cardRadius,
+      panelRadius: panelRadius ?? this.panelRadius,
+      pillRadius: pillRadius ?? this.pillRadius,
+      iconBadgeRadius: iconBadgeRadius ?? this.iconBadgeRadius,
+      bottomNavRadius: bottomNavRadius ?? this.bottomNavRadius,
+      pageBackground: pageBackground ?? this.pageBackground,
+      cardBackground: cardBackground ?? this.cardBackground,
+      cardBackgroundSoft: cardBackgroundSoft ?? this.cardBackgroundSoft,
+      elevatedCardBackground:
+          elevatedCardBackground ?? this.elevatedCardBackground,
+      headerBackground: headerBackground ?? this.headerBackground,
+      borderColor: borderColor ?? this.borderColor,
+      borderStrongColor: borderStrongColor ?? this.borderStrongColor,
+      dividerColor: dividerColor ?? this.dividerColor,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textMuted: textMuted ?? this.textMuted,
+      textInverse: textInverse ?? this.textInverse,
+      primaryAccent: primaryAccent ?? this.primaryAccent,
+      secondaryAccent: secondaryAccent ?? this.secondaryAccent,
+      mutedAccent: mutedAccent ?? this.mutedAccent,
+      progressFill: progressFill ?? this.progressFill,
+      progressTrack: progressTrack ?? this.progressTrack,
       selectedNavBackground:
           selectedNavBackground ?? this.selectedNavBackground,
-      selectedNavForeground:
-          selectedNavForeground ?? this.selectedNavForeground,
-      unselectedNavForeground:
-          unselectedNavForeground ?? this.unselectedNavForeground,
-      cardShadow: cardShadow ?? this.cardShadow,
-      progressTrack: progressTrack ?? this.progressTrack,
+      selectedNavColor: selectedNavColor ?? this.selectedNavColor,
+      unselectedNavColor: unselectedNavColor ?? this.unselectedNavColor,
+      successColor: successColor ?? this.successColor,
+      warningColor: warningColor ?? this.warningColor,
+      dangerColor: dangerColor ?? this.dangerColor,
+      infoColor: infoColor ?? this.infoColor,
+      prayerAccent: prayerAccent ?? this.prayerAccent,
+      amalAccent: amalAccent ?? this.amalAccent,
+      dhikrAccent: dhikrAccent ?? this.dhikrAccent,
+      duaAccent: duaAccent ?? this.duaAccent,
+      readingAccent: readingAccent ?? this.readingAccent,
+      reflectionAccent: reflectionAccent ?? this.reflectionAccent,
+      reportsAccent: reportsAccent ?? this.reportsAccent,
+      settingsAccent: settingsAccent ?? this.settingsAccent,
+      shadowColor: shadowColor ?? this.shadowColor,
     );
   }
 
@@ -107,32 +221,62 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   AppThemeTokens lerp(ThemeExtension<AppThemeTokens>? other, double t) {
     if (other is! AppThemeTokens) return this;
 
+    double lerpDouble(double a, double b) => a + (b - a) * t;
+    Color lerpColor(Color a, Color b) => Color.lerp(a, b, t)!;
+
     return AppThemeTokens(
-      surfaceMuted: Color.lerp(surfaceMuted, other.surfaceMuted, t)!,
-      outlineSubtle: Color.lerp(outlineSubtle, other.outlineSubtle, t)!,
-      success: Color.lerp(success, other.success, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
-      prayer: Color.lerp(prayer, other.prayer, t)!,
-      amal: Color.lerp(amal, other.amal, t)!,
-      dhikr: Color.lerp(dhikr, other.dhikr, t)!,
-      dua: Color.lerp(dua, other.dua, t)!,
-      selectedNavBackground: Color.lerp(
+      pagePadding: lerpDouble(pagePadding, other.pagePadding),
+      cardPadding: lerpDouble(cardPadding, other.cardPadding),
+      cardRadius: lerpDouble(cardRadius, other.cardRadius),
+      panelRadius: lerpDouble(panelRadius, other.panelRadius),
+      pillRadius: lerpDouble(pillRadius, other.pillRadius),
+      iconBadgeRadius: lerpDouble(iconBadgeRadius, other.iconBadgeRadius),
+      bottomNavRadius: lerpDouble(bottomNavRadius, other.bottomNavRadius),
+      pageBackground: lerpColor(pageBackground, other.pageBackground),
+      cardBackground: lerpColor(cardBackground, other.cardBackground),
+      cardBackgroundSoft: lerpColor(
+        cardBackgroundSoft,
+        other.cardBackgroundSoft,
+      ),
+      elevatedCardBackground: lerpColor(
+        elevatedCardBackground,
+        other.elevatedCardBackground,
+      ),
+      headerBackground: lerpColor(headerBackground, other.headerBackground),
+      borderColor: lerpColor(borderColor, other.borderColor),
+      borderStrongColor: lerpColor(borderStrongColor, other.borderStrongColor),
+      dividerColor: lerpColor(dividerColor, other.dividerColor),
+      textPrimary: lerpColor(textPrimary, other.textPrimary),
+      textSecondary: lerpColor(textSecondary, other.textSecondary),
+      textMuted: lerpColor(textMuted, other.textMuted),
+      textInverse: lerpColor(textInverse, other.textInverse),
+      primaryAccent: lerpColor(primaryAccent, other.primaryAccent),
+      secondaryAccent: lerpColor(secondaryAccent, other.secondaryAccent),
+      mutedAccent: lerpColor(mutedAccent, other.mutedAccent),
+      progressFill: lerpColor(progressFill, other.progressFill),
+      progressTrack: lerpColor(progressTrack, other.progressTrack),
+      selectedNavBackground: lerpColor(
         selectedNavBackground,
         other.selectedNavBackground,
-        t,
-      )!,
-      selectedNavForeground: Color.lerp(
-        selectedNavForeground,
-        other.selectedNavForeground,
-        t,
-      )!,
-      unselectedNavForeground: Color.lerp(
-        unselectedNavForeground,
-        other.unselectedNavForeground,
-        t,
-      )!,
-      cardShadow: Color.lerp(cardShadow, other.cardShadow, t)!,
-      progressTrack: Color.lerp(progressTrack, other.progressTrack, t)!,
+      ),
+      selectedNavColor: lerpColor(selectedNavColor, other.selectedNavColor),
+      unselectedNavColor: lerpColor(
+        unselectedNavColor,
+        other.unselectedNavColor,
+      ),
+      successColor: lerpColor(successColor, other.successColor),
+      warningColor: lerpColor(warningColor, other.warningColor),
+      dangerColor: lerpColor(dangerColor, other.dangerColor),
+      infoColor: lerpColor(infoColor, other.infoColor),
+      prayerAccent: lerpColor(prayerAccent, other.prayerAccent),
+      amalAccent: lerpColor(amalAccent, other.amalAccent),
+      dhikrAccent: lerpColor(dhikrAccent, other.dhikrAccent),
+      duaAccent: lerpColor(duaAccent, other.duaAccent),
+      readingAccent: lerpColor(readingAccent, other.readingAccent),
+      reflectionAccent: lerpColor(reflectionAccent, other.reflectionAccent),
+      reportsAccent: lerpColor(reportsAccent, other.reportsAccent),
+      settingsAccent: lerpColor(settingsAccent, other.settingsAccent),
+      shadowColor: lerpColor(shadowColor, other.shadowColor),
     );
   }
 }
