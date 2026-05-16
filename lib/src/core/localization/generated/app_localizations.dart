@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'Add Amal'**
   String get addDailyAmal;
 
+  /// No description provided for @editDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Amal'**
+  String get editDailyAmal;
+
   /// No description provided for @noDailyAmalItems.
   ///
   /// In en, this message translates to:
@@ -331,6 +337,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category'**
   String get category;
+
+  /// No description provided for @manageCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage categories'**
+  String get manageCategories;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get editCategory;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryName;
+
+  /// No description provided for @categoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category name'**
+  String get categoryNameRequired;
+
+  /// No description provided for @defaultCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Default category'**
+  String get defaultCategory;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @archiveItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive amal?'**
+  String get archiveItemTitle;
+
+  /// No description provided for @archiveItemMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {itemName}? Its old history will stay safe.'**
+  String archiveItemMessage(String itemName);
+
+  /// No description provided for @archiveCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive category?'**
+  String get archiveCategoryTitle;
+
+  /// No description provided for @archiveCategoryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {categoryName}? Items in this category will be hidden, but old history will stay safe.'**
+  String archiveCategoryMessage(String categoryName);
 
   /// No description provided for @all.
   ///

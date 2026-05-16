@@ -18,6 +18,7 @@ This file must be updated after every implementation session.
 - Today screen now reads real local database data after seeding.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
 - Daily Amal UI now includes overall progress, category filters, and per-category progress bars using theme tokens.
+- Daily Amal items and categories can now be created, edited, and archived while preserving old logs.
 
 ## Key Product Decisions
 
@@ -34,7 +35,7 @@ This file must be updated after every implementation session.
 
 ## Current Recommended Next Step
 
-Add Daily Amal edit/archive actions, then start the dedicated Prayer tracker screen.
+Start the dedicated Prayer tracker screen using existing `PrayerRepository` logs/status updates.
 
 ## Work Log
 
@@ -81,3 +82,11 @@ Add Daily Amal edit/archive actions, then start the dedicated Prayer tracker scr
 - The enhanced Amal UI uses `ColorScheme` and `AppThemeTokens` rather than fixed palette values so it adapts across all 10 themes.
 - Added English and Bangla strings for Daily Amal progress/category UI.
 - Verification completed after Amal UI enhancement: `flutter analyze` passed and `flutter test` passed.
+- Added repository support for updating categories, archiving categories with their active items, and updating tracker items.
+- Added Daily Amal item edit/archive actions from each item card.
+- Reused the Daily Amal form for both create and edit flows.
+- Added a Daily Amal category manager with add/edit/archive actions.
+- Archive behavior keeps existing daily logs/history intact.
+- Added English and Bangla strings for Daily Amal management confirmations and forms.
+- Added repository tests for item update and category archive behavior.
+- Verification completed after Daily Amal management work: `flutter analyze` passed and `flutter test` passed.

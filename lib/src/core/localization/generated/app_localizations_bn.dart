@@ -119,6 +119,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addDailyAmal => 'আমল যোগ করুন';
 
   @override
+  String get editDailyAmal => 'আমল সম্পাদনা করুন';
+
+  @override
   String get noDailyAmalItems => 'এখনো কোনো দৈনিক আমল নেই';
 
   @override
@@ -133,6 +136,46 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get category => 'ক্যাটাগরি';
+
+  @override
+  String get manageCategories => 'ক্যাটাগরি পরিচালনা';
+
+  @override
+  String get addCategory => 'ক্যাটাগরি যোগ করুন';
+
+  @override
+  String get editCategory => 'ক্যাটাগরি সম্পাদনা করুন';
+
+  @override
+  String get categoryName => 'ক্যাটাগরির নাম';
+
+  @override
+  String get categoryNameRequired => 'ক্যাটাগরির নাম লিখুন';
+
+  @override
+  String get defaultCategory => 'ডিফল্ট ক্যাটাগরি';
+
+  @override
+  String get edit => 'সম্পাদনা';
+
+  @override
+  String get archive => 'আর্কাইভ';
+
+  @override
+  String get archiveItemTitle => 'আমল আর্কাইভ করবেন?';
+
+  @override
+  String archiveItemMessage(String itemName) {
+    return '$itemName আর্কাইভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+  }
+
+  @override
+  String get archiveCategoryTitle => 'ক্যাটাগরি আর্কাইভ করবেন?';
+
+  @override
+  String archiveCategoryMessage(String categoryName) {
+    return '$categoryName আর্কাইভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
+  }
 
   @override
   String get all => 'সব';

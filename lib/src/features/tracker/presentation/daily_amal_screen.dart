@@ -86,6 +86,15 @@ class DailyAmalScreen extends ConsumerWidget {
                 height: 1.4,
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => _showManageCategoriesSheet(context),
+                icon: const Icon(Icons.tune_rounded),
+                label: Text(l10n.manageCategories),
+              ),
+            ),
             const SizedBox(height: AppSpacing.xl),
             items.when(
               data: (dailyItems) {
@@ -119,6 +128,15 @@ class DailyAmalScreen extends ConsumerWidget {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => const AddDailyAmalSheet(),
+    );
+  }
+
+  Future<void> _showManageCategoriesSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => const ManageDailyAmalCategoriesSheet(),
     );
   }
 }
@@ -202,6 +220,8 @@ class _DailyAmalDashboard extends ConsumerWidget {
               item: item,
               category: _findCategory(categories, item.categoryId),
               isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
+              onEdit: () => _showEditItemSheet(context, item),
+              onArchive: () => _confirmArchiveItem(context, ref, item),
               onChanged: (value) {
                 ref
                     .read(trackerRepositoryProvider)
@@ -218,6 +238,32 @@ class _DailyAmalDashboard extends ConsumerWidget {
       ],
     );
   }
+
+  Future<void> _showEditItemSheet(BuildContext context, TrackerItem item) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => AddDailyAmalSheet(item: item),
+    );
+  }
+
+  Future<void> _confirmArchiveItem(
+    BuildContext context,
+    WidgetRef ref,
+    TrackerItem item,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await _showConfirmDialog(
+      context: context,
+      title: l10n.archiveItemTitle,
+      message: l10n.archiveItemMessage(item.title),
+    );
+
+    if (confirmed) {
+      await ref.read(trackerRepositoryProvider).archiveTrackerItem(item.id);
+    }
+  }
 }
 
 class _DailyAmalItemCard extends StatelessWidget {
@@ -225,12 +271,16 @@ class _DailyAmalItemCard extends StatelessWidget {
     required this.item,
     required this.category,
     required this.isCompleted,
+    required this.onEdit,
+    required this.onArchive,
     required this.onChanged,
   });
 
   final TrackerItem item;
   final TrackerCategory? category;
   final bool isCompleted;
+  final VoidCallback onEdit;
+  final VoidCallback onArchive;
   final ValueChanged<bool?> onChanged;
 
   @override
@@ -298,6 +348,27 @@ class _DailyAmalItemCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
               ),
+              PopupMenuButton<_DailyAmalItemAction>(
+                tooltip: '',
+                onSelected: (action) {
+                  switch (action) {
+                    case _DailyAmalItemAction.edit:
+                      onEdit();
+                    case _DailyAmalItemAction.archive:
+                      onArchive();
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: _DailyAmalItemAction.edit,
+                    child: Text(AppLocalizations.of(context).edit),
+                  ),
+                  PopupMenuItem(
+                    value: _DailyAmalItemAction.archive,
+                    child: Text(AppLocalizations.of(context).archive),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -305,6 +376,8 @@ class _DailyAmalItemCard extends StatelessWidget {
     );
   }
 }
+
+enum _DailyAmalItemAction { edit, archive }
 
 class _DailyAmalProgressHero extends StatelessWidget {
   const _DailyAmalProgressHero({required this.completed, required this.total});
@@ -617,7 +690,9 @@ class _DailyAmalEmptyState extends StatelessWidget {
 }
 
 class AddDailyAmalSheet extends ConsumerStatefulWidget {
-  const AddDailyAmalSheet({super.key});
+  const AddDailyAmalSheet({super.key, this.item});
+
+  final TrackerItem? item;
 
   @override
   ConsumerState<AddDailyAmalSheet> createState() => _AddDailyAmalSheetState();
@@ -628,6 +703,18 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   final _titleController = TextEditingController();
   String? _selectedCategoryId;
   bool _saving = false;
+
+  bool get _isEditing => widget.item != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    if (item != null) {
+      _titleController.text = item.title;
+      _selectedCategoryId = item.categoryId;
+    }
+  }
 
   @override
   void dispose() {
@@ -652,7 +739,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.addDailyAmal,
+                _isEditing ? l10n.editDailyAmal : l10n.addDailyAmal,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
@@ -745,16 +832,279 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
 
     setState(() => _saving = true);
 
-    await ref
-        .read(trackerRepositoryProvider)
-        .createTrackerItem(
-          section: TrackerSection.dailyAmal,
-          categoryId: categoryId,
-          title: _titleController.text.trim(),
-          trackerType: TrackerType.boolean,
-          iconKey: 'checklist',
-          colorToken: 'amal',
-        );
+    final repository = ref.read(trackerRepositoryProvider);
+    final item = widget.item;
+
+    if (item == null) {
+      await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: _titleController.text.trim(),
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+    } else {
+      await repository.updateTrackerItem(
+        trackerItemId: item.id,
+        categoryId: categoryId,
+        title: _titleController.text.trim(),
+        iconKey: item.iconKey,
+        colorToken: item.colorToken,
+      );
+    }
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+}
+
+class ManageDailyAmalCategoriesSheet extends ConsumerWidget {
+  const ManageDailyAmalCategoriesSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final categories = ref.watch(dailyAmalScreenCategoriesProvider);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.manageCategories,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => _showCategorySheet(context),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addCategory),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          categories.when(
+            data: (categoryList) => Column(
+              children: [
+                for (final category in categoryList) ...[
+                  _CategoryManagementTile(category: category),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+              ],
+            ),
+            error: (error, _) => _ErrorCard(message: error.toString()),
+            loading: () => const _LoadingCard(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showCategorySheet(
+    BuildContext context, {
+    TrackerCategory? category,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => AddEditDailyAmalCategorySheet(category: category),
+    );
+  }
+}
+
+class _CategoryManagementTile extends ConsumerWidget {
+  const _CategoryManagementTile({required this.category});
+
+  final TrackerCategory category;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: tokens.amal.withValues(alpha: 0.12),
+          foregroundColor: tokens.amal,
+          child: Icon(_iconForKey(category.iconKey)),
+        ),
+        title: Text(category.name),
+        subtitle: category.isDefault
+            ? Text(
+                l10n.defaultCategory,
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              )
+            : null,
+        trailing: PopupMenuButton<_DailyAmalItemAction>(
+          tooltip: '',
+          onSelected: (action) async {
+            switch (action) {
+              case _DailyAmalItemAction.edit:
+                await showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (context) =>
+                      AddEditDailyAmalCategorySheet(category: category),
+                );
+              case _DailyAmalItemAction.archive:
+                final confirmed = await _showConfirmDialog(
+                  context: context,
+                  title: l10n.archiveCategoryTitle,
+                  message: l10n.archiveCategoryMessage(category.name),
+                );
+                if (confirmed) {
+                  await ref
+                      .read(trackerRepositoryProvider)
+                      .archiveCategory(category.id);
+                }
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: _DailyAmalItemAction.edit,
+              child: Text(l10n.edit),
+            ),
+            PopupMenuItem(
+              value: _DailyAmalItemAction.archive,
+              child: Text(l10n.archive),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AddEditDailyAmalCategorySheet extends ConsumerStatefulWidget {
+  const AddEditDailyAmalCategorySheet({super.key, this.category});
+
+  final TrackerCategory? category;
+
+  @override
+  ConsumerState<AddEditDailyAmalCategorySheet> createState() =>
+      _AddEditDailyAmalCategorySheetState();
+}
+
+class _AddEditDailyAmalCategorySheetState
+    extends ConsumerState<AddEditDailyAmalCategorySheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  bool _saving = false;
+
+  bool get _isEditing => widget.category != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.text = widget.category?.name ?? '';
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _isEditing ? l10n.editCategory : l10n.addCategory,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              TextFormField(
+                controller: _nameController,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  labelText: l10n.categoryName,
+                  border: const OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.categoryNameRequired;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _saving ? null : Navigator.of(context).pop,
+                      child: Text(l10n.cancel),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _saving ? null : _saveCategory,
+                      child: Text(l10n.save),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _saveCategory() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    final repository = ref.read(trackerRepositoryProvider);
+    final category = widget.category;
+    final name = _nameController.text.trim();
+
+    if (category == null) {
+      await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: name,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+    } else {
+      await repository.updateCategory(
+        categoryId: category.id,
+        name: name,
+        iconKey: category.iconKey,
+        colorToken: category.colorToken,
+      );
+    }
 
     if (mounted) {
       Navigator.of(context).pop();
@@ -853,4 +1203,31 @@ class _CategoryStats {
   final int total;
 
   double get progress => total == 0 ? 0 : completed / total;
+}
+
+Future<bool> _showConfirmDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
+    ),
+  );
+
+  return result ?? false;
 }

@@ -103,4 +103,69 @@ void main() {
     expect(item.syncStatus, SyncStatus.pendingDelete.value);
     expect(logs, hasLength(1));
   });
+
+  test('updates tracker item details', () async {
+    final categories = await repository.getCategories(TrackerSection.dailyAmal);
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categories.first.id,
+      title: 'Old title',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await repository.updateTrackerItem(
+      trackerItemId: itemId,
+      categoryId: categories.last.id,
+      title: 'New title',
+      iconKey: 'menu_book',
+      colorToken: 'dua',
+    );
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((item) => item.id == itemId);
+
+    expect(item.title, 'New title');
+    expect(item.categoryId, categories.last.id);
+    expect(item.iconKey, 'menu_book');
+    expect(item.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
+  test(
+    'archives category and its active items without deleting logs',
+    () async {
+      final categoryId = await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Temporary',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'Temporary amal',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.setDailyAmalCompletion(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        isCompleted: true,
+      );
+      await repository.archiveCategory(categoryId);
+
+      final category = (await database.select(database.trackerCategories).get())
+          .singleWhere((category) => category.id == categoryId);
+      final item = (await database.select(database.trackerItems).get())
+          .singleWhere((item) => item.id == itemId);
+      final logs = await database.select(database.dailyAmalLogs).get();
+
+      expect(category.isArchived, isTrue);
+      expect(item.isArchived, isTrue);
+      expect(logs, hasLength(1));
+    },
+  );
 }

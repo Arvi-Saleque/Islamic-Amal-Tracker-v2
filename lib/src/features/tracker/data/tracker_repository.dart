@@ -99,6 +99,55 @@ class TrackerRepository {
     return id;
   }
 
+  Future<void> updateCategory({
+    required String categoryId,
+    required String name,
+    String? description,
+    required String iconKey,
+    required String colorToken,
+  }) async {
+    await (_database.update(
+      _database.trackerCategories,
+    )..where((category) => category.id.equals(categoryId))).write(
+      TrackerCategoriesCompanion(
+        name: Value(name),
+        description: Value(description),
+        iconKey: Value(iconKey),
+        colorToken: Value(colorToken),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> archiveCategory(String categoryId) async {
+    final now = DateTime.now();
+
+    await _database.transaction(() async {
+      await (_database.update(
+        _database.trackerCategories,
+      )..where((category) => category.id.equals(categoryId))).write(
+        TrackerCategoriesCompanion(
+          isArchived: const Value(true),
+          deletedAt: Value(now),
+          syncStatus: Value(SyncStatus.pendingDelete.value),
+          updatedAt: Value(now),
+        ),
+      );
+
+      await (_database.update(
+        _database.trackerItems,
+      )..where((item) => item.categoryId.equals(categoryId))).write(
+        TrackerItemsCompanion(
+          isArchived: const Value(true),
+          deletedAt: Value(now),
+          syncStatus: Value(SyncStatus.pendingDelete.value),
+          updatedAt: Value(now),
+        ),
+      );
+    });
+  }
+
   Future<String> createTrackerItem({
     required TrackerSection section,
     required String categoryId,
@@ -138,6 +187,33 @@ class TrackerRepository {
         );
 
     return id;
+  }
+
+  Future<void> updateTrackerItem({
+    required String trackerItemId,
+    required String categoryId,
+    required String title,
+    String? description,
+    double? targetValue,
+    String? unit,
+    required String iconKey,
+    required String colorToken,
+  }) async {
+    await (_database.update(
+      _database.trackerItems,
+    )..where((item) => item.id.equals(trackerItemId))).write(
+      TrackerItemsCompanion(
+        categoryId: Value(categoryId),
+        title: Value(title),
+        description: Value(description),
+        targetValue: Value(targetValue),
+        unit: Value(unit),
+        iconKey: Value(iconKey),
+        colorToken: Value(colorToken),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> archiveTrackerItem(String trackerItemId) async {

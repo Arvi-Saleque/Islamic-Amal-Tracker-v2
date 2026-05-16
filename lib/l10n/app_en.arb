@@ -34,11 +34,38 @@
   "themeManuscriptSepia": "Manuscript Sepia",
   "themeLanternGold": "Lantern Gold",
   "addDailyAmal": "Add Amal",
+  "editDailyAmal": "Edit Amal",
   "noDailyAmalItems": "No daily amal items yet",
   "addFirstAmal": "Create your first daily amal and it will appear here for today's checklist.",
   "itemName": "Item name",
   "itemNameRequired": "Enter an item name",
   "category": "Category",
+  "manageCategories": "Manage categories",
+  "addCategory": "Add category",
+  "editCategory": "Edit category",
+  "categoryName": "Category name",
+  "categoryNameRequired": "Enter a category name",
+  "defaultCategory": "Default category",
+  "edit": "Edit",
+  "archive": "Archive",
+  "archiveItemTitle": "Archive amal?",
+  "archiveItemMessage": "Archive {itemName}? Its old history will stay safe.",
+  "@archiveItemMessage": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveCategoryTitle": "Archive category?",
+  "archiveCategoryMessage": "Archive {categoryName}? Items in this category will be hidden, but old history will stay safe.",
+  "@archiveCategoryMessage": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
   "all": "All",
   "todaysProgress": "Today's progress",
   "completed": "completed",

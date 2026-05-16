@@ -120,6 +120,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addDailyAmal => 'Add Amal';
 
   @override
+  String get editDailyAmal => 'Edit Amal';
+
+  @override
   String get noDailyAmalItems => 'No daily amal items yet';
 
   @override
@@ -134,6 +137,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get category => 'Category';
+
+  @override
+  String get manageCategories => 'Manage categories';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get categoryName => 'Category name';
+
+  @override
+  String get categoryNameRequired => 'Enter a category name';
+
+  @override
+  String get defaultCategory => 'Default category';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get archiveItemTitle => 'Archive amal?';
+
+  @override
+  String archiveItemMessage(String itemName) {
+    return 'Archive $itemName? Its old history will stay safe.';
+  }
+
+  @override
+  String get archiveCategoryTitle => 'Archive category?';
+
+  @override
+  String archiveCategoryMessage(String categoryName) {
+    return 'Archive $categoryName? Items in this category will be hidden, but old history will stay safe.';
+  }
 
   @override
   String get all => 'All';

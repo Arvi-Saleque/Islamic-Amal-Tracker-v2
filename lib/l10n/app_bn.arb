@@ -34,11 +34,38 @@
   "themeManuscriptSepia": "ম্যানুস্ক্রিপ্ট সেপিয়া",
   "themeLanternGold": "ল্যান্টার্ন গোল্ড",
   "addDailyAmal": "আমল যোগ করুন",
+  "editDailyAmal": "আমল সম্পাদনা করুন",
   "noDailyAmalItems": "এখনো কোনো দৈনিক আমল নেই",
   "addFirstAmal": "আপনার প্রথম দৈনিক আমল তৈরি করুন, এটি আজকের চেকলিস্টে দেখা যাবে।",
   "itemName": "আইটেমের নাম",
   "itemNameRequired": "আইটেমের নাম লিখুন",
   "category": "ক্যাটাগরি",
+  "manageCategories": "ক্যাটাগরি পরিচালনা",
+  "addCategory": "ক্যাটাগরি যোগ করুন",
+  "editCategory": "ক্যাটাগরি সম্পাদনা করুন",
+  "categoryName": "ক্যাটাগরির নাম",
+  "categoryNameRequired": "ক্যাটাগরির নাম লিখুন",
+  "defaultCategory": "ডিফল্ট ক্যাটাগরি",
+  "edit": "সম্পাদনা",
+  "archive": "আর্কাইভ",
+  "archiveItemTitle": "আমল আর্কাইভ করবেন?",
+  "archiveItemMessage": "{itemName} আর্কাইভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
+  "@archiveItemMessage": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveCategoryTitle": "ক্যাটাগরি আর্কাইভ করবেন?",
+  "archiveCategoryMessage": "{categoryName} আর্কাইভ করবেন? এই ক্যাটাগরির আইটেমগুলো লুকানো হবে, কিন্তু পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
+  "@archiveCategoryMessage": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
   "all": "সব",
   "todaysProgress": "আজকের অগ্রগতি",
   "completed": "সম্পন্ন",
