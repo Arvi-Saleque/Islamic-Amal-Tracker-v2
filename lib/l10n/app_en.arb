@@ -39,6 +39,26 @@
   "itemName": "Item name",
   "itemNameRequired": "Enter an item name",
   "category": "Category",
+  "all": "All",
+  "todaysProgress": "Today's progress",
+  "completed": "completed",
+  "categoryProgress": "Category progress",
+  "dailyChecklist": "Daily checklist",
+  "noItemsInCategory": "No items in this category yet.",
+  "categoryProgressValue": "{completed} of {total} complete • {percent}%",
+  "@categoryProgressValue": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "cancel": "Cancel",
   "save": "Save"
 }

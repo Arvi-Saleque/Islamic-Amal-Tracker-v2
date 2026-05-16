@@ -17,6 +17,7 @@ This file must be updated after every implementation session.
 - Prayer and tracker repositories are implemented.
 - Today screen now reads real local database data after seeding.
 - Daily Amal screen can create local checkbox items and mark them done/not done.
+- Daily Amal UI now includes overall progress, category filters, and per-category progress bars using theme tokens.
 
 ## Key Product Decisions
 
@@ -29,6 +30,7 @@ This file must be updated after every implementation session.
 - AI features are later-phase features.
 - Sensitive muhasabah/gunah tracking should be privacy-first and local-only by default.
 - Keep the final theme set focused around 8-10 high-quality Islamic palettes; skip duplicate/similar palettes instead of adding every reference image.
+- UI surfaces and progress styling must use theme tokens/color scheme so all themes stay visually coherent.
 
 ## Current Recommended Next Step
 
@@ -75,3 +77,7 @@ Add Daily Amal edit/archive actions, then start the dedicated Prayer tracker scr
 - Users can mark Daily Amal items done/not done; changes are stored through `TrackerRepository.setDailyAmalCompletion`.
 - Added English and Bangla strings for the Daily Amal create flow.
 - Verification completed after Daily Amal UI work: `flutter analyze` passed and `flutter test` passed.
+- Enhanced Daily Amal page with an overall progress card, horizontal category filter chips, per-category progress bars, and polished checklist cards.
+- The enhanced Amal UI uses `ColorScheme` and `AppThemeTokens` rather than fixed palette values so it adapts across all 10 themes.
+- Added English and Bangla strings for Daily Amal progress/category UI.
+- Verification completed after Amal UI enhancement: `flutter analyze` passed and `flutter test` passed.

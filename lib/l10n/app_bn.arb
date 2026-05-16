@@ -39,6 +39,26 @@
   "itemName": "আইটেমের নাম",
   "itemNameRequired": "আইটেমের নাম লিখুন",
   "category": "ক্যাটাগরি",
+  "all": "সব",
+  "todaysProgress": "আজকের অগ্রগতি",
+  "completed": "সম্পন্ন",
+  "categoryProgress": "ক্যাটাগরি অগ্রগতি",
+  "dailyChecklist": "দৈনিক চেকলিস্ট",
+  "noItemsInCategory": "এই ক্যাটাগরিতে এখনো কোনো আইটেম নেই।",
+  "categoryProgressValue": "{completed} এর {total} সম্পন্ন • {percent}%",
+  "@categoryProgressValue": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "cancel": "বাতিল",
   "save": "সেভ"
 }

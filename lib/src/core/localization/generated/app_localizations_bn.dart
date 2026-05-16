@@ -135,6 +135,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get category => 'ক্যাটাগরি';
 
   @override
+  String get all => 'সব';
+
+  @override
+  String get todaysProgress => 'আজকের অগ্রগতি';
+
+  @override
+  String get completed => 'সম্পন্ন';
+
+  @override
+  String get categoryProgress => 'ক্যাটাগরি অগ্রগতি';
+
+  @override
+  String get dailyChecklist => 'দৈনিক চেকলিস্ট';
+
+  @override
+  String get noItemsInCategory => 'এই ক্যাটাগরিতে এখনো কোনো আইটেম নেই।';
+
+  @override
+  String categoryProgressValue(int completed, int total, int percent) {
+    return '$completed এর $total সম্পন্ন • $percent%';
+  }
+
+  @override
   String get cancel => 'বাতিল';
 
   @override

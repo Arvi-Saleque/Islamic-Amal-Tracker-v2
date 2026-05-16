@@ -332,6 +332,48 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @todaysProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s progress'**
+  String get todaysProgress;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get completed;
+
+  /// No description provided for @categoryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Category progress'**
+  String get categoryProgress;
+
+  /// No description provided for @dailyChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily checklist'**
+  String get dailyChecklist;
+
+  /// No description provided for @noItemsInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this category yet.'**
+  String get noItemsInCategory;
+
+  /// No description provided for @categoryProgressValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} complete • {percent}%'**
+  String categoryProgressValue(int completed, int total, int percent);
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

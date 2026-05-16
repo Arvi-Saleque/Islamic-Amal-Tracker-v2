@@ -136,6 +136,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'Category';
 
   @override
+  String get all => 'All';
+
+  @override
+  String get todaysProgress => 'Today\'s progress';
+
+  @override
+  String get completed => 'completed';
+
+  @override
+  String get categoryProgress => 'Category progress';
+
+  @override
+  String get dailyChecklist => 'Daily checklist';
+
+  @override
+  String get noItemsInCategory => 'No items in this category yet.';
+
+  @override
+  String categoryProgressValue(int completed, int total, int percent) {
+    return '$completed of $total complete • $percent%';
+  }
+
+  @override
   String get cancel => 'Cancel';
 
   @override

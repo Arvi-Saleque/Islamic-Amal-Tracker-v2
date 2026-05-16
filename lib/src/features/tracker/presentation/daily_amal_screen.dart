@@ -35,6 +35,20 @@ final dailyAmalScreenCategoriesProvider = StreamProvider<List<TrackerCategory>>(
   },
 );
 
+final selectedDailyAmalCategoryProvider =
+    NotifierProvider<_SelectedDailyAmalCategoryController, String?>(
+      _SelectedDailyAmalCategoryController.new,
+    );
+
+class _SelectedDailyAmalCategoryController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? categoryId) {
+    state = categoryId;
+  }
+}
+
 class DailyAmalScreen extends ConsumerWidget {
   const DailyAmalScreen({super.key});
 
@@ -45,6 +59,7 @@ class DailyAmalScreen extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final items = ref.watch(dailyAmalItemsProvider);
     final logs = ref.watch(dailyAmalLogsProvider);
+    final categories = ref.watch(dailyAmalScreenCategoriesProvider);
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -74,15 +89,17 @@ class DailyAmalScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xl),
             items.when(
               data: (dailyItems) {
-                if (dailyItems.isEmpty) {
-                  return _DailyAmalEmptyState(
-                    onAddPressed: () => _showAddDailyAmalSheet(context),
-                  );
-                }
-
                 return logs.when(
-                  data: (dailyLogs) =>
-                      _DailyAmalList(items: dailyItems, logs: dailyLogs),
+                  data: (dailyLogs) => categories.when(
+                    data: (dailyCategories) => _DailyAmalDashboard(
+                      categories: dailyCategories,
+                      items: dailyItems,
+                      logs: dailyLogs,
+                      onAddPressed: () => _showAddDailyAmalSheet(context),
+                    ),
+                    error: (error, _) => _ErrorCard(message: error.toString()),
+                    loading: () => const _LoadingCard(),
+                  ),
                   error: (error, _) => _ErrorCard(message: error.toString()),
                   loading: () => const _LoadingCard(),
                 );
@@ -106,34 +123,97 @@ class DailyAmalScreen extends ConsumerWidget {
   }
 }
 
-class _DailyAmalList extends ConsumerWidget {
-  const _DailyAmalList({required this.items, required this.logs});
+class _DailyAmalDashboard extends ConsumerWidget {
+  const _DailyAmalDashboard({
+    required this.categories,
+    required this.items,
+    required this.logs,
+    required this.onAddPressed,
+  });
 
+  final List<TrackerCategory> categories;
   final List<TrackerItem> items;
   final List<DailyAmalLog> logs;
+  final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final selectedCategoryId = ref.watch(selectedDailyAmalCategoryProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
+    final visibleItems = selectedCategoryId == null
+        ? items
+        : items
+              .where((item) => item.categoryId == selectedCategoryId)
+              .toList(growable: false);
+    final totalCompleted = _completedCount(items, logsByItemId);
+    final selectedCategory = selectedCategoryId == null
+        ? null
+        : _findCategory(categories, selectedCategoryId);
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final item in items) ...[
-          _DailyAmalItemCard(
-            item: item,
-            isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
-            onChanged: (value) {
-              ref
-                  .read(trackerRepositoryProvider)
-                  .setDailyAmalCompletion(
-                    trackerItemId: item.id,
-                    date: DateTime.now(),
-                    isCompleted: value ?? false,
-                  );
-            },
+        _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
+        const SizedBox(height: AppSpacing.lg),
+        _CategoryFilterChips(
+          categories: categories,
+          selectedCategoryId: selectedCategoryId,
+          onSelected: (categoryId) {
+            ref
+                .read(selectedDailyAmalCategoryProvider.notifier)
+                .select(categoryId);
+          },
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          l10n.categoryProgress,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final category in categories) ...[
+          _CategoryProgressCard(
+            category: category,
+            stats: _categoryStats(category, items, logsByItemId),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          selectedCategory == null
+              ? l10n.dailyChecklist
+              : selectedCategory.name,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (items.isEmpty)
+          _DailyAmalEmptyState(onAddPressed: onAddPressed)
+        else if (visibleItems.isEmpty)
+          _NoItemsInCategoryCard(onAddPressed: onAddPressed)
+        else
+          for (final item in visibleItems) ...[
+            _DailyAmalItemCard(
+              item: item,
+              category: _findCategory(categories, item.categoryId),
+              isCompleted: logsByItemId[item.id]?.isCompleted ?? false,
+              onChanged: (value) {
+                ref
+                    .read(trackerRepositoryProvider)
+                    .setDailyAmalCompletion(
+                      trackerItemId: item.id,
+                      date: DateTime.now(),
+                      isCompleted: value ?? false,
+                    );
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
         const SizedBox(height: 72),
       ],
     );
@@ -143,11 +223,13 @@ class _DailyAmalList extends ConsumerWidget {
 class _DailyAmalItemCard extends StatelessWidget {
   const _DailyAmalItemCard({
     required this.item,
+    required this.category,
     required this.isCompleted,
     required this.onChanged,
   });
 
   final TrackerItem item;
+  final TrackerCategory? category;
   final bool isCompleted;
   final ValueChanged<bool?> onChanged;
 
@@ -158,30 +240,329 @@ class _DailyAmalItemCard extends StatelessWidget {
     final tokens = context.tokens;
 
     return Card(
-      child: CheckboxListTile(
-        value: isCompleted,
-        onChanged: onChanged,
-        activeColor: tokens.amal,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        title: Text(
-          item.title,
-          style: textTheme.titleMedium?.copyWith(
-            color: colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: () => onChanged(!isCompleted),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isCompleted
+                      ? tokens.amal.withValues(alpha: 0.16)
+                      : tokens.surfaceMuted,
+                  border: Border.all(
+                    color: isCompleted ? tokens.amal : tokens.outlineSubtle,
+                  ),
+                ),
+                child: Icon(
+                  isCompleted ? Icons.check : _iconForKey(item.iconKey),
+                  color: isCompleted
+                      ? tokens.amal
+                      : colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      category?.name ?? '',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Checkbox(
+                value: isCompleted,
+                onChanged: onChanged,
+                activeColor: tokens.amal,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+              ),
+            ],
           ),
         ),
-        subtitle: item.description == null
-            ? null
-            : Text(
-                item.description!,
-                style: textTheme.bodyMedium?.copyWith(
+      ),
+    );
+  }
+}
+
+class _DailyAmalProgressHero extends StatelessWidget {
+  const _DailyAmalProgressHero({required this.completed, required this.total});
+
+  final int completed;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final progress = total == 0 ? 0.0 : completed / total;
+    final percent = (progress * 100).round();
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.outlineSubtle),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.todaysProgress,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      RichText(
+                        text: TextSpan(
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          children: [
+                            TextSpan(text: '$completed'),
+                            TextSpan(
+                              text: '/$total ',
+                              style: textTheme.headlineSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            TextSpan(
+                              text: l10n.completed,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tokens.amal.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Text(
+                      '$percent%',
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: tokens.amal,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: LinearProgressIndicator(
+                minHeight: 10,
+                value: progress,
+                color: tokens.amal,
+                backgroundColor: tokens.outlineSubtle,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryFilterChips extends StatelessWidget {
+  const _CategoryFilterChips({
+    required this.categories,
+    required this.selectedCategoryId,
+    required this.onSelected,
+  });
+
+  final List<TrackerCategory> categories;
+  final String? selectedCategoryId;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: categories.length + 1,
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.sm),
+        itemBuilder: (context, index) {
+          final isAll = index == 0;
+          final category = isAll ? null : categories[index - 1];
+          final selected = isAll
+              ? selectedCategoryId == null
+              : selectedCategoryId == category!.id;
+
+          return ChoiceChip(
+            selected: selected,
+            onSelected: (_) => onSelected(category?.id),
+            avatar: Icon(
+              isAll ? Icons.grid_view_rounded : _iconForKey(category!.iconKey),
+              size: 18,
+              color: selected
+                  ? tokens.amal
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            label: Text(isAll ? l10n.all : category!.name),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CategoryProgressCard extends StatelessWidget {
+  const _CategoryProgressCard({required this.category, required this.stats});
+
+  final TrackerCategory category;
+  final _CategoryStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: tokens.amal.withValues(alpha: 0.12),
+                  foregroundColor: tokens.amal,
+                  child: Icon(_iconForKey(category.iconKey)),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    category.name,
+                    style: textTheme.titleMedium?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${stats.completed}/${stats.total}',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: stats.total == 0
+                        ? colorScheme.onSurfaceVariant
+                        : tokens.amal,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: LinearProgressIndicator(
+                minHeight: 8,
+                value: stats.progress,
+                color: tokens.amal,
+                backgroundColor: tokens.outlineSubtle,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                l10n.categoryProgressValue(
+                  stats.completed,
+                  stats.total,
+                  (stats.progress * 100).round(),
+                ),
+                style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-        controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NoItemsInCategoryCard extends StatelessWidget {
+  const _NoItemsInCategoryCard({required this.onAddPressed});
+
+  final VoidCallback onAddPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          children: [
+            Icon(Icons.inbox_outlined, color: colorScheme.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                l10n.noItemsInCategory,
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+            TextButton(onPressed: onAddPressed, child: Text(l10n.addDailyAmal)),
+          ],
+        ),
       ),
     );
   }
@@ -422,4 +803,54 @@ class _ErrorCard extends StatelessWidget {
       ),
     );
   }
+}
+
+TrackerCategory? _findCategory(List<TrackerCategory> categories, String id) {
+  for (final category in categories) {
+    if (category.id == id) {
+      return category;
+    }
+  }
+  return null;
+}
+
+int _completedCount(
+  List<TrackerItem> items,
+  Map<String, DailyAmalLog> logsByItemId,
+) {
+  return items
+      .where((item) => logsByItemId[item.id]?.isCompleted ?? false)
+      .length;
+}
+
+_CategoryStats _categoryStats(
+  TrackerCategory category,
+  List<TrackerItem> items,
+  Map<String, DailyAmalLog> logsByItemId,
+) {
+  final categoryItems = items
+      .where((item) => item.categoryId == category.id)
+      .toList(growable: false);
+  final completed = _completedCount(categoryItems, logsByItemId);
+
+  return _CategoryStats(completed: completed, total: categoryItems.length);
+}
+
+IconData _iconForKey(String iconKey) {
+  return switch (iconKey) {
+    'repeat' => Icons.repeat_rounded,
+    'menu_book' => Icons.menu_book_rounded,
+    'lock' => Icons.lock_outline_rounded,
+    'school' => Icons.school_outlined,
+    _ => Icons.checklist_rounded,
+  };
+}
+
+class _CategoryStats {
+  const _CategoryStats({required this.completed, required this.total});
+
+  final int completed;
+  final int total;
+
+  double get progress => total == 0 ? 0 : completed / total;
 }
