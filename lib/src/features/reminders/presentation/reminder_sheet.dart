@@ -6,8 +6,12 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../prayer/data/prayer_notification_scheduler.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
 import '../data/reminder_notification_service.dart';
 import '../data/reminder_repository.dart';
+
+enum _ReminderMode { fixedTime, beforePrayer, afterPrayer }
 
 class ReminderSheet extends ConsumerStatefulWidget {
   const ReminderSheet({
@@ -34,7 +38,12 @@ class ReminderSheet extends ConsumerStatefulWidget {
 class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late TimeOfDay _selectedTime;
   final Set<int> _selectedDays = {};
+  late _ReminderMode _mode;
+  late String _anchorPrayer;
+  late int _offsetMinutes;
   bool _saving = false;
+
+  static const _prayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
   bool get _hasEnabledReminder => widget.reminder?.isEnabled ?? false;
 
@@ -42,10 +51,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   void initState() {
     super.initState();
     final reminder = widget.reminder;
+
+    _mode = switch (reminder?.scheduleType) {
+      'before_prayer' => _ReminderMode.beforePrayer,
+      'after_prayer' => _ReminderMode.afterPrayer,
+      _ => _ReminderMode.fixedTime,
+    };
+
     _selectedTime = reminder?.hour == null || reminder?.minute == null
         ? TimeOfDay.now()
         : TimeOfDay(hour: reminder!.hour!, minute: reminder.minute!);
     _selectedDays.addAll(decodeReminderDaysOfWeek(reminder?.daysOfWeek));
+    _anchorPrayer = reminder?.anchorPrayer ?? 'fajr';
+    _offsetMinutes = reminder?.anchorOffset?.abs() ?? 15;
   }
 
   @override
@@ -97,62 +115,149 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            PremiumCard(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              onTap: _pickTime,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  Icons.schedule_rounded,
-                  color: widget.accentColor,
-                ),
-                title: Text(l10n.reminderTime),
-                subtitle: Text(_selectedTime.format(context)),
-                trailing: Icon(
-                  Icons.chevron_right_rounded,
-                  color: tokens.textSecondary,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
+            // ── Mode selector ──────────────────────────────────────────
             Text(
-              l10n.repeatDays,
+              l10n.reminderType,
               style: textTheme.titleSmall?.copyWith(
                 color: colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                PremiumCategoryChip(
-                  label: l10n.everyDay,
-                  selected: _selectedDays.isEmpty,
-                  onSelected: (_) => setState(_selectedDays.clear),
-                  accent: widget.accentColor,
+            SegmentedButton<_ReminderMode>(
+              segments: [
+                ButtonSegment(
+                  value: _ReminderMode.fixedTime,
+                  label: Text(l10n.fixedTime),
+                  icon: const Icon(Icons.schedule_rounded),
                 ),
-                for (var day = DateTime.monday; day <= DateTime.sunday; day++)
-                  PremiumCategoryChip(
-                    label: _weekdayLabel(context, day),
-                    selected: _selectedDays.contains(day),
-                    accent: widget.accentColor,
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedDays.add(day);
-                        } else {
-                          _selectedDays.remove(day);
-                        }
-                      });
-                    },
-                  ),
+                ButtonSegment(
+                  value: _ReminderMode.beforePrayer,
+                  label: Text(l10n.beforePrayer),
+                  icon: const Icon(Icons.arrow_upward_rounded),
+                ),
+                ButtonSegment(
+                  value: _ReminderMode.afterPrayer,
+                  label: Text(l10n.afterPrayer),
+                  icon: const Icon(Icons.arrow_downward_rounded),
+                ),
               ],
+              selected: {_mode},
+              onSelectionChanged: (modes) =>
+                  setState(() => _mode = modes.first),
+              style: ButtonStyle(
+                visualDensity: VisualDensity.compact,
+              ),
             ),
+            const SizedBox(height: AppSpacing.lg),
+
+            if (_mode == _ReminderMode.fixedTime) ...[
+              // ── Fixed-time controls ──────────────────────────────────
+              PremiumCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: _pickTime,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.schedule_rounded,
+                    color: widget.accentColor,
+                  ),
+                  title: Text(l10n.reminderTime),
+                  subtitle: Text(_selectedTime.format(context)),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.repeatDays,
+                style: textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  PremiumCategoryChip(
+                    label: l10n.everyDay,
+                    selected: _selectedDays.isEmpty,
+                    onSelected: (_) => setState(_selectedDays.clear),
+                    accent: widget.accentColor,
+                  ),
+                  for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+                    PremiumCategoryChip(
+                      label: _weekdayLabel(context, day),
+                      selected: _selectedDays.contains(day),
+                      accent: widget.accentColor,
+                      onSelected: (selected) {
+                        setState(() {
+                          if (selected) {
+                            _selectedDays.add(day);
+                          } else {
+                            _selectedDays.remove(day);
+                          }
+                        });
+                      },
+                    ),
+                ],
+              ),
+            ] else ...[
+              // ── Prayer-relative controls ─────────────────────────────
+              Text(
+                l10n.prayerAnchor,
+                style: textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final key in _prayerKeys)
+                    PremiumCategoryChip(
+                      label: _prayerChipLabel(context, key),
+                      selected: _anchorPrayer == key,
+                      accent: widget.accentColor,
+                      onSelected: (_) =>
+                          setState(() => _anchorPrayer = key),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.offsetMinutes(_offsetMinutes),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                value: _offsetMinutes.toDouble(),
+                min: 0,
+                max: 60,
+                divisions: 12,
+                label: l10n.offsetMinutes(_offsetMinutes),
+                activeColor: widget.accentColor,
+                onChanged: (v) =>
+                    setState(() => _offsetMinutes = v.round()),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             if (_hasEnabledReminder) ...[
               SizedBox(
@@ -204,9 +309,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
     final service = ref.read(reminderNotificationServiceProvider);
     final permissionGranted = await service.requestNotificationPermission();
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
     if (!permissionGranted) {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -215,21 +318,50 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       return;
     }
 
-    final rule = await ref
-        .read(reminderRepositoryProvider)
-        .saveFixedTimeReminder(
-          targetType: widget.targetType,
-          targetId: widget.targetId,
-          title: widget.title,
-          hour: _selectedTime.hour,
-          minute: _selectedTime.minute,
-          daysOfWeek: _selectedDays.toList(growable: false),
-        );
-    await service.scheduleReminder(rule);
+    if (_mode == _ReminderMode.fixedTime) {
+      final rule = await ref
+          .read(reminderRepositoryProvider)
+          .saveFixedTimeReminder(
+            targetType: widget.targetType,
+            targetId: widget.targetId,
+            title: widget.title,
+            hour: _selectedTime.hour,
+            minute: _selectedTime.minute,
+            daysOfWeek: _selectedDays.toList(growable: false),
+          );
+      await service.scheduleReminder(rule);
+    } else {
+      final scheduleType = _mode == _ReminderMode.beforePrayer
+          ? ReminderScheduleType.beforePrayer
+          : ReminderScheduleType.afterPrayer;
 
-    if (!mounted) {
-      return;
+      final rule = await ref
+          .read(reminderRepositoryProvider)
+          .savePrayerRelativeReminder(
+            targetType: widget.targetType,
+            targetId: widget.targetId,
+            title: widget.title,
+            scheduleType: scheduleType,
+            anchorPrayer: _anchorPrayer,
+            anchorOffset: _offsetMinutes,
+          );
+
+      // Schedule immediately for today + tomorrow so it fires without
+      // waiting for the next app-start rolling window.
+      try {
+        final settings =
+            await ref.read(prayerTimeSettingsProvider.future);
+        if (settings.hasLocation) {
+          await ref
+              .read(prayerNotificationSchedulerProvider)
+              .scheduleRuleForDays(rule, settings);
+        }
+      } catch (_) {
+        // Best-effort — rolling window will pick it up next app start.
+      }
     }
+
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
     );
@@ -247,24 +379,57 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             targetType: widget.targetType,
             targetId: widget.targetId,
           );
-      await ref
-          .read(reminderNotificationServiceProvider)
-          .cancelReminder(reminder);
+
+      final st = reminder.scheduleType;
+      if (st == ReminderScheduleType.beforePrayer.value ||
+          st == ReminderScheduleType.afterPrayer.value) {
+        await ref
+            .read(prayerNotificationSchedulerProvider)
+            .cancelPrayerRelativeRuleForDays(reminder.id);
+      } else {
+        await ref
+            .read(reminderNotificationServiceProvider)
+            .cancelReminder(reminder);
+      }
     }
 
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
     );
     Navigator.of(context).pop();
+  }
+
+  String _prayerChipLabel(BuildContext context, String key) {
+    final l10n = AppLocalizations.of(context);
+    return switch (key) {
+      'fajr' => l10n.prayerFajr,
+      'dhuhr' => l10n.prayerDhuhr,
+      'asr' => l10n.prayerAsr,
+      'maghrib' => l10n.prayerMaghrib,
+      'isha' => l10n.prayerIsha,
+      _ => key,
+    };
   }
 }
 
 String reminderSummary(BuildContext context, ReminderRule? reminder) {
   if (reminder == null || !reminder.isEnabled) {
     return '';
+  }
+
+  final st = reminder.scheduleType;
+  if (st == ReminderScheduleType.beforePrayer.value ||
+      st == ReminderScheduleType.afterPrayer.value) {
+    final anchor = reminder.anchorPrayer;
+    if (anchor == null) return '';
+    final label = prayerLabel(anchor);
+    final offset = reminder.anchorOffset;
+    if (offset == null || offset == 0) return label;
+    final direction = st == ReminderScheduleType.beforePrayer.value
+        ? 'before'
+        : 'after';
+    return '$offset min $direction $label';
   }
 
   final hour = reminder.hour;

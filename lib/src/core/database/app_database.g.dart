@@ -9389,6 +9389,28 @@ class $ReminderRulesTable extends ReminderRules
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _anchorPrayerMeta = const VerificationMeta(
+    'anchorPrayer',
+  );
+  @override
+  late final GeneratedColumn<String> anchorPrayer = GeneratedColumn<String>(
+    'anchor_prayer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _anchorOffsetMeta = const VerificationMeta(
+    'anchorOffset',
+  );
+  @override
+  late final GeneratedColumn<int> anchorOffset = GeneratedColumn<int>(
+    'anchor_offset',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _toneMeta = const VerificationMeta('tone');
   @override
   late final GeneratedColumn<String> tone = GeneratedColumn<String>(
@@ -9471,6 +9493,8 @@ class $ReminderRulesTable extends ReminderRules
     hour,
     minute,
     daysOfWeek,
+    anchorPrayer,
+    anchorOffset,
     tone,
     isEnabled,
     syncStatus,
@@ -9558,6 +9582,24 @@ class $ReminderRulesTable extends ReminderRules
         daysOfWeek.isAcceptableOrUnknown(
           data['days_of_week']!,
           _daysOfWeekMeta,
+        ),
+      );
+    }
+    if (data.containsKey('anchor_prayer')) {
+      context.handle(
+        _anchorPrayerMeta,
+        anchorPrayer.isAcceptableOrUnknown(
+          data['anchor_prayer']!,
+          _anchorPrayerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('anchor_offset')) {
+      context.handle(
+        _anchorOffsetMeta,
+        anchorOffset.isAcceptableOrUnknown(
+          data['anchor_offset']!,
+          _anchorOffsetMeta,
         ),
       );
     }
@@ -9650,6 +9692,14 @@ class $ReminderRulesTable extends ReminderRules
         DriftSqlType.string,
         data['${effectivePrefix}days_of_week'],
       ),
+      anchorPrayer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor_prayer'],
+      ),
+      anchorOffset: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}anchor_offset'],
+      ),
       tone: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tone'],
@@ -9694,6 +9744,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final int? hour;
   final int? minute;
   final String? daysOfWeek;
+  final String? anchorPrayer;
+  final int? anchorOffset;
   final String tone;
   final bool isEnabled;
   final String syncStatus;
@@ -9711,6 +9763,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     this.hour,
     this.minute,
     this.daysOfWeek,
+    this.anchorPrayer,
+    this.anchorOffset,
     required this.tone,
     required this.isEnabled,
     required this.syncStatus,
@@ -9740,6 +9794,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     }
     if (!nullToAbsent || daysOfWeek != null) {
       map['days_of_week'] = Variable<String>(daysOfWeek);
+    }
+    if (!nullToAbsent || anchorPrayer != null) {
+      map['anchor_prayer'] = Variable<String>(anchorPrayer);
+    }
+    if (!nullToAbsent || anchorOffset != null) {
+      map['anchor_offset'] = Variable<int>(anchorOffset);
     }
     map['tone'] = Variable<String>(tone);
     map['is_enabled'] = Variable<bool>(isEnabled);
@@ -9772,6 +9832,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       daysOfWeek: daysOfWeek == null && nullToAbsent
           ? const Value.absent()
           : Value(daysOfWeek),
+      anchorPrayer: anchorPrayer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(anchorPrayer),
+      anchorOffset: anchorOffset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(anchorOffset),
       tone: Value(tone),
       isEnabled: Value(isEnabled),
       syncStatus: Value(syncStatus),
@@ -9799,6 +9865,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       hour: serializer.fromJson<int?>(json['hour']),
       minute: serializer.fromJson<int?>(json['minute']),
       daysOfWeek: serializer.fromJson<String?>(json['daysOfWeek']),
+      anchorPrayer: serializer.fromJson<String?>(json['anchorPrayer']),
+      anchorOffset: serializer.fromJson<int?>(json['anchorOffset']),
       tone: serializer.fromJson<String>(json['tone']),
       isEnabled: serializer.fromJson<bool>(json['isEnabled']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -9821,6 +9889,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       'hour': serializer.toJson<int?>(hour),
       'minute': serializer.toJson<int?>(minute),
       'daysOfWeek': serializer.toJson<String?>(daysOfWeek),
+      'anchorPrayer': serializer.toJson<String?>(anchorPrayer),
+      'anchorOffset': serializer.toJson<int?>(anchorOffset),
       'tone': serializer.toJson<String>(tone),
       'isEnabled': serializer.toJson<bool>(isEnabled),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -9841,6 +9911,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     Value<int?> hour = const Value.absent(),
     Value<int?> minute = const Value.absent(),
     Value<String?> daysOfWeek = const Value.absent(),
+    Value<String?> anchorPrayer = const Value.absent(),
+    Value<int?> anchorOffset = const Value.absent(),
     String? tone,
     bool? isEnabled,
     String? syncStatus,
@@ -9858,6 +9930,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     hour: hour.present ? hour.value : this.hour,
     minute: minute.present ? minute.value : this.minute,
     daysOfWeek: daysOfWeek.present ? daysOfWeek.value : this.daysOfWeek,
+    anchorPrayer: anchorPrayer.present ? anchorPrayer.value : this.anchorPrayer,
+    anchorOffset: anchorOffset.present ? anchorOffset.value : this.anchorOffset,
     tone: tone ?? this.tone,
     isEnabled: isEnabled ?? this.isEnabled,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -9883,6 +9957,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       daysOfWeek: data.daysOfWeek.present
           ? data.daysOfWeek.value
           : this.daysOfWeek,
+      anchorPrayer: data.anchorPrayer.present
+          ? data.anchorPrayer.value
+          : this.anchorPrayer,
+      anchorOffset: data.anchorOffset.present
+          ? data.anchorOffset.value
+          : this.anchorOffset,
       tone: data.tone.present ? data.tone.value : this.tone,
       isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
       syncStatus: data.syncStatus.present
@@ -9907,6 +9987,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
           ..write('daysOfWeek: $daysOfWeek, ')
+          ..write('anchorPrayer: $anchorPrayer, ')
+          ..write('anchorOffset: $anchorOffset, ')
           ..write('tone: $tone, ')
           ..write('isEnabled: $isEnabled, ')
           ..write('syncStatus: $syncStatus, ')
@@ -9929,6 +10011,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     hour,
     minute,
     daysOfWeek,
+    anchorPrayer,
+    anchorOffset,
     tone,
     isEnabled,
     syncStatus,
@@ -9950,6 +10034,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           other.hour == this.hour &&
           other.minute == this.minute &&
           other.daysOfWeek == this.daysOfWeek &&
+          other.anchorPrayer == this.anchorPrayer &&
+          other.anchorOffset == this.anchorOffset &&
           other.tone == this.tone &&
           other.isEnabled == this.isEnabled &&
           other.syncStatus == this.syncStatus &&
@@ -9969,6 +10055,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<int?> hour;
   final Value<int?> minute;
   final Value<String?> daysOfWeek;
+  final Value<String?> anchorPrayer;
+  final Value<int?> anchorOffset;
   final Value<String> tone;
   final Value<bool> isEnabled;
   final Value<String> syncStatus;
@@ -9987,6 +10075,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
     this.daysOfWeek = const Value.absent(),
+    this.anchorPrayer = const Value.absent(),
+    this.anchorOffset = const Value.absent(),
     this.tone = const Value.absent(),
     this.isEnabled = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -10006,6 +10096,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
     this.daysOfWeek = const Value.absent(),
+    this.anchorPrayer = const Value.absent(),
+    this.anchorOffset = const Value.absent(),
     this.tone = const Value.absent(),
     this.isEnabled = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -10030,6 +10122,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Expression<int>? hour,
     Expression<int>? minute,
     Expression<String>? daysOfWeek,
+    Expression<String>? anchorPrayer,
+    Expression<int>? anchorOffset,
     Expression<String>? tone,
     Expression<bool>? isEnabled,
     Expression<String>? syncStatus,
@@ -10049,6 +10143,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       if (hour != null) 'hour': hour,
       if (minute != null) 'minute': minute,
       if (daysOfWeek != null) 'days_of_week': daysOfWeek,
+      if (anchorPrayer != null) 'anchor_prayer': anchorPrayer,
+      if (anchorOffset != null) 'anchor_offset': anchorOffset,
       if (tone != null) 'tone': tone,
       if (isEnabled != null) 'is_enabled': isEnabled,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -10070,6 +10166,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Value<int?>? hour,
     Value<int?>? minute,
     Value<String?>? daysOfWeek,
+    Value<String?>? anchorPrayer,
+    Value<int?>? anchorOffset,
     Value<String>? tone,
     Value<bool>? isEnabled,
     Value<String>? syncStatus,
@@ -10089,6 +10187,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       hour: hour ?? this.hour,
       minute: minute ?? this.minute,
       daysOfWeek: daysOfWeek ?? this.daysOfWeek,
+      anchorPrayer: anchorPrayer ?? this.anchorPrayer,
+      anchorOffset: anchorOffset ?? this.anchorOffset,
       tone: tone ?? this.tone,
       isEnabled: isEnabled ?? this.isEnabled,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -10132,6 +10232,12 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     if (daysOfWeek.present) {
       map['days_of_week'] = Variable<String>(daysOfWeek.value);
     }
+    if (anchorPrayer.present) {
+      map['anchor_prayer'] = Variable<String>(anchorPrayer.value);
+    }
+    if (anchorOffset.present) {
+      map['anchor_offset'] = Variable<int>(anchorOffset.value);
+    }
     if (tone.present) {
       map['tone'] = Variable<String>(tone.value);
     }
@@ -10169,6 +10275,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
           ..write('daysOfWeek: $daysOfWeek, ')
+          ..write('anchorPrayer: $anchorPrayer, ')
+          ..write('anchorOffset: $anchorOffset, ')
           ..write('tone: $tone, ')
           ..write('isEnabled: $isEnabled, ')
           ..write('syncStatus: $syncStatus, ')
@@ -17350,6 +17458,8 @@ typedef $$ReminderRulesTableCreateCompanionBuilder =
       Value<int?> hour,
       Value<int?> minute,
       Value<String?> daysOfWeek,
+      Value<String?> anchorPrayer,
+      Value<int?> anchorOffset,
       Value<String> tone,
       Value<bool> isEnabled,
       Value<String> syncStatus,
@@ -17370,6 +17480,8 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<int?> hour,
       Value<int?> minute,
       Value<String?> daysOfWeek,
+      Value<String?> anchorPrayer,
+      Value<int?> anchorOffset,
       Value<String> tone,
       Value<bool> isEnabled,
       Value<String> syncStatus,
@@ -17435,6 +17547,16 @@ class $$ReminderRulesTableFilterComposer
 
   ColumnFilters<String> get daysOfWeek => $composableBuilder(
     column: $table.daysOfWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get anchorPrayer => $composableBuilder(
+    column: $table.anchorPrayer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get anchorOffset => $composableBuilder(
+    column: $table.anchorOffset,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17528,6 +17650,16 @@ class $$ReminderRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get anchorPrayer => $composableBuilder(
+    column: $table.anchorPrayer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get anchorOffset => $composableBuilder(
+    column: $table.anchorOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get tone => $composableBuilder(
     column: $table.tone,
     builder: (column) => ColumnOrderings(column),
@@ -17604,6 +17736,16 @@ class $$ReminderRulesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get anchorPrayer => $composableBuilder(
+    column: $table.anchorPrayer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get anchorOffset => $composableBuilder(
+    column: $table.anchorOffset,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get tone =>
       $composableBuilder(column: $table.tone, builder: (column) => column);
 
@@ -17666,6 +17808,8 @@ class $$ReminderRulesTableTableManager
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
                 Value<String?> daysOfWeek = const Value.absent(),
+                Value<String?> anchorPrayer = const Value.absent(),
+                Value<int?> anchorOffset = const Value.absent(),
                 Value<String> tone = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -17684,6 +17828,8 @@ class $$ReminderRulesTableTableManager
                 hour: hour,
                 minute: minute,
                 daysOfWeek: daysOfWeek,
+                anchorPrayer: anchorPrayer,
+                anchorOffset: anchorOffset,
                 tone: tone,
                 isEnabled: isEnabled,
                 syncStatus: syncStatus,
@@ -17704,6 +17850,8 @@ class $$ReminderRulesTableTableManager
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
                 Value<String?> daysOfWeek = const Value.absent(),
+                Value<String?> anchorPrayer = const Value.absent(),
+                Value<int?> anchorOffset = const Value.absent(),
                 Value<String> tone = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -17722,6 +17870,8 @@ class $$ReminderRulesTableTableManager
                 hour: hour,
                 minute: minute,
                 daysOfWeek: daysOfWeek,
+                anchorPrayer: anchorPrayer,
+                anchorOffset: anchorOffset,
                 tone: tone,
                 isEnabled: isEnabled,
                 syncStatus: syncStatus,

@@ -66,6 +66,17 @@ class ReminderRepository {
     return query.watch();
   }
 
+  Future<List<ReminderRule>> getPrayerRelativeRules() {
+    final query = _database.select(_database.reminderRules)
+      ..where(
+        (rule) =>
+            rule.isEnabled.equals(true) &
+            rule.deletedAt.isNull() &
+            rule.anchorPrayer.isNotNull(),
+      );
+    return query.get();
+  }
+
   Future<ReminderRule?> getRuleForTarget({
     required ReminderTargetType targetType,
     required String targetId,
@@ -145,6 +156,72 @@ class ReminderRepository {
         ),
       );
       await _setTrackerItemReminderFlag(targetType, targetId, true, now);
+
+      return (await getRuleForTarget(
+        targetType: targetType,
+        targetId: targetId,
+      ))!;
+    });
+  }
+
+  Future<ReminderRule> savePrayerRelativeReminder({
+    required ReminderTargetType targetType,
+    required String targetId,
+    required String title,
+    required ReminderScheduleType scheduleType,
+    required String anchorPrayer,
+    required int anchorOffset,
+    ReminderTone tone = ReminderTone.gentle,
+  }) async {
+    final now = DateTime.now();
+    final existing = await getRuleForTarget(
+      targetType: targetType,
+      targetId: targetId,
+    );
+
+    return _database.transaction(() async {
+      if (existing == null) {
+        final id = _idGenerator.newId();
+
+        await _database
+            .into(_database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: id,
+                targetType: targetType.value,
+                targetId: targetId,
+                title: title.trim(),
+                scheduleType: Value(scheduleType.value),
+                anchorPrayer: Value(anchorPrayer),
+                anchorOffset: Value(anchorOffset),
+                tone: Value(tone.value),
+                syncStatus: Value(SyncStatus.pendingCreate.value),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        await _setTrackerItemReminderFlag(targetType, targetId, true, now);
+      } else {
+        await (_database.update(
+          _database.reminderRules,
+        )..where((rule) => rule.id.equals(existing.id))).write(
+          ReminderRulesCompanion(
+            title: Value(title.trim()),
+            scheduleType: Value(scheduleType.value),
+            hour: const Value(null),
+            minute: const Value(null),
+            daysOfWeek: const Value(null),
+            anchorPrayer: Value(anchorPrayer),
+            anchorOffset: Value(anchorOffset),
+            tone: Value(tone.value),
+            isEnabled: const Value(true),
+            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            updatedAt: Value(now),
+            deletedAt: const Value(null),
+          ),
+        );
+        await _setTrackerItemReminderFlag(targetType, targetId, true, now);
+      }
 
       return (await getRuleForTarget(
         targetType: targetType,

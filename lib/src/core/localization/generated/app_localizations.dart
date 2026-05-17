@@ -1776,6 +1776,78 @@ abstract class AppLocalizations {
   /// **'Notifications are not allowed yet.'**
   String get reminderBlocked;
 
+  /// No description provided for @reminderType.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder type'**
+  String get reminderType;
+
+  /// No description provided for @fixedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed time'**
+  String get fixedTime;
+
+  /// No description provided for @beforePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Before prayer'**
+  String get beforePrayer;
+
+  /// No description provided for @afterPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After prayer'**
+  String get afterPrayer;
+
+  /// No description provided for @prayerAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayerAnchor;
+
+  /// No description provided for @offsetMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String offsetMinutes(int n);
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha'**
+  String get prayerIsha;
+
+  /// No description provided for @prayerNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times not available. Reminder will activate once prayer times are set up.'**
+  String get prayerNotAvailable;
+
   /// No description provided for @mercyProgress.
   ///
   /// In en, this message translates to:

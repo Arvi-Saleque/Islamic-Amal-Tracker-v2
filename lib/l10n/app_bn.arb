@@ -434,6 +434,25 @@
   "reminderSaved": "রিমাইন্ডার সেভ হয়েছে",
   "reminderRemoved": "রিমাইন্ডার সরানো হয়েছে",
   "reminderBlocked": "নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।",
+  "reminderType": "রিমাইন্ডার ধরন",
+  "fixedTime": "নির্দিষ্ট সময়",
+  "beforePrayer": "নামাযের আগে",
+  "afterPrayer": "নামাযের পরে",
+  "prayerAnchor": "নামায",
+  "offsetMinutes": "{n} মিনিট",
+  "@offsetMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerFajr": "ফজর",
+  "prayerDhuhr": "জোহর",
+  "prayerAsr": "আসর",
+  "prayerMaghrib": "মাগরিব",
+  "prayerIsha": "ইশা",
+  "prayerNotAvailable": "নামাযের সময় পাওয়া যাচ্ছে না। নামাযের সময় সেট হলে রিমাইন্ডার সক্রিয় হবে।",
   "mercyProgress": "রহমত-কেন্দ্রিক অগ্রগতি",
   "reportsMercyNote": "এই রিপোর্ট ব্যক্তিগত ধারাবাহিকতার জন্য, আধ্যাত্মিক বিচার নয়।",
   "consistency": "ধারাবাহিকতা",

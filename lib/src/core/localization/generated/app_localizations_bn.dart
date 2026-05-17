@@ -915,6 +915,45 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderBlocked => 'নোটিফিকেশনের অনুমতি এখনো দেওয়া নেই।';
 
   @override
+  String get reminderType => 'রিমাইন্ডার ধরন';
+
+  @override
+  String get fixedTime => 'নির্দিষ্ট সময়';
+
+  @override
+  String get beforePrayer => 'নামাযের আগে';
+
+  @override
+  String get afterPrayer => 'নামাযের পরে';
+
+  @override
+  String get prayerAnchor => 'নামায';
+
+  @override
+  String offsetMinutes(int n) {
+    return '$n মিনিট';
+  }
+
+  @override
+  String get prayerFajr => 'ফজর';
+
+  @override
+  String get prayerDhuhr => 'জোহর';
+
+  @override
+  String get prayerAsr => 'আসর';
+
+  @override
+  String get prayerMaghrib => 'মাগরিব';
+
+  @override
+  String get prayerIsha => 'ইশা';
+
+  @override
+  String get prayerNotAvailable =>
+      'নামাযের সময় পাওয়া যাচ্ছে না। নামাযের সময় সেট হলে রিমাইন্ডার সক্রিয় হবে।';
+
+  @override
   String get mercyProgress => 'রহমত-কেন্দ্রিক অগ্রগতি';
 
   @override

@@ -434,6 +434,25 @@
   "reminderSaved": "Reminder saved",
   "reminderRemoved": "Reminder removed",
   "reminderBlocked": "Notifications are not allowed yet.",
+  "reminderType": "Reminder type",
+  "fixedTime": "Fixed time",
+  "beforePrayer": "Before prayer",
+  "afterPrayer": "After prayer",
+  "prayerAnchor": "Prayer",
+  "offsetMinutes": "{n} min",
+  "@offsetMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerFajr": "Fajr",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha",
+  "prayerNotAvailable": "Prayer times not available. Reminder will activate once prayer times are set up.",
   "mercyProgress": "Mercy-based progress",
   "reportsMercyNote": "These reports are for personal consistency, not spiritual judgment.",
   "consistency": "Consistency",

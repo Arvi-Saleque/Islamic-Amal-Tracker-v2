@@ -916,6 +916,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderBlocked => 'Notifications are not allowed yet.';
 
   @override
+  String get reminderType => 'Reminder type';
+
+  @override
+  String get fixedTime => 'Fixed time';
+
+  @override
+  String get beforePrayer => 'Before prayer';
+
+  @override
+  String get afterPrayer => 'After prayer';
+
+  @override
+  String get prayerAnchor => 'Prayer';
+
+  @override
+  String offsetMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get prayerNotAvailable =>
+      'Prayer times not available. Reminder will activate once prayer times are set up.';
+
+  @override
   String get mercyProgress => 'Mercy-based progress';
 
   @override

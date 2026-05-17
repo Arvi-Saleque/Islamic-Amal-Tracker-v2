@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +53,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5) {
         await migrator.createTable(appSettings);
+      }
+      if (from < 6) {
+        await migrator.addColumn(reminderRules, reminderRules.anchorPrayer);
+        await migrator.addColumn(reminderRules, reminderRules.anchorOffset);
       }
     },
   );
@@ -343,6 +347,8 @@ class ReminderRules extends Table {
   IntColumn get hour => integer().nullable()();
   IntColumn get minute => integer().nullable()();
   TextColumn get daysOfWeek => text().nullable()();
+  TextColumn get anchorPrayer => text().nullable()(); // 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
+  IntColumn get anchorOffset => integer().nullable()(); // minutes offset from prayer (positive = after, negative = before)
   TextColumn get tone =>
       text().withDefault(Constant(ReminderTone.gentle.value))();
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
