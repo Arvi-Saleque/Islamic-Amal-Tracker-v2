@@ -18,7 +18,7 @@ class StatsSectionGrid extends StatelessWidget {
             crossAxisCount: isWide ? 3 : 2,
             mainAxisSpacing: AppSpacing.md,
             crossAxisSpacing: AppSpacing.md,
-            childAspectRatio: isWide ? 1.7 : 1.12,
+            childAspectRatio: isWide ? 1.45 : 1.0,
           ),
           itemBuilder: (context, index) {
             return StatsSectionCard(stat: stats[index]);

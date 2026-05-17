@@ -27,9 +27,13 @@ class StatsSectionCard extends StatelessWidget {
 
     return PremiumCard(
       accent: accent,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
@@ -47,7 +51,7 @@ class StatsSectionCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             stat.type.label,
             maxLines: 1,
@@ -57,9 +61,9 @@ class StatsSectionCard extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           PremiumProgressBar(progress: stat.progress, accent: accent),
-          const Spacer(),
+          const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
               Expanded(
@@ -69,7 +73,7 @@ class StatsSectionCard extends StatelessWidget {
                   accent: accent,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: TinyInfoBlock(
                   label: 'Target',
