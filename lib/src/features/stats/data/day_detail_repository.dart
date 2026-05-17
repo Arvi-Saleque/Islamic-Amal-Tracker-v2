@@ -6,12 +6,11 @@ import '../../../core/utils/app_date_utils.dart';
 import 'stats_models.dart';
 
 class DayDetailRepository {
-  const DayDetailRepository({required AppDatabase database})
-    : _database = database;
+  const DayDetailRepository(AppDatabase database) : _database = database;
 
   final AppDatabase _database;
 
-  Future<DayDetailReport> loadDayDetail(DateTime date) async {
+  Future<DayDetailReport> loadDay(DateTime date) async {
     final day = AppDateUtils.dateOnly(date);
     final prayers = await _loadPrayerRecords(day);
     final amals = await _loadAmalRecords(day);
@@ -38,6 +37,34 @@ class DayDetailRepository {
       reflections: reflections,
       kazaLogs: kazaLogs,
     );
+  }
+
+  Stream<DayDetailReport> watchDay(DateTime date) {
+    final day = AppDateUtils.dateOnly(date);
+    final updates = TableUpdateQuery.onAllTables([
+      _database.prayerLogs,
+      _database.dailyAmalLogs,
+      _database.dhikrLogs,
+      _database.readingLogs,
+      _database.gunahLogs,
+      _database.kazaLogs,
+      _database.kazaTrackers,
+      _database.trackerItems,
+      _database.trackerCategories,
+      _database.prayerDefinitions,
+    ]);
+
+    return _watchDayUpdates(day, updates);
+  }
+
+  Stream<DayDetailReport> _watchDayUpdates(
+    DateTime day,
+    TableUpdateQuery updates,
+  ) async* {
+    yield await loadDay(day);
+    await for (final _ in _database.tableUpdates(updates)) {
+      yield await loadDay(day);
+    }
   }
 
   Future<List<DayPrayerRecord>> _loadPrayerRecords(DateTime day) async {
@@ -277,9 +304,15 @@ DayAmalRecord _amalRecordFromItem(
 ) {
   final completedValue =
       log?.completedValue ?? (log?.isCompleted ?? false ? 1.0 : 0.0);
-  final targetValue = log?.targetValueSnapshot ?? item.targetValue ?? 1.0;
-  final progress = _progress(completedValue, targetValue);
-  final isCompleted = log?.isCompleted ?? progress >= 1;
+  final targetValue = log?.targetValueSnapshot ?? item.targetValue;
+  final isCompleted = targetValue != null && targetValue > 0
+      ? completedValue >= targetValue || (log?.isCompleted ?? false)
+      : log?.isCompleted ?? false;
+  final progress = targetValue != null && targetValue > 0
+      ? _progress(completedValue, targetValue)
+      : isCompleted
+      ? 1.0
+      : 0.0;
 
   return DayAmalRecord(
     trackerItemId: item.id,
@@ -301,7 +334,11 @@ DayAmalRecord _amalRecordFromItem(
     targetValue: targetValue,
     unit: log?.unitSnapshot ?? log?.snapshotUnit ?? item.unit,
     isCompleted: isCompleted,
-    isPartial: !isCompleted && completedValue > 0,
+    isPartial:
+        targetValue != null &&
+        targetValue > 0 &&
+        completedValue > 0 &&
+        completedValue < targetValue,
     progress: progress,
     note: log?.note,
     loggedAt: log?.loggedAt,
@@ -311,8 +348,15 @@ DayAmalRecord _amalRecordFromItem(
 
 DayAmalRecord _amalRecordFromLog(DailyAmalLog log) {
   final completedValue = log.completedValue ?? (log.isCompleted ? 1.0 : 0.0);
-  final targetValue = log.targetValueSnapshot ?? log.snapshotTargetValue ?? 1.0;
-  final progress = _progress(completedValue, targetValue);
+  final targetValue = log.targetValueSnapshot ?? log.snapshotTargetValue;
+  final isCompleted = targetValue != null && targetValue > 0
+      ? completedValue >= targetValue || log.isCompleted
+      : log.isCompleted;
+  final progress = targetValue != null && targetValue > 0
+      ? _progress(completedValue, targetValue)
+      : isCompleted
+      ? 1.0
+      : 0.0;
 
   return DayAmalRecord(
     trackerItemId: log.trackerItemId,
@@ -327,8 +371,12 @@ DayAmalRecord _amalRecordFromLog(DailyAmalLog log) {
     completedValue: completedValue,
     targetValue: targetValue,
     unit: log.unitSnapshot ?? log.snapshotUnit,
-    isCompleted: log.isCompleted || progress >= 1,
-    isPartial: !log.isCompleted && completedValue > 0 && progress < 1,
+    isCompleted: isCompleted,
+    isPartial:
+        targetValue != null &&
+        targetValue > 0 &&
+        completedValue > 0 &&
+        completedValue < targetValue,
     progress: progress,
     note: log.note,
     loggedAt: log.loggedAt,
@@ -550,7 +598,10 @@ bool _isPrayerNotMarked(DayPrayerRecord record) {
 bool _isPositiveReflectionStatus(String status) {
   return status == GunahStatus.cleanDay.value ||
       status == GunahStatus.resisted.value ||
-      status == GunahStatus.repented.value;
+      status == GunahStatus.repented.value ||
+      status == 'overcome' ||
+      status == 'overcame' ||
+      status == 'is_overcome';
 }
 
 double _progress(double completed, double? target) {

@@ -35,7 +35,7 @@ class CalendarStatsRepository {
   }
 
   Future<CalendarDaySummary> loadDaySummary(DateTime date) async {
-    final report = await _dayDetailRepository.loadDayDetail(date);
+    final report = await _dayDetailRepository.loadDay(date);
     final prayers = report.prayers;
     final amals = report.amals;
     final dhikrs = report.dhikrs;

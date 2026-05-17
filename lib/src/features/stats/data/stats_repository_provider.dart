@@ -6,7 +6,7 @@ import 'day_detail_repository.dart';
 import 'stats_repository.dart';
 
 final dayDetailRepositoryProvider = Provider<DayDetailRepository>((ref) {
-  return DayDetailRepository(database: ref.watch(appDatabaseProvider));
+  return DayDetailRepository(ref.watch(appDatabaseProvider));
 });
 
 final calendarStatsRepositoryProvider = Provider<CalendarStatsRepository>((
