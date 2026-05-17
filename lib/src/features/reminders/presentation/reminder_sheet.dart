@@ -6,10 +6,9 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../prayer/data/prayer_notification_scheduler.dart';
-import '../../prayer/data/prayer_settings_repository.dart';
-import '../data/reminder_notification_service.dart';
 import '../data/reminder_repository.dart';
 import 'controllers/reminder_form_controller.dart';
+import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
 import 'widgets/reminder_sheet_sections.dart';
 
@@ -146,60 +145,20 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
   Future<void> _saveReminder() async {
     _formController.setSaving(true);
-
-    final service = ref.read(reminderNotificationServiceProvider);
-    final permissionGranted = await service.requestNotificationPermission();
+    final result = await ReminderSheetSubmitController(ref).save(
+      form: _formController.value,
+      targetType: widget.targetType,
+      targetId: widget.targetId,
+      title: widget.title,
+    );
     if (!mounted) return;
-    if (!permissionGranted) {
+    if (result == ReminderSubmitResult.permissionDenied) {
       _formController.setSaving(false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).reminderBlocked)),
       );
       return;
     }
-
-    final form = _formController.value;
-    if (form.mode == ReminderMode.fixedTime) {
-      final rule = await ref
-          .read(reminderRepositoryProvider)
-          .saveFixedTimeReminder(
-            targetType: widget.targetType,
-            targetId: widget.targetId,
-            title: widget.title,
-            hour: form.selectedTime.hour,
-            minute: form.selectedTime.minute,
-            daysOfWeek: form.selectedDays.toList(growable: false),
-          );
-      await service.scheduleReminder(rule);
-    } else {
-      final scheduleType = form.mode == ReminderMode.beforePrayer
-          ? ReminderScheduleType.beforePrayer
-          : ReminderScheduleType.afterPrayer;
-
-      final rule = await ref
-          .read(reminderRepositoryProvider)
-          .savePrayerRelativeReminder(
-            targetType: widget.targetType,
-            targetId: widget.targetId,
-            title: widget.title,
-            scheduleType: scheduleType,
-            anchorPrayer: form.anchorPrayer,
-            anchorOffset: form.offsetMinutes,
-          );
-
-      try {
-        final settings = await ref.read(prayerTimeSettingsProvider.future);
-        if (settings.hasLocation) {
-          await ref
-              .read(prayerNotificationSchedulerProvider)
-              .scheduleRuleForDays(rule, settings);
-        }
-      } catch (_) {
-        // Best-effort scheduling; the rolling window will retry later.
-      }
-    }
-
-    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
     );
@@ -208,29 +167,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
   Future<void> _disableReminder() async {
     _formController.setSaving(true);
-
     final reminder = widget.reminder;
     if (reminder != null) {
-      await ref
-          .read(reminderRepositoryProvider)
-          .disableReminderForTarget(
-            targetType: widget.targetType,
-            targetId: widget.targetId,
-          );
-
-      final st = reminder.scheduleType;
-      if (st == ReminderScheduleType.beforePrayer.value ||
-          st == ReminderScheduleType.afterPrayer.value) {
-        await ref
-            .read(prayerNotificationSchedulerProvider)
-            .cancelPrayerRelativeRuleForDays(reminder.id);
-      } else {
-        await ref
-            .read(reminderNotificationServiceProvider)
-            .cancelReminder(reminder);
-      }
+      await ReminderSheetSubmitController(ref).disable(
+        reminder: reminder,
+        targetType: widget.targetType,
+        targetId: widget.targetId,
+      );
     }
-
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
