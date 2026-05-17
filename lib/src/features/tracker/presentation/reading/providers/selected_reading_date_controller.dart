@@ -1,11 +1,18 @@
-part of '../reading_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/database/database_provider.dart';
+import '../../../../../core/utils/app_date_utils.dart';
+import '../../../../reminders/data/reminder_repository.dart';
+import '../../../data/tracker_repository.dart';
 
 final selectedReadingDateProvider =
-    NotifierProvider<_SelectedReadingDateController, DateTime>(
-      _SelectedReadingDateController.new,
+    NotifierProvider<SelectedReadingDateController, DateTime>(
+      SelectedReadingDateController.new,
     );
 
-class _SelectedReadingDateController extends Notifier<DateTime> {
+class SelectedReadingDateController extends Notifier<DateTime> {
   @override
   DateTime build() => AppDateUtils.dateOnly(DateTime.now());
 
