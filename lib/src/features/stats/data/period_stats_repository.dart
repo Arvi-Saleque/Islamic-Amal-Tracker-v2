@@ -1,0 +1,283 @@
+import '../../../core/utils/app_date_utils.dart';
+import 'calendar_stats_repository.dart';
+import 'day_detail_repository.dart';
+import 'stats_models.dart';
+
+class PeriodStatsRepository {
+  const PeriodStatsRepository({
+    required CalendarStatsRepository calendarStatsRepository,
+    required DayDetailRepository dayDetailRepository,
+  }) : _calendarStatsRepository = calendarStatsRepository,
+       _dayDetailRepository = dayDetailRepository;
+
+  final CalendarStatsRepository _calendarStatsRepository;
+  final DayDetailRepository _dayDetailRepository;
+
+  Future<PeriodStatsReport> loadDaily(DateTime date) async {
+    final day = AppDateUtils.dateOnly(date);
+    final detail = await _dayDetailRepository.loadDay(day);
+    return _buildPeriodReport(
+      startDate: day,
+      endDate: day,
+      days: [_calendarDaySummaryFromReport(detail)],
+    );
+  }
+
+  Future<PeriodStatsReport> loadWeekly(DateTime anchorDate) {
+    final range = _weekRange(anchorDate);
+    return _loadRange(range.start, range.end);
+  }
+
+  Future<PeriodStatsReport> loadMonthly(DateTime anchorDate) {
+    final range = _monthRange(anchorDate);
+    return _loadRange(range.start, range.end);
+  }
+
+  Stream<PeriodStatsReport> watchDaily(DateTime date) {
+    final day = AppDateUtils.dateOnly(date);
+    return _dayDetailRepository.watchDay(day).map((detail) {
+      return _buildPeriodReport(
+        startDate: day,
+        endDate: day,
+        days: [_calendarDaySummaryFromReport(detail)],
+      );
+    });
+  }
+
+  Stream<PeriodStatsReport> watchWeekly(DateTime anchorDate) {
+    final range = _weekRange(anchorDate);
+    return _watchRange(range.start, range.end);
+  }
+
+  Stream<PeriodStatsReport> watchMonthly(DateTime anchorDate) {
+    final range = _monthRange(anchorDate);
+    return _watchRange(range.start, range.end);
+  }
+
+  Future<PeriodStatsReport> _loadRange(DateTime start, DateTime end) async {
+    final days = await _calendarStatsRepository.loadRange(start, end);
+    return _buildPeriodReport(startDate: start, endDate: end, days: days);
+  }
+
+  Stream<PeriodStatsReport> _watchRange(DateTime start, DateTime end) {
+    return _calendarStatsRepository.watchRange(start, end).map((days) {
+      return _buildPeriodReport(startDate: start, endDate: end, days: days);
+    });
+  }
+}
+
+({DateTime start, DateTime end}) _weekRange(DateTime anchorDate) {
+  final day = AppDateUtils.dateOnly(anchorDate);
+  final start = day.subtract(Duration(days: day.weekday - DateTime.monday));
+  final end = start.add(const Duration(days: DateTime.daysPerWeek - 1));
+  return (start: start, end: end);
+}
+
+({DateTime start, DateTime end}) _monthRange(DateTime anchorDate) {
+  final day = AppDateUtils.dateOnly(anchorDate);
+  final start = DateTime(day.year, day.month);
+  final end = DateTime(day.year, day.month + 1, 0);
+  return (start: start, end: end);
+}
+
+PeriodStatsReport _buildPeriodReport({
+  required DateTime startDate,
+  required DateTime endDate,
+  required List<CalendarDaySummary> days,
+}) {
+  final sortedDays = [...days]
+    ..sort((first, second) {
+      return first.date.compareTo(second.date);
+    });
+  final totalDays = sortedDays.length;
+  final activeDays = sortedDays.where((day) => day.hasAnyActivity).length;
+  final completedCount = sortedDays.fold<int>(
+    0,
+    (sum, day) => sum + day.completedCount,
+  );
+  final targetCount = sortedDays.fold<int>(
+    0,
+    (sum, day) => sum + day.targetCount,
+  );
+  final partialCount = sortedDays.fold<int>(
+    0,
+    (sum, day) => sum + day.partialCount,
+  );
+  final missedCount = sortedDays.fold<int>(
+    0,
+    (sum, day) => sum + day.missedCount,
+  );
+
+  return PeriodStatsReport(
+    startDate: AppDateUtils.dateOnly(startDate),
+    endDate: AppDateUtils.dateOnly(endDate),
+    days: sortedDays,
+    overallProgress: _averageProgress(sortedDays),
+    activeDays: activeDays,
+    totalDays: totalDays,
+    completedCount: completedCount,
+    targetCount: targetCount,
+    partialCount: partialCount,
+    missedCount: missedCount,
+    currentStreak: _currentStreak(sortedDays),
+    bestStreak: _bestStreak(sortedDays),
+    sectionProgress: _sectionProgress(sortedDays),
+  );
+}
+
+double _averageProgress(List<CalendarDaySummary> days) {
+  final activeDays = days.where((day) => day.hasAnyActivity).toList();
+  if (activeDays.isEmpty) return 0;
+  final total = activeDays.fold<double>(
+    0,
+    (sum, day) => sum + day.overallProgress,
+  );
+  return total / activeDays.length;
+}
+
+int _currentStreak(List<CalendarDaySummary> days) {
+  var streak = 0;
+  for (final day in days.reversed) {
+    if (!day.hasAnyActivity) break;
+    streak++;
+  }
+  return streak;
+}
+
+int _bestStreak(List<CalendarDaySummary> days) {
+  var current = 0;
+  var best = 0;
+  for (final day in days) {
+    if (day.hasAnyActivity) {
+      current++;
+      if (current > best) best = current;
+    } else {
+      current = 0;
+    }
+  }
+  return best;
+}
+
+Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
+  final prayerCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.prayerCompletedCount,
+  );
+  final prayerTarget = days.fold<int>(
+    0,
+    (sum, day) => sum + day.prayerTargetCount,
+  );
+  final amalCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.amalCompletedCount,
+  );
+  final amalTarget = days.fold<int>(0, (sum, day) => sum + day.amalTargetCount);
+  final dhikrCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrCompletedTotal,
+  );
+  final dhikrTarget = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrTargetTotal,
+  );
+  final readingCompleted = days.fold<double>(
+    0,
+    (sum, day) => sum + day.readingCompletedTotal,
+  );
+  final readingTarget = days.fold<double>(
+    0,
+    (sum, day) => sum + day.readingTargetTotal,
+  );
+  final reflectionPositive = days.fold<int>(
+    0,
+    (sum, day) => sum + day.reflectionPositiveCount,
+  );
+  final reflectionTotal = days.fold<int>(
+    0,
+    (sum, day) => sum + day.reflectionTotalCount,
+  );
+  final kazaCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.kazaCompletedCount,
+  );
+
+  return {
+    'prayer': _ratio(prayerCompleted, prayerTarget),
+    'daily_amal': _ratio(amalCompleted, amalTarget),
+    'dhikr': _ratio(dhikrCompleted, dhikrTarget),
+    'reading': _ratio(readingCompleted, readingTarget),
+    'reflection': _ratio(reflectionPositive, reflectionTotal),
+    'kaza': kazaCompleted > 0 ? 1.0 : 0.0,
+  };
+}
+
+CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
+  final prayers = report.prayers;
+  final amals = report.amals;
+  final dhikrs = report.dhikrs;
+  final readings = report.readings;
+  final reflections = report.reflections;
+  final kazaLogs = report.kazaLogs;
+  final dhikrCompletedTotal = dhikrs.fold<int>(
+    0,
+    (sum, record) => sum + record.completedCount,
+  );
+  final dhikrTargetTotal = dhikrs.fold<int>(
+    0,
+    (sum, record) => sum + (record.targetCount ?? 0),
+  );
+  final readingCompletedTotal = readings.fold<double>(
+    0,
+    (sum, record) => sum + record.completedValue,
+  );
+  final readingTargetTotal = readings.fold<double>(
+    0,
+    (sum, record) => sum + (record.targetValue ?? 0),
+  );
+
+  return CalendarDaySummary(
+    date: report.date,
+    overallProgress: report.summary.overallProgress,
+    completedCount: report.summary.completedCount,
+    targetCount: report.summary.targetCount,
+    partialCount: report.summary.partialCount,
+    missedCount: report.summary.missedCount,
+    notMarkedCount: report.summary.notMarkedCount,
+    prayerCompletedCount: prayers.where(_isPrayerRecordCompleted).length,
+    prayerTargetCount: prayers.length,
+    amalCompletedCount: amals.where((record) => record.isCompleted).length,
+    amalTargetCount: amals.length,
+    dhikrCompletedTotal: dhikrCompletedTotal,
+    dhikrTargetTotal: dhikrTargetTotal,
+    readingCompletedTotal: readingCompletedTotal,
+    readingTargetTotal: readingTargetTotal,
+    reflectionPositiveCount: reflections
+        .where((record) => record.isPositive)
+        .length,
+    reflectionTotalCount: reflections.length,
+    kazaCompletedCount: kazaLogs.fold<int>(
+      0,
+      (sum, record) => sum + record.completedCount,
+    ),
+    hasAnyActivity:
+        report.summary.completedCount > 0 ||
+        report.summary.partialCount > 0 ||
+        kazaLogs.any((record) => record.completedCount > 0),
+    hasPrivateReflection: reflections.any((record) => record.isPrivate),
+  );
+}
+
+bool _isPrayerRecordCompleted(DayPrayerRecord record) {
+  return record.completedAt != null ||
+      record.fardStatus == 'prayed' ||
+      record.fardStatus == 'kaza' ||
+      record.fardStatus == 'excused' ||
+      record.jumuahStatus == 'prayed_jumuah' ||
+      record.jumuahStatus == 'prayed_dhuhr_instead' ||
+      record.jumuahStatus == 'excused';
+}
+
+double _ratio(num completed, num target) {
+  if (target <= 0) return 0;
+  return (completed / target).clamp(0.0, 1.0).toDouble();
+}

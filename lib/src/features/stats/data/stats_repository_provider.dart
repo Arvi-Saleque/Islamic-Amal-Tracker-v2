@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import 'calendar_stats_repository.dart';
 import 'day_detail_repository.dart';
+import 'period_stats_repository.dart';
 import 'stats_repository.dart';
 
 final dayDetailRepositoryProvider = Provider<DayDetailRepository>((ref) {
@@ -18,5 +19,12 @@ final calendarStatsRepositoryProvider = Provider<CalendarStatsRepository>((
 final statsRepositoryProvider = Provider<StatsRepository>((ref) {
   return StatsRepository(
     calendarStatsRepository: ref.watch(calendarStatsRepositoryProvider),
+  );
+});
+
+final periodStatsRepositoryProvider = Provider<PeriodStatsRepository>((ref) {
+  return PeriodStatsRepository(
+    calendarStatsRepository: ref.watch(calendarStatsRepositoryProvider),
+    dayDetailRepository: ref.watch(dayDetailRepositoryProvider),
   );
 });
