@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../data/tracker_repository.dart';
+import '../models/daily_amal_item_action.dart';
+import '../sheets/add_edit_daily_amal_category_sheet.dart';
+import 'timeline_amal_item.dart';
+
+class CategoryManagementTile extends ConsumerWidget {
+  const CategoryManagementTile({required this.category, super.key});
+
+  final TrackerCategory category;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    return PremiumListCard(
+      leading: PremiumRoundIconBadge(
+        icon: dailyAmalIconForKey(category.iconKey),
+        accent: tokens.amal,
+        size: AppIconSizes.badge,
+      ),
+      title: category.name,
+      subtitle: category.isDefault ? l10n.defaultCategory : null,
+      accent: tokens.amal,
+      trailing: PopupMenuButton<DailyAmalItemAction>(
+        tooltip: '',
+        onSelected: (action) async {
+          switch (action) {
+            case DailyAmalItemAction.edit:
+              await showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (context) =>
+                    AddEditDailyAmalCategorySheet(category: category),
+              );
+            case DailyAmalItemAction.remove:
+              final confirmed = await _showConfirmDialog(
+                context: context,
+                title: l10n.archiveCategoryTitle,
+                message: l10n.archiveCategoryMessage(category.name),
+              );
+              if (confirmed) {
+                await ref
+                    .read(trackerRepositoryProvider)
+                    .archiveCategory(category.id);
+              }
+            case DailyAmalItemAction.reminder:
+              break;
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: DailyAmalItemAction.edit,
+            child: Text(l10n.edit),
+          ),
+          PopupMenuItem(
+            value: DailyAmalItemAction.remove,
+            child: Text(l10n.archive),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<bool> _showConfirmDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
+    ),
+  );
+
+  return result ?? false;
+}

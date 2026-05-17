@@ -1,4 +1,10 @@
-part of '../daily_amal_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/database/database_provider.dart';
+import '../../../../reminders/data/reminder_repository.dart';
+import '../../../data/tracker_repository.dart';
 
 final dailyAmalBootstrapProvider = FutureProvider<void>((ref) async {
   await ref.watch(databaseSeedProvider.future);
@@ -44,11 +50,11 @@ final dailyAmalReminderRulesProvider = StreamProvider<List<ReminderRule>>((
 });
 
 final selectedDailyAmalCategoryProvider =
-    NotifierProvider<_SelectedDailyAmalCategoryController, String?>(
-      _SelectedDailyAmalCategoryController.new,
+    NotifierProvider<SelectedDailyAmalCategoryController, String?>(
+      SelectedDailyAmalCategoryController.new,
     );
 
-class _SelectedDailyAmalCategoryController extends Notifier<String?> {
+class SelectedDailyAmalCategoryController extends Notifier<String?> {
   @override
   String? build() => null;
 
