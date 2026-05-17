@@ -1,0 +1,398 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' as intl;
+
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/reports_repository.dart';
+
+class ReportsDashboard extends StatelessWidget {
+  const ReportsDashboard({required this.summary, super.key});
+
+  final ReportsSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final dateText = intl.DateFormat.yMMMMEEEEd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(summary.anchorDate);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _OverallCard(summary: summary, dateText: dateText),
+        const SizedBox(height: AppSpacing.xl),
+        _SectionTitle(title: l10n.todaysProgress),
+        const SizedBox(height: AppSpacing.md),
+        _MetricCard(
+          icon: Icons.mosque_outlined,
+          color: tokens.prayer,
+          title: l10n.prayer,
+          metric: summary.daily.prayer,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _MetricCard(
+          icon: Icons.checklist_rounded,
+          color: tokens.amal,
+          title: l10n.amal,
+          metric: summary.daily.dailyAmal,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _MetricCard(
+          icon: Icons.repeat_rounded,
+          color: tokens.dhikr,
+          title: l10n.dhikr,
+          metric: summary.daily.dhikr,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _MetricCard(
+          icon: Icons.auto_stories_rounded,
+          color: tokens.dua,
+          title: l10n.reading,
+          metric: summary.daily.reading,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _MetricCard(
+          icon: Icons.shield_outlined,
+          color: tokens.warning,
+          title: l10n.reflection,
+          metric: summary.daily.reflection,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _SectionTitle(title: l10n.consistency),
+        const SizedBox(height: AppSpacing.md),
+        _PeriodCard(
+          title: l10n.thisWeek,
+          report: summary.week,
+          color: tokens.reportsAccent,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _PeriodCard(
+          title: l10n.thisMonth,
+          report: summary.month,
+          color: tokens.dua,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _StreakCard(streak: summary.streak),
+      ],
+    );
+  }
+}
+
+class _OverallCard extends StatelessWidget {
+  const _OverallCard({required this.summary, required this.dateText});
+
+  final ReportsSummary summary;
+  final String dateText;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final percent = (summary.daily.overallProgress * 100).round();
+
+    return PremiumCard(
+      accent: tokens.reportsAccent,
+      glow: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: -24,
+            end: -12,
+            child: Icon(
+              Icons.auto_graph_rounded,
+              color: tokens.reportsAccent.withValues(alpha: 0.06),
+              size: AppIconSizes.display,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  PremiumRoundBadge(
+                    icon: Icons.favorite_rounded,
+                    color: tokens.reportsAccent,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      l10n.mercyProgress,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$percent%',
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: tokens.reportsAccent,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                dateText,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              PremiumProgressBar(
+                progress: summary.daily.overallProgress,
+                color: tokens.reportsAccent,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.reportsMercyNote,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.metric,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final ProgressMetric metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final percent = (metric.ratio * 100).round();
+
+    return PremiumCard(
+      accent: color,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          PremiumRoundBadge(icon: icon, color: color),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  metric.total == 0
+                      ? l10n.noReportTarget
+                      : l10n.reportMetricValue(
+                          _numberText(metric.completed),
+                          _numberText(metric.total),
+                        ),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                PremiumProgressBar(
+                  progress: metric.ratio,
+                  color: color,
+                  height: 6,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Text(
+            '$percent%',
+            style: textTheme.titleLarge?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PeriodCard extends StatelessWidget {
+  const _PeriodCard({
+    required this.title,
+    required this.report,
+    required this.color,
+  });
+
+  final String title;
+  final PeriodReport report;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final percent = (report.ratio * 100).round();
+
+    return PremiumCard(
+      accent: color,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PremiumRoundBadge(
+                icon: Icons.calendar_month_rounded,
+                color: color,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              Text(
+                '$percent%',
+                style: textTheme.titleLarge?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PremiumProgressBar(progress: report.ratio, color: color, height: 8),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              PremiumMetricChip(
+                icon: Icons.check_circle_outline_rounded,
+                accent: color,
+                label: l10n.activeDays,
+                value: '${report.activeDays}/${report.totalDays}',
+              ),
+              PremiumMetricChip(
+                icon: Icons.timeline_rounded,
+                accent: color,
+                label: l10n.bestStretch,
+                value: l10n.daysCount(report.bestStretch),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StreakCard extends StatelessWidget {
+  const _StreakCard({required this.streak});
+
+  final StreakReport streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    return PremiumCard(
+      accent: tokens.amal,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          PremiumRoundBadge(
+            icon: Icons.local_fire_department_rounded,
+            color: tokens.amal,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.comebackStreak,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.bestStretchValue(streak.bestDays),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            l10n.daysCount(streak.currentDays),
+            style: textTheme.titleLarge?.copyWith(
+              color: tokens.amal,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Text(
+      title,
+      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+        color: colorScheme.onSurface,
+        fontWeight: FontWeight.w900,
+      ),
+    );
+  }
+}
+
+String _numberText(double value) {
+  if (value == value.roundToDouble()) {
+    return value.toInt().toString();
+  }
+  return value.toStringAsFixed(1);
+}
