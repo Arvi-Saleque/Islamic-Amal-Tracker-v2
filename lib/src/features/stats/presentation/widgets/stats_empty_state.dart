@@ -52,9 +52,7 @@ class StatsInlineError extends StatelessWidget {
         decoration: BoxDecoration(
           color: tokens.dangerColor.withValues(alpha: 0.07),
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: tokens.dangerColor.withValues(alpha: 0.2),
-          ),
+          border: Border.all(color: tokens.dangerColor.withValues(alpha: 0.2)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),

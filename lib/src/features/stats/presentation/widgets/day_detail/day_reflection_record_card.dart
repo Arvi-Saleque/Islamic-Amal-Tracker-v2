@@ -10,8 +10,9 @@ class DayReflectionRecordCard extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final logged = record.loggedAt != null;
-    final title =
-        logged && record.isPrivate ? 'Private reflection' : record.title;
+    final title = logged && record.isPrivate
+        ? 'Private reflection'
+        : record.title;
     final accent = tokens.reflectionAccent;
 
     return Column(

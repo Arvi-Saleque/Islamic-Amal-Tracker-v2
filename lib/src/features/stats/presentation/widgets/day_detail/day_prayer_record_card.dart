@@ -77,7 +77,7 @@ class DayPrayerRecordCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: const SizedBox.shrink()),
+                const Expanded(child: SizedBox.shrink()),
               ],
             ),
           ],
@@ -195,7 +195,9 @@ class _SunnahChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              isDone
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
               size: AppIconSizes.xs,
               color: chipColor,
             ),

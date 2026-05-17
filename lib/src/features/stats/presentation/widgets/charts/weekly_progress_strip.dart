@@ -40,8 +40,8 @@ class WeeklyProgressStrip extends StatelessWidget {
                     ),
                     child: _DayStripBar(
                       day: visibleDays[i],
-                      dayLetter: _kDayLetters[
-                          (visibleDays[i].date.weekday - 1) %
+                      dayLetter:
+                          _kDayLetters[(visibleDays[i].date.weekday - 1) %
                               _kDayLetters.length],
                     ),
                   ),
@@ -168,10 +168,7 @@ class _DayStripBar extends StatelessWidget {
           Container(
             width: 5,
             height: 5,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
         ],
       ),

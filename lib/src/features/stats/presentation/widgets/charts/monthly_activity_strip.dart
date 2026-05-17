@@ -11,9 +11,9 @@ class MonthlyActivityStrip extends StatelessWidget {
     final monthDays = days.isEmpty
         ? <CalendarDaySummary>[]
         : days
-            .where((day) => day.date.month == days.first.date.month)
-            .take(31)
-            .toList();
+              .where((day) => day.date.month == days.first.date.month)
+              .take(31)
+              .toList();
 
     return PremiumCard(
       accent: tokens.reportsAccent,
@@ -35,10 +35,7 @@ class MonthlyActivityStrip extends StatelessWidget {
             runSpacing: AppSpacing.sm,
             children: [
               for (final day in monthDays)
-                _ActivityDot(
-                  summary: day,
-                  accent: _dayAccent(tokens, day),
-                ),
+                _ActivityDot(summary: day, accent: _dayAccent(tokens, day)),
             ],
           ),
           if (monthDays.isNotEmpty) ...[
@@ -103,10 +100,7 @@ class _ActivityDot extends StatelessWidget {
         color: accent.withValues(alpha: alpha),
         borderRadius: BorderRadius.circular(AppRadius.badge),
         border: isToday
-            ? Border.all(
-                color: tokens.reportsAccent,
-                width: 1.5,
-              )
+            ? Border.all(color: tokens.reportsAccent, width: 1.5)
             : summary.isPerfectDay
             ? Border.all(
                 color: tokens.warningColor.withValues(alpha: 0.7),

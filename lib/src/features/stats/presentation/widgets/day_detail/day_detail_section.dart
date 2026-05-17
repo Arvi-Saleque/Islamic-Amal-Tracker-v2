@@ -91,9 +91,7 @@ class DayDetailEmptyRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: tokens.cardBackgroundSoft,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: tokens.dividerColor,
-              ),
+              border: Border.all(color: tokens.dividerColor),
             ),
             child: Icon(
               Icons.inbox_outlined,
