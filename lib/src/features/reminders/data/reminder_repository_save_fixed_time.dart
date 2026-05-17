@@ -1,0 +1,124 @@
+part of 'reminder_repository.dart';
+
+extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
+  Future<ReminderRule> saveFixedTimeReminder({
+    required ReminderTargetType targetType,
+    required String targetId,
+    required String title,
+    required int hour,
+    required int minute,
+    List<int> daysOfWeek = const [],
+    ReminderTone tone = ReminderTone.gentle,
+  }) async {
+    _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
+
+    final now = DateTime.now();
+    final existing = await getRuleForTarget(
+      targetType: targetType,
+      targetId: targetId,
+    );
+    final daysValue = _encodeDaysOfWeek(daysOfWeek);
+
+    return _database.transaction(() async {
+      if (existing == null) {
+        final id = _idGenerator.newId();
+
+        await _database
+            .into(_database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: id,
+                targetType: targetType.value,
+                targetId: targetId,
+                title: title.trim(),
+                hour: Value(hour),
+                minute: Value(minute),
+                daysOfWeek: Value(daysValue),
+                tone: Value(tone.value),
+                syncStatus: Value(SyncStatus.pendingCreate.value),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        await _setTrackerItemReminderFlag(
+          _database,
+          targetType,
+          targetId,
+          true,
+          now,
+        );
+
+        return (await getRuleForTarget(
+          targetType: targetType,
+          targetId: targetId,
+        ))!;
+      }
+
+      await (_database.update(
+        _database.reminderRules,
+      )..where((rule) => rule.id.equals(existing.id))).write(
+        ReminderRulesCompanion(
+          title: Value(title.trim()),
+          scheduleType: Value(ReminderScheduleType.fixedTime.value),
+          hour: Value(hour),
+          minute: Value(minute),
+          daysOfWeek: Value(daysValue),
+          tone: Value(tone.value),
+          isEnabled: const Value(true),
+          syncStatus: Value(SyncStatus.pendingUpdate.value),
+          updatedAt: Value(now),
+          deletedAt: const Value(null),
+        ),
+      );
+      await _setTrackerItemReminderFlag(
+        _database,
+        targetType,
+        targetId,
+        true,
+        now,
+      );
+
+      return (await getRuleForTarget(
+        targetType: targetType,
+        targetId: targetId,
+      ))!;
+    });
+  }
+}
+
+String? _encodeDaysOfWeek(List<int> daysOfWeek) {
+  final uniqueDays =
+      daysOfWeek
+          .where((day) => day >= DateTime.monday && day <= DateTime.sunday)
+          .toSet()
+          .toList()
+        ..sort();
+
+  if (uniqueDays.isEmpty) {
+    return null;
+  }
+
+  return uniqueDays.join(',');
+}
+
+void _validateFixedTime({
+  required int hour,
+  required int minute,
+  required List<int> daysOfWeek,
+}) {
+  if (hour < 0 || hour > 23) {
+    throw ArgumentError.value(hour, 'hour', 'Must be between 0 and 23.');
+  }
+  if (minute < 0 || minute > 59) {
+    throw ArgumentError.value(minute, 'minute', 'Must be between 0 and 59.');
+  }
+  for (final day in daysOfWeek) {
+    if (day < DateTime.monday || day > DateTime.sunday) {
+      throw ArgumentError.value(
+        daysOfWeek,
+        'daysOfWeek',
+        'Weekdays must use DateTime weekday values from 1 to 7.',
+      );
+    }
+  }
+}
