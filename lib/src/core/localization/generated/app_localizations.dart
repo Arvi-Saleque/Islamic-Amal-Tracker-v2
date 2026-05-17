@@ -1050,6 +1050,30 @@ abstract class AppLocalizations {
   /// **'Location permission was denied.'**
   String get locationPermissionDenied;
 
+  /// No description provided for @locationPermissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is permanently denied. Please enable it in app settings.'**
+  String get locationPermissionDeniedForever;
+
+  /// No description provided for @locationTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Location request timed out. Please try again.'**
+  String get locationTimeout;
+
+  /// No description provided for @locationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not fetch location.'**
+  String get locationError;
+
+  /// No description provided for @fetchingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching location…'**
+  String get fetchingLocation;
+
   /// No description provided for @prayerTimeApiSource.
   ///
   /// In en, this message translates to:

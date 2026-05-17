@@ -537,6 +537,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationPermissionDenied => 'Location permission was denied.';
 
   @override
+  String get locationPermissionDeniedForever =>
+      'Location permission is permanently denied. Please enable it in app settings.';
+
+  @override
+  String get locationTimeout => 'Location request timed out. Please try again.';
+
+  @override
+  String get locationError => 'Could not fetch location.';
+
+  @override
+  String get fetchingLocation => 'Fetching location…';
+
+  @override
   String get prayerTimeApiSource =>
       'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.';
 

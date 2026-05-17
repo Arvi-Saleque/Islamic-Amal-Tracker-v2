@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "en",
   "appTitle": "Amal Tracker",
   "today": "Today",
@@ -278,6 +278,10 @@
   "prayerTimeSettingsSaved": "Prayer time settings saved",
   "locationServicesDisabled": "Location services are disabled.",
   "locationPermissionDenied": "Location permission was denied.",
+  "locationPermissionDeniedForever": "Location permission is permanently denied. Please enable it in app settings.",
+  "locationTimeout": "Location request timed out. Please try again.",
+  "locationError": "Could not fetch location.",
+  "fetchingLocation": "Fetching location…",
   "prayerTimeApiSource": "Live prayer times are fetched from AlAdhan using your selected location and calculation rules.",
   "note": "Note",
   "prayerNoteTitle": "{prayerName} note",

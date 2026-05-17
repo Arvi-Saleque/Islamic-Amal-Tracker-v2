@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -161,7 +162,7 @@ class _PrayerTimeSettingsPanelState
                       icon: const Icon(Icons.my_location_rounded),
                       label: Text(
                         _locating
-                            ? l10n.loadingFromLocalDatabase
+                            ? l10n.fetchingLocation
                             : l10n.useCurrentLocation,
                       ),
                     ),
@@ -238,9 +239,18 @@ class _PrayerTimeSettingsPanelState
       }
     } on PrayerLocationException catch (error) {
       if (mounted) {
+        if (error.error == PrayerLocationError.permissionDeniedForever) {
+          Geolocator.openAppSettings();
+        }
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(_locationErrorMessage(error))));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).locationError)),
+        );
       }
     } finally {
       if (mounted) {
@@ -259,28 +269,29 @@ class _PrayerTimeSettingsPanelState
 
     setState(() => _saving = true);
 
-    await ref
-        .read(prayerSettingsRepositoryProvider)
-        .savePrayerTimeSettings(
-          PrayerTimeSettings(
-            latitude: latitude,
-            longitude: longitude,
-            locationLabel: _locationController.text.trim(),
-            calculationMethod: _method,
-            madhab: _madhab,
-            highLatitudeRule: _highLatitudeRule,
-          ),
-        );
+    try {
+      await ref
+          .read(prayerSettingsRepositoryProvider)
+          .savePrayerTimeSettings(
+            PrayerTimeSettings(
+              latitude: latitude,
+              longitude: longitude,
+              locationLabel: _locationController.text.trim(),
+              calculationMethod: _method,
+              madhab: _madhab,
+              highLatitudeRule: _highLatitudeRule,
+            ),
+          );
 
-    if (mounted) {
-      setState(() => _saving = false);
-      if (showSavedMessage) {
+      if (mounted && showSavedMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context).prayerTimeSettingsSaved),
           ),
         );
       }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -302,9 +313,10 @@ class _PrayerTimeSettingsPanelState
     return switch (error.error) {
       PrayerLocationError.locationServicesDisabled =>
         l10n.locationServicesDisabled,
-      PrayerLocationError.permissionDenied ||
+      PrayerLocationError.permissionDenied => l10n.locationPermissionDenied,
       PrayerLocationError.permissionDeniedForever =>
-        l10n.locationPermissionDenied,
+        l10n.locationPermissionDeniedForever,
+      PrayerLocationError.locationTimeout => l10n.locationTimeout,
     };
   }
 }

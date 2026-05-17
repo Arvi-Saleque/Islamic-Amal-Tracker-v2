@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:geolocator/geolocator.dart';
 
 class PrayerLocationService {
@@ -24,11 +26,15 @@ class PrayerLocationService {
       );
     }
 
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
-      ),
-    );
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      ).timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const PrayerLocationException(PrayerLocationError.locationTimeout);
+    }
   }
 }
 
@@ -36,6 +42,7 @@ enum PrayerLocationError {
   locationServicesDisabled,
   permissionDenied,
   permissionDeniedForever,
+  locationTimeout,
 }
 
 class PrayerLocationException implements Exception {

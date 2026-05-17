@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "bn",
   "appTitle": "আমল ট্র্যাকার",
   "today": "আজ",
@@ -278,6 +278,10 @@
   "prayerTimeSettingsSaved": "নামাজের সময় সেটিংস সেভ হয়েছে",
   "locationServicesDisabled": "লোকেশন সার্ভিস বন্ধ আছে।",
   "locationPermissionDenied": "লোকেশন পারমিশন দেওয়া হয়নি।",
+  "locationPermissionDeniedForever": "লোকেশন পারমিশন স্থায়ীভাবে বন্ধ। অ্যাপ সেটিংসে গিয়ে চালু করুন।",
+  "locationTimeout": "লোকেশন আনতে সময় লেগে গেছে। আবার চেষ্টা করুন।",
+  "locationError": "লোকেশন আনা যায়নি।",
+  "fetchingLocation": "লোকেশন আনা হচ্ছে…",
   "prayerTimeApiSource": "আপনার নির্বাচিত লোকেশন ও হিসাবের নিয়ম দিয়ে AlAdhan থেকে লাইভ নামাজের সময় আনা হয়।",
   "note": "নোট",
   "prayerNoteTitle": "{prayerName} নোট",

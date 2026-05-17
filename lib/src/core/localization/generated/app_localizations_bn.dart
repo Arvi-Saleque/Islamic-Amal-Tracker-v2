@@ -536,6 +536,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get locationPermissionDenied => 'লোকেশন পারমিশন দেওয়া হয়নি।';
 
   @override
+  String get locationPermissionDeniedForever =>
+      'লোকেশন পারমিশন স্থায়ীভাবে বন্ধ। অ্যাপ সেটিংসে গিয়ে চালু করুন।';
+
+  @override
+  String get locationTimeout => 'লোকেশন আনতে সময় লেগে গেছে। আবার চেষ্টা করুন।';
+
+  @override
+  String get locationError => 'লোকেশন আনা যায়নি।';
+
+  @override
+  String get fetchingLocation => 'লোকেশন আনা হচ্ছে…';
+
+  @override
   String get prayerTimeApiSource =>
       'আপনার নির্বাচিত লোকেশন ও হিসাবের নিয়ম দিয়ে AlAdhan থেকে লাইভ নামাজের সময় আনা হয়।';
 
