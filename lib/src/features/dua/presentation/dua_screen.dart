@@ -810,10 +810,9 @@ Future<void> _showDuaReminderSheet(
   DuaEntry entry,
   ReminderRule? reminder,
 ) {
-  return showModalBottomSheet<void>(
+  return showDialog<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+    barrierDismissible: true,
     builder: (context) => ReminderSheet(
       targetType: ReminderTargetType.duaEntry,
       targetId: entry.id,

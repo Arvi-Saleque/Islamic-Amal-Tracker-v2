@@ -688,10 +688,9 @@ class _DhikrItemMenu extends StatelessWidget {
               builder: (context) => AddEditDhikrSheet(item: item),
             );
           case _DhikrItemAction.reminder:
-            await showModalBottomSheet<void>(
+            await showDialog<void>(
               context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
+              barrierDismissible: true,
               builder: (context) => ReminderSheet(
                 targetType: ReminderTargetType.trackerItem,
                 targetId: item.id,

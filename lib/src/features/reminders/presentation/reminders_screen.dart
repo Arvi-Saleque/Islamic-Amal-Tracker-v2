@@ -164,21 +164,14 @@ class _ReminderTile extends StatelessWidget {
   }
 
   void _openSheet(BuildContext context) {
-    final tokens = context.tokens;
-    showModalBottomSheet<void>(
+    showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: tokens.bottomSheetBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.panelRadius),
-        ),
-      ),
+      barrierDismissible: true,
       builder: (_) => ReminderSheet(
         targetType: _targetType,
         targetId: rule.targetId,
         title: rule.title,
-        accentColor: _accentFor(tokens),
+        accentColor: _accentFor(context.tokens),
         icon: _icon,
         reminder: rule,
       ),

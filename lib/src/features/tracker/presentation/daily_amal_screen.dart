@@ -326,10 +326,9 @@ class _DailyAmalDashboard extends ConsumerWidget {
     TrackerItem item,
     ReminderRule? reminder,
   ) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+      barrierDismissible: true,
       builder: (context) => ReminderSheet(
         targetType: ReminderTargetType.trackerItem,
         targetId: item.id,

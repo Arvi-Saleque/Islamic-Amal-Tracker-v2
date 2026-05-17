@@ -428,10 +428,9 @@ class _ReflectionItemMenu extends StatelessWidget {
               builder: (context) => AddEditReflectionSheet(item: item),
             );
           case _ReflectionItemAction.reminder:
-            await showModalBottomSheet<void>(
+            await showDialog<void>(
               context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
+              barrierDismissible: true,
               builder: (context) => ReminderSheet(
                 targetType: ReminderTargetType.trackerItem,
                 targetId: item.id,

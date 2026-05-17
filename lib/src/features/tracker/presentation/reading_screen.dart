@@ -466,10 +466,9 @@ class _ReadingItemMenu extends StatelessWidget {
               builder: (context) => AddEditReadingSheet(item: item),
             );
           case _ReadingItemAction.reminder:
-            await showModalBottomSheet<void>(
+            await showDialog<void>(
               context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
+              barrierDismissible: true,
               builder: (context) => ReminderSheet(
                 targetType: ReminderTargetType.trackerItem,
                 targetId: item.id,
