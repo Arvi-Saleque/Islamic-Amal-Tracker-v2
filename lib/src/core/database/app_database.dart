@@ -351,8 +351,10 @@ class ReminderRules extends Table {
   IntColumn get hour => integer().nullable()();
   IntColumn get minute => integer().nullable()();
   TextColumn get daysOfWeek => text().nullable()();
-  TextColumn get anchorPrayer => text().nullable()(); // 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
-  IntColumn get anchorOffset => integer().nullable()(); // minutes offset from prayer (positive = after, negative = before)
+  TextColumn get anchorPrayer =>
+      text().nullable()(); // 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
+  IntColumn get anchorOffset => integer()
+      .nullable()(); // minutes offset from prayer (positive = after, negative = before)
   TextColumn get tone =>
       text().withDefault(Constant(ReminderTone.gentle.value))();
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();

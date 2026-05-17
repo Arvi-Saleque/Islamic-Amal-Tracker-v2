@@ -56,12 +56,11 @@ class PrayerLocationService {
       ).timeout(const Duration(seconds: 10));
       if (placemarks.isNotEmpty) {
         final place = placemarks.first;
-        locationName =
-            place.locality?.isNotEmpty == true
-                ? place.locality
-                : place.subAdministrativeArea?.isNotEmpty == true
-                ? place.subAdministrativeArea
-                : place.administrativeArea;
+        locationName = place.locality?.isNotEmpty == true
+            ? place.locality
+            : place.subAdministrativeArea?.isNotEmpty == true
+            ? place.subAdministrativeArea
+            : place.administrativeArea;
       }
     } catch (_) {
       // Geocoding is best-effort; failure is non-fatal.

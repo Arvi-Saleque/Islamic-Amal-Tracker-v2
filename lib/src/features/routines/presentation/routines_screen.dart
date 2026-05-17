@@ -12,8 +12,8 @@ import '../../tracker/data/tracker_repository.dart';
 
 final routineItemsProvider =
     StreamProvider<Map<RoutineSlot, List<TrackerItem>>>((ref) {
-  return ref.watch(trackerRepositoryProvider).watchItemsByRoutineSlot();
-});
+      return ref.watch(trackerRepositoryProvider).watchItemsByRoutineSlot();
+    });
 
 // ─── Screen ──────────────────────────────────────────────────────────────────
 
@@ -326,7 +326,8 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.panelRadius)),
+        borderRadius: BorderRadius.circular(tokens.panelRadius),
+      ),
       backgroundColor: tokens.bottomSheetBackground,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -377,7 +378,9 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
                 Expanded(
                   child: FilledButton(
                     onPressed: () {
-                      Navigator.of(context).pop(RoutineSlotPickResult(_selected));
+                      Navigator.of(
+                        context,
+                      ).pop(RoutineSlotPickResult(_selected));
                     },
                     child: Text(l10n.save),
                   ),

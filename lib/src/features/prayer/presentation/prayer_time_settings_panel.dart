@@ -227,8 +227,7 @@ class _PrayerTimeSettingsPanelState
 
     try {
       final result = await PrayerLocationService().getCurrentPosition();
-      _locationController.text =
-          result.locationName ?? l10n.currentLocation;
+      _locationController.text = result.locationName ?? l10n.currentLocation;
       _latitudeController.text = result.position.latitude.toStringAsFixed(6);
       _longitudeController.text = result.position.longitude.toStringAsFixed(6);
       await _saveSettings(showSavedMessage: false);

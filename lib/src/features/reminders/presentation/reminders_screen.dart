@@ -31,8 +31,7 @@ class RemindersScreen extends ConsumerWidget {
       ),
       children: [
         rules.when(
-          loading: () =>
-              PremiumLoadingCard(accentColor: tokens.settingsAccent),
+          loading: () => PremiumLoadingCard(accentColor: tokens.settingsAccent),
           error: (e, _) => PremiumErrorCard(message: e.toString()),
           data: (items) {
             if (items.isEmpty) {

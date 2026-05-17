@@ -35,13 +35,16 @@ final prayerNotificationSchedulerProvider =
 
 /// Watches prayer settings + prayer-relative rules and triggers the rolling
 /// window scheduler whenever settings are available.
-final prayerWindowScheduleProvider = FutureProvider.autoDispose<void>((ref) async {
+final prayerWindowScheduleProvider = FutureProvider.autoDispose<void>((
+  ref,
+) async {
   final settings = await ref.watch(prayerTimeSettingsProvider.future);
   if (!settings.hasLocation) return;
 
   final scheduler = ref.read(prayerNotificationSchedulerProvider);
-  final rules =
-      await ref.read(reminderRepositoryProvider).getPrayerRelativeRules();
+  final rules = await ref
+      .read(reminderRepositoryProvider)
+      .getPrayerRelativeRules();
 
   await scheduler.scheduleIfNeeded(
     settings: settings,
@@ -150,7 +153,9 @@ class PrayerNotificationScheduler {
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
       final dateStr = prayerNotifDateStr(today.add(Duration(days: i)));
-      await _plugin.cancel(id: prayerRelativeRuleNotificationId(ruleId, dateStr));
+      await _plugin.cancel(
+        id: prayerRelativeRuleNotificationId(ruleId, dateStr),
+      );
     }
   }
 
@@ -190,7 +195,10 @@ class PrayerNotificationScheduler {
     }
   }
 
-  Future<void> _scheduleDayDefault(DailyPrayerTimes times, DateTime date) async {
+  Future<void> _scheduleDayDefault(
+    DailyPrayerTimes times,
+    DateTime date,
+  ) async {
     final dateStr = prayerNotifDateStr(date);
     final now = tz.TZDateTime.now(tz.local);
 
@@ -330,21 +338,23 @@ class PrayerNotificationScheduler {
   }
 
   Future<DateTime?> _getLastWindowDay() async {
-    final row = await (_database.select(_database.appSettings)
-          ..where((s) => s.key.equals(_kLastWindowDayKey)))
-        .getSingleOrNull();
+    final row = await (_database.select(
+      _database.appSettings,
+    )..where((s) => s.key.equals(_kLastWindowDayKey))).getSingleOrNull();
     if (row == null) return null;
     return DateTime.tryParse(row.value);
   }
 
   Future<void> _saveLastWindowDay(DateTime date) async {
-    await _database.into(_database.appSettings).insertOnConflictUpdate(
-      AppSettingsCompanion.insert(
-        key: _kLastWindowDayKey,
-        value: prayerNotifDateStr(date),
-        updatedAt: DateTime.now(),
-      ),
-    );
+    await _database
+        .into(_database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _kLastWindowDayKey,
+            value: prayerNotifDateStr(date),
+            updatedAt: DateTime.now(),
+          ),
+        );
   }
 }
 
@@ -399,16 +409,13 @@ tz.TZDateTime _tzDateTimeForDay(
     hour,
     minute,
   );
-  return offsetMinutes == 0
-      ? base
-      : base.add(Duration(minutes: offsetMinutes));
+  return offsetMinutes == 0 ? base : base.add(Duration(minutes: offsetMinutes));
 }
 
 DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
 int _hashNotifId(String key) {
-  final hash =
-      key.codeUnits.fold<int>(0, (v, c) => (v * 31 + c) & 0x7fffffff);
+  final hash = key.codeUnits.fold<int>(0, (v, c) => (v * 31 + c) & 0x7fffffff);
   return hash == 0 ? 999 : hash;
 }
 
