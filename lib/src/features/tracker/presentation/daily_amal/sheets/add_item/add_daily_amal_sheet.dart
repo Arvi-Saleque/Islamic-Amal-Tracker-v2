@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../../core/database/app_database.dart';
+import '../../../../../../core/database/database_enums.dart';
+import '../../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../data/tracker_repository.dart';
+import '../../providers/selected_daily_amal_category_controller.dart';
+import 'daily_amal_sheet_actions.dart';
+import 'daily_amal_target_fields.dart';
+
+class AddDailyAmalSheet extends ConsumerStatefulWidget {
+  const AddDailyAmalSheet({super.key, this.item});
+
+  final TrackerItem? item;
+
+  @override
+  ConsumerState<AddDailyAmalSheet> createState() => _AddDailyAmalSheetState();
+}
+
+class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  String? _selectedCategoryId;
+  RoutineSlot? _selectedRoutineSlot;
+  bool _saving = false;
+
+  bool get _isEditing => widget.item != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    if (item != null) {
+      _titleController.text = item.title;
+      _selectedCategoryId = item.categoryId;
+      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final categories = ref.watch(dailyAmalScreenCategoriesProvider);
+    final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomPadding),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _isEditing ? l10n.editDailyAmal : l10n.addDailyAmal,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              DailyAmalTargetFields(
+                titleController: _titleController,
+                categories: categories,
+                selectedCategoryId: _selectedCategoryId,
+                selectedRoutineSlot: _selectedRoutineSlot,
+                onCategoryChanged: (value) {
+                  setState(() => _selectedCategoryId = value);
+                },
+                onRoutineSlotChanged: (slot) {
+                  setState(() => _selectedRoutineSlot = slot);
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              DailyAmalSheetActions(
+                saving: _saving,
+                onCancel: Navigator.of(context).pop,
+                onSave: _saveItem,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _saveItem() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final categories =
+        ref
+            .read(dailyAmalScreenCategoriesProvider)
+            .whenOrNull(data: (categories) => categories) ??
+        [];
+    final categoryId =
+        _selectedCategoryId ??
+        (categories.isEmpty ? null : categories.first.id);
+
+    if (categoryId == null) {
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    final repository = ref.read(trackerRepositoryProvider);
+    final item = widget.item;
+
+    String newItemId;
+    if (item == null) {
+      newItemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: _titleController.text.trim(),
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+    } else {
+      await repository.updateTrackerItem(
+        trackerItemId: item.id,
+        categoryId: categoryId,
+        title: _titleController.text.trim(),
+        iconKey: item.iconKey,
+        colorToken: item.colorToken,
+      );
+      newItemId = item.id;
+    }
+
+    await repository.updateTrackerItemRoutineSlot(
+      trackerItemId: newItemId,
+      slot: _selectedRoutineSlot,
+    );
+
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+}
