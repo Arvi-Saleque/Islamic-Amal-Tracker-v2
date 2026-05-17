@@ -76,8 +76,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return PremiumPageScaffold(
       header: PremiumScreenHeader(
         title: 'Stats & Progress',
-        subtitle:
-            'Track consistency across daily practice and calendar history.',
+        subtitle: 'A calm view of your daily rhythm and steady worship habits.',
         icon: Icons.query_stats_rounded,
         accent: accent,
         trailing: PremiumCircleIconButton(
@@ -236,36 +235,217 @@ class _TodayProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
-    return PremiumProgressCard(
-      title: "Today's overall progress",
-      subtitle: _dateLabel(report.startDate),
-      icon: Icons.auto_graph_rounded,
+    return PremiumCard(
       accent: tokens.reportsAccent,
-      progress: report.overallProgress,
-      heroValue: report.progressPercent.toString(),
-      heroSuffix: '%',
-      heroLabel: '${report.completedCount} of ${report.targetCount} targets',
-      metrics: [
-        PremiumMetricChip(
-          icon: Icons.done_all_rounded,
-          label: 'Completed',
-          value: report.completedCount.toString(),
-          accent: tokens.successColor,
+      glow: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: -28,
+            end: -18,
+            child: Icon(
+              Icons.mosque_rounded,
+              size: 132,
+              color: tokens.reportsAccent.withValues(alpha: 0.05),
+            ),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PremiumRoundIconBadge(
+                      icon: Icons.auto_graph_rounded,
+                      accent: tokens.reportsAccent,
+                      size: AppIconSizes.summary,
+                      iconSize: AppIconSizes.lg,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      "Today's progress",
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _dateLabel(report.startDate),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textSecondary,
+                        height: AppLineHeights.normal,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      _encouragementFor(report.overallProgress),
+                      style: textTheme.titleSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        height: AppLineHeights.normal,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        _SoftMetricTile(
+                          icon: Icons.done_all_rounded,
+                          label: 'Done',
+                          value: report.completedCount.toString(),
+                          accent: tokens.successColor,
+                        ),
+                        _SoftMetricTile(
+                          icon: Icons.spa_outlined,
+                          label: 'Partial',
+                          value: report.partialCount.toString(),
+                          accent: tokens.warningColor,
+                        ),
+                        _SoftMetricTile(
+                          icon: Icons.nights_stay_outlined,
+                          label: 'Open',
+                          value: (report.targetCount - report.completedCount)
+                              .clamp(0, report.targetCount)
+                              .toString(),
+                          accent: tokens.textMuted,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              _ProgressRing(
+                progress: report.overallProgress,
+                accent: tokens.reportsAccent,
+                label: '${report.progressPercent}%',
+                caption: '${report.completedCount}/${report.targetCount}',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({
+    required this.progress,
+    required this.accent,
+    required this.label,
+    required this.caption,
+    this.size = 108,
+  });
+
+  final double progress;
+  final Color accent;
+  final String label;
+  final String caption;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox.square(
+            dimension: size,
+            child: CircularProgressIndicator(
+              value: progress.clamp(0.0, 1.0),
+              color: accent,
+              backgroundColor: tokens.progressTrack,
+              strokeWidth: 10,
+              strokeCap: StrokeCap.round,
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: textTheme.titleLarge?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              Text(
+                caption,
+                style: textTheme.labelMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SoftMetricTile extends StatelessWidget {
+  const _SoftMetricTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: accent.withValues(alpha: 0.18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
         ),
-        PremiumMetricChip(
-          icon: Icons.timelapse_rounded,
-          label: 'Partial',
-          value: report.partialCount.toString(),
-          accent: tokens.warningColor,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: accent, size: AppIconSizes.option),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              value,
+              style: textTheme.labelLarge?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              style: textTheme.labelMedium?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
-        PremiumMetricChip(
-          icon: Icons.radio_button_unchecked_rounded,
-          label: 'Missed',
-          value: report.missedCount.toString(),
-          accent: tokens.dangerColor,
-        ),
-      ],
+      ),
     );
   }
 }
@@ -294,78 +474,121 @@ class _PeriodOverview extends StatelessWidget {
       children: [
         PremiumCard(
           accent: tokens.reportsAccent,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  PremiumCircleIconButton(
-                    icon: Icons.chevron_left_rounded,
-                    tooltip: 'Previous',
-                    color: tokens.reportsAccent,
-                    onPressed: onPrevious,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          _periodTitle(mode, report),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: tokens.textPrimary,
-                                fontWeight: FontWeight.w900,
-                              ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          '${report.completedCount} completed of ${report.targetCount} targets',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: tokens.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  PremiumCircleIconButton(
-                    icon: Icons.chevron_right_rounded,
-                    tooltip: 'Next',
-                    color: tokens.reportsAccent,
-                    onPressed: onNext,
-                  ),
-                ],
+              PositionedDirectional(
+                bottom: -24,
+                end: -16,
+                child: Icon(
+                  Icons.spa_rounded,
+                  color: tokens.reportsAccent.withValues(alpha: 0.05),
+                  size: 112,
+                ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              PremiumProgressBar(
-                progress: report.overallProgress,
-                accent: tokens.reportsAccent,
-                height: 12,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  PremiumMetricChip(
-                    icon: Icons.local_fire_department_outlined,
-                    label: 'Current streak',
-                    value: report.currentStreak.toString(),
-                    accent: tokens.warningColor,
+                  Row(
+                    children: [
+                      PremiumCircleIconButton(
+                        icon: Icons.chevron_left_rounded,
+                        tooltip: 'Previous',
+                        color: tokens.reportsAccent,
+                        onPressed: onPrevious,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              _periodTitle(mode, report),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(
+                                    color: tokens.textPrimary,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              _periodSubtitle(mode),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: tokens.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      PremiumCircleIconButton(
+                        icon: Icons.chevron_right_rounded,
+                        tooltip: 'Next',
+                        color: tokens.reportsAccent,
+                        onPressed: onNext,
+                      ),
+                    ],
                   ),
-                  PremiumMetricChip(
-                    icon: Icons.emoji_events_outlined,
-                    label: 'Best streak',
-                    value: report.bestStreak.toString(),
-                    accent: tokens.successColor,
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    children: [
+                      _ProgressRing(
+                        progress: report.overallProgress,
+                        accent: tokens.reportsAccent,
+                        label: '${report.progressPercent}%',
+                        caption:
+                            '${report.completedCount}/${report.targetCount}',
+                        size: 86,
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _encouragementFor(report.overallProgress),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: tokens.textPrimary,
+                                    fontWeight: FontWeight.w800,
+                                    height: AppLineHeights.normal,
+                                  ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            PremiumProgressBar(
+                              progress: report.overallProgress,
+                              accent: tokens.reportsAccent,
+                              height: 12,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  PremiumMetricChip(
-                    icon: Icons.calendar_today_outlined,
-                    label: 'Active days',
-                    value: '${report.activeDays}/${report.totalDays}',
-                    accent: tokens.infoColor,
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      PremiumMetricChip(
+                        icon: Icons.local_fire_department_outlined,
+                        label: 'Current streak',
+                        value: report.currentStreak.toString(),
+                        accent: tokens.warningColor,
+                      ),
+                      PremiumMetricChip(
+                        icon: Icons.emoji_events_outlined,
+                        label: 'Best streak',
+                        value: report.bestStreak.toString(),
+                        accent: tokens.successColor,
+                      ),
+                      PremiumMetricChip(
+                        icon: Icons.calendar_today_outlined,
+                        label: 'Active days',
+                        value: '${report.activeDays}/${report.totalDays}',
+                        accent: tokens.infoColor,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -377,6 +600,15 @@ class _PeriodOverview extends StatelessWidget {
       ],
     );
   }
+}
+
+String _periodSubtitle(StatsViewMode mode) {
+  return switch (mode) {
+    StatsViewMode.daily => 'A gentle look at this day',
+    StatsViewMode.weekly => 'Your rhythm across the week',
+    StatsViewMode.monthly => 'A calm monthly consistency view',
+    StatsViewMode.calendar => 'Tap a day to reflect on it',
+  };
 }
 
 class _CalendarPanel extends StatelessWidget {
@@ -581,6 +813,7 @@ class _CalendarDayCell extends StatelessWidget {
     final tokens = context.tokens;
     final accent = _dayAccent(tokens, summary);
     final textTheme = Theme.of(context).textTheme;
+    final heatAlpha = _calendarHeatAlpha(summary);
 
     return Material(
       color: tokens.cardBackground.withValues(alpha: 0),
@@ -593,9 +826,12 @@ class _CalendarDayCell extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.xs),
           decoration: BoxDecoration(
             color: selected
-                ? accent.withValues(alpha: 0.14)
-                : tokens.cardBackgroundSoft.withValues(
-                    alpha: inCurrentMonth ? 0.84 : 0.34,
+                ? accent.withValues(alpha: 0.18)
+                : Color.alphaBlend(
+                    accent.withValues(alpha: heatAlpha),
+                    tokens.cardBackgroundSoft.withValues(
+                      alpha: inCurrentMonth ? 0.86 : 0.36,
+                    ),
                   ),
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
@@ -605,6 +841,15 @@ class _CalendarDayCell extends StatelessWidget {
                       alpha: summary.hasAnyRecord ? 0.26 : 0.08,
                     ),
             ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: 0.08),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : null,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -617,15 +862,14 @@ class _CalendarDayCell extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              SizedBox(
-                height: 4,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  child: LinearProgressIndicator(
-                    value: summary.overallProgress.clamp(0.0, 1.0),
-                    backgroundColor: tokens.progressTrack,
-                    color: accent,
+              Container(
+                width: 18,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: accent.withValues(
+                    alpha: summary.hasAnyRecord ? 0.72 : 0.18,
                   ),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
               ),
             ],
@@ -690,12 +934,10 @@ class _SectionStatCard extends StatelessWidget {
                 iconSize: AppIconSizes.md,
               ),
               const Spacer(),
-              Text(
-                '${(stat.progress * 100).round()}%',
-                style: textTheme.titleMedium?.copyWith(
-                  color: stat.accent,
-                  fontWeight: FontWeight.w900,
-                ),
+              _MiniValuePill(
+                label: '${(stat.progress * 100).round()}%',
+                icon: Icons.trending_up_rounded,
+                accent: stat.accent,
               ),
             ],
           ),
@@ -709,19 +951,129 @@ class _SectionStatCard extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Completed ${stat.completedLabel} / Target ${stat.targetLabel}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(
-              color: tokens.textSecondary,
-              height: AppLineHeights.compact,
-            ),
-          ),
-          const Spacer(),
+          const SizedBox(height: AppSpacing.md),
           PremiumProgressBar(progress: stat.progress, accent: stat.accent),
+          const Spacer(),
+          Row(
+            children: [
+              Expanded(
+                child: _TinyInfoBlock(
+                  label: 'Done',
+                  value: stat.completedLabel,
+                  accent: stat.accent,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _TinyInfoBlock(
+                  label: 'Target',
+                  value: stat.targetLabel,
+                  accent: tokens.textMuted,
+                ),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _TinyInfoBlock extends StatelessWidget {
+  const _TinyInfoBlock({
+    required this.label,
+    required this.value,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: accent.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelLarge?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniValuePill extends StatelessWidget {
+  const _MiniValuePill({
+    required this.label,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(color: accent.withValues(alpha: 0.18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: AppIconSizes.xs, color: accent),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1009,28 +1361,36 @@ class _ProgressDetailRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Target: $targetLabel',
-            style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+          Row(
+            children: [
+              Expanded(
+                child: _TinyInfoBlock(
+                  label: 'Target',
+                  value: targetLabel,
+                  accent: tokens.textMuted,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _TinyInfoBlock(
+                  label: 'Completed',
+                  value: completedLabel,
+                  accent: accent,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Completed: $completedLabel',
-            style: textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
                 child: PremiumProgressBar(progress: progress, accent: accent),
               ),
               const SizedBox(width: AppSpacing.md),
-              Text(
-                '${(progress * 100).round()}%',
-                style: textTheme.labelLarge?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w900,
-                ),
+              _MiniValuePill(
+                label: '${(progress * 100).round()}%',
+                icon: Icons.bolt_rounded,
+                accent: accent,
               ),
             ],
           ),
@@ -1273,6 +1633,21 @@ Color _dayAccent(AppThemeTokens tokens, CalendarDaySummary summary) {
   }
   if (summary.hasAnyRecord) return tokens.infoColor;
   return tokens.textMuted;
+}
+
+double _calendarHeatAlpha(CalendarDaySummary summary) {
+  if (!summary.hasAnyRecord) return 0.02;
+  if (summary.isPerfectDay) return 0.22;
+  if (summary.missedCount > 0) return 0.14;
+  if (summary.partialCount > 0 || summary.hasAnyActivity) return 0.18;
+  return 0.1;
+}
+
+String _encouragementFor(double progress) {
+  if (progress >= 1) return 'A full day of steady care. May it continue.';
+  if (progress >= 0.65) return 'A strong rhythm is forming. Keep it gentle.';
+  if (progress > 0) return 'Every marked step counts. Continue with ease.';
+  return 'Begin with one small amal. The day is still open.';
 }
 
 _DetailStatus _progressStatus({
