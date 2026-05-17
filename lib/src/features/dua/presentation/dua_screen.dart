@@ -2,19 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/database/database_enums.dart';
-import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import '../../reminders/data/reminder_repository.dart';
-import '../../reminders/presentation/reminder_sheet.dart';
-import '../../tracker/data/tracker_repository.dart';
-import '../data/dua_repository.dart';
-
-part 'providers/dua_providers.dart';
-part 'widgets/dua_widgets.dart';
-part 'sheets/dua_sheets.dart';
+import 'providers/selected_dua_filter_controller.dart';
+import 'widgets/dua_library_body.dart';
+import 'widgets/dua_search_field.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
@@ -61,12 +54,12 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
           accent: tokens.duaAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
-        _DuaSearchField(controller: _searchController),
+        DuaSearchField(controller: _searchController),
         const SizedBox(height: AppSpacing.lg),
         categories.when(
           data: (categoryList) => entries.when(
             data: (entryList) => states.when(
-              data: (stateList) => _DuaLibraryBody(
+              data: (stateList) => DuaLibraryBody(
                 categories: categoryList,
                 entries: entryList,
                 states: stateList,

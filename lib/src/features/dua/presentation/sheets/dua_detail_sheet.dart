@@ -1,11 +1,24 @@
-part of '../dua_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class _DuaDetailSheet extends ConsumerStatefulWidget {
-  const _DuaDetailSheet({
+import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../reminders/presentation/reminder_sheet.dart';
+import '../../../tracker/data/tracker_repository.dart';
+import '../../data/dua_repository.dart';
+import '../widgets/detail_text_block.dart';
+import '../widgets/dua_category_filters.dart';
+
+class DuaDetailSheet extends ConsumerStatefulWidget {
+  const DuaDetailSheet({
     required this.entry,
     required this.category,
     required this.state,
     required this.reminder,
+    super.key,
   });
 
   final DuaEntry entry;
@@ -14,10 +27,10 @@ class _DuaDetailSheet extends ConsumerStatefulWidget {
   final ReminderRule? reminder;
 
   @override
-  ConsumerState<_DuaDetailSheet> createState() => _DuaDetailSheetState();
+  ConsumerState<DuaDetailSheet> createState() => _DuaDetailSheetState();
 }
 
-class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
+class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   late final TextEditingController _noteController;
   bool _savingNote = false;
 
@@ -56,7 +69,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 PremiumRoundBadge(
-                  icon: _iconForKey(widget.category?.iconKey ?? 'menu_book'),
+                  icon: duaIconForKey(widget.category?.iconKey ?? 'menu_book'),
                   color: tokens.dua,
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -85,7 +98,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
                 IconButton(
                   tooltip: l10n.addDuaToDailyAmal,
                   onPressed: () =>
-                      _addDuaToDailyAmal(context, ref, widget.entry),
+                      addDuaToDailyAmal(context, ref, widget.entry),
                   icon: Icon(
                     Icons.playlist_add_check_rounded,
                     color: tokens.dua,
@@ -93,7 +106,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
                 ),
                 IconButton(
                   tooltip: l10n.reminder,
-                  onPressed: () => _showDuaReminderSheet(
+                  onPressed: () => showDuaReminderSheet(
                     context,
                     widget.entry,
                     widget.reminder,
@@ -138,32 +151,32 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
             ),
             if (widget.entry.transliteration != null) ...[
               const SizedBox(height: AppSpacing.md),
-              _DetailTextBlock(
+              DetailTextBlock(
                 title: l10n.transliteration,
                 value: widget.entry.transliteration!,
               ),
             ],
             const SizedBox(height: AppSpacing.md),
-            _DetailTextBlock(
+            DetailTextBlock(
               title: l10n.meaning,
               value: widget.entry.englishMeaning,
             ),
             if (widget.entry.banglaMeaning != null) ...[
               const SizedBox(height: AppSpacing.md),
-              _DetailTextBlock(
+              DetailTextBlock(
                 title: l10n.banglaMeaning,
                 value: widget.entry.banglaMeaning!,
               ),
             ],
             if (widget.entry.benefitNote != null) ...[
               const SizedBox(height: AppSpacing.md),
-              _DetailTextBlock(
+              DetailTextBlock(
                 title: l10n.note,
                 value: widget.entry.benefitNote!,
               ),
             ],
             const SizedBox(height: AppSpacing.md),
-            _DetailTextBlock(
+            DetailTextBlock(
               title: l10n.source,
               value: widget.entry.sourceReference,
             ),
@@ -171,7 +184,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _addDuaToDailyAmal(context, ref, widget.entry),
+                onPressed: () => addDuaToDailyAmal(context, ref, widget.entry),
                 icon: const Icon(Icons.playlist_add_check_rounded),
                 label: Text(l10n.addDuaToDailyAmal),
               ),
@@ -215,47 +228,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
   }
 }
 
-class _DetailTextBlock extends StatelessWidget {
-  const _DetailTextBlock({required this.title, required this.value});
-
-  final String title;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: textTheme.labelLarge?.copyWith(
-              color: tokens.dua,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            value,
-            style: textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface,
-              height: AppLineHeights.comfortable,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Local utilities ────────────────────────────────────────────────────────────
-
-Future<void> _showDuaDetailSheet(
+Future<void> showDuaDetailSheet(
   BuildContext context,
   DuaEntry entry,
   DuaCategory? category,
@@ -266,7 +239,7 @@ Future<void> _showDuaDetailSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) => _DuaDetailSheet(
+    builder: (context) => DuaDetailSheet(
       entry: entry,
       category: category,
       state: state,
@@ -275,7 +248,7 @@ Future<void> _showDuaDetailSheet(
   );
 }
 
-Future<void> _showDuaReminderSheet(
+Future<void> showDuaReminderSheet(
   BuildContext context,
   DuaEntry entry,
   ReminderRule? reminder,
@@ -294,7 +267,7 @@ Future<void> _showDuaReminderSheet(
   );
 }
 
-Future<void> _addDuaToDailyAmal(
+Future<void> addDuaToDailyAmal(
   BuildContext context,
   WidgetRef ref,
   DuaEntry entry,
@@ -318,40 +291,4 @@ Future<void> _addDuaToDailyAmal(
       ),
     ),
   );
-}
-
-List<DuaEntry> _filteredEntries({
-  required List<DuaEntry> entries,
-  required Map<String, DuaUserState> statesByDuaId,
-  required String? selectedFilter,
-  required String query,
-}) {
-  return entries.where((entry) {
-    if (selectedFilter == _favoriteFilterId) {
-      final isFavorite = statesByDuaId[entry.id]?.isFavorite ?? false;
-      if (!isFavorite) {
-        return false;
-      }
-    } else if (selectedFilter != null && entry.categoryId != selectedFilter) {
-      return false;
-    }
-
-    if (query.isEmpty) {
-      return true;
-    }
-
-    return entry.title.toLowerCase().contains(query) ||
-        entry.englishMeaning.toLowerCase().contains(query) ||
-        (entry.transliteration?.toLowerCase().contains(query) ?? false) ||
-        entry.sourceReference.toLowerCase().contains(query);
-  }).toList();
-}
-
-DuaCategory? _findCategory(List<DuaCategory> categories, String categoryId) {
-  for (final category in categories) {
-    if (category.id == categoryId) {
-      return category;
-    }
-  }
-  return null;
 }

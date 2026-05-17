@@ -1,6 +1,12 @@
-part of '../dua_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _favoriteFilterId = '__favorite_duas__';
+import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/database_provider.dart';
+import '../../../reminders/data/reminder_repository.dart';
+import '../../data/dua_repository.dart';
+
+const favoriteDuaFilterId = '__favorite_duas__';
 
 final duaBootstrapProvider = FutureProvider<void>((ref) async {
   await ref.watch(databaseSeedProvider.future);
@@ -36,11 +42,11 @@ final duaReminderRulesProvider = StreamProvider<List<ReminderRule>>((ref) {
 });
 
 final selectedDuaFilterProvider =
-    NotifierProvider<_SelectedDuaFilterController, String?>(
-      _SelectedDuaFilterController.new,
+    NotifierProvider<SelectedDuaFilterController, String?>(
+      SelectedDuaFilterController.new,
     );
 
-class _SelectedDuaFilterController extends Notifier<String?> {
+class SelectedDuaFilterController extends Notifier<String?> {
   @override
   String? build() => null;
 

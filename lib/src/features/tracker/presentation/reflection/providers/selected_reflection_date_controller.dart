@@ -1,11 +1,18 @@
-part of '../reflection_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/database/database_provider.dart';
+import '../../../../../core/utils/app_date_utils.dart';
+import '../../../../reminders/data/reminder_repository.dart';
+import '../../../data/tracker_repository.dart';
 
 final selectedReflectionDateProvider =
-    NotifierProvider<_SelectedReflectionDateController, DateTime>(
-      _SelectedReflectionDateController.new,
+    NotifierProvider<SelectedReflectionDateController, DateTime>(
+      SelectedReflectionDateController.new,
     );
 
-class _SelectedReflectionDateController extends Notifier<DateTime> {
+class SelectedReflectionDateController extends Notifier<DateTime> {
   @override
   DateTime build() => AppDateUtils.dateOnly(DateTime.now());
 
