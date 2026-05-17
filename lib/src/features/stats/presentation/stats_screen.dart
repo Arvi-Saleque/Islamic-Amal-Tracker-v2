@@ -49,8 +49,8 @@ class StatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final mode = ref.watch(selectedStatsModeControllerProvider);
-    final selectedDate = ref.watch(selectedStatsDateControllerProvider);
+    final mode = ref.watch(selectedStatsModeProvider);
+    final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final visibleMonth = DateTime(normalizedDate.year, normalizedDate.month);
     final today = AppDateUtils.dateOnly(DateTime.now());
@@ -62,16 +62,17 @@ class StatsScreen extends ConsumerWidget {
     final dayDetail = ref.watch(statsDayDetailProvider(normalizedDate));
 
     void selectDate(DateTime date) {
-      ref.read(selectedStatsDateControllerProvider.notifier).select(date);
+      ref.read(selectedStatsDateProvider.notifier).select(date);
     }
 
     void shiftDate(int direction) {
       final shifted = switch (mode) {
-        StatsViewMode.daily => normalizedDate.add(Duration(days: direction)),
-        StatsViewMode.weekly => normalizedDate.add(
+        StatsViewMode.today => normalizedDate.add(Duration(days: direction)),
+        StatsViewMode.week => normalizedDate.add(
           Duration(days: DateTime.daysPerWeek * direction),
         ),
-        StatsViewMode.monthly || StatsViewMode.calendar => DateTime(
+        StatsViewMode.month => _shiftMonth(normalizedDate, direction),
+        StatsViewMode.calendar => DateTime(
           normalizedDate.year,
           normalizedDate.month + direction,
         ),
@@ -84,8 +85,8 @@ class StatsScreen extends ConsumerWidget {
         dateLabel: _dateLabel(normalizedDate),
         onTodayPressed: () {
           ref
-              .read(selectedStatsModeControllerProvider.notifier)
-              .select(StatsViewMode.daily);
+              .read(selectedStatsModeProvider.notifier)
+              .select(StatsViewMode.today);
           selectDate(today);
         },
       ),
@@ -93,9 +94,7 @@ class StatsScreen extends ConsumerWidget {
         StatsPeriodSwitcher(
           value: mode,
           onChanged: (value) {
-            ref
-                .read(selectedStatsModeControllerProvider.notifier)
-                .select(value);
+            ref.read(selectedStatsModeProvider.notifier).select(value);
           },
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -171,19 +170,19 @@ class StatsMainContent extends StatelessWidget {
     final tokens = context.tokens;
 
     return switch (mode) {
-      StatsViewMode.daily => dayDetail.when(
+      StatsViewMode.today => dayDetail.when(
         loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
         error: (error, _) => PremiumErrorCard(message: error.toString()),
         data: (report) => DayDetailSheet(report: report),
       ),
-      StatsViewMode.weekly => Column(
+      StatsViewMode.week => Column(
         children: [
           WeeklyProgressStrip(days: report.days),
           const SizedBox(height: AppSpacing.lg),
           SectionProgressBreakdown(stats: sectionStats),
         ],
       ),
-      StatsViewMode.monthly => Column(
+      StatsViewMode.month => Column(
         children: [
           MonthlyActivityStrip(days: report.days),
           const SizedBox(height: AppSpacing.lg),
@@ -213,31 +212,31 @@ class StatsMainContent extends StatelessWidget {
 
 String _heroTitle(StatsViewMode mode) {
   return switch (mode) {
-    StatsViewMode.daily => 'Your Amal Journey Today',
-    StatsViewMode.weekly => "This Week's Consistency",
-    StatsViewMode.monthly => 'Monthly Progress',
+    StatsViewMode.today => 'Your Amal Journey Today',
+    StatsViewMode.week => "This Week's Consistency",
+    StatsViewMode.month => 'Monthly Progress',
     StatsViewMode.calendar => 'Calendar Progress',
   };
 }
 
 String _heroSubtitle(StatsViewMode mode, PeriodStatsReport report) {
   return switch (mode) {
-    StatsViewMode.daily =>
+    StatsViewMode.today =>
       '${report.completedCount} of ${report.targetCount} targets completed',
-    StatsViewMode.weekly =>
+    StatsViewMode.week =>
       '${report.activeDays} active days out of ${report.totalDays}',
-    StatsViewMode.monthly => '${report.activeDays} active days',
+    StatsViewMode.month => '${report.activeDays} active days',
     StatsViewMode.calendar => '${report.activeDays} active days this month',
   };
 }
 
 String _heroMessage(StatsViewMode mode, PeriodStatsReport report) {
   return switch (mode) {
-    StatsViewMode.daily =>
+    StatsViewMode.today =>
       '${report.progressPercent}% completed. ${_encouragementFor(report.overallProgress)}',
-    StatsViewMode.weekly =>
+    StatsViewMode.week =>
       'Current streak: ${report.currentStreak} days. ${_encouragementFor(report.overallProgress)}',
-    StatsViewMode.monthly =>
+    StatsViewMode.month =>
       'Best streak: ${report.bestStreak} days. ${_encouragementFor(report.overallProgress)}',
     StatsViewMode.calendar => _encouragementFor(report.overallProgress),
   };
@@ -266,43 +265,53 @@ String _simpleInsight(
 
 String _periodInsightRange(StatsViewMode mode) {
   return switch (mode) {
-    StatsViewMode.daily => 'today',
-    StatsViewMode.weekly => 'this week',
-    StatsViewMode.monthly || StatsViewMode.calendar => 'this month',
+    StatsViewMode.today => 'today',
+    StatsViewMode.week => 'this week',
+    StatsViewMode.month || StatsViewMode.calendar => 'this month',
   };
 }
 
 String _previousTooltip(StatsViewMode mode) {
   return switch (mode) {
-    StatsViewMode.daily => 'Previous day',
-    StatsViewMode.weekly => 'Previous week',
-    StatsViewMode.monthly || StatsViewMode.calendar => 'Previous month',
+    StatsViewMode.today => 'Previous day',
+    StatsViewMode.week => 'Previous week',
+    StatsViewMode.month || StatsViewMode.calendar => 'Previous month',
   };
 }
 
 String _nextTooltip(StatsViewMode mode) {
   return switch (mode) {
-    StatsViewMode.daily => 'Next day',
-    StatsViewMode.weekly => 'Next week',
-    StatsViewMode.monthly || StatsViewMode.calendar => 'Next month',
+    StatsViewMode.today => 'Next day',
+    StatsViewMode.week => 'Next week',
+    StatsViewMode.month || StatsViewMode.calendar => 'Next month',
   };
+}
+
+DateTime _shiftMonth(DateTime date, int direction) {
+  final targetMonth = DateTime(date.year, date.month + direction);
+  final lastDay = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
+  return DateTime(
+    targetMonth.year,
+    targetMonth.month,
+    date.day.clamp(1, lastDay).toInt(),
+  );
 }
 
 String _periodTitle(StatsViewMode mode, PeriodStatsReport report) {
   return switch (mode) {
-    StatsViewMode.daily => _dateLabel(report.startDate),
-    StatsViewMode.weekly =>
+    StatsViewMode.today => _dateLabel(report.startDate),
+    StatsViewMode.week =>
       '${_dateLabel(report.startDate)} - ${_dateLabel(report.endDate)}',
-    StatsViewMode.monthly ||
+    StatsViewMode.month ||
     StatsViewMode.calendar => _monthLabel(report.startDate),
   };
 }
 
 String _periodSubtitle(StatsViewMode mode) {
   return switch (mode) {
-    StatsViewMode.daily => 'A gentle look at this day',
-    StatsViewMode.weekly => 'Your rhythm across the week',
-    StatsViewMode.monthly => 'A calm monthly consistency view',
+    StatsViewMode.today => 'A gentle look at this day',
+    StatsViewMode.week => 'Your rhythm across the week',
+    StatsViewMode.month => 'A calm monthly consistency view',
     StatsViewMode.calendar => 'Tap a day to reflect on it',
   };
 }

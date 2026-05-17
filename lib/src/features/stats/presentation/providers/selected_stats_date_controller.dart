@@ -1,6 +1,6 @@
 part of '../stats_screen.dart';
 
-final selectedStatsDateControllerProvider =
+final selectedStatsDateProvider =
     NotifierProvider<SelectedStatsDateController, DateTime>(
       SelectedStatsDateController.new,
     );
