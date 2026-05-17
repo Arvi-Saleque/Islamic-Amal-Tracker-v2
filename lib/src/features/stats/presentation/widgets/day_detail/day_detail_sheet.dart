@@ -1,0 +1,154 @@
+part of '../../stats_screen.dart';
+
+class DayDetailSheet extends StatelessWidget {
+  const DayDetailSheet({required this.report, super.key});
+
+  final DayDetailReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DayDetailHeader(date: report.date),
+        const SizedBox(height: AppSpacing.md),
+        DayDetailSummaryCard(report: report),
+        const SizedBox(height: AppSpacing.lg),
+        DayDetailSection(
+          title: StatsSectionType.prayer.label,
+          icon: StatsSectionType.prayer.icon,
+          accent: tokens.prayerAccent,
+          children: [
+            for (final record in report.prayers)
+              DayPrayerRecordCard(record: record),
+          ],
+        ),
+        DayDetailSection(
+          title: StatsSectionType.dailyAmal.label,
+          icon: StatsSectionType.dailyAmal.icon,
+          accent: tokens.amalAccent,
+          children: [
+            for (final record in report.amals)
+              DayAmalRecordCard(record: record),
+          ],
+        ),
+        DayDetailSection(
+          title: StatsSectionType.dhikr.label,
+          icon: StatsSectionType.dhikr.icon,
+          accent: tokens.dhikrAccent,
+          children: [
+            for (final record in report.dhikrs)
+              DayDhikrRecordCard(record: record),
+          ],
+        ),
+        DayDetailSection(
+          title: StatsSectionType.reading.label,
+          icon: StatsSectionType.reading.icon,
+          accent: tokens.readingAccent,
+          children: [
+            for (final record in report.readings)
+              DayReadingRecordCard(record: record),
+          ],
+        ),
+        DayDetailSection(
+          title: StatsSectionType.reflection.label,
+          icon: StatsSectionType.reflection.icon,
+          accent: tokens.reflectionAccent,
+          privacyNote: 'Private reflection notes are not shown here.',
+          children: [
+            for (final record in report.reflections)
+              DayReflectionRecordCard(record: record),
+          ],
+        ),
+        DayDetailSection(
+          title: StatsSectionType.kaza.label,
+          icon: StatsSectionType.kaza.icon,
+          accent: tokens.warningColor,
+          children: report.kazaLogs.isEmpty
+              ? const [
+                  DayDetailEmptyRow(message: 'No kaza record for this day.'),
+                ]
+              : [
+                  for (final record in report.kazaLogs)
+                    DayKazaRecordCard(record: record),
+                ],
+        ),
+      ],
+    );
+  }
+}
+
+class DayGenericRecordCard extends StatelessWidget {
+  const DayGenericRecordCard({
+    required this.title,
+    required this.targetLabel,
+    required this.completedLabel,
+    required this.progress,
+    required this.status,
+    required this.accent,
+    super.key,
+  });
+
+  final String title;
+  final String targetLabel;
+  final String completedLabel;
+  final double progress;
+  final DayRecordStatus status;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              DayRecordStatusBadge(status: status),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: TinyInfoBlock(
+                  label: 'Target',
+                  value: targetLabel,
+                  accent: tokens.textMuted,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TinyInfoBlock(
+                  label: 'Completed',
+                  value: completedLabel,
+                  accent: accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          DayRecordProgressBar(progress: progress, accent: accent),
+        ],
+      ),
+    );
+  }
+}

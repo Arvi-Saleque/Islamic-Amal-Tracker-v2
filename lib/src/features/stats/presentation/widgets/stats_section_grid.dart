@@ -1,0 +1,116 @@
+part of '../stats_screen.dart';
+
+class StatsSectionGrid extends StatelessWidget {
+  const StatsSectionGrid({required this.stats, super.key});
+
+  final List<StatsSectionStat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 620;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: stats.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: isWide ? 3 : 2,
+            mainAxisSpacing: AppSpacing.md,
+            crossAxisSpacing: AppSpacing.md,
+            childAspectRatio: isWide ? 1.7 : 1.12,
+          ),
+          itemBuilder: (context, index) {
+            return StatsSectionCard(stat: stats[index]);
+          },
+        );
+      },
+    );
+  }
+}
+
+List<StatsSectionStat> statsSectionStats(
+  BuildContext context,
+  List<CalendarDaySummary> days,
+) {
+  final prayerCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.prayerCompletedCount,
+  );
+  final prayerTarget = days.fold<int>(
+    0,
+    (sum, day) => sum + day.prayerTargetCount,
+  );
+  final amalCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.amalCompletedCount,
+  );
+  final amalTarget = days.fold<int>(0, (sum, day) => sum + day.amalTargetCount);
+  final dhikrCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrCompletedTotal,
+  );
+  final dhikrTarget = days.fold<int>(
+    0,
+    (sum, day) => sum + day.dhikrTargetTotal,
+  );
+  final readingCompleted = days.fold<double>(
+    0,
+    (sum, day) => sum + day.readingCompletedTotal,
+  );
+  final readingTarget = days.fold<double>(
+    0,
+    (sum, day) => sum + day.readingTargetTotal,
+  );
+  final reflectionPositive = days.fold<int>(
+    0,
+    (sum, day) => sum + day.reflectionPositiveCount,
+  );
+  final reflectionTarget = days.fold<int>(
+    0,
+    (sum, day) => sum + day.reflectionTotalCount,
+  );
+  final kazaCompleted = days.fold<int>(
+    0,
+    (sum, day) => sum + day.kazaCompletedCount,
+  );
+
+  return [
+    StatsSectionStat(
+      type: StatsSectionType.prayer,
+      completedLabel: prayerCompleted.toString(),
+      targetLabel: prayerTarget.toString(),
+      progress: _ratio(prayerCompleted, prayerTarget),
+    ),
+    StatsSectionStat(
+      type: StatsSectionType.dailyAmal,
+      completedLabel: amalCompleted.toString(),
+      targetLabel: amalTarget.toString(),
+      progress: _ratio(amalCompleted, amalTarget),
+    ),
+    StatsSectionStat(
+      type: StatsSectionType.dhikr,
+      completedLabel: dhikrCompleted.toString(),
+      targetLabel: dhikrTarget.toString(),
+      progress: _ratio(dhikrCompleted, dhikrTarget),
+    ),
+    StatsSectionStat(
+      type: StatsSectionType.reading,
+      completedLabel: _compactNumber(readingCompleted),
+      targetLabel: _compactNumber(readingTarget),
+      progress: _ratio(readingCompleted, readingTarget),
+    ),
+    StatsSectionStat(
+      type: StatsSectionType.reflection,
+      completedLabel: reflectionPositive.toString(),
+      targetLabel: reflectionTarget.toString(),
+      progress: _ratio(reflectionPositive, reflectionTarget),
+    ),
+    StatsSectionStat(
+      type: StatsSectionType.kaza,
+      completedLabel: kazaCompleted.toString(),
+      targetLabel: 'Separate',
+      progress: kazaCompleted > 0 ? 1 : 0,
+    ),
+  ];
+}
