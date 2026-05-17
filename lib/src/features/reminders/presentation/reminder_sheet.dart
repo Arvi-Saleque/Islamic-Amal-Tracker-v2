@@ -9,6 +9,7 @@ import '../../prayer/data/prayer_notification_scheduler.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../data/reminder_notification_service.dart';
 import '../data/reminder_repository.dart';
+import 'controllers/reminder_form_controller.dart';
 import 'models/reminder_mode.dart';
 import 'widgets/reminder_sheet_sections.dart';
 
@@ -35,39 +36,24 @@ class ReminderSheet extends ConsumerStatefulWidget {
 }
 
 class _ReminderSheetState extends ConsumerState<ReminderSheet> {
-  late TimeOfDay _selectedTime;
-  final Set<int> _selectedDays = {};
-  late ReminderMode _mode;
-  late String _anchorPrayer;
-  late int _offsetMinutes;
-  bool _saving = false;
-
-  static const _prayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  late final ReminderFormController _formController;
 
   bool get _hasEnabledReminder => widget.reminder?.isEnabled ?? false;
 
   @override
   void initState() {
     super.initState();
-    final reminder = widget.reminder;
+    _formController = ReminderFormController(reminder: widget.reminder);
+  }
 
-    _mode = switch (reminder?.scheduleType) {
-      'before_prayer' => ReminderMode.beforePrayer,
-      'after_prayer' => ReminderMode.afterPrayer,
-      _ => ReminderMode.fixedTime,
-    };
-
-    _selectedTime = reminder?.hour == null || reminder?.minute == null
-        ? TimeOfDay.now()
-        : TimeOfDay(hour: reminder!.hour!, minute: reminder.minute!);
-    _selectedDays.addAll(decodeReminderDaysOfWeek(reminder?.daysOfWeek));
-    _anchorPrayer = reminder?.anchorPrayer ?? 'fajr';
-    _offsetMinutes = reminder?.anchorOffset?.abs() ?? 15;
+  @override
+  void dispose() {
+    _formController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return Dialog(
@@ -81,107 +67,68 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           maxHeight: MediaQuery.sizeOf(context).height * 0.82,
           maxWidth: 480,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  0,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ReminderDialogHeader(
-                      icon: widget.icon,
-                      accentColor: widget.accentColor,
-                      title: widget.title,
-                      hasEnabledReminder: _hasEnabledReminder,
+        child: ValueListenableBuilder(
+          valueListenable: _formController,
+          builder: (context, form, _) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      0,
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    ReminderModeSelector(
-                      mode: _mode,
-                      accentColor: widget.accentColor,
-                      onChanged: (mode) => setState(() => _mode = mode),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    if (_mode == ReminderMode.fixedTime)
-                      FixedTimeReminderControls(
-                        selectedTime: _selectedTime,
-                        selectedDays: _selectedDays,
-                        accentColor: widget.accentColor,
-                        onPickTime: _pickTime,
-                        onDaysChanged: (days) {
-                          setState(() {
-                            _selectedDays
-                              ..clear()
-                              ..addAll(days);
-                          });
-                        },
-                      )
-                    else
-                      PrayerRelativeReminderControls(
-                        prayerKeys: _prayerKeys,
-                        anchorPrayer: _anchorPrayer,
-                        offsetMinutes: _offsetMinutes,
-                        accentColor: widget.accentColor,
-                        onAnchorChanged: (anchor) =>
-                            setState(() => _anchorPrayer = anchor),
-                        onOffsetChanged: (offset) =>
-                            setState(() => _offsetMinutes = offset),
-                      ),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_hasEnabledReminder) ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _saving ? null : _disableReminder,
-                        icon: const Icon(Icons.notifications_off_outlined),
-                        label: Text(l10n.removeReminder),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving ? null : Navigator.of(context).pop,
-                          child: Text(l10n.cancel),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ReminderSheetHeader(
+                          icon: widget.icon,
+                          accentColor: widget.accentColor,
+                          title: widget.title,
+                          hasEnabledReminder: _hasEnabledReminder,
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _saving ? null : _saveReminder,
-                          icon: const Icon(Icons.notifications_active_outlined),
-                          label: Text(l10n.save),
+                        const SizedBox(height: AppSpacing.lg),
+                        ReminderModeSelector(
+                          mode: form.mode,
+                          accentColor: widget.accentColor,
+                          onChanged: _formController.setMode,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: AppSpacing.lg),
+                        if (form.mode == ReminderMode.fixedTime)
+                          FixedTimeReminderSection(
+                            selectedTime: form.selectedTime,
+                            selectedDays: form.selectedDays,
+                            accentColor: widget.accentColor,
+                            onPickTime: _pickTime,
+                            onDaysChanged: _formController.setDays,
+                          )
+                        else
+                          PrayerRelativeReminderSection(
+                            prayerKeys: reminderPrayerKeys,
+                            anchorPrayer: form.anchorPrayer,
+                            offsetMinutes: form.offsetMinutes,
+                            accentColor: widget.accentColor,
+                            onAnchorChanged: _formController.setAnchorPrayer,
+                            onOffsetChanged: _formController.setOffsetMinutes,
+                          ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+                ReminderActionButtons(
+                  saving: form.saving,
+                  hasEnabledReminder: _hasEnabledReminder,
+                  onSave: _saveReminder,
+                  onDelete: _disableReminder,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -190,41 +137,42 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   Future<void> _pickTime() async {
     final selected = await showTimePicker(
       context: context,
-      initialTime: _selectedTime,
+      initialTime: _formController.value.selectedTime,
     );
     if (selected != null) {
-      setState(() => _selectedTime = selected);
+      _formController.setTime(selected);
     }
   }
 
   Future<void> _saveReminder() async {
-    setState(() => _saving = true);
+    _formController.setSaving(true);
 
     final service = ref.read(reminderNotificationServiceProvider);
     final permissionGranted = await service.requestNotificationPermission();
     if (!mounted) return;
     if (!permissionGranted) {
-      setState(() => _saving = false);
+      _formController.setSaving(false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).reminderBlocked)),
       );
       return;
     }
 
-    if (_mode == ReminderMode.fixedTime) {
+    final form = _formController.value;
+    if (form.mode == ReminderMode.fixedTime) {
       final rule = await ref
           .read(reminderRepositoryProvider)
           .saveFixedTimeReminder(
             targetType: widget.targetType,
             targetId: widget.targetId,
             title: widget.title,
-            hour: _selectedTime.hour,
-            minute: _selectedTime.minute,
-            daysOfWeek: _selectedDays.toList(growable: false),
+            hour: form.selectedTime.hour,
+            minute: form.selectedTime.minute,
+            daysOfWeek: form.selectedDays.toList(growable: false),
           );
       await service.scheduleReminder(rule);
     } else {
-      final scheduleType = _mode == ReminderMode.beforePrayer
+      final scheduleType = form.mode == ReminderMode.beforePrayer
           ? ReminderScheduleType.beforePrayer
           : ReminderScheduleType.afterPrayer;
 
@@ -235,8 +183,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             targetId: widget.targetId,
             title: widget.title,
             scheduleType: scheduleType,
-            anchorPrayer: _anchorPrayer,
-            anchorOffset: _offsetMinutes,
+            anchorPrayer: form.anchorPrayer,
+            anchorOffset: form.offsetMinutes,
           );
 
       try {
@@ -259,7 +207,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   Future<void> _disableReminder() async {
-    setState(() => _saving = true);
+    _formController.setSaving(true);
 
     final reminder = widget.reminder;
     if (reminder != null) {
