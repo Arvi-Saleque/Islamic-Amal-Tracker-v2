@@ -1,11 +1,18 @@
-part of '../dhikr_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/database/database_provider.dart';
+import '../../../../../core/utils/app_date_utils.dart';
+import '../../../../reminders/data/reminder_repository.dart';
+import '../../../data/tracker_repository.dart';
 
 final selectedDhikrDateProvider =
-    NotifierProvider<_SelectedDhikrDateController, DateTime>(
-      _SelectedDhikrDateController.new,
+    NotifierProvider<SelectedDhikrDateController, DateTime>(
+      SelectedDhikrDateController.new,
     );
 
-class _SelectedDhikrDateController extends Notifier<DateTime> {
+class SelectedDhikrDateController extends Notifier<DateTime> {
   @override
   DateTime build() => AppDateUtils.dateOnly(DateTime.now());
 
@@ -19,20 +26,6 @@ class _SelectedDhikrDateController extends Notifier<DateTime> {
 
   void today() {
     state = AppDateUtils.dateOnly(DateTime.now());
-  }
-}
-
-final selectedDhikrItemIdProvider =
-    NotifierProvider<_SelectedDhikrItemController, String?>(
-      _SelectedDhikrItemController.new,
-    );
-
-class _SelectedDhikrItemController extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void select(String itemId) {
-    state = itemId;
   }
 }
 

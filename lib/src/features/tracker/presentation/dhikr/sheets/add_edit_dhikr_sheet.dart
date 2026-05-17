@@ -1,4 +1,13 @@
-part of '../dhikr_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
+import '../../../../../core/localization/generated/app_localizations.dart';
+import '../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../data/tracker_repository.dart';
+import '../providers/selected_dhikr_date_controller.dart';
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});
@@ -189,7 +198,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
   }
 }
 
-Future<bool> _showConfirmDialog({
+Future<bool> showDhikrConfirmDialog({
   required BuildContext context,
   required String title,
   required String message,
@@ -214,27 +223,4 @@ Future<bool> _showConfirmDialog({
   );
 
   return result ?? false;
-}
-
-TrackerItem? _effectiveSelectedItem(List<TrackerItem> items, String? itemId) {
-  if (items.isEmpty) {
-    return null;
-  }
-  if (itemId != null) {
-    for (final item in items) {
-      if (item.id == itemId) {
-        return item;
-      }
-    }
-  }
-  return items.first;
-}
-
-TrackerCategory? _findCategory(List<TrackerCategory> categories, String id) {
-  for (final category in categories) {
-    if (category.id == id) {
-      return category;
-    }
-  }
-  return null;
 }
