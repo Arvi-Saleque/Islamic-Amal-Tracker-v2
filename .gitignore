@@ -1,13 +1,18 @@
-# OS and editor files
+# OS and local machine files
 .DS_Store
 Thumbs.db
 Desktop.ini
-.idea/
-.vscode/
 *.swp
 *.swo
+*.tmp
+*.temp
 
-# Environment and secrets
+# IDEs and editor metadata
+.idea/
+.vscode/
+*.iml
+
+# Environment, secrets, and signing keys
 .env
 .env.*
 !.env.example
@@ -26,36 +31,57 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Flutter / Dart
+# Dart and Flutter
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
+.pub-cache/
+.pub/
 build/
 coverage/
-*.lockfile
-*.iml
 
-# Android
+# Generated plugin registrants
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+android/app/src/main/kotlin/io/flutter/plugins/GeneratedPluginRegistrant.kt
+ios/Runner/GeneratedPluginRegistrant.*
+macos/Runner/GeneratedPluginRegistrant.*
+linux/flutter/generated_plugin_registrant.*
+windows/flutter/generated_plugin_registrant.*
+
+# Android and Gradle
 android/.gradle/
-android/app/build/
+android/.kotlin/
 android/build/
+android/app/build/
 android/local.properties
 android/key.properties
-android/app/google-services.json
+android/*.iml
+android/app/*.iml
+.gradle/
 
-# iOS / macOS
+# Keep Gradle wrapper and project build files tracked
+!android/gradle/wrapper/
+!android/gradle/wrapper/gradle-wrapper.jar
+!android/gradle/wrapper/gradle-wrapper.properties
+!android/gradlew
+!android/gradlew.bat
+!android/settings.gradle.kts
+!android/build.gradle.kts
+!android/app/build.gradle.kts
+!android/app/src/main/AndroidManifest.xml
+
+# iOS and macOS generated files
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 ios/Flutter/Generated.xcconfig
 ios/Flutter/ephemeral/
-ios/Runner/GeneratedPluginRegistrant.*
 ios/Runner/GoogleService-Info.plist
 macos/Flutter/ephemeral/
 
-# Node / NestJS / Next.js
+# Web and JavaScript tooling
 node_modules/
 dist/
 .next/
@@ -64,7 +90,7 @@ out/
 .cache/
 .parcel-cache/
 
-# Database and generated files
+# Databases and local generated data
 *.db
 *.sqlite
 *.sqlite3
@@ -75,7 +101,7 @@ test-results/
 playwright-report/
 reports/
 
-# Temporary files
+# Temporary folders
 tmp/
 temp/
 
