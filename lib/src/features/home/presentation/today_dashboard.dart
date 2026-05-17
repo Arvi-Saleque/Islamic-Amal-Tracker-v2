@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/data/prayer_repository.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/presentation/prayer_times_card.dart';
 import '../../tracker/data/tracker_repository.dart';
 
 final todayBootstrapProvider = FutureProvider<void>((ref) async {
@@ -96,6 +97,8 @@ class TodayDashboard extends ConsumerWidget {
             value: l10n.creatingTodayOfflineData,
           ),
         },
+        PrayerTimesCard(date: DateTime.now(), compact: true),
+        const SizedBox(height: AppSpacing.md),
         _AsyncSummaryCard(
           value: prayerLogs,
           icon: Icons.mosque_outlined,

@@ -936,6 +936,126 @@ abstract class AppLocalizations {
   /// **'Dhuhr prayed instead'**
   String get dhuhrPrayedInstead;
 
+  /// No description provided for @prayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get prayerTimes;
+
+  /// No description provided for @prayerTimesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times need a location'**
+  String get prayerTimesUnavailable;
+
+  /// No description provided for @prayerTimesUnavailableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set latitude and longitude in Settings to fetch live wakt times.'**
+  String get prayerTimesUnavailableDescription;
+
+  /// No description provided for @prayerTimeSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time settings'**
+  String get prayerTimeSettingsTitle;
+
+  /// No description provided for @prayerTimeSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your location, calculation rule, Asr rule, and high-latitude adjustment.'**
+  String get prayerTimeSettingsDescription;
+
+  /// No description provided for @prayerLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location label'**
+  String get prayerLocationLabel;
+
+  /// No description provided for @currentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get currentLocation;
+
+  /// No description provided for @latitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitude;
+
+  /// No description provided for @longitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitude;
+
+  /// No description provided for @latitudeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a latitude from -90 to 90'**
+  String get latitudeInvalid;
+
+  /// No description provided for @longitudeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a longitude from -180 to 180'**
+  String get longitudeInvalid;
+
+  /// No description provided for @calculationMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation rule'**
+  String get calculationMethod;
+
+  /// No description provided for @asrRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr rule'**
+  String get asrRule;
+
+  /// No description provided for @highLatitudeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'High-latitude rule'**
+  String get highLatitudeRule;
+
+  /// No description provided for @useCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get useCurrentLocation;
+
+  /// No description provided for @savePrayerTimeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save times'**
+  String get savePrayerTimeSettings;
+
+  /// No description provided for @prayerTimeSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time settings saved'**
+  String get prayerTimeSettingsSaved;
+
+  /// No description provided for @locationServicesDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled.'**
+  String get locationServicesDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @prayerTimeApiSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.'**
+  String get prayerTimeApiSource;
+
   /// No description provided for @note.
   ///
   /// In en, this message translates to:

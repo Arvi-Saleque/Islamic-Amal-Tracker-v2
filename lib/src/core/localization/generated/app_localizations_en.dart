@@ -478,6 +478,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhuhrPrayedInstead => 'Dhuhr prayed instead';
 
   @override
+  String get prayerTimes => 'Prayer times';
+
+  @override
+  String get prayerTimesUnavailable => 'Prayer times need a location';
+
+  @override
+  String get prayerTimesUnavailableDescription =>
+      'Set latitude and longitude in Settings to fetch live wakt times.';
+
+  @override
+  String get prayerTimeSettingsTitle => 'Prayer time settings';
+
+  @override
+  String get prayerTimeSettingsDescription =>
+      'Choose your location, calculation rule, Asr rule, and high-latitude adjustment.';
+
+  @override
+  String get prayerLocationLabel => 'Location label';
+
+  @override
+  String get currentLocation => 'Current location';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get latitudeInvalid => 'Enter a latitude from -90 to 90';
+
+  @override
+  String get longitudeInvalid => 'Enter a longitude from -180 to 180';
+
+  @override
+  String get calculationMethod => 'Calculation rule';
+
+  @override
+  String get asrRule => 'Asr rule';
+
+  @override
+  String get highLatitudeRule => 'High-latitude rule';
+
+  @override
+  String get useCurrentLocation => 'Use current location';
+
+  @override
+  String get savePrayerTimeSettings => 'Save times';
+
+  @override
+  String get prayerTimeSettingsSaved => 'Prayer time settings saved';
+
+  @override
+  String get locationServicesDisabled => 'Location services are disabled.';
+
+  @override
+  String get locationPermissionDenied => 'Location permission was denied.';
+
+  @override
+  String get prayerTimeApiSource =>
+      'Live prayer times are fetched from AlAdhan using your selected location and calculation rules.';
+
+  @override
   String get note => 'Note';
 
   @override

@@ -9,6 +9,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/presentation/prayer_screen.dart';
+import '../../prayer/presentation/prayer_time_settings_panel.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
@@ -356,6 +357,8 @@ class _PrayerSettingsPanel extends ConsumerWidget {
                     .read(prayerSettingsRepositoryProvider)
                     .setJumuahTrackingEnabled(!value),
         ),
+        const SizedBox(height: AppSpacing.xl),
+        const PrayerTimeSettingsPanel(),
       ],
     );
   }

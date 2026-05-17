@@ -477,6 +477,69 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhuhrPrayedInstead => 'যোহর পড়েছি';
 
   @override
+  String get prayerTimes => 'নামাজের সময়';
+
+  @override
+  String get prayerTimesUnavailable => 'নামাজের সময়ের জন্য লোকেশন দরকার';
+
+  @override
+  String get prayerTimesUnavailableDescription =>
+      'লাইভ ওয়াক্তের সময় আনতে সেটিংসে latitude ও longitude দিন।';
+
+  @override
+  String get prayerTimeSettingsTitle => 'নামাজের সময় সেটিংস';
+
+  @override
+  String get prayerTimeSettingsDescription =>
+      'আপনার লোকেশন, হিসাবের নিয়ম, আসরের নিয়ম এবং high-latitude নিয়ম বেছে নিন।';
+
+  @override
+  String get prayerLocationLabel => 'লোকেশনের নাম';
+
+  @override
+  String get currentLocation => 'বর্তমান লোকেশন';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get latitudeInvalid => '-90 থেকে 90 এর মধ্যে latitude দিন';
+
+  @override
+  String get longitudeInvalid => '-180 থেকে 180 এর মধ্যে longitude দিন';
+
+  @override
+  String get calculationMethod => 'হিসাবের নিয়ম';
+
+  @override
+  String get asrRule => 'আসরের নিয়ম';
+
+  @override
+  String get highLatitudeRule => 'High-latitude নিয়ম';
+
+  @override
+  String get useCurrentLocation => 'বর্তমান লোকেশন ব্যবহার করুন';
+
+  @override
+  String get savePrayerTimeSettings => 'সময় সেভ করুন';
+
+  @override
+  String get prayerTimeSettingsSaved => 'নামাজের সময় সেটিংস সেভ হয়েছে';
+
+  @override
+  String get locationServicesDisabled => 'লোকেশন সার্ভিস বন্ধ আছে।';
+
+  @override
+  String get locationPermissionDenied => 'লোকেশন পারমিশন দেওয়া হয়নি।';
+
+  @override
+  String get prayerTimeApiSource =>
+      'আপনার নির্বাচিত লোকেশন ও হিসাবের নিয়ম দিয়ে AlAdhan থেকে লাইভ নামাজের সময় আনা হয়।';
+
+  @override
   String get note => 'নোট';
 
   @override

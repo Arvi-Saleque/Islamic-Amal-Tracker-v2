@@ -12,6 +12,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
 import 'kaza_screen.dart';
+import 'prayer_times_card.dart';
 
 final selectedPrayerDateProvider =
     NotifierProvider<_SelectedPrayerDateController, DateTime>(
@@ -93,6 +94,8 @@ class PrayerScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         _PrayerDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+        PrayerTimesCard(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
         bootstrap.when(
           data: (_) => logs.when(
