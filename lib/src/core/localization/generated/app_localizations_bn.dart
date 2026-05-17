@@ -616,6 +616,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get removeFavorite => 'সেভ থেকে সরান';
 
   @override
+  String get addDuaToDailyAmal => 'দৈনিক আমলে যোগ করুন';
+
+  @override
+  String get duaAddedToDailyAmal => 'দৈনিক আমলে যোগ হয়েছে';
+
+  @override
+  String get duaAlreadyInDailyAmal => 'আগেই দৈনিক আমলে আছে';
+
+  @override
   String get addReading => 'পড়া যোগ করুন';
 
   @override

@@ -1200,6 +1200,24 @@ abstract class AppLocalizations {
   /// **'Remove saved dua'**
   String get removeFavorite;
 
+  /// No description provided for @addDuaToDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Daily Amal'**
+  String get addDuaToDailyAmal;
+
+  /// No description provided for @duaAddedToDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to Daily Amal'**
+  String get duaAddedToDailyAmal;
+
+  /// No description provided for @duaAlreadyInDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in Daily Amal'**
+  String get duaAlreadyInDailyAmal;
+
   /// No description provided for @addReading.
   ///
   /// In en, this message translates to:

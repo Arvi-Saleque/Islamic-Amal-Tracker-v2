@@ -456,6 +456,18 @@ class _TimelineAmalItem extends StatelessWidget {
                               decorationColor: tokens.amal,
                             ),
                           ),
+                          if ((item.description ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              item.description!.trim(),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                height: AppLineHeights.normal,
+                              ),
+                            ),
+                          ],
                           if ((category?.name ?? '').isNotEmpty ||
                               item.reminderEnabled) ...[
                             const SizedBox(height: AppSpacing.xs),

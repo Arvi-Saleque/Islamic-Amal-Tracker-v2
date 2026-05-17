@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -72,6 +74,51 @@ void main() {
     expect(logs, hasLength(1));
     expect(logs.single.isCompleted, isTrue);
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+  });
+
+  test('adds a dua to Daily Amal with source metadata', () async {
+    final dua = (await database.select(database.duaEntries).get()).first;
+
+    final result = await repository.addDuaToDailyAmal(dua);
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((item) => item.id == result.trackerItemId);
+    final category = (await database.select(database.trackerCategories).get())
+        .singleWhere((category) => category.id == item.categoryId);
+    final metadata = Map<String, Object?>.from(
+      jsonDecode(item.metadataJson!) as Map,
+    );
+
+    expect(result.wasCreated, isTrue);
+    expect(item.section, TrackerSection.dailyAmal.value);
+    expect(item.title, dua.title);
+    expect(item.description, dua.englishMeaning);
+    expect(item.trackerType, TrackerType.boolean.value);
+    expect(item.iconKey, 'menu_book');
+    expect(category.name, 'Dua');
+    expect(metadata['source'], 'dua');
+    expect(metadata['duaId'], dua.id);
+    expect(metadata['sourceReference'], dua.sourceReference);
+  });
+
+  test('does not duplicate a dua already added to Daily Amal', () async {
+    final dua = (await database.select(database.duaEntries).get()).first;
+
+    final firstResult = await repository.addDuaToDailyAmal(dua);
+    final secondResult = await repository.addDuaToDailyAmal(dua);
+
+    final items = await repository.getItems(TrackerSection.dailyAmal);
+    final linkedItems = items.where((item) {
+      final metadata = Map<String, Object?>.from(
+        jsonDecode(item.metadataJson ?? '{}') as Map,
+      );
+      return metadata['source'] == 'dua' && metadata['duaId'] == dua.id;
+    }).toList();
+
+    expect(firstResult.wasCreated, isTrue);
+    expect(secondResult.wasCreated, isFalse);
+    expect(secondResult.trackerItemId, firstResult.trackerItemId);
+    expect(linkedItems, hasLength(1));
   });
 
   test('adds dhikr count and keeps target metadata', () async {

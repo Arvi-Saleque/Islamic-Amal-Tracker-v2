@@ -617,6 +617,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFavorite => 'Remove saved dua';
 
   @override
+  String get addDuaToDailyAmal => 'Add to Daily Amal';
+
+  @override
+  String get duaAddedToDailyAmal => 'Added to Daily Amal';
+
+  @override
+  String get duaAlreadyInDailyAmal => 'Already in Daily Amal';
+
+  @override
   String get addReading => 'Add Reading';
 
   @override

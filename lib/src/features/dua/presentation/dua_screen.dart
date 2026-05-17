@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
+import '../../tracker/data/tracker_repository.dart';
 import '../data/dua_repository.dart';
 
 const _favoriteFilterId = '__favorite_duas__';
@@ -457,6 +458,11 @@ class _DuaCard extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                tooltip: l10n.addDuaToDailyAmal,
+                onPressed: () => _addDuaToDailyAmal(context, ref, entry),
+                icon: Icon(Icons.playlist_add_check_rounded, color: tokens.dua),
+              ),
+              IconButton(
                 tooltip: l10n.reminder,
                 onPressed: () =>
                     _showDuaReminderSheet(context, entry, reminder),
@@ -607,6 +613,15 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.addDuaToDailyAmal,
+                  onPressed: () =>
+                      _addDuaToDailyAmal(context, ref, widget.entry),
+                  icon: Icon(
+                    Icons.playlist_add_check_rounded,
+                    color: tokens.dua,
+                  ),
+                ),
+                IconButton(
                   tooltip: l10n.reminder,
                   onPressed: () => _showDuaReminderSheet(
                     context,
@@ -683,6 +698,15 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
               value: widget.entry.sourceReference,
             ),
             const SizedBox(height: AppSpacing.lg),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _addDuaToDailyAmal(context, ref, widget.entry),
+                icon: const Icon(Icons.playlist_add_check_rounded),
+                label: Text(l10n.addDuaToDailyAmal),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             PremiumTextField(
               controller: _noteController,
               minLines: 2,
@@ -797,6 +821,32 @@ Future<void> _showDuaReminderSheet(
       accentColor: context.tokens.dua,
       icon: Icons.notifications_active_outlined,
       reminder: reminder,
+    ),
+  );
+}
+
+Future<void> _addDuaToDailyAmal(
+  BuildContext context,
+  WidgetRef ref,
+  DuaEntry entry,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final result = await ref
+      .read(trackerRepositoryProvider)
+      .addDuaToDailyAmal(entry);
+
+  if (!context.mounted) {
+    return;
+  }
+
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        result.wasCreated
+            ? l10n.duaAddedToDailyAmal
+            : l10n.duaAlreadyInDailyAmal,
+      ),
     ),
   );
 }

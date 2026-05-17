@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -193,6 +195,7 @@ class TrackerRepository {
     String? unit,
     required String iconKey,
     required String colorToken,
+    String? metadataJson,
   }) async {
     final now = DateTime.now();
     final existingItems = await (_database.select(
@@ -214,6 +217,7 @@ class TrackerRepository {
             unit: Value(unit),
             iconKey: iconKey,
             colorToken: colorToken,
+            metadataJson: Value(metadataJson),
             sortOrder: existingItems.length + 1,
             syncStatus: Value(SyncStatus.pendingCreate.value),
             createdAt: now,
@@ -222,6 +226,64 @@ class TrackerRepository {
         );
 
     return id;
+  }
+
+  Future<AddDuaToDailyAmalResult> addDuaToDailyAmal(DuaEntry dua) async {
+    final existingItems = await getItems(TrackerSection.dailyAmal);
+    TrackerItem? existingItem;
+    for (final item in existingItems) {
+      final metadata = _decodeMetadata(item.metadataJson);
+      if (metadata['source'] == 'dua' && metadata['duaId'] == dua.id) {
+        existingItem = item;
+        break;
+      }
+    }
+
+    if (existingItem != null) {
+      return AddDuaToDailyAmalResult(
+        trackerItemId: existingItem.id,
+        wasCreated: false,
+      );
+    }
+
+    final categoryId = await _ensureDailyAmalDuaCategory();
+    final trackerItemId = await createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: categoryId,
+      title: dua.title,
+      trackerType: TrackerType.boolean,
+      description: dua.englishMeaning,
+      iconKey: 'menu_book',
+      colorToken: 'amal',
+      metadataJson: jsonEncode({
+        'source': 'dua',
+        'duaId': dua.id,
+        'sourceReference': dua.sourceReference,
+      }),
+    );
+
+    return AddDuaToDailyAmalResult(
+      trackerItemId: trackerItemId,
+      wasCreated: true,
+    );
+  }
+
+  Future<String> _ensureDailyAmalDuaCategory() async {
+    final categories = await getCategories(TrackerSection.dailyAmal);
+    final existing = categories.where(
+      (category) => category.name.trim().toLowerCase() == 'dua',
+    );
+
+    if (existing.isNotEmpty) {
+      return existing.first.id;
+    }
+
+    return createCategory(
+      section: TrackerSection.dailyAmal,
+      name: 'Dua',
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
   }
 
   Future<void> updateTrackerItem({
@@ -539,4 +601,31 @@ String? _blankToNull(String? value) {
     return null;
   }
   return trimmed;
+}
+
+Map<String, Object?> _decodeMetadata(String? metadataJson) {
+  if (metadataJson == null || metadataJson.trim().isEmpty) {
+    return const {};
+  }
+
+  try {
+    final decoded = jsonDecode(metadataJson);
+    if (decoded is Map<String, Object?>) {
+      return decoded;
+    }
+  } on FormatException {
+    return const {};
+  }
+
+  return const {};
+}
+
+class AddDuaToDailyAmalResult {
+  const AddDuaToDailyAmalResult({
+    required this.trackerItemId,
+    required this.wasCreated,
+  });
+
+  final String trackerItemId;
+  final bool wasCreated;
 }
