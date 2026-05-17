@@ -456,6 +456,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notApplicable => 'N/A';
 
   @override
+  String get prayerSettingsTitle => 'Prayer settings';
+
+  @override
+  String get jumuah => 'Jumuah';
+
+  @override
+  String get jumuahMode => 'Friday Jumuah mode';
+
+  @override
+  String get jumuahTracking => 'Use Jumuah on Fridays';
+
+  @override
+  String get jumuahTrackingDescription =>
+      'When enabled, Friday Dhuhr becomes Jumuah with Jumuah, Dhuhr instead, missed, and excused options.';
+
+  @override
+  String get jumuahWithCongregation => 'Jumuah with congregation';
+
+  @override
+  String get dhuhrPrayedInstead => 'Dhuhr prayed instead';
+
+  @override
   String get note => 'Note';
 
   @override

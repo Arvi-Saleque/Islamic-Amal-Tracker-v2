@@ -408,11 +408,21 @@ double _readingTarget(List<TrackerItem> items, List<ReadingLog> logs) {
 }
 
 bool _isPrayerActivity(PrayerLog log) {
+  if (log.isJumuah) {
+    return log.jumuahStatus == JumuahStatus.prayedJumuah.value ||
+        log.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
+  }
+
   return log.fardStatus == FardStatus.prayed.value ||
       log.fardStatus == FardStatus.kaza.value;
 }
 
 bool _isPrayerCompleted(PrayerLog log) {
+  if (log.isJumuah) {
+    return log.jumuahStatus == JumuahStatus.prayedJumuah.value ||
+        log.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value;
+  }
+
   return log.fardStatus == FardStatus.prayed.value ||
       log.fardStatus == FardStatus.kaza.value;
 }

@@ -25,6 +25,7 @@ part 'app_database.g.dart';
     ReminderRules,
     KazaTrackers,
     KazaLogs,
+    AppSettings,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -33,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +50,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await migrator.createTable(kazaTrackers);
         await migrator.createTable(kazaLogs);
+      }
+      if (from < 5) {
+        await migrator.createTable(appSettings);
       }
     },
   );
@@ -388,4 +392,13 @@ class KazaLogs extends Table {
 
   @override
   List<String> get customConstraints => ['UNIQUE(prayer_name, log_date)'];
+}
+
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
 }

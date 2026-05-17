@@ -12,10 +12,7 @@ void main() {
 
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    repository = KazaRepository(
-      database: database,
-      idGenerator: IdGenerator(),
-    );
+    repository = KazaRepository(database: database, idGenerator: IdGenerator());
     await database.seedInitialData();
   });
 
@@ -57,9 +54,9 @@ void main() {
       count: 42,
     );
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.fajr.value))).getSingle();
 
     expect(tracker.pendingCount, 42);
   });
@@ -71,9 +68,9 @@ void main() {
       count: -5,
     );
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.fajr.value))).getSingle();
 
     expect(tracker.pendingCount, 0);
   });
@@ -85,9 +82,9 @@ void main() {
       dailyTarget: 3,
     );
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.dhuhr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.dhuhr.value))).getSingle();
 
     expect(tracker.dailyTarget, 3);
   });
@@ -99,9 +96,9 @@ void main() {
       dailyTarget: 0,
     );
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.dhuhr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.dhuhr.value))).getSingle();
 
     expect(tracker.dailyTarget, isNull);
   });
@@ -119,16 +116,16 @@ void main() {
       date: date,
     );
 
-    final logs = await (database.select(database.kazaLogs)
-          ..where((l) => l.prayerName.equals(PrayerName.fajr.value)))
-        .get();
+    final logs = await (database.select(
+      database.kazaLogs,
+    )..where((l) => l.prayerName.equals(PrayerName.fajr.value))).get();
 
     expect(logs, hasLength(1));
     expect(logs.first.count, 1);
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.fajr.value))).getSingle();
 
     expect(tracker.pendingCount, 9);
     expect(tracker.completedCount, 1);
@@ -151,16 +148,16 @@ void main() {
       date: date,
     );
 
-    final logs = await (database.select(database.kazaLogs)
-          ..where((l) => l.prayerName.equals(PrayerName.fajr.value)))
-        .get();
+    final logs = await (database.select(
+      database.kazaLogs,
+    )..where((l) => l.prayerName.equals(PrayerName.fajr.value))).get();
 
     expect(logs, hasLength(1));
     expect(logs.first.count, 2);
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.fajr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.fajr.value))).getSingle();
 
     expect(tracker.pendingCount, 18);
     expect(tracker.completedCount, 2);
@@ -183,15 +180,15 @@ void main() {
       date: date,
     );
 
-    final logs = await (database.select(database.kazaLogs)
-          ..where((l) => l.prayerName.equals(PrayerName.asr.value)))
-        .get();
+    final logs = await (database.select(
+      database.kazaLogs,
+    )..where((l) => l.prayerName.equals(PrayerName.asr.value))).get();
 
     expect(logs.first.count, 0);
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.asr.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.asr.value))).getSingle();
 
     expect(tracker.pendingCount, 10);
     expect(tracker.completedCount, 0);
@@ -210,19 +207,16 @@ void main() {
       date: date,
     );
 
-    final tracker = await (database.select(database.kazaTrackers)
-          ..where((t) => t.prayerName.equals(PrayerName.isha.value)))
-        .getSingle();
+    final tracker = await (database.select(
+      database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(PrayerName.isha.value))).getSingle();
 
     expect(tracker.pendingCount, 5);
     expect(tracker.completedCount, 0);
   });
 
   test('computeDaysEstimate returns 0 when no pending', () {
-    expect(
-      repository.computeDaysEstimate(pendingCount: 0, dailyTarget: 3),
-      0,
-    );
+    expect(repository.computeDaysEstimate(pendingCount: 0, dailyTarget: 3), 0);
   });
 
   test('computeDaysEstimate returns -1 when no target', () {
@@ -233,13 +227,7 @@ void main() {
   });
 
   test('computeDaysEstimate rounds up days correctly', () {
-    expect(
-      repository.computeDaysEstimate(pendingCount: 10, dailyTarget: 3),
-      4,
-    );
-    expect(
-      repository.computeDaysEstimate(pendingCount: 9, dailyTarget: 3),
-      3,
-    );
+    expect(repository.computeDaysEstimate(pendingCount: 10, dailyTarget: 3), 4);
+    expect(repository.computeDaysEstimate(pendingCount: 9, dailyTarget: 3), 3);
   });
 }

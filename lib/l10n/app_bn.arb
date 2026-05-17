@@ -252,6 +252,13 @@
   "alone": "একাকী",
   "prayed": "পড়া হয়েছে",
   "notApplicable": "প্রযোজ্য নয়",
+  "prayerSettingsTitle": "নামাজ সেটিংস",
+  "jumuah": "জুমুয়া",
+  "jumuahMode": "শুক্রবার জুমুয়া মোড",
+  "jumuahTracking": "শুক্রবার জুমুয়া ব্যবহার করুন",
+  "jumuahTrackingDescription": "চালু থাকলে শুক্রবারের যোহর জুমুয়ায় বদলে যাবে এবং জুমুয়া, যোহর পড়েছি, মিসড ও ছাড় অপশন দেখাবে।",
+  "jumuahWithCongregation": "জামাতে জুমুয়া",
+  "dhuhrPrayedInstead": "যোহর পড়েছি",
   "note": "নোট",
   "prayerNoteTitle": "{prayerName} নোট",
   "@prayerNoteTitle": {

@@ -51,18 +51,67 @@ class PrayerRepository {
     return query.get();
   }
 
-  Future<void> ensurePrayerLogsForDate(DateTime date) async {
+  Future<void> ensurePrayerLogsForDate(
+    DateTime date, {
+    bool jumuahTrackingEnabled = false,
+  }) async {
     final prayerDate = AppDateUtils.dateOnly(date);
     final definitions = await (_database.select(
       _database.prayerDefinitions,
     )..where((definition) => definition.isActive.equals(true))).get();
     final existingLogs = await getPrayerLogsForDate(prayerDate);
-    final existingNames = existingLogs.map((log) => log.prayerName).toSet();
+    final existingByName = {
+      for (final log in existingLogs) log.prayerName: log,
+    };
     final now = DateTime.now();
 
     await _database.batch((batch) {
       for (final definition in definitions) {
-        if (existingNames.contains(definition.prayerName)) {
+        final shouldUseJumuah =
+            jumuahTrackingEnabled &&
+            prayerDate.weekday == DateTime.friday &&
+            definition.prayerName == PrayerName.dhuhr.value;
+        final existingLog = existingByName[definition.prayerName];
+
+        if (existingLog != null) {
+          if (existingLog.isJumuah != shouldUseJumuah) {
+            batch.update(
+              _database.prayerLogs,
+              PrayerLogsCompanion(
+                fardRakat: Value(shouldUseJumuah ? 2 : definition.fardRakat),
+                fardStatus: Value(FardStatus.notMarked.value),
+                punctualityStatus: Value(PunctualityStatus.notApplicable.value),
+                jamaatStatus: Value(JamaatStatus.notApplicable.value),
+                sunnahBeforeRakat: Value(
+                  shouldUseJumuah ? 0 : definition.sunnahBeforeRakat,
+                ),
+                sunnahBeforeStatus: Value(
+                  shouldUseJumuah || definition.sunnahBeforeRakat == 0
+                      ? SunnahStatus.notApplicable.value
+                      : SunnahStatus.notMarked.value,
+                ),
+                sunnahAfterRakat: Value(
+                  shouldUseJumuah ? 0 : definition.sunnahAfterRakat,
+                ),
+                sunnahAfterStatus: Value(
+                  shouldUseJumuah || definition.sunnahAfterRakat == 0
+                      ? SunnahStatus.notApplicable.value
+                      : SunnahStatus.notMarked.value,
+                ),
+                witrRakat: Value(shouldUseJumuah ? 0 : definition.witrRakat),
+                witrStatus: Value(
+                  shouldUseJumuah || !definition.hasWitr
+                      ? WitrStatus.notApplicable.value
+                      : WitrStatus.notMarked.value,
+                ),
+                isJumuah: Value(shouldUseJumuah),
+                jumuahStatus: Value(JumuahStatus.notMarked.value),
+                syncStatus: Value(SyncStatus.pendingUpdate.value),
+                updatedAt: Value(now),
+              ),
+              where: (log) => log.id.equals(existingLog.id),
+            );
+          }
           continue;
         }
 
@@ -72,25 +121,31 @@ class PrayerRepository {
             id: _idGenerator.newId(),
             prayerDate: prayerDate,
             prayerName: definition.prayerName,
-            fardRakat: definition.fardRakat,
-            sunnahBeforeRakat: Value(definition.sunnahBeforeRakat),
+            fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
+            sunnahBeforeRakat: Value(
+              shouldUseJumuah ? 0 : definition.sunnahBeforeRakat,
+            ),
             sunnahBeforeStatus: Value(
-              definition.sunnahBeforeRakat > 0
+              !shouldUseJumuah && definition.sunnahBeforeRakat > 0
                   ? SunnahStatus.notMarked.value
                   : SunnahStatus.notApplicable.value,
             ),
-            sunnahAfterRakat: Value(definition.sunnahAfterRakat),
+            sunnahAfterRakat: Value(
+              shouldUseJumuah ? 0 : definition.sunnahAfterRakat,
+            ),
             sunnahAfterStatus: Value(
-              definition.sunnahAfterRakat > 0
+              !shouldUseJumuah && definition.sunnahAfterRakat > 0
                   ? SunnahStatus.notMarked.value
                   : SunnahStatus.notApplicable.value,
             ),
-            witrRakat: Value(definition.witrRakat),
+            witrRakat: Value(shouldUseJumuah ? 0 : definition.witrRakat),
             witrStatus: Value(
-              definition.hasWitr
+              !shouldUseJumuah && definition.hasWitr
                   ? WitrStatus.notMarked.value
                   : WitrStatus.notApplicable.value,
             ),
+            isJumuah: Value(shouldUseJumuah),
+            jumuahStatus: Value(JumuahStatus.notMarked.value),
             createdAt: now,
             updatedAt: now,
           ),
@@ -180,6 +235,24 @@ class PrayerRepository {
         note: Value(
           trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
         ),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> updateJumuahStatus({
+    required String prayerLogId,
+    required JumuahStatus status,
+  }) async {
+    await (_database.update(
+      _database.prayerLogs,
+    )..where((log) => log.id.equals(prayerLogId))).write(
+      PrayerLogsCompanion(
+        jumuahStatus: Value(status.value),
+        fardStatus: Value(FardStatus.notMarked.value),
+        punctualityStatus: Value(PunctualityStatus.notApplicable.value),
+        jamaatStatus: Value(JamaatStatus.notApplicable.value),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(DateTime.now()),
       ),

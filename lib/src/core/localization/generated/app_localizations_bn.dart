@@ -455,6 +455,28 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notApplicable => 'প্রযোজ্য নয়';
 
   @override
+  String get prayerSettingsTitle => 'নামাজ সেটিংস';
+
+  @override
+  String get jumuah => 'জুমুয়া';
+
+  @override
+  String get jumuahMode => 'শুক্রবার জুমুয়া মোড';
+
+  @override
+  String get jumuahTracking => 'শুক্রবার জুমুয়া ব্যবহার করুন';
+
+  @override
+  String get jumuahTrackingDescription =>
+      'চালু থাকলে শুক্রবারের যোহর জুমুয়ায় বদলে যাবে এবং জুমুয়া, যোহর পড়েছি, মিসড ও ছাড় অপশন দেখাবে।';
+
+  @override
+  String get jumuahWithCongregation => 'জামাতে জুমুয়া';
+
+  @override
+  String get dhuhrPrayedInstead => 'যোহর পড়েছি';
+
+  @override
   String get note => 'নোট';
 
   @override

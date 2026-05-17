@@ -39,6 +39,97 @@ void main() {
     expect(isha.witrStatus, WitrStatus.notMarked.value);
   });
 
+  test('uses Jumuah in place of Friday Dhuhr when enabled', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await repository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+
+    final logs = await repository.getPrayerLogsForDate(friday);
+    final dhuhr = logs.singleWhere(
+      (log) => log.prayerName == PrayerName.dhuhr.value,
+    );
+
+    expect(logs, hasLength(5));
+    expect(dhuhr.isJumuah, isTrue);
+    expect(dhuhr.fardRakat, 2);
+    expect(dhuhr.sunnahBeforeRakat, 0);
+    expect(dhuhr.sunnahAfterRakat, 0);
+    expect(dhuhr.jumuahStatus, JumuahStatus.notMarked.value);
+  });
+
+  test('keeps normal Dhuhr when Jumuah tracking is disabled', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await repository.ensurePrayerLogsForDate(friday);
+
+    final dhuhr = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+
+    expect(dhuhr.isJumuah, isFalse);
+    expect(dhuhr.fardRakat, 4);
+    expect(dhuhr.sunnahBeforeRakat, 4);
+    expect(dhuhr.sunnahAfterRakat, 2);
+  });
+
+  test('switches existing Friday Dhuhr log into Jumuah mode', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await repository.ensurePrayerLogsForDate(friday);
+    final original = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+    await repository.updateFardStatus(
+      prayerLogId: original.id,
+      fardStatus: FardStatus.prayed,
+      punctualityStatus: PunctualityStatus.onTime,
+      jamaatStatus: JamaatStatus.congregation,
+    );
+
+    await repository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.id == original.id);
+
+    expect(updated.isJumuah, isTrue);
+    expect(updated.fardRakat, 2);
+    expect(updated.fardStatus, FardStatus.notMarked.value);
+    expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
+    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
+  test('updates Jumuah status', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await repository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+    final jumuah = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.isJumuah);
+
+    await repository.updateJumuahStatus(
+      prayerLogId: jumuah.id,
+      status: JumuahStatus.prayedJumuah,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.id == jumuah.id);
+
+    expect(updated.jumuahStatus, JumuahStatus.prayedJumuah.value);
+    expect(updated.fardStatus, FardStatus.notMarked.value);
+    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
   test(
     'updates fard status while keeping late within time countable',
     () async {

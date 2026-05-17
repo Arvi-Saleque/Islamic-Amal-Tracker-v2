@@ -8,13 +8,20 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/data/prayer_repository.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
 import '../../tracker/data/tracker_repository.dart';
 
 final todayBootstrapProvider = FutureProvider<void>((ref) async {
   await ref.watch(databaseSeedProvider.future);
+  final jumuahTrackingEnabled = await ref.watch(
+    jumuahTrackingEnabledProvider.future,
+  );
   await ref
       .watch(prayerRepositoryProvider)
-      .ensurePrayerLogsForDate(DateTime.now());
+      .ensurePrayerLogsForDate(
+        DateTime.now(),
+        jumuahTrackingEnabled: jumuahTrackingEnabled,
+      );
 });
 
 final todayPrayerLogsProvider = StreamProvider((ref) {
@@ -212,7 +219,9 @@ class _PrayerPreview extends StatelessWidget {
                 icon: Icons.mosque_outlined,
                 color: context.tokens.prayer,
                 title: l10n.todayPrayerSetupTitle(
-                  _prayerNameLabel(l10n, log.prayerName),
+                  log.isJumuah
+                      ? l10n.jumuah
+                      : _prayerNameLabel(l10n, log.prayerName),
                   log.fardRakat,
                 ),
                 value: l10n.todayPrayerSetupDetails(

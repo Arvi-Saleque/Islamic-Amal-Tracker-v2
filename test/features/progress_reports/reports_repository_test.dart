@@ -129,4 +129,27 @@ void main() {
       expect(summary.streak.bestDays, 2);
     },
   );
+
+  test('counts completed Jumuah as prayer progress', () async {
+    final friday = DateTime(2026, 5, 15);
+
+    await prayerRepository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+    final jumuah = (await prayerRepository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.isJumuah);
+
+    await prayerRepository.updateJumuahStatus(
+      prayerLogId: jumuah.id,
+      status: JumuahStatus.prayedJumuah,
+    );
+
+    final summary = await reportsRepository.loadSummary(friday);
+
+    expect(summary.daily.prayer.completed, 1);
+    expect(summary.daily.prayer.total, 5);
+    expect(summary.week.activeDays, 1);
+  });
 }

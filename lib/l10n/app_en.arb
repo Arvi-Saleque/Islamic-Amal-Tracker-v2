@@ -252,6 +252,13 @@
   "alone": "Alone",
   "prayed": "Prayed",
   "notApplicable": "N/A",
+  "prayerSettingsTitle": "Prayer settings",
+  "jumuah": "Jumuah",
+  "jumuahMode": "Friday Jumuah mode",
+  "jumuahTracking": "Use Jumuah on Fridays",
+  "jumuahTrackingDescription": "When enabled, Friday Dhuhr becomes Jumuah with Jumuah, Dhuhr instead, missed, and excused options.",
+  "jumuahWithCongregation": "Jumuah with congregation",
+  "dhuhrPrayedInstead": "Dhuhr prayed instead",
   "note": "Note",
   "prayerNoteTitle": "{prayerName} note",
   "@prayerNoteTitle": {

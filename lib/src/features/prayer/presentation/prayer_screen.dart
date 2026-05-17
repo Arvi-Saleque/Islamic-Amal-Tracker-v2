@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
+import '../data/prayer_settings_repository.dart';
 import 'kaza_screen.dart';
 
 final selectedPrayerDateProvider =
@@ -53,7 +54,15 @@ final prayerScreenBootstrapProvider = FutureProvider.family<void, DateTime>((
   date,
 ) async {
   await ref.watch(databaseSeedProvider.future);
-  await ref.watch(prayerRepositoryProvider).ensurePrayerLogsForDate(date);
+  final jumuahTrackingEnabled = await ref.watch(
+    jumuahTrackingEnabledProvider.future,
+  );
+  await ref
+      .watch(prayerRepositoryProvider)
+      .ensurePrayerLogsForDate(
+        date,
+        jumuahTrackingEnabled: jumuahTrackingEnabled,
+      );
 });
 
 final prayerScreenLogsProvider =
@@ -138,22 +147,10 @@ class _PrayerDashboard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final selectedLogId = ref.watch(expandedPrayerLogIdProvider);
     final effectiveExpandedId = _effectiveExpandedId(logs, selectedLogId);
-    final completeFard = logs
-        .where((log) => log.fardStatus == FardStatus.prayed.value)
-        .length;
-    final kaza = logs
-        .where((log) => log.fardStatus == FardStatus.kaza.value)
-        .length;
-    final missed = logs
-        .where((log) => log.fardStatus == FardStatus.missed.value)
-        .length;
-    final jamaat = logs
-        .where(
-          (log) =>
-              log.fardStatus == FardStatus.prayed.value &&
-              log.jamaatStatus == JamaatStatus.congregation.value,
-        )
-        .length;
+    final completeFard = logs.where(_isPrayerCompleted).length;
+    final kaza = logs.where(_isPrayerKaza).length;
+    final missed = logs.where(_isPrayerMissed).length;
+    final jamaat = logs.where(_isPrayerInCongregation).length;
     final progress = logs.isEmpty ? 0.0 : completeFard / logs.length;
 
     return Column(
@@ -313,7 +310,7 @@ class _PrayerLogCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fardStatus = _fardStatusFromValue(log.fardStatus);
+    final fardStatus = _displayStatusForLog(log);
     final statusColor = _statusColor(context, fardStatus);
 
     return PremiumCard(
@@ -360,6 +357,12 @@ class _PrayerLogSummary extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final statusColor = _statusColor(context, status);
+    final title = log.isJumuah
+        ? l10n.jumuah
+        : _prayerNameLabel(l10n, log.prayerName);
+    final subtitle = log.isJumuah
+        ? l10n.jumuahMode
+        : l10n.fardRakat(log.fardRakat);
 
     return Row(
       children: [
@@ -377,7 +380,7 @@ class _PrayerLogSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _prayerNameLabel(l10n, log.prayerName),
+                title,
                 style:
                     (isExpanded
                             ? textTheme.headlineSmall
@@ -389,7 +392,7 @@ class _PrayerLogSummary extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                l10n.fardRakat(log.fardRakat),
+                subtitle,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -430,6 +433,10 @@ class _ExpandedPrayerControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (log.isJumuah) {
+      return _JumuahControls(log: log);
+    }
+
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -566,6 +573,83 @@ class _ExpandedPrayerControls extends ConsumerWidget {
           punctualityStatus: punctuality,
           jamaatStatus: jamaat,
         );
+  }
+}
+
+class _JumuahControls extends ConsumerWidget {
+  const _JumuahControls({required this.log});
+
+  final PrayerLog log;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final status = _jumuahStatusFromValue(log.jumuahStatus);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.jumuah,
+          style: textTheme.titleSmall?.copyWith(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            PremiumSelectablePill(
+              icon: Icons.groups_rounded,
+              label: l10n.jumuahWithCongregation,
+              selected: status == JumuahStatus.prayedJumuah,
+              accent: tokens.prayer,
+              onTap: () => _updateJumuah(ref, JumuahStatus.prayedJumuah),
+            ),
+            PremiumSelectablePill(
+              icon: Icons.radio_button_unchecked_rounded,
+              label: l10n.pending,
+              selected: status == JumuahStatus.notMarked,
+              accent: colorScheme.onSurfaceVariant,
+              onTap: () => _updateJumuah(ref, JumuahStatus.notMarked),
+            ),
+            PremiumSelectablePill(
+              label: l10n.dhuhrPrayedInstead,
+              selected: status == JumuahStatus.prayedDhuhrInstead,
+              accent: tokens.warning,
+              onTap: () => _updateJumuah(ref, JumuahStatus.prayedDhuhrInstead),
+            ),
+            PremiumSelectablePill(
+              label: l10n.missed,
+              selected: status == JumuahStatus.missed,
+              accent: colorScheme.error,
+              onTap: () => _updateJumuah(ref, JumuahStatus.missed),
+            ),
+            PremiumSelectablePill(
+              label: l10n.excused,
+              selected: status == JumuahStatus.excused,
+              accent: colorScheme.onSurfaceVariant,
+              onTap: () => _updateJumuah(ref, JumuahStatus.excused),
+            ),
+          ],
+        ),
+        if (log.note != null && log.note!.trim().isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _PrayerNoteCard(log: log),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _updateJumuah(WidgetRef ref, JumuahStatus status) {
+    return ref
+        .read(prayerRepositoryProvider)
+        .updateJumuahStatus(prayerLogId: log.id, status: status);
   }
 }
 
@@ -765,7 +849,11 @@ Future<void> _showPrayerNoteSheet(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.prayerNoteTitle(_prayerNameLabel(l10n, log.prayerName)),
+                l10n.prayerNoteTitle(
+                  log.isJumuah
+                      ? l10n.jumuah
+                      : _prayerNameLabel(l10n, log.prayerName),
+                ),
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
@@ -831,7 +919,10 @@ String? _effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
   }
 
   final firstPending = logs.where(
-    (log) => log.fardStatus == FardStatus.notMarked.value,
+    (log) =>
+        _displayStatusForLog(log) == FardStatus.notMarked ||
+        (log.isJumuah &&
+            _jumuahStatusFromValue(log.jumuahStatus) == JumuahStatus.notMarked),
   );
   return firstPending.isNotEmpty ? firstPending.first.id : logs.first.id;
 }
@@ -873,6 +964,59 @@ FardStatus _fardStatusFromValue(String value) {
     (status) => status.value == value,
     orElse: () => FardStatus.notMarked,
   );
+}
+
+JumuahStatus _jumuahStatusFromValue(String value) {
+  return JumuahStatus.values.firstWhere(
+    (status) => status.value == value,
+    orElse: () => JumuahStatus.notMarked,
+  );
+}
+
+FardStatus _displayStatusForLog(PrayerLog log) {
+  if (!log.isJumuah) {
+    return _fardStatusFromValue(log.fardStatus);
+  }
+
+  return switch (_jumuahStatusFromValue(log.jumuahStatus)) {
+    JumuahStatus.prayedJumuah ||
+    JumuahStatus.prayedDhuhrInstead => FardStatus.prayed,
+    JumuahStatus.missed => FardStatus.missed,
+    JumuahStatus.excused => FardStatus.excused,
+    JumuahStatus.notMarked => FardStatus.notMarked,
+  };
+}
+
+bool _isPrayerCompleted(PrayerLog log) {
+  if (log.isJumuah) {
+    final status = _jumuahStatusFromValue(log.jumuahStatus);
+    return status == JumuahStatus.prayedJumuah ||
+        status == JumuahStatus.prayedDhuhrInstead;
+  }
+
+  return log.fardStatus == FardStatus.prayed.value;
+}
+
+bool _isPrayerKaza(PrayerLog log) {
+  return !log.isJumuah && log.fardStatus == FardStatus.kaza.value;
+}
+
+bool _isPrayerMissed(PrayerLog log) {
+  if (log.isJumuah) {
+    return _jumuahStatusFromValue(log.jumuahStatus) == JumuahStatus.missed;
+  }
+
+  return log.fardStatus == FardStatus.missed.value;
+}
+
+bool _isPrayerInCongregation(PrayerLog log) {
+  if (log.isJumuah) {
+    return _jumuahStatusFromValue(log.jumuahStatus) ==
+        JumuahStatus.prayedJumuah;
+  }
+
+  return log.fardStatus == FardStatus.prayed.value &&
+      log.jamaatStatus == JamaatStatus.congregation.value;
 }
 
 PunctualityStatus _punctualityStatusFromValue(String value) {

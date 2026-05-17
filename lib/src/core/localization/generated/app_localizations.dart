@@ -894,6 +894,48 @@ abstract class AppLocalizations {
   /// **'N/A'**
   String get notApplicable;
 
+  /// No description provided for @prayerSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer settings'**
+  String get prayerSettingsTitle;
+
+  /// No description provided for @jumuah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumuah'**
+  String get jumuah;
+
+  /// No description provided for @jumuahMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday Jumuah mode'**
+  String get jumuahMode;
+
+  /// No description provided for @jumuahTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Jumuah on Fridays'**
+  String get jumuahTracking;
+
+  /// No description provided for @jumuahTrackingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, Friday Dhuhr becomes Jumuah with Jumuah, Dhuhr instead, missed, and excused options.'**
+  String get jumuahTrackingDescription;
+
+  /// No description provided for @jumuahWithCongregation.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumuah with congregation'**
+  String get jumuahWithCongregation;
+
+  /// No description provided for @dhuhrPrayedInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr prayed instead'**
+  String get dhuhrPrayedInstead;
+
   /// No description provided for @note.
   ///
   /// In en, this message translates to:
