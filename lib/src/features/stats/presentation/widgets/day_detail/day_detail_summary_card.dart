@@ -8,6 +8,7 @@ class DayDetailSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumProgressCard(
       title: _dateLabel(report.date),
@@ -23,19 +24,19 @@ class DayDetailSummaryCard extends StatelessWidget {
       metrics: [
         PremiumMetricChip(
           icon: Icons.timelapse_rounded,
-          label: 'Partial',
+          label: l10n.statsPartial,
           value: report.summary.partialCount.toString(),
           accent: tokens.warningColor,
         ),
         PremiumMetricChip(
           icon: Icons.close_rounded,
-          label: 'Missed',
+          label: l10n.statsMissed,
           value: report.summary.missedCount.toString(),
           accent: tokens.dangerColor,
         ),
         PremiumMetricChip(
           icon: Icons.radio_button_unchecked_rounded,
-          label: 'Not marked',
+          label: l10n.statsNotMarked,
           value: report.summary.notMarkedCount.toString(),
           accent: tokens.textMuted,
         ),

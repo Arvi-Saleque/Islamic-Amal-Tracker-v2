@@ -6,18 +6,19 @@ class StatsCalendarLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: AppSpacing.md,
       runSpacing: AppSpacing.sm,
       children: [
-        _LegendItem(label: 'Empty', color: tokens.cardBackgroundSoft),
-        _LegendItem(label: 'Logged', color: tokens.dividerColor),
-        _LegendItem(label: 'Partial', color: tokens.warningColor),
-        _LegendItem(label: 'Completed', color: tokens.successColor),
+        _LegendItem(label: l10n.statsEmpty, color: tokens.cardBackgroundSoft),
+        _LegendItem(label: l10n.statsLogged, color: tokens.dividerColor),
+        _LegendItem(label: l10n.statsPartial, color: tokens.warningColor),
+        _LegendItem(label: l10n.statsCompleted, color: tokens.successColor),
         _LegendItem(
-          label: 'Perfect',
+          label: l10n.statsPerfectDay,
           color: tokens.successColor,
           isPerfect: true,
         ),

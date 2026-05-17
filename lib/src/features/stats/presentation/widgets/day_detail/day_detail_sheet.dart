@@ -101,6 +101,7 @@ class DayGenericRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -138,7 +139,7 @@ class DayGenericRecordCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: TinyInfoBlock(
-                  label: 'Completed',
+                  label: l10n.statsCompleted,
                   value: completedLabel,
                   accent: accent,
                 ),

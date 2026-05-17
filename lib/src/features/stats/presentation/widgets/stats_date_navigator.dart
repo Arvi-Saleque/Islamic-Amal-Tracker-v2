@@ -17,6 +17,7 @@ class StatsDateNavigator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumCard(
       accent: tokens.reportsAccent,
@@ -48,7 +49,7 @@ class StatsDateNavigator extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  _periodSubtitle(mode),
+                  _periodSubtitle(mode, l10n),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

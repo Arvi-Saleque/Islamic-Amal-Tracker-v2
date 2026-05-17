@@ -13,6 +13,7 @@ class StatsPeriodSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumSegmentedControl<StatsViewMode>(
       value: value,
@@ -22,7 +23,7 @@ class StatsPeriodSwitcher extends StatelessWidget {
         for (final mode in StatsViewMode.values)
           PremiumSegmentedOption(
             value: mode,
-            label: mode.label,
+            label: mode.label(l10n),
             icon: mode.icon,
           ),
       ],

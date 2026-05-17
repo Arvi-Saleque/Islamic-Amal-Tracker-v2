@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -203,12 +204,12 @@ class StatsMainContent extends StatelessWidget {
   }
 }
 
-String _heroTitle(StatsViewMode mode) {
+String _heroTitle(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
     StatsViewMode.today => 'Your Amal Journey Today',
     StatsViewMode.week => "This Week's Consistency",
     StatsViewMode.month => 'Monthly Progress',
-    StatsViewMode.calendar => 'Calendar Progress',
+    StatsViewMode.calendar => l10n.statsCalendarProgress,
   };
 }
 
@@ -300,12 +301,12 @@ String _periodTitle(StatsViewMode mode, PeriodStatsReport report) {
   };
 }
 
-String _periodSubtitle(StatsViewMode mode) {
+String _periodSubtitle(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
     StatsViewMode.today => 'A gentle look at this day',
     StatsViewMode.week => 'Your rhythm across the week',
-    StatsViewMode.month => 'A calm monthly consistency view',
-    StatsViewMode.calendar => 'Tap a day to reflect on it',
+    StatsViewMode.month => l10n.statsMonthlySubtitle,
+    StatsViewMode.calendar => l10n.statsCalendarSubtitle,
   };
 }
 

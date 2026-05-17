@@ -6,12 +6,12 @@ enum StatsViewMode {
   month,
   calendar;
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      StatsViewMode.today => 'Today',
-      StatsViewMode.week => 'Week',
-      StatsViewMode.month => 'Month',
-      StatsViewMode.calendar => 'Calendar',
+      StatsViewMode.today => l10n.statsModeToday,
+      StatsViewMode.week => l10n.statsModeWeek,
+      StatsViewMode.month => l10n.statsModeMonth,
+      StatsViewMode.calendar => l10n.statsModeCalendar,
     };
   }
 

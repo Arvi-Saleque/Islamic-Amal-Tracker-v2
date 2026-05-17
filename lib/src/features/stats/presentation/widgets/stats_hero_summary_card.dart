@@ -13,6 +13,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return PremiumCard(
@@ -44,7 +45,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
-                      _heroTitle(mode),
+                      _heroTitle(mode, l10n),
                       style: textTheme.headlineSmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,

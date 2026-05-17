@@ -10,6 +10,7 @@ class DayRecordStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final accent = switch (status) {
       DayRecordStatus.completed => tokens.successColor,
       DayRecordStatus.partial => tokens.warningColor,
@@ -18,11 +19,11 @@ class DayRecordStatusBadge extends StatelessWidget {
       DayRecordStatus.empty => tokens.textMuted,
     };
     final label = switch (status) {
-      DayRecordStatus.completed => 'Completed',
-      DayRecordStatus.partial => 'Partial',
-      DayRecordStatus.missed => 'Missed',
-      DayRecordStatus.notMarked => 'Not marked',
-      DayRecordStatus.empty => 'Empty',
+      DayRecordStatus.completed => l10n.statsCompleted,
+      DayRecordStatus.partial => l10n.statsPartial,
+      DayRecordStatus.missed => l10n.statsMissed,
+      DayRecordStatus.notMarked => l10n.statsNotMarked,
+      DayRecordStatus.empty => l10n.statsEmpty,
     };
 
     return PremiumMetricChip(label: label, accent: accent);
