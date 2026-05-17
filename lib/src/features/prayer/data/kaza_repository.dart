@@ -148,7 +148,7 @@ class KazaRepository {
         )..where((l) => l.id.equals(existing.id))).write(
           KazaLogsCompanion(
             count: Value(existing.count + 1),
-            loggedAt: Value(existing.loggedAt ?? now),
+            loggedAt: Value(now),
             syncStatus: Value(SyncStatus.pendingUpdate.value),
             updatedAt: Value(now),
           ),
@@ -195,7 +195,7 @@ class KazaRepository {
       )..where((l) => l.id.equals(existing.id))).write(
         KazaLogsCompanion(
           count: Value(existing.count - 1),
-          loggedAt: Value(existing.loggedAt ?? now),
+          loggedAt: Value(now),
           syncStatus: Value(SyncStatus.pendingUpdate.value),
           updatedAt: Value(now),
         ),

@@ -19,9 +19,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await _snapshotForTrackerItem(
-      trackerItemId: trackerItemId,
-    );
+    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final existing =
         await (_database.select(_database.gunahLogs)..where(
               (log) =>
@@ -45,22 +43,22 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
               logDate: logDate,
               snapshotItemTitle: Value(snapshot.itemTitle),
               snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.itemCategoryId),
-              snapshotItemCategoryName: Value(snapshot.itemCategoryName),
+              snapshotItemCategoryId: Value(snapshot.categoryId),
+              snapshotItemCategoryName: Value(snapshot.categoryName),
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
               snapshotTargetValue: Value(snapshot.targetValue),
               snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.itemIconKey),
-              snapshotItemColorToken: Value(snapshot.itemColorToken),
+              snapshotItemIconKey: Value(snapshot.iconKey),
+              snapshotItemColorToken: Value(snapshot.colorToken),
               itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.itemCategoryName),
-              iconKeySnapshot: Value(snapshot.itemIconKey),
-              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              categoryNameSnapshot: Value(snapshot.categoryName),
+              iconKeySnapshot: Value(snapshot.iconKey),
+              colorTokenSnapshot: Value(snapshot.colorToken),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               loggedAt: Value(now),
-              completedAt: Value(status == GunahStatus.notMarked ? null : now),
+              completedAt: Value(_isCompletedGunahStatus(status) ? now : null),
               status: Value(status.value),
               resistanceCount: Value(safeResistanceCount),
               note: Value(_blankToNull(note)),
@@ -87,11 +85,11 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         ),
         snapshotItemCategoryId: _snapshotValueIfMissing(
           existing.snapshotItemCategoryId,
-          snapshot.itemCategoryId,
+          snapshot.categoryId,
         ),
         snapshotItemCategoryName: _snapshotValueIfMissing(
           existing.snapshotItemCategoryName,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         snapshotCategoryIconKey: _snapshotValueIfMissing(
           existing.snapshotCategoryIconKey,
@@ -115,11 +113,11 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         ),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         snapshotItemColorToken: _snapshotValueIfMissing(
           existing.snapshotItemColorToken,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         itemTitleSnapshot: _snapshotValueIfMissing(
           existing.itemTitleSnapshot,
@@ -127,15 +125,15 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         ),
         categoryNameSnapshot: _snapshotValueIfMissing(
           existing.categoryNameSnapshot,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         iconKeySnapshot: _snapshotValueIfMissing(
           existing.iconKeySnapshot,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         colorTokenSnapshot: _snapshotValueIfMissing(
           existing.colorTokenSnapshot,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         trackerTypeSnapshot: _snapshotValueIfMissing(
           existing.trackerTypeSnapshot,
@@ -143,7 +141,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         ),
         loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
         completedAt: Value(
-          status == GunahStatus.notMarked ? null : existing.completedAt ?? now,
+          _isCompletedGunahStatus(status) ? existing.completedAt ?? now : null,
         ),
         status: Value(status.value),
         resistanceCount: Value(safeResistanceCount),
@@ -154,4 +152,10 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       ),
     );
   }
+}
+
+bool _isCompletedGunahStatus(GunahStatus status) {
+  return status == GunahStatus.cleanDay ||
+      status == GunahStatus.resisted ||
+      status == GunahStatus.repented;
 }

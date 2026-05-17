@@ -17,10 +17,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await _snapshotForTrackerItem(
-      trackerItemId: trackerItemId,
-      targetValue: targetCount?.toDouble(),
-    );
+    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final insertedCompletedCount = amount < 0 ? 0 : amount;
     final existing =
         await (_database.select(_database.dhikrLogs)..where(
@@ -40,20 +37,20 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               logDate: logDate,
               snapshotItemTitle: Value(snapshot.itemTitle),
               snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.itemCategoryId),
-              snapshotItemCategoryName: Value(snapshot.itemCategoryName),
+              snapshotItemCategoryId: Value(snapshot.categoryId),
+              snapshotItemCategoryName: Value(snapshot.categoryName),
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
               snapshotTargetValue: Value(snapshot.targetValue),
               snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.itemIconKey),
-              snapshotItemColorToken: Value(snapshot.itemColorToken),
+              snapshotItemIconKey: Value(snapshot.iconKey),
+              snapshotItemColorToken: Value(snapshot.colorToken),
               itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.itemCategoryName),
-              iconKeySnapshot: Value(snapshot.itemIconKey),
-              colorTokenSnapshot: Value(snapshot.itemColorToken),
-              unitSnapshot: Value(snapshot.unit),
+              categoryNameSnapshot: Value(snapshot.categoryName),
+              iconKeySnapshot: Value(snapshot.iconKey),
+              colorTokenSnapshot: Value(snapshot.colorToken),
+              unitSnapshot: Value(snapshot.unit ?? 'times'),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               loggedAt: Value(now),
               completedAt: Value(
@@ -93,11 +90,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         snapshotItemCategoryId: _snapshotValueIfMissing(
           existing.snapshotItemCategoryId,
-          snapshot.itemCategoryId,
+          snapshot.categoryId,
         ),
         snapshotItemCategoryName: _snapshotValueIfMissing(
           existing.snapshotItemCategoryName,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         snapshotCategoryIconKey: _snapshotValueIfMissing(
           existing.snapshotCategoryIconKey,
@@ -121,11 +118,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         snapshotItemColorToken: _snapshotValueIfMissing(
           existing.snapshotItemColorToken,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         itemTitleSnapshot: _snapshotValueIfMissing(
           existing.itemTitleSnapshot,
@@ -133,19 +130,19 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         categoryNameSnapshot: _snapshotValueIfMissing(
           existing.categoryNameSnapshot,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         iconKeySnapshot: _snapshotValueIfMissing(
           existing.iconKeySnapshot,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         colorTokenSnapshot: _snapshotValueIfMissing(
           existing.colorTokenSnapshot,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         unitSnapshot: _snapshotValueIfMissing(
           existing.unitSnapshot,
-          snapshot.unit,
+          snapshot.unit ?? 'times',
         ),
         trackerTypeSnapshot: _snapshotValueIfMissing(
           existing.trackerTypeSnapshot,
@@ -179,10 +176,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await _snapshotForTrackerItem(
-      trackerItemId: trackerItemId,
-      targetValue: targetCount?.toDouble(),
-    );
+    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final existing =
         await (_database.select(_database.dhikrLogs)..where(
               (log) =>
@@ -202,20 +196,20 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               logDate: logDate,
               snapshotItemTitle: Value(snapshot.itemTitle),
               snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.itemCategoryId),
-              snapshotItemCategoryName: Value(snapshot.itemCategoryName),
+              snapshotItemCategoryId: Value(snapshot.categoryId),
+              snapshotItemCategoryName: Value(snapshot.categoryName),
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
               snapshotTargetValue: Value(snapshot.targetValue),
               snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.itemIconKey),
-              snapshotItemColorToken: Value(snapshot.itemColorToken),
+              snapshotItemIconKey: Value(snapshot.iconKey),
+              snapshotItemColorToken: Value(snapshot.colorToken),
               itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.itemCategoryName),
-              iconKeySnapshot: Value(snapshot.itemIconKey),
-              colorTokenSnapshot: Value(snapshot.itemColorToken),
-              unitSnapshot: Value(snapshot.unit),
+              categoryNameSnapshot: Value(snapshot.categoryName),
+              iconKeySnapshot: Value(snapshot.iconKey),
+              colorTokenSnapshot: Value(snapshot.colorToken),
+              unitSnapshot: Value(snapshot.unit ?? 'times'),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               loggedAt: Value(now),
               completedAt: Value(
@@ -251,11 +245,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         snapshotItemCategoryId: _snapshotValueIfMissing(
           existing.snapshotItemCategoryId,
-          snapshot.itemCategoryId,
+          snapshot.categoryId,
         ),
         snapshotItemCategoryName: _snapshotValueIfMissing(
           existing.snapshotItemCategoryName,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         snapshotCategoryIconKey: _snapshotValueIfMissing(
           existing.snapshotCategoryIconKey,
@@ -279,11 +273,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         snapshotItemColorToken: _snapshotValueIfMissing(
           existing.snapshotItemColorToken,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         itemTitleSnapshot: _snapshotValueIfMissing(
           existing.itemTitleSnapshot,
@@ -291,19 +285,19 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         categoryNameSnapshot: _snapshotValueIfMissing(
           existing.categoryNameSnapshot,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         iconKeySnapshot: _snapshotValueIfMissing(
           existing.iconKeySnapshot,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         colorTokenSnapshot: _snapshotValueIfMissing(
           existing.colorTokenSnapshot,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         unitSnapshot: _snapshotValueIfMissing(
           existing.unitSnapshot,
-          snapshot.unit,
+          snapshot.unit ?? 'times',
         ),
         trackerTypeSnapshot: _snapshotValueIfMissing(
           existing.trackerTypeSnapshot,

@@ -276,7 +276,9 @@ class PrayerRepository {
 }
 
 bool _isCompletedFardStatus(FardStatus status) {
-  return status == FardStatus.prayed || status == FardStatus.kaza;
+  return status == FardStatus.prayed ||
+      status == FardStatus.kaza ||
+      status == FardStatus.excused;
 }
 
 bool _isCompletedSunnahStatus(SunnahStatus status) {
@@ -289,5 +291,6 @@ bool _isCompletedWitrStatus(WitrStatus status) {
 
 bool _isCompletedJumuahStatus(JumuahStatus status) {
   return status == JumuahStatus.prayedJumuah ||
-      status == JumuahStatus.prayedDhuhrInstead;
+      status == JumuahStatus.prayedDhuhrInstead ||
+      status == JumuahStatus.excused;
 }

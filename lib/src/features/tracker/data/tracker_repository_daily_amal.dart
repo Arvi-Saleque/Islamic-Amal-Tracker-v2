@@ -16,9 +16,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
-    final snapshot = await _snapshotForTrackerItem(
-      trackerItemId: trackerItemId,
-    );
+    final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final existing =
         await (_database.select(_database.dailyAmalLogs)..where(
               (log) =>
@@ -37,23 +35,23 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               logDate: logDate,
               snapshotItemTitle: Value(snapshot.itemTitle),
               snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.itemCategoryId),
-              snapshotItemCategoryName: Value(snapshot.itemCategoryName),
+              snapshotItemCategoryId: Value(snapshot.categoryId),
+              snapshotItemCategoryName: Value(snapshot.categoryName),
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
               snapshotTargetValue: Value(snapshot.targetValue),
               snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.itemIconKey),
-              snapshotItemColorToken: Value(snapshot.itemColorToken),
+              snapshotItemIconKey: Value(snapshot.iconKey),
+              snapshotItemColorToken: Value(snapshot.colorToken),
               completedValue: Value(isCompleted ? 1.0 : 0.0),
               targetValueSnapshot: Value(snapshot.targetValue),
               unitSnapshot: Value(snapshot.unit),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.itemCategoryName),
-              iconKeySnapshot: Value(snapshot.itemIconKey),
-              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              categoryNameSnapshot: Value(snapshot.categoryName),
+              iconKeySnapshot: Value(snapshot.iconKey),
+              colorTokenSnapshot: Value(snapshot.colorToken),
               loggedAt: Value(now),
               completedAt: Value(isCompleted ? now : null),
               isCompleted: Value(isCompleted),
@@ -79,11 +77,11 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
         ),
         snapshotItemCategoryId: _snapshotValueIfMissing(
           existing.snapshotItemCategoryId,
-          snapshot.itemCategoryId,
+          snapshot.categoryId,
         ),
         snapshotItemCategoryName: _snapshotValueIfMissing(
           existing.snapshotItemCategoryName,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         snapshotCategoryIconKey: _snapshotValueIfMissing(
           existing.snapshotCategoryIconKey,
@@ -107,11 +105,11 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
         ),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         snapshotItemColorToken: _snapshotValueIfMissing(
           existing.snapshotItemColorToken,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         completedValue: Value(isCompleted ? 1.0 : 0.0),
         targetValueSnapshot: _snapshotValueIfMissing(
@@ -132,15 +130,15 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
         ),
         categoryNameSnapshot: _snapshotValueIfMissing(
           existing.categoryNameSnapshot,
-          snapshot.itemCategoryName,
+          snapshot.categoryName,
         ),
         iconKeySnapshot: _snapshotValueIfMissing(
           existing.iconKeySnapshot,
-          snapshot.itemIconKey,
+          snapshot.iconKey,
         ),
         colorTokenSnapshot: _snapshotValueIfMissing(
           existing.colorTokenSnapshot,
-          snapshot.itemColorToken,
+          snapshot.colorToken,
         ),
         loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
         completedAt: Value(isCompleted ? existing.completedAt ?? now : null),
