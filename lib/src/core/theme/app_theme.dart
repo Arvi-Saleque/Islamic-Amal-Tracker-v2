@@ -214,6 +214,11 @@ class AppTheme {
         onTertiaryContainer: palette.textPrimary,
         surface: palette.surface,
         onSurface: palette.textPrimary,
+        surfaceDim: palette.background,
+        surfaceBright: palette.elevatedSurface,
+        onSurfaceVariant: palette.textSecondary,
+        // ignore: deprecated_member_use
+        surfaceVariant: palette.surfaceSoft,
         surfaceContainerLowest: palette.background,
         surfaceContainerLow: palette.surface,
         surfaceContainer: palette.surface,
@@ -250,6 +255,11 @@ class AppTheme {
       onTertiaryContainer: palette.textPrimary,
       surface: palette.surface,
       onSurface: palette.textPrimary,
+      surfaceDim: palette.background,
+      surfaceBright: palette.elevatedSurface,
+      onSurfaceVariant: palette.textSecondary,
+      // ignore: deprecated_member_use
+      surfaceVariant: palette.surfaceSoft,
       surfaceContainerLowest: palette.background,
       surfaceContainerLow: palette.surface,
       surfaceContainer: palette.surface,
