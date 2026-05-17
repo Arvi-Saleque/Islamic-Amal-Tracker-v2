@@ -80,6 +80,54 @@ class DayDetailContent extends StatelessWidget {
   }
 }
 
+class _NoteRow extends StatelessWidget {
+  const _NoteRow({required this.note, required this.accent});
+
+  final String note;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: accent.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.notes_rounded,
+              size: AppIconSizes.xs,
+              color: accent.withValues(alpha: 0.7),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                note,
+                style: textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                  fontStyle: FontStyle.italic,
+                  height: AppLineHeights.normal,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class DayGenericRecordCard extends StatelessWidget {
   const DayGenericRecordCard({
     required this.title,

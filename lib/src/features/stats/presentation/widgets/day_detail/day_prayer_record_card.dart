@@ -8,24 +8,208 @@ class DayPrayerRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
     final isJumuah = record.isJumuah;
     final status = isJumuah ? record.jumuahStatus : record.fardStatus;
     final completed = _isPrayerCompleted(record);
     final missed = _isPrayerMissed(record);
+    final accent = tokens.prayerAccent;
 
-    return DayGenericRecordCard(
-      title: _titleCase(record.prayerName),
-      targetLabel: isJumuah ? 'Jumuah prayer' : 'Fard prayer',
-      completedLabel: _statusText(status),
-      progress: completed ? 1 : 0,
-      status: completed
-          ? DayRecordStatus.completed
-          : missed
-          ? DayRecordStatus.missed
-          : record.loggedAt == null
-          ? DayRecordStatus.notMarked
-          : DayRecordStatus.partial,
-      accent: tokens.prayerAccent,
+    final recordStatus = completed
+        ? DayRecordStatus.completed
+        : missed
+        ? DayRecordStatus.missed
+        : record.loggedAt == null
+        ? DayRecordStatus.notMarked
+        : DayRecordStatus.partial;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _titleCase(record.prayerName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              DayRecordStatusBadge(status: recordStatus),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: TinyInfoBlock(
+                  label: isJumuah ? 'Jumuah' : 'Fard',
+                  value: _statusText(status),
+                  accent: completed ? accent : tokens.textMuted,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TinyInfoBlock(
+                  label: 'Punctuality',
+                  value: _statusText(record.punctualityStatus),
+                  accent: tokens.textMuted,
+                ),
+              ),
+            ],
+          ),
+          if (!isJumuah) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                Expanded(
+                  child: TinyInfoBlock(
+                    label: 'Jamaat',
+                    value: _statusText(record.jamaatStatus),
+                    accent: tokens.textMuted,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(child: const SizedBox.shrink()),
+              ],
+            ),
+          ],
+          if (_hasSunnahInfo(record)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.05),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                border: Border.all(color: accent.withValues(alpha: 0.12)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.volunteer_activism_rounded,
+                          size: AppIconSizes.xs,
+                          color: accent.withValues(alpha: 0.7),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          'Sunnah',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (record.sunnahBeforeStatus != null)
+                          _SunnahChip(
+                            label: 'Before',
+                            status: record.sunnahBeforeStatus!,
+                            accent: accent,
+                          ),
+                        if (record.sunnahAfterStatus != null)
+                          _SunnahChip(
+                            label: 'After',
+                            status: record.sunnahAfterStatus!,
+                            accent: accent,
+                          ),
+                        if (record.witrStatus != null)
+                          _SunnahChip(
+                            label: 'Witr',
+                            status: record.witrStatus!,
+                            accent: accent,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          DayRecordProgressBar(progress: completed ? 1.0 : 0.0, accent: accent),
+          if (record.note != null && record.note!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _NoteRow(note: record.note!, accent: accent),
+          ],
+        ],
+      ),
+    );
+  }
+
+  bool _hasSunnahInfo(DayPrayerRecord r) =>
+      r.sunnahBeforeStatus != null ||
+      r.sunnahAfterStatus != null ||
+      r.witrStatus != null;
+}
+
+class _SunnahChip extends StatelessWidget {
+  const _SunnahChip({
+    required this.label,
+    required this.status,
+    required this.accent,
+  });
+
+  final String label;
+  final String status;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final isDone = status == 'prayed' || status == 'completed';
+    final chipColor = isDone ? accent : tokens.textMuted;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: chipColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(color: chipColor.withValues(alpha: 0.22)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isDone ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              size: AppIconSizes.xs,
+              color: chipColor,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              '$label: ${_statusText(status)}',
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

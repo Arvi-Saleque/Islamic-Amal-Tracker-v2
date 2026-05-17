@@ -8,23 +8,34 @@ class DayAmalRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final accent = tokens.amalAccent;
 
-    return DayGenericRecordCard(
-      title: record.title,
-      targetLabel: _targetLabel(record.targetValue, record.unit),
-      completedLabel: _completedValueLabel(
-        record.completedValue,
-        record.unit,
-        record.isCompleted,
-        fallbackUnit: 'done',
-      ),
-      progress: record.progress,
-      status: _progressStatus(
-        isCompleted: record.isCompleted,
-        isPartial: record.isPartial,
-        loggedAt: record.loggedAt,
-      ),
-      accent: tokens.amalAccent,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DayGenericRecordCard(
+          title: record.title,
+          targetLabel: _targetLabel(record.targetValue, record.unit),
+          completedLabel: _completedValueLabel(
+            record.completedValue,
+            record.unit,
+            record.isCompleted,
+            fallbackUnit: 'done',
+          ),
+          progress: record.progress,
+          status: _progressStatus(
+            isCompleted: record.isCompleted,
+            isPartial: record.isPartial,
+            loggedAt: record.loggedAt,
+          ),
+          accent: accent,
+        ),
+        if (record.note != null && record.note!.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _NoteRow(note: record.note!, accent: accent),
+          ),
+      ],
     );
   }
 }
