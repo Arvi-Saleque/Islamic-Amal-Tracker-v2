@@ -67,7 +67,9 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
       final dateStr = prayerNotifDateStr(today.add(Duration(days: i)));
-      await _plugin.cancel(id: prayerRelativeRuleNotificationId(ruleId, dateStr));
+      await _plugin.cancel(
+        id: prayerRelativeRuleNotificationId(ruleId, dateStr),
+      );
     }
   }
 }
