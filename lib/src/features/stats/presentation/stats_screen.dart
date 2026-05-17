@@ -173,7 +173,7 @@ class StatsMainContent extends StatelessWidget {
       StatsViewMode.today => dayDetail.when(
         loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
         error: (error, _) => PremiumErrorCard(message: error.toString()),
-        data: (report) => DayDetailSheet(report: report),
+        data: (report) => DayDetailContent(report: report),
       ),
       StatsViewMode.week => Column(
         children: [
@@ -202,7 +202,7 @@ class StatsMainContent extends StatelessWidget {
             loading: () =>
                 PremiumLoadingCard(accentColor: tokens.reportsAccent),
             error: (error, _) => PremiumErrorCard(message: error.toString()),
-            data: (report) => DayDetailSheet(report: report),
+            data: (report) => DayDetailContent(report: report),
           ),
         ],
       ),

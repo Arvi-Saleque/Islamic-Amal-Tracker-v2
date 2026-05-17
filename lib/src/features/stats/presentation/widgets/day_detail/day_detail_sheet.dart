@@ -1,7 +1,7 @@
 part of '../../stats_screen.dart';
 
-class DayDetailSheet extends StatelessWidget {
-  const DayDetailSheet({required this.report, super.key});
+class DayDetailContent extends StatelessWidget {
+  const DayDetailContent({required this.report, super.key});
 
   final DayDetailReport report;
 
