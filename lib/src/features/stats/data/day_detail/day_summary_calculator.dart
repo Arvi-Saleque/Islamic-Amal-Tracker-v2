@@ -17,17 +17,12 @@ DayOverallSummary _buildOverallSummary({
   final reflectionPositive = reflections
       .where((record) => record.isPositive)
       .length;
-  final kazaCompleted = kazaLogs.fold<int>(
-    0,
-    (sum, record) => sum + record.completedCount,
-  );
   final completed =
       prayerCompleted +
       amalCompleted +
       dhikrCompleted +
       readingCompleted +
-      reflectionPositive +
-      kazaCompleted;
+      reflectionPositive;
   final target =
       prayers.length +
       amals.length +

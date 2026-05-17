@@ -47,7 +47,7 @@ DayReflectionRecord _reflectionRecordFromItem(
     intensity: null,
     resistanceCount: log?.resistanceCount,
     isPositive: _isPositiveReflectionStatus(status),
-    isPrivate: log?.isPrivate ?? true,
+    isPrivate: log?.isPrivate ?? false,
     note: log?.note,
     loggedAt: log?.loggedAt,
     completedAt: log?.completedAt,

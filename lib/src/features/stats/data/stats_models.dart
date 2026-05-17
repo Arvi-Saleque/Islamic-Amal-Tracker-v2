@@ -19,6 +19,7 @@ class CalendarDaySummary {
     required this.reflectionTotalCount,
     required this.kazaCompletedCount,
     required this.hasAnyActivity,
+    required this.hasAnyRecord,
     required this.hasPrivateReflection,
   });
 
@@ -41,13 +42,14 @@ class CalendarDaySummary {
   final int reflectionTotalCount;
   final int kazaCompletedCount;
   final bool hasAnyActivity;
+  final bool hasAnyRecord;
   final bool hasPrivateReflection;
 
   int get progressPercent => (overallProgress * 100).round();
   bool get isPerfectDay =>
       hasAnyActivity && targetCount > 0 && overallProgress >= 1;
-  bool get isEmptyDay => !hasAnyActivity;
-  bool get isPartialDay => hasAnyActivity && !isPerfectDay;
+  bool get isEmptyDay => !hasAnyRecord;
+  bool get isPartialDay => hasAnyRecord && !isPerfectDay;
   String get formattedProgressLabel => '$progressPercent%';
 }
 

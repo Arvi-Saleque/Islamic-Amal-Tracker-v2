@@ -139,7 +139,15 @@ class CalendarStatsRepository {
           report.summary.completedCount > 0 ||
           report.summary.partialCount > 0 ||
           kazaLogs.any((record) => record.completedCount > 0),
-      hasPrivateReflection: reflections.any((record) => record.isPrivate),
+      hasAnyRecord: _hasAnyRecord(
+        prayers: prayers,
+        amals: amals,
+        dhikrs: dhikrs,
+        readings: readings,
+        reflections: reflections,
+        kazaLogs: kazaLogs,
+      ),
+      hasPrivateReflection: _hasLoggedPrivateReflection(reflections),
     );
   }
 }
@@ -164,4 +172,26 @@ bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   return record.fardStatus == 'prayed' ||
       record.fardStatus == 'kaza' ||
       record.fardStatus == 'excused';
+}
+
+bool _hasAnyRecord({
+  required List<DayPrayerRecord> prayers,
+  required List<DayAmalRecord> amals,
+  required List<DayDhikrRecord> dhikrs,
+  required List<DayReadingRecord> readings,
+  required List<DayReflectionRecord> reflections,
+  required List<DayKazaRecord> kazaLogs,
+}) {
+  return prayers.any((record) => record.loggedAt != null) ||
+      amals.any((record) => record.loggedAt != null) ||
+      dhikrs.any((record) => record.loggedAt != null) ||
+      readings.any((record) => record.loggedAt != null) ||
+      reflections.any((record) => record.loggedAt != null) ||
+      kazaLogs.isNotEmpty;
+}
+
+bool _hasLoggedPrivateReflection(List<DayReflectionRecord> reflections) {
+  return reflections.any(
+    (record) => record.loggedAt != null && record.isPrivate,
+  );
 }

@@ -51,7 +51,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
               snapshotTargetValue: Value(effectiveTargetValue),
-              snapshotUnit: Value(snapshot.unit),
+              snapshotUnit: Value(unit.value),
               snapshotItemIconKey: Value(snapshot.iconKey),
               snapshotItemColorToken: Value(snapshot.colorToken),
               itemTitleSnapshot: Value(snapshot.itemTitle),
@@ -59,7 +59,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               iconKeySnapshot: Value(snapshot.iconKey),
               colorTokenSnapshot: Value(snapshot.colorToken),
               targetValueSnapshot: Value(effectiveTargetValue),
-              unitSnapshot: Value(snapshot.unit),
+              unitSnapshot: Value(unit.value),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               loggedAt: Value(now),
               completedAt: Value(
@@ -120,10 +120,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           snapshot.trackerType,
         ),
         snapshotTargetValue: Value(targetValue ?? snapshot.targetValue),
-        snapshotUnit: _snapshotValueIfMissing(
-          existing.snapshotUnit,
-          snapshot.unit,
-        ),
+        snapshotUnit: Value(unit.value),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
           snapshot.iconKey,
@@ -149,10 +146,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           snapshot.colorToken,
         ),
         targetValueSnapshot: Value(targetValue ?? snapshot.targetValue),
-        unitSnapshot: _snapshotValueIfMissing(
-          existing.unitSnapshot,
-          snapshot.unit,
-        ),
+        unitSnapshot: Value(unit.value),
         trackerTypeSnapshot: _snapshotValueIfMissing(
           existing.trackerTypeSnapshot,
           snapshot.trackerType,
