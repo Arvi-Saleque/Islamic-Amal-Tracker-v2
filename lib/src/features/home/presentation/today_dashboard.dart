@@ -14,22 +14,28 @@ class TodayDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final bootstrap = ref.watch(todayBootstrapProvider);
-    final prayerLogs = ref.watch(todayPrayerLogsProvider);
-    final dailyAmalCategories = ref.watch(dailyAmalCategoriesProvider);
-    final dhikrCategories = ref.watch(dhikrCategoriesProvider);
-    final readingCategories = ref.watch(readingCategoriesProvider);
-    final gunahCategories = ref.watch(gunahCategoriesProvider);
     final tokens = context.tokens;
 
+    final bootstrap = ref.watch(todayBootstrapProvider);
+    final prayerLogs = ref.watch(todayPrayerLogsProvider);
+    final amalItems = ref.watch(todayAmalItemsProvider);
+    final amalLogs = ref.watch(todayAmalLogsProvider);
+    final dhikrItems = ref.watch(todayDhikrItemsProvider);
+    final dhikrLogs = ref.watch(todayDhikrLogsProvider);
+    final readingCategories = ref.watch(readingCategoriesProvider);
+    final duaCategories = ref.watch(todayDuaCategoriesProvider);
+    final gunahCategories = ref.watch(gunahCategoriesProvider);
+
     return PremiumPageScaffold(
-      header: PremiumScreenHeader(
-        title: l10n.today,
-        subtitle: l10n.todaySubtitle,
-        icon: Icons.today_rounded,
-        accent: tokens.primaryAccent,
+      header: TodayGreetingHeader(
+        prayerLogs: prayerLogs,
+        amalItems: amalItems,
+        amalLogs: amalLogs,
+        dhikrItems: dhikrItems,
+        dhikrLogs: dhikrLogs,
       ),
       children: [
+        // Bootstrap status — only shown while seeding or on error
         switch (bootstrap) {
           AsyncData() => const SizedBox.shrink(),
           AsyncError(:final error) => TodayStatusCard(
@@ -45,53 +51,56 @@ class TodayDashboard extends ConsumerWidget {
             value: l10n.creatingTodayOfflineData,
           ),
         },
-        PrayerTimesCard(date: DateTime.now(), compact: true),
-        const SizedBox(height: AppSpacing.md),
-        TodayAsyncSummaryCard(
-          value: prayerLogs,
+
+        // ── Prayer (top priority) ──────────────────────────────────────────
+        TodaySectionLabel(
+          label: l10n.prayer,
+          accent: tokens.prayerAccent,
           icon: Icons.mosque_outlined,
-          color: tokens.prayer,
-          title: l10n.todayPrayerLogs,
-          labelBuilder: (logs) => l10n.fixedPrayersReady(logs.length),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TodayAsyncSummaryCard(
-          value: dailyAmalCategories,
+        const SizedBox(height: AppSpacing.sm),
+        TodayPrayerHeroCard(prayerLogs: prayerLogs),
+        const SizedBox(height: AppSpacing.sm),
+        PrayerTimesCard(date: DateTime.now(), compact: true),
+
+        // ── Daily Amal (second priority) ──────────────────────────────────
+        const SizedBox(height: AppSpacing.lg),
+        TodaySectionLabel(
+          label: l10n.amal,
+          accent: tokens.amalAccent,
           icon: Icons.checklist_outlined,
-          color: tokens.amal,
-          title: l10n.dailyAmalCategories,
-          labelBuilder: (categories) =>
-              l10n.defaultCategoriesReady(categories.length),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TodayAsyncSummaryCard(
-          value: dhikrCategories,
+        const SizedBox(height: AppSpacing.sm),
+        TodayAmalSummaryCard(items: amalItems, logs: amalLogs),
+
+        // ── Dhikr (third priority) ────────────────────────────────────────
+        const SizedBox(height: AppSpacing.lg),
+        TodaySectionLabel(
+          label: l10n.dhikr,
+          accent: tokens.dhikrAccent,
           icon: Icons.repeat_outlined,
-          color: tokens.dhikr,
-          title: l10n.dhikrCategories,
-          labelBuilder: (categories) =>
-              l10n.counterGroupsReady(categories.length),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TodayAsyncSummaryCard(
-          value: readingCategories,
-          icon: Icons.menu_book_outlined,
-          color: tokens.dua,
-          title: l10n.readingCategories,
-          labelBuilder: (categories) =>
-              l10n.progressGroupsReady(categories.length),
+        const SizedBox(height: AppSpacing.sm),
+        TodayDhikrSummaryCard(items: dhikrItems, logs: dhikrLogs),
+
+        // ── Secondary sections grid ───────────────────────────────────────
+        const SizedBox(height: AppSpacing.lg),
+        TodaySectionLabel(
+          label: l10n.more,
+          accent: tokens.textSecondary,
+          icon: Icons.apps_outlined,
         ),
-        const SizedBox(height: AppSpacing.md),
-        TodayAsyncSummaryCard(
-          value: gunahCategories,
-          icon: Icons.lock_outline,
-          color: tokens.warning,
-          title: l10n.privateReflectionCategories,
-          labelBuilder: (categories) =>
-              l10n.positiveTrackingGroupsReady(categories.length),
+        const SizedBox(height: AppSpacing.sm),
+        TodaySecondaryGrid(
+          readingCategories: readingCategories,
+          duaCategories: duaCategories,
+          reflectionCategories: gunahCategories,
         ),
+
+        // ── Motivational insight ──────────────────────────────────────────
+        const SizedBox(height: AppSpacing.lg),
+        const TodayInsightCard(),
         const SizedBox(height: AppSpacing.xl),
-        TodayPrayerPreview(prayerLogs: prayerLogs),
       ],
     );
   }
