@@ -40,6 +40,7 @@ enum AppRoute {
   reading('/reading', AppSection.reading),
   dua('/dua', AppSection.dua),
   reflection('/reflection', AppSection.reflection),
+  stats('/stats', AppSection.stats),
   reports('/reports', AppSection.reports),
   settings('/settings', AppSection.settings),
   reminders('/reminders', AppSection.reminders),

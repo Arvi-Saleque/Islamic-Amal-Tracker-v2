@@ -10,6 +10,7 @@ import '../../prayer/presentation/prayer_screen.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../routines/presentation/routines_screen.dart';
+import '../../stats/presentation/stats_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
 import '../../tracker/presentation/reading_screen.dart';
@@ -49,6 +50,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.reflection) {
       return const ReflectionScreen();
+    }
+    if (section == AppSection.stats) {
+      return const StatsScreen();
     }
     if (section == AppSection.reports) {
       return const ReportsScreen();

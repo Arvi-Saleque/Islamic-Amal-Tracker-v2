@@ -20,6 +20,7 @@ const _moreSections = <AppSection>[
   AppSection.reading,
   AppSection.dua,
   AppSection.reflection,
+  AppSection.stats,
   AppSection.reports,
   AppSection.reminders,
   AppSection.routines,
