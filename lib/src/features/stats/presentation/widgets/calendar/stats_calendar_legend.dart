@@ -7,24 +7,35 @@ class StatsCalendarLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.sm,
       children: [
-        _LegendItem(label: 'Done', color: tokens.successColor),
-        const SizedBox(width: AppSpacing.sm),
+        _LegendItem(label: 'Empty', color: tokens.cardBackgroundSoft),
+        _LegendItem(label: 'Logged', color: tokens.dividerColor),
         _LegendItem(label: 'Partial', color: tokens.warningColor),
-        const SizedBox(width: AppSpacing.sm),
-        _LegendItem(label: 'Missed', color: tokens.dangerColor),
+        _LegendItem(label: 'Completed', color: tokens.successColor),
+        _LegendItem(
+          label: 'Perfect',
+          color: tokens.successColor,
+          isPerfect: true,
+        ),
       ],
     );
   }
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.label, required this.color});
+  const _LegendItem({
+    required this.label,
+    required this.color,
+    this.isPerfect = false,
+  });
 
   final String label;
   final Color color;
+  final bool isPerfect;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +50,17 @@ class _LegendItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(AppRadius.badge),
+            border: isPerfect
+                ? Border.all(color: tokens.warningColor, width: 1.5)
+                : null,
+            boxShadow: isPerfect
+                ? [
+                    BoxShadow(
+                      color: tokens.warningColor.withValues(alpha: 0.4),
+                      blurRadius: 4,
+                    ),
+                  ]
+                : null,
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
