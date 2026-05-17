@@ -33,6 +33,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
             ))
             .getSingleOrNull();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
+    final effectiveTargetValue = targetValue ?? snapshot.targetValue;
 
     if (existing == null) {
       await _database
@@ -49,7 +50,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
-              snapshotTargetValue: Value(snapshot.targetValue),
+              snapshotTargetValue: Value(effectiveTargetValue),
               snapshotUnit: Value(snapshot.unit),
               snapshotItemIconKey: Value(snapshot.iconKey),
               snapshotItemColorToken: Value(snapshot.colorToken),
@@ -57,14 +58,14 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               categoryNameSnapshot: Value(snapshot.categoryName),
               iconKeySnapshot: Value(snapshot.iconKey),
               colorTokenSnapshot: Value(snapshot.colorToken),
-              targetValueSnapshot: Value(snapshot.targetValue),
+              targetValueSnapshot: Value(effectiveTargetValue),
               unitSnapshot: Value(snapshot.unit),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               loggedAt: Value(now),
               completedAt: Value(
                 _isCompletedValue(
                       completedValue: safeCompletedValue,
-                      targetValue: targetValue,
+                      targetValue: effectiveTargetValue,
                     )
                     ? now
                     : null,
@@ -118,10 +119,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           existing.snapshotTrackerType,
           snapshot.trackerType,
         ),
-        snapshotTargetValue: _snapshotValueIfMissing(
-          existing.snapshotTargetValue,
-          snapshot.targetValue,
-        ),
+        snapshotTargetValue: Value(targetValue ?? snapshot.targetValue),
         snapshotUnit: _snapshotValueIfMissing(
           existing.snapshotUnit,
           snapshot.unit,
@@ -150,10 +148,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           existing.colorTokenSnapshot,
           snapshot.colorToken,
         ),
-        targetValueSnapshot: _snapshotValueIfMissing(
-          existing.targetValueSnapshot,
-          snapshot.targetValue,
-        ),
+        targetValueSnapshot: Value(targetValue ?? snapshot.targetValue),
         unitSnapshot: _snapshotValueIfMissing(
           existing.unitSnapshot,
           snapshot.unit,
@@ -166,7 +161,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
         completedAt: Value(
           _isCompletedValue(
                 completedValue: safeCompletedValue,
-                targetValue: targetValue ?? existing.targetValue,
+                targetValue: targetValue ?? snapshot.targetValue,
               )
               ? existing.completedAt ?? now
               : null,

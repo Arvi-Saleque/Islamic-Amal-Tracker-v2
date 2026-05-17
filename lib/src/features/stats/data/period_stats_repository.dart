@@ -268,13 +268,14 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
 }
 
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
-  return record.completedAt != null ||
-      record.fardStatus == 'prayed' ||
+  if (record.isJumuah) {
+    return record.jumuahStatus == 'prayed_jumuah' ||
+        record.jumuahStatus == 'prayed_dhuhr_instead' ||
+        record.jumuahStatus == 'excused';
+  }
+  return record.fardStatus == 'prayed' ||
       record.fardStatus == 'kaza' ||
-      record.fardStatus == 'excused' ||
-      record.jumuahStatus == 'prayed_jumuah' ||
-      record.jumuahStatus == 'prayed_dhuhr_instead' ||
-      record.jumuahStatus == 'excused';
+      record.fardStatus == 'excused';
 }
 
 double _ratio(num completed, num target) {

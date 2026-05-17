@@ -76,6 +76,55 @@ void main() {
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
   });
 
+  test('sets daily amal partial progress with snapshots', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Study hadith',
+      trackerType: TrackerType.counter,
+      targetValue: 5,
+      unit: 'pages',
+      iconKey: 'menu_book',
+      colorToken: 'amal',
+    );
+
+    await repository.setDailyAmalProgress(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      completedValue: 3,
+      note: 'After Fajr',
+    );
+
+    var logs = await database.select(database.dailyAmalLogs).get();
+
+    expect(logs.single.completedValue, 3);
+    expect(logs.single.targetValueSnapshot, 5);
+    expect(logs.single.snapshotTargetValue, 5);
+    expect(logs.single.unitSnapshot, 'pages');
+    expect(logs.single.snapshotUnit, 'pages');
+    expect(logs.single.isCompleted, isFalse);
+    expect(logs.single.completedAt, isNull);
+    expect(logs.single.note, 'After Fajr');
+    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+
+    await repository.setDailyAmalProgress(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      completedValue: 5,
+    );
+
+    logs = await database.select(database.dailyAmalLogs).get();
+
+    expect(logs.single.completedValue, 5);
+    expect(logs.single.isCompleted, isTrue);
+    expect(logs.single.completedAt, isNotNull);
+    expect(logs.single.note, 'After Fajr');
+    expect(logs.single.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
   test('adds a dua to Daily Amal with source metadata', () async {
     final dua = (await database.select(database.duaEntries).get()).first;
 
@@ -224,6 +273,39 @@ void main() {
     expect(logs.single.note, isNull);
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
   });
+
+  test(
+    'uses tracker target snapshot for reading progress completion',
+    () async {
+      final category = (await repository.getCategories(
+        TrackerSection.reading,
+      )).first;
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.reading,
+        categoryId: category.id,
+        title: 'Read tafsir',
+        trackerType: TrackerType.readingProgress,
+        targetValue: 4,
+        unit: ReadingUnit.pages.value,
+        iconKey: 'menu_book',
+        colorToken: 'dua',
+      );
+
+      await repository.setReadingProgress(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        readingType: ReadingType.islamicBook,
+        completedValue: 4,
+        unit: ReadingUnit.pages,
+      );
+
+      final logs = await database.select(database.readingLogs).get();
+
+      expect(logs.single.targetValueSnapshot, 4);
+      expect(logs.single.snapshotTargetValue, 4);
+      expect(logs.single.completedAt, isNotNull);
+    },
+  );
 
   test('sets private reflection status and clamps resistance count', () async {
     final category = (await repository.getCategories(

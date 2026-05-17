@@ -14,9 +14,31 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     required DateTime date,
     required bool isCompleted,
   }) async {
+    await setDailyAmalProgress(
+      trackerItemId: trackerItemId,
+      date: date,
+      completedValue: isCompleted ? 1.0 : 0.0,
+    );
+  }
+
+  Future<void> setDailyAmalProgress({
+    required String trackerItemId,
+    required DateTime date,
+    required double completedValue,
+    double? targetValue,
+    String? unit,
+    String? note,
+  }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
+    final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
+    final effectiveTargetValue = targetValue ?? snapshot.targetValue;
+    final effectiveUnit = unit ?? snapshot.unit;
+    final normalizedNote = _blankToNull(note);
+    final isCompleted = effectiveTargetValue != null && effectiveTargetValue > 0
+        ? safeCompletedValue >= effectiveTargetValue
+        : safeCompletedValue > 0;
     final existing =
         await (_database.select(_database.dailyAmalLogs)..where(
               (log) =>
@@ -40,13 +62,13 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
               snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
               snapshotTrackerType: Value(snapshot.trackerType),
-              snapshotTargetValue: Value(snapshot.targetValue),
-              snapshotUnit: Value(snapshot.unit),
+              snapshotTargetValue: Value(effectiveTargetValue),
+              snapshotUnit: Value(effectiveUnit),
               snapshotItemIconKey: Value(snapshot.iconKey),
               snapshotItemColorToken: Value(snapshot.colorToken),
-              completedValue: Value(isCompleted ? 1.0 : 0.0),
-              targetValueSnapshot: Value(snapshot.targetValue),
-              unitSnapshot: Value(snapshot.unit),
+              completedValue: Value(safeCompletedValue),
+              targetValueSnapshot: Value(effectiveTargetValue),
+              unitSnapshot: Value(effectiveUnit),
               trackerTypeSnapshot: Value(snapshot.trackerType),
               itemTitleSnapshot: Value(snapshot.itemTitle),
               categoryNameSnapshot: Value(snapshot.categoryName),
@@ -55,6 +77,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               loggedAt: Value(now),
               completedAt: Value(isCompleted ? now : null),
               isCompleted: Value(isCompleted),
+              note: Value(normalizedNote),
               syncStatus: Value(SyncStatus.pendingCreate.value),
               createdAt: now,
               updatedAt: now,
@@ -95,14 +118,8 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
           existing.snapshotTrackerType,
           snapshot.trackerType,
         ),
-        snapshotTargetValue: _snapshotValueIfMissing(
-          existing.snapshotTargetValue,
-          snapshot.targetValue,
-        ),
-        snapshotUnit: _snapshotValueIfMissing(
-          existing.snapshotUnit,
-          snapshot.unit,
-        ),
+        snapshotTargetValue: Value(effectiveTargetValue),
+        snapshotUnit: Value(effectiveUnit),
         snapshotItemIconKey: _snapshotValueIfMissing(
           existing.snapshotItemIconKey,
           snapshot.iconKey,
@@ -111,15 +128,9 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
           existing.snapshotItemColorToken,
           snapshot.colorToken,
         ),
-        completedValue: Value(isCompleted ? 1.0 : 0.0),
-        targetValueSnapshot: _snapshotValueIfMissing(
-          existing.targetValueSnapshot,
-          snapshot.targetValue,
-        ),
-        unitSnapshot: _snapshotValueIfMissing(
-          existing.unitSnapshot,
-          snapshot.unit,
-        ),
+        completedValue: Value(safeCompletedValue),
+        targetValueSnapshot: Value(effectiveTargetValue),
+        unitSnapshot: Value(effectiveUnit),
         trackerTypeSnapshot: _snapshotValueIfMissing(
           existing.trackerTypeSnapshot,
           snapshot.trackerType,
@@ -140,9 +151,10 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
           existing.colorTokenSnapshot,
           snapshot.colorToken,
         ),
-        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+        loggedAt: Value(now),
         completedAt: Value(isCompleted ? existing.completedAt ?? now : null),
         isCompleted: Value(isCompleted),
+        note: note == null ? const Value.absent() : Value(normalizedNote),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),

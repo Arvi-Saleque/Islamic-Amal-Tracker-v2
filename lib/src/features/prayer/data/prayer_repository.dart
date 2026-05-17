@@ -191,7 +191,6 @@ class PrayerRepository {
       PrayerLogsCompanion(
         sunnahBeforeStatus: Value(status.value),
         loggedAt: Value(now),
-        completedAt: Value(_isCompletedSunnahStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
@@ -209,7 +208,6 @@ class PrayerRepository {
       PrayerLogsCompanion(
         sunnahAfterStatus: Value(status.value),
         loggedAt: Value(now),
-        completedAt: Value(_isCompletedSunnahStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
@@ -227,7 +225,6 @@ class PrayerRepository {
       PrayerLogsCompanion(
         witrStatus: Value(status.value),
         loggedAt: Value(now),
-        completedAt: Value(_isCompletedWitrStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
@@ -279,14 +276,6 @@ bool _isCompletedFardStatus(FardStatus status) {
   return status == FardStatus.prayed ||
       status == FardStatus.kaza ||
       status == FardStatus.excused;
-}
-
-bool _isCompletedSunnahStatus(SunnahStatus status) {
-  return status == SunnahStatus.prayed;
-}
-
-bool _isCompletedWitrStatus(WitrStatus status) {
-  return status == WitrStatus.prayed;
 }
 
 bool _isCompletedJumuahStatus(JumuahStatus status) {
