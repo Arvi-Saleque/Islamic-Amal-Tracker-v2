@@ -2213,6 +2213,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get close;
+
+  /// No description provided for @statsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats & Progress'**
+  String get statsLabel;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily, weekly, monthly and calendar insights'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsModeToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get statsModeToday;
+
+  /// No description provided for @statsModeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get statsModeWeek;
+
+  /// No description provided for @statsModeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get statsModeMonth;
+
+  /// No description provided for @statsModeCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get statsModeCalendar;
+
+  /// No description provided for @statsCalendarProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar Progress'**
+  String get statsCalendarProgress;
+
+  /// No description provided for @statsCalendarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to reflect on it'**
+  String get statsCalendarSubtitle;
+
+  /// No description provided for @statsMonthlySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A calm monthly consistency view'**
+  String get statsMonthlySubtitle;
+
+  /// No description provided for @statsOverallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Progress'**
+  String get statsOverallProgress;
+
+  /// No description provided for @statsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statsCompleted;
+
+  /// No description provided for @statsPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get statsPartial;
+
+  /// No description provided for @statsMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get statsMissed;
+
+  /// No description provided for @statsNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get statsNotMarked;
+
+  /// No description provided for @statsLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get statsLogged;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get statsEmpty;
+
+  /// No description provided for @statsPerfectDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect day'**
+  String get statsPerfectDay;
+
+  /// No description provided for @statsProductiveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Productive day'**
+  String get statsProductiveDay;
+
+  /// No description provided for @statsPartialDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial day'**
+  String get statsPartialDay;
+
+  /// No description provided for @statsLoggedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged day'**
+  String get statsLoggedDay;
+
+  /// No description provided for @statsEmptyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty day'**
+  String get statsEmptyDay;
+
+  /// No description provided for @statsNoRecordsForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No records for this day'**
+  String get statsNoRecordsForDay;
+
+  /// No description provided for @statsCalendarGrowthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your calendar will grow as you track your daily amal'**
+  String get statsCalendarGrowthHint;
 }
 
 class _AppLocalizationsDelegate

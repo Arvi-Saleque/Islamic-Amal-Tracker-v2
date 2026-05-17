@@ -1158,4 +1158,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get close => 'Close';
+
+  @override
+  String get statsLabel => 'Stats & Progress';
+
+  @override
+  String get statsSubtitle => 'Daily, weekly, monthly and calendar insights';
+
+  @override
+  String get statsModeToday => 'Today';
+
+  @override
+  String get statsModeWeek => 'Week';
+
+  @override
+  String get statsModeMonth => 'Month';
+
+  @override
+  String get statsModeCalendar => 'Calendar';
+
+  @override
+  String get statsCalendarProgress => 'Calendar Progress';
+
+  @override
+  String get statsCalendarSubtitle => 'Tap a day to reflect on it';
+
+  @override
+  String get statsMonthlySubtitle => 'A calm monthly consistency view';
+
+  @override
+  String get statsOverallProgress => 'Overall Progress';
+
+  @override
+  String get statsCompleted => 'Completed';
+
+  @override
+  String get statsPartial => 'Partial';
+
+  @override
+  String get statsMissed => 'Missed';
+
+  @override
+  String get statsNotMarked => 'Not marked';
+
+  @override
+  String get statsLogged => 'Logged';
+
+  @override
+  String get statsEmpty => 'Empty';
+
+  @override
+  String get statsPerfectDay => 'Perfect day';
+
+  @override
+  String get statsProductiveDay => 'Productive day';
+
+  @override
+  String get statsPartialDay => 'Partial day';
+
+  @override
+  String get statsLoggedDay => 'Logged day';
+
+  @override
+  String get statsEmptyDay => 'Empty day';
+
+  @override
+  String get statsNoRecordsForDay => 'No records for this day';
+
+  @override
+  String get statsCalendarGrowthHint =>
+      'Your calendar will grow as you track your daily amal';
 }

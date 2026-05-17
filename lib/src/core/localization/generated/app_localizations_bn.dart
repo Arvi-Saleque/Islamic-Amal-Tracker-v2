@@ -1156,4 +1156,74 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get close => 'বন্ধ করুন';
+
+  @override
+  String get statsLabel => 'পরিসংখ্যান ও অগ্রগতি';
+
+  @override
+  String get statsSubtitle => 'দৈনিক, সাপ্তাহিক, মাসিক ও ক্যালেন্ডার বিশ্লেষণ';
+
+  @override
+  String get statsModeToday => 'আজ';
+
+  @override
+  String get statsModeWeek => 'সপ্তাহ';
+
+  @override
+  String get statsModeMonth => 'মাস';
+
+  @override
+  String get statsModeCalendar => 'ক্যালেন্ডার';
+
+  @override
+  String get statsCalendarProgress => 'ক্যালেন্ডার অগ্রগতি';
+
+  @override
+  String get statsCalendarSubtitle => 'একটি দিন ট্যাপ করুন প্রতিফলন দেখতে';
+
+  @override
+  String get statsMonthlySubtitle => 'মাসিক ধারাবাহিকতার একটি শান্ত দৃশ্য';
+
+  @override
+  String get statsOverallProgress => 'সার্বিক অগ্রগতি';
+
+  @override
+  String get statsCompleted => 'সম্পন্ন';
+
+  @override
+  String get statsPartial => 'আংশিক';
+
+  @override
+  String get statsMissed => 'মিস হয়েছে';
+
+  @override
+  String get statsNotMarked => 'চিহ্নিত নয়';
+
+  @override
+  String get statsLogged => 'নথিভুক্ত';
+
+  @override
+  String get statsEmpty => 'খালি';
+
+  @override
+  String get statsPerfectDay => 'নিখুঁত দিন';
+
+  @override
+  String get statsProductiveDay => 'উৎপাদনশীল দিন';
+
+  @override
+  String get statsPartialDay => 'আংশিক দিন';
+
+  @override
+  String get statsLoggedDay => 'নথিভুক্ত দিন';
+
+  @override
+  String get statsEmptyDay => 'খালি দিন';
+
+  @override
+  String get statsNoRecordsForDay => 'এই দিনের কোনো রেকর্ড নেই';
+
+  @override
+  String get statsCalendarGrowthHint =>
+      'আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে';
 }
