@@ -6,6 +6,7 @@ import '../core/localization/locale_controller.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/prayer/data/prayer_notification_scheduler.dart';
+import '../features/stats/data/stats_repository_provider.dart';
 import 'app_router.dart';
 
 class AmalTrackerApp extends ConsumerWidget {
@@ -20,6 +21,7 @@ class AmalTrackerApp extends ConsumerWidget {
     // Trigger rolling-window prayer notification scheduling on app start.
     // Uses watch so it re-runs if prayer settings change during the session.
     ref.watch(prayerWindowScheduleProvider);
+    ref.watch(statsSnapshotBackfillProvider);
 
     return MaterialApp.router(
       title: 'Amal Tracker',
