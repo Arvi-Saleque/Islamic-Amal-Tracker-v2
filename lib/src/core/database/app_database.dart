@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +80,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await _addStatsCalendarColumns(migrator, addKazaColumns: from >= 4);
         await _backfillStatsCalendarSnapshots();
+        await _createStatsIndexes();
+      }
+      if (from < 10) {
         await _createStatsIndexes();
       }
     },
@@ -510,6 +513,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _createStatsIndexes() async {
     const statements = [
       'CREATE INDEX IF NOT EXISTS idx_prayer_logs_prayer_date ON prayer_logs(prayer_date)',
+      'CREATE INDEX IF NOT EXISTS idx_prayer_logs_prayer_date_name ON prayer_logs(prayer_date, prayer_name)',
       'CREATE INDEX IF NOT EXISTS idx_prayer_logs_date_state ON prayer_logs(prayer_date, is_archived, deleted_at)',
       'CREATE INDEX IF NOT EXISTS idx_daily_amal_logs_log_date ON daily_amal_logs(log_date)',
       'CREATE INDEX IF NOT EXISTS idx_daily_amal_logs_date_deleted ON daily_amal_logs(log_date, deleted_at)',
@@ -524,6 +528,7 @@ class AppDatabase extends _$AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_gunah_logs_date_deleted ON gunah_logs(log_date, deleted_at)',
       'CREATE INDEX IF NOT EXISTS idx_gunah_logs_item_date ON gunah_logs(tracker_item_id, log_date)',
       'CREATE INDEX IF NOT EXISTS idx_kaza_logs_log_date ON kaza_logs(log_date)',
+      'CREATE INDEX IF NOT EXISTS idx_kaza_logs_prayer_date ON kaza_logs(prayer_name, log_date)',
       'CREATE INDEX IF NOT EXISTS idx_tracker_items_section_archived ON tracker_items(section, is_archived)',
       'CREATE INDEX IF NOT EXISTS idx_tracker_categories_section_archived ON tracker_categories(section, is_archived)',
     ];
