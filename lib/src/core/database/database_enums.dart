@@ -181,3 +181,24 @@ enum ReminderTone {
 
   final String value;
 }
+
+enum RoutineSlot {
+  afterFajr('after_fajr'),
+  morning('morning'),
+  afterAsr('after_asr'),
+  afterMaghrib('after_maghrib'),
+  beforeSleep('before_sleep'),
+  friday('friday');
+
+  const RoutineSlot(this.value);
+
+  final String value;
+
+  static RoutineSlot? fromValue(String? value) {
+    if (value == null) return null;
+    for (final slot in RoutineSlot.values) {
+      if (slot.value == value) return slot;
+    }
+    return null;
+  }
+}

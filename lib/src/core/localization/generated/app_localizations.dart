@@ -2088,6 +2088,96 @@ abstract class AppLocalizations {
   /// **'Add reminders from any amal, dhikr, reading, or dua item.'**
   String get noRemindersDescription;
 
+  /// No description provided for @routines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get routines;
+
+  /// No description provided for @routinesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize your amal by time of day.'**
+  String get routinesSubtitle;
+
+  /// No description provided for @noRoutinesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in any routine'**
+  String get noRoutinesYet;
+
+  /// No description provided for @noRoutinesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open any amal, dhikr, or reading item and assign it to a routine slot.'**
+  String get noRoutinesDescription;
+
+  /// No description provided for @routineSlotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine slot'**
+  String get routineSlotLabel;
+
+  /// No description provided for @routineSlotNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get routineSlotNone;
+
+  /// No description provided for @routineSlotAfterFajr.
+  ///
+  /// In en, this message translates to:
+  /// **'After Fajr'**
+  String get routineSlotAfterFajr;
+
+  /// No description provided for @routineSlotMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get routineSlotMorning;
+
+  /// No description provided for @routineSlotAfterAsr.
+  ///
+  /// In en, this message translates to:
+  /// **'After Asr'**
+  String get routineSlotAfterAsr;
+
+  /// No description provided for @routineSlotAfterMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'After Maghrib'**
+  String get routineSlotAfterMaghrib;
+
+  /// No description provided for @routineSlotBeforeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Sleep'**
+  String get routineSlotBeforeSleep;
+
+  /// No description provided for @routineSlotFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get routineSlotFriday;
+
+  /// No description provided for @assignToRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to routine'**
+  String get assignToRoutine;
+
+  /// No description provided for @routineSlotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {slot}'**
+  String routineSlotAssigned(String slot);
+
+  /// No description provided for @routineSlotRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from routine'**
+  String get routineSlotRemoved;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:

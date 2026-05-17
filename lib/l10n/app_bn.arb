@@ -531,6 +531,26 @@
   "remindersSubtitle": "আপনার সব নোটিফিকেশন একজায়গায়।",
   "noRemindersYet": "কোনো রিমাইন্ডার নেই",
   "noRemindersDescription": "যেকোনো আমল, যিকর, পাঠ বা দোয়া থেকে রিমাইন্ডার যোগ করুন।",
+  "routines": "রুটিন",
+  "routinesSubtitle": "দিনের সময় অনুযায়ী আমল সাজান।",
+  "noRoutinesYet": "কোনো রুটিনে আইটেম নেই",
+  "noRoutinesDescription": "যেকোনো আমল, যিকর বা পাঠে গিয়ে একটি রুটিন স্লট বরাদ্দ করুন।",
+  "routineSlotLabel": "রুটিন স্লট",
+  "routineSlotNone": "কোনোটি নয়",
+  "routineSlotAfterFajr": "ফজরের পরে",
+  "routineSlotMorning": "সকাল",
+  "routineSlotAfterAsr": "আসরের পরে",
+  "routineSlotAfterMaghrib": "মাগরিবের পরে",
+  "routineSlotBeforeSleep": "ঘুমানোর আগে",
+  "routineSlotFriday": "জুমার দিন",
+  "assignToRoutine": "রুটিনে যোগ করুন",
+  "routineSlotAssigned": "{slot}-এ যোগ করা হয়েছে",
+  "@routineSlotAssigned": {
+    "placeholders": {
+      "slot": { "type": "String" }
+    }
+  },
+  "routineSlotRemoved": "রুটিন থেকে সরানো হয়েছে",
   "more": "আরও",
   "moreSections": "অন্যান্য সেকশন",
   "moreSectionsSubtitle": "ট্র্যাকারের অন্যান্য অংশে দ্রুত যান।",

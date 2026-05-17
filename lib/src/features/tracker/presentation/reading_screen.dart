@@ -11,6 +11,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
+import '../../routines/presentation/routines_screen.dart';
 import '../data/tracker_repository.dart';
 
 final selectedReadingDateProvider =
@@ -478,6 +479,20 @@ class _ReadingItemMenu extends StatelessWidget {
                 reminder: reminder,
               ),
             );
+          case _ReadingItemAction.routine:
+            if (!context.mounted) return;
+            final result = await showRoutineSlotPickerDialog(
+              context: context,
+              currentSlot: RoutineSlot.fromValue(item.routineSlot),
+            );
+            if (result != null && context.mounted) {
+              await ProviderScope.containerOf(context, listen: false)
+                  .read(trackerRepositoryProvider)
+                  .updateTrackerItemRoutineSlot(
+                    trackerItemId: item.id,
+                    slot: result.slot,
+                  );
+            }
           case _ReadingItemAction.remove:
             final confirmed = await _showConfirmDialog(
               context: context,
@@ -499,6 +514,10 @@ class _ReadingItemMenu extends StatelessWidget {
           child: Text(l10n.reminder),
         ),
         PopupMenuItem(
+          value: _ReadingItemAction.routine,
+          child: Text(l10n.assignToRoutine),
+        ),
+        PopupMenuItem(
           value: _ReadingItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -507,7 +526,7 @@ class _ReadingItemMenu extends StatelessWidget {
   }
 }
 
-enum _ReadingItemAction { edit, reminder, remove }
+enum _ReadingItemAction { edit, reminder, routine, remove }
 
 class AddEditReadingSheet extends ConsumerStatefulWidget {
   const AddEditReadingSheet({super.key, this.item});

@@ -12,6 +12,7 @@ import '../../prayer/presentation/prayer_screen.dart';
 import '../../prayer/presentation/prayer_time_settings_panel.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
+import '../../routines/presentation/routines_screen.dart';
 import '../../tracker/presentation/daily_amal_screen.dart';
 import '../../tracker/presentation/dhikr_screen.dart';
 import '../../tracker/presentation/reflection_screen.dart';
@@ -51,6 +52,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.reminders) {
       return const RemindersScreen();
+    }
+    if (section == AppSection.routines) {
+      return const RoutinesScreen();
     }
 
     final l10n = AppLocalizations.of(context);
@@ -378,7 +382,8 @@ enum AppSection {
   reflection,
   reports,
   settings,
-  reminders;
+  reminders,
+  routines;
 
   IconData get icon {
     return switch (this) {
@@ -392,6 +397,7 @@ enum AppSection {
       AppSection.reports => Icons.insights_outlined,
       AppSection.settings => Icons.settings_outlined,
       AppSection.reminders => Icons.notifications_outlined,
+      AppSection.routines => Icons.view_timeline_outlined,
     };
   }
 
@@ -407,6 +413,7 @@ enum AppSection {
       AppSection.reports => Icons.insights,
       AppSection.settings => Icons.settings,
       AppSection.reminders => Icons.notifications_rounded,
+      AppSection.routines => Icons.view_timeline_rounded,
     };
   }
 
@@ -422,6 +429,7 @@ enum AppSection {
       AppSection.reports => l10n.reports,
       AppSection.settings => l10n.settings,
       AppSection.reminders => l10n.reminders,
+      AppSection.routines => l10n.routines,
     };
   }
 
@@ -437,6 +445,7 @@ enum AppSection {
       AppSection.reports => l10n.reportsSubtitle,
       AppSection.settings => l10n.settingsSubtitle,
       AppSection.reminders => l10n.remindersSubtitle,
+      AppSection.routines => l10n.routinesSubtitle,
     };
   }
 
@@ -452,6 +461,7 @@ enum AppSection {
       AppSection.reports => tokens.reportsAccent,
       AppSection.settings => tokens.settingsAccent,
       AppSection.reminders => tokens.settingsAccent,
+      AppSection.routines => tokens.amal,
     };
   }
 }

@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
+import '../../routines/presentation/routines_screen.dart';
 import '../data/tracker_repository.dart';
 
 final selectedDhikrDateProvider =
@@ -700,6 +701,20 @@ class _DhikrItemMenu extends StatelessWidget {
                 reminder: reminder,
               ),
             );
+          case _DhikrItemAction.routine:
+            if (!context.mounted) return;
+            final result = await showRoutineSlotPickerDialog(
+              context: context,
+              currentSlot: RoutineSlot.fromValue(item.routineSlot),
+            );
+            if (result != null && context.mounted) {
+              await ProviderScope.containerOf(context, listen: false)
+                  .read(trackerRepositoryProvider)
+                  .updateTrackerItemRoutineSlot(
+                    trackerItemId: item.id,
+                    slot: result.slot,
+                  );
+            }
           case _DhikrItemAction.remove:
             final confirmed = await _showConfirmDialog(
               context: context,
@@ -721,6 +736,10 @@ class _DhikrItemMenu extends StatelessWidget {
           child: Text(l10n.reminder),
         ),
         PopupMenuItem(
+          value: _DhikrItemAction.routine,
+          child: Text(l10n.assignToRoutine),
+        ),
+        PopupMenuItem(
           value: _DhikrItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -729,7 +748,7 @@ class _DhikrItemMenu extends StatelessWidget {
   }
 }
 
-enum _DhikrItemAction { edit, reminder, remove }
+enum _DhikrItemAction { edit, reminder, routine, remove }
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});

@@ -42,7 +42,8 @@ enum AppRoute {
   reflection('/reflection', AppSection.reflection),
   reports('/reports', AppSection.reports),
   settings('/settings', AppSection.settings),
-  reminders('/reminders', AppSection.reminders);
+  reminders('/reminders', AppSection.reminders),
+  routines('/routines', AppSection.routines);
 
   const AppRoute(this.path, this.section);
 

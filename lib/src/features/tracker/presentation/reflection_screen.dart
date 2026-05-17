@@ -11,6 +11,7 @@ import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
+import '../../routines/presentation/routines_screen.dart';
 import '../data/tracker_repository.dart';
 
 final selectedReflectionDateProvider =
@@ -440,6 +441,20 @@ class _ReflectionItemMenu extends StatelessWidget {
                 reminder: reminder,
               ),
             );
+          case _ReflectionItemAction.routine:
+            if (!context.mounted) return;
+            final result = await showRoutineSlotPickerDialog(
+              context: context,
+              currentSlot: RoutineSlot.fromValue(item.routineSlot),
+            );
+            if (result != null && context.mounted) {
+              await ProviderScope.containerOf(context, listen: false)
+                  .read(trackerRepositoryProvider)
+                  .updateTrackerItemRoutineSlot(
+                    trackerItemId: item.id,
+                    slot: result.slot,
+                  );
+            }
           case _ReflectionItemAction.remove:
             final confirmed = await _showConfirmDialog(
               context: context,
@@ -464,6 +479,10 @@ class _ReflectionItemMenu extends StatelessWidget {
           child: Text(l10n.reminder),
         ),
         PopupMenuItem(
+          value: _ReflectionItemAction.routine,
+          child: Text(l10n.assignToRoutine),
+        ),
+        PopupMenuItem(
           value: _ReflectionItemAction.remove,
           child: Text(l10n.archive),
         ),
@@ -472,7 +491,7 @@ class _ReflectionItemMenu extends StatelessWidget {
   }
 }
 
-enum _ReflectionItemAction { edit, reminder, remove }
+enum _ReflectionItemAction { edit, reminder, routine, remove }
 
 class AddEditReflectionSheet extends ConsumerStatefulWidget {
   const AddEditReflectionSheet({super.key, this.item});

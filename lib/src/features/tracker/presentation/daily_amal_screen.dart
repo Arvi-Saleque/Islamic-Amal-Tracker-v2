@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/reminder_sheet.dart';
+import '../../routines/presentation/routines_screen.dart';
 import '../data/tracker_repository.dart';
 
 final dailyAmalBootstrapProvider = FutureProvider<void>((ref) async {
@@ -550,6 +551,48 @@ class _TimelineAmalItem extends StatelessWidget {
 
 enum _DailyAmalItemAction { edit, reminder, remove }
 
+class _RoutineSlotRow extends StatelessWidget {
+  const _RoutineSlotRow({required this.slot, required this.onTap});
+  final RoutineSlot? slot;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final label = slot != null
+        ? routineSlotLabel(l10n, slot!)
+        : l10n.routineSlotNone;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            const Icon(Icons.schedule_outlined),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.routineSlotLabel,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          )),
+                  Text(label,
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Widget _buildDailyAmalProgressCard(
   BuildContext context, {
   required int completed,
@@ -716,6 +759,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   String? _selectedCategoryId;
+  RoutineSlot? _selectedRoutineSlot;
   bool _saving = false;
 
   bool get _isEditing => widget.item != null;
@@ -727,6 +771,7 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
     if (item != null) {
       _titleController.text = item.title;
       _selectedCategoryId = item.categoryId;
+      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
     }
   }
 
@@ -806,6 +851,19 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                     PremiumErrorCard(message: error.toString()),
                 loading: () => const PremiumLoadingCard(),
               ),
+              const SizedBox(height: AppSpacing.md),
+              _RoutineSlotRow(
+                slot: _selectedRoutineSlot,
+                onTap: () async {
+                  final result = await showRoutineSlotPickerDialog(
+                    context: context,
+                    currentSlot: _selectedRoutineSlot,
+                  );
+                  if (result != null) {
+                    setState(() => _selectedRoutineSlot = result.slot);
+                  }
+                },
+              ),
               const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
@@ -854,8 +912,9 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
     final repository = ref.read(trackerRepositoryProvider);
     final item = widget.item;
 
+    String newItemId;
     if (item == null) {
-      await repository.createTrackerItem(
+      newItemId = await repository.createTrackerItem(
         section: TrackerSection.dailyAmal,
         categoryId: categoryId,
         title: _titleController.text.trim(),
@@ -871,7 +930,13 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
         iconKey: item.iconKey,
         colorToken: item.colorToken,
       );
+      newItemId = item.id;
     }
+
+    await repository.updateTrackerItemRoutineSlot(
+      trackerItemId: newItemId,
+      slot: _selectedRoutineSlot,
+    );
 
     if (mounted) {
       Navigator.of(context).pop();

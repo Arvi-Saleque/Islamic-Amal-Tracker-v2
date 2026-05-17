@@ -1090,6 +1090,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add reminders from any amal, dhikr, reading, or dua item.';
 
   @override
+  String get routines => 'Routines';
+
+  @override
+  String get routinesSubtitle => 'Organize your amal by time of day.';
+
+  @override
+  String get noRoutinesYet => 'No items in any routine';
+
+  @override
+  String get noRoutinesDescription =>
+      'Open any amal, dhikr, or reading item and assign it to a routine slot.';
+
+  @override
+  String get routineSlotLabel => 'Routine slot';
+
+  @override
+  String get routineSlotNone => 'None';
+
+  @override
+  String get routineSlotAfterFajr => 'After Fajr';
+
+  @override
+  String get routineSlotMorning => 'Morning';
+
+  @override
+  String get routineSlotAfterAsr => 'After Asr';
+
+  @override
+  String get routineSlotAfterMaghrib => 'After Maghrib';
+
+  @override
+  String get routineSlotBeforeSleep => 'Before Sleep';
+
+  @override
+  String get routineSlotFriday => 'Friday';
+
+  @override
+  String get assignToRoutine => 'Assign to routine';
+
+  @override
+  String routineSlotAssigned(String slot) {
+    return 'Added to $slot';
+  }
+
+  @override
+  String get routineSlotRemoved => 'Removed from routine';
+
+  @override
   String get more => 'More';
 
   @override

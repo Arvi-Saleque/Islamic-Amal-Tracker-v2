@@ -1089,6 +1089,54 @@ class AppLocalizationsBn extends AppLocalizations {
       'যেকোনো আমল, যিকর, পাঠ বা দোয়া থেকে রিমাইন্ডার যোগ করুন।';
 
   @override
+  String get routines => 'রুটিন';
+
+  @override
+  String get routinesSubtitle => 'দিনের সময় অনুযায়ী আমল সাজান।';
+
+  @override
+  String get noRoutinesYet => 'কোনো রুটিনে আইটেম নেই';
+
+  @override
+  String get noRoutinesDescription =>
+      'যেকোনো আমল, যিকর বা পাঠে গিয়ে একটি রুটিন স্লট বরাদ্দ করুন।';
+
+  @override
+  String get routineSlotLabel => 'রুটিন স্লট';
+
+  @override
+  String get routineSlotNone => 'কোনোটি নয়';
+
+  @override
+  String get routineSlotAfterFajr => 'ফজরের পরে';
+
+  @override
+  String get routineSlotMorning => 'সকাল';
+
+  @override
+  String get routineSlotAfterAsr => 'আসরের পরে';
+
+  @override
+  String get routineSlotAfterMaghrib => 'মাগরিবের পরে';
+
+  @override
+  String get routineSlotBeforeSleep => 'ঘুমানোর আগে';
+
+  @override
+  String get routineSlotFriday => 'জুমার দিন';
+
+  @override
+  String get assignToRoutine => 'রুটিনে যোগ করুন';
+
+  @override
+  String routineSlotAssigned(String slot) {
+    return '$slot-এ যোগ করা হয়েছে';
+  }
+
+  @override
+  String get routineSlotRemoved => 'রুটিন থেকে সরানো হয়েছে';
+
+  @override
   String get more => 'আরও';
 
   @override

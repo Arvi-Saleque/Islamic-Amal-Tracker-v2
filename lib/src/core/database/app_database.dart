@@ -34,7 +34,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +57,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) {
         await migrator.addColumn(reminderRules, reminderRules.anchorPrayer);
         await migrator.addColumn(reminderRules, reminderRules.anchorOffset);
+      }
+      if (from < 7) {
+        await migrator.addColumn(trackerItems, trackerItems.routineSlot);
       }
     },
   );
@@ -172,6 +175,7 @@ class TrackerItems extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   BoolColumn get reminderEnabled =>
       boolean().withDefault(const Constant(false))();
+  TextColumn get routineSlot => text().nullable()();
   TextColumn get metadataJson => text().nullable()();
   TextColumn get syncStatus =>
       text().withDefault(Constant(SyncStatus.localOnly.value))();

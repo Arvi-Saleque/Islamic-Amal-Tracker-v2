@@ -3055,6 +3055,17 @@ class $TrackerItemsTable extends TrackerItems
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _routineSlotMeta = const VerificationMeta(
+    'routineSlot',
+  );
+  @override
+  late final GeneratedColumn<String> routineSlot = GeneratedColumn<String>(
+    'routine_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
     'metadataJson',
   );
@@ -3130,6 +3141,7 @@ class $TrackerItemsTable extends TrackerItems
     isFavorite,
     isArchived,
     reminderEnabled,
+    routineSlot,
     metadataJson,
     syncStatus,
     createdAt,
@@ -3275,6 +3287,15 @@ class $TrackerItemsTable extends TrackerItems
         ),
       );
     }
+    if (data.containsKey('routine_slot')) {
+      context.handle(
+        _routineSlotMeta,
+        routineSlot.isAcceptableOrUnknown(
+          data['routine_slot']!,
+          _routineSlotMeta,
+        ),
+      );
+    }
     if (data.containsKey('metadata_json')) {
       context.handle(
         _metadataJsonMeta,
@@ -3389,6 +3410,10 @@ class $TrackerItemsTable extends TrackerItems
         DriftSqlType.bool,
         data['${effectivePrefix}reminder_enabled'],
       )!,
+      routineSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_slot'],
+      ),
       metadataJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}metadata_json'],
@@ -3436,6 +3461,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
   final bool isFavorite;
   final bool isArchived;
   final bool reminderEnabled;
+  final String? routineSlot;
   final String? metadataJson;
   final String syncStatus;
   final DateTime createdAt;
@@ -3459,6 +3485,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     required this.isFavorite,
     required this.isArchived,
     required this.reminderEnabled,
+    this.routineSlot,
     this.metadataJson,
     required this.syncStatus,
     required this.createdAt,
@@ -3495,6 +3522,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['is_archived'] = Variable<bool>(isArchived);
     map['reminder_enabled'] = Variable<bool>(reminderEnabled);
+    if (!nullToAbsent || routineSlot != null) {
+      map['routine_slot'] = Variable<String>(routineSlot);
+    }
     if (!nullToAbsent || metadataJson != null) {
       map['metadata_json'] = Variable<String>(metadataJson);
     }
@@ -3534,6 +3564,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       isFavorite: Value(isFavorite),
       isArchived: Value(isArchived),
       reminderEnabled: Value(reminderEnabled),
+      routineSlot: routineSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routineSlot),
       metadataJson: metadataJson == null && nullToAbsent
           ? const Value.absent()
           : Value(metadataJson),
@@ -3569,6 +3602,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
+      routineSlot: serializer.fromJson<String?>(json['routineSlot']),
       metadataJson: serializer.fromJson<String?>(json['metadataJson']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -3597,6 +3631,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isArchived': serializer.toJson<bool>(isArchived),
       'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
+      'routineSlot': serializer.toJson<String?>(routineSlot),
       'metadataJson': serializer.toJson<String?>(metadataJson),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -3623,6 +3658,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     bool? isFavorite,
     bool? isArchived,
     bool? reminderEnabled,
+    Value<String?> routineSlot = const Value.absent(),
     Value<String?> metadataJson = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
@@ -3646,6 +3682,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     isFavorite: isFavorite ?? this.isFavorite,
     isArchived: isArchived ?? this.isArchived,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+    routineSlot: routineSlot.present ? routineSlot.value : this.routineSlot,
     metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
@@ -3687,6 +3724,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       reminderEnabled: data.reminderEnabled.present
           ? data.reminderEnabled.value
           : this.reminderEnabled,
+      routineSlot: data.routineSlot.present
+          ? data.routineSlot.value
+          : this.routineSlot,
       metadataJson: data.metadataJson.present
           ? data.metadataJson.value
           : this.metadataJson,
@@ -3719,6 +3759,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
           ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('routineSlot: $routineSlot, ')
           ..write('metadataJson: $metadataJson, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -3747,6 +3788,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     isFavorite,
     isArchived,
     reminderEnabled,
+    routineSlot,
     metadataJson,
     syncStatus,
     createdAt,
@@ -3774,6 +3816,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           other.isFavorite == this.isFavorite &&
           other.isArchived == this.isArchived &&
           other.reminderEnabled == this.reminderEnabled &&
+          other.routineSlot == this.routineSlot &&
           other.metadataJson == this.metadataJson &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
@@ -3799,6 +3842,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
   final Value<bool> isFavorite;
   final Value<bool> isArchived;
   final Value<bool> reminderEnabled;
+  final Value<String?> routineSlot;
   final Value<String?> metadataJson;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
@@ -3823,6 +3867,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
+    this.routineSlot = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -3848,6 +3893,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
+    this.routineSlot = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
     required DateTime createdAt,
@@ -3882,6 +3928,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
     Expression<bool>? reminderEnabled,
+    Expression<String>? routineSlot,
     Expression<String>? metadataJson,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
@@ -3907,6 +3954,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (routineSlot != null) 'routine_slot': routineSlot,
       if (metadataJson != null) 'metadata_json': metadataJson,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
@@ -3934,6 +3982,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Value<bool>? isFavorite,
     Value<bool>? isArchived,
     Value<bool>? reminderEnabled,
+    Value<String?>? routineSlot,
     Value<String?>? metadataJson,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
@@ -3959,6 +4008,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      routineSlot: routineSlot ?? this.routineSlot,
       metadataJson: metadataJson ?? this.metadataJson,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
@@ -4022,6 +4072,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     if (reminderEnabled.present) {
       map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
     }
+    if (routineSlot.present) {
+      map['routine_slot'] = Variable<String>(routineSlot.value);
+    }
     if (metadataJson.present) {
       map['metadata_json'] = Variable<String>(metadataJson.value);
     }
@@ -4063,6 +4116,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
           ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('routineSlot: $routineSlot, ')
           ..write('metadataJson: $metadataJson, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -13037,6 +13091,7 @@ typedef $$TrackerItemsTableCreateCompanionBuilder =
       Value<bool> isFavorite,
       Value<bool> isArchived,
       Value<bool> reminderEnabled,
+      Value<String?> routineSlot,
       Value<String?> metadataJson,
       Value<String> syncStatus,
       required DateTime createdAt,
@@ -13063,6 +13118,7 @@ typedef $$TrackerItemsTableUpdateCompanionBuilder =
       Value<bool> isFavorite,
       Value<bool> isArchived,
       Value<bool> reminderEnabled,
+      Value<String?> routineSlot,
       Value<String?> metadataJson,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -13268,6 +13324,11 @@ class $$TrackerItemsTableFilterComposer
 
   ColumnFilters<bool> get reminderEnabled => $composableBuilder(
     column: $table.reminderEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13509,6 +13570,11 @@ class $$TrackerItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get metadataJson => $composableBuilder(
     column: $table.metadataJson,
     builder: (column) => ColumnOrderings(column),
@@ -13626,6 +13692,11 @@ class $$TrackerItemsTableAnnotationComposer
 
   GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
     column: $table.reminderEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
     builder: (column) => column,
   );
 
@@ -13824,6 +13895,7 @@ class $$TrackerItemsTableTableManager
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -13848,6 +13920,7 @@ class $$TrackerItemsTableTableManager
                 isFavorite: isFavorite,
                 isArchived: isArchived,
                 reminderEnabled: reminderEnabled,
+                routineSlot: routineSlot,
                 metadataJson: metadataJson,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -13874,6 +13947,7 @@ class $$TrackerItemsTableTableManager
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 required DateTime createdAt,
@@ -13898,6 +13972,7 @@ class $$TrackerItemsTableTableManager
                 isFavorite: isFavorite,
                 isArchived: isArchived,
                 reminderEnabled: reminderEnabled,
+                routineSlot: routineSlot,
                 metadataJson: metadataJson,
                 syncStatus: syncStatus,
                 createdAt: createdAt,

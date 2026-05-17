@@ -531,6 +531,26 @@
   "remindersSubtitle": "All your scheduled notifications in one place.",
   "noRemindersYet": "No reminders set",
   "noRemindersDescription": "Add reminders from any amal, dhikr, reading, or dua item.",
+  "routines": "Routines",
+  "routinesSubtitle": "Organize your amal by time of day.",
+  "noRoutinesYet": "No items in any routine",
+  "noRoutinesDescription": "Open any amal, dhikr, or reading item and assign it to a routine slot.",
+  "routineSlotLabel": "Routine slot",
+  "routineSlotNone": "None",
+  "routineSlotAfterFajr": "After Fajr",
+  "routineSlotMorning": "Morning",
+  "routineSlotAfterAsr": "After Asr",
+  "routineSlotAfterMaghrib": "After Maghrib",
+  "routineSlotBeforeSleep": "Before Sleep",
+  "routineSlotFriday": "Friday",
+  "assignToRoutine": "Assign to routine",
+  "routineSlotAssigned": "Added to {slot}",
+  "@routineSlotAssigned": {
+    "placeholders": {
+      "slot": { "type": "String" }
+    }
+  },
+  "routineSlotRemoved": "Removed from routine",
   "more": "More",
   "moreSections": "More sections",
   "moreSectionsSubtitle": "Quickly jump to other parts of your tracker.",
