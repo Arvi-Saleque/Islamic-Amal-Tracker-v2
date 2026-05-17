@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_theme_tokens.dart';
+
+class PremiumBottomNavBar extends StatelessWidget {
+  const PremiumBottomNavBar({required this.items, super.key});
+
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: tokens.elevatedCardBackground,
+            borderRadius: BorderRadius.circular(tokens.bottomNavRadius),
+            border: Border.all(color: tokens.borderColor),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.10),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Row(children: items),
+          ),
+        ),
+      ),
+    );
+  }
+}
