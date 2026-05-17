@@ -1,0 +1,62 @@
+part of '../app_database.dart';
+
+class PrayerDefinitions extends Table {
+  TextColumn get id => text()();
+  TextColumn get prayerName => text()();
+  TextColumn get displayNameKey => text()();
+  IntColumn get displayOrder => integer()();
+  IntColumn get fardRakat => integer()();
+  IntColumn get sunnahBeforeRakat => integer()();
+  IntColumn get sunnahAfterRakat => integer()();
+  BoolColumn get hasWitr => boolean().withDefault(const Constant(false))();
+  IntColumn get witrRakat => integer().withDefault(const Constant(0))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(prayer_name)'];
+}
+
+class PrayerLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  DateTimeColumn get prayerDate => dateTime()();
+  TextColumn get prayerName => text()();
+  IntColumn get fardRakat => integer()();
+  TextColumn get fardStatus =>
+      text().withDefault(Constant(FardStatus.notMarked.value))();
+  TextColumn get punctualityStatus =>
+      text().withDefault(Constant(PunctualityStatus.notApplicable.value))();
+  TextColumn get jamaatStatus =>
+      text().withDefault(Constant(JamaatStatus.notApplicable.value))();
+  IntColumn get sunnahBeforeRakat => integer().withDefault(const Constant(0))();
+  TextColumn get sunnahBeforeStatus =>
+      text().withDefault(Constant(SunnahStatus.notApplicable.value))();
+  IntColumn get sunnahAfterRakat => integer().withDefault(const Constant(0))();
+  TextColumn get sunnahAfterStatus =>
+      text().withDefault(Constant(SunnahStatus.notApplicable.value))();
+  IntColumn get witrRakat => integer().withDefault(const Constant(0))();
+  TextColumn get witrStatus =>
+      text().withDefault(Constant(WitrStatus.notApplicable.value))();
+  BoolColumn get isJumuah => boolean().withDefault(const Constant(false))();
+  TextColumn get jumuahStatus =>
+      text().withDefault(Constant(JumuahStatus.notMarked.value))();
+  TextColumn get note => text().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(prayer_date, prayer_name)'];
+}

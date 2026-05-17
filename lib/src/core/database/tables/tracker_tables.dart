@@ -1,0 +1,152 @@
+part of '../app_database.dart';
+
+class TrackerCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get section => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get iconKey => text()();
+  TextColumn get colorToken => text()();
+  IntColumn get sortOrder => integer()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class TrackerItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get section => text()();
+  TextColumn get categoryId => text().references(TrackerCategories, #id)();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get trackerType => text()();
+  RealColumn get targetValue => real().nullable()();
+  TextColumn get unit => text().nullable()();
+  TextColumn get iconKey => text()();
+  TextColumn get colorToken => text()();
+  IntColumn get sortOrder => integer()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  BoolColumn get reminderEnabled =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get routineSlot => text().nullable()();
+  TextColumn get metadataJson => text().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class DailyAmalLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get trackerItemId => text().references(TrackerItems, #id)();
+  DateTimeColumn get logDate => dateTime()();
+  BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+  TextColumn get note => text().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(tracker_item_id, log_date)'];
+}
+
+class DhikrLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get trackerItemId => text().references(TrackerItems, #id)();
+  DateTimeColumn get logDate => dateTime()();
+  IntColumn get targetCount => integer().nullable()();
+  IntColumn get completedCount => integer().withDefault(const Constant(0))();
+  IntColumn get sessionCount => integer().withDefault(const Constant(0))();
+  TextColumn get note => text().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(tracker_item_id, log_date)'];
+}
+
+class ReadingLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get trackerItemId => text().references(TrackerItems, #id)();
+  DateTimeColumn get logDate => dateTime()();
+  TextColumn get readingType =>
+      text().withDefault(Constant(ReadingType.custom.value))();
+  RealColumn get targetValue => real().nullable()();
+  RealColumn get completedValue => real().withDefault(const Constant(0))();
+  TextColumn get unit =>
+      text().withDefault(Constant(ReadingUnit.custom.value))();
+  TextColumn get sourceName => text().nullable()();
+  TextColumn get startReference => text().nullable()();
+  TextColumn get endReference => text().nullable()();
+  IntColumn get durationMinutes => integer().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(tracker_item_id, log_date)'];
+}
+
+class GunahLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get remoteId => text().nullable()();
+  TextColumn get userId => text().nullable()();
+  TextColumn get trackerItemId => text().references(TrackerItems, #id)();
+  DateTimeColumn get logDate => dateTime()();
+  TextColumn get status =>
+      text().withDefault(Constant(GunahStatus.notMarked.value))();
+  IntColumn get resistanceCount => integer().nullable()();
+  TextColumn get note => text().nullable()();
+  BoolColumn get isPrivate => boolean().withDefault(const Constant(true))();
+  TextColumn get syncStatus =>
+      text().withDefault(Constant(SyncStatus.localOnly.value))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => ['UNIQUE(tracker_item_id, log_date)'];
+}
