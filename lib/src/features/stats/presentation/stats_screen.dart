@@ -22,6 +22,7 @@ part 'widgets/charts/section_progress_breakdown.dart';
 part 'widgets/charts/weekly_progress_strip.dart';
 part 'widgets/day_detail/day_amal_record_card.dart';
 part 'widgets/day_detail/day_detail_header.dart';
+part 'widgets/day_detail/day_detail_modal.dart';
 part 'widgets/day_detail/day_detail_section.dart';
 part 'widgets/day_detail/day_detail_sheet.dart';
 part 'widgets/day_detail/day_detail_summary_card.dart';
