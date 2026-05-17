@@ -115,15 +115,20 @@ class ReadingScreen extends ConsumerWidget {
                     onAddPressed: () => _showAddReadingSheet(context),
                   ),
                   error: (error, _) =>
-                      _ReadingErrorCard(message: error.toString()),
-                  loading: () => const _ReadingLoadingCard(),
+                      PremiumErrorCard(message: error.toString()),
+                  loading: () => PremiumLoadingCard(
+                    accentColor: context.tokens.readingAccent,
+                  ),
                 ),
                 error: (error, _) =>
-                    _ReadingErrorCard(message: error.toString()),
-                loading: () => const _ReadingLoadingCard(),
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => PremiumLoadingCard(
+                  accentColor: context.tokens.readingAccent,
+                ),
               ),
-              error: (error, _) => _ReadingErrorCard(message: error.toString()),
-              loading: () => const _ReadingLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () =>
+                  PremiumLoadingCard(accentColor: context.tokens.readingAccent),
             ),
           ],
         ),
@@ -173,48 +178,47 @@ class _ReadingDateSwitcher extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Row(
         children: [
-            PremiumSquareIconButton(
-              icon: Icons.chevron_left_rounded,
-              tooltip: l10n.previousDay,
-              onPressed: () =>
-                  ref.read(selectedReadingDateProvider.notifier).previousDay(),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    isToday ? l10n.today : _shortDate(date),
-                    style: textTheme.titleLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
+          PremiumSquareIconButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.previousDay,
+            onPressed: () =>
+                ref.read(selectedReadingDateProvider.notifier).previousDay(),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  isToday ? l10n.today : _shortDate(date),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _longDate(context, date),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _longDate(context, date),
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
-                  if (!isToday)
-                    TextButton(
-                      onPressed: () => ref
-                          .read(selectedReadingDateProvider.notifier)
-                          .today(),
-                      child: Text(l10n.goToToday),
-                    ),
-                ],
-              ),
+                ),
+                if (!isToday)
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(selectedReadingDateProvider.notifier).today(),
+                    child: Text(l10n.goToToday),
+                  ),
+              ],
             ),
-            PremiumSquareIconButton(
-              icon: Icons.chevron_right_rounded,
-              tooltip: l10n.nextDay,
-              onPressed: () =>
-                  ref.read(selectedReadingDateProvider.notifier).nextDay(),
-            ),
-          ],
+          ),
+          PremiumSquareIconButton(
+            icon: Icons.chevron_right_rounded,
+            tooltip: l10n.nextDay,
+            onPressed: () =>
+                ref.read(selectedReadingDateProvider.notifier).nextDay(),
+          ),
+        ],
       ),
     );
   }
@@ -239,6 +243,7 @@ class _ReadingDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
     final remindersByItemId = {
       for (final reminder in reminders) reminder.targetId: reminder,
@@ -260,7 +265,8 @@ class _ReadingDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ReadingProgressCard(
+        _buildReadingProgressCard(
+          context,
           completedValue: totalCompleted,
           targetValue: totalTarget,
           completedItems: completedItems,
@@ -268,7 +274,17 @@ class _ReadingDashboard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
-          _ReadingEmptyState(onAddPressed: onAddPressed)
+          PremiumEmptyState(
+            icon: Icons.menu_book_rounded,
+            title: l10n.noReadingItems,
+            body: l10n.addFirstReading,
+            accentColor: context.tokens.readingAccent,
+            action: FilledButton.icon(
+              onPressed: onAddPressed,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.addReading),
+            ),
+          )
         else ...[
           _ReadingListTitle(onAddPressed: onAddPressed),
           const SizedBox(height: AppSpacing.md),
@@ -288,119 +304,45 @@ class _ReadingDashboard extends StatelessWidget {
   }
 }
 
-class _ReadingProgressCard extends StatelessWidget {
-  const _ReadingProgressCard({
-    required this.completedValue,
-    required this.targetValue,
-    required this.completedItems,
-    required this.totalItems,
-  });
+Widget _buildReadingProgressCard(
+  BuildContext context, {
+  required double completedValue,
+  required double targetValue,
+  required int completedItems,
+  required int totalItems,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  final progress = targetValue == 0
+      ? 0.0
+      : (completedValue / targetValue).clamp(0.0, 1.0);
+  final percent = (progress * 100).round();
 
-  final double completedValue;
-  final double targetValue;
-  final int completedItems;
-  final int totalItems;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final progress = targetValue == 0
-        ? 0.0
-        : (completedValue / targetValue).clamp(0.0, 1.0);
-    final percent = (progress * 100).round();
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -20,
-              end: -10,
-              child: Icon(
-                Icons.auto_stories_rounded,
-                color: tokens.readingAccent.withValues(alpha: 0.06),
-                size: 128,
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    PremiumRoundBadge(
-                      icon: Icons.auto_graph_rounded,
-                      color: tokens.readingAccent,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.readingProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.readingAccent,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  _numberText(completedValue),
-                  style: textTheme.displaySmall?.copyWith(
-                    color: tokens.readingAccent,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.totalReadingToday,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PremiumProgressBar(
-                  progress: progress,
-                  color: tokens.progressFill,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    PremiumMetricChip(
-                      icon: Icons.check_circle_outline_rounded,
-                      label: l10n.completed,
-                      value: '$completedItems/$totalItems',
-                      accent: tokens.readingAccent,
-                    ),
-                    PremiumMetricChip(
-                      icon: Icons.flag_rounded,
-                      label: l10n.targetValue,
-                      value: targetValue == 0
-                          ? l10n.noTarget
-                          : _numberText(targetValue),
-                      accent: tokens.readingAccent,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-    );
-  }
+  return PremiumProgressCard(
+    title: l10n.readingProgress,
+    subtitle: l10n.totalReadingToday,
+    progress: progress,
+    icon: Icons.auto_graph_rounded,
+    accent: tokens.readingAccent,
+    valueLabel: '$percent%',
+    heroValue: _numberText(completedValue),
+    heroLabel: l10n.totalReadingToday,
+    backgroundIcon: Icons.auto_stories_rounded,
+    metrics: [
+      PremiumMetricChip(
+        icon: Icons.check_circle_outline_rounded,
+        label: l10n.completed,
+        value: '$completedItems/$totalItems',
+        accent: tokens.readingAccent,
+      ),
+      PremiumMetricChip(
+        icon: Icons.flag_rounded,
+        label: l10n.targetValue,
+        value: targetValue == 0 ? l10n.noTarget : _numberText(targetValue),
+        accent: tokens.readingAccent,
+      ),
+    ],
+  );
 }
 
 class _ReadingListTitle extends StatelessWidget {
@@ -471,98 +413,97 @@ class _ReadingItemCard extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
       child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  PremiumRoundBadge(
-                    icon: Icons.menu_book_rounded,
-                    color: tokens.readingAccent,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          runSpacing: AppSpacing.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              category?.name ?? l10n.reading,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (item.reminderEnabled)
-                              Icon(
-                                Icons.notifications_active_outlined,
-                                size: 16,
-                                color: tokens.readingAccent,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  _ReadingItemMenu(item: item, reminder: reminder),
-                ],
+              PremiumRoundBadge(
+                icon: Icons.menu_book_rounded,
+                color: tokens.readingAccent,
               ),
-              const SizedBox(height: AppSpacing.md),
-              PremiumProgressBar(
-                progress: progress,
-                color: tokens.progressFill,
-                height: 8,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      target == 0
-                          ? '${_numberText(completed)} ${unit.label(l10n)}'
-                          : '${_numberText(completed)}/${_numberText(target)} ${unit.label(l10n)}',
-                      style: textTheme.titleSmall?.copyWith(
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () =>
-                        _showReadingLogSheet(context, date, item, log),
-                    icon: const Icon(Icons.edit_note_rounded),
-                    label: Text(l10n.updateProgress),
-                  ),
-                ],
-              ),
-              if (log?.sourceName != null || log?.note != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  [
-                    if (log?.sourceName != null) log!.sourceName!,
-                    if (log?.note != null) log!.note!,
-                  ].join(' - '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.3,
-                  ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          category?.name ?? l10n.reading,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (item.reminderEnabled)
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            size: 16,
+                            color: tokens.readingAccent,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              _ReadingItemMenu(item: item, reminder: reminder),
             ],
           ),
+          const SizedBox(height: AppSpacing.md),
+          PremiumProgressBar(
+            progress: progress,
+            color: tokens.progressFill,
+            height: 8,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  target == 0
+                      ? '${_numberText(completed)} ${unit.label(l10n)}'
+                      : '${_numberText(completed)}/${_numberText(target)} ${unit.label(l10n)}',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => _showReadingLogSheet(context, date, item, log),
+                icon: const Icon(Icons.edit_note_rounded),
+                label: Text(l10n.updateProgress),
+              ),
+            ],
+          ),
+          if (log?.sourceName != null || log?.note != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              [
+                if (log?.sourceName != null) log!.sourceName!,
+                if (log?.note != null) log!.note!,
+              ].join(' - '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -771,8 +712,10 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                   );
                 },
                 error: (error, _) =>
-                    _ReadingErrorCard(message: error.toString()),
-                loading: () => const _ReadingLoadingCard(),
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => PremiumLoadingCard(
+                  accentColor: context.tokens.readingAccent,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -1136,78 +1079,6 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
     }
   }
 }
-
-class _ReadingEmptyState extends StatelessWidget {
-  const _ReadingEmptyState({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundBadge(
-              icon: Icons.menu_book_rounded,
-              color: tokens.readingAccent,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.noReadingItems,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.addFirstReading,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: onAddPressed,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.addReading),
-            ),
-          ],
-      ),
-    );
-  }
-}
-
-
-
-class _ReadingLoadingCard extends StatelessWidget {
-  const _ReadingLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return PremiumLoadingCard(accentColor: context.tokens.readingAccent);
-  }
-}
-
-class _ReadingErrorCard extends StatelessWidget {
-  const _ReadingErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return PremiumErrorCard(message: message);
-  }
-}
-
 
 Future<void> _showAddReadingSheet(BuildContext context) {
   return showModalBottomSheet<void>(

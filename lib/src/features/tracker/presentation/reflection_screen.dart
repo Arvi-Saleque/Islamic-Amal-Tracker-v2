@@ -119,16 +119,21 @@ class ReflectionScreen extends ConsumerWidget {
                     onAddPressed: () => _showAddReflectionSheet(context),
                   ),
                   error: (error, _) =>
-                      _ReflectionErrorCard(message: error.toString()),
-                  loading: () => const _ReflectionLoadingCard(),
+                      PremiumErrorCard(message: error.toString()),
+                  loading: () => PremiumLoadingCard(
+                    accentColor: context.tokens.reflectionAccent,
+                  ),
                 ),
                 error: (error, _) =>
-                    _ReflectionErrorCard(message: error.toString()),
-                loading: () => const _ReflectionLoadingCard(),
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => PremiumLoadingCard(
+                  accentColor: context.tokens.reflectionAccent,
+                ),
               ),
-              error: (error, _) =>
-                  _ReflectionErrorCard(message: error.toString()),
-              loading: () => const _ReflectionLoadingCard(),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => PremiumLoadingCard(
+                accentColor: context.tokens.reflectionAccent,
+              ),
             ),
           ],
         ),
@@ -177,50 +182,49 @@ class _ReflectionDateSwitcher extends ConsumerWidget {
     return PremiumPanel(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Row(
-          children: [
-            PremiumSquareIconButton(
-              icon: Icons.chevron_left_rounded,
-              tooltip: l10n.previousDay,
-              onPressed: () => ref
-                  .read(selectedReflectionDateProvider.notifier)
-                  .previousDay(),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    isToday ? l10n.today : _shortDate(date),
-                    style: textTheme.titleLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
+        children: [
+          PremiumSquareIconButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.previousDay,
+            onPressed: () =>
+                ref.read(selectedReflectionDateProvider.notifier).previousDay(),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  isToday ? l10n.today : _shortDate(date),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _longDate(context, date),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _longDate(context, date),
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
-                  if (!isToday)
-                    TextButton(
-                      onPressed: () => ref
-                          .read(selectedReflectionDateProvider.notifier)
-                          .today(),
-                      child: Text(l10n.goToToday),
-                    ),
-                ],
-              ),
+                ),
+                if (!isToday)
+                  TextButton(
+                    onPressed: () => ref
+                        .read(selectedReflectionDateProvider.notifier)
+                        .today(),
+                    child: Text(l10n.goToToday),
+                  ),
+              ],
             ),
-            PremiumSquareIconButton(
-              icon: Icons.chevron_right_rounded,
-              tooltip: l10n.nextDay,
-              onPressed: () =>
-                  ref.read(selectedReflectionDateProvider.notifier).nextDay(),
-            ),
-          ],
+          ),
+          PremiumSquareIconButton(
+            icon: Icons.chevron_right_rounded,
+            tooltip: l10n.nextDay,
+            onPressed: () =>
+                ref.read(selectedReflectionDateProvider.notifier).nextDay(),
+          ),
+        ],
       ),
     );
   }
@@ -245,6 +249,7 @@ class _ReflectionDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
     final remindersByItemId = {
       for (final reminder in reminders) reminder.targetId: reminder,
@@ -259,13 +264,24 @@ class _ReflectionDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ReflectionProgressCard(
+        _buildReflectionProgressCard(
+          context,
           supportiveCount: supportiveCount,
           totalItems: items.length,
         ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
-          _ReflectionEmptyState(onAddPressed: onAddPressed)
+          PremiumEmptyState(
+            icon: Icons.shield_outlined,
+            title: l10n.noReflectionItems,
+            body: l10n.addFirstReflection,
+            accentColor: context.tokens.reflectionAccent,
+            action: FilledButton.icon(
+              onPressed: onAddPressed,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.addReflection),
+            ),
+          )
         else ...[
           _ReflectionListTitle(onAddPressed: onAddPressed),
           const SizedBox(height: AppSpacing.md),
@@ -285,94 +301,30 @@ class _ReflectionDashboard extends StatelessWidget {
   }
 }
 
-class _ReflectionProgressCard extends StatelessWidget {
-  const _ReflectionProgressCard({
-    required this.supportiveCount,
-    required this.totalItems,
-  });
+Widget _buildReflectionProgressCard(
+  BuildContext context, {
+  required int supportiveCount,
+  required int totalItems,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  final progress = totalItems == 0
+      ? 0.0
+      : (supportiveCount / totalItems).clamp(0.0, 1.0);
+  final percent = (progress * 100).round();
 
-  final int supportiveCount;
-  final int totalItems;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final progress = totalItems == 0
-        ? 0.0
-        : (supportiveCount / totalItems).clamp(0.0, 1.0);
-    final percent = (progress * 100).round();
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -20,
-              end: -10,
-              child: Icon(
-                Icons.shield_outlined,
-                color: tokens.reflectionAccent.withValues(alpha: 0.06),
-                size: 128,
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    PremiumRoundBadge(
-                      icon: Icons.auto_graph_rounded,
-                      color: tokens.reflectionAccent,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.reflectionProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.reflectionAccent,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  '$supportiveCount/$totalItems',
-                  style: textTheme.displaySmall?.copyWith(
-                    color: tokens.reflectionAccent,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.supportiveReflectionToday,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PremiumProgressBar(
-                  progress: progress,
-                  color: tokens.progressFill,
-                ),
-              ],
-            ),
-          ],
-        ),
-    );
-  }
+  return PremiumProgressCard(
+    title: l10n.reflectionProgress,
+    subtitle: l10n.supportiveReflectionToday,
+    progress: progress,
+    icon: Icons.auto_graph_rounded,
+    accent: tokens.reflectionAccent,
+    valueLabel: '$percent%',
+    heroValue: '$supportiveCount',
+    heroSuffix: '/$totalItems',
+    heroLabel: l10n.supportiveReflectionToday,
+    backgroundIcon: Icons.shield_outlined,
+  );
 }
 
 class _ReflectionListTitle extends StatelessWidget {
@@ -440,63 +392,63 @@ class _ReflectionItemCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
       child: Row(
-            children: [
-              PremiumRoundBadge(
-                icon: Icons.shield_outlined,
-                color: tokens.reflectionAccent,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundBadge(
+            icon: Icons.shield_outlined,
+            color: tokens.reflectionAccent,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      item.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                      category?.name ?? l10n.reflection,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          category?.name ?? l10n.reflection,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (item.reminderEnabled)
-                          Icon(
-                            Icons.notifications_active_outlined,
-                            size: 16,
-                            color: tokens.reflectionAccent,
-                          ),
-                      ],
-                    ),
-                    if (log?.note != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        log!.note!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                    if (item.reminderEnabled)
+                      Icon(
+                        Icons.notifications_active_outlined,
+                        size: 16,
+                        color: tokens.reflectionAccent,
                       ),
-                    ],
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _StatusPill(status: status),
-              _ReflectionItemMenu(item: item, reminder: reminder),
-            ],
+                if (log?.note != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    log!.note!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          _StatusPill(status: status),
+          _ReflectionItemMenu(item: item, reminder: reminder),
+        ],
+      ),
     );
   }
 }
@@ -509,32 +461,14 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    final marked = status != GunahStatus.notMarked;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: status == GunahStatus.notMarked
-            ? tokens.surfaceMuted
-            : tokens.reflectionAccent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: Text(
-          status.label(l10n),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: status == GunahStatus.notMarked
-                ? colorScheme.onSurfaceVariant
-                : tokens.reflectionAccent,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
+    return PremiumSelectablePill(
+      label: status.label(l10n),
+      selected: marked,
+      accent: tokens.reflectionAccent,
+      dense: true,
     );
   }
 }
@@ -706,8 +640,10 @@ class _AddEditReflectionSheetState
                   );
                 },
                 error: (error, _) =>
-                    _ReflectionErrorCard(message: error.toString()),
-                loading: () => const _ReflectionLoadingCard(),
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => PremiumLoadingCard(
+                  accentColor: context.tokens.reflectionAccent,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
@@ -938,78 +874,6 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
     }
   }
 }
-
-class _ReflectionEmptyState extends StatelessWidget {
-  const _ReflectionEmptyState({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundBadge(
-              icon: Icons.shield_outlined,
-              color: tokens.reflectionAccent,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.noReflectionItems,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.addFirstReflection,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: onAddPressed,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.addReflection),
-            ),
-          ],
-      ),
-    );
-  }
-}
-
-
-
-class _ReflectionLoadingCard extends StatelessWidget {
-  const _ReflectionLoadingCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return PremiumLoadingCard(accentColor: context.tokens.reflectionAccent);
-  }
-}
-
-class _ReflectionErrorCard extends StatelessWidget {
-  const _ReflectionErrorCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return PremiumErrorCard(message: message);
-  }
-}
-
 
 Future<void> _showAddReflectionSheet(BuildContext context) {
   return showModalBottomSheet<void>(

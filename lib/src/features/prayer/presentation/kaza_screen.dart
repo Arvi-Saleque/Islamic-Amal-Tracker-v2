@@ -45,11 +45,11 @@ class KazaScreen extends ConsumerWidget {
               logs: logs,
               selectedDate: selectedDate,
             ),
-            loading: () => const _KazaLoadingView(),
-            error: (e, _) => _KazaErrorView(message: e.toString()),
+            loading: () => _centeredKazaLoading(context),
+            error: (e, _) => _centeredKazaError(e.toString()),
           ),
-          loading: () => const _KazaLoadingView(),
-          error: (e, _) => _KazaErrorView(message: e.toString()),
+          loading: () => _centeredKazaLoading(context),
+          error: (e, _) => _centeredKazaError(e.toString()),
         ),
       ),
     );
@@ -171,29 +171,13 @@ class _KazaSummaryCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: allClear
-                    ? tokens.success.withValues(alpha: 0.12)
-                    : tokens.warning.withValues(alpha: 0.12),
-                border: Border.all(
-                  color: allClear
-                      ? tokens.success.withValues(alpha: 0.3)
-                      : tokens.warning.withValues(alpha: 0.3),
-                ),
-              ),
-              child: SizedBox(
-                width: 52,
-                height: 52,
-                child: Icon(
-                  allClear
-                      ? Icons.check_circle_outline_rounded
-                      : Icons.hourglass_bottom_rounded,
-                  color: allClear ? tokens.success : tokens.warning,
-                  size: 26,
-                ),
-              ),
+            PremiumRoundIconBadge(
+              icon: allClear
+                  ? Icons.check_circle_outline_rounded
+                  : Icons.hourglass_bottom_rounded,
+              accent: allClear ? tokens.success : tokens.warning,
+              size: 52,
+              iconSize: 26,
             ),
             const SizedBox(width: AppSpacing.lg),
             Expanded(
@@ -335,14 +319,7 @@ class _KazaChecklistTitle extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: tokens.prayer,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
+        Icon(Icons.mosque_outlined, color: tokens.prayer, size: 18),
         const SizedBox(width: AppSpacing.sm),
         Text(
           title,
@@ -394,21 +371,11 @@ class _KazaPrayerRow extends ConsumerWidget {
             // Prayer name + edit pending button
             Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: tokens.prayer.withValues(alpha: 0.10),
-                    border: Border.all(
-                      color: tokens.prayer.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.mosque_outlined,
-                    size: 18,
-                    color: tokens.prayer,
-                  ),
+                PremiumRoundIconBadge(
+                  icon: Icons.mosque_outlined,
+                  accent: tokens.prayer,
+                  size: 36,
+                  iconSize: 18,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -705,34 +672,15 @@ class _KazaEncouragementCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.prayer.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.prayer.withValues(alpha: 0.18)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              Icons.volunteer_activism_rounded,
-              color: tokens.prayer,
-              size: 22,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                l10n.kazaEncouragement,
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.5,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
-          ],
+    return PremiumInfoStrip(
+      icon: Icons.volunteer_activism_rounded,
+      accent: tokens.prayer,
+      child: Text(
+        l10n.kazaEncouragement,
+        style: textTheme.bodySmall?.copyWith(
+          color: colorScheme.onSurfaceVariant,
+          height: 1.5,
+          fontStyle: FontStyle.italic,
         ),
       ),
     );
@@ -824,29 +772,15 @@ class _CounterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: enabled ? onPressed : null,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: enabled
-              ? tokens.prayer.withValues(alpha: 0.12)
-              : colorScheme.surfaceContainerHighest,
-          border: Border.all(
-            color: enabled
-                ? tokens.prayer.withValues(alpha: 0.3)
-                : colorScheme.outlineVariant,
-          ),
-        ),
-        child: Icon(
-          icon,
-          size: 18,
-          color: enabled ? tokens.prayer : colorScheme.onSurfaceVariant,
+    return Opacity(
+      opacity: enabled ? 1 : 0.55,
+      child: GestureDetector(
+        onTap: enabled ? onPressed : null,
+        child: PremiumCircleStatusBadge(
+          icon: icon,
+          accent: context.tokens.prayer,
+          size: 38,
+          iconSize: 18,
         ),
       ),
     );
@@ -855,34 +789,22 @@ class _CounterButton extends StatelessWidget {
 
 // ─── Loading / error states ──────────────────────────────────────────────────
 
-class _KazaLoadingView extends StatelessWidget {
-  const _KazaLoadingView();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-      ),
-    );
-  }
+Widget _centeredKazaLoading(BuildContext context) {
+  return Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
+    ),
+  );
 }
 
-class _KazaErrorView extends StatelessWidget {
-  const _KazaErrorView({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: PremiumErrorCard(message: message),
-      ),
-    );
-  }
+Widget _centeredKazaError(String message) {
+  return Center(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: PremiumErrorCard(message: message),
+    ),
+  );
 }
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────

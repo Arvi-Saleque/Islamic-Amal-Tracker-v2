@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_theme_preset.dart';
 import 'app_theme_tokens.dart';
-import 'theme_controller.dart';
 
 class AppTheme {
   const AppTheme._();
@@ -191,6 +191,10 @@ class AppTheme {
       iconTheme: IconThemeData(color: tokens.textSecondary, size: 22),
       extensions: [tokens],
     );
+  }
+
+  static AppThemeTokens tokensForPreset(AppThemePreset preset) {
+    return _paletteFor(preset).tokens;
   }
 
   static ColorScheme _colorSchemeFor(_ThemePalette palette) {

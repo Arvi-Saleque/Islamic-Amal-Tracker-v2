@@ -434,52 +434,16 @@ class _DuaFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final effectiveColor = color ?? tokens.dua;
 
-    return Opacity(
-      opacity: enabled ? 1 : 0.55,
-      child: Material(
-        color: selected
-            ? effectiveColor.withValues(alpha: 0.14)
-            : colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: Container(
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(
-                color: selected
-                    ? effectiveColor.withValues(alpha: 0.54)
-                    : tokens.outlineSubtle,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  color: selected ? effectiveColor : colorScheme.onSurface,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return PremiumSelectablePill(
+      label: label,
+      icon: icon,
+      selected: selected,
+      enabled: enabled,
+      accent: effectiveColor,
+      onTap: onTap,
     );
   }
 }
@@ -505,149 +469,132 @@ class _DuaCard extends ConsumerWidget {
     final tokens = context.tokens;
     final isFavorite = state?.isFavorite ?? false;
 
-    return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () =>
-            _showDuaDetailSheet(context, entry, category, state, reminder),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: tokens.outlineSubtle),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
+    return PremiumCard(
+      accent: tokens.dua,
+      onTap: () =>
+          _showDuaDetailSheet(context, entry, category, state, reminder),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PremiumRoundBadge(
-                    icon: _iconForKey(category?.iconKey ?? 'menu_book'),
-                    color: tokens.dua,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.title,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w900,
+              PremiumRoundBadge(
+                icon: _iconForKey(category?.iconKey ?? 'menu_book'),
+                color: tokens.dua,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      category?.name ?? l10n.dua,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (reminder?.isEnabled ?? false) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            size: 16,
+                            color: tokens.dua,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          category?.name ?? l10n.dua,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (reminder?.isEnabled ?? false) ...[
-                          const SizedBox(height: AppSpacing.xs),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.notifications_active_outlined,
-                                size: 16,
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              reminderSummary(context, reminder),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
                                 color: tokens.dua,
+                                fontWeight: FontWeight.w700,
                               ),
-                              const SizedBox(width: AppSpacing.xs),
-                              Flexible(
-                                child: Text(
-                                  reminderSummary(context, reminder),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: tokens.dua,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.reminder,
-                    onPressed: () =>
-                        _showDuaReminderSheet(context, entry, reminder),
-                    icon: Icon(
-                      reminder?.isEnabled ?? false
-                          ? Icons.notifications_active_rounded
-                          : Icons.notifications_none_rounded,
-                      color: tokens.dua,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
-                    onPressed: () => ref
-                        .read(duaRepositoryProvider)
-                        .setFavorite(duaId: entry.id, isFavorite: !isFavorite),
-                    icon: Icon(
-                      isFavorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      color: tokens.dua,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                entry.arabicText,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: textTheme.headlineSmall?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                  height: 1.7,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                entry.englishMeaning,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.35,
+              IconButton(
+                tooltip: l10n.reminder,
+                onPressed: () =>
+                    _showDuaReminderSheet(context, entry, reminder),
+                icon: Icon(
+                  reminder?.isEnabled ?? false
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_none_rounded,
+                  color: tokens.dua,
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  PremiumMetricChip(
-                    icon: Icons.verified_outlined,
-                    label: l10n.source,
-                    value: entry.sourceReference,
-                    accent: tokens.dua,
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ],
+              IconButton(
+                tooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
+                onPressed: () => ref
+                    .read(duaRepositoryProvider)
+                    .setFavorite(duaId: entry.id, isFavorite: !isFavorite),
+                icon: Icon(
+                  isFavorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: tokens.dua,
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            entry.arabicText,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
+            style: textTheme.headlineSmall?.copyWith(
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+              height: 1.7,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            entry.englishMeaning,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              PremiumMetricChip(
+                icon: Icons.verified_outlined,
+                label: l10n.source,
+                value: entry.sourceReference,
+                accent: tokens.dua,
+              ),
+              const Spacer(),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -890,7 +837,6 @@ class _DetailTextBlock extends StatelessWidget {
     );
   }
 }
-
 
 // Local utilities ────────────────────────────────────────────────────────────
 

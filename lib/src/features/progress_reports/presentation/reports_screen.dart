@@ -434,7 +434,6 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});
 

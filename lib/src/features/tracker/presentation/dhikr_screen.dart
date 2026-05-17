@@ -193,48 +193,48 @@ class _DhikrDateSwitcher extends ConsumerWidget {
     return PremiumPanel(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Row(
-          children: [
-            PremiumSquareIconButton(
-              icon: Icons.chevron_left_rounded,
-              tooltip: l10n.previousDay,
-              onPressed: () =>
-                  ref.read(selectedDhikrDateProvider.notifier).previousDay(),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Text(
-                    isToday ? l10n.today : _shortDate(date),
-                    style: textTheme.titleLarge?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w900,
-                    ),
+        children: [
+          PremiumSquareIconButton(
+            icon: Icons.chevron_left_rounded,
+            tooltip: l10n.previousDay,
+            onPressed: () =>
+                ref.read(selectedDhikrDateProvider.notifier).previousDay(),
+          ),
+          Expanded(
+            child: Column(
+              children: [
+                Text(
+                  isToday ? l10n.today : _shortDate(date),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    _longDate(context, date),
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _longDate(context, date),
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
-                  if (!isToday)
-                    TextButton(
-                      onPressed: () =>
-                          ref.read(selectedDhikrDateProvider.notifier).today(),
-                      child: Text(l10n.goToToday),
-                    ),
-                ],
-              ),
+                ),
+                if (!isToday)
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(selectedDhikrDateProvider.notifier).today(),
+                    child: Text(l10n.goToToday),
+                  ),
+              ],
             ),
-            PremiumSquareIconButton(
-              icon: Icons.chevron_right_rounded,
-              tooltip: l10n.nextDay,
-              onPressed: () =>
-                  ref.read(selectedDhikrDateProvider.notifier).nextDay(),
-            ),
-          ],
+          ),
+          PremiumSquareIconButton(
+            icon: Icons.chevron_right_rounded,
+            tooltip: l10n.nextDay,
+            onPressed: () =>
+                ref.read(selectedDhikrDateProvider.notifier).nextDay(),
+          ),
+        ],
       ),
     );
   }
@@ -282,7 +282,8 @@ class _DhikrDashboard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _DhikrProgressCard(
+        _buildDhikrProgressCard(
+          context,
           completedCount: totalCompleted,
           targetCount: totalTarget,
           completedItems: completedItems,
@@ -290,7 +291,17 @@ class _DhikrDashboard extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
-          _DhikrEmptyState(onAddPressed: onAddPressed)
+          PremiumEmptyState(
+            icon: Icons.motion_photos_on_rounded,
+            title: AppLocalizations.of(context).noDhikrItems,
+            body: AppLocalizations.of(context).addFirstDhikr,
+            accentColor: context.tokens.dhikr,
+            action: FilledButton.icon(
+              onPressed: onAddPressed,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(AppLocalizations.of(context).addDhikr),
+            ),
+          )
         else ...[
           if (effectiveItem != null) ...[
             _DhikrCounterPanel(
@@ -324,129 +335,46 @@ class _DhikrDashboard extends ConsumerWidget {
   }
 }
 
-class _DhikrProgressCard extends StatelessWidget {
-  const _DhikrProgressCard({
-    required this.completedCount,
-    required this.targetCount,
-    required this.completedItems,
-    required this.totalItems,
-  });
+Widget _buildDhikrProgressCard(
+  BuildContext context, {
+  required int completedCount,
+  required int targetCount,
+  required int completedItems,
+  required int totalItems,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  final progress = targetCount == 0
+      ? 0.0
+      : (completedCount / targetCount).clamp(0.0, 1.0);
+  final percent = (progress * 100).round();
 
-  final int completedCount;
-  final int targetCount;
-  final int completedItems;
-  final int totalItems;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final progress = targetCount == 0
-        ? 0.0
-        : (completedCount / targetCount).clamp(0.0, 1.0);
-    final percent = (progress * 100).round();
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -18,
-              end: -8,
-              child: Icon(
-                Icons.motion_photos_on_rounded,
-                color: tokens.dhikr.withValues(alpha: 0.06),
-                size: 128,
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    PremiumRoundBadge(
-                      icon: Icons.auto_graph_rounded,
-                      color: tokens.dhikr,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.dhikrProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '$percent%',
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.dhikr,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                RichText(
-                  text: TextSpan(
-                    style: textTheme.displaySmall?.copyWith(
-                      color: tokens.dhikr,
-                      fontWeight: FontWeight.w900,
-                    ),
-                    children: [
-                      TextSpan(text: '$completedCount'),
-                      if (targetCount > 0)
-                        TextSpan(
-                          text: '/$targetCount',
-                          style: textTheme.headlineMedium?.copyWith(
-                            color: colorScheme.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.totalDhikrToday,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PremiumProgressBar(
-                  progress: progress,
-                  color: tokens.progressFill,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    PremiumMetricChip(
-                      icon: Icons.check_circle_outline_rounded,
-                      label: l10n.completed,
-                      value: '$completedItems/$totalItems',
-                      accent: tokens.dhikr,
-                    ),
-                    PremiumMetricChip(
-                      icon: Icons.flag_rounded,
-                      label: l10n.targetCount,
-                      value: targetCount == 0 ? l10n.noTarget : '$targetCount',
-                      accent: tokens.dhikr,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
-    );
-  }
+  return PremiumProgressCard(
+    title: l10n.dhikrProgress,
+    subtitle: l10n.totalDhikrToday,
+    progress: progress,
+    icon: Icons.auto_graph_rounded,
+    accent: tokens.dhikr,
+    valueLabel: '$percent%',
+    heroValue: '$completedCount',
+    heroSuffix: targetCount > 0 ? '/$targetCount' : null,
+    heroLabel: l10n.totalDhikrToday,
+    backgroundIcon: Icons.motion_photos_on_rounded,
+    metrics: [
+      PremiumMetricChip(
+        icon: Icons.check_circle_outline_rounded,
+        label: l10n.completed,
+        value: '$completedItems/$totalItems',
+        accent: tokens.dhikr,
+      ),
+      PremiumMetricChip(
+        icon: Icons.flag_rounded,
+        label: l10n.targetCount,
+        value: targetCount == 0 ? l10n.noTarget : '$targetCount',
+        accent: tokens.dhikr,
+      ),
+    ],
+  );
 }
 
 class _DhikrCounterPanel extends ConsumerWidget {
@@ -474,82 +402,80 @@ class _DhikrCounterPanel extends ConsumerWidget {
     final target = _targetFor(item, log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
 
-    return DecoratedBox(
-      decoration: _counterDecoration(context),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                PremiumRoundBadge(
-                  icon: _iconForKey(item.iconKey),
-                  color: tokens.dhikr,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        category?.name ?? l10n.dhikr,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _DhikrItemMenu(item: item, reminder: reminder),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              '$completed',
-              style: textTheme.displayLarge?.copyWith(
+    return PremiumPanel(
+      accent: tokens.dhikr,
+      background: tokens.dhikr.withValues(alpha: 0.08),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              PremiumRoundBadge(
+                icon: _iconForKey(item.iconKey),
                 color: tokens.dhikr,
-                fontWeight: FontWeight.w900,
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              target == 0 ? l10n.noTarget : l10n.ofTarget(target),
-              style: textTheme.titleMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      category?.name ?? l10n.dhikr,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              _DhikrItemMenu(item: item, reminder: reminder),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            '$completed',
+            style: textTheme.displayLarge?.copyWith(
+              color: tokens.dhikr,
+              fontWeight: FontWeight.w900,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            PremiumProgressBar(progress: progress, color: tokens.progressFill),
-            const SizedBox(height: AppSpacing.xl),
-            _CounterButtons(
-              onMinusOne: () => _addCount(ref, -1),
-              onPlusOne: () => _addCount(ref, 1),
-              onPlusTen: () => _addCount(ref, 10),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            target == 0 ? l10n.noTarget : l10n.ofTarget(target),
+            style: textTheme.titleMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: AppSpacing.md),
-            OutlinedButton.icon(
-              onPressed: () => ref
-                  .read(trackerRepositoryProvider)
-                  .setDhikrCount(
-                    trackerItemId: item.id,
-                    date: date,
-                    completedCount: 0,
-                    targetCount: target == 0 ? null : target,
-                  ),
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(l10n.reset),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          PremiumProgressBar(progress: progress, color: tokens.progressFill),
+          const SizedBox(height: AppSpacing.xl),
+          _CounterButtons(
+            onMinusOne: () => _addCount(ref, -1),
+            onPlusOne: () => _addCount(ref, 1),
+            onPlusTen: () => _addCount(ref, 10),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: () => ref
+                .read(trackerRepositoryProvider)
+                .setDhikrCount(
+                  trackerItemId: item.id,
+                  date: date,
+                  completedCount: 0,
+                  targetCount: target == 0 ? null : target,
+                ),
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(l10n.reset),
+          ),
+        ],
       ),
     );
   }
@@ -716,66 +642,62 @@ class _DhikrItemCard extends ConsumerWidget {
       onTap: onSelected,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
-            children: [
-              PremiumRoundBadge(
-                icon: _iconForKey(item.iconKey),
-                color: tokens.dhikr,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PremiumRoundBadge(
+            icon: _iconForKey(item.iconKey),
+            color: tokens.dhikr,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      item.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
+                      category?.name ?? l10n.dhikr,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          category?.name ?? l10n.dhikr,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        if (item.reminderEnabled)
-                          Icon(
-                            Icons.notifications_active_outlined,
-                            size: 16,
-                            color: tokens.dhikr,
-                          ),
-                      ],
-                    ),
+                    if (item.reminderEnabled)
+                      Icon(
+                        Icons.notifications_active_outlined,
+                        size: 16,
+                        color: tokens.dhikr,
+                      ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _CountPill(
-                completed: completed,
-                target: target,
-                selected: selected,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              IconButton(
-                onPressed: () => ref
-                    .read(trackerRepositoryProvider)
-                    .addDhikrCount(
-                      trackerItemId: item.id,
-                      date: date,
-                      amount: 1,
-                      targetCount: target == 0 ? null : target,
-                    ),
-                icon: Icon(Icons.add_circle_rounded, color: tokens.dhikr),
-                tooltip: l10n.plusOne,
-              ),
-            ],
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          _CountPill(completed: completed, target: target, selected: selected),
+          const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            onPressed: () => ref
+                .read(trackerRepositoryProvider)
+                .addDhikrCount(
+                  trackerItemId: item.id,
+                  date: date,
+                  amount: 1,
+                  targetCount: target == 0 ? null : target,
+                ),
+            icon: Icon(Icons.add_circle_rounded, color: tokens.dhikr),
+            tooltip: l10n.plusOne,
+          ),
+        ],
       ),
     );
   }
@@ -794,30 +716,13 @@ class _CountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: selected
-            ? tokens.dhikr.withValues(alpha: 0.16)
-            : tokens.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Text(
-          target == 0 ? '$completed' : '$completed/$target',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: selected ? tokens.dhikr : colorScheme.onSurface,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
+    return PremiumSelectablePill(
+      label: target == 0 ? '$completed' : '$completed/$target',
+      selected: selected,
+      accent: tokens.dhikr,
+      dense: true,
     );
   }
 }
@@ -887,55 +792,6 @@ class _DhikrItemMenu extends StatelessWidget {
 }
 
 enum _DhikrItemAction { edit, reminder, remove }
-
-class _DhikrEmptyState extends StatelessWidget {
-  const _DhikrEmptyState({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundBadge(
-              icon: Icons.motion_photos_on_rounded,
-              color: tokens.dhikr,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.noDhikrItems,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.addFirstDhikr,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton.icon(
-              onPressed: onAddPressed,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.addDhikr),
-            ),
-          ],
-      ),
-    );
-  }
-}
 
 class AddEditDhikrSheet extends ConsumerStatefulWidget {
   const AddEditDhikrSheet({super.key, this.item});
@@ -1138,24 +994,6 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
       Navigator.of(context).pop();
     }
   }
-}
-
-BoxDecoration _counterDecoration(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.dhikr.withValues(alpha: 0.08),
-    borderRadius: BorderRadius.circular(AppRadius.lg),
-    border: Border.all(color: tokens.dhikr.withValues(alpha: 0.58)),
-    boxShadow: [
-      BoxShadow(
-        color: colorScheme.shadow.withValues(alpha: 0.08),
-        blurRadius: 18,
-        offset: const Offset(0, 6),
-      ),
-    ],
-  );
 }
 
 Future<bool> _showConfirmDialog({

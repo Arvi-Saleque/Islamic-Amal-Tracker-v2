@@ -51,59 +51,26 @@ class _PremiumBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: tokens.elevatedCardBackground,
-            borderRadius: BorderRadius.circular(tokens.bottomNavRadius),
-            border: Border.all(color: tokens.borderColor),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: 0.10),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
+    return PremiumBottomNavBar(
+      items: [
+        for (final section in _primarySections)
+          PremiumBottomNavItem(
+            icon: section.icon,
+            selectedIcon: section.selectedIcon,
+            label: section.label(l10n),
+            isSelected: AppSection.values[_currentIndex] == section,
+            onTap: () => _goToSection(section),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: AppSpacing.xs,
-            ),
-            child: Row(
-              children: [
-                for (final section in _primarySections)
-                  Expanded(
-                    child: _NavItem.section(
-                      section: section,
-                      isSelected: AppSection.values[_currentIndex] == section,
-                      onTap: () => _goToSection(section),
-                    ),
-                  ),
-                Expanded(
-                  child: _NavItem.custom(
-                    icon: Icons.grid_view_rounded,
-                    label: l10n.more,
-                    isSelected: _isOnMoreSection,
-                    onTap: () => _openMoreSheet(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        PremiumBottomNavItem(
+          icon: Icons.grid_view_outlined,
+          selectedIcon: Icons.grid_view_rounded,
+          label: l10n.more,
+          isSelected: _isOnMoreSection,
+          onTap: () => _openMoreSheet(context),
         ),
-      ),
+      ],
     );
   }
 
@@ -128,83 +95,6 @@ class _PremiumBottomBar extends StatelessWidget {
           Navigator.of(sheetContext).pop();
           _goToSection(section);
         },
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem.section({
-    required AppSection this.section,
-    required this.isSelected,
-    required this.onTap,
-  }) : _customIcon = null,
-       _customLabel = null;
-
-  const _NavItem.custom({
-    required IconData icon,
-    required String label,
-    required this.isSelected,
-    required this.onTap,
-  }) : section = null,
-       _customIcon = icon,
-       _customLabel = label;
-
-  final AppSection? section;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final IconData? _customIcon;
-  final String? _customLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-
-    final icon =
-        _customIcon ?? (isSelected ? section!.selectedIcon : section!.icon);
-    final label = _customLabel ?? section!.label(l10n);
-
-    // Use semantic nav tokens so every theme uses consistent selected/unselected colours.
-    final iconColor = isSelected
-        ? tokens.selectedNavColor
-        : tokens.unselectedNavColor;
-    final bgColor = isSelected
-        ? tokens.selectedNavBackground
-        : tokens.cardBackground.withValues(alpha: 0);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.xs + 2,
-        ),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: iconColor, size: 22),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: iconColor,
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                letterSpacing: 0.1,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

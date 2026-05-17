@@ -179,7 +179,8 @@ class _PrayerDashboard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _PrayerProgressCard(
+        _buildPrayerProgressCard(
+          context,
           completed: completeFard,
           total: logs.length,
           kaza: kaza,
@@ -204,176 +205,67 @@ class _PrayerDashboard extends ConsumerWidget {
   }
 }
 
-class _PrayerProgressCard extends StatelessWidget {
-  const _PrayerProgressCard({
-    required this.completed,
-    required this.total,
-    required this.kaza,
-    required this.missed,
-    required this.jamaat,
-    required this.progress,
-  });
+Widget _buildPrayerProgressCard(
+  BuildContext context, {
+  required int completed,
+  required int total,
+  required int kaza,
+  required int missed,
+  required int jamaat,
+  required double progress,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  final percent = (progress * 100).round();
 
-  final int completed;
-  final int total;
-  final int kaza;
-  final int missed;
-  final int jamaat;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final percent = (progress * 100).round();
-
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Stack(
-          children: [
-            PositionedDirectional(
-              top: -18,
-              end: -12,
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                color: tokens.prayer.withValues(alpha: 0.06),
-                size: 128,
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    PremiumRoundBadge(
-                      icon: Icons.trending_up_rounded,
-                      color: tokens.prayer,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        l10n.prayerProgress,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: textTheme.displaySmall?.copyWith(
-                            color: tokens.prayer,
-                            fontWeight: FontWeight.w900,
-                          ),
-                          children: [
-                            TextSpan(text: '$completed'),
-                            TextSpan(
-                              text: '/$total\n',
-                              style: textTheme.headlineMedium?.copyWith(
-                                color: colorScheme.onSurface,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            TextSpan(
-                              text: l10n.fardComplete,
-                              style: textTheme.titleMedium?.copyWith(
-                                color: colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$percent%',
-                          style: textTheme.displaySmall?.copyWith(
-                            color: tokens.prayer,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          l10n.completed,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PremiumProgressBar(
-                  progress: progress,
-                  color: tokens.progressFill,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    PremiumMetricChip(
-                      icon: Icons.check_circle_outline_rounded,
-                      label: l10n.kaza,
-                      value: '$kaza',
-                      accent: tokens.prayer,
-                    ),
-                    PremiumMetricChip(
-                      icon: Icons.error_outline_rounded,
-                      label: l10n.missed,
-                      value: '$missed',
-                      accent: colorScheme.error,
-                    ),
-                    PremiumMetricChip(
-                      icon: Icons.groups_rounded,
-                      label: l10n.congregation,
-                      value: '$jamaat/$completed',
-                      accent: tokens.warning,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const KazaScreen(),
-                      ),
-                    ),
-                    icon: Icon(
-                      Icons.history_edu_rounded,
-                      size: 16,
-                      color: tokens.prayer,
-                    ),
-                    label: Text(
-                      l10n.kazaManager,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: tokens.prayer,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+  return PremiumProgressCard(
+    title: l10n.prayerProgress,
+    subtitle: l10n.fardComplete,
+    progress: progress,
+    icon: Icons.trending_up_rounded,
+    accent: tokens.prayer,
+    valueLabel: '$percent%',
+    heroValue: '$completed',
+    heroSuffix: '/$total',
+    heroLabel: l10n.completed,
+    backgroundIcon: Icons.auto_awesome_rounded,
+    metrics: [
+      PremiumMetricChip(
+        icon: Icons.check_circle_outline_rounded,
+        label: l10n.kaza,
+        value: '$kaza',
+        accent: tokens.prayer,
+      ),
+      PremiumMetricChip(
+        icon: Icons.error_outline_rounded,
+        label: l10n.missed,
+        value: '$missed',
+        accent: Theme.of(context).colorScheme.error,
+      ),
+      PremiumMetricChip(
+        icon: Icons.groups_rounded,
+        label: l10n.congregation,
+        value: '$jamaat/$completed',
+        accent: tokens.warning,
+      ),
+    ],
+    footer: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: TextButton.icon(
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen())),
+        icon: Icon(Icons.history_edu_rounded, size: 16, color: tokens.prayer),
+        label: Text(
+          l10n.kazaManager,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: tokens.prayer,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-    );
-  }
+      ),
+    ),
+  );
 }
 
 class _PrayerChecklistTitle extends StatelessWidget {
@@ -446,20 +338,20 @@ class _PrayerLogCard extends ConsumerWidget {
       onTap: onSelected,
       padding: EdgeInsets.all(isExpanded ? AppSpacing.lg : AppSpacing.md),
       child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _PrayerCardHeader(
-                  log: log,
-                  isExpanded: isExpanded,
-                  status: fardStatus,
-                  onNotePressed: () => _showPrayerNoteSheet(context, ref, log),
-                ),
-                if (isExpanded) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _ExpandedPrayerControls(log: log),
-                ],
-              ],
-            ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _PrayerCardHeader(
+            log: log,
+            isExpanded: isExpanded,
+            status: fardStatus,
+            onNotePressed: () => _showPrayerNoteSheet(context, ref, log),
+          ),
+          if (isExpanded) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _ExpandedPrayerControls(log: log),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -487,7 +379,14 @@ class _PrayerCardHeader extends StatelessWidget {
 
     return Row(
       children: [
-        _StatusOrb(status: status, expanded: isExpanded),
+        PremiumCircleStatusBadge(
+          icon: _statusIcon(status),
+          accent: statusColor,
+          active: status != FardStatus.notMarked,
+          size: isExpanded ? 60 : 44,
+          iconSize: isExpanded ? 34 : 24,
+          glow: isExpanded,
+        ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
@@ -526,20 +425,14 @@ class _PrayerCardHeader extends StatelessWidget {
             onPressed: onNotePressed,
           )
         else
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: tokens.warning.withValues(alpha: 0.55)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              child: Icon(
-                Icons.expand_more_rounded,
-                color: status == FardStatus.notMarked
-                    ? tokens.warning
-                    : statusColor,
-              ),
-            ),
+          PremiumCircleStatusBadge(
+            icon: Icons.expand_more_rounded,
+            accent: status == FardStatus.notMarked
+                ? tokens.warning
+                : statusColor,
+            active: false,
+            size: 36,
+            iconSize: 24,
           ),
       ],
     );
@@ -579,12 +472,12 @@ class _ExpandedPrayerControls extends ConsumerWidget {
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.sm,
           children: [
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               icon: Icons.check_rounded,
               label: l10n.onTime,
               selected:
                   isFardPrayed && punctualityStatus == PunctualityStatus.onTime,
-              color: tokens.prayer,
+              accent: tokens.prayer,
               onTap: () => _updateFard(
                 ref,
                 FardStatus.prayed,
@@ -594,19 +487,19 @@ class _ExpandedPrayerControls extends ConsumerWidget {
                     : jamaatStatus,
               ),
             ),
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               icon: Icons.radio_button_unchecked_rounded,
               label: l10n.pending,
               selected: fardStatus == FardStatus.notMarked,
-              color: colorScheme.onSurfaceVariant,
+              accent: colorScheme.onSurfaceVariant,
               onTap: () => _updateFard(ref, FardStatus.notMarked),
             ),
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               label: l10n.late,
               selected:
                   isFardPrayed &&
                   punctualityStatus == PunctualityStatus.lateWithinTime,
-              color: tokens.warning,
+              accent: tokens.warning,
               onTap: () => _updateFard(
                 ref,
                 FardStatus.prayed,
@@ -616,39 +509,45 @@ class _ExpandedPrayerControls extends ConsumerWidget {
                     : jamaatStatus,
               ),
             ),
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               label: l10n.kaza,
               selected: fardStatus == FardStatus.kaza,
-              color: tokens.warning,
+              accent: tokens.warning,
               onTap: () => _updateFard(ref, FardStatus.kaza),
             ),
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               label: l10n.missed,
               selected: fardStatus == FardStatus.missed,
-              color: colorScheme.error,
+              accent: colorScheme.error,
               onTap: () => _updateFard(ref, FardStatus.missed),
             ),
-            _PrayerOptionButton(
+            PremiumSelectablePill(
               label: l10n.excused,
               selected: fardStatus == FardStatus.excused,
-              color: colorScheme.onSurfaceVariant,
+              accent: colorScheme.onSurfaceVariant,
               onTap: () => _updateFard(ref, FardStatus.excused),
             ),
           ],
         ),
         if (isFardPrayed) ...[
           const SizedBox(height: AppSpacing.md),
-          _PrayerTwoWaySegment<JamaatStatus>(
+          PremiumSegmentedControl<JamaatStatus>(
             value: jamaatStatus == JamaatStatus.notApplicable
                 ? JamaatStatus.alone
                 : jamaatStatus,
-            firstValue: JamaatStatus.congregation,
-            secondValue: JamaatStatus.alone,
-            firstIcon: Icons.groups_rounded,
-            secondIcon: Icons.person_rounded,
-            firstLabel: l10n.congregation,
-            secondLabel: l10n.alone,
-            color: tokens.prayer,
+            accent: tokens.prayer,
+            options: [
+              PremiumSegmentedOption(
+                value: JamaatStatus.congregation,
+                icon: Icons.groups_rounded,
+                label: l10n.congregation,
+              ),
+              PremiumSegmentedOption(
+                value: JamaatStatus.alone,
+                icon: Icons.person_rounded,
+                label: l10n.alone,
+              ),
+            ],
             onChanged: (value) => _updateFard(
               ref,
               FardStatus.prayed,
@@ -779,15 +678,25 @@ class _OptionalPrayerSegment<T> extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        _PrayerThreeWaySegment<T>(
+        PremiumSegmentedControl<T>(
           value: value,
-          firstValue: prayedValue,
-          secondValue: missedValue,
-          thirdValue: notMarkedValue,
-          firstLabel: labelFor(prayedValue),
-          secondLabel: labelFor(missedValue),
-          thirdLabel: labelFor(notMarkedValue),
-          color: tokens.prayer,
+          accent: tokens.prayer,
+          options: [
+            PremiumSegmentedOption(
+              value: prayedValue,
+              label: labelFor(prayedValue),
+            ),
+            PremiumSegmentedOption(
+              value: missedValue,
+              label: labelFor(missedValue),
+              accent: Theme.of(context).colorScheme.error,
+            ),
+            PremiumSegmentedOption(
+              value: notMarkedValue,
+              label: labelFor(notMarkedValue),
+              accent: tokens.warning,
+            ),
+          ],
           onChanged: onChanged,
         ),
       ],
@@ -807,331 +716,43 @@ class _PrayerNoteCard extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.warning.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.warning.withValues(alpha: 0.38)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PremiumRoundBadge(icon: Icons.edit_note_rounded, color: tokens.prayer),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.note,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: tokens.warning,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    log.note!,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurface,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            PremiumSquareIconButton(
-              icon: Icons.edit_rounded,
-              tooltip: l10n.note,
-              color: tokens.warning,
-              onPressed: () => _showPrayerNoteSheet(context, ref, log),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerOptionButton extends StatelessWidget {
-  const _PrayerOptionButton({
-    required this.label,
-    required this.selected,
-    required this.color,
-    required this.onTap,
-    this.icon,
-  });
-
-  final String label;
-  final bool selected;
-  final Color color;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.14) : colorScheme.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: selected
-                ? color.withValues(alpha: 0.58)
-                : colorScheme.outline.withValues(alpha: 0.4),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: AppSpacing.xs),
-            ],
-            Text(
-              label,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: selected ? color : colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerTwoWaySegment<T> extends StatelessWidget {
-  const _PrayerTwoWaySegment({
-    required this.value,
-    required this.firstValue,
-    required this.secondValue,
-    required this.firstLabel,
-    required this.secondLabel,
-    required this.color,
-    required this.onChanged,
-    this.firstIcon,
-    this.secondIcon,
-  });
-
-  final T value;
-  final T firstValue;
-  final T secondValue;
-  final String firstLabel;
-  final String secondLabel;
-  final Color color;
-  final ValueChanged<T> onChanged;
-  final IconData? firstIcon;
-  final IconData? secondIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SegmentShell(
-      children: [
-        _SegmentItem(
-          selected: value == firstValue,
-          icon: firstIcon,
-          label: firstLabel,
-          color: color,
-          onTap: () => onChanged(firstValue),
-        ),
-        _SegmentItem(
-          selected: value == secondValue,
-          icon: secondIcon,
-          label: secondLabel,
-          color: color,
-          onTap: () => onChanged(secondValue),
-        ),
-      ],
-    );
-  }
-}
-
-class _PrayerThreeWaySegment<T> extends StatelessWidget {
-  const _PrayerThreeWaySegment({
-    required this.value,
-    required this.firstValue,
-    required this.secondValue,
-    required this.thirdValue,
-    required this.firstLabel,
-    required this.secondLabel,
-    required this.thirdLabel,
-    required this.color,
-    required this.onChanged,
-  });
-
-  final T value;
-  final T firstValue;
-  final T secondValue;
-  final T thirdValue;
-  final String firstLabel;
-  final String secondLabel;
-  final String thirdLabel;
-  final Color color;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SegmentShell(
-      children: [
-        _SegmentItem(
-          selected: value == firstValue,
-          label: firstLabel,
-          color: color,
-          onTap: () => onChanged(firstValue),
-        ),
-        _SegmentItem(
-          selected: value == secondValue,
-          label: secondLabel,
-          color: Theme.of(context).colorScheme.error,
-          onTap: () => onChanged(secondValue),
-        ),
-        _SegmentItem(
-          selected: value == thirdValue,
-          label: thirdLabel,
-          color: context.tokens.warning,
-          onTap: () => onChanged(thirdValue),
-        ),
-      ],
-    );
-  }
-}
-
-class _SegmentShell extends StatelessWidget {
-  const _SegmentShell({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tokens.outlineSubtle),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Row(children: children),
-      ),
-    );
-  }
-}
-
-class _SegmentItem extends StatelessWidget {
-  const _SegmentItem({
-    required this.selected,
-    required this.label,
-    required this.color,
-    required this.onTap,
-    this.icon,
-  });
-
-  final bool selected;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: selected
-                ? color.withValues(alpha: 0.14)
-                : context.tokens.cardBackground.withValues(alpha: 0),
-            border: BorderDirectional(
-              end: BorderSide(
-                color: colorScheme.outline.withValues(alpha: 0.14),
-              ),
-            ),
-          ),
-          child: FittedBox(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+    return PremiumInfoStrip(
+      icon: Icons.edit_note_rounded,
+      accent: tokens.warning,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 18, color: color),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
                 Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: selected ? color : colorScheme.onSurface,
-                    fontWeight: FontWeight.w800,
+                  l10n.note,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: tokens.warning,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  log.note!,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    height: 1.35,
                   ),
                 ),
               ],
             ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.sm),
+          PremiumSquareIconButton(
+            icon: Icons.edit_rounded,
+            tooltip: l10n.note,
+            color: tokens.warning,
+            onPressed: () => _showPrayerNoteSheet(context, ref, log),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _StatusOrb extends StatelessWidget {
-  const _StatusOrb({required this.status, required this.expanded});
-
-  final FardStatus status;
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _statusColor(context, status);
-    final tokens = context.tokens;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      width: expanded ? 60 : 44,
-      height: expanded ? 60 : 44,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(
-          alpha: status == FardStatus.notMarked ? 0 : 0.18,
-        ),
-        border: Border.all(
-          color: status == FardStatus.notMarked
-              ? tokens.warning.withValues(alpha: 0.65)
-              : color.withValues(alpha: 0.72),
-          width: expanded ? 2 : 1.4,
-        ),
-        boxShadow: expanded
-            ? [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.22),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
-      ),
-      child: Icon(_statusIcon(status), color: color, size: expanded ? 34 : 24),
     );
   }
 }

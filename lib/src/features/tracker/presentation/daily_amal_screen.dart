@@ -235,6 +235,7 @@ class _DailyAmalDashboard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
     final selectedCategoryId = ref.watch(selectedDailyAmalCategoryProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
     final remindersByItemId = {
@@ -274,12 +275,18 @@ class _DailyAmalDashboard extends ConsumerWidget {
         _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
-          _DailyAmalEmptyState(
-            onAddPressed: onAddPressed,
-            onPresetPressed: () => _showPresetSheet(
-              context: context,
-              categories: categories,
-              existingItems: items,
+          PremiumEmptyState(
+            icon: Icons.checklist_outlined,
+            title: l10n.noDailyAmalItems,
+            body: l10n.addFirstAmal,
+            accentColor: tokens.amal,
+            action: _DailyAmalActionsRow(
+              onAddPressed: onAddPressed,
+              onPresetPressed: () => _showPresetSheet(
+                context: context,
+                categories: categories,
+                existingItems: items,
+              ),
             ),
           )
         else if (visibleItems.isEmpty)
@@ -393,13 +400,6 @@ class _TimelineAmalItem extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    final cardBg = isCompleted
-        ? tokens.amal.withValues(alpha: 0.10)
-        : colorScheme.surface;
-    final cardBorder = isCompleted
-        ? tokens.amal.withValues(alpha: 0.35)
-        : tokens.outlineSubtle;
-
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -417,9 +417,10 @@ class _TimelineAmalItem extends StatelessWidget {
                         : tokens.outlineSubtle,
                   ),
                 ),
-                _TimelineCheck(
+                PremiumTimelineCheck(
                   isCompleted: isCompleted,
                   onTap: () => onChanged(!isCompleted),
+                  accent: tokens.amal,
                 ),
                 Expanded(
                   child: Container(
@@ -437,212 +438,108 @@ class _TimelineAmalItem extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: Material(
-                color: cardBg,
-                elevation: 0,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  onTap: () => onChanged(!isCompleted),
-                  onLongPress: onEdit,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                      border: Border.all(color: cardBorder),
+              child: PremiumCard(
+                selected: isCompleted,
+                accent: tokens.amal,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                onTap: () => onChanged(!isCompleted),
+                onLongPress: onEdit,
+                child: Row(
+                  children: [
+                    PremiumRoundIconBadge(
+                      icon: _iconForKey(item.iconKey),
+                      accent: tokens.amal,
+                      size: 44,
                     ),
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        _ItemIconAvatar(
-                          iconKey: item.iconKey,
-                          color: tokens.amal,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.title,
-                                style: textTheme.titleMedium?.copyWith(
-                                  color: colorScheme.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                  decoration: isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  decorationColor: tokens.amal,
-                                ),
-                              ),
-                              if ((category?.name ?? '').isNotEmpty ||
-                                  item.reminderEnabled) ...[
-                                const SizedBox(height: AppSpacing.xs),
-                                Wrap(
-                                  spacing: AppSpacing.sm,
-                                  runSpacing: AppSpacing.xs,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    if ((category?.name ?? '').isNotEmpty)
-                                      Text(
-                                        category!.name,
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    if (item.reminderEnabled)
-                                      Icon(
-                                        Icons.notifications_active_outlined,
-                                        size: 16,
-                                        color: tokens.amal,
-                                      ),
-                                  ],
-                                ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.title,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: colorScheme.onSurface,
+                              fontWeight: FontWeight.w800,
+                              decoration: isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              decorationColor: tokens.amal,
+                            ),
+                          ),
+                          if ((category?.name ?? '').isNotEmpty ||
+                              item.reminderEnabled) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if ((category?.name ?? '').isNotEmpty)
+                                  Text(
+                                    category!.name,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                if (item.reminderEnabled)
+                                  Icon(
+                                    Icons.notifications_active_outlined,
+                                    size: 16,
+                                    color: tokens.amal,
+                                  ),
                               ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        _StatusPill(
-                          label: isCompleted ? l10n.done : l10n.pending,
-                          color: isCompleted
-                              ? tokens.amal
-                              : colorScheme.onSurfaceVariant,
-                          icon: isCompleted
-                              ? Icons.check_rounded
-                              : Icons.schedule_rounded,
-                        ),
-                        PopupMenuButton<_DailyAmalItemAction>(
-                          tooltip: '',
-                          icon: Icon(
-                            Icons.chevron_right_rounded,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          onSelected: (action) {
-                            switch (action) {
-                              case _DailyAmalItemAction.edit:
-                                onEdit();
-                              case _DailyAmalItemAction.reminder:
-                                onReminder();
-                              case _DailyAmalItemAction.remove:
-                                onRemove();
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: _DailyAmalItemAction.edit,
-                              child: Text(l10n.edit),
-                            ),
-                            PopupMenuItem(
-                              value: _DailyAmalItemAction.reminder,
-                              child: Text(l10n.reminder),
-                            ),
-                            PopupMenuItem(
-                              value: _DailyAmalItemAction.remove,
-                              child: Text(l10n.archive),
                             ),
                           ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    PremiumSelectablePill(
+                      label: isCompleted ? l10n.done : l10n.pending,
+                      selected: isCompleted,
+                      accent: isCompleted
+                          ? tokens.amal
+                          : colorScheme.onSurfaceVariant,
+                      icon: isCompleted
+                          ? Icons.check_rounded
+                          : Icons.schedule_rounded,
+                      dense: true,
+                    ),
+                    PopupMenuButton<_DailyAmalItemAction>(
+                      tooltip: '',
+                      icon: Icon(
+                        Icons.chevron_right_rounded,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      onSelected: (action) {
+                        switch (action) {
+                          case _DailyAmalItemAction.edit:
+                            onEdit();
+                          case _DailyAmalItemAction.reminder:
+                            onReminder();
+                          case _DailyAmalItemAction.remove:
+                            onRemove();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: _DailyAmalItemAction.edit,
+                          child: Text(l10n.edit),
+                        ),
+                        PopupMenuItem(
+                          value: _DailyAmalItemAction.reminder,
+                          child: Text(l10n.reminder),
+                        ),
+                        PopupMenuItem(
+                          value: _DailyAmalItemAction.remove,
+                          child: Text(l10n.archive),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TimelineCheck extends StatelessWidget {
-  const _TimelineCheck({required this.isCompleted, required this.onTap});
-
-  final bool isCompleted;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isCompleted ? tokens.amal : colorScheme.surface,
-          border: Border.all(
-            color: isCompleted ? tokens.amal : tokens.outlineSubtle,
-            width: 2,
-          ),
-        ),
-        child: isCompleted
-            ? Icon(Icons.check_rounded, size: 18, color: colorScheme.onPrimary)
-            : null,
-      ),
-    );
-  }
-}
-
-class _ItemIconAvatar extends StatelessWidget {
-  const _ItemIconAvatar({required this.iconKey, required this.color});
-
-  final String iconKey;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.30)),
-      ),
-      alignment: Alignment.center,
-      child: Icon(_iconForKey(iconKey), color: color, size: 22),
-    );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({
-    required this.label,
-    required this.color,
-    required this.icon,
-  });
-
-  final String label;
-  final Color color;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -819,57 +716,15 @@ class _CategoryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
 
-    final bg = selected ? tokens.amal : colorScheme.surface;
-    final fg = selected ? colorScheme.onPrimary : colorScheme.onSurface;
-
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(40),
-      elevation: selected ? 0 : 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(40),
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(40),
-            border: Border.all(
-              color: selected
-                  ? tokens.cardBackground.withValues(alpha: 0)
-                  : tokens.outlineSubtle,
-            ),
-            boxShadow: [
-              if (!selected)
-                BoxShadow(
-                  color: colorScheme.shadow.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: 10,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: fg),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: textTheme.labelLarge?.copyWith(
-                  color: fg,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return PremiumSelectablePill(
+      label: label,
+      icon: icon,
+      selected: selected,
+      accent: tokens.amal,
+      onTap: onTap,
+      filledWhenSelected: true,
     );
   }
 }
@@ -894,57 +749,6 @@ class _NoItemsInCategoryCard extends StatelessWidget {
                 l10n.noItemsInCategory,
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DailyAmalEmptyState extends StatelessWidget {
-  const _DailyAmalEmptyState({
-    required this.onAddPressed,
-    required this.onPresetPressed,
-  });
-
-  final VoidCallback onAddPressed;
-  final VoidCallback onPresetPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.checklist_outlined, color: tokens.amal),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              l10n.noDailyAmalItems,
-              style: textTheme.titleLarge?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.addFirstAmal,
-              style: textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.35,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _DailyAmalActionsRow(
-              onAddPressed: onAddPressed,
-              onPresetPressed: onPresetPressed,
             ),
           ],
         ),
