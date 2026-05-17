@@ -1,7 +1,15 @@
-part of '../prayer_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class _PrayerNoteCard extends ConsumerWidget {
-  const _PrayerNoteCard({required this.log});
+import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/prayer_repository.dart';
+import 'prayer_helpers.dart';
+
+class PrayerNoteCard extends ConsumerWidget {
+  const PrayerNoteCard({required this.log, super.key});
 
   final PrayerLog log;
 
@@ -45,7 +53,7 @@ class _PrayerNoteCard extends ConsumerWidget {
             icon: Icons.edit_rounded,
             tooltip: l10n.note,
             color: tokens.warning,
-            onPressed: () => _showPrayerNoteSheet(context, ref, log),
+            onPressed: () => showPrayerNoteSheet(context, ref, log),
           ),
         ],
       ),
@@ -53,7 +61,7 @@ class _PrayerNoteCard extends ConsumerWidget {
   }
 }
 
-Future<void> _showPrayerNoteSheet(
+Future<void> showPrayerNoteSheet(
   BuildContext context,
   WidgetRef ref,
   PrayerLog log,
@@ -80,7 +88,7 @@ Future<void> _showPrayerNoteSheet(
                 l10n.prayerNoteTitle(
                   log.isJumuah
                       ? l10n.jumuah
-                      : _prayerNameLabel(l10n, log.prayerName),
+                      : prayerNameLabel(l10n, log.prayerName),
                 ),
                 style: Theme.of(
                   context,
@@ -128,29 +136,4 @@ Future<void> _showPrayerNoteSheet(
   );
 
   controller.dispose();
-}
-
-List<PrayerLog> _sortPrayerLogs(List<PrayerLog> logs) {
-  final sorted = [...logs];
-  sorted.sort(
-    (a, b) => _prayerOrder(a.prayerName).compareTo(_prayerOrder(b.prayerName)),
-  );
-  return sorted;
-}
-
-String? _effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
-  if (logs.isEmpty) {
-    return null;
-  }
-  if (selectedLogId != null && logs.any((log) => log.id == selectedLogId)) {
-    return selectedLogId;
-  }
-
-  final firstPending = logs.where(
-    (log) =>
-        _displayStatusForLog(log) == FardStatus.notMarked ||
-        (log.isJumuah &&
-            _jumuahStatusFromValue(log.jumuahStatus) == JumuahStatus.notMarked),
-  );
-  return firstPending.isNotEmpty ? firstPending.first.id : logs.first.id;
 }
