@@ -36,22 +36,24 @@ class KazaScreen extends ConsumerWidget {
     final selectedDate = ref.watch(_selectedKazaDateProvider);
     final kazaLogs = ref.watch(kazaLogsForDateProvider(selectedDate));
 
-    return Scaffold(
-      body: SafeArea(
-        child: trackers.when(
+    return PremiumPageScaffold(
+      children: [
+        trackers.when(
           data: (trackerList) => kazaLogs.when(
             data: (logs) => _KazaBody(
               trackers: trackerList,
               logs: logs,
               selectedDate: selectedDate,
             ),
-            loading: () => _centeredKazaLoading(context),
-            error: (e, _) => _centeredKazaError(e.toString()),
+            loading: () =>
+                PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
+            error: (e, _) => PremiumErrorCard(message: e.toString()),
           ),
-          loading: () => _centeredKazaLoading(context),
-          error: (e, _) => _centeredKazaError(e.toString()),
+          loading: () =>
+              PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
+          error: (e, _) => PremiumErrorCard(message: e.toString()),
         ),
-      ),
+      ],
     );
   }
 }
@@ -80,15 +82,21 @@ class _KazaBody extends ConsumerWidget {
       for (final log in logs) log.prayerName: log.count,
     };
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.xl,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _KazaHeader(),
+        PremiumScreenHeader(
+          title: l10n.kazaManager,
+          subtitle: l10n.kazaManagerSubtitle,
+          icon: Icons.history_edu_rounded,
+          accent: context.tokens.prayerAccent,
+          leading: PremiumSquareIconButton(
+            icon: Icons.arrow_back_ios_new_rounded,
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+            color: context.tokens.prayerAccent,
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         _KazaSummaryCard(totalPending: totalPending),
         const SizedBox(height: AppSpacing.lg),
@@ -128,27 +136,6 @@ class _KazaBody extends ConsumerWidget {
 }
 
 // ─── Header ─────────────────────────────────────────────────────────────────
-
-class _KazaHeader extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-
-    return PremiumScreenHeader(
-      title: l10n.kazaManager,
-      subtitle: l10n.kazaManagerSubtitle,
-      icon: Icons.history_edu_rounded,
-      accent: tokens.prayerAccent,
-      leading: PremiumSquareIconButton(
-        icon: Icons.arrow_back_ios_new_rounded,
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-        onPressed: () => Navigator.of(context).pop(),
-        color: tokens.prayerAccent,
-      ),
-    );
-  }
-}
 
 // ─── Summary card ────────────────────────────────────────────────────────────
 
@@ -775,24 +762,6 @@ class _CounterButton extends StatelessWidget {
 }
 
 // ─── Loading / error states ──────────────────────────────────────────────────
-
-Widget _centeredKazaLoading(BuildContext context) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-    ),
-  );
-}
-
-Widget _centeredKazaError(String message) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: PremiumErrorCard(message: message),
-    ),
-  );
-}
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 

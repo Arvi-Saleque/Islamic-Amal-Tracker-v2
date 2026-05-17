@@ -86,77 +86,51 @@ class ReadingScreen extends ConsumerWidget {
     final categories = ref.watch(readingCategoriesProvider);
     final reminders = ref.watch(readingReminderRulesProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            _ReadingHeader(onAddPressed: () => _showAddReadingSheet(context)),
-            const SizedBox(height: AppSpacing.lg),
-            _ReadingDateSwitcher(date: selectedDate),
-            const SizedBox(height: AppSpacing.lg),
-            items.when(
-              data: (readingItems) => logs.when(
-                data: (readingLogs) => categories.when(
-                  data: (readingCategories) => _ReadingDashboard(
-                    date: selectedDate,
-                    items: readingItems,
-                    logs: readingLogs,
-                    categories: readingCategories,
-                    reminders:
-                        reminders.whenOrNull(data: (value) => value) ??
-                        const <ReminderRule>[],
-                    onAddPressed: () => _showAddReadingSheet(context),
-                  ),
-                  error: (error, _) =>
-                      PremiumErrorCard(message: error.toString()),
-                  loading: () => PremiumLoadingCard(
-                    accentColor: context.tokens.readingAccent,
-                  ),
-                ),
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => PremiumLoadingCard(
-                  accentColor: context.tokens.readingAccent,
-                ),
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () =>
-                  PremiumLoadingCard(accentColor: context.tokens.readingAccent),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReadingHeader extends StatelessWidget {
-  const _ReadingHeader({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return PremiumScreenHeader(
-      title: l10n.reading,
-      subtitle: l10n.readingSubtitle,
-      icon: Icons.menu_book_rounded,
-      accent: tokens.readingAccent,
-      trailing: PremiumSquareIconButton(
-        icon: Icons.add_rounded,
-        tooltip: l10n.addReading,
-        color: tokens.readingAccent,
-        onPressed: onAddPressed,
-      ),
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.reading,
+          subtitle: l10n.readingSubtitle,
+          icon: Icons.menu_book_rounded,
+          accent: tokens.readingAccent,
+          trailing: PremiumSquareIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.addReading,
+            color: tokens.readingAccent,
+            onPressed: () => _showAddReadingSheet(context),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _ReadingDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+        items.when(
+          data: (readingItems) => logs.when(
+            data: (readingLogs) => categories.when(
+              data: (readingCategories) => _ReadingDashboard(
+                date: selectedDate,
+                items: readingItems,
+                logs: readingLogs,
+                categories: readingCategories,
+                reminders:
+                    reminders.whenOrNull(data: (value) => value) ??
+                    const <ReminderRule>[],
+                onAddPressed: () => _showAddReadingSheet(context),
+              ),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () =>
+                  PremiumLoadingCard(accentColor: tokens.readingAccent),
+            ),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () =>
+                PremiumLoadingCard(accentColor: tokens.readingAccent),
+          ),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.readingAccent),
+        ),
+      ],
     );
   }
 }
@@ -169,56 +143,19 @@ class _ReadingDateSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Row(
-        children: [
-          PremiumSquareIconButton(
-            icon: Icons.chevron_left_rounded,
-            tooltip: l10n.previousDay,
-            onPressed: () =>
-                ref.read(selectedReadingDateProvider.notifier).previousDay(),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  isToday ? l10n.today : _shortDate(date),
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _longDate(context, date),
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (!isToday)
-                  TextButton(
-                    onPressed: () =>
-                        ref.read(selectedReadingDateProvider.notifier).today(),
-                    child: Text(l10n.goToToday),
-                  ),
-              ],
-            ),
-          ),
-          PremiumSquareIconButton(
-            icon: Icons.chevron_right_rounded,
-            tooltip: l10n.nextDay,
-            onPressed: () =>
-                ref.read(selectedReadingDateProvider.notifier).nextDay(),
-          ),
-        ],
-      ),
+    return PremiumDateSwitcher(
+      label: isToday ? l10n.today : _shortDate(date),
+      sublabel: _longDate(context, date),
+      previousTooltip: l10n.previousDay,
+      nextTooltip: l10n.nextDay,
+      onPrevious: () =>
+          ref.read(selectedReadingDateProvider.notifier).previousDay(),
+      onNext: () => ref.read(selectedReadingDateProvider.notifier).nextDay(),
+      showTodayButton: !isToday,
+      todayLabel: l10n.goToToday,
+      onToday: () => ref.read(selectedReadingDateProvider.notifier).today(),
     );
   }
 }

@@ -71,54 +71,34 @@ class PrayerScreen extends ConsumerWidget {
     final bootstrap = ref.watch(prayerScreenBootstrapProvider(selectedDate));
     final logs = ref.watch(prayerScreenLogsProvider(selectedDate));
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            const _PrayerHeader(),
-            const SizedBox(height: AppSpacing.lg),
-            _PrayerDateSwitcher(date: selectedDate),
-            const SizedBox(height: AppSpacing.lg),
-            bootstrap.when(
-              data: (_) => logs.when(
-                data: (prayerLogs) {
-                  final orderedLogs = _sortPrayerLogs(prayerLogs);
-
-                  return _PrayerDashboard(logs: orderedLogs);
-                },
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => const PremiumLoadingCard(),
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => const PremiumLoadingCard(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerHeader extends StatelessWidget {
-  const _PrayerHeader();
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return PremiumScreenHeader(
-      title: l10n.prayer,
-      subtitle: l10n.prayerSubtitle,
-      icon: Icons.mosque_rounded,
-      accent: tokens.prayerAccent,
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.prayer,
+          subtitle: l10n.prayerSubtitle,
+          icon: Icons.mosque_rounded,
+          accent: tokens.prayerAccent,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _PrayerDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+        bootstrap.when(
+          data: (_) => logs.when(
+            data: (prayerLogs) {
+              final orderedLogs = _sortPrayerLogs(prayerLogs);
+
+              return _PrayerDashboard(logs: orderedLogs);
+            },
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+          ),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+        ),
+      ],
     );
   }
 }
@@ -344,7 +324,7 @@ class _PrayerLogCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _PrayerCardHeader(
+          _PrayerLogSummary(
             log: log,
             isExpanded: isExpanded,
             status: fardStatus,
@@ -360,8 +340,8 @@ class _PrayerLogCard extends ConsumerWidget {
   }
 }
 
-class _PrayerCardHeader extends StatelessWidget {
-  const _PrayerCardHeader({
+class _PrayerLogSummary extends StatelessWidget {
+  const _PrayerLogSummary({
     required this.log,
     required this.isExpanded,
     required this.status,

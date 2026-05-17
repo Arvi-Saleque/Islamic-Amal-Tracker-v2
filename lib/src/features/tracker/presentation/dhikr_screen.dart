@@ -98,47 +98,49 @@ class DhikrScreen extends ConsumerWidget {
     final categories = ref.watch(dhikrCategoriesProvider);
     final reminders = ref.watch(dhikrReminderRulesProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.dhikr,
+          subtitle: l10n.dhikrSubtitle,
+          icon: Icons.motion_photos_on_rounded,
+          accent: tokens.dhikrAccent,
+          trailing: PremiumSquareIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.addDhikr,
+            color: tokens.dhikrAccent,
+            onPressed: () => _showAddDhikrSheet(context),
           ),
-          children: [
-            _DhikrHeader(onAddPressed: () => _showAddDhikrSheet(context)),
-            const SizedBox(height: AppSpacing.lg),
-            _DhikrDateSwitcher(date: selectedDate),
-            const SizedBox(height: AppSpacing.lg),
-            items.when(
-              data: (dhikrItems) => logs.when(
-                data: (dhikrLogs) => categories.when(
-                  data: (dhikrCategories) => _DhikrDashboard(
-                    date: selectedDate,
-                    items: dhikrItems,
-                    logs: dhikrLogs,
-                    categories: dhikrCategories,
-                    reminders:
-                        reminders.whenOrNull(data: (value) => value) ??
-                        const <ReminderRule>[],
-                    onAddPressed: () => _showAddDhikrSheet(context),
-                  ),
-                  error: (error, _) =>
-                      PremiumErrorCard(message: error.toString()),
-                  loading: () => const PremiumLoadingCard(),
-                ),
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => const PremiumLoadingCard(),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _DhikrDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+        items.when(
+          data: (dhikrItems) => logs.when(
+            data: (dhikrLogs) => categories.when(
+              data: (dhikrCategories) => _DhikrDashboard(
+                date: selectedDate,
+                items: dhikrItems,
+                logs: dhikrLogs,
+                categories: dhikrCategories,
+                reminders:
+                    reminders.whenOrNull(data: (value) => value) ??
+                    const <ReminderRule>[],
+                onAddPressed: () => _showAddDhikrSheet(context),
               ),
               error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => const PremiumLoadingCard(),
+              loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
             ),
-          ],
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
+          ),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
         ),
-      ),
+      ],
     );
   }
 
@@ -152,31 +154,6 @@ class DhikrScreen extends ConsumerWidget {
   }
 }
 
-class _DhikrHeader extends StatelessWidget {
-  const _DhikrHeader({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-
-    return PremiumScreenHeader(
-      title: l10n.dhikr,
-      subtitle: l10n.dhikrSubtitle,
-      icon: Icons.motion_photos_on_rounded,
-      accent: tokens.dhikrAccent,
-      trailing: PremiumSquareIconButton(
-        icon: Icons.add_rounded,
-        tooltip: l10n.addDhikr,
-        color: tokens.dhikrAccent,
-        onPressed: onAddPressed,
-      ),
-    );
-  }
-}
-
 class _DhikrDateSwitcher extends ConsumerWidget {
   const _DhikrDateSwitcher({required this.date});
 
@@ -185,56 +162,19 @@ class _DhikrDateSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Row(
-        children: [
-          PremiumSquareIconButton(
-            icon: Icons.chevron_left_rounded,
-            tooltip: l10n.previousDay,
-            onPressed: () =>
-                ref.read(selectedDhikrDateProvider.notifier).previousDay(),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  isToday ? l10n.today : _shortDate(date),
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _longDate(context, date),
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (!isToday)
-                  TextButton(
-                    onPressed: () =>
-                        ref.read(selectedDhikrDateProvider.notifier).today(),
-                    child: Text(l10n.goToToday),
-                  ),
-              ],
-            ),
-          ),
-          PremiumSquareIconButton(
-            icon: Icons.chevron_right_rounded,
-            tooltip: l10n.nextDay,
-            onPressed: () =>
-                ref.read(selectedDhikrDateProvider.notifier).nextDay(),
-          ),
-        ],
-      ),
+    return PremiumDateSwitcher(
+      label: isToday ? l10n.today : _shortDate(date),
+      sublabel: _longDate(context, date),
+      previousTooltip: l10n.previousDay,
+      nextTooltip: l10n.nextDay,
+      onPrevious: () =>
+          ref.read(selectedDhikrDateProvider.notifier).previousDay(),
+      onNext: () => ref.read(selectedDhikrDateProvider.notifier).nextDay(),
+      showTodayButton: !isToday,
+      todayLabel: l10n.goToToday,
+      onToday: () => ref.read(selectedDhikrDateProvider.notifier).today(),
     );
   }
 }

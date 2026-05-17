@@ -28,43 +28,24 @@ class ReportsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(reportsSummaryProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            const _ReportsHeader(),
-            const SizedBox(height: AppSpacing.lg),
-            summary.when(
-              data: (report) => _ReportsDashboard(summary: report),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => const PremiumLoadingCard(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReportsHeader extends StatelessWidget {
-  const _ReportsHeader();
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return PremiumScreenHeader(
-      title: l10n.reports,
-      subtitle: l10n.reportsSubtitle,
-      icon: Icons.insights_rounded,
-      accent: tokens.reportsAccent,
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.reports,
+          subtitle: l10n.reportsSubtitle,
+          icon: Icons.insights_rounded,
+          accent: tokens.reportsAccent,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        summary.when(
+          data: (report) => _ReportsDashboard(summary: report),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
+        ),
+      ],
     );
   }
 }

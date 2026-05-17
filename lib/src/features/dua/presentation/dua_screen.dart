@@ -93,65 +93,44 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final reminders = ref.watch(duaReminderRulesProvider);
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            const _DuaHeader(),
-            const SizedBox(height: AppSpacing.lg),
-            _DuaSearchField(controller: _searchController),
-            const SizedBox(height: AppSpacing.lg),
-            categories.when(
-              data: (categoryList) => entries.when(
-                data: (entryList) => states.when(
-                  data: (stateList) => _DuaLibraryBody(
-                    categories: categoryList,
-                    entries: entryList,
-                    states: stateList,
-                    reminders:
-                        reminders.whenOrNull(data: (value) => value) ??
-                        const <ReminderRule>[],
-                    selectedFilter: selectedFilter,
-                    query: _query,
-                    onClearSearch: _searchController.clear,
-                  ),
-                  error: (error, _) =>
-                      PremiumErrorCard(message: error.toString()),
-                  loading: () => const PremiumLoadingCard(),
-                ),
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => const PremiumLoadingCard(),
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => const PremiumLoadingCard(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DuaHeader extends StatelessWidget {
-  const _DuaHeader();
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return PremiumScreenHeader(
-      title: l10n.dua,
-      subtitle: l10n.duaSubtitle,
-      icon: Icons.volunteer_activism_rounded,
-      accent: tokens.duaAccent,
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.dua,
+          subtitle: l10n.duaSubtitle,
+          icon: Icons.volunteer_activism_rounded,
+          accent: tokens.duaAccent,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _DuaSearchField(controller: _searchController),
+        const SizedBox(height: AppSpacing.lg),
+        categories.when(
+          data: (categoryList) => entries.when(
+            data: (entryList) => states.when(
+              data: (stateList) => _DuaLibraryBody(
+                categories: categoryList,
+                entries: entryList,
+                states: stateList,
+                reminders:
+                    reminders.whenOrNull(data: (value) => value) ??
+                    const <ReminderRule>[],
+                selectedFilter: selectedFilter,
+                query: _query,
+                onClearSearch: _searchController.clear,
+              ),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => PremiumLoadingCard(accentColor: tokens.dua),
+            ),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () => PremiumLoadingCard(accentColor: tokens.dua),
+          ),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.dua),
+        ),
+      ],
     );
   }
 }
@@ -215,7 +194,7 @@ class _DuaLibraryBody extends ConsumerWidget {
           visibleCount: filteredEntries.length,
         ),
         const SizedBox(height: AppSpacing.lg),
-        _DuaFilterChips(
+        _DuaCategoryFilters(
           categories: categories,
           selectedFilter: selectedFilter,
           favoriteCount: favoriteCount,
@@ -337,8 +316,8 @@ class _DuaSummaryCard extends StatelessWidget {
   }
 }
 
-class _DuaFilterChips extends StatelessWidget {
-  const _DuaFilterChips({
+class _DuaCategoryFilters extends StatelessWidget {
+  const _DuaCategoryFilters({
     required this.categories,
     required this.selectedFilter,
     required this.favoriteCount,
@@ -359,66 +338,36 @@ class _DuaFilterChips extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          _DuaFilterChip(
+          PremiumCategoryChip(
             label: l10n.allDuas,
             icon: Icons.apps_rounded,
             selected: selectedFilter == null,
-            onTap: () => onSelected(null),
+            accent: tokens.dua,
+            onSelected: (_) => onSelected(null),
           ),
           const SizedBox(width: AppSpacing.sm),
-          _DuaFilterChip(
+          PremiumCategoryChip(
             label: l10n.favoriteDuas,
             icon: Icons.favorite_rounded,
             selected: selectedFilter == _favoriteFilterId,
-            enabled: favoriteCount > 0,
-            onTap: () => onSelected(_favoriteFilterId),
+            accent: tokens.dua,
+            onSelected: favoriteCount > 0
+                ? (_) => onSelected(_favoriteFilterId)
+                : null,
           ),
           const SizedBox(width: AppSpacing.sm),
           for (final category in categories) ...[
-            _DuaFilterChip(
+            PremiumCategoryChip(
               label: category.name,
               icon: _iconForKey(category.iconKey),
               selected: selectedFilter == category.id,
-              onTap: () => onSelected(category.id),
-              color: tokens.dua,
+              accent: tokens.dua,
+              onSelected: (_) => onSelected(category.id),
             ),
             const SizedBox(width: AppSpacing.sm),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _DuaFilterChip extends StatelessWidget {
-  const _DuaFilterChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    this.enabled = true,
-    this.color,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final effectiveColor = color ?? tokens.dua;
-
-    return PremiumSelectablePill(
-      label: label,
-      icon: icon,
-      selected: selected,
-      enabled: enabled,
-      accent: effectiveColor,
-      onTap: onTap,
     );
   }
 }

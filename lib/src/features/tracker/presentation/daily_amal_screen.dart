@@ -78,48 +78,56 @@ class DailyAmalScreen extends ConsumerWidget {
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
     final reminders = ref.watch(dailyAmalReminderRulesProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final canPop = Navigator.of(context).canPop();
+
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.amal,
+          subtitle: l10n.amalSubtitle,
+          icon: Icons.checklist_rounded,
+          accent: tokens.amalAccent,
+          leading: canPop
+              ? PremiumSquareIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                )
+              : null,
+          trailing: PremiumSquareIconButton(
+            icon: Icons.tune_rounded,
+            tooltip: l10n.manageCategories,
+            onPressed: () => _showHeaderMenu(context, ref),
           ),
-          children: [
-            _DailyAmalHeader(
-              onMenuPressed: () => _showHeaderMenu(context, ref),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            items.when(
-              data: (dailyItems) {
-                return logs.when(
-                  data: (dailyLogs) => categories.when(
-                    data: (dailyCategories) => _DailyAmalDashboard(
-                      categories: dailyCategories,
-                      items: dailyItems,
-                      logs: dailyLogs,
-                      reminders:
-                          reminders.whenOrNull(data: (value) => value) ??
-                          const <ReminderRule>[],
-                      onAddPressed: () => _showAddDailyAmalSheet(context),
-                    ),
-                    error: (error, _) =>
-                        PremiumErrorCard(message: error.toString()),
-                    loading: () => const PremiumLoadingCard(),
-                  ),
-                  error: (error, _) =>
-                      PremiumErrorCard(message: error.toString()),
-                  loading: () => const PremiumLoadingCard(),
-                );
-              },
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => const PremiumLoadingCard(),
-            ),
-          ],
         ),
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        items.when(
+          data: (dailyItems) {
+            return logs.when(
+              data: (dailyLogs) => categories.when(
+                data: (dailyCategories) => _DailyAmalDashboard(
+                  categories: dailyCategories,
+                  items: dailyItems,
+                  logs: dailyLogs,
+                  reminders:
+                      reminders.whenOrNull(data: (value) => value) ??
+                      const <ReminderRule>[],
+                  onAddPressed: () => _showAddDailyAmalSheet(context),
+                ),
+                error: (error, _) =>
+                    PremiumErrorCard(message: error.toString()),
+                loading: () => PremiumLoadingCard(accentColor: tokens.amal),
+              ),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () => PremiumLoadingCard(accentColor: tokens.amal),
+            );
+          },
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () => PremiumLoadingCard(accentColor: tokens.amal),
+        ),
+      ],
     );
   }
 
@@ -185,38 +193,6 @@ class DailyAmalScreen extends ConsumerWidget {
 
 enum _DailyAmalHeaderAction { presets, manageCategories }
 
-class _DailyAmalHeader extends StatelessWidget {
-  const _DailyAmalHeader({required this.onMenuPressed});
-
-  final VoidCallback onMenuPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final canPop = Navigator.of(context).canPop();
-
-    return PremiumScreenHeader(
-      title: l10n.amal,
-      subtitle: l10n.amalSubtitle,
-      icon: Icons.checklist_rounded,
-      accent: tokens.amalAccent,
-      leading: canPop
-          ? PremiumSquareIconButton(
-              icon: Icons.arrow_back_rounded,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => Navigator.of(context).maybePop(),
-            )
-          : null,
-      trailing: PremiumSquareIconButton(
-        icon: Icons.tune_rounded,
-        tooltip: l10n.manageCategories,
-        onPressed: onMenuPressed,
-      ),
-    );
-  }
-}
-
 class _DailyAmalDashboard extends ConsumerWidget {
   const _DailyAmalDashboard({
     required this.categories,
@@ -272,7 +248,11 @@ class _DailyAmalDashboard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
-        _DailyAmalProgressHero(completed: totalCompleted, total: items.length),
+        _buildDailyAmalProgressCard(
+          context,
+          completed: totalCompleted,
+          total: items.length,
+        ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)
           PremiumEmptyState(
@@ -318,7 +298,16 @@ class _DailyAmalDashboard extends ConsumerWidget {
               },
             ),
         const SizedBox(height: AppSpacing.xl),
-        _AddAmalPillButton(label: l10n.addNewAmal, onPressed: onAddPressed),
+        SizedBox(
+          width: double.infinity,
+          child: PremiumPillButton(
+            label: l10n.addNewAmal,
+            onPressed: onAddPressed,
+            accentColor: tokens.primaryAccent,
+            leadingIcon: Icons.auto_awesome_rounded,
+            trailingIcon: Icons.add_rounded,
+          ),
+        ),
       ],
     );
   }
@@ -550,41 +539,37 @@ class _TimelineAmalItem extends StatelessWidget {
 
 enum _DailyAmalItemAction { edit, reminder, remove }
 
-class _DailyAmalProgressHero extends StatelessWidget {
-  const _DailyAmalProgressHero({required this.completed, required this.total});
+Widget _buildDailyAmalProgressCard(
+  BuildContext context, {
+  required int completed,
+  required int total,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+  final progress = total == 0 ? 0.0 : completed / total;
+  final percent = (progress * 100).round();
 
-  final int completed;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final progress = total == 0 ? 0.0 : completed / total;
-    final percent = (progress * 100).round();
-
-    return PremiumProgressCard(
-      title: l10n.todaysProgress,
-      subtitle: l10n.amongTotalAmal(total),
-      progress: progress,
-      icon: Icons.checklist_rounded,
-      accent: tokens.amalAccent,
-      valueLabel: '$percent%',
-      metrics: [
-        PremiumMetricChip(
-          icon: Icons.check_circle_outline_rounded,
-          label: l10n.completed,
-          value: '$completed/$total',
-          color: tokens.amalAccent,
-        ),
-        PremiumMetricChip(
-          icon: Icons.favorite_border_rounded,
-          label: l10n.onPathOfPleasure,
-          color: tokens.secondaryAccent,
-        ),
-      ],
-    );
-  }
+  return PremiumProgressCard(
+    title: l10n.todaysProgress,
+    subtitle: l10n.amongTotalAmal(total),
+    progress: progress,
+    icon: Icons.checklist_rounded,
+    accent: tokens.amalAccent,
+    valueLabel: '$percent%',
+    metrics: [
+      PremiumMetricChip(
+        icon: Icons.check_circle_outline_rounded,
+        label: l10n.completed,
+        value: '$completed/$total',
+        color: tokens.amalAccent,
+      ),
+      PremiumMetricChip(
+        icon: Icons.favorite_border_rounded,
+        label: l10n.onPathOfPleasure,
+        color: tokens.secondaryAccent,
+      ),
+    ],
+  );
 }
 
 class _DailyAmalActionsRow extends StatelessWidget {
@@ -635,29 +620,6 @@ class _DailyAmalActionsRow extends StatelessWidget {
   }
 }
 
-class _AddAmalPillButton extends StatelessWidget {
-  const _AddAmalPillButton({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return SizedBox(
-      width: double.infinity,
-      child: PremiumPillButton(
-        label: label,
-        onPressed: onPressed,
-        accentColor: tokens.primaryAccent,
-        leadingIcon: Icons.auto_awesome_rounded,
-        trailingIcon: Icons.add_rounded,
-      ),
-    );
-  }
-}
-
 class _CategoryFilterChips extends StatelessWidget {
   const _CategoryFilterChips({
     required this.categories,
@@ -687,44 +649,17 @@ class _CategoryFilterChips extends StatelessWidget {
               ? selectedCategoryId == null
               : selectedCategoryId == category!.id;
 
-          return _CategoryPill(
+          return PremiumCategoryChip(
             label: isAll ? l10n.all : category!.name,
             icon: isAll
                 ? Icons.grid_view_rounded
                 : _iconForKey(category!.iconKey),
             selected: selected,
-            onTap: () => onSelected(category?.id),
+            accent: context.tokens.amal,
+            onSelected: (_) => onSelected(category?.id),
           );
         },
       ),
-    );
-  }
-}
-
-class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return PremiumSelectablePill(
-      label: label,
-      icon: icon,
-      selected: selected,
-      accent: tokens.amal,
-      onTap: onTap,
-      filledWhenSelected: true,
     );
   }
 }
@@ -737,7 +672,7 @@ class _NoItemsInCategoryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
+    return PremiumCard(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
@@ -977,14 +912,12 @@ class _DailyAmalPresetSheet extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           for (final pack in packs) ...[
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.auto_awesome_rounded),
-                title: Text(pack.title),
-                subtitle: Text(pack.description),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _applyPreset(context, ref, pack),
-              ),
+            PremiumActionCard(
+              icon: Icons.auto_awesome_rounded,
+              title: pack.title,
+              subtitle: pack.description,
+              accent: context.tokens.amal,
+              onTap: () => _applyPreset(context, ref, pack),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
@@ -1206,61 +1139,54 @@ class _CategoryManagementTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
 
-    return Card(
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: tokens.amal.withValues(alpha: 0.12),
-          foregroundColor: tokens.amal,
-          child: Icon(_iconForKey(category.iconKey)),
-        ),
-        title: Text(category.name),
-        subtitle: category.isDefault
-            ? Text(
-                l10n.defaultCategory,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              )
-            : null,
-        trailing: PopupMenuButton<_DailyAmalItemAction>(
-          tooltip: '',
-          onSelected: (action) async {
-            switch (action) {
-              case _DailyAmalItemAction.edit:
-                await showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  builder: (context) =>
-                      AddEditDailyAmalCategorySheet(category: category),
-                );
-              case _DailyAmalItemAction.remove:
-                final confirmed = await _showConfirmDialog(
-                  context: context,
-                  title: l10n.archiveCategoryTitle,
-                  message: l10n.archiveCategoryMessage(category.name),
-                );
-                if (confirmed) {
-                  await ref
-                      .read(trackerRepositoryProvider)
-                      .archiveCategory(category.id);
-                }
-              case _DailyAmalItemAction.reminder:
-                break;
-            }
-          },
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: _DailyAmalItemAction.edit,
-              child: Text(l10n.edit),
-            ),
-            PopupMenuItem(
-              value: _DailyAmalItemAction.remove,
-              child: Text(l10n.archive),
-            ),
-          ],
-        ),
+    return PremiumListCard(
+      leading: PremiumRoundIconBadge(
+        icon: _iconForKey(category.iconKey),
+        accent: tokens.amal,
+        size: AppIconSizes.badge,
+      ),
+      title: category.name,
+      subtitle: category.isDefault ? l10n.defaultCategory : null,
+      accent: tokens.amal,
+      trailing: PopupMenuButton<_DailyAmalItemAction>(
+        tooltip: '',
+        onSelected: (action) async {
+          switch (action) {
+            case _DailyAmalItemAction.edit:
+              await showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (context) =>
+                    AddEditDailyAmalCategorySheet(category: category),
+              );
+            case _DailyAmalItemAction.remove:
+              final confirmed = await _showConfirmDialog(
+                context: context,
+                title: l10n.archiveCategoryTitle,
+                message: l10n.archiveCategoryMessage(category.name),
+              );
+              if (confirmed) {
+                await ref
+                    .read(trackerRepositoryProvider)
+                    .archiveCategory(category.id);
+              }
+            case _DailyAmalItemAction.reminder:
+              break;
+          }
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem(
+            value: _DailyAmalItemAction.edit,
+            child: Text(l10n.edit),
+          ),
+          PopupMenuItem(
+            value: _DailyAmalItemAction.remove,
+            child: Text(l10n.archive),
+          ),
+        ],
       ),
     );
   }

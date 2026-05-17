@@ -74,9 +74,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   const AppThemeTokens({
     required this.pagePadding,
     required this.cardPadding,
+    required this.sectionGap,
+    required this.itemGap,
     required this.cardRadius,
     required this.panelRadius,
     required this.pillRadius,
+    required this.iconBadgeSize,
     required this.iconBadgeRadius,
     required this.bottomNavRadius,
     required this.pageBackground,
@@ -84,9 +87,11 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.cardBackgroundSoft,
     required this.elevatedCardBackground,
     required this.headerBackground,
+    required this.bottomSheetBackground,
     required this.borderColor,
     required this.borderStrongColor,
     required this.dividerColor,
+    required this.cardShadow,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -116,9 +121,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
 
   final double pagePadding;
   final double cardPadding;
+  final double sectionGap;
+  final double itemGap;
   final double cardRadius;
   final double panelRadius;
   final double pillRadius;
+  final double iconBadgeSize;
   final double iconBadgeRadius;
   final double bottomNavRadius;
 
@@ -127,9 +135,11 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final Color cardBackgroundSoft;
   final Color elevatedCardBackground;
   final Color headerBackground;
+  final Color bottomSheetBackground;
   final Color borderColor;
   final Color borderStrongColor;
   final Color dividerColor;
+  final Color cardShadow;
 
   final Color textPrimary;
   final Color textSecondary;
@@ -171,15 +181,17 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   Color get dua => duaAccent;
   Color get selectedNavForeground => selectedNavColor;
   Color get unselectedNavForeground => unselectedNavColor;
-  Color get cardShadow => shadowColor;
 
   @override
   AppThemeTokens copyWith({
     double? pagePadding,
     double? cardPadding,
+    double? sectionGap,
+    double? itemGap,
     double? cardRadius,
     double? panelRadius,
     double? pillRadius,
+    double? iconBadgeSize,
     double? iconBadgeRadius,
     double? bottomNavRadius,
     Color? pageBackground,
@@ -187,9 +199,11 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     Color? cardBackgroundSoft,
     Color? elevatedCardBackground,
     Color? headerBackground,
+    Color? bottomSheetBackground,
     Color? borderColor,
     Color? borderStrongColor,
     Color? dividerColor,
+    Color? cardShadow,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
@@ -219,9 +233,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     return AppThemeTokens(
       pagePadding: pagePadding ?? this.pagePadding,
       cardPadding: cardPadding ?? this.cardPadding,
+      sectionGap: sectionGap ?? this.sectionGap,
+      itemGap: itemGap ?? this.itemGap,
       cardRadius: cardRadius ?? this.cardRadius,
       panelRadius: panelRadius ?? this.panelRadius,
       pillRadius: pillRadius ?? this.pillRadius,
+      iconBadgeSize: iconBadgeSize ?? this.iconBadgeSize,
       iconBadgeRadius: iconBadgeRadius ?? this.iconBadgeRadius,
       bottomNavRadius: bottomNavRadius ?? this.bottomNavRadius,
       pageBackground: pageBackground ?? this.pageBackground,
@@ -230,9 +247,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       elevatedCardBackground:
           elevatedCardBackground ?? this.elevatedCardBackground,
       headerBackground: headerBackground ?? this.headerBackground,
+      bottomSheetBackground:
+          bottomSheetBackground ?? this.bottomSheetBackground,
       borderColor: borderColor ?? this.borderColor,
       borderStrongColor: borderStrongColor ?? this.borderStrongColor,
       dividerColor: dividerColor ?? this.dividerColor,
+      cardShadow: cardShadow ?? this.cardShadow,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
@@ -272,9 +292,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     return AppThemeTokens(
       pagePadding: lerpDouble(pagePadding, other.pagePadding),
       cardPadding: lerpDouble(cardPadding, other.cardPadding),
+      sectionGap: lerpDouble(sectionGap, other.sectionGap),
+      itemGap: lerpDouble(itemGap, other.itemGap),
       cardRadius: lerpDouble(cardRadius, other.cardRadius),
       panelRadius: lerpDouble(panelRadius, other.panelRadius),
       pillRadius: lerpDouble(pillRadius, other.pillRadius),
+      iconBadgeSize: lerpDouble(iconBadgeSize, other.iconBadgeSize),
       iconBadgeRadius: lerpDouble(iconBadgeRadius, other.iconBadgeRadius),
       bottomNavRadius: lerpDouble(bottomNavRadius, other.bottomNavRadius),
       pageBackground: lerpColor(pageBackground, other.pageBackground),
@@ -288,9 +311,14 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
         other.elevatedCardBackground,
       ),
       headerBackground: lerpColor(headerBackground, other.headerBackground),
+      bottomSheetBackground: lerpColor(
+        bottomSheetBackground,
+        other.bottomSheetBackground,
+      ),
       borderColor: lerpColor(borderColor, other.borderColor),
       borderStrongColor: lerpColor(borderStrongColor, other.borderStrongColor),
       dividerColor: lerpColor(dividerColor, other.dividerColor),
+      cardShadow: lerpColor(cardShadow, other.cardShadow),
       textPrimary: lerpColor(textPrimary, other.textPrimary),
       textSecondary: lerpColor(textSecondary, other.textSecondary),
       textMuted: lerpColor(textMuted, other.textMuted),

@@ -88,80 +88,52 @@ class ReflectionScreen extends ConsumerWidget {
     final categories = ref.watch(reflectionCategoriesProvider);
     final reminders = ref.watch(reflectionReminderRulesProvider);
 
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xl,
-          ),
-          children: [
-            _ReflectionHeader(
-              onAddPressed: () => _showAddReflectionSheet(context),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            _ReflectionDateSwitcher(date: selectedDate),
-            const SizedBox(height: AppSpacing.lg),
-            items.when(
-              data: (reflectionItems) => logs.when(
-                data: (reflectionLogs) => categories.when(
-                  data: (reflectionCategories) => _ReflectionDashboard(
-                    date: selectedDate,
-                    items: reflectionItems,
-                    logs: reflectionLogs,
-                    categories: reflectionCategories,
-                    reminders:
-                        reminders.whenOrNull(data: (value) => value) ??
-                        const <ReminderRule>[],
-                    onAddPressed: () => _showAddReflectionSheet(context),
-                  ),
-                  error: (error, _) =>
-                      PremiumErrorCard(message: error.toString()),
-                  loading: () => PremiumLoadingCard(
-                    accentColor: context.tokens.reflectionAccent,
-                  ),
-                ),
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => PremiumLoadingCard(
-                  accentColor: context.tokens.reflectionAccent,
-                ),
-              ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => PremiumLoadingCard(
-                accentColor: context.tokens.reflectionAccent,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReflectionHeader extends StatelessWidget {
-  const _ReflectionHeader({required this.onAddPressed});
-
-  final VoidCallback onAddPressed;
-
-  @override
-  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return PremiumScreenHeader(
-      title: l10n.reflection,
-      subtitle: l10n.reflectionSubtitle,
-      icon: Icons.shield_outlined,
-      accent: tokens.reflectionAccent,
-      trailing: PremiumSquareIconButton(
-        icon: Icons.add_rounded,
-        tooltip: l10n.addReflection,
-        color: tokens.reflectionAccent,
-        onPressed: onAddPressed,
-      ),
+    return PremiumPageScaffold(
+      children: [
+        PremiumScreenHeader(
+          title: l10n.reflection,
+          subtitle: l10n.reflectionSubtitle,
+          icon: Icons.shield_outlined,
+          accent: tokens.reflectionAccent,
+          trailing: PremiumSquareIconButton(
+            icon: Icons.add_rounded,
+            tooltip: l10n.addReflection,
+            color: tokens.reflectionAccent,
+            onPressed: () => _showAddReflectionSheet(context),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _ReflectionDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+        items.when(
+          data: (reflectionItems) => logs.when(
+            data: (reflectionLogs) => categories.when(
+              data: (reflectionCategories) => _ReflectionDashboard(
+                date: selectedDate,
+                items: reflectionItems,
+                logs: reflectionLogs,
+                categories: reflectionCategories,
+                reminders:
+                    reminders.whenOrNull(data: (value) => value) ??
+                    const <ReminderRule>[],
+                onAddPressed: () => _showAddReflectionSheet(context),
+              ),
+              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              loading: () =>
+                  PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+            ),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            loading: () =>
+                PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+          ),
+          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          loading: () =>
+              PremiumLoadingCard(accentColor: tokens.reflectionAccent),
+        ),
+      ],
     );
   }
 }
@@ -174,57 +146,19 @@ class _ReflectionDateSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final isToday = AppDateUtils.isSameDate(date, DateTime.now());
 
-    return PremiumPanel(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Row(
-        children: [
-          PremiumSquareIconButton(
-            icon: Icons.chevron_left_rounded,
-            tooltip: l10n.previousDay,
-            onPressed: () =>
-                ref.read(selectedReflectionDateProvider.notifier).previousDay(),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Text(
-                  isToday ? l10n.today : _shortDate(date),
-                  style: textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  _longDate(context, date),
-                  textAlign: TextAlign.center,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (!isToday)
-                  TextButton(
-                    onPressed: () => ref
-                        .read(selectedReflectionDateProvider.notifier)
-                        .today(),
-                    child: Text(l10n.goToToday),
-                  ),
-              ],
-            ),
-          ),
-          PremiumSquareIconButton(
-            icon: Icons.chevron_right_rounded,
-            tooltip: l10n.nextDay,
-            onPressed: () =>
-                ref.read(selectedReflectionDateProvider.notifier).nextDay(),
-          ),
-        ],
-      ),
+    return PremiumDateSwitcher(
+      label: isToday ? l10n.today : _shortDate(date),
+      sublabel: _longDate(context, date),
+      previousTooltip: l10n.previousDay,
+      nextTooltip: l10n.nextDay,
+      onPrevious: () =>
+          ref.read(selectedReflectionDateProvider.notifier).previousDay(),
+      onNext: () => ref.read(selectedReflectionDateProvider.notifier).nextDay(),
+      showTodayButton: !isToday,
+      todayLabel: l10n.goToToday,
+      onToday: () => ref.read(selectedReflectionDateProvider.notifier).today(),
     );
   }
 }
