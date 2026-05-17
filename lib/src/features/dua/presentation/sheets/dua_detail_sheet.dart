@@ -5,12 +5,15 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../reminders/presentation/reminder_sheet.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import '../../data/dua_repository.dart';
-import '../widgets/detail_text_block.dart';
-import '../widgets/dua_category_filters.dart';
+import '../widgets/detail/dua_arabic_card.dart';
+import '../widgets/detail/dua_benefit_section.dart';
+import '../widgets/detail/dua_detail_header.dart';
+import '../widgets/detail/dua_personal_note_editor.dart';
+import '../widgets/detail/dua_source_section.dart';
+import '../widgets/detail/dua_translation_section.dart';
 
 class DuaDetailSheet extends ConsumerStatefulWidget {
   const DuaDetailSheet({
@@ -50,10 +53,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
     final isFavorite = widget.state?.isFavorite ?? false;
 
@@ -65,146 +64,39 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PremiumRoundBadge(
-                  icon: duaIconForKey(widget.category?.iconKey ?? 'menu_book'),
-                  color: tokens.dua,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.entry.title,
-                        style: textTheme.titleLarge?.copyWith(
-                          color: colorScheme.onSurface,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        widget.category?.name ?? l10n.dua,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.addDuaToDailyAmal,
-                  onPressed: () =>
-                      addDuaToDailyAmal(context, ref, widget.entry),
-                  icon: Icon(
-                    Icons.playlist_add_check_rounded,
-                    color: tokens.dua,
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.reminder,
-                  onPressed: () => showDuaReminderSheet(
-                    context,
-                    widget.entry,
-                    widget.reminder,
-                  ),
-                  icon: Icon(
-                    widget.reminder?.isEnabled ?? false
-                        ? Icons.notifications_active_rounded
-                        : Icons.notifications_none_rounded,
-                    color: tokens.dua,
-                  ),
-                ),
-                IconButton(
-                  tooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
-                  onPressed: () => ref
-                      .read(duaRepositoryProvider)
-                      .setFavorite(
-                        duaId: widget.entry.id,
-                        isFavorite: !isFavorite,
-                      ),
-                  icon: Icon(
-                    isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: tokens.dua,
-                  ),
-                ),
-              ],
+            DuaDetailHeader(
+              entry: widget.entry,
+              category: widget.category,
+              isFavorite: isFavorite,
+              reminderEnabled: widget.reminder?.isEnabled ?? false,
+              onAddToAmal: () => addDuaToDailyAmal(context, ref, widget.entry),
+              onReminder: () =>
+                  showDuaReminderSheet(context, widget.entry, widget.reminder),
+              onFavorite: () => ref
+                  .read(duaRepositoryProvider)
+                  .setFavorite(duaId: widget.entry.id, isFavorite: !isFavorite),
             ),
             const SizedBox(height: AppSpacing.lg),
-            PremiumPanel(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Text(
-                widget.entry.arabicText,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: textTheme.headlineMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w800,
-                  height: AppLineHeights.arabic,
-                ),
-              ),
-            ),
-            if (widget.entry.transliteration != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              DetailTextBlock(
-                title: l10n.transliteration,
-                value: widget.entry.transliteration!,
-              ),
-            ],
+            DuaArabicCard(arabicText: widget.entry.arabicText),
             const SizedBox(height: AppSpacing.md),
-            DetailTextBlock(
-              title: l10n.meaning,
-              value: widget.entry.englishMeaning,
-            ),
-            if (widget.entry.banglaMeaning != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              DetailTextBlock(
-                title: l10n.banglaMeaning,
-                value: widget.entry.banglaMeaning!,
-              ),
-            ],
-            if (widget.entry.benefitNote != null) ...[
-              const SizedBox(height: AppSpacing.md),
-              DetailTextBlock(
-                title: l10n.note,
-                value: widget.entry.benefitNote!,
-              ),
-            ],
+            DuaTranslationSection(entry: widget.entry),
+            DuaBenefitSection(benefitNote: widget.entry.benefitNote),
             const SizedBox(height: AppSpacing.md),
-            DetailTextBlock(
-              title: l10n.source,
-              value: widget.entry.sourceReference,
-            ),
+            DuaSourceSection(sourceReference: widget.entry.sourceReference),
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: () => addDuaToDailyAmal(context, ref, widget.entry),
                 icon: const Icon(Icons.playlist_add_check_rounded),
-                label: Text(l10n.addDuaToDailyAmal),
+                label: Text(AppLocalizations.of(context).addDuaToDailyAmal),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            PremiumTextField(
+            DuaPersonalNoteEditor(
               controller: _noteController,
-              minLines: 2,
-              maxLines: 4,
-              labelText: l10n.personalNote,
-              hintText: l10n.addPersonalNote,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _savingNote ? null : _saveNote,
-                icon: const Icon(Icons.save_outlined),
-                label: Text(l10n.saveNote),
-              ),
+              saving: _savingNote,
+              onSave: _saveNote,
             ),
           ],
         ),
