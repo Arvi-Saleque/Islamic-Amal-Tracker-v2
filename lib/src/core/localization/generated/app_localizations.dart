@@ -1848,6 +1848,18 @@ abstract class AppLocalizations {
   /// **'Prayer times not available. Reminder will activate once prayer times are set up.'**
   String get prayerNotAvailable;
 
+  /// No description provided for @reminderPreviewTime.
+  ///
+  /// In en, this message translates to:
+  /// **'~{time} today'**
+  String reminderPreviewTime(String time);
+
+  /// No description provided for @reminderNoLocationPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Set prayer location in Settings to preview the exact time.'**
+  String get reminderNoLocationPreview;
+
   /// No description provided for @mercyProgress.
   ///
   /// In en, this message translates to:

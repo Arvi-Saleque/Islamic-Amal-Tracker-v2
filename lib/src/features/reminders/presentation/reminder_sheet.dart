@@ -110,6 +110,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             prayerKeys: reminderPrayerKeys,
                             anchorPrayer: form.anchorPrayer,
                             offsetMinutes: form.offsetMinutes,
+                            mode: form.mode,
                             accentColor: widget.accentColor,
                             onAnchorChanged: _formController.setAnchorPrayer,
                             onOffsetChanged: _formController.setOffsetMinutes,

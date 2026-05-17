@@ -6,9 +6,13 @@ extension PrayerNotificationSchedulerRescheduleExtension
     on PrayerNotificationScheduler {
   /// Schedules the full rolling window (today + 6 days) unless already done
   /// today. Cancels the old window first if a previous one was recorded.
+  ///
+  /// Pass [force] = true to bypass the once-per-day guard, e.g. after the
+  /// user changes their prayer location or calculation settings.
   Future<void> scheduleIfNeeded({
     required PrayerTimeSettings settings,
     List<ReminderRule> prayerRelativeRules = const [],
+    bool force = false,
   }) async {
     if (!settings.hasLocation) return;
     await _ensureInitialized();
@@ -16,10 +20,10 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final today = _dateOnly(DateTime.now());
     final lastWindow = await _getLastWindowDay(_database);
 
-    if (lastWindow != null && _dateOnly(lastWindow) == today) return;
+    if (!force && lastWindow != null && _dateOnly(lastWindow) == today) return;
 
     if (lastWindow != null) {
-      await _cancelWindow(_plugin, lastWindow);
+      await _cancelWindow(_plugin, lastWindow, prayerRelativeRules);
     }
 
     await _scheduleWindow(

@@ -453,6 +453,15 @@
   "prayerMaghrib": "Maghrib",
   "prayerIsha": "Isha",
   "prayerNotAvailable": "Prayer times not available. Reminder will activate once prayer times are set up.",
+  "reminderPreviewTime": "~{time} today",
+  "@reminderPreviewTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNoLocationPreview": "Set prayer location in Settings to preview the exact time.",
   "mercyProgress": "Mercy-based progress",
   "reportsMercyNote": "These reports are for personal consistency, not spiritual judgment.",
   "consistency": "Consistency",

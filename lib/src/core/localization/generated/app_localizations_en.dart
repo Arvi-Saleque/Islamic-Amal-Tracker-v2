@@ -955,6 +955,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prayer times not available. Reminder will activate once prayer times are set up.';
 
   @override
+  String reminderPreviewTime(String time) {
+    return '~$time today';
+  }
+
+  @override
+  String get reminderNoLocationPreview =>
+      'Set prayer location in Settings to preview the exact time.';
+
+  @override
   String get mercyProgress => 'Mercy-based progress';
 
   @override

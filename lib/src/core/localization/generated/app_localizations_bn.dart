@@ -954,6 +954,15 @@ class AppLocalizationsBn extends AppLocalizations {
       'নামাযের সময় পাওয়া যাচ্ছে না। নামাযের সময় সেট হলে রিমাইন্ডার সক্রিয় হবে।';
 
   @override
+  String reminderPreviewTime(String time) {
+    return '~$time আজ';
+  }
+
+  @override
+  String get reminderNoLocationPreview =>
+      'সেটিংসে নামাযের লোকেশন সেট করুন সঠিক সময় দেখতে।';
+
+  @override
   String get mercyProgress => 'রহমত-কেন্দ্রিক অগ্রগতি';
 
   @override

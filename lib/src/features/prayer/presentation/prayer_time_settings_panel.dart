@@ -5,7 +5,9 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/prayer_location_service.dart';
+import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';
+import '../../reminders/data/reminder_repository.dart';
 import 'providers/prayer_time_settings_form_controller.dart';
 import 'widgets/prayer_time_settings/prayer_api_preview_section.dart';
 import 'widgets/prayer_time_settings/prayer_calculation_method_section.dart';
@@ -145,9 +147,29 @@ class _PrayerTimeSettingsPanelState
     _formController.setSaving(true);
 
     try {
+      final newSettings = _formController.toSettings();
       await ref
           .read(prayerSettingsRepositoryProvider)
-          .savePrayerTimeSettings(_formController.toSettings());
+          .savePrayerTimeSettings(newSettings);
+
+      // Force-reschedule so that existing prayer-relative notifications
+      // are cancelled and rescheduled with the updated prayer times.
+      if (newSettings.hasLocation) {
+        try {
+          final rules = await ref
+              .read(reminderRepositoryProvider)
+              .getPrayerRelativeRules();
+          await ref
+              .read(prayerNotificationSchedulerProvider)
+              .scheduleIfNeeded(
+                settings: newSettings,
+                prayerRelativeRules: rules,
+                force: true,
+              );
+        } catch (_) {
+          // Best-effort — don't fail the save if scheduling fails.
+        }
+      }
 
       if (mounted && showSavedMessage) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -28,6 +28,7 @@ Future<void> _scheduleWindow(
 Future<void> _cancelWindow(
   FlutterLocalNotificationsPlugin plugin,
   DateTime windowStart,
+  List<ReminderRule> rules,
 ) async {
   for (var i = 0; i < _kWindowDays; i++) {
     final date = windowStart.add(Duration(days: i));
@@ -37,6 +38,11 @@ Future<void> _cancelWindow(
     }
     await plugin.cancel(id: _dhikrNotificationId('morning', dateStr));
     await plugin.cancel(id: _dhikrNotificationId('evening', dateStr));
+    for (final rule in rules) {
+      await plugin.cancel(
+        id: prayerRelativeRuleNotificationId(rule.id, dateStr),
+      );
+    }
   }
 }
 
