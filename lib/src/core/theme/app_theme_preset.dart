@@ -9,4 +9,6 @@ enum AppThemePreset {
   deepTealNight,
   manuscriptSepia,
   lanternGold,
+  iamLight,
+  iamDark,
 }

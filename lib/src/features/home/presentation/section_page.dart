@@ -406,6 +406,8 @@ extension AppThemePresetPresentation on AppThemePreset {
       AppThemePreset.deepTealNight => l10n.themeDeepTealNight,
       AppThemePreset.manuscriptSepia => l10n.themeManuscriptSepia,
       AppThemePreset.lanternGold => l10n.themeLanternGold,
+      AppThemePreset.iamLight => l10n.themeIamLight,
+      AppThemePreset.iamDark => l10n.themeIamDark,
     };
   }
 }

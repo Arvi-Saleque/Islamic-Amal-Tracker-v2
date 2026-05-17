@@ -207,6 +207,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get themeLanternGold => 'ল্যান্টার্ন গোল্ড';
 
   @override
+  String get themeIamLight => 'আইএএম লাইট';
+
+  @override
+  String get themeIamDark => 'আইএএম ডার্ক';
+
+  @override
   String get addDailyAmal => 'আমল যোগ করুন';
 
   @override

@@ -438,6 +438,18 @@ abstract class AppLocalizations {
   /// **'Lantern Gold'**
   String get themeLanternGold;
 
+  /// No description provided for @themeIamLight.
+  ///
+  /// In en, this message translates to:
+  /// **'IAM Light'**
+  String get themeIamLight;
+
+  /// No description provided for @themeIamDark.
+  ///
+  /// In en, this message translates to:
+  /// **'IAM Dark'**
+  String get themeIamDark;
+
   /// No description provided for @addDailyAmal.
   ///
   /// In en, this message translates to:

@@ -208,6 +208,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeLanternGold => 'Lantern Gold';
 
   @override
+  String get themeIamLight => 'IAM Light';
+
+  @override
+  String get themeIamDark => 'IAM Dark';
+
+  @override
   String get addDailyAmal => 'Add Amal';
 
   @override
