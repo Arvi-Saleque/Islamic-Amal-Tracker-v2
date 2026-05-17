@@ -15,7 +15,7 @@ class StatsRepository {
   }) async {
     final start = AppDateUtils.dateOnly(startDate);
     final end = AppDateUtils.dateOnly(endDate);
-    final days = await _calendarStatsRepository.loadCalendarRange(start, end);
+    final days = await _calendarStatsRepository.loadRange(start, end);
     final totalDays = days.length;
     final activeDays = days.where((day) => day.hasAnyActivity).length;
     final completedCount = days.fold<int>(

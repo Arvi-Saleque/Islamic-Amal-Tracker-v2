@@ -1,15 +1,19 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
 import '../../../core/utils/app_date_utils.dart';
 import 'day_detail_repository.dart';
 import 'stats_models.dart';
 
 class CalendarStatsRepository {
-  const CalendarStatsRepository({
-    required DayDetailRepository dayDetailRepository,
-  }) : _dayDetailRepository = dayDetailRepository;
+  CalendarStatsRepository(AppDatabase database)
+    : _database = database,
+      _dayDetailRepository = DayDetailRepository(database);
 
+  final AppDatabase _database;
   final DayDetailRepository _dayDetailRepository;
 
-  Future<List<CalendarDaySummary>> loadCalendarRange(
+  Future<List<CalendarDaySummary>> loadRange(
     DateTime startDate,
     DateTime endDate,
   ) async {
@@ -22,19 +26,67 @@ class CalendarStatsRepository {
       !date.isAfter(end);
       date = date.add(const Duration(days: 1))
     ) {
-      days.add(await loadDaySummary(date));
+      days.add(await _loadDaySummary(date));
     }
 
     return days;
   }
 
-  Future<List<CalendarDaySummary>> loadCalendarMonth(DateTime month) {
-    final firstDay = DateTime(month.year, month.month);
-    final lastDay = DateTime(month.year, month.month + 1, 0);
-    return loadCalendarRange(firstDay, lastDay);
+  Stream<List<CalendarDaySummary>> watchRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) {
+    final start = AppDateUtils.dateOnly(startDate);
+    final end = AppDateUtils.dateOnly(endDate);
+    final updates = TableUpdateQuery.onAllTables([
+      _database.prayerLogs,
+      _database.dailyAmalLogs,
+      _database.dhikrLogs,
+      _database.readingLogs,
+      _database.gunahLogs,
+      _database.kazaLogs,
+      _database.kazaTrackers,
+      _database.trackerItems,
+      _database.trackerCategories,
+      _database.prayerDefinitions,
+    ]);
+
+    return _watchRangeUpdates(start, end, updates);
   }
 
-  Future<CalendarDaySummary> loadDaySummary(DateTime date) async {
+  Future<List<CalendarDaySummary>> loadCalendarMonth(DateTime visibleMonth) {
+    final range = _calendarGridRange(visibleMonth);
+    return loadRange(range.start, range.end);
+  }
+
+  Stream<List<CalendarDaySummary>> watchCalendarMonth(DateTime visibleMonth) {
+    final range = _calendarGridRange(visibleMonth);
+    return watchRange(range.start, range.end);
+  }
+
+  Future<List<CalendarDaySummary>> loadCalendarRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) {
+    return loadRange(startDate, endDate);
+  }
+
+  Future<CalendarDaySummary> loadDaySummary(DateTime date) {
+    return _loadDaySummary(date);
+  }
+
+  Stream<List<CalendarDaySummary>> _watchRangeUpdates(
+    DateTime start,
+    DateTime end,
+    TableUpdateQuery updates,
+  ) async* {
+    yield await loadRange(start, end);
+    await for (final _ in _database.tableUpdates(updates)) {
+      yield await loadRange(start, end);
+    }
+  }
+
+  Future<CalendarDaySummary> _loadDaySummary(DateTime date) async {
     final report = await _dayDetailRepository.loadDay(date);
     final prayers = report.prayers;
     final amals = report.amals;
@@ -90,6 +142,17 @@ class CalendarStatsRepository {
       hasPrivateReflection: reflections.any((record) => record.isPrivate),
     );
   }
+}
+
+({DateTime start, DateTime end}) _calendarGridRange(DateTime visibleMonth) {
+  final firstDay = DateTime(visibleMonth.year, visibleMonth.month);
+  final lastDay = DateTime(visibleMonth.year, visibleMonth.month + 1, 0);
+  final start = firstDay.subtract(Duration(days: firstDay.weekday - 1));
+  final end = lastDay.add(
+    Duration(days: DateTime.daysPerWeek - lastDay.weekday),
+  );
+
+  return (start: start, end: end);
 }
 
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {

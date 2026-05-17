@@ -12,9 +12,7 @@ final dayDetailRepositoryProvider = Provider<DayDetailRepository>((ref) {
 final calendarStatsRepositoryProvider = Provider<CalendarStatsRepository>((
   ref,
 ) {
-  return CalendarStatsRepository(
-    dayDetailRepository: ref.watch(dayDetailRepositoryProvider),
-  );
+  return CalendarStatsRepository(ref.watch(appDatabaseProvider));
 });
 
 final statsRepositoryProvider = Provider<StatsRepository>((ref) {
