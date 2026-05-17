@@ -301,7 +301,7 @@
   "editDhikr": "Edit Dhikr",
   "dhikrName": "Dhikr name",
   "dhikrNameRequired": "Enter a dhikr name",
-  "optionalTarget": "Target count (optional)",
+  "optionalTarget": "Target count",
   "targetCount": "Target",
   "targetCountInvalid": "Enter a positive target count",
   "dhikrProgress": "Dhikr progress",
@@ -321,7 +321,7 @@
     }
   },
   "noDhikrItems": "No dhikr items yet",
-  "addFirstDhikr": "Add a dhikr with an optional target, then count it from here every day.",
+  "addFirstDhikr": "Add a dhikr with a target count, then count it from here every day.",
   "removeDhikrTitle": "Remove dhikr?",
   "removeDhikrMessage": "Remove {dhikrName} from your dhikr list? Old history will stay safe.",
   "@removeDhikrMessage": {

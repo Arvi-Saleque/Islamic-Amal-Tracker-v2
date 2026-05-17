@@ -1149,7 +1149,7 @@ abstract class AppLocalizations {
   /// No description provided for @optionalTarget.
   ///
   /// In en, this message translates to:
-  /// **'Target count (optional)'**
+  /// **'Target count'**
   String get optionalTarget;
 
   /// No description provided for @targetCount.
@@ -1227,7 +1227,7 @@ abstract class AppLocalizations {
   /// No description provided for @addFirstDhikr.
   ///
   /// In en, this message translates to:
-  /// **'Add a dhikr with an optional target, then count it from here every day.'**
+  /// **'Add a dhikr with a target count, then count it from here every day.'**
   String get addFirstDhikr;
 
   /// No description provided for @removeDhikrTitle.

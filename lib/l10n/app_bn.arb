@@ -301,7 +301,7 @@
   "editDhikr": "যিকির সম্পাদনা করুন",
   "dhikrName": "যিকিরের নাম",
   "dhikrNameRequired": "যিকিরের নাম লিখুন",
-  "optionalTarget": "টার্গেট সংখ্যা (ঐচ্ছিক)",
+  "optionalTarget": "টার্গেট সংখ্যা",
   "targetCount": "টার্গেট",
   "targetCountInvalid": "পজিটিভ টার্গেট সংখ্যা লিখুন",
   "dhikrProgress": "যিকির অগ্রগতি",
@@ -321,7 +321,7 @@
     }
   },
   "noDhikrItems": "এখনো কোনো যিকির নেই",
-  "addFirstDhikr": "ঐচ্ছিক টার্গেটসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।",
+  "addFirstDhikr": "টার্গেট সংখ্যাসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।",
   "removeDhikrTitle": "যিকির রিমুভ করবেন?",
   "removeDhikrMessage": "{dhikrName} আপনার যিকির তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।",
   "@removeDhikrMessage": {

@@ -86,7 +86,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 targetController: _targetController,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return null;
+                    return l10n.targetCountInvalid;
                   }
                   final parsed = int.tryParse(value.trim());
                   if (parsed == null || parsed <= 0) {
@@ -137,7 +137,7 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
     final repository = ref.read(trackerRepositoryProvider);
     final item = widget.item;
     final targetText = _targetController.text.trim();
-    final target = targetText.isEmpty ? null : int.parse(targetText).toDouble();
+    final target = int.parse(targetText).toDouble();
 
     if (item == null) {
       await repository.createTrackerItem(

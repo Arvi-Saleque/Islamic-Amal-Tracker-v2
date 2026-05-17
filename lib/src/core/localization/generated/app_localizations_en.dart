@@ -589,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dhikrNameRequired => 'Enter a dhikr name';
 
   @override
-  String get optionalTarget => 'Target count (optional)';
+  String get optionalTarget => 'Target count';
 
   @override
   String get targetCount => 'Target';
@@ -631,7 +631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addFirstDhikr =>
-      'Add a dhikr with an optional target, then count it from here every day.';
+      'Add a dhikr with a target count, then count it from here every day.';
 
   @override
   String get removeDhikrTitle => 'Remove dhikr?';

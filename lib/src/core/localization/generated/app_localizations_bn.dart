@@ -588,7 +588,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dhikrNameRequired => 'যিকিরের নাম লিখুন';
 
   @override
-  String get optionalTarget => 'টার্গেট সংখ্যা (ঐচ্ছিক)';
+  String get optionalTarget => 'টার্গেট সংখ্যা';
 
   @override
   String get targetCount => 'টার্গেট';
@@ -630,7 +630,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get addFirstDhikr =>
-      'ঐচ্ছিক টার্গেটসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
+      'টার্গেট সংখ্যাসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
 
   @override
   String get removeDhikrTitle => 'যিকির রিমুভ করবেন?';
