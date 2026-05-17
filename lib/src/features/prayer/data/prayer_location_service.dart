@@ -1,9 +1,19 @@
 import 'dart:async';
 
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
+class PrayerLocationResult {
+  const PrayerLocationResult({required this.position, this.locationName});
+
+  final Position position;
+
+  /// City/area name from reverse geocoding, or null if unavailable.
+  final String? locationName;
+}
+
 class PrayerLocationService {
-  Future<Position> getCurrentPosition() async {
+  Future<PrayerLocationResult> getCurrentPosition() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw const PrayerLocationException(
@@ -26,15 +36,38 @@ class PrayerLocationService {
       );
     }
 
+    late Position position;
     try {
-      return await Geolocator.getCurrentPosition(
+      position = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
+          accuracy: LocationAccuracy.high,
         ),
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 30));
     } on TimeoutException {
       throw const PrayerLocationException(PrayerLocationError.locationTimeout);
     }
+
+    // Try reverse geocoding to get a human-readable city/area name.
+    String? locationName;
+    try {
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      ).timeout(const Duration(seconds: 10));
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        locationName =
+            place.locality?.isNotEmpty == true
+                ? place.locality
+                : place.subAdministrativeArea?.isNotEmpty == true
+                ? place.subAdministrativeArea
+                : place.administrativeArea;
+      }
+    } catch (_) {
+      // Geocoding is best-effort; failure is non-fatal.
+    }
+
+    return PrayerLocationResult(position: position, locationName: locationName);
   }
 }
 
