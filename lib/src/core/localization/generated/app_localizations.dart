@@ -2064,6 +2064,30 @@ abstract class AppLocalizations {
   /// **'Enter a positive number or leave blank'**
   String get kazaTargetInvalid;
 
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @remindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All your scheduled notifications in one place.'**
+  String get remindersSubtitle;
+
+  /// No description provided for @noRemindersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders set'**
+  String get noRemindersYet;
+
+  /// No description provided for @noRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reminders from any amal, dhikr, reading, or dua item.'**
+  String get noRemindersDescription;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:

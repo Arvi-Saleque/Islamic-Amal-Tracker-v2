@@ -1076,6 +1076,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kazaTargetInvalid => 'Enter a positive number or leave blank';
 
   @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get remindersSubtitle =>
+      'All your scheduled notifications in one place.';
+
+  @override
+  String get noRemindersYet => 'No reminders set';
+
+  @override
+  String get noRemindersDescription =>
+      'Add reminders from any amal, dhikr, reading, or dua item.';
+
+  @override
   String get more => 'More';
 
   @override

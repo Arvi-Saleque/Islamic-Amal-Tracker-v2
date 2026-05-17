@@ -41,7 +41,8 @@ enum AppRoute {
   dua('/dua', AppSection.dua),
   reflection('/reflection', AppSection.reflection),
   reports('/reports', AppSection.reports),
-  settings('/settings', AppSection.settings);
+  settings('/settings', AppSection.settings),
+  reminders('/reminders', AppSection.reminders);
 
   const AppRoute(this.path, this.section);
 

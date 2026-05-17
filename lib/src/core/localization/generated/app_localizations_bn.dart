@@ -1076,6 +1076,19 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaTargetInvalid => 'ধনাত্মক সংখ্যা দিন বা খালি রাখুন';
 
   @override
+  String get reminders => 'রিমাইন্ডার';
+
+  @override
+  String get remindersSubtitle => 'আপনার সব নোটিফিকেশন একজায়গায়।';
+
+  @override
+  String get noRemindersYet => 'কোনো রিমাইন্ডার নেই';
+
+  @override
+  String get noRemindersDescription =>
+      'যেকোনো আমল, যিকর, পাঠ বা দোয়া থেকে রিমাইন্ডার যোগ করুন।';
+
+  @override
   String get more => 'আরও';
 
   @override

@@ -21,6 +21,7 @@ const _moreSections = <AppSection>[
   AppSection.dua,
   AppSection.reflection,
   AppSection.reports,
+  AppSection.reminders,
   AppSection.settings,
 ];
 
