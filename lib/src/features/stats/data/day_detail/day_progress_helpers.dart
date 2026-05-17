@@ -3,12 +3,18 @@ part of 'day_detail_repository.dart';
 Future<List<TrackerItem>> _loadActiveItems(
   AppDatabase database,
   TrackerSection section,
+  DateTime day,
 ) {
+  final start = AppDateUtils.dateOnly(day);
+  final end = start.add(const Duration(days: 1));
+
   return (database.select(database.trackerItems)
         ..where(
           (item) =>
               item.section.equals(section.value) &
-              item.isArchived.equals(false),
+              item.createdAt.isSmallerOrEqualValue(end) &
+              (item.deletedAt.isNull() |
+                  item.deletedAt.isBiggerThanValue(start)),
         )
         ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]))
       .get();

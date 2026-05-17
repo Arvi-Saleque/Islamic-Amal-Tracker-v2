@@ -4,7 +4,7 @@ Future<List<DayReadingRecord>> _loadReadingRecords(
   AppDatabase database,
   DateTime day,
 ) async {
-  final items = await _loadActiveItems(database, TrackerSection.reading);
+  final items = await _loadActiveItems(database, TrackerSection.reading, day);
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.readingLogs,

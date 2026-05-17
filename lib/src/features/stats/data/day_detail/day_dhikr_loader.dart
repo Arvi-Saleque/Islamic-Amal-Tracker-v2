@@ -4,7 +4,7 @@ Future<List<DayDhikrRecord>> _loadDhikrRecords(
   AppDatabase database,
   DateTime day,
 ) async {
-  final items = await _loadActiveItems(database, TrackerSection.dhikr);
+  final items = await _loadActiveItems(database, TrackerSection.dhikr, day);
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.dhikrLogs,

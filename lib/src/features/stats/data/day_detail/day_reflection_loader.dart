@@ -4,7 +4,7 @@ Future<List<DayReflectionRecord>> _loadReflectionRecords(
   AppDatabase database,
   DateTime day,
 ) async {
-  final items = await _loadActiveItems(database, TrackerSection.gunah);
+  final items = await _loadActiveItems(database, TrackerSection.gunah, day);
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.gunahLogs,

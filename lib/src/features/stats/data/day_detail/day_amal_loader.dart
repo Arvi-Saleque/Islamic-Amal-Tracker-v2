@@ -4,7 +4,7 @@ Future<List<DayAmalRecord>> _loadAmalRecords(
   AppDatabase database,
   DateTime day,
 ) async {
-  final items = await _loadActiveItems(database, TrackerSection.dailyAmal);
+  final items = await _loadActiveItems(database, TrackerSection.dailyAmal, day);
   final categories = await _loadCategoriesById(database);
   final logs = await (database.select(
     database.dailyAmalLogs,
