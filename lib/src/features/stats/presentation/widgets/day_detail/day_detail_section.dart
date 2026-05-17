@@ -79,14 +79,39 @@ class DayDetailEmptyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Text(
-        message,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          Container(
+            width: AppIconSizes.action,
+            height: AppIconSizes.action,
+            decoration: BoxDecoration(
+              color: tokens.cardBackgroundSoft,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: tokens.dividerColor,
+              ),
+            ),
+            child: Icon(
+              Icons.inbox_outlined,
+              size: AppIconSizes.md,
+              color: tokens.textMuted,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              message,
+              style: textTheme.bodyMedium?.copyWith(
+                color: tokens.textSecondary,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

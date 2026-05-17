@@ -45,55 +45,84 @@ class StatsQuickMetricCard extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final accent = stat.type.accent(tokens);
+    final isActive = stat.progress >= 0.8;
 
     return SizedBox(
-      width: 132,
-      child: PremiumCard(
-        accent: accent,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(stat.type.icon, color: accent, size: AppIconSizes.md),
-                const Spacer(),
-                Text(
-                  '${(stat.progress * 100).round()}%',
-                  style: textTheme.labelMedium?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w900,
+      width: 136,
+      child: DecoratedBox(
+        decoration: isActive
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.22),
+                    blurRadius: 10,
+                    spreadRadius: 0,
+                    offset: const Offset(0, 2),
                   ),
+                ],
+              )
+            : const BoxDecoration(),
+        child: PremiumCard(
+          accent: accent,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: AppIconSizes.action,
+                    height: AppIconSizes.action,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Icon(
+                      stat.type.icon,
+                      color: accent,
+                      size: AppIconSizes.md,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${(stat.progress * 100).round()}%',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: accent,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                stat.type.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelLarge?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w900,
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              stat.type.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelLarge?.copyWith(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${stat.completedLabel} / ${stat.targetLabel}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.copyWith(
-                color: tokens.textSecondary,
-                fontWeight: FontWeight.w700,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                '${stat.completedLabel} / ${stat.targetLabel}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            PremiumProgressBar(
-              progress: stat.progress,
-              accent: accent,
-              height: 6,
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              PremiumProgressBar(
+                progress: stat.progress,
+                accent: accent,
+                height: 6,
+              ),
+            ],
+          ),
         ),
       ),
     );

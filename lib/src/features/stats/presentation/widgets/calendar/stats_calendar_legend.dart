@@ -10,69 +10,101 @@ class StatsCalendarLegend extends StatelessWidget {
 
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: [
-        _LegendItem(label: l10n.statsEmpty, color: tokens.cardBackgroundSoft),
-        _LegendItem(label: l10n.statsLogged, color: tokens.dividerColor),
-        _LegendItem(label: l10n.statsPartial, color: tokens.warningColor),
-        _LegendItem(label: l10n.statsCompleted, color: tokens.successColor),
-        _LegendItem(
+        _LegendPill(
+          label: l10n.statsEmpty,
+          color: tokens.cardBackgroundSoft,
+          borderColor: tokens.dividerColor,
+        ),
+        _LegendPill(label: l10n.statsLogged, color: tokens.dividerColor),
+        _LegendPill(
+          label: l10n.statsPartial,
+          color: tokens.warningColor,
+          alpha: 0.18,
+        ),
+        _LegendPill(
+          label: l10n.statsCompleted,
+          color: tokens.successColor,
+          alpha: 0.18,
+        ),
+        _LegendPill(
           label: l10n.statsPerfectDay,
           color: tokens.successColor,
-          isPerfect: true,
+          alpha: 0.22,
+          borderColor: tokens.warningColor,
+          glow: true,
         ),
       ],
     );
   }
 }
 
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({
+class _LegendPill extends StatelessWidget {
+  const _LegendPill({
     required this.label,
     required this.color,
-    this.isPerfect = false,
+    this.alpha = 0.12,
+    this.borderColor,
+    this.glow = false,
   });
 
   final String label;
   final Color color;
-  final bool isPerfect;
+  final double alpha;
+  final Color? borderColor;
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final effectiveBorder = borderColor ?? color;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.7),
-            borderRadius: BorderRadius.circular(AppRadius.badge),
-            border: isPerfect
-                ? Border.all(color: tokens.warningColor, width: 1.5)
-                : null,
-            boxShadow: isPerfect
-                ? [
-                    BoxShadow(
-                      color: tokens.warningColor.withValues(alpha: 0.4),
-                      blurRadius: 4,
-                    ),
-                  ]
-                : null,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: alpha),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(
+          color: effectiveBorder.withValues(alpha: glow ? 0.8 : 0.28),
+          width: glow ? 1.5 : 1.0,
         ),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: tokens.textSecondary,
-            fontWeight: FontWeight.w700,
-          ),
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: tokens.warningColor.withValues(alpha: 0.25),
+                  blurRadius: 6,
+                ),
+              ]
+            : null,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
-      ],
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: glow ? 0.9 : 0.75),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

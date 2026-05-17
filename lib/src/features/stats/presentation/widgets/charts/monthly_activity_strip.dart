@@ -8,20 +8,61 @@ class MonthlyActivityStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final monthDays = days.where(
-      (day) => day.date.month == days.first.date.month,
-    );
-    final activity = monthDays.take(31).toList();
+    final monthDays = days.isEmpty
+        ? <CalendarDaySummary>[]
+        : days
+            .where((day) => day.date.month == days.first.date.month)
+            .take(31)
+            .toList();
 
     return PremiumCard(
       accent: tokens.reportsAccent,
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final day in activity)
-            _ActivityDot(summary: day, accent: _dayAccent(tokens, day)),
+          Text(
+            'Daily Activity',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: tokens.reportsAccent,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final day in monthDays)
+                _ActivityDot(
+                  summary: day,
+                  accent: _dayAccent(tokens, day),
+                ),
+            ],
+          ),
+          if (monthDays.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _ActivityLegendDot(
+                  color: tokens.textMuted.withValues(alpha: 0.2),
+                  label: 'None',
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _ActivityLegendDot(
+                  color: tokens.warningColor.withValues(alpha: 0.45),
+                  label: 'Partial',
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _ActivityLegendDot(
+                  color: tokens.successColor.withValues(alpha: 0.8),
+                  label: 'Full',
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -34,18 +75,86 @@ class _ActivityDot extends StatelessWidget {
   final CalendarDaySummary summary;
   final Color accent;
 
+  bool get _isToday {
+    final now = DateTime.now();
+    return summary.date.year == now.year &&
+        summary.date.month == now.month &&
+        summary.date.day == now.day;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = summary.hasAnyRecord ? 12.0 : 9.0;
+    final tokens = context.tokens;
+    final isToday = _isToday;
+    final alpha = summary.hasAnyRecord
+        ? (0.3 + summary.overallProgress * 0.6).clamp(0.3, 0.92)
+        : 0.14;
+    final size = summary.isPerfectDay
+        ? 14.0
+        : summary.hasAnyRecord
+        ? 12.0
+        : 9.0;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: summary.hasAnyRecord ? 0.68 : 0.16),
+        color: accent.withValues(alpha: alpha),
         borderRadius: BorderRadius.circular(AppRadius.badge),
+        border: isToday
+            ? Border.all(
+                color: tokens.reportsAccent,
+                width: 1.5,
+              )
+            : summary.isPerfectDay
+            ? Border.all(
+                color: tokens.warningColor.withValues(alpha: 0.7),
+                width: 1.0,
+              )
+            : null,
+        boxShadow: isToday
+            ? [
+                BoxShadow(
+                  color: tokens.reportsAccent.withValues(alpha: 0.35),
+                  blurRadius: 5,
+                ),
+              ]
+            : null,
       ),
+    );
+  }
+}
+
+class _ActivityLegendDot extends StatelessWidget {
+  const _ActivityLegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(AppRadius.badge),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: tokens.textMuted,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -22,85 +22,97 @@ class StatsHeroSummaryCard extends StatelessWidget {
       child: Stack(
         children: [
           PositionedDirectional(
-            top: -28,
-            end: -18,
+            top: -24,
+            end: -14,
             child: Icon(
               Icons.mosque_rounded,
-              size: 132,
-              color: tokens.reportsAccent.withValues(alpha: 0.05),
+              size: 140,
+              color: tokens.reportsAccent.withValues(alpha: 0.04),
             ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PremiumRoundIconBadge(
-                      icon: Icons.auto_graph_rounded,
-                      accent: tokens.reportsAccent,
-                      size: AppIconSizes.summary,
-                      iconSize: AppIconSizes.lg,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      _heroTitle(mode, l10n),
-                      style: textTheme.headlineSmall?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      _heroSubtitle(mode, report),
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: tokens.textSecondary,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      _heroMessage(mode, report),
-                      style: textTheme.titleSmall?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    StatsMetricStrip(
-                      metrics: [
-                        StatsSoftMetricTile(
-                          icon: Icons.done_all_rounded,
-                          label: 'Completed',
-                          value:
-                              '${report.completedCount}/${report.targetCount}',
-                          accent: tokens.successColor,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PremiumRoundIconBadge(
+                          icon: Icons.auto_graph_rounded,
+                          accent: tokens.reportsAccent,
+                          size: AppIconSizes.summary,
+                          iconSize: AppIconSizes.lg,
                         ),
-                        StatsSoftMetricTile(
-                          icon: Icons.local_fire_department_outlined,
-                          label: 'Current',
-                          value: report.currentStreak.toString(),
-                          accent: tokens.warningColor,
+                        const SizedBox(height: AppSpacing.lg),
+                        Text(
+                          _heroTitle(mode, l10n),
+                          style: textTheme.headlineSmall?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
-                        StatsSoftMetricTile(
-                          icon: Icons.emoji_events_outlined,
-                          label: 'Best',
-                          value: report.bestStreak.toString(),
-                          accent: tokens.infoColor,
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          _heroSubtitle(mode, report),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: tokens.textSecondary,
+                            height: AppLineHeights.normal,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          _heroMessage(mode, report),
+                          style: textTheme.titleSmall?.copyWith(
+                            color: tokens.reportsAccent,
+                            fontWeight: FontWeight.w700,
+                            height: AppLineHeights.normal,
+                          ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  StatsProgressRing(
+                    progress: report.overallProgress,
+                    accent: tokens.reportsAccent,
+                    label: '${report.progressPercent}%',
+                    caption: 'completed',
+                    size: 116,
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.lg),
-              StatsProgressRing(
-                progress: report.overallProgress,
-                accent: tokens.reportsAccent,
-                label: '${report.progressPercent}%',
-                caption: 'completed',
+              const SizedBox(height: AppSpacing.lg),
+              Container(
+                height: 1,
+                color: tokens.reportsAccent.withValues(alpha: 0.12),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              StatsMetricStrip(
+                metrics: [
+                  StatsSoftMetricTile(
+                    icon: Icons.done_all_rounded,
+                    label: 'Completed',
+                    value: '${report.completedCount}/${report.targetCount}',
+                    accent: tokens.successColor,
+                  ),
+                  StatsSoftMetricTile(
+                    icon: Icons.local_fire_department_rounded,
+                    label: 'Current Streak',
+                    value:
+                        '${report.currentStreak} ${report.currentStreak == 1 ? 'day' : 'days'}',
+                    accent: tokens.warningColor,
+                  ),
+                  StatsSoftMetricTile(
+                    icon: Icons.emoji_events_rounded,
+                    label: 'Best Streak',
+                    value:
+                        '${report.bestStreak} ${report.bestStreak == 1 ? 'day' : 'days'}',
+                    accent: tokens.reportsAccent,
+                  ),
+                ],
               ),
             ],
           ),
