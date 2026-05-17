@@ -35,7 +35,7 @@ A single binary **SQLite 3** database file. Internally it uses B-tree pages (def
 
 ### Schema version
 
-Currently **v7**, with incremental `onUpgrade` migrations that apply only the missing changes:
+Currently **v10**, with incremental `onUpgrade` migrations that apply only the missing changes:
 - v1 → core tables (prayers, tracker, amal, dhikr, reading, reflection)
 - v2 → dua tables
 - v3 → reminder_rules table
@@ -43,6 +43,9 @@ Currently **v7**, with incremental `onUpgrade` migrations that apply only the mi
 - v5 → app_settings table
 - v6 → `anchor_prayer` + `anchor_offset` columns on reminder_rules
 - v7 → `routine_slot` column on tracker_items
+- v8 → tracker log snapshot columns for historical item/category metadata
+- v9 → stats/calendar snapshot fields, `logged_at`, `completed_at`, kaza note support
+- v10 → stats/calendar query indexes
 
 ---
 
@@ -92,6 +95,8 @@ One row per prayer per calendar day. Unique constraint on `(prayer_date, prayer_
 | created_at / updated_at | DATETIME | |
 | deleted_at | DATETIME? | Soft delete |
 | is_archived | BOOL | |
+| logged_at | DATETIME? | When the prayer was marked |
+| completed_at | DATETIME? | Set when the prayer reaches a completed equivalent state |
 
 ### 3.3 `tracker_categories`
 User-defined categories per section (amal, dhikr, reading, reflection).
@@ -143,6 +148,16 @@ One row per tracker item per day. Unique on `(tracker_item_id, log_date)`.
 | tracker_item_id | TEXT FK → tracker_items | |
 | log_date | DATETIME | Date midnight |
 | is_completed | BOOL | |
+| completed_value | REAL? | Numeric completion value for partial-progress items |
+| target_value_snapshot | REAL? | Target value at log time |
+| unit_snapshot | TEXT? | Unit at log time |
+| tracker_type_snapshot | TEXT? | Tracker type at log time |
+| item_title_snapshot | TEXT? | Item title at log time |
+| category_name_snapshot | TEXT? | Category name at log time |
+| icon_key_snapshot | TEXT? | Item icon token at log time |
+| color_token_snapshot | TEXT? | Item color token at log time |
+| logged_at | DATETIME? | When the log was written or corrected |
+| completed_at | DATETIME? | When the item reached completion |
 | note | TEXT? | |
 | sync_status | TEXT | |
 
@@ -151,15 +166,62 @@ Counter logs. Unique on `(tracker_item_id, log_date)`.
 
 | Column | Type | Notes |
 |---|---|---|
+| tracker_item_id | TEXT FK → tracker_items | |
+| log_date | DATETIME | Date midnight |
 | completed_count | INT | Total count today |
 | session_count | INT | Count in current session (resets on close) |
 | target_count | INT? | |
+| item_title_snapshot | TEXT? | Item title at log time |
+| category_name_snapshot | TEXT? | Category name at log time |
+| icon_key_snapshot | TEXT? | Item icon token at log time |
+| color_token_snapshot | TEXT? | Item color token at log time |
+| unit_snapshot | TEXT? | Unit at log time, usually `times` |
+| tracker_type_snapshot | TEXT? | Tracker type at log time |
+| logged_at | DATETIME? | When the log was written or corrected |
+| completed_at | DATETIME? | When completed count reached target |
 
 ### 3.7 `reading_logs`
-Unique on `(tracker_item_id, log_date)`. Has `pages_read`, `minutes_read`, `progress_value` (REAL), `note`.
+Unique on `(tracker_item_id, log_date)`.
+
+| Column | Type | Notes |
+|---|---|---|
+| tracker_item_id | TEXT FK → tracker_items | |
+| log_date | DATETIME | Date midnight |
+| pages_read | INT? | Historical reading quantity, if stored separately |
+| minutes_read | INT? | Historical reading duration, if stored separately |
+| progress_value | REAL? | Existing progress field |
+| completed_value | REAL | Current completed value |
+| target_value | REAL? | Target copied from item at write time in current local code |
+| item_title_snapshot | TEXT? | Item title at log time |
+| category_name_snapshot | TEXT? | Category name at log time |
+| icon_key_snapshot | TEXT? | Item icon token at log time |
+| color_token_snapshot | TEXT? | Item color token at log time |
+| target_value_snapshot | REAL? | Target value at log time |
+| unit_snapshot | TEXT? | Unit at log time |
+| tracker_type_snapshot | TEXT? | Tracker type at log time |
+| logged_at | DATETIME? | When the log was written or corrected |
+| completed_at | DATETIME? | When progress reached target |
+| note | TEXT? | |
 
 ### 3.8 `gunah_logs`
-Private reflection. Unique on `(tracker_item_id, log_date)`. Has `intensity` (INT 1–5), `note`, `is_overcome` (BOOL). Sync disabled by default — `sync_status` stays `local_only` unless user explicitly opts in later.
+Private reflection. Unique on `(tracker_item_id, log_date)`. Sync disabled by default — `sync_status` stays `local_only` unless user explicitly opts in later.
+
+| Column | Type | Notes |
+|---|---|---|
+| tracker_item_id | TEXT FK → tracker_items | |
+| log_date | DATETIME | Date midnight |
+| status | TEXT | Current reflection state, e.g. `clean_day`, `resisted`, `struggled` |
+| intensity | INT? | 1–5 if used by the current reflection type |
+| resistance_count | INT? | Resistance count for reflection tracking |
+| is_private | BOOL | Private by default |
+| item_title_snapshot | TEXT? | Item title at log time |
+| category_name_snapshot | TEXT? | Category name at log time |
+| icon_key_snapshot | TEXT? | Item icon token at log time |
+| color_token_snapshot | TEXT? | Item color token at log time |
+| tracker_type_snapshot | TEXT? | Tracker type at log time |
+| logged_at | DATETIME? | When the log was written or corrected |
+| completed_at | DATETIME? | When the status became a positive/completed equivalent |
+| note | TEXT? | Private note; never synced unless reflection sync is explicitly enabled |
 
 ### 3.9 `dua_categories`
 Seeded content. No `sync_status` or `user_id` — managed by app content team.
@@ -190,6 +252,14 @@ Unique on `prayer_name`. One row per prayer. Tracks total pending, total complet
 
 ### 3.14 `kaza_logs`
 Unique on `(prayer_name, log_date)`. Records how many kaza prayers were made up on a given day.
+
+| Column | Type | Notes |
+|---|---|---|
+| prayer_name | TEXT | `fajr` / `dhuhr` / `asr` / `maghrib` / `isha` |
+| log_date | DATETIME | Date midnight |
+| count | INT | Number of kaza prayers completed that day |
+| note | TEXT? | Optional note |
+| logged_at | DATETIME? | When the kaza completion was recorded |
 
 ### 3.15 `app_settings`
 Simple key-value store. Primary key is the string key.
@@ -411,6 +481,38 @@ Returns:
 }
 ```
 
+#### Sync ingest DTOs for stats-ready logs
+
+The future sync DTOs must accept, persist, and return the local stats snapshot fields exactly as nullable values. The backend should not derive these from live `tracker_items` during ingest because that would reintroduce historical drift when a user later edits an item.
+
+Shared tracker-log snapshot fields:
+
+```ts
+type TrackerLogSnapshotDto = {
+  itemTitleSnapshot?: string | null;
+  categoryNameSnapshot?: string | null;
+  iconKeySnapshot?: string | null;
+  colorTokenSnapshot?: string | null;
+  trackerTypeSnapshot?: string | null;
+  unitSnapshot?: string | null;
+  loggedAt?: string | null;      // ISO timestamptz
+  completedAt?: string | null;   // ISO timestamptz
+};
+```
+
+Per-table DTO additions:
+
+| Table | DTO fields |
+|---|---|
+| `daily_amal_logs` | `completedValue?: number \| null`, `targetValueSnapshot?: number \| null`, plus all shared tracker-log snapshot fields |
+| `dhikr_logs` | all shared tracker-log snapshot fields |
+| `reading_logs` | `targetValueSnapshot?: number \| null`, plus all shared tracker-log snapshot fields |
+| `reflection_logs` / `gunah_logs` | shared fields except `unitSnapshot`; reflection notes remain gated by `reflection_sync_enabled` |
+| `prayer_logs` | `loggedAt?: string \| null`, `completedAt?: string \| null` |
+| `kaza_logs` | `loggedAt?: string \| null`, `note?: string \| null` |
+
+`serverChanges` responses must include the same fields so a second device can preserve the original historical snapshot instead of reconstructing it from current tracker item metadata.
+
 #### Conflict resolution
 
 Conflicts happen when the same record is modified both locally and on the server between syncs (e.g., two devices). Resolution rules:
@@ -455,11 +557,85 @@ CREATE POLICY "users own their prayer logs"
   USING (auth.uid() = user_id);
 ```
 
+#### Stats-ready historical snapshot columns
+
+The remote PostgreSQL schema should mirror the local Drift stats-ready log fields. These fields are nullable so older offline records can sync without migration failures, and so backfill can fill best-available current values only when true historical values are missing.
+
+```sql
+-- daily_amal_logs
+completed_value        NUMERIC,
+target_value_snapshot  NUMERIC,
+unit_snapshot          TEXT,
+tracker_type_snapshot  TEXT,
+item_title_snapshot    TEXT,
+category_name_snapshot TEXT,
+icon_key_snapshot      TEXT,
+color_token_snapshot   TEXT,
+logged_at              TIMESTAMPTZ,
+completed_at           TIMESTAMPTZ;
+
+-- dhikr_logs
+item_title_snapshot    TEXT,
+category_name_snapshot TEXT,
+icon_key_snapshot      TEXT,
+color_token_snapshot   TEXT,
+unit_snapshot          TEXT,
+tracker_type_snapshot  TEXT,
+logged_at              TIMESTAMPTZ,
+completed_at           TIMESTAMPTZ;
+
+-- reading_logs
+item_title_snapshot    TEXT,
+category_name_snapshot TEXT,
+icon_key_snapshot      TEXT,
+color_token_snapshot   TEXT,
+target_value_snapshot  NUMERIC,
+unit_snapshot          TEXT,
+tracker_type_snapshot  TEXT,
+logged_at              TIMESTAMPTZ,
+completed_at           TIMESTAMPTZ;
+
+-- reflection_logs (local table name: gunah_logs)
+item_title_snapshot    TEXT,
+category_name_snapshot TEXT,
+icon_key_snapshot      TEXT,
+color_token_snapshot   TEXT,
+tracker_type_snapshot  TEXT,
+logged_at              TIMESTAMPTZ,
+completed_at           TIMESTAMPTZ;
+
+-- prayer_logs
+logged_at              TIMESTAMPTZ,
+completed_at           TIMESTAMPTZ;
+
+-- kaza_logs
+logged_at              TIMESTAMPTZ,
+note                   TEXT;
+```
+
+Recommended date-range indexes for future stats/calendar queries:
+
+```sql
+CREATE INDEX idx_prayer_logs_user_prayer_date
+  ON prayer_logs (user_id, prayer_date);
+CREATE INDEX idx_daily_amal_logs_user_log_date
+  ON daily_amal_logs (user_id, log_date);
+CREATE INDEX idx_dhikr_logs_user_log_date
+  ON dhikr_logs (user_id, log_date);
+CREATE INDEX idx_reading_logs_user_log_date
+  ON reading_logs (user_id, log_date);
+CREATE INDEX idx_reflection_logs_user_log_date
+  ON reflection_logs (user_id, log_date);
+CREATE INDEX idx_kaza_logs_user_log_date
+  ON kaza_logs (user_id, log_date);
+```
+
 Key design decisions:
 - `local_id` stores the app's UUID so the server can match incoming records to existing rows on re-sync.
 - Row-level security (RLS) is enabled on all user tables via Supabase's `auth.uid()` function. This means even a compromised API key cannot leak another user's data.
 - Curated content tables (`dua_entries`, `dua_categories`, `motivation_cards`) have no `user_id` and are read-only to all authenticated users via a separate RLS policy.
 - Reflection/gunah data has RLS + a server-side check: if `user.reflection_sync_enabled = false`, the sync endpoint rejects those records with a 403.
+- Snapshot columns are treated as persisted facts. Sync ingest must store client-provided snapshot values and return them as-is on pull; it should not overwrite them from current tracker metadata.
 
 ---
 
