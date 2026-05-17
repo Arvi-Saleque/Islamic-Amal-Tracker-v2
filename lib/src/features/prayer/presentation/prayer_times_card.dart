@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
 
@@ -16,6 +17,10 @@ class PrayerTimesCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final times = ref.watch(prayerTimesProvider(date));
+    final locationLabel = switch (ref.watch(prayerTimeSettingsProvider)) {
+      AsyncData(:final value) => value.locationLabel,
+      _ => null,
+    };
     final tokens = context.tokens;
 
     return times.when(
@@ -49,7 +54,11 @@ class PrayerTimesCard extends ConsumerWidget {
           );
         }
 
-        return _PrayerTimesContent(times: value, compact: compact);
+        return _PrayerTimesContent(
+          times: value,
+          compact: compact,
+          locationLabel: locationLabel,
+        );
       },
       error: (error, _) => PremiumErrorCard(message: error.toString()),
       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
@@ -58,10 +67,15 @@ class PrayerTimesCard extends ConsumerWidget {
 }
 
 class _PrayerTimesContent extends StatelessWidget {
-  const _PrayerTimesContent({required this.times, required this.compact});
+  const _PrayerTimesContent({
+    required this.times,
+    required this.compact,
+    this.locationLabel,
+  });
 
   final DailyPrayerTimes times;
   final bool compact;
+  final String? locationLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -94,10 +108,11 @@ class _PrayerTimesContent extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    if (times.timezone.isNotEmpty) ...[
+                    if (locationLabel case final String label
+                        when label.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        times.timezone,
+                        label,
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

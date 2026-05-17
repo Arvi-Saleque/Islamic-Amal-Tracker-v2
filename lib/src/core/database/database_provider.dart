@@ -10,6 +10,7 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 });
 
 final databaseSeedProvider = FutureProvider<void>((ref) async {
+  ref.keepAlive();
   final database = ref.watch(appDatabaseProvider);
   await database.seedInitialData();
 });
