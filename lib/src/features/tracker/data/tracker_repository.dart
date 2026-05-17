@@ -46,6 +46,13 @@ String? _blankToNull(String? value) {
   return trimmed;
 }
 
+Value<T?> _snapshotValueIfMissing<T>(T? existingValue, T? snapshotValue) {
+  if (existingValue != null) {
+    return const Value.absent();
+  }
+  return Value(snapshotValue);
+}
+
 class AddDuaToDailyAmalResult {
   const AddDuaToDailyAmalResult({
     required this.trackerItemId,
@@ -54,4 +61,62 @@ class AddDuaToDailyAmalResult {
 
   final String trackerItemId;
   final bool wasCreated;
+}
+
+class _TrackerLogSnapshot {
+  const _TrackerLogSnapshot({
+    required this.itemTitle,
+    required this.itemDescription,
+    required this.itemCategoryId,
+    required this.itemCategoryName,
+    required this.categoryIconKey,
+    required this.categoryColorToken,
+    required this.trackerType,
+    required this.targetValue,
+    required this.unit,
+    required this.itemIconKey,
+    required this.itemColorToken,
+  });
+
+  final String itemTitle;
+  final String? itemDescription;
+  final String itemCategoryId;
+  final String? itemCategoryName;
+  final String? categoryIconKey;
+  final String? categoryColorToken;
+  final String trackerType;
+  final double? targetValue;
+  final String? unit;
+  final String itemIconKey;
+  final String itemColorToken;
+}
+
+extension _TrackerRepositorySnapshotExtension on TrackerRepository {
+  Future<_TrackerLogSnapshot> _snapshotForTrackerItem({
+    required String trackerItemId,
+    double? targetValue,
+    String? unit,
+  }) async {
+    final item = await (_database.select(
+      _database.trackerItems,
+    )..where((item) => item.id.equals(trackerItemId))).getSingle();
+    final category =
+        await (_database.select(_database.trackerCategories)
+              ..where((category) => category.id.equals(item.categoryId)))
+            .getSingleOrNull();
+
+    return _TrackerLogSnapshot(
+      itemTitle: item.title,
+      itemDescription: item.description,
+      itemCategoryId: item.categoryId,
+      itemCategoryName: category?.name,
+      categoryIconKey: category?.iconKey,
+      categoryColorToken: category?.colorToken,
+      trackerType: item.trackerType,
+      targetValue: targetValue ?? item.targetValue,
+      unit: unit ?? item.unit,
+      itemIconKey: item.iconKey,
+      itemColorToken: item.colorToken,
+    );
+  }
 }

@@ -19,6 +19,9 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
+    final snapshot = await _snapshotForTrackerItem(
+      trackerItemId: trackerItemId,
+    );
     final existing =
         await (_database.select(_database.gunahLogs)..where(
               (log) =>
@@ -40,6 +43,17 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
               id: _idGenerator.newId(),
               trackerItemId: trackerItemId,
               logDate: logDate,
+              snapshotItemTitle: Value(snapshot.itemTitle),
+              snapshotItemDescription: Value(snapshot.itemDescription),
+              snapshotItemCategoryId: Value(snapshot.itemCategoryId),
+              snapshotItemCategoryName: Value(snapshot.itemCategoryName),
+              snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
+              snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
+              snapshotTrackerType: Value(snapshot.trackerType),
+              snapshotTargetValue: Value(snapshot.targetValue),
+              snapshotUnit: Value(snapshot.unit),
+              snapshotItemIconKey: Value(snapshot.itemIconKey),
+              snapshotItemColorToken: Value(snapshot.itemColorToken),
               status: Value(status.value),
               resistanceCount: Value(safeResistanceCount),
               note: Value(_blankToNull(note)),
@@ -56,6 +70,50 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       _database.gunahLogs,
     )..where((log) => log.id.equals(existing.id))).write(
       GunahLogsCompanion(
+        snapshotItemTitle: _snapshotValueIfMissing(
+          existing.snapshotItemTitle,
+          snapshot.itemTitle,
+        ),
+        snapshotItemDescription: _snapshotValueIfMissing(
+          existing.snapshotItemDescription,
+          snapshot.itemDescription,
+        ),
+        snapshotItemCategoryId: _snapshotValueIfMissing(
+          existing.snapshotItemCategoryId,
+          snapshot.itemCategoryId,
+        ),
+        snapshotItemCategoryName: _snapshotValueIfMissing(
+          existing.snapshotItemCategoryName,
+          snapshot.itemCategoryName,
+        ),
+        snapshotCategoryIconKey: _snapshotValueIfMissing(
+          existing.snapshotCategoryIconKey,
+          snapshot.categoryIconKey,
+        ),
+        snapshotCategoryColorToken: _snapshotValueIfMissing(
+          existing.snapshotCategoryColorToken,
+          snapshot.categoryColorToken,
+        ),
+        snapshotTrackerType: _snapshotValueIfMissing(
+          existing.snapshotTrackerType,
+          snapshot.trackerType,
+        ),
+        snapshotTargetValue: _snapshotValueIfMissing(
+          existing.snapshotTargetValue,
+          snapshot.targetValue,
+        ),
+        snapshotUnit: _snapshotValueIfMissing(
+          existing.snapshotUnit,
+          snapshot.unit,
+        ),
+        snapshotItemIconKey: _snapshotValueIfMissing(
+          existing.snapshotItemIconKey,
+          snapshot.itemIconKey,
+        ),
+        snapshotItemColorToken: _snapshotValueIfMissing(
+          existing.snapshotItemColorToken,
+          snapshot.itemColorToken,
+        ),
         status: Value(status.value),
         resistanceCount: Value(safeResistanceCount),
         note: Value(_blankToNull(note)),
