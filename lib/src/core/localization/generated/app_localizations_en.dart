@@ -42,6 +42,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todaySubtitle => 'Track today\'s prayers, routines, and progress.';
 
   @override
+  String get localDatabaseError => 'Local database error';
+
+  @override
+  String get preparingOfflineData => 'Preparing offline data';
+
+  @override
+  String get creatingTodayOfflineData =>
+      'Creating today prayer logs and default categories';
+
+  @override
+  String get todayPrayerLogs => 'Today prayer logs';
+
+  @override
+  String fixedPrayersReady(int count) {
+    return '$count fixed prayers ready';
+  }
+
+  @override
+  String get dailyAmalCategories => 'Daily Amal categories';
+
+  @override
+  String defaultCategoriesReady(int count) {
+    return '$count default categories';
+  }
+
+  @override
+  String get dhikrCategories => 'Dhikr categories';
+
+  @override
+  String counterGroupsReady(int count) {
+    return '$count counter groups';
+  }
+
+  @override
+  String get readingCategories => 'Reading categories';
+
+  @override
+  String progressGroupsReady(int count) {
+    return '$count progress groups';
+  }
+
+  @override
+  String get privateReflectionCategories => 'Private reflection categories';
+
+  @override
+  String positiveTrackingGroupsReady(int count) {
+    return '$count positive tracking groups';
+  }
+
+  @override
+  String get loadingFromLocalDatabase => 'Loading from local database';
+
+  @override
+  String get prayerSetup => 'Prayer setup';
+
+  @override
+  String todayPrayerSetupTitle(String prayerName, int rakat) {
+    return '$prayerName - $rakat fard rakat';
+  }
+
+  @override
+  String todayPrayerSetupDetails(
+    String fardStatus,
+    int sunnahBefore,
+    int sunnahAfter,
+  ) {
+    return 'Fard: $fardStatus | Sunnah before: $sunnahBefore | Sunnah after: $sunnahAfter';
+  }
+
+  @override
   String get prayerSubtitle =>
       'Record fard, sunnah, jamaat, late, missed, and kaza states.';
 
@@ -246,6 +316,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get presetQuranStarterDescription =>
       'A simple Quran reading and review checklist.';
+
+  @override
+  String get presetUseMiswak => 'Use miswak';
+
+  @override
+  String get presetCategoryMiswak => 'Miswak';
+
+  @override
+  String get presetReadSurahMulk => 'Read Surah Mulk';
+
+  @override
+  String get presetCategoryQuran => 'Quran';
+
+  @override
+  String get presetMakeDuaForParents => 'Make dua for parents';
+
+  @override
+  String get presetCategoryDua => 'Dua';
+
+  @override
+  String get presetMorningAzkar => 'Morning azkar';
+
+  @override
+  String get presetEveningAzkar => 'Evening azkar';
+
+  @override
+  String get presetCategoryMasnunAmal => 'Masnun Amal';
+
+  @override
+  String get presetTwoRakahNafl => 'Two rakah nafl';
+
+  @override
+  String get presetCategoryNaflPrayer => 'Nafl Prayer';
+
+  @override
+  String get presetReadOnePageQuran => 'Read one page Quran';
+
+  @override
+  String get presetReviewShortSurah => 'Review a short surah';
+
+  @override
+  String get presetListenQuranRecitation => 'Listen to Quran recitation';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {

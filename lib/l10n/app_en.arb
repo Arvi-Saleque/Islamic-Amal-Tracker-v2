@@ -11,6 +11,81 @@
   "reports": "Reports",
   "settings": "Settings",
   "todaySubtitle": "Track today's prayers, routines, and progress.",
+  "localDatabaseError": "Local database error",
+  "preparingOfflineData": "Preparing offline data",
+  "creatingTodayOfflineData": "Creating today prayer logs and default categories",
+  "todayPrayerLogs": "Today prayer logs",
+  "fixedPrayersReady": "{count} fixed prayers ready",
+  "@fixedPrayersReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyAmalCategories": "Daily Amal categories",
+  "defaultCategoriesReady": "{count} default categories",
+  "@defaultCategoriesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dhikrCategories": "Dhikr categories",
+  "counterGroupsReady": "{count} counter groups",
+  "@counterGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingCategories": "Reading categories",
+  "progressGroupsReady": "{count} progress groups",
+  "@progressGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "privateReflectionCategories": "Private reflection categories",
+  "positiveTrackingGroupsReady": "{count} positive tracking groups",
+  "@positiveTrackingGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingFromLocalDatabase": "Loading from local database",
+  "prayerSetup": "Prayer setup",
+  "todayPrayerSetupTitle": "{prayerName} - {rakat} fard rakat",
+  "@todayPrayerSetupTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      },
+      "rakat": {
+        "type": "int"
+      }
+    }
+  },
+  "todayPrayerSetupDetails": "Fard: {fardStatus} | Sunnah before: {sunnahBefore} | Sunnah after: {sunnahAfter}",
+  "@todayPrayerSetupDetails": {
+    "placeholders": {
+      "fardStatus": {
+        "type": "String"
+      },
+      "sunnahBefore": {
+        "type": "int"
+      },
+      "sunnahAfter": {
+        "type": "int"
+      }
+    }
+  },
   "prayerSubtitle": "Record fard, sunnah, jamaat, late, missed, and kaza states.",
   "amalSubtitle": "Create fully custom daily amal items and routines.",
   "dhikrSubtitle": "Count dhikr, durood, miswak, and other repeatable targets.",
@@ -87,6 +162,20 @@
   "presetSunnahRoutineDescription": "A balanced routine for azkar and nafl prayer.",
   "presetQuranStarter": "Quran Starter",
   "presetQuranStarterDescription": "A simple Quran reading and review checklist.",
+  "presetUseMiswak": "Use miswak",
+  "presetCategoryMiswak": "Miswak",
+  "presetReadSurahMulk": "Read Surah Mulk",
+  "presetCategoryQuran": "Quran",
+  "presetMakeDuaForParents": "Make dua for parents",
+  "presetCategoryDua": "Dua",
+  "presetMorningAzkar": "Morning azkar",
+  "presetEveningAzkar": "Evening azkar",
+  "presetCategoryMasnunAmal": "Masnun Amal",
+  "presetTwoRakahNafl": "Two rakah nafl",
+  "presetCategoryNaflPrayer": "Nafl Prayer",
+  "presetReadOnePageQuran": "Read one page Quran",
+  "presetReviewShortSurah": "Review a short surah",
+  "presetListenQuranRecitation": "Listen to Quran recitation",
   "categoryProgressValue": "{completed} of {total} complete • {percent}%",
   "@categoryProgressValue": {
     "placeholders": {

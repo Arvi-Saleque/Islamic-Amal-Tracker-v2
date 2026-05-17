@@ -11,6 +11,81 @@
   "reports": "রিপোর্ট",
   "settings": "সেটিংস",
   "todaySubtitle": "আজকের নামাজ, রুটিন এবং অগ্রগতি ট্র্যাক করুন।",
+  "localDatabaseError": "লোকাল ডাটাবেস ত্রুটি",
+  "preparingOfflineData": "অফলাইন ডাটা প্রস্তুত হচ্ছে",
+  "creatingTodayOfflineData": "আজকের নামাজ লগ এবং ডিফল্ট ক্যাটাগরি তৈরি হচ্ছে",
+  "todayPrayerLogs": "আজকের নামাজ লগ",
+  "fixedPrayersReady": "{count}টি নির্ধারিত নামাজ প্রস্তুত",
+  "@fixedPrayersReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyAmalCategories": "দৈনিক আমল ক্যাটাগরি",
+  "defaultCategoriesReady": "{count}টি ডিফল্ট ক্যাটাগরি",
+  "@defaultCategoriesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dhikrCategories": "যিকির ক্যাটাগরি",
+  "counterGroupsReady": "{count}টি কাউন্টার গ্রুপ",
+  "@counterGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingCategories": "পড়ার ক্যাটাগরি",
+  "progressGroupsReady": "{count}টি অগ্রগতি গ্রুপ",
+  "@progressGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "privateReflectionCategories": "ব্যক্তিগত রিফ্লেকশন ক্যাটাগরি",
+  "positiveTrackingGroupsReady": "{count}টি ইতিবাচক ট্র্যাকিং গ্রুপ",
+  "@positiveTrackingGroupsReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadingFromLocalDatabase": "লোকাল ডাটাবেস থেকে লোড হচ্ছে",
+  "prayerSetup": "নামাজ সেটআপ",
+  "todayPrayerSetupTitle": "{prayerName} - {rakat} রাকাত ফরজ",
+  "@todayPrayerSetupTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      },
+      "rakat": {
+        "type": "int"
+      }
+    }
+  },
+  "todayPrayerSetupDetails": "ফরজ: {fardStatus} | সুন্নাহ আগে: {sunnahBefore} | সুন্নাহ পরে: {sunnahAfter}",
+  "@todayPrayerSetupDetails": {
+    "placeholders": {
+      "fardStatus": {
+        "type": "String"
+      },
+      "sunnahBefore": {
+        "type": "int"
+      },
+      "sunnahAfter": {
+        "type": "int"
+      }
+    }
+  },
   "prayerSubtitle": "ফরজ, সুন্নাহ, জামাত, দেরি, মিসড এবং কাযা অবস্থা সংরক্ষণ করুন।",
   "amalSubtitle": "নিজের মতো করে দৈনিক আমল এবং রুটিন তৈরি করুন।",
   "dhikrSubtitle": "যিকির, দরুদ, মিসওয়াক এবং অন্যান্য কাউন্টার লক্ষ্য রাখুন।",
@@ -87,6 +162,20 @@
   "presetSunnahRoutineDescription": "আজকার ও নফল নামাজের ব্যালান্সড রুটিন।",
   "presetQuranStarter": "কুরআন স্টার্টার",
   "presetQuranStarterDescription": "কুরআন পড়া ও রিভিউর সহজ চেকলিস্ট।",
+  "presetUseMiswak": "মিসওয়াক ব্যবহার",
+  "presetCategoryMiswak": "মিসওয়াক",
+  "presetReadSurahMulk": "সূরা মুলক পড়া",
+  "presetCategoryQuran": "কুরআন",
+  "presetMakeDuaForParents": "মা-বাবার জন্য দোয়া",
+  "presetCategoryDua": "দোয়া",
+  "presetMorningAzkar": "সকালের আজকার",
+  "presetEveningAzkar": "সন্ধ্যার আজকার",
+  "presetCategoryMasnunAmal": "মাসনুন আমল",
+  "presetTwoRakahNafl": "দুই রাকাত নফল",
+  "presetCategoryNaflPrayer": "নফল নামাজ",
+  "presetReadOnePageQuran": "কুরআনের এক পৃষ্ঠা পড়া",
+  "presetReviewShortSurah": "ছোট সূরা রিভিউ",
+  "presetListenQuranRecitation": "কুরআন তিলাওয়াত শোনা",
   "categoryProgressValue": "{completed} এর {total} সম্পন্ন • {percent}%",
   "@categoryProgressValue": {
     "placeholders": {

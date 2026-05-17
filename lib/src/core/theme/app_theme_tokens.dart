@@ -24,6 +24,51 @@ class AppRadius {
   static const double bottomNav = 24;
 }
 
+class AppIconSizes {
+  const AppIconSizes._();
+
+  static const double xs = 14;
+  static const double sm = 16;
+  static const double chip = 17;
+  static const double option = 18;
+  static const double md = 20;
+  static const double header = 22;
+  static const double lg = 24;
+  static const double xl = 40;
+  static const double action = 38;
+  static const double badge = 44;
+  static const double standard = 48;
+  static const double summary = 52;
+  static const double listLabel = 72;
+  static const double hero = 112;
+  static const double display = 140;
+  static const double swatchHeight = 32;
+}
+
+class AppLineHeights {
+  const AppLineHeights._();
+
+  static const double compact = 1.25;
+  static const double normal = 1.35;
+  static const double comfortable = 1.45;
+  static const double relaxed = 1.7;
+  static const double arabic = 1.8;
+}
+
+class AppSheetSizes {
+  const AppSheetSizes._();
+
+  static const double min = 0.35;
+  static const double initial = 0.55;
+  static const double max = 0.85;
+}
+
+class AppGridRatios {
+  const AppGridRatios._();
+
+  static const double moreSheetTile = 1.25;
+}
+
 @immutable
 class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   const AppThemeTokens({

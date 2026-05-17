@@ -79,56 +79,58 @@ class TodayDashboard extends ConsumerWidget {
           AsyncError(:final error) => _StatusCard(
             icon: Icons.error_outline,
             color: tokens.dangerColor,
-            title: 'Local database error',
+            title: l10n.localDatabaseError,
             value: error.toString(),
           ),
           _ => _StatusCard(
             icon: Icons.storage_outlined,
             color: tokens.dua,
-            title: 'Preparing offline data',
-            value: 'Creating today prayer logs and default categories',
+            title: l10n.preparingOfflineData,
+            value: l10n.creatingTodayOfflineData,
           ),
         },
         _AsyncSummaryCard(
           value: prayerLogs,
           icon: Icons.mosque_outlined,
           color: tokens.prayer,
-          title: 'Today prayer logs',
-          labelBuilder: (logs) => '${logs.length} fixed prayers ready',
+          title: l10n.todayPrayerLogs,
+          labelBuilder: (logs) => l10n.fixedPrayersReady(logs.length),
         ),
         const SizedBox(height: AppSpacing.md),
         _AsyncSummaryCard(
           value: dailyAmalCategories,
           icon: Icons.checklist_outlined,
           color: tokens.amal,
-          title: 'Daily Amal categories',
+          title: l10n.dailyAmalCategories,
           labelBuilder: (categories) =>
-              '${categories.length} default categories',
+              l10n.defaultCategoriesReady(categories.length),
         ),
         const SizedBox(height: AppSpacing.md),
         _AsyncSummaryCard(
           value: dhikrCategories,
           icon: Icons.repeat_outlined,
           color: tokens.dhikr,
-          title: 'Dhikr categories',
-          labelBuilder: (categories) => '${categories.length} counter groups',
+          title: l10n.dhikrCategories,
+          labelBuilder: (categories) =>
+              l10n.counterGroupsReady(categories.length),
         ),
         const SizedBox(height: AppSpacing.md),
         _AsyncSummaryCard(
           value: readingCategories,
           icon: Icons.menu_book_outlined,
           color: tokens.dua,
-          title: 'Reading categories',
-          labelBuilder: (categories) => '${categories.length} progress groups',
+          title: l10n.readingCategories,
+          labelBuilder: (categories) =>
+              l10n.progressGroupsReady(categories.length),
         ),
         const SizedBox(height: AppSpacing.md),
         _AsyncSummaryCard(
           value: gunahCategories,
           icon: Icons.lock_outline,
           color: tokens.warning,
-          title: 'Private reflection categories',
+          title: l10n.privateReflectionCategories,
           labelBuilder: (categories) =>
-              '${categories.length} positive tracking groups',
+              l10n.positiveTrackingGroupsReady(categories.length),
         ),
         const SizedBox(height: AppSpacing.xl),
         _PrayerPreview(prayerLogs: prayerLogs),
@@ -171,7 +173,7 @@ class _AsyncSummaryCard<T> extends StatelessWidget {
         icon: icon,
         color: color,
         title: title,
-        value: 'Loading from local database',
+        value: AppLocalizations.of(context).loadingFromLocalDatabase,
       ),
     );
   }
@@ -186,6 +188,7 @@ class _PrayerPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     return prayerLogs.maybeWhen(
       data: (logs) {
@@ -197,7 +200,7 @@ class _PrayerPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Prayer setup',
+              l10n.prayerSetup,
               style: textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
@@ -208,9 +211,15 @@ class _PrayerPreview extends StatelessWidget {
               _StatusCard(
                 icon: Icons.mosque_outlined,
                 color: context.tokens.prayer,
-                title: '${log.prayerName} - ${log.fardRakat} fard rakat',
-                value:
-                    'Fard: ${log.fardStatus} | Sunnah before: ${log.sunnahBeforeRakat} | Sunnah after: ${log.sunnahAfterRakat}',
+                title: l10n.todayPrayerSetupTitle(
+                  _prayerNameLabel(l10n, log.prayerName),
+                  log.fardRakat,
+                ),
+                value: l10n.todayPrayerSetupDetails(
+                  _fardStatusLabel(l10n, log.fardStatus),
+                  log.sunnahBeforeRakat,
+                  log.sunnahAfterRakat,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
@@ -220,6 +229,28 @@ class _PrayerPreview extends StatelessWidget {
       orElse: () => const SizedBox.shrink(),
     );
   }
+}
+
+String _prayerNameLabel(AppLocalizations l10n, String name) {
+  return switch (name) {
+    'fajr' => l10n.fajr,
+    'dhuhr' => l10n.dhuhr,
+    'asr' => l10n.asr,
+    'maghrib' => l10n.maghrib,
+    'isha' => l10n.isha,
+    _ => name,
+  };
+}
+
+String _fardStatusLabel(AppLocalizations l10n, String status) {
+  return switch (status) {
+    'not_marked' => l10n.pending,
+    'prayed' => l10n.prayed,
+    'kaza' => l10n.kaza,
+    'missed' => l10n.missed,
+    'excused' => l10n.excused,
+    _ => status,
+  };
 }
 
 class _StatusCard extends StatelessWidget {
@@ -245,7 +276,11 @@ class _StatusCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundIconBadge(icon: icon, accent: color, size: 40),
+          PremiumRoundIconBadge(
+            icon: icon,
+            accent: color,
+            size: AppIconSizes.xl,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -263,7 +298,7 @@ class _StatusCard extends StatelessWidget {
                   value,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    height: 1.35,
+                    height: AppLineHeights.normal,
                   ),
                 ),
               ],

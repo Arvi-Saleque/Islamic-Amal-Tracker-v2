@@ -111,9 +111,9 @@ class _MoreSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.55,
-      maxChildSize: 0.85,
-      minChildSize: 0.35,
+      initialChildSize: AppSheetSizes.initial,
+      maxChildSize: AppSheetSizes.max,
+      minChildSize: AppSheetSizes.min,
       expand: false,
       builder: (context, scrollController) {
         return PremiumBottomSheet(
@@ -127,7 +127,7 @@ class _MoreSheet extends StatelessWidget {
               crossAxisCount: 2,
               mainAxisSpacing: AppSpacing.md,
               crossAxisSpacing: AppSpacing.md,
-              childAspectRatio: 1.25,
+              childAspectRatio: AppGridRatios.moreSheetTile,
               children: [
                 for (final section in _moreSections)
                   _MoreSheetTile(
@@ -174,8 +174,8 @@ class _MoreSheetTile extends StatelessWidget {
           PremiumRoundIconBadge(
             icon: section.selectedIcon,
             accent: accent,
-            size: 38,
-            iconSize: 20,
+            size: AppIconSizes.action,
+            iconSize: AppIconSizes.md,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -193,7 +193,7 @@ class _MoreSheetTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodySmall?.copyWith(
                 color: tokens.textSecondary,
-                height: 1.25,
+                height: AppLineHeights.compact,
                 fontSize: 11,
               ),
             ),

@@ -164,6 +164,112 @@ abstract class AppLocalizations {
   /// **'Track today\'s prayers, routines, and progress.'**
   String get todaySubtitle;
 
+  /// No description provided for @localDatabaseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Local database error'**
+  String get localDatabaseError;
+
+  /// No description provided for @preparingOfflineData.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing offline data'**
+  String get preparingOfflineData;
+
+  /// No description provided for @creatingTodayOfflineData.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating today prayer logs and default categories'**
+  String get creatingTodayOfflineData;
+
+  /// No description provided for @todayPrayerLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Today prayer logs'**
+  String get todayPrayerLogs;
+
+  /// No description provided for @fixedPrayersReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} fixed prayers ready'**
+  String fixedPrayersReady(int count);
+
+  /// No description provided for @dailyAmalCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal categories'**
+  String get dailyAmalCategories;
+
+  /// No description provided for @defaultCategoriesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} default categories'**
+  String defaultCategoriesReady(int count);
+
+  /// No description provided for @dhikrCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr categories'**
+  String get dhikrCategories;
+
+  /// No description provided for @counterGroupsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} counter groups'**
+  String counterGroupsReady(int count);
+
+  /// No description provided for @readingCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading categories'**
+  String get readingCategories;
+
+  /// No description provided for @progressGroupsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} progress groups'**
+  String progressGroupsReady(int count);
+
+  /// No description provided for @privateReflectionCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Private reflection categories'**
+  String get privateReflectionCategories;
+
+  /// No description provided for @positiveTrackingGroupsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} positive tracking groups'**
+  String positiveTrackingGroupsReady(int count);
+
+  /// No description provided for @loadingFromLocalDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading from local database'**
+  String get loadingFromLocalDatabase;
+
+  /// No description provided for @prayerSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer setup'**
+  String get prayerSetup;
+
+  /// No description provided for @todayPrayerSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} - {rakat} fard rakat'**
+  String todayPrayerSetupTitle(String prayerName, int rakat);
+
+  /// No description provided for @todayPrayerSetupDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard: {fardStatus} | Sunnah before: {sunnahBefore} | Sunnah after: {sunnahAfter}'**
+  String todayPrayerSetupDetails(
+    String fardStatus,
+    int sunnahBefore,
+    int sunnahAfter,
+  );
+
   /// No description provided for @prayerSubtitle.
   ///
   /// In en, this message translates to:
@@ -535,6 +641,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A simple Quran reading and review checklist.'**
   String get presetQuranStarterDescription;
+
+  /// No description provided for @presetUseMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use miswak'**
+  String get presetUseMiswak;
+
+  /// No description provided for @presetCategoryMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak'**
+  String get presetCategoryMiswak;
+
+  /// No description provided for @presetReadSurahMulk.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Mulk'**
+  String get presetReadSurahMulk;
+
+  /// No description provided for @presetCategoryQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get presetCategoryQuran;
+
+  /// No description provided for @presetMakeDuaForParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Make dua for parents'**
+  String get presetMakeDuaForParents;
+
+  /// No description provided for @presetCategoryDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get presetCategoryDua;
+
+  /// No description provided for @presetMorningAzkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning azkar'**
+  String get presetMorningAzkar;
+
+  /// No description provided for @presetEveningAzkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening azkar'**
+  String get presetEveningAzkar;
+
+  /// No description provided for @presetCategoryMasnunAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Masnun Amal'**
+  String get presetCategoryMasnunAmal;
+
+  /// No description provided for @presetTwoRakahNafl.
+  ///
+  /// In en, this message translates to:
+  /// **'Two rakah nafl'**
+  String get presetTwoRakahNafl;
+
+  /// No description provided for @presetCategoryNaflPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Nafl Prayer'**
+  String get presetCategoryNaflPrayer;
+
+  /// No description provided for @presetReadOnePageQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Read one page Quran'**
+  String get presetReadOnePageQuran;
+
+  /// No description provided for @presetReviewShortSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Review a short surah'**
+  String get presetReviewShortSurah;
+
+  /// No description provided for @presetListenQuranRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to Quran recitation'**
+  String get presetListenQuranRecitation;
 
   /// No description provided for @categoryProgressValue.
   ///

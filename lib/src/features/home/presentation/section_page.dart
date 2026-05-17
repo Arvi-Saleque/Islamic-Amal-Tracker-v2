@@ -127,7 +127,7 @@ class _FoundationBanner extends StatelessWidget {
             l10n.foundationDescription,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              height: 1.45,
+              height: AppLineHeights.comfortable,
             ),
           ),
         ],
@@ -159,7 +159,11 @@ class _PrincipleCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundIconBadge(icon: icon, accent: color, size: 40),
+          PremiumRoundIconBadge(
+            icon: icon,
+            accent: color,
+            size: AppIconSizes.xl,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -177,7 +181,7 @@ class _PrincipleCard extends StatelessWidget {
                   description,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
-                    height: 1.35,
+                    height: AppLineHeights.normal,
                   ),
                 ),
               ],
@@ -219,7 +223,7 @@ class _ThemePicker extends StatelessWidget {
           l10n.themeSectionDescription,
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
-            height: 1.35,
+            height: AppLineHeights.normal,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -294,8 +298,8 @@ class _ThemeSwatch extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: SizedBox(
-        width: 48,
-        height: 32,
+        width: AppIconSizes.standard,
+        height: AppIconSizes.swatchHeight,
         child: Row(
           children: [
             for (final color in colors)

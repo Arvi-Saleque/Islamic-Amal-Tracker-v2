@@ -1,6 +1,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme_tokens.dart';
 
@@ -390,8 +391,8 @@ class PremiumProgressCard extends StatelessWidget {
                     PremiumRoundIconBadge(
                       icon: icon!,
                       accent: effectiveAccent,
-                      size: 40,
-                      iconSize: 20,
+                      size: AppIconSizes.xl,
+                      iconSize: AppIconSizes.md,
                     ),
                     const SizedBox(width: AppSpacing.md),
                   ],
@@ -692,7 +693,7 @@ class _PremiumSegmentItem<T> extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (option.icon != null) ...[
-                Icon(option.icon, size: 18, color: itemAccent),
+                Icon(option.icon, size: AppIconSizes.option, color: itemAccent),
                 const SizedBox(width: AppSpacing.xs),
               ],
               Text(
@@ -763,7 +764,7 @@ class PremiumCircleStatusBadge extends StatelessWidget {
     super.key,
     this.accent,
     this.active = true,
-    this.size = 44,
+    this.size = AppIconSizes.badge,
     this.iconSize,
     this.glow = false,
   });
@@ -998,8 +999,8 @@ class PremiumRoundIconBadge extends StatelessWidget {
     required this.icon,
     super.key,
     this.accent,
-    this.size = 48,
-    this.iconSize = 22,
+    this.size = AppIconSizes.standard,
+    this.iconSize = AppIconSizes.header,
   });
 
   final IconData icon;
@@ -1031,7 +1032,7 @@ class PremiumRoundBadge extends StatelessWidget {
     required this.icon,
     required this.color,
     super.key,
-    this.size = 44,
+    this.size = AppIconSizes.badge,
     this.iconSize = 24,
   });
 
@@ -1059,7 +1060,7 @@ class PremiumSquareIconButton extends StatelessWidget {
     super.key,
     this.accent,
     this.color,
-    this.size = 44,
+    this.size = AppIconSizes.badge,
   });
 
   final IconData icon;
@@ -1091,7 +1092,7 @@ class PremiumSquareIconButton extends StatelessWidget {
               border: Border.all(color: tokens.borderColor),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, color: effectiveAccent, size: 20),
+            child: Icon(icon, color: effectiveAccent, size: AppIconSizes.md),
           ),
         ),
       ),
@@ -1120,7 +1121,7 @@ class PremiumCircleIconButton extends StatelessWidget {
       tooltip: tooltip ?? '',
       onPressed: onPressed,
       accent: color,
-      size: 44,
+      size: AppIconSizes.badge,
     );
   }
 }
@@ -1160,7 +1161,7 @@ class PremiumPillButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (leadingIcon != null) ...[
-            Icon(leadingIcon, size: 18),
+            Icon(leadingIcon, size: AppIconSizes.option),
             const SizedBox(width: AppSpacing.sm),
           ],
           Flexible(
@@ -1168,10 +1169,192 @@ class PremiumPillButton extends StatelessWidget {
           ),
           if (trailingIcon != null) ...[
             const SizedBox(width: AppSpacing.sm),
-            Icon(trailingIcon, size: 18),
+            Icon(trailingIcon, size: AppIconSizes.option),
           ],
         ],
       ),
+    );
+  }
+}
+
+class PremiumTextField extends StatelessWidget {
+  const PremiumTextField({
+    super.key,
+    this.controller,
+    this.labelText,
+    this.hintText,
+    this.errorText,
+    this.validator,
+    this.keyboardType,
+    this.textInputAction,
+    this.inputFormatters,
+    this.minLines,
+    this.maxLines = 1,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.autofocus = false,
+    this.enabled,
+    this.onChanged,
+    this.onFieldSubmitted,
+  });
+
+  final TextEditingController? controller;
+  final String? labelText;
+  final String? hintText;
+  final String? errorText;
+  final FormFieldValidator<String>? validator;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final int? minLines;
+  final int? maxLines;
+  final IconData? prefixIcon;
+  final Widget? suffixIcon;
+  final bool autofocus;
+  final bool? enabled;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return TextFormField(
+      controller: controller,
+      validator: validator,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      inputFormatters: inputFormatters,
+      minLines: minLines,
+      maxLines: maxLines,
+      autofocus: autofocus,
+      enabled: enabled,
+      onChanged: onChanged,
+      onFieldSubmitted: onFieldSubmitted,
+      decoration: InputDecoration(
+        labelText: labelText,
+        hintText: hintText,
+        errorText: errorText,
+        prefixIcon: prefixIcon == null
+            ? null
+            : Icon(prefixIcon, color: tokens.textSecondary),
+        suffixIcon: suffixIcon,
+      ),
+    );
+  }
+}
+
+class PremiumSearchField extends StatelessWidget {
+  const PremiumSearchField({
+    required this.controller,
+    required this.hintText,
+    super.key,
+    this.clearTooltip,
+  });
+
+  final TextEditingController controller;
+  final String hintText;
+  final String? clearTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumTextField(
+      controller: controller,
+      hintText: hintText,
+      prefixIcon: Icons.search_rounded,
+      textInputAction: TextInputAction.search,
+      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (context, value, _) {
+          if (value.text.isEmpty) return const SizedBox.shrink();
+          return IconButton(
+            tooltip: clearTooltip,
+            onPressed: controller.clear,
+            icon: const Icon(Icons.close_rounded),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class PremiumNumberField extends StatelessWidget {
+  const PremiumNumberField({
+    super.key,
+    this.controller,
+    this.labelText,
+    this.hintText,
+    this.errorText,
+    this.validator,
+    this.allowDecimal = false,
+    this.textInputAction,
+    this.autofocus = false,
+    this.onChanged,
+  });
+
+  final TextEditingController? controller;
+  final String? labelText;
+  final String? hintText;
+  final String? errorText;
+  final FormFieldValidator<String>? validator;
+  final bool allowDecimal;
+  final TextInputAction? textInputAction;
+  final bool autofocus;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumTextField(
+      controller: controller,
+      labelText: labelText,
+      hintText: hintText,
+      errorText: errorText,
+      validator: validator,
+      autofocus: autofocus,
+      onChanged: onChanged,
+      textInputAction: textInputAction,
+      keyboardType: allowDecimal
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.number,
+      inputFormatters: [
+        if (allowDecimal)
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))
+        else
+          FilteringTextInputFormatter.digitsOnly,
+      ],
+    );
+  }
+}
+
+class PremiumDropdownField<T> extends StatelessWidget {
+  const PremiumDropdownField({
+    required this.items,
+    required this.itemLabelBuilder,
+    required this.onChanged,
+    super.key,
+    this.value,
+    this.labelText,
+    this.validator,
+  });
+
+  final List<T> items;
+  final String Function(T item) itemLabelBuilder;
+  final ValueChanged<T?>? onChanged;
+  final T? value;
+  final String? labelText;
+  final FormFieldValidator<T>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      decoration: InputDecoration(labelText: labelText),
+      validator: validator,
+      items: [
+        for (final item in items)
+          DropdownMenuItem<T>(value: item, child: Text(itemLabelBuilder(item))),
+      ],
+      onChanged: onChanged,
     );
   }
 }
@@ -1258,7 +1441,7 @@ class PremiumMetricChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, color: effectiveAccent, size: 17),
+                Icon(icon, color: effectiveAccent, size: AppIconSizes.chip),
                 const SizedBox(width: AppSpacing.sm),
               ],
               Flexible(
@@ -1352,7 +1535,7 @@ class PremiumEmptyState extends StatelessWidget {
             body,
             style: textTheme.bodyMedium?.copyWith(
               color: tokens.textSecondary,
-              height: 1.35,
+              height: AppLineHeights.normal,
             ),
           ),
           if (action != null) ...[
@@ -1400,8 +1583,8 @@ class PremiumErrorCard extends StatelessWidget {
           PremiumRoundIconBadge(
             icon: Icons.error_outline_rounded,
             accent: tokens.dangerColor,
-            size: 40,
-            iconSize: 20,
+            size: AppIconSizes.xl,
+            iconSize: AppIconSizes.md,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -1480,7 +1663,7 @@ class PremiumBottomSheet extends StatelessWidget {
               subtitle!,
               style: textTheme.bodyMedium?.copyWith(
                 color: tokens.textSecondary,
-                height: 1.35,
+                height: AppLineHeights.normal,
               ),
             ),
           ],
@@ -1517,7 +1700,7 @@ class PremiumCategoryChip extends StatelessWidget {
     return FilterChip(
       selected: selected,
       onSelected: onSelected,
-      avatar: icon == null ? null : Icon(icon, size: 16),
+      avatar: icon == null ? null : Icon(icon, size: AppIconSizes.sm),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       backgroundColor: tokens.cardBackgroundSoft,
       selectedColor: effectiveAccent.withValues(alpha: 0.12),

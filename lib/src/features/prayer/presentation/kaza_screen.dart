@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
@@ -176,7 +176,7 @@ class _KazaSummaryCard extends StatelessWidget {
                   ? Icons.check_circle_outline_rounded
                   : Icons.hourglass_bottom_rounded,
               accent: allClear ? tokens.success : tokens.warning,
-              size: 52,
+              size: AppIconSizes.summary,
               iconSize: 26,
             ),
             const SizedBox(width: AppSpacing.lg),
@@ -248,11 +248,11 @@ class _KazaDateSwitcher extends ConsumerWidget {
                       Icon(
                         Icons.calendar_month_rounded,
                         color: tokens.prayer,
-                        size: 20,
+                        size: AppIconSizes.md,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        isToday ? l10n.today : _shortDate(date),
+                        isToday ? l10n.today : _shortDate(context, date),
                         style: textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.w900,
@@ -285,22 +285,9 @@ class _KazaDateSwitcher extends ConsumerWidget {
     );
   }
 
-  String _shortDate(DateTime d) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+  String _shortDate(BuildContext context, DateTime date) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return intl.DateFormat('d MMM y', locale).format(date);
   }
 }
 
@@ -581,7 +568,11 @@ class _KazaEstimateCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.timeline_rounded, color: tokens.prayer, size: 20),
+                Icon(
+                  Icons.timeline_rounded,
+                  color: tokens.prayer,
+                  size: AppIconSizes.md,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   l10n.kazaEstimate,
@@ -638,7 +629,7 @@ class _EstimateRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 72,
+          width: AppIconSizes.listLabel,
           child: Text(
             prayerLabel,
             style: textTheme.bodySmall?.copyWith(
@@ -723,15 +714,11 @@ class _KazaEditDialogState extends State<_KazaEditDialog> {
     return AlertDialog(
       backgroundColor: colorScheme.surface,
       title: Text(widget.title),
-      content: TextField(
+      content: PremiumNumberField(
         controller: widget.controller,
-        keyboardType: TextInputType.number,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hint,
-          errorText: _error,
-        ),
+        labelText: widget.label,
+        hintText: widget.hint,
+        errorText: _error,
         autofocus: true,
       ),
       actions: [
@@ -779,7 +766,7 @@ class _CounterButton extends StatelessWidget {
         child: PremiumCircleStatusBadge(
           icon: icon,
           accent: context.tokens.prayer,
-          size: 38,
+          size: AppIconSizes.action,
           iconSize: 18,
         ),
       ),

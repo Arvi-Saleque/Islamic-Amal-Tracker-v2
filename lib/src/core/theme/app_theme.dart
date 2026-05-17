@@ -291,14 +291,14 @@ class AppTheme {
         color: tokens.textPrimary,
         fontSize: 14.5,
         fontWeight: FontWeight.w500,
-        height: 1.45,
+        height: AppLineHeights.comfortable,
         letterSpacing: 0,
       ),
       bodyMedium: TextStyle(
         color: tokens.textPrimary,
         fontSize: 13.5,
         fontWeight: FontWeight.w500,
-        height: 1.45,
+        height: AppLineHeights.comfortable,
         letterSpacing: 0,
       ),
       bodySmall: TextStyle(

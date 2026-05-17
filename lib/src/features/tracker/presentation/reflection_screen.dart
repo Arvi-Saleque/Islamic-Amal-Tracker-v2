@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -425,7 +424,7 @@ class _ReflectionItemCard extends StatelessWidget {
                     if (item.reminderEnabled)
                       Icon(
                         Icons.notifications_active_outlined,
-                        size: 16,
+                        size: AppIconSizes.sm,
                         color: tokens.reflectionAccent,
                       ),
                   ],
@@ -600,13 +599,10 @@ class _AddEditReflectionSheetState
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextFormField(
+              PremiumTextField(
                 controller: _titleController,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.reflectionName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.reflectionName,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.reflectionNameRequired;
@@ -621,19 +617,13 @@ class _AddEditReflectionSheetState
                       _selectedCategoryId ??
                       (categoryList.isEmpty ? null : categoryList.first.id);
 
-                  return DropdownButtonFormField<String>(
-                    initialValue: selectedValue,
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final category in categoryList)
-                        DropdownMenuItem(
-                          value: category.id,
-                          child: Text(category.name),
-                        ),
-                    ],
+                  return PremiumDropdownField<String>(
+                    value: selectedValue,
+                    labelText: l10n.category,
+                    items: [for (final category in categoryList) category.id],
+                    itemLabelBuilder: (categoryId) => categoryList
+                        .firstWhere((category) => category.id == categoryId)
+                        .name,
                     onChanged: (value) {
                       setState(() => _selectedCategoryId = value);
                     },
@@ -785,23 +775,15 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
               l10n.privateReflectionHint,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
-                height: 1.35,
+                height: AppLineHeights.normal,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            DropdownButtonFormField<GunahStatus>(
-              initialValue: _status,
-              decoration: InputDecoration(
-                labelText: l10n.reflectionStatus,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                for (final status in GunahStatus.values)
-                  DropdownMenuItem(
-                    value: status,
-                    child: Text(status.label(l10n)),
-                  ),
-              ],
+            PremiumDropdownField<GunahStatus>(
+              value: _status,
+              labelText: l10n.reflectionStatus,
+              items: GunahStatus.values,
+              itemLabelBuilder: (status) => status.label(l10n),
               onChanged: (value) {
                 if (value != null) {
                   setState(() => _status = value);
@@ -809,24 +791,16 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
               },
             ),
             const SizedBox(height: AppSpacing.md),
-            TextField(
+            PremiumNumberField(
               controller: _resistanceController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: l10n.resistanceCount,
-                border: const OutlineInputBorder(),
-              ),
+              labelText: l10n.resistanceCount,
             ),
             const SizedBox(height: AppSpacing.md),
-            TextField(
+            PremiumTextField(
               controller: _noteController,
               minLines: 3,
               maxLines: 5,
-              decoration: InputDecoration(
-                labelText: l10n.privateNote,
-                border: const OutlineInputBorder(),
-              ),
+              labelText: l10n.privateNote,
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(

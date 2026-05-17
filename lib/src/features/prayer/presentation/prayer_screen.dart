@@ -255,7 +255,11 @@ Widget _buildPrayerProgressCard(
         onPressed: () => Navigator.of(
           context,
         ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen())),
-        icon: Icon(Icons.history_edu_rounded, size: 16, color: tokens.prayer),
+        icon: Icon(
+          Icons.history_edu_rounded,
+          size: AppIconSizes.sm,
+          color: tokens.prayer,
+        ),
         label: Text(
           l10n.kazaManager,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -300,7 +304,7 @@ class _PrayerChecklistTitle extends StatelessWidget {
                 child: Icon(
                   Icons.auto_awesome_rounded,
                   color: tokens.warning,
-                  size: 20,
+                  size: AppIconSizes.md,
                 ),
               ),
               Expanded(
@@ -738,7 +742,7 @@ class _PrayerNoteCard extends ConsumerWidget {
                   log.note!,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
-                    height: 1.35,
+                    height: AppLineHeights.normal,
                   ),
                 ),
               ],
@@ -787,13 +791,10 @@ Future<void> _showPrayerNoteSheet(
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextField(
+              PremiumTextField(
                 controller: controller,
                 maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: l10n.note,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.note,
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(

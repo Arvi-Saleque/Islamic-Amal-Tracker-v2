@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -449,7 +448,7 @@ class _ReadingItemCard extends ConsumerWidget {
                         if (item.reminderEnabled)
                           Icon(
                             Icons.notifications_active_outlined,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color: tokens.readingAccent,
                           ),
                       ],
@@ -638,13 +637,10 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextFormField(
+              PremiumTextField(
                 controller: _titleController,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.readingPlanName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.readingPlanName,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.readingPlanNameRequired;
@@ -653,33 +649,17 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              PremiumNumberField(
                 controller: _targetController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
-                decoration: InputDecoration(
-                  labelText: l10n.targetValue,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.targetValue,
+                allowDecimal: true,
               ),
               const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<ReadingUnit>(
-                initialValue: _unit,
-                decoration: InputDecoration(
-                  labelText: l10n.readingUnit,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  for (final unit in ReadingUnit.values)
-                    DropdownMenuItem(
-                      value: unit,
-                      child: Text(unit.label(l10n)),
-                    ),
-                ],
+              PremiumDropdownField<ReadingUnit>(
+                value: _unit,
+                labelText: l10n.readingUnit,
+                items: ReadingUnit.values,
+                itemLabelBuilder: (unit) => unit.label(l10n),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() => _unit = value);
@@ -693,19 +673,13 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                       _selectedCategoryId ??
                       (categoryList.isEmpty ? null : categoryList.first.id);
 
-                  return DropdownButtonFormField<String>(
-                    initialValue: selectedValue,
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final category in categoryList)
-                        DropdownMenuItem(
-                          value: category.id,
-                          child: Text(category.name),
-                        ),
-                    ],
+                  return PremiumDropdownField<String>(
+                    value: selectedValue,
+                    labelText: l10n.category,
+                    items: [for (final category in categoryList) category.id],
+                    itemLabelBuilder: (categoryId) => categoryList
+                        .firstWhere((category) => category.id == categoryId)
+                        .name,
                     onChanged: (value) {
                       setState(() => _selectedCategoryId = value);
                     },
@@ -884,53 +858,29 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
+                    child: PremiumNumberField(
                       controller: _completedController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: l10n.completedValue,
-                        border: const OutlineInputBorder(),
-                      ),
+                      labelText: l10n.completedValue,
+                      allowDecimal: true,
                       validator: _requiredNumberValidator(context),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
-                    child: TextFormField(
+                    child: PremiumNumberField(
                       controller: _targetController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: l10n.targetValue,
-                        border: const OutlineInputBorder(),
-                      ),
+                      labelText: l10n.targetValue,
+                      allowDecimal: true,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<ReadingUnit>(
-                initialValue: _unit,
-                decoration: InputDecoration(
-                  labelText: l10n.readingUnit,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  for (final unit in ReadingUnit.values)
-                    DropdownMenuItem(
-                      value: unit,
-                      child: Text(unit.label(l10n)),
-                    ),
-                ],
+              PremiumDropdownField<ReadingUnit>(
+                value: _unit,
+                labelText: l10n.readingUnit,
+                items: ReadingUnit.values,
+                itemLabelBuilder: (unit) => unit.label(l10n),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() => _unit = value);
@@ -938,19 +888,11 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              DropdownButtonFormField<ReadingType>(
-                initialValue: _readingType,
-                decoration: InputDecoration(
-                  labelText: l10n.readingType,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  for (final type in ReadingType.values)
-                    DropdownMenuItem(
-                      value: type,
-                      child: Text(type.label(l10n)),
-                    ),
-                ],
+              PremiumDropdownField<ReadingType>(
+                value: _readingType,
+                labelText: l10n.readingType,
+                items: ReadingType.values,
+                itemLabelBuilder: (type) => type.label(l10n),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() => _readingType = value);
@@ -958,56 +900,39 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              PremiumTextField(
                 controller: _sourceController,
-                decoration: InputDecoration(
-                  labelText: l10n.sourceName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.sourceName,
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
-                    child: TextFormField(
+                    child: PremiumTextField(
                       controller: _startController,
-                      decoration: InputDecoration(
-                        labelText: l10n.startReference,
-                        border: const OutlineInputBorder(),
-                      ),
+                      labelText: l10n.startReference,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
-                    child: TextFormField(
+                    child: PremiumTextField(
                       controller: _endController,
-                      decoration: InputDecoration(
-                        labelText: l10n.endReference,
-                        border: const OutlineInputBorder(),
-                      ),
+                      labelText: l10n.endReference,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              PremiumNumberField(
                 controller: _durationController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: l10n.durationMinutes,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.durationMinutes,
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              PremiumTextField(
                 controller: _noteController,
                 minLines: 2,
                 maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: l10n.readingNote,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.readingNote,
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(

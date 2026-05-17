@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -674,7 +673,7 @@ class _DhikrItemCard extends ConsumerWidget {
                     if (item.reminderEnabled)
                       Icon(
                         Icons.notifications_active_outlined,
-                        size: 16,
+                        size: AppIconSizes.sm,
                         color: tokens.dhikr,
                       ),
                   ],
@@ -854,13 +853,10 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextFormField(
+              PremiumTextField(
                 controller: _titleController,
                 textInputAction: TextInputAction.next,
-                decoration: InputDecoration(
-                  labelText: l10n.dhikrName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.dhikrName,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.dhikrNameRequired;
@@ -869,14 +865,9 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 },
               ),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
+              PremiumNumberField(
                 controller: _targetController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: l10n.optionalTarget,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.optionalTarget,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return null;
@@ -895,19 +886,13 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                       _selectedCategoryId ??
                       (categoryList.isEmpty ? null : categoryList.first.id);
 
-                  return DropdownButtonFormField<String>(
-                    initialValue: selectedValue,
-                    decoration: InputDecoration(
-                      labelText: l10n.category,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final category in categoryList)
-                        DropdownMenuItem(
-                          value: category.id,
-                          child: Text(category.name),
-                        ),
-                    ],
+                  return PremiumDropdownField<String>(
+                    value: selectedValue,
+                    labelText: l10n.category,
+                    items: [for (final category in categoryList) category.id],
+                    itemLabelBuilder: (categoryId) => categoryList
+                        .firstWhere((category) => category.id == categoryId)
+                        .name,
                     onChanged: (value) {
                       setState(() => _selectedCategoryId = value);
                     },

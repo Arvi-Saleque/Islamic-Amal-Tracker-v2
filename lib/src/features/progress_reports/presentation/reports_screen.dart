@@ -169,7 +169,7 @@ class _OverallCard extends StatelessWidget {
             child: Icon(
               Icons.auto_graph_rounded,
               color: tokens.reportsAccent.withValues(alpha: 0.06),
-              size: 140,
+              size: AppIconSizes.display,
             ),
           ),
           Column(

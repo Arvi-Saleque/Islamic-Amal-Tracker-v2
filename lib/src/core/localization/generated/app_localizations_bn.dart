@@ -42,6 +42,76 @@ class AppLocalizationsBn extends AppLocalizations {
   String get todaySubtitle => 'আজকের নামাজ, রুটিন এবং অগ্রগতি ট্র্যাক করুন।';
 
   @override
+  String get localDatabaseError => 'লোকাল ডাটাবেস ত্রুটি';
+
+  @override
+  String get preparingOfflineData => 'অফলাইন ডাটা প্রস্তুত হচ্ছে';
+
+  @override
+  String get creatingTodayOfflineData =>
+      'আজকের নামাজ লগ এবং ডিফল্ট ক্যাটাগরি তৈরি হচ্ছে';
+
+  @override
+  String get todayPrayerLogs => 'আজকের নামাজ লগ';
+
+  @override
+  String fixedPrayersReady(int count) {
+    return '$countটি নির্ধারিত নামাজ প্রস্তুত';
+  }
+
+  @override
+  String get dailyAmalCategories => 'দৈনিক আমল ক্যাটাগরি';
+
+  @override
+  String defaultCategoriesReady(int count) {
+    return '$countটি ডিফল্ট ক্যাটাগরি';
+  }
+
+  @override
+  String get dhikrCategories => 'যিকির ক্যাটাগরি';
+
+  @override
+  String counterGroupsReady(int count) {
+    return '$countটি কাউন্টার গ্রুপ';
+  }
+
+  @override
+  String get readingCategories => 'পড়ার ক্যাটাগরি';
+
+  @override
+  String progressGroupsReady(int count) {
+    return '$countটি অগ্রগতি গ্রুপ';
+  }
+
+  @override
+  String get privateReflectionCategories => 'ব্যক্তিগত রিফ্লেকশন ক্যাটাগরি';
+
+  @override
+  String positiveTrackingGroupsReady(int count) {
+    return '$countটি ইতিবাচক ট্র্যাকিং গ্রুপ';
+  }
+
+  @override
+  String get loadingFromLocalDatabase => 'লোকাল ডাটাবেস থেকে লোড হচ্ছে';
+
+  @override
+  String get prayerSetup => 'নামাজ সেটআপ';
+
+  @override
+  String todayPrayerSetupTitle(String prayerName, int rakat) {
+    return '$prayerName - $rakat রাকাত ফরজ';
+  }
+
+  @override
+  String todayPrayerSetupDetails(
+    String fardStatus,
+    int sunnahBefore,
+    int sunnahAfter,
+  ) {
+    return 'ফরজ: $fardStatus | সুন্নাহ আগে: $sunnahBefore | সুন্নাহ পরে: $sunnahAfter';
+  }
+
+  @override
   String get prayerSubtitle =>
       'ফরজ, সুন্নাহ, জামাত, দেরি, মিসড এবং কাযা অবস্থা সংরক্ষণ করুন।';
 
@@ -245,6 +315,48 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get presetQuranStarterDescription =>
       'কুরআন পড়া ও রিভিউর সহজ চেকলিস্ট।';
+
+  @override
+  String get presetUseMiswak => 'মিসওয়াক ব্যবহার';
+
+  @override
+  String get presetCategoryMiswak => 'মিসওয়াক';
+
+  @override
+  String get presetReadSurahMulk => 'সূরা মুলক পড়া';
+
+  @override
+  String get presetCategoryQuran => 'কুরআন';
+
+  @override
+  String get presetMakeDuaForParents => 'মা-বাবার জন্য দোয়া';
+
+  @override
+  String get presetCategoryDua => 'দোয়া';
+
+  @override
+  String get presetMorningAzkar => 'সকালের আজকার';
+
+  @override
+  String get presetEveningAzkar => 'সন্ধ্যার আজকার';
+
+  @override
+  String get presetCategoryMasnunAmal => 'মাসনুন আমল';
+
+  @override
+  String get presetTwoRakahNafl => 'দুই রাকাত নফল';
+
+  @override
+  String get presetCategoryNaflPrayer => 'নফল নামাজ';
+
+  @override
+  String get presetReadOnePageQuran => 'কুরআনের এক পৃষ্ঠা পড়া';
+
+  @override
+  String get presetReviewShortSurah => 'ছোট সূরা রিভিউ';
+
+  @override
+  String get presetListenQuranRecitation => 'কুরআন তিলাওয়াত শোনা';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {

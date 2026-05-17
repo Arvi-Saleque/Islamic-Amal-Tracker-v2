@@ -449,7 +449,7 @@ class _TimelineAmalItem extends StatelessWidget {
                     PremiumRoundIconBadge(
                       icon: _iconForKey(item.iconKey),
                       accent: tokens.amal,
-                      size: 44,
+                      size: AppIconSizes.badge,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -485,7 +485,7 @@ class _TimelineAmalItem extends StatelessWidget {
                                 if (item.reminderEnabled)
                                   Icon(
                                     Icons.notifications_active_outlined,
-                                    size: 16,
+                                    size: AppIconSizes.sm,
                                     color: tokens.amal,
                                   ),
                               ],
@@ -813,13 +813,10 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextFormField(
+              PremiumTextField(
                 controller: _titleController,
                 textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  labelText: l10n.itemName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.itemName,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.itemNameRequired;
@@ -837,19 +834,15 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      DropdownButtonFormField<String>(
-                        initialValue: selectedValue,
-                        decoration: InputDecoration(
-                          labelText: l10n.category,
-                          border: const OutlineInputBorder(),
-                        ),
+                      PremiumDropdownField<String>(
+                        value: selectedValue,
+                        labelText: l10n.category,
                         items: [
-                          for (final category in categoryList)
-                            DropdownMenuItem(
-                              value: category.id,
-                              child: Text(category.name),
-                            ),
+                          for (final category in categoryList) category.id,
                         ],
+                        itemLabelBuilder: (categoryId) => categoryList
+                            .firstWhere((category) => category.id == categoryId)
+                            .name,
                         onChanged: (value) {
                           setState(() => _selectedCategoryId = value);
                         },
@@ -1056,20 +1049,20 @@ List<_DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
     _DailyAmalPresetPack(
       title: l10n.presetBeginnerDailyAmal,
       description: l10n.presetBeginnerDailyAmalDescription,
-      items: const [
+      items: [
         _DailyAmalPresetItem(
-          title: 'Use miswak',
-          categoryName: 'Miswak',
+          title: l10n.presetUseMiswak,
+          categoryName: l10n.presetCategoryMiswak,
           iconKey: 'checklist',
         ),
         _DailyAmalPresetItem(
-          title: 'Read Surah Mulk',
-          categoryName: 'Quran',
+          title: l10n.presetReadSurahMulk,
+          categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
         ),
         _DailyAmalPresetItem(
-          title: 'Make dua for parents',
-          categoryName: 'Dua',
+          title: l10n.presetMakeDuaForParents,
+          categoryName: l10n.presetCategoryDua,
           iconKey: 'checklist',
         ),
       ],
@@ -1077,20 +1070,20 @@ List<_DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
     _DailyAmalPresetPack(
       title: l10n.presetSunnahRoutine,
       description: l10n.presetSunnahRoutineDescription,
-      items: const [
+      items: [
         _DailyAmalPresetItem(
-          title: 'Morning azkar',
-          categoryName: 'Masnun Amal',
+          title: l10n.presetMorningAzkar,
+          categoryName: l10n.presetCategoryMasnunAmal,
           iconKey: 'repeat',
         ),
         _DailyAmalPresetItem(
-          title: 'Evening azkar',
-          categoryName: 'Masnun Amal',
+          title: l10n.presetEveningAzkar,
+          categoryName: l10n.presetCategoryMasnunAmal,
           iconKey: 'repeat',
         ),
         _DailyAmalPresetItem(
-          title: 'Two rakah nafl',
-          categoryName: 'Nafl Prayer',
+          title: l10n.presetTwoRakahNafl,
+          categoryName: l10n.presetCategoryNaflPrayer,
           iconKey: 'checklist',
         ),
       ],
@@ -1098,20 +1091,20 @@ List<_DailyAmalPresetPack> _presetPacks(AppLocalizations l10n) {
     _DailyAmalPresetPack(
       title: l10n.presetQuranStarter,
       description: l10n.presetQuranStarterDescription,
-      items: const [
+      items: [
         _DailyAmalPresetItem(
-          title: 'Read one page Quran',
-          categoryName: 'Quran',
+          title: l10n.presetReadOnePageQuran,
+          categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
         ),
         _DailyAmalPresetItem(
-          title: 'Review a short surah',
-          categoryName: 'Quran',
+          title: l10n.presetReviewShortSurah,
+          categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
         ),
         _DailyAmalPresetItem(
-          title: 'Listen to Quran recitation',
-          categoryName: 'Quran',
+          title: l10n.presetListenQuranRecitation,
+          categoryName: l10n.presetCategoryQuran,
           iconKey: 'menu_book',
         ),
       ],
@@ -1325,13 +1318,10 @@ class _AddEditDailyAmalCategorySheetState
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.lg),
-              TextFormField(
+              PremiumTextField(
                 controller: _nameController,
                 textInputAction: TextInputAction.done,
-                decoration: InputDecoration(
-                  labelText: l10n.categoryName,
-                  border: const OutlineInputBorder(),
-                ),
+                labelText: l10n.categoryName,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.categoryNameRequired;

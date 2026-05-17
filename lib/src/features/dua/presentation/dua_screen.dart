@@ -164,36 +164,11 @@ class _DuaSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
 
-    return TextField(
+    return PremiumSearchField(
       controller: controller,
-      decoration: InputDecoration(
-        hintText: l10n.duaSearchHint,
-        prefixIcon: Icon(Icons.search_rounded, color: tokens.dua),
-        suffixIcon: controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: l10n.clearSearch,
-                onPressed: controller.clear,
-                icon: const Icon(Icons.close_rounded),
-              ),
-        filled: true,
-        fillColor: colorScheme.surface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: tokens.outlineSubtle),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: tokens.outlineSubtle),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide(color: tokens.dua),
-        ),
-      ),
+      hintText: l10n.duaSearchHint,
+      clearTooltip: l10n.clearSearch,
     );
   }
 }
@@ -303,7 +278,7 @@ class _DuaSummaryCard extends StatelessWidget {
             end: -10,
             child: Icon(
               Icons.volunteer_activism_rounded,
-              size: 112,
+              size: AppIconSizes.hero,
               color: tokens.dua.withValues(alpha: 0.06),
             ),
           ),
@@ -511,7 +486,7 @@ class _DuaCard extends ConsumerWidget {
                         children: [
                           Icon(
                             Icons.notifications_active_outlined,
-                            size: 16,
+                            size: AppIconSizes.sm,
                             color: tokens.dua,
                           ),
                           const SizedBox(width: AppSpacing.xs),
@@ -565,7 +540,7 @@ class _DuaCard extends ConsumerWidget {
             style: textTheme.headlineSmall?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w700,
-              height: 1.7,
+              height: AppLineHeights.relaxed,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -575,7 +550,7 @@ class _DuaCard extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              height: 1.35,
+              height: AppLineHeights.normal,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -723,7 +698,7 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
                 style: textTheme.headlineMedium?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
-                  height: 1.8,
+                  height: AppLineHeights.arabic,
                 ),
               ),
             ),
@@ -759,15 +734,12 @@ class _DuaDetailSheetState extends ConsumerState<_DuaDetailSheet> {
               value: widget.entry.sourceReference,
             ),
             const SizedBox(height: AppSpacing.lg),
-            TextField(
+            PremiumTextField(
               controller: _noteController,
               minLines: 2,
               maxLines: 4,
-              decoration: InputDecoration(
-                labelText: l10n.personalNote,
-                hintText: l10n.addPersonalNote,
-                border: const OutlineInputBorder(),
-              ),
+              labelText: l10n.personalNote,
+              hintText: l10n.addPersonalNote,
             ),
             const SizedBox(height: AppSpacing.md),
             SizedBox(
@@ -829,7 +801,7 @@ class _DetailTextBlock extends StatelessWidget {
             value,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurface,
-              height: 1.45,
+              height: AppLineHeights.comfortable,
             ),
           ),
         ],
