@@ -190,22 +190,14 @@ class StatsMainContent extends StatelessWidget {
           SectionProgressBreakdown(stats: sectionStats),
         ],
       ),
-      StatsViewMode.calendar => Column(
-        children: [
-          StatsCalendarView(
-            visibleMonth: visibleMonth,
-            selectedDate: selectedDate,
-            days: calendarDays,
-            onSelected: onSelectedDate,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          dayDetail.when(
-            loading: () =>
-                PremiumLoadingCard(accentColor: tokens.reportsAccent),
-            error: (error, _) => PremiumErrorCard(message: error.toString()),
-            data: (report) => DayDetailContent(report: report),
-          ),
-        ],
+      StatsViewMode.calendar => StatsCalendarView(
+        visibleMonth: visibleMonth,
+        selectedDate: selectedDate,
+        days: calendarDays,
+        onSelected: (date) {
+          onSelectedDate(date);
+          _showDayDetailModal(context, date);
+        },
       ),
     };
   }
