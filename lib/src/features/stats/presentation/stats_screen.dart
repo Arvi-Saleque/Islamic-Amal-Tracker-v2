@@ -54,11 +54,6 @@ class StatsScreen extends ConsumerWidget {
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final visibleMonth = DateTime(normalizedDate.year, normalizedDate.month);
     final today = AppDateUtils.dateOnly(DateTime.now());
-    final todayStats = ref.watch(
-      statsPeriodProvider(
-        StatsPeriodRequest(mode: StatsViewMode.daily, anchor: today),
-      ),
-    );
     final periodStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(mode: mode, anchor: normalizedDate),
@@ -79,7 +74,6 @@ class StatsScreen extends ConsumerWidget {
         StatsViewMode.monthly || StatsViewMode.calendar => DateTime(
           normalizedDate.year,
           normalizedDate.month + direction,
-          normalizedDate.day,
         ),
       };
       selectDate(shifted);
@@ -87,6 +81,7 @@ class StatsScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       header: StatsScreenHeader(
+        dateLabel: _dateLabel(normalizedDate),
         onTodayPressed: () {
           ref
               .read(selectedStatsModeControllerProvider.notifier)
@@ -95,12 +90,6 @@ class StatsScreen extends ConsumerWidget {
         },
       ),
       children: [
-        todayStats.when(
-          loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
-          error: (error, _) => PremiumErrorCard(message: error.toString()),
-          data: (report) => StatsHeroSummaryCard(report: report),
-        ),
-        const SizedBox(height: AppSpacing.lg),
         StatsPeriodSwitcher(
           value: mode,
           onChanged: (value) {
@@ -110,40 +99,193 @@ class StatsScreen extends ConsumerWidget {
           },
         ),
         const SizedBox(height: AppSpacing.lg),
-        if (mode == StatsViewMode.calendar)
-          StatsCalendarView(
-            visibleMonth: visibleMonth,
-            selectedDate: normalizedDate,
-            days: ref.watch(statsCalendarMonthProvider(visibleMonth)),
-            onPreviousMonth: () {
-              selectDate(DateTime(visibleMonth.year, visibleMonth.month - 1));
-            },
-            onNextMonth: () {
-              selectDate(DateTime(visibleMonth.year, visibleMonth.month + 1));
-            },
-            onSelected: selectDate,
-          )
-        else
-          periodStats.when(
-            loading: () =>
-                PremiumLoadingCard(accentColor: tokens.reportsAccent),
-            error: (error, _) => PremiumErrorCard(message: error.toString()),
-            data: (report) => StatsDateNavigator(
-              report: report,
-              mode: mode,
-              onPrevious: () => shiftDate(-1),
-              onNext: () => shiftDate(1),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.lg),
-        dayDetail.when(
+        periodStats.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
           error: (error, _) => PremiumErrorCard(message: error.toString()),
-          data: (report) => DayDetailSheet(report: report),
+          data: (report) {
+            final sectionStats = statsSectionStats(context, report.days);
+            return Column(
+              children: [
+                StatsDateNavigator(
+                  report: report,
+                  mode: mode,
+                  onPrevious: () => shiftDate(-1),
+                  onNext: () => shiftDate(1),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                StatsHeroSummaryCard(report: report, mode: mode),
+                const SizedBox(height: AppSpacing.lg),
+                StatsQuickMetricStrip(stats: sectionStats),
+                const SizedBox(height: AppSpacing.lg),
+                StatsMainContent(
+                  mode: mode,
+                  report: report,
+                  sectionStats: sectionStats,
+                  visibleMonth: visibleMonth,
+                  selectedDate: normalizedDate,
+                  calendarDays: ref.watch(
+                    statsCalendarMonthProvider(visibleMonth),
+                  ),
+                  dayDetail: dayDetail,
+                  onSelectedDate: selectDate,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                StatsInsightCard(
+                  message: _simpleInsight(mode, report, sectionStats),
+                  icon: Icons.lightbulb_outline_rounded,
+                  accent: tokens.reportsAccent,
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
   }
+}
+
+class StatsMainContent extends StatelessWidget {
+  const StatsMainContent({
+    required this.mode,
+    required this.report,
+    required this.sectionStats,
+    required this.visibleMonth,
+    required this.selectedDate,
+    required this.calendarDays,
+    required this.dayDetail,
+    required this.onSelectedDate,
+    super.key,
+  });
+
+  final StatsViewMode mode;
+  final PeriodStatsReport report;
+  final List<StatsSectionStat> sectionStats;
+  final DateTime visibleMonth;
+  final DateTime selectedDate;
+  final AsyncValue<List<CalendarDaySummary>> calendarDays;
+  final AsyncValue<DayDetailReport> dayDetail;
+  final ValueChanged<DateTime> onSelectedDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return switch (mode) {
+      StatsViewMode.daily => dayDetail.when(
+        loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
+        error: (error, _) => PremiumErrorCard(message: error.toString()),
+        data: (report) => DayDetailSheet(report: report),
+      ),
+      StatsViewMode.weekly => Column(
+        children: [
+          WeeklyProgressStrip(days: report.days),
+          const SizedBox(height: AppSpacing.lg),
+          SectionProgressBreakdown(stats: sectionStats),
+        ],
+      ),
+      StatsViewMode.monthly => Column(
+        children: [
+          MonthlyActivityStrip(days: report.days),
+          const SizedBox(height: AppSpacing.lg),
+          SectionProgressBreakdown(stats: sectionStats),
+        ],
+      ),
+      StatsViewMode.calendar => Column(
+        children: [
+          StatsCalendarView(
+            visibleMonth: visibleMonth,
+            selectedDate: selectedDate,
+            days: calendarDays,
+            onSelected: onSelectedDate,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          dayDetail.when(
+            loading: () =>
+                PremiumLoadingCard(accentColor: tokens.reportsAccent),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            data: (report) => DayDetailSheet(report: report),
+          ),
+        ],
+      ),
+    };
+  }
+}
+
+String _heroTitle(StatsViewMode mode) {
+  return switch (mode) {
+    StatsViewMode.daily => 'Your Amal Journey Today',
+    StatsViewMode.weekly => "This Week's Consistency",
+    StatsViewMode.monthly => 'Monthly Progress',
+    StatsViewMode.calendar => 'Calendar Progress',
+  };
+}
+
+String _heroSubtitle(StatsViewMode mode, PeriodStatsReport report) {
+  return switch (mode) {
+    StatsViewMode.daily =>
+      '${report.completedCount} of ${report.targetCount} targets completed',
+    StatsViewMode.weekly =>
+      '${report.activeDays} active days out of ${report.totalDays}',
+    StatsViewMode.monthly => '${report.activeDays} active days',
+    StatsViewMode.calendar => '${report.activeDays} active days this month',
+  };
+}
+
+String _heroMessage(StatsViewMode mode, PeriodStatsReport report) {
+  return switch (mode) {
+    StatsViewMode.daily =>
+      '${report.progressPercent}% completed. ${_encouragementFor(report.overallProgress)}',
+    StatsViewMode.weekly =>
+      'Current streak: ${report.currentStreak} days. ${_encouragementFor(report.overallProgress)}',
+    StatsViewMode.monthly =>
+      'Best streak: ${report.bestStreak} days. ${_encouragementFor(report.overallProgress)}',
+    StatsViewMode.calendar => _encouragementFor(report.overallProgress),
+  };
+}
+
+String _simpleInsight(
+  StatsViewMode mode,
+  PeriodStatsReport report,
+  List<StatsSectionStat> stats,
+) {
+  if (report.activeDays == 0 || report.targetCount == 0) {
+    return 'Start with one small amal today.';
+  }
+
+  final strongest = stats
+      .where((stat) => stat.progress > 0)
+      .fold<StatsSectionStat?>(null, (best, stat) {
+        if (best == null || stat.progress > best.progress) return stat;
+        return best;
+      });
+  if (strongest != null && strongest.progress >= 0.5) {
+    return 'Your strongest section ${_periodInsightRange(mode)} was ${strongest.type.label}.';
+  }
+  return 'You made progress on ${report.activeDays} ${report.activeDays == 1 ? 'day' : 'days'} ${_periodInsightRange(mode)}.';
+}
+
+String _periodInsightRange(StatsViewMode mode) {
+  return switch (mode) {
+    StatsViewMode.daily => 'today',
+    StatsViewMode.weekly => 'this week',
+    StatsViewMode.monthly || StatsViewMode.calendar => 'this month',
+  };
+}
+
+String _previousTooltip(StatsViewMode mode) {
+  return switch (mode) {
+    StatsViewMode.daily => 'Previous day',
+    StatsViewMode.weekly => 'Previous week',
+    StatsViewMode.monthly || StatsViewMode.calendar => 'Previous month',
+  };
+}
+
+String _nextTooltip(StatsViewMode mode) {
+  return switch (mode) {
+    StatsViewMode.daily => 'Next day',
+    StatsViewMode.weekly => 'Next week',
+    StatsViewMode.monthly || StatsViewMode.calendar => 'Next month',
+  };
 }
 
 String _periodTitle(StatsViewMode mode, PeriodStatsReport report) {

@@ -8,9 +8,9 @@ enum StatsViewMode {
 
   String get label {
     return switch (this) {
-      StatsViewMode.daily => 'Daily',
-      StatsViewMode.weekly => 'Weekly',
-      StatsViewMode.monthly => 'Monthly',
+      StatsViewMode.daily => 'Today',
+      StatsViewMode.weekly => 'Week',
+      StatsViewMode.monthly => 'Month',
       StatsViewMode.calendar => 'Calendar',
     };
   }

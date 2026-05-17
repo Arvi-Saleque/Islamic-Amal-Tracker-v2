@@ -7,10 +7,95 @@ class StatsMetricStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: metrics,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (var index = 0; index < metrics.length; index++) ...[
+            if (index > 0) const SizedBox(width: AppSpacing.sm),
+            metrics[index],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class StatsQuickMetricStrip extends StatelessWidget {
+  const StatsQuickMetricStrip({required this.stats, super.key});
+
+  final List<StatsSectionStat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return StatsMetricStrip(
+      metrics: [for (final stat in stats) StatsQuickMetricCard(stat: stat)],
+    );
+  }
+}
+
+class StatsQuickMetricCard extends StatelessWidget {
+  const StatsQuickMetricCard({required this.stat, super.key});
+
+  final StatsSectionStat stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final accent = stat.type.accent(tokens);
+
+    return SizedBox(
+      width: 132,
+      child: PremiumCard(
+        accent: accent,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(stat.type.icon, color: accent, size: AppIconSizes.md),
+                const Spacer(),
+                Text(
+                  '${(stat.progress * 100).round()}%',
+                  style: textTheme.labelMedium?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              stat.type.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelLarge?.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${stat.completedLabel} / ${stat.targetLabel}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            PremiumProgressBar(
+              progress: stat.progress,
+              accent: accent,
+              height: 6,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,9 +1,14 @@
 part of '../stats_screen.dart';
 
 class StatsHeroSummaryCard extends StatelessWidget {
-  const StatsHeroSummaryCard({required this.report, super.key});
+  const StatsHeroSummaryCard({
+    required this.report,
+    required this.mode,
+    super.key,
+  });
 
   final PeriodStatsReport report;
+  final StatsViewMode mode;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +44,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
-                      "Today's progress",
+                      _heroTitle(mode),
                       style: textTheme.headlineSmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,
@@ -47,7 +52,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      _dateLabel(report.startDate),
+                      _heroSubtitle(mode, report),
                       style: textTheme.bodyMedium?.copyWith(
                         color: tokens.textSecondary,
                         height: AppLineHeights.normal,
@@ -55,7 +60,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      _encouragementFor(report.overallProgress),
+                      _heroMessage(mode, report),
                       style: textTheme.titleSmall?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w700,
@@ -67,23 +72,22 @@ class StatsHeroSummaryCard extends StatelessWidget {
                       metrics: [
                         StatsSoftMetricTile(
                           icon: Icons.done_all_rounded,
-                          label: 'Done',
-                          value: report.completedCount.toString(),
+                          label: 'Completed',
+                          value:
+                              '${report.completedCount}/${report.targetCount}',
                           accent: tokens.successColor,
                         ),
                         StatsSoftMetricTile(
-                          icon: Icons.spa_outlined,
-                          label: 'Partial',
-                          value: report.partialCount.toString(),
+                          icon: Icons.local_fire_department_outlined,
+                          label: 'Current',
+                          value: report.currentStreak.toString(),
                           accent: tokens.warningColor,
                         ),
                         StatsSoftMetricTile(
-                          icon: Icons.nights_stay_outlined,
-                          label: 'Open',
-                          value: (report.targetCount - report.completedCount)
-                              .clamp(0, report.targetCount)
-                              .toString(),
-                          accent: tokens.textMuted,
+                          icon: Icons.emoji_events_outlined,
+                          label: 'Best',
+                          value: report.bestStreak.toString(),
+                          accent: tokens.infoColor,
                         ),
                       ],
                     ),
@@ -95,7 +99,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                 progress: report.overallProgress,
                 accent: tokens.reportsAccent,
                 label: '${report.progressPercent}%',
-                caption: '${report.completedCount}/${report.targetCount}',
+                caption: 'completed',
               ),
             ],
           ),
