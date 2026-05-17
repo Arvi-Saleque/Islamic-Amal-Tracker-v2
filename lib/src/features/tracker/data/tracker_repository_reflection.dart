@@ -54,6 +54,13 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
               snapshotUnit: Value(snapshot.unit),
               snapshotItemIconKey: Value(snapshot.itemIconKey),
               snapshotItemColorToken: Value(snapshot.itemColorToken),
+              itemTitleSnapshot: Value(snapshot.itemTitle),
+              categoryNameSnapshot: Value(snapshot.itemCategoryName),
+              iconKeySnapshot: Value(snapshot.itemIconKey),
+              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              trackerTypeSnapshot: Value(snapshot.trackerType),
+              loggedAt: Value(now),
+              completedAt: Value(status == GunahStatus.notMarked ? null : now),
               status: Value(status.value),
               resistanceCount: Value(safeResistanceCount),
               note: Value(_blankToNull(note)),
@@ -113,6 +120,30 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         snapshotItemColorToken: _snapshotValueIfMissing(
           existing.snapshotItemColorToken,
           snapshot.itemColorToken,
+        ),
+        itemTitleSnapshot: _snapshotValueIfMissing(
+          existing.itemTitleSnapshot,
+          snapshot.itemTitle,
+        ),
+        categoryNameSnapshot: _snapshotValueIfMissing(
+          existing.categoryNameSnapshot,
+          snapshot.itemCategoryName,
+        ),
+        iconKeySnapshot: _snapshotValueIfMissing(
+          existing.iconKeySnapshot,
+          snapshot.itemIconKey,
+        ),
+        colorTokenSnapshot: _snapshotValueIfMissing(
+          existing.colorTokenSnapshot,
+          snapshot.itemColorToken,
+        ),
+        trackerTypeSnapshot: _snapshotValueIfMissing(
+          existing.trackerTypeSnapshot,
+          snapshot.trackerType,
+        ),
+        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+        completedAt: Value(
+          status == GunahStatus.notMarked ? null : existing.completedAt ?? now,
         ),
         status: Value(status.value),
         resistanceCount: Value(safeResistanceCount),

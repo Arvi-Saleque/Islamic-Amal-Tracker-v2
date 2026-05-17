@@ -57,6 +57,22 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               snapshotUnit: Value(snapshot.unit),
               snapshotItemIconKey: Value(snapshot.itemIconKey),
               snapshotItemColorToken: Value(snapshot.itemColorToken),
+              itemTitleSnapshot: Value(snapshot.itemTitle),
+              categoryNameSnapshot: Value(snapshot.itemCategoryName),
+              iconKeySnapshot: Value(snapshot.itemIconKey),
+              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              targetValueSnapshot: Value(snapshot.targetValue),
+              unitSnapshot: Value(snapshot.unit),
+              trackerTypeSnapshot: Value(snapshot.trackerType),
+              loggedAt: Value(now),
+              completedAt: Value(
+                _isCompletedValue(
+                      completedValue: safeCompletedValue,
+                      targetValue: targetValue,
+                    )
+                    ? now
+                    : null,
+              ),
               readingType: Value(readingType.value),
               targetValue: Value(targetValue),
               completedValue: Value(safeCompletedValue),
@@ -122,6 +138,43 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           existing.snapshotItemColorToken,
           snapshot.itemColorToken,
         ),
+        itemTitleSnapshot: _snapshotValueIfMissing(
+          existing.itemTitleSnapshot,
+          snapshot.itemTitle,
+        ),
+        categoryNameSnapshot: _snapshotValueIfMissing(
+          existing.categoryNameSnapshot,
+          snapshot.itemCategoryName,
+        ),
+        iconKeySnapshot: _snapshotValueIfMissing(
+          existing.iconKeySnapshot,
+          snapshot.itemIconKey,
+        ),
+        colorTokenSnapshot: _snapshotValueIfMissing(
+          existing.colorTokenSnapshot,
+          snapshot.itemColorToken,
+        ),
+        targetValueSnapshot: _snapshotValueIfMissing(
+          existing.targetValueSnapshot,
+          snapshot.targetValue,
+        ),
+        unitSnapshot: _snapshotValueIfMissing(
+          existing.unitSnapshot,
+          snapshot.unit,
+        ),
+        trackerTypeSnapshot: _snapshotValueIfMissing(
+          existing.trackerTypeSnapshot,
+          snapshot.trackerType,
+        ),
+        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+        completedAt: Value(
+          _isCompletedValue(
+                completedValue: safeCompletedValue,
+                targetValue: targetValue ?? existing.targetValue,
+              )
+              ? existing.completedAt ?? now
+              : null,
+        ),
         readingType: Value(readingType.value),
         targetValue: Value(targetValue ?? existing.targetValue),
         completedValue: Value(safeCompletedValue),
@@ -136,4 +189,13 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
       ),
     );
   }
+}
+
+bool _isCompletedValue({
+  required double completedValue,
+  required double? targetValue,
+}) {
+  return targetValue != null &&
+      targetValue > 0 &&
+      completedValue >= targetValue;
 }

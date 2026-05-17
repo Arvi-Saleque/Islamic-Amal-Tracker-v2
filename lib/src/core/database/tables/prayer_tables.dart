@@ -47,6 +47,8 @@ class PrayerLogs extends Table {
   TextColumn get jumuahStatus =>
       text().withDefault(Constant(JumuahStatus.notMarked.value))();
   TextColumn get note => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get syncStatus =>
       text().withDefault(Constant(SyncStatus.localOnly.value))();
   DateTimeColumn get createdAt => dateTime()();

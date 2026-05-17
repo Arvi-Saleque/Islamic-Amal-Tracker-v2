@@ -23,6 +23,8 @@ class KazaLogs extends Table {
   TextColumn get prayerName => text()();
   DateTimeColumn get logDate => dateTime()();
   IntColumn get count => integer().withDefault(const Constant(0))();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
       text().withDefault(Constant(SyncStatus.localOnly.value))();
   DateTimeColumn get createdAt => dateTime()();

@@ -137,6 +137,7 @@ class KazaRepository {
                 prayerName: prayerName,
                 logDate: logDate,
                 count: const Value(1),
+                loggedAt: Value(now),
                 createdAt: now,
                 updatedAt: now,
               ),
@@ -147,6 +148,7 @@ class KazaRepository {
         )..where((l) => l.id.equals(existing.id))).write(
           KazaLogsCompanion(
             count: Value(existing.count + 1),
+            loggedAt: Value(existing.loggedAt ?? now),
             syncStatus: Value(SyncStatus.pendingUpdate.value),
             updatedAt: Value(now),
           ),
@@ -193,6 +195,7 @@ class KazaRepository {
       )..where((l) => l.id.equals(existing.id))).write(
         KazaLogsCompanion(
           count: Value(existing.count - 1),
+          loggedAt: Value(existing.loggedAt ?? now),
           syncStatus: Value(SyncStatus.pendingUpdate.value),
           updatedAt: Value(now),
         ),

@@ -70,6 +70,16 @@ class DailyAmalLogs extends Table {
   TextColumn get snapshotUnit => text().nullable()();
   TextColumn get snapshotItemIconKey => text().nullable()();
   TextColumn get snapshotItemColorToken => text().nullable()();
+  RealColumn get completedValue => real().nullable()();
+  RealColumn get targetValueSnapshot => real().nullable()();
+  TextColumn get unitSnapshot => text().nullable()();
+  TextColumn get trackerTypeSnapshot => text().nullable()();
+  TextColumn get itemTitleSnapshot => text().nullable()();
+  TextColumn get categoryNameSnapshot => text().nullable()();
+  TextColumn get iconKeySnapshot => text().nullable()();
+  TextColumn get colorTokenSnapshot => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
@@ -102,6 +112,14 @@ class DhikrLogs extends Table {
   TextColumn get snapshotUnit => text().nullable()();
   TextColumn get snapshotItemIconKey => text().nullable()();
   TextColumn get snapshotItemColorToken => text().nullable()();
+  TextColumn get itemTitleSnapshot => text().nullable()();
+  TextColumn get categoryNameSnapshot => text().nullable()();
+  TextColumn get iconKeySnapshot => text().nullable()();
+  TextColumn get colorTokenSnapshot => text().nullable()();
+  TextColumn get unitSnapshot => text().nullable()();
+  TextColumn get trackerTypeSnapshot => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   IntColumn get targetCount => integer().nullable()();
   IntColumn get completedCount => integer().withDefault(const Constant(0))();
   IntColumn get sessionCount => integer().withDefault(const Constant(0))();
@@ -136,6 +154,15 @@ class ReadingLogs extends Table {
   TextColumn get snapshotUnit => text().nullable()();
   TextColumn get snapshotItemIconKey => text().nullable()();
   TextColumn get snapshotItemColorToken => text().nullable()();
+  TextColumn get itemTitleSnapshot => text().nullable()();
+  TextColumn get categoryNameSnapshot => text().nullable()();
+  TextColumn get iconKeySnapshot => text().nullable()();
+  TextColumn get colorTokenSnapshot => text().nullable()();
+  RealColumn get targetValueSnapshot => real().nullable()();
+  TextColumn get unitSnapshot => text().nullable()();
+  TextColumn get trackerTypeSnapshot => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get readingType =>
       text().withDefault(Constant(ReadingType.custom.value))();
   RealColumn get targetValue => real().nullable()();
@@ -177,6 +204,13 @@ class GunahLogs extends Table {
   TextColumn get snapshotUnit => text().nullable()();
   TextColumn get snapshotItemIconKey => text().nullable()();
   TextColumn get snapshotItemColorToken => text().nullable()();
+  TextColumn get itemTitleSnapshot => text().nullable()();
+  TextColumn get categoryNameSnapshot => text().nullable()();
+  TextColumn get iconKeySnapshot => text().nullable()();
+  TextColumn get colorTokenSnapshot => text().nullable()();
+  TextColumn get trackerTypeSnapshot => text().nullable()();
+  DateTimeColumn get loggedAt => dateTime().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get status =>
       text().withDefault(Constant(GunahStatus.notMarked.value))();
   IntColumn get resistanceCount => integer().nullable()();

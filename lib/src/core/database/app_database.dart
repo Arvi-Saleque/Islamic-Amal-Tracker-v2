@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -75,6 +75,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         await _addTrackerLogSnapshotColumns(migrator);
         await _backfillTrackerLogSnapshots();
+        await _createStatsIndexes();
+      }
+      if (from < 9) {
+        await _addStatsCalendarColumns(migrator, addKazaColumns: from >= 4);
+        await _backfillStatsCalendarSnapshots();
         await _createStatsIndexes();
       }
     },
@@ -163,6 +168,263 @@ class AppDatabase extends _$AppDatabase {
       unitExpression: 'reading_logs.unit',
     );
     await _backfillTrackerLogSnapshot('gunah_logs');
+  }
+
+  Future<void> _addStatsCalendarColumns(
+    Migrator migrator, {
+    required bool addKazaColumns,
+  }) async {
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.completedValue);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.targetValueSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.unitSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.trackerTypeSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.itemTitleSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.categoryNameSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.iconKeySnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.colorTokenSnapshot);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.loggedAt);
+    await migrator.addColumn(dailyAmalLogs, dailyAmalLogs.completedAt);
+
+    await migrator.addColumn(dhikrLogs, dhikrLogs.itemTitleSnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.categoryNameSnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.iconKeySnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.colorTokenSnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.unitSnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.trackerTypeSnapshot);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.loggedAt);
+    await migrator.addColumn(dhikrLogs, dhikrLogs.completedAt);
+
+    await migrator.addColumn(readingLogs, readingLogs.itemTitleSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.categoryNameSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.iconKeySnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.colorTokenSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.targetValueSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.unitSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.trackerTypeSnapshot);
+    await migrator.addColumn(readingLogs, readingLogs.loggedAt);
+    await migrator.addColumn(readingLogs, readingLogs.completedAt);
+
+    await migrator.addColumn(gunahLogs, gunahLogs.itemTitleSnapshot);
+    await migrator.addColumn(gunahLogs, gunahLogs.categoryNameSnapshot);
+    await migrator.addColumn(gunahLogs, gunahLogs.iconKeySnapshot);
+    await migrator.addColumn(gunahLogs, gunahLogs.colorTokenSnapshot);
+    await migrator.addColumn(gunahLogs, gunahLogs.trackerTypeSnapshot);
+    await migrator.addColumn(gunahLogs, gunahLogs.loggedAt);
+    await migrator.addColumn(gunahLogs, gunahLogs.completedAt);
+
+    if (addKazaColumns) {
+      await migrator.addColumn(kazaLogs, kazaLogs.loggedAt);
+      await migrator.addColumn(kazaLogs, kazaLogs.note);
+    }
+    await migrator.addColumn(prayerLogs, prayerLogs.loggedAt);
+    await migrator.addColumn(prayerLogs, prayerLogs.completedAt);
+  }
+
+  Future<void> _backfillStatsCalendarSnapshots() async {
+    await _backfillStatsTrackerSnapshots(
+      tableName: 'daily_amal_logs',
+      targetExpression: 'daily_amal_logs.snapshot_target_value',
+      unitExpression: 'daily_amal_logs.snapshot_unit',
+      includeTargetValue: true,
+      includeUnit: true,
+    );
+    await customStatement('''
+      UPDATE daily_amal_logs
+      SET
+        completed_value = CASE WHEN is_completed THEN 1.0 ELSE 0.0 END,
+        logged_at = COALESCE(logged_at, created_at),
+        completed_at = CASE
+          WHEN is_completed THEN COALESCE(completed_at, updated_at)
+          ELSE completed_at
+        END
+      WHERE logged_at IS NULL
+        OR completed_value IS NULL
+        OR (is_completed AND completed_at IS NULL)
+    ''');
+
+    await _backfillStatsTrackerSnapshots(
+      tableName: 'dhikr_logs',
+      unitExpression: 'dhikr_logs.snapshot_unit',
+      includeUnit: true,
+    );
+    await customStatement('''
+      UPDATE dhikr_logs
+      SET
+        logged_at = COALESCE(logged_at, created_at),
+        completed_at = CASE
+          WHEN target_count IS NOT NULL
+            AND target_count > 0
+            AND completed_count >= target_count
+          THEN COALESCE(completed_at, updated_at)
+          ELSE completed_at
+        END
+      WHERE logged_at IS NULL
+        OR (
+          target_count IS NOT NULL
+          AND target_count > 0
+          AND completed_count >= target_count
+          AND completed_at IS NULL
+        )
+    ''');
+
+    await _backfillStatsTrackerSnapshots(
+      tableName: 'reading_logs',
+      targetExpression: 'reading_logs.target_value',
+      unitExpression: 'reading_logs.unit',
+      includeTargetValue: true,
+      includeUnit: true,
+    );
+    await customStatement('''
+      UPDATE reading_logs
+      SET
+        logged_at = COALESCE(logged_at, created_at),
+        completed_at = CASE
+          WHEN target_value IS NOT NULL
+            AND target_value > 0
+            AND completed_value >= target_value
+          THEN COALESCE(completed_at, updated_at)
+          ELSE completed_at
+        END
+      WHERE logged_at IS NULL
+        OR (
+          target_value IS NOT NULL
+          AND target_value > 0
+          AND completed_value >= target_value
+          AND completed_at IS NULL
+        )
+    ''');
+
+    await _backfillStatsTrackerSnapshots(tableName: 'gunah_logs');
+    await customStatement('''
+      UPDATE gunah_logs
+      SET
+        logged_at = COALESCE(logged_at, created_at),
+        completed_at = CASE
+          WHEN status != '${GunahStatus.notMarked.value}'
+          THEN COALESCE(completed_at, updated_at)
+          ELSE completed_at
+        END
+      WHERE logged_at IS NULL
+        OR (status != '${GunahStatus.notMarked.value}' AND completed_at IS NULL)
+    ''');
+
+    await customStatement('''
+      UPDATE kaza_logs
+      SET logged_at = COALESCE(logged_at, created_at)
+      WHERE logged_at IS NULL
+    ''');
+    await customStatement('''
+      UPDATE prayer_logs
+      SET logged_at = COALESCE(logged_at, created_at)
+      WHERE logged_at IS NULL
+    ''');
+  }
+
+  Future<void> _backfillStatsTrackerSnapshots({
+    required String tableName,
+    String? targetExpression,
+    String? unitExpression,
+    bool includeTargetValue = false,
+    bool includeUnit = false,
+  }) async {
+    final targetValueExpression =
+        targetExpression ?? '$tableName.snapshot_target_value';
+    final unitValueExpression = unitExpression ?? '$tableName.snapshot_unit';
+    final assignments = [
+      '''
+        item_title_snapshot = COALESCE(
+          item_title_snapshot,
+          snapshot_item_title,
+          (
+            SELECT items.title
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''',
+      '''
+        category_name_snapshot = COALESCE(
+          category_name_snapshot,
+          snapshot_item_category_name,
+          (
+            SELECT categories.name
+            FROM tracker_items AS items
+            LEFT JOIN tracker_categories AS categories
+              ON categories.id = items.category_id
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''',
+      '''
+        icon_key_snapshot = COALESCE(
+          icon_key_snapshot,
+          snapshot_item_icon_key,
+          (
+            SELECT items.icon_key
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''',
+      '''
+        color_token_snapshot = COALESCE(
+          color_token_snapshot,
+          snapshot_item_color_token,
+          (
+            SELECT items.color_token
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''',
+      '''
+        tracker_type_snapshot = COALESCE(
+          tracker_type_snapshot,
+          snapshot_tracker_type,
+          (
+            SELECT items.tracker_type
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''',
+    ];
+    final whereClauses = [
+      'item_title_snapshot IS NULL',
+      'category_name_snapshot IS NULL',
+      'icon_key_snapshot IS NULL',
+      'color_token_snapshot IS NULL',
+      'tracker_type_snapshot IS NULL',
+    ];
+
+    if (includeTargetValue) {
+      assignments.add('''
+        target_value_snapshot = COALESCE(
+          target_value_snapshot,
+          $targetValueExpression,
+          (
+            SELECT items.target_value
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''');
+      whereClauses.add('target_value_snapshot IS NULL');
+    }
+
+    if (includeUnit) {
+      assignments.add('''
+        unit_snapshot = COALESCE(
+          unit_snapshot,
+          $unitValueExpression,
+          (
+            SELECT items.unit
+            FROM tracker_items AS items
+            WHERE items.id = $tableName.tracker_item_id
+          )
+        )''');
+      whereClauses.add('unit_snapshot IS NULL');
+    }
+
+    await customStatement('''
+      UPDATE $tableName
+      SET ${assignments.join(',')}
+      WHERE ${whereClauses.join(' OR ')}
+    ''');
   }
 
   Future<void> _backfillTrackerLogSnapshot(

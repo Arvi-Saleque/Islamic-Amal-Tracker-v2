@@ -160,6 +160,7 @@ class PrayerRepository {
     PunctualityStatus? punctualityStatus,
     JamaatStatus? jamaatStatus,
   }) async {
+    final now = DateTime.now();
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
@@ -171,8 +172,10 @@ class PrayerRepository {
         jamaatStatus: Value(
           jamaatStatus?.value ?? JamaatStatus.notApplicable.value,
         ),
+        loggedAt: Value(now),
+        completedAt: Value(_isCompletedFardStatus(fardStatus) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
     );
   }
@@ -181,13 +184,16 @@ class PrayerRepository {
     required String prayerLogId,
     required SunnahStatus status,
   }) async {
+    final now = DateTime.now();
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
       PrayerLogsCompanion(
         sunnahBeforeStatus: Value(status.value),
+        loggedAt: Value(now),
+        completedAt: Value(_isCompletedSunnahStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
     );
   }
@@ -196,13 +202,16 @@ class PrayerRepository {
     required String prayerLogId,
     required SunnahStatus status,
   }) async {
+    final now = DateTime.now();
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
       PrayerLogsCompanion(
         sunnahAfterStatus: Value(status.value),
+        loggedAt: Value(now),
+        completedAt: Value(_isCompletedSunnahStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
     );
   }
@@ -211,13 +220,16 @@ class PrayerRepository {
     required String prayerLogId,
     required WitrStatus status,
   }) async {
+    final now = DateTime.now();
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
       PrayerLogsCompanion(
         witrStatus: Value(status.value),
+        loggedAt: Value(now),
+        completedAt: Value(_isCompletedWitrStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
     );
   }
@@ -245,6 +257,7 @@ class PrayerRepository {
     required String prayerLogId,
     required JumuahStatus status,
   }) async {
+    final now = DateTime.now();
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
@@ -253,9 +266,28 @@ class PrayerRepository {
         fardStatus: Value(FardStatus.notMarked.value),
         punctualityStatus: Value(PunctualityStatus.notApplicable.value),
         jamaatStatus: Value(JamaatStatus.notApplicable.value),
+        loggedAt: Value(now),
+        completedAt: Value(_isCompletedJumuahStatus(status) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
     );
   }
+}
+
+bool _isCompletedFardStatus(FardStatus status) {
+  return status == FardStatus.prayed || status == FardStatus.kaza;
+}
+
+bool _isCompletedSunnahStatus(SunnahStatus status) {
+  return status == SunnahStatus.prayed;
+}
+
+bool _isCompletedWitrStatus(WitrStatus status) {
+  return status == WitrStatus.prayed;
+}
+
+bool _isCompletedJumuahStatus(JumuahStatus status) {
+  return status == JumuahStatus.prayedJumuah ||
+      status == JumuahStatus.prayedDhuhrInstead;
 }

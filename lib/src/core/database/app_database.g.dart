@@ -944,6 +944,28 @@ class $PrayerLogsTable extends PrayerLogs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -1024,6 +1046,8 @@ class $PrayerLogsTable extends PrayerLogs
     isJumuah,
     jumuahStatus,
     note,
+    loggedAt,
+    completedAt,
     syncStatus,
     createdAt,
     updatedAt,
@@ -1176,6 +1200,21 @@ class $PrayerLogsTable extends PrayerLogs
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('sync_status')) {
       context.handle(
         _syncStatusMeta,
@@ -1291,6 +1330,14 @@ class $PrayerLogsTable extends PrayerLogs
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -1339,6 +1386,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
   final bool isJumuah;
   final String jumuahStatus;
   final String? note;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
   final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -1363,6 +1412,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     required this.isJumuah,
     required this.jumuahStatus,
     this.note,
+    this.loggedAt,
+    this.completedAt,
     required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
@@ -1395,6 +1446,12 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     map['jumuah_status'] = Variable<String>(jumuahStatus);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
     }
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -1430,6 +1487,12 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       isJumuah: Value(isJumuah),
       jumuahStatus: Value(jumuahStatus),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -1466,6 +1529,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       isJumuah: serializer.fromJson<bool>(json['isJumuah']),
       jumuahStatus: serializer.fromJson<String>(json['jumuahStatus']),
       note: serializer.fromJson<String?>(json['note']),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -1495,6 +1560,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       'isJumuah': serializer.toJson<bool>(isJumuah),
       'jumuahStatus': serializer.toJson<String>(jumuahStatus),
       'note': serializer.toJson<String?>(note),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -1522,6 +1589,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     bool? isJumuah,
     String? jumuahStatus,
     Value<String?> note = const Value.absent(),
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -1546,6 +1615,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     isJumuah: isJumuah ?? this.isJumuah,
     jumuahStatus: jumuahStatus ?? this.jumuahStatus,
     note: note.present ? note.value : this.note,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -1594,6 +1665,10 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
           ? data.jumuahStatus.value
           : this.jumuahStatus,
       note: data.note.present ? data.note.value : this.note,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -1627,6 +1702,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
           ..write('isJumuah: $isJumuah, ')
           ..write('jumuahStatus: $jumuahStatus, ')
           ..write('note: $note, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -1656,6 +1733,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     isJumuah,
     jumuahStatus,
     note,
+    loggedAt,
+    completedAt,
     syncStatus,
     createdAt,
     updatedAt,
@@ -1684,6 +1763,8 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
           other.isJumuah == this.isJumuah &&
           other.jumuahStatus == this.jumuahStatus &&
           other.note == this.note &&
+          other.loggedAt == this.loggedAt &&
+          other.completedAt == this.completedAt &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -1710,6 +1791,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
   final Value<bool> isJumuah;
   final Value<String> jumuahStatus;
   final Value<String?> note;
+  final Value<DateTime?> loggedAt;
+  final Value<DateTime?> completedAt;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -1735,6 +1818,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     this.isJumuah = const Value.absent(),
     this.jumuahStatus = const Value.absent(),
     this.note = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -1761,6 +1846,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     this.isJumuah = const Value.absent(),
     this.jumuahStatus = const Value.absent(),
     this.note = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -1792,6 +1879,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     Expression<bool>? isJumuah,
     Expression<String>? jumuahStatus,
     Expression<String>? note,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? completedAt,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -1819,6 +1908,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
       if (isJumuah != null) 'is_jumuah': isJumuah,
       if (jumuahStatus != null) 'jumuah_status': jumuahStatus,
       if (note != null) 'note': note,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -1847,6 +1938,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     Value<bool>? isJumuah,
     Value<String>? jumuahStatus,
     Value<String?>? note,
+    Value<DateTime?>? loggedAt,
+    Value<DateTime?>? completedAt,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -1873,6 +1966,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
       isJumuah: isJumuah ?? this.isJumuah,
       jumuahStatus: jumuahStatus ?? this.jumuahStatus,
       note: note ?? this.note,
+      loggedAt: loggedAt ?? this.loggedAt,
+      completedAt: completedAt ?? this.completedAt,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -1939,6 +2034,12 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
@@ -1981,6 +2082,8 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
           ..write('isJumuah: $isJumuah, ')
           ..write('jumuahStatus: $jumuahStatus, ')
           ..write('note: $note, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -4310,6 +4413,117 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _completedValueMeta = const VerificationMeta(
+    'completedValue',
+  );
+  @override
+  late final GeneratedColumn<double> completedValue = GeneratedColumn<double>(
+    'completed_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetValueSnapshotMeta =
+      const VerificationMeta('targetValueSnapshot');
+  @override
+  late final GeneratedColumn<double> targetValueSnapshot =
+      GeneratedColumn<double>(
+        'target_value_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerTypeSnapshotMeta =
+      const VerificationMeta('trackerTypeSnapshot');
+  @override
+  late final GeneratedColumn<String> trackerTypeSnapshot =
+      GeneratedColumn<String>(
+        'tracker_type_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _itemTitleSnapshotMeta = const VerificationMeta(
+    'itemTitleSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> itemTitleSnapshot =
+      GeneratedColumn<String>(
+        'item_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _categoryNameSnapshotMeta =
+      const VerificationMeta('categoryNameSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryNameSnapshot =
+      GeneratedColumn<String>(
+        'category_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _iconKeySnapshotMeta = const VerificationMeta(
+    'iconKeySnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> iconKeySnapshot = GeneratedColumn<String>(
+    'icon_key_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorTokenSnapshotMeta =
+      const VerificationMeta('colorTokenSnapshot');
+  @override
+  late final GeneratedColumn<String> colorTokenSnapshot =
+      GeneratedColumn<String>(
+        'color_token_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isCompletedMeta = const VerificationMeta(
     'isCompleted',
   );
@@ -4397,6 +4611,16 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    completedValue,
+    targetValueSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    loggedAt,
+    completedAt,
     isCompleted,
     note,
     syncStatus,
@@ -4551,6 +4775,93 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         ),
       );
     }
+    if (data.containsKey('completed_value')) {
+      context.handle(
+        _completedValueMeta,
+        completedValue.isAcceptableOrUnknown(
+          data['completed_value']!,
+          _completedValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_value_snapshot')) {
+      context.handle(
+        _targetValueSnapshotMeta,
+        targetValueSnapshot.isAcceptableOrUnknown(
+          data['target_value_snapshot']!,
+          _targetValueSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tracker_type_snapshot')) {
+      context.handle(
+        _trackerTypeSnapshotMeta,
+        trackerTypeSnapshot.isAcceptableOrUnknown(
+          data['tracker_type_snapshot']!,
+          _trackerTypeSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('item_title_snapshot')) {
+      context.handle(
+        _itemTitleSnapshotMeta,
+        itemTitleSnapshot.isAcceptableOrUnknown(
+          data['item_title_snapshot']!,
+          _itemTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_name_snapshot')) {
+      context.handle(
+        _categoryNameSnapshotMeta,
+        categoryNameSnapshot.isAcceptableOrUnknown(
+          data['category_name_snapshot']!,
+          _categoryNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_key_snapshot')) {
+      context.handle(
+        _iconKeySnapshotMeta,
+        iconKeySnapshot.isAcceptableOrUnknown(
+          data['icon_key_snapshot']!,
+          _iconKeySnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_token_snapshot')) {
+      context.handle(
+        _colorTokenSnapshotMeta,
+        colorTokenSnapshot.isAcceptableOrUnknown(
+          data['color_token_snapshot']!,
+          _colorTokenSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_completed')) {
       context.handle(
         _isCompletedMeta,
@@ -4667,6 +4978,46 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_color_token'],
       ),
+      completedValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}completed_value'],
+      ),
+      targetValueSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value_snapshot'],
+      ),
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      ),
+      trackerTypeSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_type_snapshot'],
+      ),
+      itemTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_title_snapshot'],
+      ),
+      categoryNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_snapshot'],
+      ),
+      iconKeySnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key_snapshot'],
+      ),
+      colorTokenSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token_snapshot'],
+      ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       isCompleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_completed'],
@@ -4717,6 +5068,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
   final String? snapshotUnit;
   final String? snapshotItemIconKey;
   final String? snapshotItemColorToken;
+  final double? completedValue;
+  final double? targetValueSnapshot;
+  final String? unitSnapshot;
+  final String? trackerTypeSnapshot;
+  final String? itemTitleSnapshot;
+  final String? categoryNameSnapshot;
+  final String? iconKeySnapshot;
+  final String? colorTokenSnapshot;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
   final bool isCompleted;
   final String? note;
   final String syncStatus;
@@ -4740,6 +5101,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     this.snapshotUnit,
     this.snapshotItemIconKey,
     this.snapshotItemColorToken,
+    this.completedValue,
+    this.targetValueSnapshot,
+    this.unitSnapshot,
+    this.trackerTypeSnapshot,
+    this.itemTitleSnapshot,
+    this.categoryNameSnapshot,
+    this.iconKeySnapshot,
+    this.colorTokenSnapshot,
+    this.loggedAt,
+    this.completedAt,
     required this.isCompleted,
     this.note,
     required this.syncStatus,
@@ -4804,6 +5175,36 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
         snapshotItemColorToken,
       );
     }
+    if (!nullToAbsent || completedValue != null) {
+      map['completed_value'] = Variable<double>(completedValue);
+    }
+    if (!nullToAbsent || targetValueSnapshot != null) {
+      map['target_value_snapshot'] = Variable<double>(targetValueSnapshot);
+    }
+    if (!nullToAbsent || unitSnapshot != null) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    }
+    if (!nullToAbsent || trackerTypeSnapshot != null) {
+      map['tracker_type_snapshot'] = Variable<String>(trackerTypeSnapshot);
+    }
+    if (!nullToAbsent || itemTitleSnapshot != null) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot);
+    }
+    if (!nullToAbsent || categoryNameSnapshot != null) {
+      map['category_name_snapshot'] = Variable<String>(categoryNameSnapshot);
+    }
+    if (!nullToAbsent || iconKeySnapshot != null) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot);
+    }
+    if (!nullToAbsent || colorTokenSnapshot != null) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot);
+    }
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     map['is_completed'] = Variable<bool>(isCompleted);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -4862,6 +5263,36 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       snapshotItemColorToken: snapshotItemColorToken == null && nullToAbsent
           ? const Value.absent()
           : Value(snapshotItemColorToken),
+      completedValue: completedValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedValue),
+      targetValueSnapshot: targetValueSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetValueSnapshot),
+      unitSnapshot: unitSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitSnapshot),
+      trackerTypeSnapshot: trackerTypeSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackerTypeSnapshot),
+      itemTitleSnapshot: itemTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemTitleSnapshot),
+      categoryNameSnapshot: categoryNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryNameSnapshot),
+      iconKeySnapshot: iconKeySnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKeySnapshot),
+      colorTokenSnapshot: colorTokenSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorTokenSnapshot),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       isCompleted: Value(isCompleted),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       syncStatus: Value(syncStatus),
@@ -4915,6 +5346,26 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       snapshotItemColorToken: serializer.fromJson<String?>(
         json['snapshotItemColorToken'],
       ),
+      completedValue: serializer.fromJson<double?>(json['completedValue']),
+      targetValueSnapshot: serializer.fromJson<double?>(
+        json['targetValueSnapshot'],
+      ),
+      unitSnapshot: serializer.fromJson<String?>(json['unitSnapshot']),
+      trackerTypeSnapshot: serializer.fromJson<String?>(
+        json['trackerTypeSnapshot'],
+      ),
+      itemTitleSnapshot: serializer.fromJson<String?>(
+        json['itemTitleSnapshot'],
+      ),
+      categoryNameSnapshot: serializer.fromJson<String?>(
+        json['categoryNameSnapshot'],
+      ),
+      iconKeySnapshot: serializer.fromJson<String?>(json['iconKeySnapshot']),
+      colorTokenSnapshot: serializer.fromJson<String?>(
+        json['colorTokenSnapshot'],
+      ),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       note: serializer.fromJson<String?>(json['note']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
@@ -4955,6 +5406,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       'snapshotItemColorToken': serializer.toJson<String?>(
         snapshotItemColorToken,
       ),
+      'completedValue': serializer.toJson<double?>(completedValue),
+      'targetValueSnapshot': serializer.toJson<double?>(targetValueSnapshot),
+      'unitSnapshot': serializer.toJson<String?>(unitSnapshot),
+      'trackerTypeSnapshot': serializer.toJson<String?>(trackerTypeSnapshot),
+      'itemTitleSnapshot': serializer.toJson<String?>(itemTitleSnapshot),
+      'categoryNameSnapshot': serializer.toJson<String?>(categoryNameSnapshot),
+      'iconKeySnapshot': serializer.toJson<String?>(iconKeySnapshot),
+      'colorTokenSnapshot': serializer.toJson<String?>(colorTokenSnapshot),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'note': serializer.toJson<String?>(note),
       'syncStatus': serializer.toJson<String>(syncStatus),
@@ -4981,6 +5442,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     Value<String?> snapshotUnit = const Value.absent(),
     Value<String?> snapshotItemIconKey = const Value.absent(),
     Value<String?> snapshotItemColorToken = const Value.absent(),
+    Value<double?> completedValue = const Value.absent(),
+    Value<double?> targetValueSnapshot = const Value.absent(),
+    Value<String?> unitSnapshot = const Value.absent(),
+    Value<String?> trackerTypeSnapshot = const Value.absent(),
+    Value<String?> itemTitleSnapshot = const Value.absent(),
+    Value<String?> categoryNameSnapshot = const Value.absent(),
+    Value<String?> iconKeySnapshot = const Value.absent(),
+    Value<String?> colorTokenSnapshot = const Value.absent(),
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     bool? isCompleted,
     Value<String?> note = const Value.absent(),
     String? syncStatus,
@@ -5024,6 +5495,30 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     snapshotItemColorToken: snapshotItemColorToken.present
         ? snapshotItemColorToken.value
         : this.snapshotItemColorToken,
+    completedValue: completedValue.present
+        ? completedValue.value
+        : this.completedValue,
+    targetValueSnapshot: targetValueSnapshot.present
+        ? targetValueSnapshot.value
+        : this.targetValueSnapshot,
+    unitSnapshot: unitSnapshot.present ? unitSnapshot.value : this.unitSnapshot,
+    trackerTypeSnapshot: trackerTypeSnapshot.present
+        ? trackerTypeSnapshot.value
+        : this.trackerTypeSnapshot,
+    itemTitleSnapshot: itemTitleSnapshot.present
+        ? itemTitleSnapshot.value
+        : this.itemTitleSnapshot,
+    categoryNameSnapshot: categoryNameSnapshot.present
+        ? categoryNameSnapshot.value
+        : this.categoryNameSnapshot,
+    iconKeySnapshot: iconKeySnapshot.present
+        ? iconKeySnapshot.value
+        : this.iconKeySnapshot,
+    colorTokenSnapshot: colorTokenSnapshot.present
+        ? colorTokenSnapshot.value
+        : this.colorTokenSnapshot,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     isCompleted: isCompleted ?? this.isCompleted,
     note: note.present ? note.value : this.note,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -5073,6 +5568,34 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       snapshotItemColorToken: data.snapshotItemColorToken.present
           ? data.snapshotItemColorToken.value
           : this.snapshotItemColorToken,
+      completedValue: data.completedValue.present
+          ? data.completedValue.value
+          : this.completedValue,
+      targetValueSnapshot: data.targetValueSnapshot.present
+          ? data.targetValueSnapshot.value
+          : this.targetValueSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      trackerTypeSnapshot: data.trackerTypeSnapshot.present
+          ? data.trackerTypeSnapshot.value
+          : this.trackerTypeSnapshot,
+      itemTitleSnapshot: data.itemTitleSnapshot.present
+          ? data.itemTitleSnapshot.value
+          : this.itemTitleSnapshot,
+      categoryNameSnapshot: data.categoryNameSnapshot.present
+          ? data.categoryNameSnapshot.value
+          : this.categoryNameSnapshot,
+      iconKeySnapshot: data.iconKeySnapshot.present
+          ? data.iconKeySnapshot.value
+          : this.iconKeySnapshot,
+      colorTokenSnapshot: data.colorTokenSnapshot.present
+          ? data.colorTokenSnapshot.value
+          : this.colorTokenSnapshot,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       isCompleted: data.isCompleted.present
           ? data.isCompleted.value
           : this.isCompleted,
@@ -5105,6 +5628,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('completedValue: $completedValue, ')
+          ..write('targetValueSnapshot: $targetValueSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
@@ -5133,6 +5666,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    completedValue,
+    targetValueSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    loggedAt,
+    completedAt,
     isCompleted,
     note,
     syncStatus,
@@ -5160,6 +5703,16 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
           other.snapshotUnit == this.snapshotUnit &&
           other.snapshotItemIconKey == this.snapshotItemIconKey &&
           other.snapshotItemColorToken == this.snapshotItemColorToken &&
+          other.completedValue == this.completedValue &&
+          other.targetValueSnapshot == this.targetValueSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.trackerTypeSnapshot == this.trackerTypeSnapshot &&
+          other.itemTitleSnapshot == this.itemTitleSnapshot &&
+          other.categoryNameSnapshot == this.categoryNameSnapshot &&
+          other.iconKeySnapshot == this.iconKeySnapshot &&
+          other.colorTokenSnapshot == this.colorTokenSnapshot &&
+          other.loggedAt == this.loggedAt &&
+          other.completedAt == this.completedAt &&
           other.isCompleted == this.isCompleted &&
           other.note == this.note &&
           other.syncStatus == this.syncStatus &&
@@ -5185,6 +5738,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
   final Value<String?> snapshotUnit;
   final Value<String?> snapshotItemIconKey;
   final Value<String?> snapshotItemColorToken;
+  final Value<double?> completedValue;
+  final Value<double?> targetValueSnapshot;
+  final Value<String?> unitSnapshot;
+  final Value<String?> trackerTypeSnapshot;
+  final Value<String?> itemTitleSnapshot;
+  final Value<String?> categoryNameSnapshot;
+  final Value<String?> iconKeySnapshot;
+  final Value<String?> colorTokenSnapshot;
+  final Value<DateTime?> loggedAt;
+  final Value<DateTime?> completedAt;
   final Value<bool> isCompleted;
   final Value<String?> note;
   final Value<String> syncStatus;
@@ -5209,6 +5772,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.completedValue = const Value.absent(),
+    this.targetValueSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -5234,6 +5807,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.completedValue = const Value.absent(),
+    this.targetValueSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -5263,6 +5846,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     Expression<String>? snapshotUnit,
     Expression<String>? snapshotItemIconKey,
     Expression<String>? snapshotItemColorToken,
+    Expression<double>? completedValue,
+    Expression<double>? targetValueSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<String>? trackerTypeSnapshot,
+    Expression<String>? itemTitleSnapshot,
+    Expression<String>? categoryNameSnapshot,
+    Expression<String>? iconKeySnapshot,
+    Expression<String>? colorTokenSnapshot,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? completedAt,
     Expression<bool>? isCompleted,
     Expression<String>? note,
     Expression<String>? syncStatus,
@@ -5297,6 +5890,20 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
         'snapshot_item_icon_key': snapshotItemIconKey,
       if (snapshotItemColorToken != null)
         'snapshot_item_color_token': snapshotItemColorToken,
+      if (completedValue != null) 'completed_value': completedValue,
+      if (targetValueSnapshot != null)
+        'target_value_snapshot': targetValueSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (trackerTypeSnapshot != null)
+        'tracker_type_snapshot': trackerTypeSnapshot,
+      if (itemTitleSnapshot != null) 'item_title_snapshot': itemTitleSnapshot,
+      if (categoryNameSnapshot != null)
+        'category_name_snapshot': categoryNameSnapshot,
+      if (iconKeySnapshot != null) 'icon_key_snapshot': iconKeySnapshot,
+      if (colorTokenSnapshot != null)
+        'color_token_snapshot': colorTokenSnapshot,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (isCompleted != null) 'is_completed': isCompleted,
       if (note != null) 'note': note,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -5324,6 +5931,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     Value<String?>? snapshotUnit,
     Value<String?>? snapshotItemIconKey,
     Value<String?>? snapshotItemColorToken,
+    Value<double?>? completedValue,
+    Value<double?>? targetValueSnapshot,
+    Value<String?>? unitSnapshot,
+    Value<String?>? trackerTypeSnapshot,
+    Value<String?>? itemTitleSnapshot,
+    Value<String?>? categoryNameSnapshot,
+    Value<String?>? iconKeySnapshot,
+    Value<String?>? colorTokenSnapshot,
+    Value<DateTime?>? loggedAt,
+    Value<DateTime?>? completedAt,
     Value<bool>? isCompleted,
     Value<String?>? note,
     Value<String>? syncStatus,
@@ -5355,6 +5972,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
       snapshotItemIconKey: snapshotItemIconKey ?? this.snapshotItemIconKey,
       snapshotItemColorToken:
           snapshotItemColorToken ?? this.snapshotItemColorToken,
+      completedValue: completedValue ?? this.completedValue,
+      targetValueSnapshot: targetValueSnapshot ?? this.targetValueSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      trackerTypeSnapshot: trackerTypeSnapshot ?? this.trackerTypeSnapshot,
+      itemTitleSnapshot: itemTitleSnapshot ?? this.itemTitleSnapshot,
+      categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+      iconKeySnapshot: iconKeySnapshot ?? this.iconKeySnapshot,
+      colorTokenSnapshot: colorTokenSnapshot ?? this.colorTokenSnapshot,
+      loggedAt: loggedAt ?? this.loggedAt,
+      completedAt: completedAt ?? this.completedAt,
       isCompleted: isCompleted ?? this.isCompleted,
       note: note ?? this.note,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -5434,6 +6061,42 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
         snapshotItemColorToken.value,
       );
     }
+    if (completedValue.present) {
+      map['completed_value'] = Variable<double>(completedValue.value);
+    }
+    if (targetValueSnapshot.present) {
+      map['target_value_snapshot'] = Variable<double>(
+        targetValueSnapshot.value,
+      );
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (trackerTypeSnapshot.present) {
+      map['tracker_type_snapshot'] = Variable<String>(
+        trackerTypeSnapshot.value,
+      );
+    }
+    if (itemTitleSnapshot.present) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot.value);
+    }
+    if (categoryNameSnapshot.present) {
+      map['category_name_snapshot'] = Variable<String>(
+        categoryNameSnapshot.value,
+      );
+    }
+    if (iconKeySnapshot.present) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot.value);
+    }
+    if (colorTokenSnapshot.present) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot.value);
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (isCompleted.present) {
       map['is_completed'] = Variable<bool>(isCompleted.value);
     }
@@ -5477,6 +6140,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('completedValue: $completedValue, ')
+          ..write('targetValueSnapshot: $targetValueSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
@@ -5671,6 +6344,95 @@ class $DhikrLogsTable extends DhikrLogs
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _itemTitleSnapshotMeta = const VerificationMeta(
+    'itemTitleSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> itemTitleSnapshot =
+      GeneratedColumn<String>(
+        'item_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _categoryNameSnapshotMeta =
+      const VerificationMeta('categoryNameSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryNameSnapshot =
+      GeneratedColumn<String>(
+        'category_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _iconKeySnapshotMeta = const VerificationMeta(
+    'iconKeySnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> iconKeySnapshot = GeneratedColumn<String>(
+    'icon_key_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorTokenSnapshotMeta =
+      const VerificationMeta('colorTokenSnapshot');
+  @override
+  late final GeneratedColumn<String> colorTokenSnapshot =
+      GeneratedColumn<String>(
+        'color_token_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerTypeSnapshotMeta =
+      const VerificationMeta('trackerTypeSnapshot');
+  @override
+  late final GeneratedColumn<String> trackerTypeSnapshot =
+      GeneratedColumn<String>(
+        'tracker_type_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _targetCountMeta = const VerificationMeta(
     'targetCount',
   );
@@ -5778,6 +6540,14 @@ class $DhikrLogsTable extends DhikrLogs
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     targetCount,
     completedCount,
     sessionCount,
@@ -5934,6 +6704,75 @@ class $DhikrLogsTable extends DhikrLogs
         ),
       );
     }
+    if (data.containsKey('item_title_snapshot')) {
+      context.handle(
+        _itemTitleSnapshotMeta,
+        itemTitleSnapshot.isAcceptableOrUnknown(
+          data['item_title_snapshot']!,
+          _itemTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_name_snapshot')) {
+      context.handle(
+        _categoryNameSnapshotMeta,
+        categoryNameSnapshot.isAcceptableOrUnknown(
+          data['category_name_snapshot']!,
+          _categoryNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_key_snapshot')) {
+      context.handle(
+        _iconKeySnapshotMeta,
+        iconKeySnapshot.isAcceptableOrUnknown(
+          data['icon_key_snapshot']!,
+          _iconKeySnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_token_snapshot')) {
+      context.handle(
+        _colorTokenSnapshotMeta,
+        colorTokenSnapshot.isAcceptableOrUnknown(
+          data['color_token_snapshot']!,
+          _colorTokenSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tracker_type_snapshot')) {
+      context.handle(
+        _trackerTypeSnapshotMeta,
+        trackerTypeSnapshot.isAcceptableOrUnknown(
+          data['tracker_type_snapshot']!,
+          _trackerTypeSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('target_count')) {
       context.handle(
         _targetCountMeta,
@@ -6068,6 +6907,38 @@ class $DhikrLogsTable extends DhikrLogs
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_color_token'],
       ),
+      itemTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_title_snapshot'],
+      ),
+      categoryNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_snapshot'],
+      ),
+      iconKeySnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key_snapshot'],
+      ),
+      colorTokenSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token_snapshot'],
+      ),
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      ),
+      trackerTypeSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_type_snapshot'],
+      ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       targetCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}target_count'],
@@ -6126,6 +6997,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
   final String? snapshotUnit;
   final String? snapshotItemIconKey;
   final String? snapshotItemColorToken;
+  final String? itemTitleSnapshot;
+  final String? categoryNameSnapshot;
+  final String? iconKeySnapshot;
+  final String? colorTokenSnapshot;
+  final String? unitSnapshot;
+  final String? trackerTypeSnapshot;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
   final int? targetCount;
   final int completedCount;
   final int sessionCount;
@@ -6151,6 +7030,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     this.snapshotUnit,
     this.snapshotItemIconKey,
     this.snapshotItemColorToken,
+    this.itemTitleSnapshot,
+    this.categoryNameSnapshot,
+    this.iconKeySnapshot,
+    this.colorTokenSnapshot,
+    this.unitSnapshot,
+    this.trackerTypeSnapshot,
+    this.loggedAt,
+    this.completedAt,
     this.targetCount,
     required this.completedCount,
     required this.sessionCount,
@@ -6217,6 +7104,30 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
         snapshotItemColorToken,
       );
     }
+    if (!nullToAbsent || itemTitleSnapshot != null) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot);
+    }
+    if (!nullToAbsent || categoryNameSnapshot != null) {
+      map['category_name_snapshot'] = Variable<String>(categoryNameSnapshot);
+    }
+    if (!nullToAbsent || iconKeySnapshot != null) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot);
+    }
+    if (!nullToAbsent || colorTokenSnapshot != null) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot);
+    }
+    if (!nullToAbsent || unitSnapshot != null) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    }
+    if (!nullToAbsent || trackerTypeSnapshot != null) {
+      map['tracker_type_snapshot'] = Variable<String>(trackerTypeSnapshot);
+    }
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     if (!nullToAbsent || targetCount != null) {
       map['target_count'] = Variable<int>(targetCount);
     }
@@ -6279,6 +7190,30 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       snapshotItemColorToken: snapshotItemColorToken == null && nullToAbsent
           ? const Value.absent()
           : Value(snapshotItemColorToken),
+      itemTitleSnapshot: itemTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemTitleSnapshot),
+      categoryNameSnapshot: categoryNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryNameSnapshot),
+      iconKeySnapshot: iconKeySnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKeySnapshot),
+      colorTokenSnapshot: colorTokenSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorTokenSnapshot),
+      unitSnapshot: unitSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitSnapshot),
+      trackerTypeSnapshot: trackerTypeSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackerTypeSnapshot),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       targetCount: targetCount == null && nullToAbsent
           ? const Value.absent()
           : Value(targetCount),
@@ -6336,6 +7271,22 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       snapshotItemColorToken: serializer.fromJson<String?>(
         json['snapshotItemColorToken'],
       ),
+      itemTitleSnapshot: serializer.fromJson<String?>(
+        json['itemTitleSnapshot'],
+      ),
+      categoryNameSnapshot: serializer.fromJson<String?>(
+        json['categoryNameSnapshot'],
+      ),
+      iconKeySnapshot: serializer.fromJson<String?>(json['iconKeySnapshot']),
+      colorTokenSnapshot: serializer.fromJson<String?>(
+        json['colorTokenSnapshot'],
+      ),
+      unitSnapshot: serializer.fromJson<String?>(json['unitSnapshot']),
+      trackerTypeSnapshot: serializer.fromJson<String?>(
+        json['trackerTypeSnapshot'],
+      ),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       targetCount: serializer.fromJson<int?>(json['targetCount']),
       completedCount: serializer.fromJson<int>(json['completedCount']),
       sessionCount: serializer.fromJson<int>(json['sessionCount']),
@@ -6378,6 +7329,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       'snapshotItemColorToken': serializer.toJson<String?>(
         snapshotItemColorToken,
       ),
+      'itemTitleSnapshot': serializer.toJson<String?>(itemTitleSnapshot),
+      'categoryNameSnapshot': serializer.toJson<String?>(categoryNameSnapshot),
+      'iconKeySnapshot': serializer.toJson<String?>(iconKeySnapshot),
+      'colorTokenSnapshot': serializer.toJson<String?>(colorTokenSnapshot),
+      'unitSnapshot': serializer.toJson<String?>(unitSnapshot),
+      'trackerTypeSnapshot': serializer.toJson<String?>(trackerTypeSnapshot),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'targetCount': serializer.toJson<int?>(targetCount),
       'completedCount': serializer.toJson<int>(completedCount),
       'sessionCount': serializer.toJson<int>(sessionCount),
@@ -6406,6 +7365,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     Value<String?> snapshotUnit = const Value.absent(),
     Value<String?> snapshotItemIconKey = const Value.absent(),
     Value<String?> snapshotItemColorToken = const Value.absent(),
+    Value<String?> itemTitleSnapshot = const Value.absent(),
+    Value<String?> categoryNameSnapshot = const Value.absent(),
+    Value<String?> iconKeySnapshot = const Value.absent(),
+    Value<String?> colorTokenSnapshot = const Value.absent(),
+    Value<String?> unitSnapshot = const Value.absent(),
+    Value<String?> trackerTypeSnapshot = const Value.absent(),
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     Value<int?> targetCount = const Value.absent(),
     int? completedCount,
     int? sessionCount,
@@ -6451,6 +7418,24 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     snapshotItemColorToken: snapshotItemColorToken.present
         ? snapshotItemColorToken.value
         : this.snapshotItemColorToken,
+    itemTitleSnapshot: itemTitleSnapshot.present
+        ? itemTitleSnapshot.value
+        : this.itemTitleSnapshot,
+    categoryNameSnapshot: categoryNameSnapshot.present
+        ? categoryNameSnapshot.value
+        : this.categoryNameSnapshot,
+    iconKeySnapshot: iconKeySnapshot.present
+        ? iconKeySnapshot.value
+        : this.iconKeySnapshot,
+    colorTokenSnapshot: colorTokenSnapshot.present
+        ? colorTokenSnapshot.value
+        : this.colorTokenSnapshot,
+    unitSnapshot: unitSnapshot.present ? unitSnapshot.value : this.unitSnapshot,
+    trackerTypeSnapshot: trackerTypeSnapshot.present
+        ? trackerTypeSnapshot.value
+        : this.trackerTypeSnapshot,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     targetCount: targetCount.present ? targetCount.value : this.targetCount,
     completedCount: completedCount ?? this.completedCount,
     sessionCount: sessionCount ?? this.sessionCount,
@@ -6502,6 +7487,28 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       snapshotItemColorToken: data.snapshotItemColorToken.present
           ? data.snapshotItemColorToken.value
           : this.snapshotItemColorToken,
+      itemTitleSnapshot: data.itemTitleSnapshot.present
+          ? data.itemTitleSnapshot.value
+          : this.itemTitleSnapshot,
+      categoryNameSnapshot: data.categoryNameSnapshot.present
+          ? data.categoryNameSnapshot.value
+          : this.categoryNameSnapshot,
+      iconKeySnapshot: data.iconKeySnapshot.present
+          ? data.iconKeySnapshot.value
+          : this.iconKeySnapshot,
+      colorTokenSnapshot: data.colorTokenSnapshot.present
+          ? data.colorTokenSnapshot.value
+          : this.colorTokenSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      trackerTypeSnapshot: data.trackerTypeSnapshot.present
+          ? data.trackerTypeSnapshot.value
+          : this.trackerTypeSnapshot,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       targetCount: data.targetCount.present
           ? data.targetCount.value
           : this.targetCount,
@@ -6540,6 +7547,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('targetCount: $targetCount, ')
           ..write('completedCount: $completedCount, ')
           ..write('sessionCount: $sessionCount, ')
@@ -6570,6 +7585,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     targetCount,
     completedCount,
     sessionCount,
@@ -6599,6 +7622,14 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           other.snapshotUnit == this.snapshotUnit &&
           other.snapshotItemIconKey == this.snapshotItemIconKey &&
           other.snapshotItemColorToken == this.snapshotItemColorToken &&
+          other.itemTitleSnapshot == this.itemTitleSnapshot &&
+          other.categoryNameSnapshot == this.categoryNameSnapshot &&
+          other.iconKeySnapshot == this.iconKeySnapshot &&
+          other.colorTokenSnapshot == this.colorTokenSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.trackerTypeSnapshot == this.trackerTypeSnapshot &&
+          other.loggedAt == this.loggedAt &&
+          other.completedAt == this.completedAt &&
           other.targetCount == this.targetCount &&
           other.completedCount == this.completedCount &&
           other.sessionCount == this.sessionCount &&
@@ -6626,6 +7657,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
   final Value<String?> snapshotUnit;
   final Value<String?> snapshotItemIconKey;
   final Value<String?> snapshotItemColorToken;
+  final Value<String?> itemTitleSnapshot;
+  final Value<String?> categoryNameSnapshot;
+  final Value<String?> iconKeySnapshot;
+  final Value<String?> colorTokenSnapshot;
+  final Value<String?> unitSnapshot;
+  final Value<String?> trackerTypeSnapshot;
+  final Value<DateTime?> loggedAt;
+  final Value<DateTime?> completedAt;
   final Value<int?> targetCount;
   final Value<int> completedCount;
   final Value<int> sessionCount;
@@ -6652,6 +7691,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.targetCount = const Value.absent(),
     this.completedCount = const Value.absent(),
     this.sessionCount = const Value.absent(),
@@ -6679,6 +7726,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.targetCount = const Value.absent(),
     this.completedCount = const Value.absent(),
     this.sessionCount = const Value.absent(),
@@ -6710,6 +7765,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Expression<String>? snapshotUnit,
     Expression<String>? snapshotItemIconKey,
     Expression<String>? snapshotItemColorToken,
+    Expression<String>? itemTitleSnapshot,
+    Expression<String>? categoryNameSnapshot,
+    Expression<String>? iconKeySnapshot,
+    Expression<String>? colorTokenSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<String>? trackerTypeSnapshot,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? completedAt,
     Expression<int>? targetCount,
     Expression<int>? completedCount,
     Expression<int>? sessionCount,
@@ -6746,6 +7809,17 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
         'snapshot_item_icon_key': snapshotItemIconKey,
       if (snapshotItemColorToken != null)
         'snapshot_item_color_token': snapshotItemColorToken,
+      if (itemTitleSnapshot != null) 'item_title_snapshot': itemTitleSnapshot,
+      if (categoryNameSnapshot != null)
+        'category_name_snapshot': categoryNameSnapshot,
+      if (iconKeySnapshot != null) 'icon_key_snapshot': iconKeySnapshot,
+      if (colorTokenSnapshot != null)
+        'color_token_snapshot': colorTokenSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (trackerTypeSnapshot != null)
+        'tracker_type_snapshot': trackerTypeSnapshot,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (targetCount != null) 'target_count': targetCount,
       if (completedCount != null) 'completed_count': completedCount,
       if (sessionCount != null) 'session_count': sessionCount,
@@ -6775,6 +7849,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Value<String?>? snapshotUnit,
     Value<String?>? snapshotItemIconKey,
     Value<String?>? snapshotItemColorToken,
+    Value<String?>? itemTitleSnapshot,
+    Value<String?>? categoryNameSnapshot,
+    Value<String?>? iconKeySnapshot,
+    Value<String?>? colorTokenSnapshot,
+    Value<String?>? unitSnapshot,
+    Value<String?>? trackerTypeSnapshot,
+    Value<DateTime?>? loggedAt,
+    Value<DateTime?>? completedAt,
     Value<int?>? targetCount,
     Value<int>? completedCount,
     Value<int>? sessionCount,
@@ -6808,6 +7890,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       snapshotItemIconKey: snapshotItemIconKey ?? this.snapshotItemIconKey,
       snapshotItemColorToken:
           snapshotItemColorToken ?? this.snapshotItemColorToken,
+      itemTitleSnapshot: itemTitleSnapshot ?? this.itemTitleSnapshot,
+      categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+      iconKeySnapshot: iconKeySnapshot ?? this.iconKeySnapshot,
+      colorTokenSnapshot: colorTokenSnapshot ?? this.colorTokenSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      trackerTypeSnapshot: trackerTypeSnapshot ?? this.trackerTypeSnapshot,
+      loggedAt: loggedAt ?? this.loggedAt,
+      completedAt: completedAt ?? this.completedAt,
       targetCount: targetCount ?? this.targetCount,
       completedCount: completedCount ?? this.completedCount,
       sessionCount: sessionCount ?? this.sessionCount,
@@ -6889,6 +7979,34 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
         snapshotItemColorToken.value,
       );
     }
+    if (itemTitleSnapshot.present) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot.value);
+    }
+    if (categoryNameSnapshot.present) {
+      map['category_name_snapshot'] = Variable<String>(
+        categoryNameSnapshot.value,
+      );
+    }
+    if (iconKeySnapshot.present) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot.value);
+    }
+    if (colorTokenSnapshot.present) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot.value);
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (trackerTypeSnapshot.present) {
+      map['tracker_type_snapshot'] = Variable<String>(
+        trackerTypeSnapshot.value,
+      );
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (targetCount.present) {
       map['target_count'] = Variable<int>(targetCount.value);
     }
@@ -6938,6 +8056,14 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('targetCount: $targetCount, ')
           ..write('completedCount: $completedCount, ')
           ..write('sessionCount: $sessionCount, ')
@@ -7134,6 +8260,106 @@ class $ReadingLogsTable extends ReadingLogs
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _itemTitleSnapshotMeta = const VerificationMeta(
+    'itemTitleSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> itemTitleSnapshot =
+      GeneratedColumn<String>(
+        'item_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _categoryNameSnapshotMeta =
+      const VerificationMeta('categoryNameSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryNameSnapshot =
+      GeneratedColumn<String>(
+        'category_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _iconKeySnapshotMeta = const VerificationMeta(
+    'iconKeySnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> iconKeySnapshot = GeneratedColumn<String>(
+    'icon_key_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorTokenSnapshotMeta =
+      const VerificationMeta('colorTokenSnapshot');
+  @override
+  late final GeneratedColumn<String> colorTokenSnapshot =
+      GeneratedColumn<String>(
+        'color_token_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _targetValueSnapshotMeta =
+      const VerificationMeta('targetValueSnapshot');
+  @override
+  late final GeneratedColumn<double> targetValueSnapshot =
+      GeneratedColumn<double>(
+        'target_value_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackerTypeSnapshotMeta =
+      const VerificationMeta('trackerTypeSnapshot');
+  @override
+  late final GeneratedColumn<String> trackerTypeSnapshot =
+      GeneratedColumn<String>(
+        'tracker_type_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _readingTypeMeta = const VerificationMeta(
     'readingType',
   );
@@ -7295,6 +8521,15 @@ class $ReadingLogsTable extends ReadingLogs
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    targetValueSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     readingType,
     targetValue,
     completedValue,
@@ -7453,6 +8688,84 @@ class $ReadingLogsTable extends ReadingLogs
         snapshotItemColorToken.isAcceptableOrUnknown(
           data['snapshot_item_color_token']!,
           _snapshotItemColorTokenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('item_title_snapshot')) {
+      context.handle(
+        _itemTitleSnapshotMeta,
+        itemTitleSnapshot.isAcceptableOrUnknown(
+          data['item_title_snapshot']!,
+          _itemTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_name_snapshot')) {
+      context.handle(
+        _categoryNameSnapshotMeta,
+        categoryNameSnapshot.isAcceptableOrUnknown(
+          data['category_name_snapshot']!,
+          _categoryNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_key_snapshot')) {
+      context.handle(
+        _iconKeySnapshotMeta,
+        iconKeySnapshot.isAcceptableOrUnknown(
+          data['icon_key_snapshot']!,
+          _iconKeySnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_token_snapshot')) {
+      context.handle(
+        _colorTokenSnapshotMeta,
+        colorTokenSnapshot.isAcceptableOrUnknown(
+          data['color_token_snapshot']!,
+          _colorTokenSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_value_snapshot')) {
+      context.handle(
+        _targetValueSnapshotMeta,
+        targetValueSnapshot.isAcceptableOrUnknown(
+          data['target_value_snapshot']!,
+          _targetValueSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tracker_type_snapshot')) {
+      context.handle(
+        _trackerTypeSnapshotMeta,
+        trackerTypeSnapshot.isAcceptableOrUnknown(
+          data['tracker_type_snapshot']!,
+          _trackerTypeSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
         ),
       );
     }
@@ -7629,6 +8942,42 @@ class $ReadingLogsTable extends ReadingLogs
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_color_token'],
       ),
+      itemTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_title_snapshot'],
+      ),
+      categoryNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_snapshot'],
+      ),
+      iconKeySnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key_snapshot'],
+      ),
+      colorTokenSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token_snapshot'],
+      ),
+      targetValueSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target_value_snapshot'],
+      ),
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      ),
+      trackerTypeSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_type_snapshot'],
+      ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       readingType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reading_type'],
@@ -7707,6 +9056,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
   final String? snapshotUnit;
   final String? snapshotItemIconKey;
   final String? snapshotItemColorToken;
+  final String? itemTitleSnapshot;
+  final String? categoryNameSnapshot;
+  final String? iconKeySnapshot;
+  final String? colorTokenSnapshot;
+  final double? targetValueSnapshot;
+  final String? unitSnapshot;
+  final String? trackerTypeSnapshot;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
   final String readingType;
   final double? targetValue;
   final double completedValue;
@@ -7737,6 +9095,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     this.snapshotUnit,
     this.snapshotItemIconKey,
     this.snapshotItemColorToken,
+    this.itemTitleSnapshot,
+    this.categoryNameSnapshot,
+    this.iconKeySnapshot,
+    this.colorTokenSnapshot,
+    this.targetValueSnapshot,
+    this.unitSnapshot,
+    this.trackerTypeSnapshot,
+    this.loggedAt,
+    this.completedAt,
     required this.readingType,
     this.targetValue,
     required this.completedValue,
@@ -7807,6 +9174,33 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       map['snapshot_item_color_token'] = Variable<String>(
         snapshotItemColorToken,
       );
+    }
+    if (!nullToAbsent || itemTitleSnapshot != null) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot);
+    }
+    if (!nullToAbsent || categoryNameSnapshot != null) {
+      map['category_name_snapshot'] = Variable<String>(categoryNameSnapshot);
+    }
+    if (!nullToAbsent || iconKeySnapshot != null) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot);
+    }
+    if (!nullToAbsent || colorTokenSnapshot != null) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot);
+    }
+    if (!nullToAbsent || targetValueSnapshot != null) {
+      map['target_value_snapshot'] = Variable<double>(targetValueSnapshot);
+    }
+    if (!nullToAbsent || unitSnapshot != null) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    }
+    if (!nullToAbsent || trackerTypeSnapshot != null) {
+      map['tracker_type_snapshot'] = Variable<String>(trackerTypeSnapshot);
+    }
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
     }
     map['reading_type'] = Variable<String>(readingType);
     if (!nullToAbsent || targetValue != null) {
@@ -7883,6 +9277,33 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       snapshotItemColorToken: snapshotItemColorToken == null && nullToAbsent
           ? const Value.absent()
           : Value(snapshotItemColorToken),
+      itemTitleSnapshot: itemTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemTitleSnapshot),
+      categoryNameSnapshot: categoryNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryNameSnapshot),
+      iconKeySnapshot: iconKeySnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKeySnapshot),
+      colorTokenSnapshot: colorTokenSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorTokenSnapshot),
+      targetValueSnapshot: targetValueSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetValueSnapshot),
+      unitSnapshot: unitSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitSnapshot),
+      trackerTypeSnapshot: trackerTypeSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackerTypeSnapshot),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       readingType: Value(readingType),
       targetValue: targetValue == null && nullToAbsent
           ? const Value.absent()
@@ -7953,6 +9374,25 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       snapshotItemColorToken: serializer.fromJson<String?>(
         json['snapshotItemColorToken'],
       ),
+      itemTitleSnapshot: serializer.fromJson<String?>(
+        json['itemTitleSnapshot'],
+      ),
+      categoryNameSnapshot: serializer.fromJson<String?>(
+        json['categoryNameSnapshot'],
+      ),
+      iconKeySnapshot: serializer.fromJson<String?>(json['iconKeySnapshot']),
+      colorTokenSnapshot: serializer.fromJson<String?>(
+        json['colorTokenSnapshot'],
+      ),
+      targetValueSnapshot: serializer.fromJson<double?>(
+        json['targetValueSnapshot'],
+      ),
+      unitSnapshot: serializer.fromJson<String?>(json['unitSnapshot']),
+      trackerTypeSnapshot: serializer.fromJson<String?>(
+        json['trackerTypeSnapshot'],
+      ),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       readingType: serializer.fromJson<String>(json['readingType']),
       targetValue: serializer.fromJson<double?>(json['targetValue']),
       completedValue: serializer.fromJson<double>(json['completedValue']),
@@ -8000,6 +9440,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       'snapshotItemColorToken': serializer.toJson<String?>(
         snapshotItemColorToken,
       ),
+      'itemTitleSnapshot': serializer.toJson<String?>(itemTitleSnapshot),
+      'categoryNameSnapshot': serializer.toJson<String?>(categoryNameSnapshot),
+      'iconKeySnapshot': serializer.toJson<String?>(iconKeySnapshot),
+      'colorTokenSnapshot': serializer.toJson<String?>(colorTokenSnapshot),
+      'targetValueSnapshot': serializer.toJson<double?>(targetValueSnapshot),
+      'unitSnapshot': serializer.toJson<String?>(unitSnapshot),
+      'trackerTypeSnapshot': serializer.toJson<String?>(trackerTypeSnapshot),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'readingType': serializer.toJson<String>(readingType),
       'targetValue': serializer.toJson<double?>(targetValue),
       'completedValue': serializer.toJson<double>(completedValue),
@@ -8033,6 +9482,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     Value<String?> snapshotUnit = const Value.absent(),
     Value<String?> snapshotItemIconKey = const Value.absent(),
     Value<String?> snapshotItemColorToken = const Value.absent(),
+    Value<String?> itemTitleSnapshot = const Value.absent(),
+    Value<String?> categoryNameSnapshot = const Value.absent(),
+    Value<String?> iconKeySnapshot = const Value.absent(),
+    Value<String?> colorTokenSnapshot = const Value.absent(),
+    Value<double?> targetValueSnapshot = const Value.absent(),
+    Value<String?> unitSnapshot = const Value.absent(),
+    Value<String?> trackerTypeSnapshot = const Value.absent(),
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     String? readingType,
     Value<double?> targetValue = const Value.absent(),
     double? completedValue,
@@ -8083,6 +9541,27 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     snapshotItemColorToken: snapshotItemColorToken.present
         ? snapshotItemColorToken.value
         : this.snapshotItemColorToken,
+    itemTitleSnapshot: itemTitleSnapshot.present
+        ? itemTitleSnapshot.value
+        : this.itemTitleSnapshot,
+    categoryNameSnapshot: categoryNameSnapshot.present
+        ? categoryNameSnapshot.value
+        : this.categoryNameSnapshot,
+    iconKeySnapshot: iconKeySnapshot.present
+        ? iconKeySnapshot.value
+        : this.iconKeySnapshot,
+    colorTokenSnapshot: colorTokenSnapshot.present
+        ? colorTokenSnapshot.value
+        : this.colorTokenSnapshot,
+    targetValueSnapshot: targetValueSnapshot.present
+        ? targetValueSnapshot.value
+        : this.targetValueSnapshot,
+    unitSnapshot: unitSnapshot.present ? unitSnapshot.value : this.unitSnapshot,
+    trackerTypeSnapshot: trackerTypeSnapshot.present
+        ? trackerTypeSnapshot.value
+        : this.trackerTypeSnapshot,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     readingType: readingType ?? this.readingType,
     targetValue: targetValue.present ? targetValue.value : this.targetValue,
     completedValue: completedValue ?? this.completedValue,
@@ -8143,6 +9622,31 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       snapshotItemColorToken: data.snapshotItemColorToken.present
           ? data.snapshotItemColorToken.value
           : this.snapshotItemColorToken,
+      itemTitleSnapshot: data.itemTitleSnapshot.present
+          ? data.itemTitleSnapshot.value
+          : this.itemTitleSnapshot,
+      categoryNameSnapshot: data.categoryNameSnapshot.present
+          ? data.categoryNameSnapshot.value
+          : this.categoryNameSnapshot,
+      iconKeySnapshot: data.iconKeySnapshot.present
+          ? data.iconKeySnapshot.value
+          : this.iconKeySnapshot,
+      colorTokenSnapshot: data.colorTokenSnapshot.present
+          ? data.colorTokenSnapshot.value
+          : this.colorTokenSnapshot,
+      targetValueSnapshot: data.targetValueSnapshot.present
+          ? data.targetValueSnapshot.value
+          : this.targetValueSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      trackerTypeSnapshot: data.trackerTypeSnapshot.present
+          ? data.trackerTypeSnapshot.value
+          : this.trackerTypeSnapshot,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       readingType: data.readingType.present
           ? data.readingType.value
           : this.readingType,
@@ -8194,6 +9698,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('targetValueSnapshot: $targetValueSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('readingType: $readingType, ')
           ..write('targetValue: $targetValue, ')
           ..write('completedValue: $completedValue, ')
@@ -8229,6 +9742,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    targetValueSnapshot,
+    unitSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     readingType,
     targetValue,
     completedValue,
@@ -8263,6 +9785,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           other.snapshotUnit == this.snapshotUnit &&
           other.snapshotItemIconKey == this.snapshotItemIconKey &&
           other.snapshotItemColorToken == this.snapshotItemColorToken &&
+          other.itemTitleSnapshot == this.itemTitleSnapshot &&
+          other.categoryNameSnapshot == this.categoryNameSnapshot &&
+          other.iconKeySnapshot == this.iconKeySnapshot &&
+          other.colorTokenSnapshot == this.colorTokenSnapshot &&
+          other.targetValueSnapshot == this.targetValueSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.trackerTypeSnapshot == this.trackerTypeSnapshot &&
+          other.loggedAt == this.loggedAt &&
+          other.completedAt == this.completedAt &&
           other.readingType == this.readingType &&
           other.targetValue == this.targetValue &&
           other.completedValue == this.completedValue &&
@@ -8295,6 +9826,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
   final Value<String?> snapshotUnit;
   final Value<String?> snapshotItemIconKey;
   final Value<String?> snapshotItemColorToken;
+  final Value<String?> itemTitleSnapshot;
+  final Value<String?> categoryNameSnapshot;
+  final Value<String?> iconKeySnapshot;
+  final Value<String?> colorTokenSnapshot;
+  final Value<double?> targetValueSnapshot;
+  final Value<String?> unitSnapshot;
+  final Value<String?> trackerTypeSnapshot;
+  final Value<DateTime?> loggedAt;
+  final Value<DateTime?> completedAt;
   final Value<String> readingType;
   final Value<double?> targetValue;
   final Value<double> completedValue;
@@ -8326,6 +9866,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.targetValueSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.readingType = const Value.absent(),
     this.targetValue = const Value.absent(),
     this.completedValue = const Value.absent(),
@@ -8358,6 +9907,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.targetValueSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.readingType = const Value.absent(),
     this.targetValue = const Value.absent(),
     this.completedValue = const Value.absent(),
@@ -8394,6 +9952,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Expression<String>? snapshotUnit,
     Expression<String>? snapshotItemIconKey,
     Expression<String>? snapshotItemColorToken,
+    Expression<String>? itemTitleSnapshot,
+    Expression<String>? categoryNameSnapshot,
+    Expression<String>? iconKeySnapshot,
+    Expression<String>? colorTokenSnapshot,
+    Expression<double>? targetValueSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<String>? trackerTypeSnapshot,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? completedAt,
     Expression<String>? readingType,
     Expression<double>? targetValue,
     Expression<double>? completedValue,
@@ -8435,6 +10002,19 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
         'snapshot_item_icon_key': snapshotItemIconKey,
       if (snapshotItemColorToken != null)
         'snapshot_item_color_token': snapshotItemColorToken,
+      if (itemTitleSnapshot != null) 'item_title_snapshot': itemTitleSnapshot,
+      if (categoryNameSnapshot != null)
+        'category_name_snapshot': categoryNameSnapshot,
+      if (iconKeySnapshot != null) 'icon_key_snapshot': iconKeySnapshot,
+      if (colorTokenSnapshot != null)
+        'color_token_snapshot': colorTokenSnapshot,
+      if (targetValueSnapshot != null)
+        'target_value_snapshot': targetValueSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (trackerTypeSnapshot != null)
+        'tracker_type_snapshot': trackerTypeSnapshot,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (readingType != null) 'reading_type': readingType,
       if (targetValue != null) 'target_value': targetValue,
       if (completedValue != null) 'completed_value': completedValue,
@@ -8469,6 +10049,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Value<String?>? snapshotUnit,
     Value<String?>? snapshotItemIconKey,
     Value<String?>? snapshotItemColorToken,
+    Value<String?>? itemTitleSnapshot,
+    Value<String?>? categoryNameSnapshot,
+    Value<String?>? iconKeySnapshot,
+    Value<String?>? colorTokenSnapshot,
+    Value<double?>? targetValueSnapshot,
+    Value<String?>? unitSnapshot,
+    Value<String?>? trackerTypeSnapshot,
+    Value<DateTime?>? loggedAt,
+    Value<DateTime?>? completedAt,
     Value<String>? readingType,
     Value<double?>? targetValue,
     Value<double>? completedValue,
@@ -8507,6 +10096,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       snapshotItemIconKey: snapshotItemIconKey ?? this.snapshotItemIconKey,
       snapshotItemColorToken:
           snapshotItemColorToken ?? this.snapshotItemColorToken,
+      itemTitleSnapshot: itemTitleSnapshot ?? this.itemTitleSnapshot,
+      categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+      iconKeySnapshot: iconKeySnapshot ?? this.iconKeySnapshot,
+      colorTokenSnapshot: colorTokenSnapshot ?? this.colorTokenSnapshot,
+      targetValueSnapshot: targetValueSnapshot ?? this.targetValueSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      trackerTypeSnapshot: trackerTypeSnapshot ?? this.trackerTypeSnapshot,
+      loggedAt: loggedAt ?? this.loggedAt,
+      completedAt: completedAt ?? this.completedAt,
       readingType: readingType ?? this.readingType,
       targetValue: targetValue ?? this.targetValue,
       completedValue: completedValue ?? this.completedValue,
@@ -8593,6 +10191,39 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
         snapshotItemColorToken.value,
       );
     }
+    if (itemTitleSnapshot.present) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot.value);
+    }
+    if (categoryNameSnapshot.present) {
+      map['category_name_snapshot'] = Variable<String>(
+        categoryNameSnapshot.value,
+      );
+    }
+    if (iconKeySnapshot.present) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot.value);
+    }
+    if (colorTokenSnapshot.present) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot.value);
+    }
+    if (targetValueSnapshot.present) {
+      map['target_value_snapshot'] = Variable<double>(
+        targetValueSnapshot.value,
+      );
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (trackerTypeSnapshot.present) {
+      map['tracker_type_snapshot'] = Variable<String>(
+        trackerTypeSnapshot.value,
+      );
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (readingType.present) {
       map['reading_type'] = Variable<String>(readingType.value);
     }
@@ -8657,6 +10288,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('targetValueSnapshot: $targetValueSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('readingType: $readingType, ')
           ..write('targetValue: $targetValue, ')
           ..write('completedValue: $completedValue, ')
@@ -8858,6 +10498,84 @@ class $GunahLogsTable extends GunahLogs
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _itemTitleSnapshotMeta = const VerificationMeta(
+    'itemTitleSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> itemTitleSnapshot =
+      GeneratedColumn<String>(
+        'item_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _categoryNameSnapshotMeta =
+      const VerificationMeta('categoryNameSnapshot');
+  @override
+  late final GeneratedColumn<String> categoryNameSnapshot =
+      GeneratedColumn<String>(
+        'category_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _iconKeySnapshotMeta = const VerificationMeta(
+    'iconKeySnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> iconKeySnapshot = GeneratedColumn<String>(
+    'icon_key_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorTokenSnapshotMeta =
+      const VerificationMeta('colorTokenSnapshot');
+  @override
+  late final GeneratedColumn<String> colorTokenSnapshot =
+      GeneratedColumn<String>(
+        'color_token_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trackerTypeSnapshotMeta =
+      const VerificationMeta('trackerTypeSnapshot');
+  @override
+  late final GeneratedColumn<String> trackerTypeSnapshot =
+      GeneratedColumn<String>(
+        'tracker_type_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -8966,6 +10684,13 @@ class $GunahLogsTable extends GunahLogs
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     status,
     resistanceCount,
     note,
@@ -9122,6 +10847,66 @@ class $GunahLogsTable extends GunahLogs
         ),
       );
     }
+    if (data.containsKey('item_title_snapshot')) {
+      context.handle(
+        _itemTitleSnapshotMeta,
+        itemTitleSnapshot.isAcceptableOrUnknown(
+          data['item_title_snapshot']!,
+          _itemTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_name_snapshot')) {
+      context.handle(
+        _categoryNameSnapshotMeta,
+        categoryNameSnapshot.isAcceptableOrUnknown(
+          data['category_name_snapshot']!,
+          _categoryNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('icon_key_snapshot')) {
+      context.handle(
+        _iconKeySnapshotMeta,
+        iconKeySnapshot.isAcceptableOrUnknown(
+          data['icon_key_snapshot']!,
+          _iconKeySnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color_token_snapshot')) {
+      context.handle(
+        _colorTokenSnapshotMeta,
+        colorTokenSnapshot.isAcceptableOrUnknown(
+          data['color_token_snapshot']!,
+          _colorTokenSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tracker_type_snapshot')) {
+      context.handle(
+        _trackerTypeSnapshotMeta,
+        trackerTypeSnapshot.isAcceptableOrUnknown(
+          data['tracker_type_snapshot']!,
+          _trackerTypeSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -9250,6 +11035,34 @@ class $GunahLogsTable extends GunahLogs
         DriftSqlType.string,
         data['${effectivePrefix}snapshot_item_color_token'],
       ),
+      itemTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_title_snapshot'],
+      ),
+      categoryNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name_snapshot'],
+      ),
+      iconKeySnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key_snapshot'],
+      ),
+      colorTokenSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token_snapshot'],
+      ),
+      trackerTypeSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tracker_type_snapshot'],
+      ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -9308,6 +11121,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
   final String? snapshotUnit;
   final String? snapshotItemIconKey;
   final String? snapshotItemColorToken;
+  final String? itemTitleSnapshot;
+  final String? categoryNameSnapshot;
+  final String? iconKeySnapshot;
+  final String? colorTokenSnapshot;
+  final String? trackerTypeSnapshot;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
   final String status;
   final int? resistanceCount;
   final String? note;
@@ -9333,6 +11153,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     this.snapshotUnit,
     this.snapshotItemIconKey,
     this.snapshotItemColorToken,
+    this.itemTitleSnapshot,
+    this.categoryNameSnapshot,
+    this.iconKeySnapshot,
+    this.colorTokenSnapshot,
+    this.trackerTypeSnapshot,
+    this.loggedAt,
+    this.completedAt,
     required this.status,
     this.resistanceCount,
     this.note,
@@ -9399,6 +11226,27 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
         snapshotItemColorToken,
       );
     }
+    if (!nullToAbsent || itemTitleSnapshot != null) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot);
+    }
+    if (!nullToAbsent || categoryNameSnapshot != null) {
+      map['category_name_snapshot'] = Variable<String>(categoryNameSnapshot);
+    }
+    if (!nullToAbsent || iconKeySnapshot != null) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot);
+    }
+    if (!nullToAbsent || colorTokenSnapshot != null) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot);
+    }
+    if (!nullToAbsent || trackerTypeSnapshot != null) {
+      map['tracker_type_snapshot'] = Variable<String>(trackerTypeSnapshot);
+    }
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || resistanceCount != null) {
       map['resistance_count'] = Variable<int>(resistanceCount);
@@ -9461,6 +11309,27 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       snapshotItemColorToken: snapshotItemColorToken == null && nullToAbsent
           ? const Value.absent()
           : Value(snapshotItemColorToken),
+      itemTitleSnapshot: itemTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemTitleSnapshot),
+      categoryNameSnapshot: categoryNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryNameSnapshot),
+      iconKeySnapshot: iconKeySnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKeySnapshot),
+      colorTokenSnapshot: colorTokenSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorTokenSnapshot),
+      trackerTypeSnapshot: trackerTypeSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackerTypeSnapshot),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       status: Value(status),
       resistanceCount: resistanceCount == null && nullToAbsent
           ? const Value.absent()
@@ -9518,6 +11387,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       snapshotItemColorToken: serializer.fromJson<String?>(
         json['snapshotItemColorToken'],
       ),
+      itemTitleSnapshot: serializer.fromJson<String?>(
+        json['itemTitleSnapshot'],
+      ),
+      categoryNameSnapshot: serializer.fromJson<String?>(
+        json['categoryNameSnapshot'],
+      ),
+      iconKeySnapshot: serializer.fromJson<String?>(json['iconKeySnapshot']),
+      colorTokenSnapshot: serializer.fromJson<String?>(
+        json['colorTokenSnapshot'],
+      ),
+      trackerTypeSnapshot: serializer.fromJson<String?>(
+        json['trackerTypeSnapshot'],
+      ),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       status: serializer.fromJson<String>(json['status']),
       resistanceCount: serializer.fromJson<int?>(json['resistanceCount']),
       note: serializer.fromJson<String?>(json['note']),
@@ -9560,6 +11444,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       'snapshotItemColorToken': serializer.toJson<String?>(
         snapshotItemColorToken,
       ),
+      'itemTitleSnapshot': serializer.toJson<String?>(itemTitleSnapshot),
+      'categoryNameSnapshot': serializer.toJson<String?>(categoryNameSnapshot),
+      'iconKeySnapshot': serializer.toJson<String?>(iconKeySnapshot),
+      'colorTokenSnapshot': serializer.toJson<String?>(colorTokenSnapshot),
+      'trackerTypeSnapshot': serializer.toJson<String?>(trackerTypeSnapshot),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'status': serializer.toJson<String>(status),
       'resistanceCount': serializer.toJson<int?>(resistanceCount),
       'note': serializer.toJson<String?>(note),
@@ -9588,6 +11479,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     Value<String?> snapshotUnit = const Value.absent(),
     Value<String?> snapshotItemIconKey = const Value.absent(),
     Value<String?> snapshotItemColorToken = const Value.absent(),
+    Value<String?> itemTitleSnapshot = const Value.absent(),
+    Value<String?> categoryNameSnapshot = const Value.absent(),
+    Value<String?> iconKeySnapshot = const Value.absent(),
+    Value<String?> colorTokenSnapshot = const Value.absent(),
+    Value<String?> trackerTypeSnapshot = const Value.absent(),
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
     String? status,
     Value<int?> resistanceCount = const Value.absent(),
     Value<String?> note = const Value.absent(),
@@ -9633,6 +11531,23 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     snapshotItemColorToken: snapshotItemColorToken.present
         ? snapshotItemColorToken.value
         : this.snapshotItemColorToken,
+    itemTitleSnapshot: itemTitleSnapshot.present
+        ? itemTitleSnapshot.value
+        : this.itemTitleSnapshot,
+    categoryNameSnapshot: categoryNameSnapshot.present
+        ? categoryNameSnapshot.value
+        : this.categoryNameSnapshot,
+    iconKeySnapshot: iconKeySnapshot.present
+        ? iconKeySnapshot.value
+        : this.iconKeySnapshot,
+    colorTokenSnapshot: colorTokenSnapshot.present
+        ? colorTokenSnapshot.value
+        : this.colorTokenSnapshot,
+    trackerTypeSnapshot: trackerTypeSnapshot.present
+        ? trackerTypeSnapshot.value
+        : this.trackerTypeSnapshot,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     status: status ?? this.status,
     resistanceCount: resistanceCount.present
         ? resistanceCount.value
@@ -9686,6 +11601,25 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       snapshotItemColorToken: data.snapshotItemColorToken.present
           ? data.snapshotItemColorToken.value
           : this.snapshotItemColorToken,
+      itemTitleSnapshot: data.itemTitleSnapshot.present
+          ? data.itemTitleSnapshot.value
+          : this.itemTitleSnapshot,
+      categoryNameSnapshot: data.categoryNameSnapshot.present
+          ? data.categoryNameSnapshot.value
+          : this.categoryNameSnapshot,
+      iconKeySnapshot: data.iconKeySnapshot.present
+          ? data.iconKeySnapshot.value
+          : this.iconKeySnapshot,
+      colorTokenSnapshot: data.colorTokenSnapshot.present
+          ? data.colorTokenSnapshot.value
+          : this.colorTokenSnapshot,
+      trackerTypeSnapshot: data.trackerTypeSnapshot.present
+          ? data.trackerTypeSnapshot.value
+          : this.trackerTypeSnapshot,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       status: data.status.present ? data.status.value : this.status,
       resistanceCount: data.resistanceCount.present
           ? data.resistanceCount.value
@@ -9720,6 +11654,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('status: $status, ')
           ..write('resistanceCount: $resistanceCount, ')
           ..write('note: $note, ')
@@ -9750,6 +11691,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     snapshotUnit,
     snapshotItemIconKey,
     snapshotItemColorToken,
+    itemTitleSnapshot,
+    categoryNameSnapshot,
+    iconKeySnapshot,
+    colorTokenSnapshot,
+    trackerTypeSnapshot,
+    loggedAt,
+    completedAt,
     status,
     resistanceCount,
     note,
@@ -9779,6 +11727,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           other.snapshotUnit == this.snapshotUnit &&
           other.snapshotItemIconKey == this.snapshotItemIconKey &&
           other.snapshotItemColorToken == this.snapshotItemColorToken &&
+          other.itemTitleSnapshot == this.itemTitleSnapshot &&
+          other.categoryNameSnapshot == this.categoryNameSnapshot &&
+          other.iconKeySnapshot == this.iconKeySnapshot &&
+          other.colorTokenSnapshot == this.colorTokenSnapshot &&
+          other.trackerTypeSnapshot == this.trackerTypeSnapshot &&
+          other.loggedAt == this.loggedAt &&
+          other.completedAt == this.completedAt &&
           other.status == this.status &&
           other.resistanceCount == this.resistanceCount &&
           other.note == this.note &&
@@ -9806,6 +11761,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
   final Value<String?> snapshotUnit;
   final Value<String?> snapshotItemIconKey;
   final Value<String?> snapshotItemColorToken;
+  final Value<String?> itemTitleSnapshot;
+  final Value<String?> categoryNameSnapshot;
+  final Value<String?> iconKeySnapshot;
+  final Value<String?> colorTokenSnapshot;
+  final Value<String?> trackerTypeSnapshot;
+  final Value<DateTime?> loggedAt;
+  final Value<DateTime?> completedAt;
   final Value<String> status;
   final Value<int?> resistanceCount;
   final Value<String?> note;
@@ -9832,6 +11794,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.resistanceCount = const Value.absent(),
     this.note = const Value.absent(),
@@ -9859,6 +11828,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.snapshotUnit = const Value.absent(),
     this.snapshotItemIconKey = const Value.absent(),
     this.snapshotItemColorToken = const Value.absent(),
+    this.itemTitleSnapshot = const Value.absent(),
+    this.categoryNameSnapshot = const Value.absent(),
+    this.iconKeySnapshot = const Value.absent(),
+    this.colorTokenSnapshot = const Value.absent(),
+    this.trackerTypeSnapshot = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.resistanceCount = const Value.absent(),
     this.note = const Value.absent(),
@@ -9890,6 +11866,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Expression<String>? snapshotUnit,
     Expression<String>? snapshotItemIconKey,
     Expression<String>? snapshotItemColorToken,
+    Expression<String>? itemTitleSnapshot,
+    Expression<String>? categoryNameSnapshot,
+    Expression<String>? iconKeySnapshot,
+    Expression<String>? colorTokenSnapshot,
+    Expression<String>? trackerTypeSnapshot,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? completedAt,
     Expression<String>? status,
     Expression<int>? resistanceCount,
     Expression<String>? note,
@@ -9926,6 +11909,16 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
         'snapshot_item_icon_key': snapshotItemIconKey,
       if (snapshotItemColorToken != null)
         'snapshot_item_color_token': snapshotItemColorToken,
+      if (itemTitleSnapshot != null) 'item_title_snapshot': itemTitleSnapshot,
+      if (categoryNameSnapshot != null)
+        'category_name_snapshot': categoryNameSnapshot,
+      if (iconKeySnapshot != null) 'icon_key_snapshot': iconKeySnapshot,
+      if (colorTokenSnapshot != null)
+        'color_token_snapshot': colorTokenSnapshot,
+      if (trackerTypeSnapshot != null)
+        'tracker_type_snapshot': trackerTypeSnapshot,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (completedAt != null) 'completed_at': completedAt,
       if (status != null) 'status': status,
       if (resistanceCount != null) 'resistance_count': resistanceCount,
       if (note != null) 'note': note,
@@ -9955,6 +11948,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Value<String?>? snapshotUnit,
     Value<String?>? snapshotItemIconKey,
     Value<String?>? snapshotItemColorToken,
+    Value<String?>? itemTitleSnapshot,
+    Value<String?>? categoryNameSnapshot,
+    Value<String?>? iconKeySnapshot,
+    Value<String?>? colorTokenSnapshot,
+    Value<String?>? trackerTypeSnapshot,
+    Value<DateTime?>? loggedAt,
+    Value<DateTime?>? completedAt,
     Value<String>? status,
     Value<int?>? resistanceCount,
     Value<String?>? note,
@@ -9988,6 +11988,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       snapshotItemIconKey: snapshotItemIconKey ?? this.snapshotItemIconKey,
       snapshotItemColorToken:
           snapshotItemColorToken ?? this.snapshotItemColorToken,
+      itemTitleSnapshot: itemTitleSnapshot ?? this.itemTitleSnapshot,
+      categoryNameSnapshot: categoryNameSnapshot ?? this.categoryNameSnapshot,
+      iconKeySnapshot: iconKeySnapshot ?? this.iconKeySnapshot,
+      colorTokenSnapshot: colorTokenSnapshot ?? this.colorTokenSnapshot,
+      trackerTypeSnapshot: trackerTypeSnapshot ?? this.trackerTypeSnapshot,
+      loggedAt: loggedAt ?? this.loggedAt,
+      completedAt: completedAt ?? this.completedAt,
       status: status ?? this.status,
       resistanceCount: resistanceCount ?? this.resistanceCount,
       note: note ?? this.note,
@@ -10069,6 +12076,31 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
         snapshotItemColorToken.value,
       );
     }
+    if (itemTitleSnapshot.present) {
+      map['item_title_snapshot'] = Variable<String>(itemTitleSnapshot.value);
+    }
+    if (categoryNameSnapshot.present) {
+      map['category_name_snapshot'] = Variable<String>(
+        categoryNameSnapshot.value,
+      );
+    }
+    if (iconKeySnapshot.present) {
+      map['icon_key_snapshot'] = Variable<String>(iconKeySnapshot.value);
+    }
+    if (colorTokenSnapshot.present) {
+      map['color_token_snapshot'] = Variable<String>(colorTokenSnapshot.value);
+    }
+    if (trackerTypeSnapshot.present) {
+      map['tracker_type_snapshot'] = Variable<String>(
+        trackerTypeSnapshot.value,
+      );
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -10118,6 +12150,13 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
           ..write('snapshotUnit: $snapshotUnit, ')
           ..write('snapshotItemIconKey: $snapshotItemIconKey, ')
           ..write('snapshotItemColorToken: $snapshotItemColorToken, ')
+          ..write('itemTitleSnapshot: $itemTitleSnapshot, ')
+          ..write('categoryNameSnapshot: $categoryNameSnapshot, ')
+          ..write('iconKeySnapshot: $iconKeySnapshot, ')
+          ..write('colorTokenSnapshot: $colorTokenSnapshot, ')
+          ..write('trackerTypeSnapshot: $trackerTypeSnapshot, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('completedAt: $completedAt, ')
           ..write('status: $status, ')
           ..write('resistanceCount: $resistanceCount, ')
           ..write('note: $note, ')
@@ -13687,6 +15726,26 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _syncStatusMeta = const VerificationMeta(
     'syncStatus',
   );
@@ -13727,6 +15786,8 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     prayerName,
     logDate,
     count,
+    loggedAt,
+    note,
     syncStatus,
     createdAt,
     updatedAt,
@@ -13768,6 +15829,18 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
       context.handle(
         _countMeta,
         count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
     if (data.containsKey('sync_status')) {
@@ -13817,6 +15890,14 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
         DriftSqlType.int,
         data['${effectivePrefix}count'],
       )!,
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
       syncStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
@@ -13843,6 +15924,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
   final String prayerName;
   final DateTime logDate;
   final int count;
+  final DateTime? loggedAt;
+  final String? note;
   final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -13851,6 +15934,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     required this.prayerName,
     required this.logDate,
     required this.count,
+    this.loggedAt,
+    this.note,
     required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
@@ -13862,6 +15947,12 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     map['prayer_name'] = Variable<String>(prayerName);
     map['log_date'] = Variable<DateTime>(logDate);
     map['count'] = Variable<int>(count);
+    if (!nullToAbsent || loggedAt != null) {
+      map['logged_at'] = Variable<DateTime>(loggedAt);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -13874,6 +15965,10 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       prayerName: Value(prayerName),
       logDate: Value(logDate),
       count: Value(count),
+      loggedAt: loggedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(loggedAt),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -13890,6 +15985,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       prayerName: serializer.fromJson<String>(json['prayerName']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
       count: serializer.fromJson<int>(json['count']),
+      loggedAt: serializer.fromJson<DateTime?>(json['loggedAt']),
+      note: serializer.fromJson<String?>(json['note']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -13903,6 +16000,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       'prayerName': serializer.toJson<String>(prayerName),
       'logDate': serializer.toJson<DateTime>(logDate),
       'count': serializer.toJson<int>(count),
+      'loggedAt': serializer.toJson<DateTime?>(loggedAt),
+      'note': serializer.toJson<String?>(note),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -13914,6 +16013,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     String? prayerName,
     DateTime? logDate,
     int? count,
+    Value<DateTime?> loggedAt = const Value.absent(),
+    Value<String?> note = const Value.absent(),
     String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -13922,6 +16023,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     prayerName: prayerName ?? this.prayerName,
     logDate: logDate ?? this.logDate,
     count: count ?? this.count,
+    loggedAt: loggedAt.present ? loggedAt.value : this.loggedAt,
+    note: note.present ? note.value : this.note,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -13934,6 +16037,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           : this.prayerName,
       logDate: data.logDate.present ? data.logDate.value : this.logDate,
       count: data.count.present ? data.count.value : this.count,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      note: data.note.present ? data.note.value : this.note,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
@@ -13949,6 +16054,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           ..write('prayerName: $prayerName, ')
           ..write('logDate: $logDate, ')
           ..write('count: $count, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -13962,6 +16069,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     prayerName,
     logDate,
     count,
+    loggedAt,
+    note,
     syncStatus,
     createdAt,
     updatedAt,
@@ -13974,6 +16083,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           other.prayerName == this.prayerName &&
           other.logDate == this.logDate &&
           other.count == this.count &&
+          other.loggedAt == this.loggedAt &&
+          other.note == this.note &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -13984,6 +16095,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
   final Value<String> prayerName;
   final Value<DateTime> logDate;
   final Value<int> count;
+  final Value<DateTime?> loggedAt;
+  final Value<String?> note;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -13993,6 +16106,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     this.prayerName = const Value.absent(),
     this.logDate = const Value.absent(),
     this.count = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -14003,6 +16118,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     required String prayerName,
     required DateTime logDate,
     this.count = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -14017,6 +16134,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     Expression<String>? prayerName,
     Expression<DateTime>? logDate,
     Expression<int>? count,
+    Expression<DateTime>? loggedAt,
+    Expression<String>? note,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -14027,6 +16146,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
       if (prayerName != null) 'prayer_name': prayerName,
       if (logDate != null) 'log_date': logDate,
       if (count != null) 'count': count,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (note != null) 'note': note,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -14039,6 +16160,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     Value<String>? prayerName,
     Value<DateTime>? logDate,
     Value<int>? count,
+    Value<DateTime?>? loggedAt,
+    Value<String?>? note,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -14049,6 +16172,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
       prayerName: prayerName ?? this.prayerName,
       logDate: logDate ?? this.logDate,
       count: count ?? this.count,
+      loggedAt: loggedAt ?? this.loggedAt,
+      note: note ?? this.note,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -14070,6 +16195,12 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     }
     if (count.present) {
       map['count'] = Variable<int>(count.value);
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
@@ -14093,6 +16224,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
           ..write('prayerName: $prayerName, ')
           ..write('logDate: $logDate, ')
           ..write('count: $count, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -14783,6 +16916,8 @@ typedef $$PrayerLogsTableCreateCompanionBuilder =
       Value<bool> isJumuah,
       Value<String> jumuahStatus,
       Value<String?> note,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> syncStatus,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -14810,6 +16945,8 @@ typedef $$PrayerLogsTableUpdateCompanionBuilder =
       Value<bool> isJumuah,
       Value<String> jumuahStatus,
       Value<String?> note,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -14914,6 +17051,16 @@ class $$PrayerLogsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15042,6 +17189,16 @@ class $$PrayerLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -15153,6 +17310,14 @@ class $$PrayerLogsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => column,
@@ -15222,6 +17387,8 @@ class $$PrayerLogsTableTableManager
                 Value<bool> isJumuah = const Value.absent(),
                 Value<String> jumuahStatus = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -15247,6 +17414,8 @@ class $$PrayerLogsTableTableManager
                 isJumuah: isJumuah,
                 jumuahStatus: jumuahStatus,
                 note: note,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -15274,6 +17443,8 @@ class $$PrayerLogsTableTableManager
                 Value<bool> isJumuah = const Value.absent(),
                 Value<String> jumuahStatus = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -15299,6 +17470,8 @@ class $$PrayerLogsTableTableManager
                 isJumuah: isJumuah,
                 jumuahStatus: jumuahStatus,
                 note: note,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -16942,6 +19115,16 @@ typedef $$DailyAmalLogsTableCreateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<double?> completedValue,
+      Value<double?> targetValueSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<bool> isCompleted,
       Value<String?> note,
       Value<String> syncStatus,
@@ -16968,6 +19151,16 @@ typedef $$DailyAmalLogsTableUpdateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<double?> completedValue,
+      Value<double?> targetValueSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<bool> isCompleted,
       Value<String?> note,
       Value<String> syncStatus,
@@ -17089,6 +19282,56 @@ class $$DailyAmalLogsTableFilterComposer
 
   ColumnFilters<String> get snapshotItemColorToken => $composableBuilder(
     column: $table.snapshotItemColorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17230,6 +19473,56 @@ class $$DailyAmalLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
     builder: (column) => ColumnOrderings(column),
@@ -17360,6 +19653,54 @@ class $$DailyAmalLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<double> get completedValue => $composableBuilder(
+    column: $table.completedValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
     builder: (column) => column,
@@ -17451,6 +19792,16 @@ class $$DailyAmalLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<double?> completedValue = const Value.absent(),
+                Value<double?> targetValueSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -17475,6 +19826,16 @@ class $$DailyAmalLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                completedValue: completedValue,
+                targetValueSnapshot: targetValueSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 isCompleted: isCompleted,
                 note: note,
                 syncStatus: syncStatus,
@@ -17502,6 +19863,16 @@ class $$DailyAmalLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<double?> completedValue = const Value.absent(),
+                Value<double?> targetValueSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
@@ -17526,6 +19897,16 @@ class $$DailyAmalLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                completedValue: completedValue,
+                targetValueSnapshot: targetValueSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 isCompleted: isCompleted,
                 note: note,
                 syncStatus: syncStatus,
@@ -17619,6 +20000,14 @@ typedef $$DhikrLogsTableCreateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<int?> targetCount,
       Value<int> completedCount,
       Value<int> sessionCount,
@@ -17647,6 +20036,14 @@ typedef $$DhikrLogsTableUpdateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<int?> targetCount,
       Value<int> completedCount,
       Value<int> sessionCount,
@@ -17763,6 +20160,46 @@ class $$DhikrLogsTableFilterComposer
 
   ColumnFilters<String> get snapshotItemColorToken => $composableBuilder(
     column: $table.snapshotItemColorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -17914,6 +20351,46 @@ class $$DhikrLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get targetCount => $composableBuilder(
     column: $table.targetCount,
     builder: (column) => ColumnOrderings(column),
@@ -18054,6 +20531,44 @@ class $$DhikrLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get targetCount => $composableBuilder(
     column: $table.targetCount,
     builder: (column) => column,
@@ -18155,6 +20670,14 @@ class $$DhikrLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<int?> targetCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
                 Value<int> sessionCount = const Value.absent(),
@@ -18181,6 +20704,14 @@ class $$DhikrLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 targetCount: targetCount,
                 completedCount: completedCount,
                 sessionCount: sessionCount,
@@ -18210,6 +20741,14 @@ class $$DhikrLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<int?> targetCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
                 Value<int> sessionCount = const Value.absent(),
@@ -18236,6 +20775,14 @@ class $$DhikrLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 targetCount: targetCount,
                 completedCount: completedCount,
                 sessionCount: sessionCount,
@@ -18331,6 +20878,15 @@ typedef $$ReadingLogsTableCreateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<double?> targetValueSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> readingType,
       Value<double?> targetValue,
       Value<double> completedValue,
@@ -18364,6 +20920,15 @@ typedef $$ReadingLogsTableUpdateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<double?> targetValueSnapshot,
+      Value<String?> unitSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> readingType,
       Value<double?> targetValue,
       Value<double> completedValue,
@@ -18485,6 +21050,51 @@ class $$ReadingLogsTableFilterComposer
 
   ColumnFilters<String> get snapshotItemColorToken => $composableBuilder(
     column: $table.snapshotItemColorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18661,6 +21271,51 @@ class $$ReadingLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get readingType => $composableBuilder(
     column: $table.readingType,
     builder: (column) => ColumnOrderings(column),
@@ -18826,6 +21481,49 @@ class $$ReadingLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get targetValueSnapshot => $composableBuilder(
+    column: $table.targetValueSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get readingType => $composableBuilder(
     column: $table.readingType,
     builder: (column) => column,
@@ -18950,6 +21648,15 @@ class $$ReadingLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<double?> targetValueSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> readingType = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
                 Value<double> completedValue = const Value.absent(),
@@ -18981,6 +21688,15 @@ class $$ReadingLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                targetValueSnapshot: targetValueSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 readingType: readingType,
                 targetValue: targetValue,
                 completedValue: completedValue,
@@ -19015,6 +21731,15 @@ class $$ReadingLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<double?> targetValueSnapshot = const Value.absent(),
+                Value<String?> unitSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> readingType = const Value.absent(),
                 Value<double?> targetValue = const Value.absent(),
                 Value<double> completedValue = const Value.absent(),
@@ -19046,6 +21771,15 @@ class $$ReadingLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                targetValueSnapshot: targetValueSnapshot,
+                unitSnapshot: unitSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 readingType: readingType,
                 targetValue: targetValue,
                 completedValue: completedValue,
@@ -19146,6 +21880,13 @@ typedef $$GunahLogsTableCreateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> status,
       Value<int?> resistanceCount,
       Value<String?> note,
@@ -19174,6 +21915,13 @@ typedef $$GunahLogsTableUpdateCompanionBuilder =
       Value<String?> snapshotUnit,
       Value<String?> snapshotItemIconKey,
       Value<String?> snapshotItemColorToken,
+      Value<String?> itemTitleSnapshot,
+      Value<String?> categoryNameSnapshot,
+      Value<String?> iconKeySnapshot,
+      Value<String?> colorTokenSnapshot,
+      Value<String?> trackerTypeSnapshot,
+      Value<DateTime?> loggedAt,
+      Value<DateTime?> completedAt,
       Value<String> status,
       Value<int?> resistanceCount,
       Value<String?> note,
@@ -19290,6 +22038,41 @@ class $$GunahLogsTableFilterComposer
 
   ColumnFilters<String> get snapshotItemColorToken => $composableBuilder(
     column: $table.snapshotItemColorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19441,6 +22224,41 @@ class $$GunahLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -19581,6 +22399,39 @@ class $$GunahLogsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get itemTitleSnapshot => $composableBuilder(
+    column: $table.itemTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categoryNameSnapshot => $composableBuilder(
+    column: $table.categoryNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get iconKeySnapshot => $composableBuilder(
+    column: $table.iconKeySnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get colorTokenSnapshot => $composableBuilder(
+    column: $table.colorTokenSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trackerTypeSnapshot => $composableBuilder(
+    column: $table.trackerTypeSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -19678,6 +22529,13 @@ class $$GunahLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int?> resistanceCount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -19704,6 +22562,13 @@ class $$GunahLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 status: status,
                 resistanceCount: resistanceCount,
                 note: note,
@@ -19733,6 +22598,13 @@ class $$GunahLogsTableTableManager
                 Value<String?> snapshotUnit = const Value.absent(),
                 Value<String?> snapshotItemIconKey = const Value.absent(),
                 Value<String?> snapshotItemColorToken = const Value.absent(),
+                Value<String?> itemTitleSnapshot = const Value.absent(),
+                Value<String?> categoryNameSnapshot = const Value.absent(),
+                Value<String?> iconKeySnapshot = const Value.absent(),
+                Value<String?> colorTokenSnapshot = const Value.absent(),
+                Value<String?> trackerTypeSnapshot = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int?> resistanceCount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
@@ -19759,6 +22631,13 @@ class $$GunahLogsTableTableManager
                 snapshotUnit: snapshotUnit,
                 snapshotItemIconKey: snapshotItemIconKey,
                 snapshotItemColorToken: snapshotItemColorToken,
+                itemTitleSnapshot: itemTitleSnapshot,
+                categoryNameSnapshot: categoryNameSnapshot,
+                iconKeySnapshot: iconKeySnapshot,
+                colorTokenSnapshot: colorTokenSnapshot,
+                trackerTypeSnapshot: trackerTypeSnapshot,
+                loggedAt: loggedAt,
+                completedAt: completedAt,
                 status: status,
                 resistanceCount: resistanceCount,
                 note: note,
@@ -21957,6 +24836,8 @@ typedef $$KazaLogsTableCreateCompanionBuilder =
       required String prayerName,
       required DateTime logDate,
       Value<int> count,
+      Value<DateTime?> loggedAt,
+      Value<String?> note,
       Value<String> syncStatus,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -21968,6 +24849,8 @@ typedef $$KazaLogsTableUpdateCompanionBuilder =
       Value<String> prayerName,
       Value<DateTime> logDate,
       Value<int> count,
+      Value<DateTime?> loggedAt,
+      Value<String?> note,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -22000,6 +24883,16 @@ class $$KazaLogsTableFilterComposer
 
   ColumnFilters<int> get count => $composableBuilder(
     column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -22048,6 +24941,16 @@ class $$KazaLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
@@ -22086,6 +24989,12 @@ class $$KazaLogsTableAnnotationComposer
 
   GeneratedColumn<int> get count =>
       $composableBuilder(column: $table.count, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
@@ -22131,6 +25040,8 @@ class $$KazaLogsTableTableManager
                 Value<String> prayerName = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
                 Value<int> count = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -22140,6 +25051,8 @@ class $$KazaLogsTableTableManager
                 prayerName: prayerName,
                 logDate: logDate,
                 count: count,
+                loggedAt: loggedAt,
+                note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -22151,6 +25064,8 @@ class $$KazaLogsTableTableManager
                 required String prayerName,
                 required DateTime logDate,
                 Value<int> count = const Value.absent(),
+                Value<DateTime?> loggedAt = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -22160,6 +25075,8 @@ class $$KazaLogsTableTableManager
                 prayerName: prayerName,
                 logDate: logDate,
                 count: count,
+                loggedAt: loggedAt,
+                note: note,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

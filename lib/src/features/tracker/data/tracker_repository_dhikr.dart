@@ -21,6 +21,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       trackerItemId: trackerItemId,
       targetValue: targetCount?.toDouble(),
     );
+    final insertedCompletedCount = amount < 0 ? 0 : amount;
     final existing =
         await (_database.select(_database.dhikrLogs)..where(
               (log) =>
@@ -48,8 +49,23 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               snapshotUnit: Value(snapshot.unit),
               snapshotItemIconKey: Value(snapshot.itemIconKey),
               snapshotItemColorToken: Value(snapshot.itemColorToken),
+              itemTitleSnapshot: Value(snapshot.itemTitle),
+              categoryNameSnapshot: Value(snapshot.itemCategoryName),
+              iconKeySnapshot: Value(snapshot.itemIconKey),
+              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              unitSnapshot: Value(snapshot.unit),
+              trackerTypeSnapshot: Value(snapshot.trackerType),
+              loggedAt: Value(now),
+              completedAt: Value(
+                _isCompletedCount(
+                      completedCount: insertedCompletedCount,
+                      targetCount: targetCount,
+                    )
+                    ? now
+                    : null,
+              ),
               targetCount: Value(targetCount),
-              completedCount: Value(amount < 0 ? 0 : amount),
+              completedCount: Value(insertedCompletedCount),
               sessionCount: Value(amount > 0 ? 1 : 0),
               syncStatus: Value(SyncStatus.pendingCreate.value),
               createdAt: now,
@@ -60,6 +76,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     }
 
     final nextCount = existing.completedCount + amount;
+    final safeNextCount = nextCount < 0 ? 0 : nextCount;
+    final effectiveTargetCount = targetCount ?? existing.targetCount;
 
     await (_database.update(
       _database.dhikrLogs,
@@ -109,8 +127,41 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           existing.snapshotItemColorToken,
           snapshot.itemColorToken,
         ),
-        targetCount: Value(targetCount ?? existing.targetCount),
-        completedCount: Value(nextCount < 0 ? 0 : nextCount),
+        itemTitleSnapshot: _snapshotValueIfMissing(
+          existing.itemTitleSnapshot,
+          snapshot.itemTitle,
+        ),
+        categoryNameSnapshot: _snapshotValueIfMissing(
+          existing.categoryNameSnapshot,
+          snapshot.itemCategoryName,
+        ),
+        iconKeySnapshot: _snapshotValueIfMissing(
+          existing.iconKeySnapshot,
+          snapshot.itemIconKey,
+        ),
+        colorTokenSnapshot: _snapshotValueIfMissing(
+          existing.colorTokenSnapshot,
+          snapshot.itemColorToken,
+        ),
+        unitSnapshot: _snapshotValueIfMissing(
+          existing.unitSnapshot,
+          snapshot.unit,
+        ),
+        trackerTypeSnapshot: _snapshotValueIfMissing(
+          existing.trackerTypeSnapshot,
+          snapshot.trackerType,
+        ),
+        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+        completedAt: Value(
+          _isCompletedCount(
+                completedCount: safeNextCount,
+                targetCount: effectiveTargetCount,
+              )
+              ? existing.completedAt ?? now
+              : null,
+        ),
+        targetCount: Value(effectiveTargetCount),
+        completedCount: Value(safeNextCount),
         sessionCount: Value(
           amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
         ),
@@ -160,6 +211,21 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               snapshotUnit: Value(snapshot.unit),
               snapshotItemIconKey: Value(snapshot.itemIconKey),
               snapshotItemColorToken: Value(snapshot.itemColorToken),
+              itemTitleSnapshot: Value(snapshot.itemTitle),
+              categoryNameSnapshot: Value(snapshot.itemCategoryName),
+              iconKeySnapshot: Value(snapshot.itemIconKey),
+              colorTokenSnapshot: Value(snapshot.itemColorToken),
+              unitSnapshot: Value(snapshot.unit),
+              trackerTypeSnapshot: Value(snapshot.trackerType),
+              loggedAt: Value(now),
+              completedAt: Value(
+                _isCompletedCount(
+                      completedCount: safeCompletedCount,
+                      targetCount: targetCount,
+                    )
+                    ? now
+                    : null,
+              ),
               targetCount: Value(targetCount),
               completedCount: Value(safeCompletedCount),
               sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
@@ -219,6 +285,39 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           existing.snapshotItemColorToken,
           snapshot.itemColorToken,
         ),
+        itemTitleSnapshot: _snapshotValueIfMissing(
+          existing.itemTitleSnapshot,
+          snapshot.itemTitle,
+        ),
+        categoryNameSnapshot: _snapshotValueIfMissing(
+          existing.categoryNameSnapshot,
+          snapshot.itemCategoryName,
+        ),
+        iconKeySnapshot: _snapshotValueIfMissing(
+          existing.iconKeySnapshot,
+          snapshot.itemIconKey,
+        ),
+        colorTokenSnapshot: _snapshotValueIfMissing(
+          existing.colorTokenSnapshot,
+          snapshot.itemColorToken,
+        ),
+        unitSnapshot: _snapshotValueIfMissing(
+          existing.unitSnapshot,
+          snapshot.unit,
+        ),
+        trackerTypeSnapshot: _snapshotValueIfMissing(
+          existing.trackerTypeSnapshot,
+          snapshot.trackerType,
+        ),
+        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+        completedAt: Value(
+          _isCompletedCount(
+                completedCount: safeCompletedCount,
+                targetCount: targetCount ?? existing.targetCount,
+              )
+              ? existing.completedAt ?? now
+              : null,
+        ),
         targetCount: Value(targetCount ?? existing.targetCount),
         completedCount: Value(safeCompletedCount),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
@@ -226,4 +325,13 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
       ),
     );
   }
+}
+
+bool _isCompletedCount({
+  required int completedCount,
+  required int? targetCount,
+}) {
+  return targetCount != null &&
+      targetCount > 0 &&
+      completedCount >= targetCount;
 }
