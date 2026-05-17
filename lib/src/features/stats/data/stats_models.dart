@@ -1,0 +1,336 @@
+class CalendarDaySummary {
+  const CalendarDaySummary({
+    required this.date,
+    required this.overallProgress,
+    required this.completedCount,
+    required this.targetCount,
+    required this.partialCount,
+    required this.missedCount,
+    required this.notMarkedCount,
+    required this.prayerCompletedCount,
+    required this.prayerTargetCount,
+    required this.amalCompletedCount,
+    required this.amalTargetCount,
+    required this.dhikrCompletedTotal,
+    required this.dhikrTargetTotal,
+    required this.readingCompletedTotal,
+    required this.readingTargetTotal,
+    required this.reflectionPositiveCount,
+    required this.reflectionTotalCount,
+    required this.kazaCompletedCount,
+    required this.hasAnyActivity,
+    required this.hasPrivateReflection,
+  });
+
+  final DateTime date;
+  final double overallProgress;
+  final int completedCount;
+  final int targetCount;
+  final int partialCount;
+  final int missedCount;
+  final int notMarkedCount;
+  final int prayerCompletedCount;
+  final int prayerTargetCount;
+  final int amalCompletedCount;
+  final int amalTargetCount;
+  final int dhikrCompletedTotal;
+  final int dhikrTargetTotal;
+  final double readingCompletedTotal;
+  final double readingTargetTotal;
+  final int reflectionPositiveCount;
+  final int reflectionTotalCount;
+  final int kazaCompletedCount;
+  final bool hasAnyActivity;
+  final bool hasPrivateReflection;
+
+  int get progressPercent => (overallProgress * 100).round();
+  bool get isPerfectDay =>
+      hasAnyActivity && targetCount > 0 && overallProgress >= 1;
+  bool get isEmptyDay => !hasAnyActivity;
+  bool get isPartialDay => hasAnyActivity && !isPerfectDay;
+  String get formattedProgressLabel => '$progressPercent%';
+}
+
+class DayDetailReport {
+  const DayDetailReport({
+    required this.date,
+    required this.summary,
+    required this.prayers,
+    required this.amals,
+    required this.dhikrs,
+    required this.readings,
+    required this.reflections,
+    required this.kazaLogs,
+  });
+
+  final DateTime date;
+  final DayOverallSummary summary;
+  final List<DayPrayerRecord> prayers;
+  final List<DayAmalRecord> amals;
+  final List<DayDhikrRecord> dhikrs;
+  final List<DayReadingRecord> readings;
+  final List<DayReflectionRecord> reflections;
+  final List<DayKazaRecord> kazaLogs;
+}
+
+class DayOverallSummary {
+  const DayOverallSummary({
+    required this.overallProgress,
+    required this.completedCount,
+    required this.targetCount,
+    required this.partialCount,
+    required this.missedCount,
+    required this.notMarkedCount,
+    required this.statusCode,
+  });
+
+  final double overallProgress;
+  final int completedCount;
+  final int targetCount;
+  final int partialCount;
+  final int missedCount;
+  final int notMarkedCount;
+  final String statusCode;
+
+  int get progressPercent => (overallProgress * 100).round();
+  bool get isPerfectDay => targetCount > 0 && overallProgress >= 1;
+  bool get isEmptyDay =>
+      targetCount == 0 && completedCount == 0 && partialCount == 0;
+  bool get isPartialDay => !isEmptyDay && !isPerfectDay;
+  String get formattedProgressLabel => '$progressPercent%';
+}
+
+class DayPrayerRecord {
+  const DayPrayerRecord({
+    required this.prayerName,
+    required this.displayNameKey,
+    required this.fardStatus,
+    required this.punctualityStatus,
+    required this.jamaatStatus,
+    required this.sunnahBeforeStatus,
+    required this.sunnahAfterStatus,
+    required this.witrStatus,
+    required this.isJumuah,
+    required this.jumuahStatus,
+    required this.note,
+    required this.loggedAt,
+    required this.completedAt,
+  });
+
+  final String prayerName;
+  final String displayNameKey;
+  final String fardStatus;
+  final String punctualityStatus;
+  final String jamaatStatus;
+  final String? sunnahBeforeStatus;
+  final String? sunnahAfterStatus;
+  final String? witrStatus;
+  final bool isJumuah;
+  final String? jumuahStatus;
+  final String? note;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
+}
+
+class DayAmalRecord {
+  const DayAmalRecord({
+    required this.trackerItemId,
+    required this.title,
+    required this.categoryName,
+    required this.iconKey,
+    required this.colorToken,
+    required this.trackerType,
+    required this.completedValue,
+    required this.targetValue,
+    required this.unit,
+    required this.isCompleted,
+    required this.isPartial,
+    required this.progress,
+    required this.note,
+    required this.loggedAt,
+    required this.completedAt,
+  });
+
+  final String trackerItemId;
+  final String title;
+  final String? categoryName;
+  final String? iconKey;
+  final String? colorToken;
+  final String trackerType;
+  final double completedValue;
+  final double? targetValue;
+  final String? unit;
+  final bool isCompleted;
+  final bool isPartial;
+  final double progress;
+  final String? note;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
+
+  int get progressPercent => (progress * 100).round();
+  String get formattedProgressLabel => '$progressPercent%';
+}
+
+class DayDhikrRecord {
+  const DayDhikrRecord({
+    required this.trackerItemId,
+    required this.title,
+    required this.categoryName,
+    required this.iconKey,
+    required this.colorToken,
+    required this.completedCount,
+    required this.targetCount,
+    required this.sessionCount,
+    required this.progress,
+    required this.isCompleted,
+    required this.isPartial,
+    required this.unit,
+    required this.loggedAt,
+    required this.completedAt,
+  });
+
+  final String trackerItemId;
+  final String title;
+  final String? categoryName;
+  final String? iconKey;
+  final String? colorToken;
+  final int completedCount;
+  final int? targetCount;
+  final int sessionCount;
+  final double progress;
+  final bool isCompleted;
+  final bool isPartial;
+  final String unit;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
+
+  int get progressPercent => (progress * 100).round();
+  String get formattedProgressLabel => '$progressPercent%';
+}
+
+class DayReadingRecord {
+  const DayReadingRecord({
+    required this.trackerItemId,
+    required this.title,
+    required this.categoryName,
+    required this.iconKey,
+    required this.colorToken,
+    required this.completedValue,
+    required this.targetValue,
+    required this.unit,
+    required this.pagesRead,
+    required this.minutesRead,
+    required this.progress,
+    required this.isCompleted,
+    required this.isPartial,
+    required this.note,
+    required this.loggedAt,
+    required this.completedAt,
+  });
+
+  final String trackerItemId;
+  final String title;
+  final String? categoryName;
+  final String? iconKey;
+  final String? colorToken;
+  final double completedValue;
+  final double? targetValue;
+  final String? unit;
+  final int? pagesRead;
+  final int? minutesRead;
+  final double progress;
+  final bool isCompleted;
+  final bool isPartial;
+  final String? note;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
+
+  int get progressPercent => (progress * 100).round();
+  String get formattedProgressLabel => '$progressPercent%';
+}
+
+class DayReflectionRecord {
+  const DayReflectionRecord({
+    required this.trackerItemId,
+    required this.title,
+    required this.categoryName,
+    required this.iconKey,
+    required this.colorToken,
+    required this.status,
+    required this.intensity,
+    required this.resistanceCount,
+    required this.isPositive,
+    required this.isPrivate,
+    required this.note,
+    required this.loggedAt,
+    required this.completedAt,
+  });
+
+  final String trackerItemId;
+  final String title;
+  final String? categoryName;
+  final String? iconKey;
+  final String? colorToken;
+  final String status;
+  final int? intensity;
+  final int? resistanceCount;
+  final bool isPositive;
+  final bool isPrivate;
+  final String? note;
+  final DateTime? loggedAt;
+  final DateTime? completedAt;
+}
+
+class DayKazaRecord {
+  const DayKazaRecord({
+    required this.prayerName,
+    required this.completedCount,
+    required this.targetCount,
+    required this.note,
+    required this.loggedAt,
+  });
+
+  final String prayerName;
+  final int completedCount;
+  final int? targetCount;
+  final String? note;
+  final DateTime? loggedAt;
+}
+
+class PeriodStatsReport {
+  const PeriodStatsReport({
+    required this.startDate,
+    required this.endDate,
+    required this.days,
+    required this.overallProgress,
+    required this.activeDays,
+    required this.totalDays,
+    required this.completedCount,
+    required this.targetCount,
+    required this.partialCount,
+    required this.missedCount,
+    required this.currentStreak,
+    required this.bestStreak,
+    required this.sectionProgress,
+  });
+
+  final DateTime startDate;
+  final DateTime endDate;
+  final List<CalendarDaySummary> days;
+  final double overallProgress;
+  final int activeDays;
+  final int totalDays;
+  final int completedCount;
+  final int targetCount;
+  final int partialCount;
+  final int missedCount;
+  final int currentStreak;
+  final int bestStreak;
+  final Map<String, double> sectionProgress;
+
+  int get progressPercent => (overallProgress * 100).round();
+  bool get isEmptyDay => activeDays == 0;
+  bool get isPerfectDay => targetCount > 0 && overallProgress >= 1;
+  bool get isPartialDay => !isEmptyDay && !isPerfectDay;
+  String get formattedProgressLabel => '$progressPercent%';
+}
