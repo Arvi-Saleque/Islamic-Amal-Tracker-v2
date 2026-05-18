@@ -993,6 +993,36 @@
   "@homeQuickActionsTitle": {},
   "homeInsightTitle": "Daily Insight",
   "@homeInsightTitle": {},
+  "homeContinueTodayTitle": "Continue Today",
+  "@homeContinueTodayTitle": {},
+  "homeContinueCompletePrayer": "Complete {prayerName} prayer",
+  "@homeContinueCompletePrayer": {
+    "placeholders": {
+      "prayerName": { "type": "String" }
+    }
+  },
+  "homeContinueCompleteItem": "Complete {itemTitle}",
+  "@homeContinueCompleteItem": {
+    "placeholders": {
+      "itemTitle": { "type": "String" }
+    }
+  },
+  "homeContinueItem": "Continue {itemTitle}",
+  "@homeContinueItem": {
+    "placeholders": {
+      "itemTitle": { "type": "String" }
+    }
+  },
+  "homeContinuePrayerSubtitle": "You still have time. Make it count.",
+  "@homeContinuePrayerSubtitle": {},
+  "homeContinueAmalSubtitle": "Keep building your daily habits.",
+  "@homeContinueAmalSubtitle": {},
+  "homeContinueDhikrSubtitle": "Reconnect with mindful remembrance.",
+  "@homeContinueDhikrSubtitle": {},
+  "homeContinueDoneTitle": "You are doing well today",
+  "@homeContinueDoneTitle": {},
+  "homeContinueDoneSubtitle": "Keep your rhythm gentle.",
+  "@homeContinueDoneSubtitle": {},
   "homeOpenPrayer": "Open Prayer Tracker",
   "@homeOpenPrayer": {},
   "homeOpenDailyAmal": "Open Daily Amal",

@@ -993,6 +993,36 @@
   "@homeQuickActionsTitle": {},
   "homeInsightTitle": "দৈনিক অন্তর্দৃষ্টি",
   "@homeInsightTitle": {},
+  "homeContinueTodayTitle": "আজ চালিয়ে যান",
+  "@homeContinueTodayTitle": {},
+  "homeContinueCompletePrayer": "{prayerName} নামাজ সম্পন্ন করুন",
+  "@homeContinueCompletePrayer": {
+    "placeholders": {
+      "prayerName": { "type": "String" }
+    }
+  },
+  "homeContinueCompleteItem": "{itemTitle} সম্পন্ন করুন",
+  "@homeContinueCompleteItem": {
+    "placeholders": {
+      "itemTitle": { "type": "String" }
+    }
+  },
+  "homeContinueItem": "{itemTitle} চালিয়ে যান",
+  "@homeContinueItem": {
+    "placeholders": {
+      "itemTitle": { "type": "String" }
+    }
+  },
+  "homeContinuePrayerSubtitle": "এখনও সময় আছে। আজকের সুযোগটি কাজে লাগান।",
+  "@homeContinuePrayerSubtitle": {},
+  "homeContinueAmalSubtitle": "আপনার দৈনিক অভ্যাস ধীরে ধীরে গড়ে তুলুন।",
+  "@homeContinueAmalSubtitle": {},
+  "homeContinueDhikrSubtitle": "মনোযোগী স্মরণে আবার ফিরে আসুন।",
+  "@homeContinueDhikrSubtitle": {},
+  "homeContinueDoneTitle": "আজ আপনি ভালো করছেন",
+  "@homeContinueDoneTitle": {},
+  "homeContinueDoneSubtitle": "আপনার ছন্দটি কোমল রাখুন।",
+  "@homeContinueDoneSubtitle": {},
   "homeOpenPrayer": "নামাজ ট্র্যাকার খুলুন",
   "@homeOpenPrayer": {},
   "homeOpenDailyAmal": "দৈনিক আমল খুলুন",

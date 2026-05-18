@@ -3606,6 +3606,60 @@ abstract class AppLocalizations {
   /// **'Daily Insight'**
   String get homeInsightTitle;
 
+  /// No description provided for @homeContinueTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue Today'**
+  String get homeContinueTodayTitle;
+
+  /// No description provided for @homeContinueCompletePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {prayerName} prayer'**
+  String homeContinueCompletePrayer(String prayerName);
+
+  /// No description provided for @homeContinueCompleteItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {itemTitle}'**
+  String homeContinueCompleteItem(String itemTitle);
+
+  /// No description provided for @homeContinueItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue {itemTitle}'**
+  String homeContinueItem(String itemTitle);
+
+  /// No description provided for @homeContinuePrayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You still have time. Make it count.'**
+  String get homeContinuePrayerSubtitle;
+
+  /// No description provided for @homeContinueAmalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep building your daily habits.'**
+  String get homeContinueAmalSubtitle;
+
+  /// No description provided for @homeContinueDhikrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect with mindful remembrance.'**
+  String get homeContinueDhikrSubtitle;
+
+  /// No description provided for @homeContinueDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are doing well today'**
+  String get homeContinueDoneTitle;
+
+  /// No description provided for @homeContinueDoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your rhythm gentle.'**
+  String get homeContinueDoneSubtitle;
+
   /// No description provided for @homeOpenPrayer.
   ///
   /// In en, this message translates to:

@@ -2000,6 +2000,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeInsightTitle => 'Daily Insight';
 
   @override
+  String get homeContinueTodayTitle => 'Continue Today';
+
+  @override
+  String homeContinueCompletePrayer(String prayerName) {
+    return 'Complete $prayerName prayer';
+  }
+
+  @override
+  String homeContinueCompleteItem(String itemTitle) {
+    return 'Complete $itemTitle';
+  }
+
+  @override
+  String homeContinueItem(String itemTitle) {
+    return 'Continue $itemTitle';
+  }
+
+  @override
+  String get homeContinuePrayerSubtitle =>
+      'You still have time. Make it count.';
+
+  @override
+  String get homeContinueAmalSubtitle => 'Keep building your daily habits.';
+
+  @override
+  String get homeContinueDhikrSubtitle => 'Reconnect with mindful remembrance.';
+
+  @override
+  String get homeContinueDoneTitle => 'You are doing well today';
+
+  @override
+  String get homeContinueDoneSubtitle => 'Keep your rhythm gentle.';
+
+  @override
   String get homeOpenPrayer => 'Open Prayer Tracker';
 
   @override

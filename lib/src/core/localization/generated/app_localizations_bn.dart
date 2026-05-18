@@ -1946,6 +1946,41 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeInsightTitle => 'দৈনিক অন্তর্দৃষ্টি';
 
   @override
+  String get homeContinueTodayTitle => 'আজ চালিয়ে যান';
+
+  @override
+  String homeContinueCompletePrayer(String prayerName) {
+    return '$prayerName নামাজ সম্পন্ন করুন';
+  }
+
+  @override
+  String homeContinueCompleteItem(String itemTitle) {
+    return '$itemTitle সম্পন্ন করুন';
+  }
+
+  @override
+  String homeContinueItem(String itemTitle) {
+    return '$itemTitle চালিয়ে যান';
+  }
+
+  @override
+  String get homeContinuePrayerSubtitle =>
+      'এখনও সময় আছে। আজকের সুযোগটি কাজে লাগান।';
+
+  @override
+  String get homeContinueAmalSubtitle =>
+      'আপনার দৈনিক অভ্যাস ধীরে ধীরে গড়ে তুলুন।';
+
+  @override
+  String get homeContinueDhikrSubtitle => 'মনোযোগী স্মরণে আবার ফিরে আসুন।';
+
+  @override
+  String get homeContinueDoneTitle => 'আজ আপনি ভালো করছেন';
+
+  @override
+  String get homeContinueDoneSubtitle => 'আপনার ছন্দটি কোমল রাখুন।';
+
+  @override
   String get homeOpenPrayer => 'নামাজ ট্র্যাকার খুলুন';
 
   @override
