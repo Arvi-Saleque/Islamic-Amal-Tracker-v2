@@ -12,6 +12,7 @@ class HomeDateData {
     required this.isJumuah,
     required this.gregorianDayName,
     required this.gregorianMonthName,
+    required this.banglaWeekday,
   });
 
   /// Full Gregorian: "Monday, 18 May 2026"
@@ -35,6 +36,9 @@ class HomeDateData {
 
   /// English month name: "May"
   final String gregorianMonthName;
+
+  /// Bangla weekday name: "সোমবার"
+  final String banglaWeekday;
 }
 
 class HomePrayerSummary {

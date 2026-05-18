@@ -254,5 +254,6 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
     isJumuah: now.weekday == DateTime.friday,
     gregorianDayName: gWeekday,
     gregorianMonthName: gMonth,
+    banglaWeekday: bnDay,
   );
 });
