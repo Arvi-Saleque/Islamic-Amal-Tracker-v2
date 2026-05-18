@@ -18,12 +18,12 @@ class AppTheme {
 
   static ThemeData fromPreset(AppThemePreset preset) {
     final palette = _paletteFor(preset);
-    final tokens = palette.tokens;
+    final tokens = _applyPresetOverrides(preset, palette.tokens);
     final colorScheme = _colorSchemeFor(palette);
     return _buildThemeData(tokens, colorScheme);
   }
 
   static AppThemeTokens tokensForPreset(AppThemePreset preset) {
-    return _paletteFor(preset).tokens;
+    return _applyPresetOverrides(preset, _paletteFor(preset).tokens);
   }
 }

@@ -93,6 +93,15 @@ class _ThemePalette {
     reportsAccent: textMuted,
     settingsAccent: textMuted,
     shadowColor: shadowColor,
+    // Home screen tokens — sensible defaults for all themes
+    homeHeaderBackground: surfaceSoft,
+    homePrayerCardBackground: primaryAccent,
+    homePrayerCardText: Colors.white,
+    homePrayerCardMuted: Colors.white.withValues(alpha: 0.7),
+    homeProgressAccent: secondaryAccent,
+    homeProgressAccentTrack: surfaceSoft,
+    homeContinueCardBackground: surfaceSoft,
+    homeChipBackground: surfaceSoft,
   );
 }
 

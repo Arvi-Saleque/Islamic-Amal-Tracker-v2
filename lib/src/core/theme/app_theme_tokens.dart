@@ -18,6 +18,7 @@ class AppRadius {
   static const double md = 8;
   static const double lg = 12;
   static const double card = 16;
+  static const double xl = 20;
   static const double panel = 20;
   static const double pill = 40;
   static const double badge = 99;
@@ -117,6 +118,15 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.reportsAccent,
     required this.settingsAccent,
     required this.shadowColor,
+    // Home screen specific tokens
+    required this.homeHeaderBackground,
+    required this.homePrayerCardBackground,
+    required this.homePrayerCardText,
+    required this.homePrayerCardMuted,
+    required this.homeProgressAccent,
+    required this.homeProgressAccentTrack,
+    required this.homeContinueCardBackground,
+    required this.homeChipBackground,
   });
 
   final double pagePadding;
@@ -170,6 +180,16 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final Color reportsAccent;
   final Color settingsAccent;
   final Color shadowColor;
+
+  // Home screen specific tokens
+  final Color homeHeaderBackground;
+  final Color homePrayerCardBackground;
+  final Color homePrayerCardText;
+  final Color homePrayerCardMuted;
+  final Color homeProgressAccent;
+  final Color homeProgressAccentTrack;
+  final Color homeContinueCardBackground;
+  final Color homeChipBackground;
 
   Color get surfaceMuted => cardBackgroundSoft;
   Color get outlineSubtle => borderColor;
@@ -229,6 +249,14 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     Color? reportsAccent,
     Color? settingsAccent,
     Color? shadowColor,
+    Color? homeHeaderBackground,
+    Color? homePrayerCardBackground,
+    Color? homePrayerCardText,
+    Color? homePrayerCardMuted,
+    Color? homeProgressAccent,
+    Color? homeProgressAccentTrack,
+    Color? homeContinueCardBackground,
+    Color? homeChipBackground,
   }) {
     return AppThemeTokens(
       pagePadding: pagePadding ?? this.pagePadding,
@@ -279,6 +307,17 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       reportsAccent: reportsAccent ?? this.reportsAccent,
       settingsAccent: settingsAccent ?? this.settingsAccent,
       shadowColor: shadowColor ?? this.shadowColor,
+      homeHeaderBackground: homeHeaderBackground ?? this.homeHeaderBackground,
+      homePrayerCardBackground:
+          homePrayerCardBackground ?? this.homePrayerCardBackground,
+      homePrayerCardText: homePrayerCardText ?? this.homePrayerCardText,
+      homePrayerCardMuted: homePrayerCardMuted ?? this.homePrayerCardMuted,
+      homeProgressAccent: homeProgressAccent ?? this.homeProgressAccent,
+      homeProgressAccentTrack:
+          homeProgressAccentTrack ?? this.homeProgressAccentTrack,
+      homeContinueCardBackground:
+          homeContinueCardBackground ?? this.homeContinueCardBackground,
+      homeChipBackground: homeChipBackground ?? this.homeChipBackground,
     );
   }
 
@@ -350,6 +389,38 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       reportsAccent: lerpColor(reportsAccent, other.reportsAccent),
       settingsAccent: lerpColor(settingsAccent, other.settingsAccent),
       shadowColor: lerpColor(shadowColor, other.shadowColor),
+      homeHeaderBackground: lerpColor(
+        homeHeaderBackground,
+        other.homeHeaderBackground,
+      ),
+      homePrayerCardBackground: lerpColor(
+        homePrayerCardBackground,
+        other.homePrayerCardBackground,
+      ),
+      homePrayerCardText: lerpColor(
+        homePrayerCardText,
+        other.homePrayerCardText,
+      ),
+      homePrayerCardMuted: lerpColor(
+        homePrayerCardMuted,
+        other.homePrayerCardMuted,
+      ),
+      homeProgressAccent: lerpColor(
+        homeProgressAccent,
+        other.homeProgressAccent,
+      ),
+      homeProgressAccentTrack: lerpColor(
+        homeProgressAccentTrack,
+        other.homeProgressAccentTrack,
+      ),
+      homeContinueCardBackground: lerpColor(
+        homeContinueCardBackground,
+        other.homeContinueCardBackground,
+      ),
+      homeChipBackground: lerpColor(
+        homeChipBackground,
+        other.homeChipBackground,
+      ),
     );
   }
 }

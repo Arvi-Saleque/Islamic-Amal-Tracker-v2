@@ -1,5 +1,36 @@
 part of '../app_theme.dart';
 
+/// Applies IAM Light / IAM Dark specific token overrides that go beyond what
+/// [_ThemePalette] can express with its single-palette fields.
+AppThemeTokens _applyPresetOverrides(
+  AppThemePreset preset,
+  AppThemeTokens base,
+) {
+  return switch (preset) {
+    AppThemePreset.iamLight => base.copyWith(
+      homeHeaderBackground: const Color(0xFFFFF8F0),
+      homePrayerCardBackground: const Color(0xFF1A3D2B),
+      homePrayerCardText: Colors.white,
+      homePrayerCardMuted: Colors.white.withValues(alpha: 0.65),
+      homeProgressAccent: const Color(0xFFF5A623),
+      homeProgressAccentTrack: const Color(0xFF2D5C3F),
+      homeContinueCardBackground: const Color(0xFFFFF3E0),
+      homeChipBackground: const Color(0xFFF5F5F5),
+    ),
+    AppThemePreset.iamDark => base.copyWith(
+      homeHeaderBackground: const Color(0xFF1A1A2E),
+      homePrayerCardBackground: const Color(0xFF0D2618),
+      homePrayerCardText: Colors.white,
+      homePrayerCardMuted: Colors.white.withValues(alpha: 0.6),
+      homeProgressAccent: const Color(0xFFE8A020),
+      homeProgressAccentTrack: const Color(0xFF1A3D2B),
+      homeContinueCardBackground: const Color(0xFF1E1A14),
+      homeChipBackground: const Color(0xFF242424),
+    ),
+    _ => base,
+  };
+}
+
 ThemeData _buildThemeData(AppThemeTokens tokens, ColorScheme colorScheme) {
   return ThemeData(
     useMaterial3: true,
