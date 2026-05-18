@@ -127,17 +127,50 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
       0,
       (s, item) => s + dhikrTargetFor(item, logMap[item.id]),
     );
-    final completedItems = items.where((item) {
-      final target = dhikrTargetFor(item, logMap[item.id]);
-      final done = logMap[item.id]?.completedCount ?? 0;
-      return target > 0 && done >= target;
-    }).length;
+
+    // Build per-item UI model and tally completed items in one pass.
+    var completedItems = 0;
+    final allDhikrItems = <HomeDhikrItem>[];
+    for (final item in items) {
+      final log = logMap[item.id];
+      final target = dhikrTargetFor(item, log);
+      final done = log?.completedCount ?? 0;
+      final isCompleted = target > 0 && done >= target;
+      if (isCompleted) completedItems++;
+      allDhikrItems.add(
+        HomeDhikrItem(
+          name: item.title,
+          completedCount: done,
+          targetCount: target,
+          isCompleted: isCompleted,
+        ),
+      );
+    }
+
+    // Active = started (done > 0) but not finished.
+    final activeItems = allDhikrItems
+        .where((i) => i.completedCount > 0 && !i.isCompleted)
+        .toList();
+
+    final List<HomeDhikrItem> topActiveItems;
+    if (activeItems.isNotEmpty) {
+      topActiveItems = activeItems.take(2).toList();
+    } else if (completedItems == items.length && items.isNotEmpty) {
+      // All done — card will show success state.
+      topActiveItems = [];
+    } else {
+      // Nothing started yet — show 2 items with lowest completion ratio.
+      final notDone = allDhikrItems.where((i) => !i.isCompleted).toList()
+        ..sort((a, b) => a.progress.compareTo(b.progress));
+      topActiveItems = notDone.take(2).toList();
+    }
 
     return HomeDhikrSummary(
       completedCount: totalCompleted,
       totalCount: totalTarget,
       completedItems: completedItems,
       totalItems: items.length,
+      topActiveItems: topActiveItems,
     );
   });
 });

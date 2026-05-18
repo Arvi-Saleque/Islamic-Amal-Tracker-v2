@@ -93,12 +93,30 @@ class HomeAmalItem {
   final String? categoryName;
 }
 
+class HomeDhikrItem {
+  const HomeDhikrItem({
+    required this.name,
+    required this.completedCount,
+    required this.targetCount,
+    required this.isCompleted,
+  });
+
+  final String name;
+  final int completedCount;
+  final int targetCount;
+  final bool isCompleted;
+
+  double get progress =>
+      targetCount == 0 ? 0.0 : (completedCount / targetCount).clamp(0.0, 1.0);
+}
+
 class HomeDhikrSummary {
   const HomeDhikrSummary({
     required this.completedCount,
     required this.totalCount,
     required this.completedItems,
     required this.totalItems,
+    required this.topActiveItems,
   });
 
   final int completedCount;
@@ -106,6 +124,13 @@ class HomeDhikrSummary {
   final int completedItems;
   final int totalItems;
 
+  /// Up to 2 active (started but not finished) items, or the 2 items with the
+  /// lowest completion ratio when nothing is in-progress.
+  /// Empty when all items are completed or there are no items.
+  final List<HomeDhikrItem> topActiveItems;
+
   double get progress =>
       totalCount == 0 ? 0.0 : (completedCount / totalCount).clamp(0.0, 1.0);
+
+  bool get allItemsCompleted => totalItems > 0 && completedItems == totalItems;
 }

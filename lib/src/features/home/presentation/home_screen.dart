@@ -46,9 +46,9 @@ class HomeScreen extends ConsumerWidget {
 
         // ── Amal focus card ───────────────────────────────────────────────
         const HomeAmalFocusCard(),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
 
-        // ── Dhikr focus card ──────────────────────────────────────────────
+        // ── Dhikr focus card (tighter gap — Amal + Dhikr feel paired) ─────
         const HomeDhikrFocusCard(),
         const SizedBox(height: AppSpacing.lg),
 
