@@ -74,7 +74,8 @@ const _banglaCalMonths = [
 // Months 0–8 fall in the same Gregorian year as Bangla new year (Apr–Dec).
 // Months 9–11 fall in the following Gregorian year (Jan–Mar).
 const _banglaStartGM = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
-const _banglaStartGD = [14, 15, 15, 16, 16, 16, 16, 15, 15, 14, 13, 14];
+// Updated start days: কার্তিক=Oct 17, অগ্রহায়ণ=Nov 16, পৌষ=Dec 16
+const _banglaStartGD = [14, 15, 15, 16, 16, 16, 17, 16, 16, 14, 13, 14];
 
 String _computeBanglaDate(DateTime g) {
   final isAfterNewYear =
@@ -251,5 +252,7 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
     hijriFull: hijriFull,
     hijriMonthName: hMonthName,
     isJumuah: now.weekday == DateTime.friday,
+    gregorianDayName: gWeekday,
+    gregorianMonthName: gMonth,
   );
 });

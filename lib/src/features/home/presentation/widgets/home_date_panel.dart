@@ -34,7 +34,7 @@ class HomeDatePanel extends ConsumerWidget {
           _DatePillRow(
             label: 'English',
             labelColor: tokens.textMuted,
-            dateText: data.gregorianShort,
+            dateText: data.gregorianFull,
             dateTextDirection: TextDirection.ltr,
             isAccented: false,
             tokens: tokens,
