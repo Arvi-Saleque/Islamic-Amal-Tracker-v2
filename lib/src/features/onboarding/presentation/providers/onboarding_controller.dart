@@ -5,6 +5,10 @@ import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../data/onboarding_preset_service.dart';
 import '../../data/onboarding_repository.dart';
+import '../../../reminders/data/reminder_notification_service.dart';
+import '../../../reminders/data/reminder_repository.dart';
+import '../../../prayer/data/prayer_notification_scheduler.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../models/onboarding_starter_preset.dart';
@@ -66,8 +70,42 @@ class OnboardingController extends Notifier<OnboardingFormState> {
     state = state.copyWith(mode: OnboardingMode.guided, starterPreset: preset);
   }
 
-  void setNotificationsEnabled(bool enabled) {
-    state = state.copyWith(notificationsEnabled: enabled);
+  Future<void> enableNotifications() async {
+    final granted = await ref
+        .read(reminderNotificationServiceProvider)
+        .requestNotificationPermission();
+
+    state = state.copyWith(
+      notificationsEnabled: granted,
+      notificationPermissionRequested: true,
+      notificationPermissionGranted: granted,
+    );
+
+    if (!granted) return;
+
+    final settings = await ref
+        .read(prayerSettingsRepositoryProvider)
+        .getPrayerTimeSettings();
+    if (!settings.hasLocation) return;
+
+    final rules = await ref
+        .read(reminderRepositoryProvider)
+        .getPrayerRelativeRules();
+    await ref
+        .read(prayerNotificationSchedulerProvider)
+        .scheduleIfNeeded(
+          settings: settings,
+          prayerRelativeRules: rules,
+          force: true,
+        );
+  }
+
+  void skipNotifications() {
+    state = state.copyWith(
+      notificationsEnabled: false,
+      notificationPermissionRequested: false,
+      notificationPermissionGranted: false,
+    );
   }
 
   Future<void> complete({OnboardingMode? mode}) async {

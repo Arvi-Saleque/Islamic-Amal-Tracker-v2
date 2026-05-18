@@ -196,6 +196,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingStartTracking => 'ট্র্যাকিং শুরু করুন';
 
   @override
+  String get onboardingStartUsingApp => 'আমল ট্র্যাকার ব্যবহার শুরু করুন';
+
+  @override
   String get onboardingLocationSheetSubtitle =>
       'ঐচ্ছিক। এখন একটি বাস্তব লোকেশন সেভ করুন, অথবা খালি রেখে পরে কনফিগার করুন।';
 
@@ -424,6 +427,39 @@ class AppLocalizationsBn extends AppLocalizations {
       'শুধু প্রয়োজন হলে রিমাইন্ডার চালু করুন। নামাজ-সম্পর্কিত রিমাইন্ডার নামাজ সেটিংস না থাকা পর্যন্ত অপেক্ষা করবে।';
 
   @override
+  String get onboardingNotificationsSetupTitle => 'কোমল রিমাইন্ডার চালু করবেন?';
+
+  @override
+  String get onboardingNotificationsSetupSubtitle =>
+      'রিমাইন্ডার চাপ ছাড়া ধারাবাহিক থাকতে সাহায্য করতে পারে।';
+
+  @override
+  String get onboardingNotificationsOptionalInfo =>
+      'নোটিফিকেশন ঐচ্ছিক। এগুলো ছাড়াও আমল ট্র্যাকার পুরোপুরি ব্যবহার করতে পারবেন।';
+
+  @override
+  String get onboardingEnableReminders => 'রিমাইন্ডার চালু করুন';
+
+  @override
+  String get onboardingEnableRemindersDescription =>
+      'পারমিশন নিয়ে আপনার সেটআপ অনুযায়ী উপযুক্ত রিমাইন্ডার প্রস্তুত করুন।';
+
+  @override
+  String get onboardingNotNow => 'এখন নয়';
+
+  @override
+  String get onboardingNotNowDescription =>
+      'কোনো পারমিশন চাওয়া হবে না। পরে রিমাইন্ডার চালু করতে পারবেন।';
+
+  @override
+  String get onboardingPrayerRemindersNeedLocation =>
+      'লোকেশন সেট করার পর নামাজ-সময়ভিত্তিক রিমাইন্ডার পাওয়া যাবে।';
+
+  @override
+  String get onboardingNotificationPermissionDenied =>
+      'নোটিফিকেশন চালু করা হয়নি। পরে সেটিংস থেকে চালু করতে পারবেন।';
+
+  @override
   String get onboardingEnableNotifications => 'রিমাইন্ডার প্রস্তুত রাখুন';
 
   @override
@@ -443,6 +479,43 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get onboardingFinishDescription =>
       'একটি আন্তরিক কাজ দিয়ে শুরু করুন। অ্যাপ আপনার রুটিনের সাথে বাড়বে।';
+
+  @override
+  String get onboardingFinishReadyTitle => 'আপনি শুরু করার জন্য প্রস্তুত';
+
+  @override
+  String get onboardingFinishStartSmallMessage =>
+      'ছোট করে শুরু করুন। নিখুঁত হওয়ার চেয়ে ধারাবাহিকতা বেশি গুরুত্বপূর্ণ।';
+
+  @override
+  String get onboardingSummaryLanguage => 'ভাষা';
+
+  @override
+  String get onboardingSummaryTheme => 'থিম';
+
+  @override
+  String get onboardingSummaryLocation => 'লোকেশন';
+
+  @override
+  String get onboardingSummaryPrayerRules => 'নামাজের নিয়ম';
+
+  @override
+  String get onboardingSummarySetupMode => 'সেটআপ মোড';
+
+  @override
+  String get onboardingSummaryNotifications => 'নোটিফিকেশন';
+
+  @override
+  String get onboardingSummaryNotificationsEnabled => 'চালু';
+
+  @override
+  String get onboardingSummaryManual => 'ম্যানুয়াল';
+
+  @override
+  String get onboardingSummarySystemDefault => 'সিস্টেম ডিফল্ট';
+
+  @override
+  String get onboardingNotSetYet => 'এখনো সেট করা হয়নি';
 
   @override
   String get onboardingFinishSummaryPrivacy =>

@@ -13,6 +13,8 @@ class OnboardingFormState {
     this.prayerSetupMode = OnboardingPrayerSetupMode.skip,
     this.starterPreset = OnboardingStarterPreset.balanced,
     this.notificationsEnabled = false,
+    this.notificationPermissionRequested = false,
+    this.notificationPermissionGranted = false,
     this.saving = false,
   });
 
@@ -23,6 +25,8 @@ class OnboardingFormState {
   final OnboardingPrayerSetupMode prayerSetupMode;
   final OnboardingStarterPreset starterPreset;
   final bool notificationsEnabled;
+  final bool notificationPermissionRequested;
+  final bool notificationPermissionGranted;
   final bool saving;
 
   OnboardingFormState copyWith({
@@ -34,6 +38,8 @@ class OnboardingFormState {
     OnboardingPrayerSetupMode? prayerSetupMode,
     OnboardingStarterPreset? starterPreset,
     bool? notificationsEnabled,
+    bool? notificationPermissionRequested,
+    bool? notificationPermissionGranted,
     bool? saving,
   }) {
     return OnboardingFormState(
@@ -46,6 +52,11 @@ class OnboardingFormState {
       prayerSetupMode: prayerSetupMode ?? this.prayerSetupMode,
       starterPreset: starterPreset ?? this.starterPreset,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      notificationPermissionRequested:
+          notificationPermissionRequested ??
+          this.notificationPermissionRequested,
+      notificationPermissionGranted:
+          notificationPermissionGranted ?? this.notificationPermissionGranted,
       saving: saving ?? this.saving,
     );
   }

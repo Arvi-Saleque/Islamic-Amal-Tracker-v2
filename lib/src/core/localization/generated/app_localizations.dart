@@ -414,6 +414,12 @@ abstract class AppLocalizations {
   /// **'Start tracking'**
   String get onboardingStartTracking;
 
+  /// No description provided for @onboardingStartUsingApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using Amal Tracker'**
+  String get onboardingStartUsingApp;
+
   /// No description provided for @onboardingLocationSheetSubtitle.
   ///
   /// In en, this message translates to:
@@ -810,6 +816,60 @@ abstract class AppLocalizations {
   /// **'Enable reminders only when you want them. Prayer-relative reminders wait until prayer settings exist.'**
   String get onboardingNotificationsDescription;
 
+  /// No description provided for @onboardingNotificationsSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable gentle reminders?'**
+  String get onboardingNotificationsSetupTitle;
+
+  /// No description provided for @onboardingNotificationsSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders can help you stay consistent without pressure.'**
+  String get onboardingNotificationsSetupSubtitle;
+
+  /// No description provided for @onboardingNotificationsOptionalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are optional. You can use Amal Tracker fully without them.'**
+  String get onboardingNotificationsOptionalInfo;
+
+  /// No description provided for @onboardingEnableReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminders'**
+  String get onboardingEnableReminders;
+
+  /// No description provided for @onboardingEnableRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask permission and prepare eligible reminders for your setup.'**
+  String get onboardingEnableRemindersDescription;
+
+  /// No description provided for @onboardingNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get onboardingNotNow;
+
+  /// No description provided for @onboardingNotNowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission will be requested. You can enable reminders later.'**
+  String get onboardingNotNowDescription;
+
+  /// No description provided for @onboardingPrayerRemindersNeedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-time reminders will become available after you set your location.'**
+  String get onboardingPrayerRemindersNeedLocation;
+
+  /// No description provided for @onboardingNotificationPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications were not enabled. You can turn them on later.'**
+  String get onboardingNotificationPermissionDenied;
+
   /// No description provided for @onboardingEnableNotifications.
   ///
   /// In en, this message translates to:
@@ -845,6 +905,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Begin with one sincere action. The app will grow with your routine.'**
   String get onboardingFinishDescription;
+
+  /// No description provided for @onboardingFinishReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are ready to begin'**
+  String get onboardingFinishReadyTitle;
+
+  /// No description provided for @onboardingFinishStartSmallMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start small. Consistency matters more than perfection.'**
+  String get onboardingFinishStartSmallMessage;
+
+  /// No description provided for @onboardingSummaryLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get onboardingSummaryLanguage;
+
+  /// No description provided for @onboardingSummaryTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get onboardingSummaryTheme;
+
+  /// No description provided for @onboardingSummaryLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get onboardingSummaryLocation;
+
+  /// No description provided for @onboardingSummaryPrayerRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer rules'**
+  String get onboardingSummaryPrayerRules;
+
+  /// No description provided for @onboardingSummarySetupMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup mode'**
+  String get onboardingSummarySetupMode;
+
+  /// No description provided for @onboardingSummaryNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get onboardingSummaryNotifications;
+
+  /// No description provided for @onboardingSummaryNotificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get onboardingSummaryNotificationsEnabled;
+
+  /// No description provided for @onboardingSummaryManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get onboardingSummaryManual;
+
+  /// No description provided for @onboardingSummarySystemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get onboardingSummarySystemDefault;
+
+  /// No description provided for @onboardingNotSetYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get onboardingNotSetYet;
 
   /// No description provided for @onboardingFinishSummaryPrivacy.
   ///

@@ -196,6 +196,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStartTracking => 'Start tracking';
 
   @override
+  String get onboardingStartUsingApp => 'Start using Amal Tracker';
+
+  @override
   String get onboardingLocationSheetSubtitle =>
       'Optional. Save a real location now, or leave it empty and configure it later.';
 
@@ -423,6 +426,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable reminders only when you want them. Prayer-relative reminders wait until prayer settings exist.';
 
   @override
+  String get onboardingNotificationsSetupTitle => 'Enable gentle reminders?';
+
+  @override
+  String get onboardingNotificationsSetupSubtitle =>
+      'Reminders can help you stay consistent without pressure.';
+
+  @override
+  String get onboardingNotificationsOptionalInfo =>
+      'Notifications are optional. You can use Amal Tracker fully without them.';
+
+  @override
+  String get onboardingEnableReminders => 'Enable reminders';
+
+  @override
+  String get onboardingEnableRemindersDescription =>
+      'Ask permission and prepare eligible reminders for your setup.';
+
+  @override
+  String get onboardingNotNow => 'Not now';
+
+  @override
+  String get onboardingNotNowDescription =>
+      'No permission will be requested. You can enable reminders later.';
+
+  @override
+  String get onboardingPrayerRemindersNeedLocation =>
+      'Prayer-time reminders will become available after you set your location.';
+
+  @override
+  String get onboardingNotificationPermissionDenied =>
+      'Notifications were not enabled. You can turn them on later.';
+
+  @override
   String get onboardingEnableNotifications => 'Prepare reminders';
 
   @override
@@ -442,6 +478,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingFinishDescription =>
       'Begin with one sincere action. The app will grow with your routine.';
+
+  @override
+  String get onboardingFinishReadyTitle => 'You are ready to begin';
+
+  @override
+  String get onboardingFinishStartSmallMessage =>
+      'Start small. Consistency matters more than perfection.';
+
+  @override
+  String get onboardingSummaryLanguage => 'Language';
+
+  @override
+  String get onboardingSummaryTheme => 'Theme';
+
+  @override
+  String get onboardingSummaryLocation => 'Location';
+
+  @override
+  String get onboardingSummaryPrayerRules => 'Prayer rules';
+
+  @override
+  String get onboardingSummarySetupMode => 'Setup mode';
+
+  @override
+  String get onboardingSummaryNotifications => 'Notifications';
+
+  @override
+  String get onboardingSummaryNotificationsEnabled => 'Enabled';
+
+  @override
+  String get onboardingSummaryManual => 'Manual';
+
+  @override
+  String get onboardingSummarySystemDefault => 'System default';
+
+  @override
+  String get onboardingNotSetYet => 'Not set yet';
 
   @override
   String get onboardingFinishSummaryPrivacy => 'Private tracking stays local.';

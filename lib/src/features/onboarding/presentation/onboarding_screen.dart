@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
@@ -58,7 +59,7 @@ class OnboardingScreen extends ConsumerWidget {
             label: state.currentStep == OnboardingStep.welcome
                 ? l10n.onboardingGetStarted
                 : state.currentStep == OnboardingStep.finish
-                ? l10n.onboardingStartTracking
+                ? l10n.onboardingStartUsingApp
                 : l10n.onboardingNext,
             icon: state.currentStep == OnboardingStep.finish
                 ? Icons.check_rounded
@@ -67,7 +68,12 @@ class OnboardingScreen extends ConsumerWidget {
             onPressed: state.saving
                 ? null
                 : state.currentStep == OnboardingStep.finish
-                ? () => controller.complete()
+                ? () async {
+                    await controller.complete();
+                    if (context.mounted) {
+                      context.go('/');
+                    }
+                  }
                 : controller.next,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -119,9 +125,16 @@ class OnboardingScreen extends ConsumerWidget {
       ),
       OnboardingStep.notifications => NotificationStep(
         notificationsEnabled: state.notificationsEnabled,
-        onChanged: controller.setNotificationsEnabled,
+        notificationPermissionRequested: state.notificationPermissionRequested,
+        notificationPermissionGranted: state.notificationPermissionGranted,
+        onEnable: controller.enableNotifications,
+        onSkip: controller.skipNotifications,
       ),
-      OnboardingStep.finish => const FinishStep(),
+      OnboardingStep.finish => FinishStep(
+        formState: state,
+        selectedLocaleCode: selectedLocaleCode,
+        selectedTheme: selectedTheme,
+      ),
     };
   }
 }
