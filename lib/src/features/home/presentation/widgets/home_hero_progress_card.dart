@@ -24,12 +24,17 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final streakAsync = ref.watch(homeStreakProvider);
     final insight = ref.watch(homeInsightProvider);
 
-    final percent = (overall * 100).round();
+    final isLoading = prayerAsync.isLoading || amalAsync.isLoading;
+    final hasError = prayerAsync.hasError || amalAsync.hasError;
+
     final (completedTargets, totalTargets) = homeTargetCountsFrom(
       prayerAsync,
       amalAsync,
     );
     final streakDays = streakAsync.asData?.value ?? 0;
+
+    // Adaptive fill colour based on final progress value.
+    final arcFillColor = _arcColor(overall, tokens);
 
     return PremiumCard(
       accent: tokens.reportsAccent,
@@ -57,82 +62,130 @@ class HomeHeroProgressCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // ── Arc ring (centred) ────────────────────────────────────────────
+          // ── Arc ring (centred, animated) ──────────────────────────────────
           Center(
             child: SizedBox(
               width: 160,
               height: 160,
-              child: CustomPaint(
-                painter: _ProgressArcPainter(
-                  progress: overall,
-                  fillColor: tokens.successColor,
-                  trackColor: tokens.cardBackgroundSoft,
-                  strokeWidth: 14,
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$percent%',
-                        style: textTheme.headlineLarge?.copyWith(
-                          color: tokens.successColor,
-                          fontWeight: FontWeight.w900,
-                          height: 1.1,
-                        ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.0, end: isLoading ? 0.0 : overall),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutCubic,
+                builder: (context, animValue, _) {
+                  final animPercent = (animValue * 100).round();
+                  return CustomPaint(
+                    painter: _ProgressArcPainter(
+                      progress: animValue,
+                      fillColor: arcFillColor,
+                      trackColor: tokens.cardBackgroundSoft,
+                      strokeWidth: 14,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            isLoading
+                                ? '···'
+                                : hasError
+                                ? '—'
+                                : '$animPercent%',
+                            style: textTheme.headlineLarge?.copyWith(
+                              color: (isLoading || hasError)
+                                  ? tokens.textMuted
+                                  : arcFillColor,
+                              fontWeight: FontWeight.w900,
+                              height: 1.1,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isLoading
+                                ? 'Loading...'
+                                : hasError
+                                ? 'Unavailable'
+                                : totalTargets == 0
+                                ? 'No targets yet'
+                                : '$completedTargets of $totalTargets',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: tokens.textMuted,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        totalTargets == 0
-                            ? 'No targets yet'
-                            : '$completedTargets of $totalTargets',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: tokens.textMuted,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
+
+          // ── 0-targets setup nudge ─────────────────────────────────────────
+          if (!isLoading && !hasError && totalTargets == 0) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Set up Prayer, Amal, or Dhikr to see your progress here.',
+              style: textTheme.bodySmall?.copyWith(
+                color: tokens.textMuted,
+                fontStyle: FontStyle.italic,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
 
           // ── Motivational line ─────────────────────────────────────────────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.format_quote_rounded,
-                size: AppIconSizes.xs,
-                color: tokens.textMuted,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  insight.text,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.textMuted,
-                    fontStyle: FontStyle.italic,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+          if (!hasError)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.format_quote_rounded,
+                  size: AppIconSizes.xs,
+                  color: tokens.textMuted,
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    insight.text,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textMuted,
+                      fontStyle: FontStyle.italic,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              'Progress data is temporarily unavailable.',
+              style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+            ),
         ],
       ),
     );
+  }
+
+  /// Returns an adaptive fill colour for the arc ring.
+  static Color _arcColor(double progress, AppThemeTokens tokens) {
+    if (progress >= 0.8) return tokens.successColor;
+    if (progress >= 0.5) return tokens.warningColor;
+    if (progress > 0.0) {
+      return progress < 0.3
+          ? tokens.dangerColor.withValues(alpha: 0.75)
+          : tokens.dangerColor;
+    }
+    return tokens.cardBackgroundSoft;
   }
 }
 
 // ─── Arc ring painter ─────────────────────────────────────────────────────────
 
-/// Draws a 240° arc ring. The arc sweeps from the bottom-left (−210° from
-/// positive x-axis = 150° offset) clockwise, 240° total sweep.
-/// The filled portion represents [progress] ∈ [0, 1].
+/// Draws a 240° arc ring. The arc sweeps from the bottom-left (150° offset)
+/// clockwise. The filled portion represents [progress] ∈ [0, 1].
 class _ProgressArcPainter extends CustomPainter {
   const _ProgressArcPainter({
     required this.progress,
@@ -147,7 +200,7 @@ class _ProgressArcPainter extends CustomPainter {
   final double strokeWidth;
 
   static const double _sweepDeg = 240.0;
-  static const double _startDeg = 150.0; // starts at bottom-left
+  static const double _startDeg = 150.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -170,10 +223,8 @@ class _ProgressArcPainter extends CustomPainter {
     final startRad = _toRad(_startDeg);
     final sweepRad = _toRad(_sweepDeg);
 
-    // Track (full 240° in muted colour)
     canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
 
-    // Fill (progress × 240° in accent colour)
     final clamped = progress.clamp(0.0, 1.0);
     if (clamped > 0) {
       canvas.drawArc(rect, startRad, sweepRad * clamped, false, fillPaint);
