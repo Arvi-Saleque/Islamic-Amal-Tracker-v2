@@ -5,7 +5,6 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import 'home_section_header.dart';
 
-/// Horizontally scrollable row of pill action chips for fast navigation.
 class HomeQuickActionsRow extends StatelessWidget {
   const HomeQuickActionsRow({super.key});
 
@@ -13,6 +12,32 @@ class HomeQuickActionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
+    final actions = [
+      _QuickAction(
+        icon: Icons.menu_book_rounded,
+        label: l10n.reading,
+        route: '/reading',
+        accent: tokens.readingAccent,
+      ),
+      _QuickAction(
+        icon: Icons.volunteer_activism_rounded,
+        label: l10n.dua,
+        route: '/dua',
+        accent: tokens.duaAccent,
+      ),
+      _QuickAction(
+        icon: Icons.edit_note_rounded,
+        label: l10n.reflection,
+        route: '/reflection',
+        accent: tokens.reflectionAccent,
+      ),
+      _QuickAction(
+        icon: Icons.insights_rounded,
+        label: l10n.homeStatsShortcut,
+        route: '/stats',
+        accent: tokens.reportsAccent,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,33 +54,13 @@ class HomeQuickActionsRow extends StatelessWidget {
           clipBehavior: Clip.none,
           child: Row(
             children: [
-              _PillChip(
-                emoji: '📖',
-                label: l10n.reading,
-                onTap: () => context.go('/reading'),
-                tokens: tokens,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _PillChip(
-                emoji: '🤲',
-                label: l10n.dua,
-                onTap: () => context.go('/dua'),
-                tokens: tokens,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _PillChip(
-                emoji: '📝',
-                label: l10n.reflection,
-                onTap: () => context.go('/reflection'),
-                tokens: tokens,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _PillChip(
-                emoji: '📊',
-                label: l10n.homeStatsShortcut,
-                onTap: () => context.go('/stats'),
-                tokens: tokens,
-              ),
+              for (var i = 0; i < actions.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.sm),
+                _QuickAccessPill(
+                  action: actions[i],
+                  onTap: () => context.go(actions[i].route),
+                ),
+              ],
             ],
           ),
         ),
@@ -64,63 +69,89 @@ class HomeQuickActionsRow extends StatelessWidget {
   }
 }
 
-class _PillChip extends StatelessWidget {
-  const _PillChip({
-    required this.emoji,
+class _QuickAction {
+  const _QuickAction({
+    required this.icon,
     required this.label,
-    required this.onTap,
-    required this.tokens,
+    required this.route,
+    required this.accent,
   });
 
-  final String emoji;
+  final IconData icon;
   final String label;
+  final String route;
+  final Color accent;
+}
+
+class _QuickAccessPill extends StatelessWidget {
+  const _QuickAccessPill({required this.action, required this.onTap});
+
+  final _QuickAction action;
   final VoidCallback onTap;
-  final AppThemeTokens tokens;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(AppRadius.pill);
-
-    final shell = DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.homeChipBackground,
-        borderRadius: radius,
-        border: Border.all(color: tokens.borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              label,
-              style: textTheme.labelMedium?.copyWith(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
+    final chipColor = Color.alphaBlend(
+      action.accent.withValues(alpha: 0.08),
+      tokens.homeChipBackground,
     );
 
     return Material(
-      color: Colors.transparent,
+      color: chipColor,
       borderRadius: radius,
-      child: InkWell(borderRadius: radius, onTap: onTap, child: shell),
+      shadowColor: tokens.shadowColor.withValues(alpha: 0.06),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Container(
+          height: 48,
+          constraints: const BoxConstraints(minWidth: 118),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.sm,
+            AppSpacing.xs,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: action.accent.withValues(alpha: 0.16)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: action.accent.withValues(alpha: 0.13),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  action.icon,
+                  color: action.accent,
+                  size: AppIconSizes.option,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  action.label,
+                  style: textTheme.labelMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    height: AppLineHeights.compact,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
