@@ -5,8 +5,8 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_date_provider.dart';
 
-/// Premium tri-date panel showing Bangla solar, Gregorian, and Hijri dates
-/// as stacked pill-rows inside a single decorated container.
+/// Three-column date panel: English | বাংলা | Hijri.
+/// Each column shows a calendar icon, day number, month+year, and weekday.
 class HomeDatePanel extends ConsumerWidget {
   const HomeDatePanel({super.key});
 
@@ -15,122 +15,179 @@ class HomeDatePanel extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final data = ref.watch(homeDateProvider);
+    final now = DateTime.now();
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tokens.cardBackgroundSoft,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Column(
-        children: [
-          _DatePillRow(
-            label: l10n.homeDateLabelBangla,
-            labelColor: tokens.successColor,
-            dateText: data.bengaliBanglaFull,
-            dateTextDirection: TextDirection.ltr,
-            isAccented: false,
-            tokens: tokens,
-          ),
-          Divider(height: 1, color: tokens.dividerColor),
-          _DatePillRow(
+    // ── English components ──────────────────────────────────────────────────
+    final engDay = '${now.day}';
+    final engMonthYear = '${data.gregorianMonthName} ${now.year}';
+    final engWeekday = data.gregorianDayName;
+
+    // ── Bangla components (split bangaliBanglaFull "৪ জ্যৈষ্ঠ ১৪৩৩") ─────
+    final banglaParts = data.bengaliBanglaFull.split(' ');
+    final banglaDay = banglaParts.isNotEmpty ? banglaParts[0] : '';
+    final banglaMonthYear = banglaParts.length >= 3
+        ? '${banglaParts[1]} ${banglaParts[2]}'
+        : data.bengaliBanglaFull;
+
+    // ── Hijri components (hijriFull = "٢٠ ذو القعدة ١٤٤٧") ─────────────
+    final hijriParts = data.hijriFull.split(' ');
+    final hijriDay = hijriParts.isNotEmpty ? hijriParts.first : '';
+    final hijriYear = hijriParts.length > 1 ? hijriParts.last : '';
+    final hijriMonthYear = hijriParts.length > 2
+        ? '${data.hijriMonthName} $hijriYear'
+        : data.hijriFull;
+
+    return Row(
+      children: [
+        Expanded(
+          child: _DateColumn(
             label: l10n.homeDateLabelEnglish,
-            labelColor: tokens.textMuted,
-            dateText: data.gregorianFull,
-            dateTextDirection: TextDirection.ltr,
-            isAccented: false,
-            tokens: tokens,
+            dayNumber: engDay,
+            monthYear: engMonthYear,
+            weekday: engWeekday,
+            accentColor: tokens.textMuted,
+            isRtl: false,
           ),
-          Divider(height: 1, color: tokens.dividerColor),
-          _DatePillRow(
+        ),
+        _ColumnDivider(color: tokens.dividerColor),
+        Expanded(
+          child: _DateColumn(
+            label: l10n.homeDateLabelBangla,
+            dayNumber: banglaDay,
+            monthYear: banglaMonthYear,
+            weekday: data.banglaWeekday,
+            accentColor: tokens.successColor,
+            isRtl: false,
+          ),
+        ),
+        _ColumnDivider(color: tokens.dividerColor),
+        Expanded(
+          child: _DateColumn(
             label: l10n.homeDateLabelHijri,
-            labelColor: tokens.prayerAccent,
-            dateText: data.hijriFull,
-            dateTextDirection: TextDirection.rtl,
-            isAccented: true,
-            tokens: tokens,
+            dayNumber: hijriDay,
+            monthYear: hijriMonthYear,
+            weekday: '',
+            accentColor: tokens.prayerAccent,
+            isRtl: true,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _DatePillRow extends StatelessWidget {
-  const _DatePillRow({
+// ─── Column widget ────────────────────────────────────────────────────────────
+
+class _DateColumn extends StatelessWidget {
+  const _DateColumn({
     required this.label,
-    required this.labelColor,
-    required this.dateText,
-    required this.dateTextDirection,
-    required this.isAccented,
-    required this.tokens,
+    required this.dayNumber,
+    required this.monthYear,
+    required this.weekday,
+    required this.accentColor,
+    required this.isRtl,
   });
 
   final String label;
-  final Color labelColor;
-  final String dateText;
-  final TextDirection dateTextDirection;
-  final bool isAccented;
-  final AppThemeTokens tokens;
+  final String dayNumber;
+  final String monthYear;
+  final String weekday;
+  final Color accentColor;
+  final bool isRtl;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final align = isRtl ? CrossAxisAlignment.end : CrossAxisAlignment.center;
+    final textAlign = isRtl ? TextAlign.end : TextAlign.center;
+    final textDir = isRtl ? TextDirection.rtl : TextDirection.ltr;
 
-    final dateStyle = isAccented
-        ? textTheme.bodyMedium?.copyWith(
-            color: tokens.prayerAccent,
-            fontWeight: FontWeight.w700,
-            height: AppLineHeights.arabic,
-          )
-        : textTheme.bodyMedium?.copyWith(
-            color: tokens.textSecondary,
-            fontWeight: FontWeight.w600,
-          );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          // Calendar system label pill
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: 2,
-            ),
-            decoration: BoxDecoration(
-              color: labelColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-              border: Border.all(color: labelColor.withValues(alpha: 0.28)),
-            ),
-            child: Text(
+    return Column(
+      crossAxisAlignment: align,
+      children: [
+        // Label pill
+        Row(
+          mainAxisAlignment: isRtl
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.calendar_today_outlined, size: 10, color: accentColor),
+            const SizedBox(width: 3),
+            Text(
               label,
               style: textTheme.labelSmall?.copyWith(
-                color: labelColor,
-                fontWeight: FontWeight.w800,
+                color: accentColor,
+                fontWeight: FontWeight.w700,
                 fontSize: 10,
-                height: isAccented ? AppLineHeights.arabic : null,
               ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
 
-          // Date value — right-aligned
-          Expanded(
-            child: Text(
-              dateText,
-              textDirection: dateTextDirection,
-              textAlign: TextAlign.end,
-              style: dateStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+        // Large day number
+        Text(
+          dayNumber,
+          textDirection: textDir,
+          textAlign: textAlign,
+          style: textTheme.headlineSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w900,
+            height: 1.0,
+          ),
+        ),
+        const SizedBox(height: 2),
+
+        // Month + year
+        Text(
+          monthYear,
+          textDirection: textDir,
+          textAlign: textAlign,
+          style: textTheme.labelSmall?.copyWith(
+            color: tokens.textSecondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 10,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+
+        // Weekday name (skip if empty)
+        if (weekday.isNotEmpty) ...[
+          const SizedBox(height: 1),
+          Text(
+            weekday,
+            textDirection: textDir,
+            textAlign: textAlign,
+            style: textTheme.labelSmall?.copyWith(
+              color: tokens.textMuted,
+              fontSize: 9,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
-      ),
+      ],
+    );
+  }
+}
+
+// ─── Vertical divider ─────────────────────────────────────────────────────────
+
+class _ColumnDivider extends StatelessWidget {
+  const _ColumnDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 56,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      color: color,
     );
   }
 }
