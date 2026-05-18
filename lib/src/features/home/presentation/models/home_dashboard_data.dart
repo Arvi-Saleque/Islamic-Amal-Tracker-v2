@@ -59,22 +59,38 @@ class HomePrayerItem {
 class HomeAmalSummary {
   const HomeAmalSummary({
     required this.completed,
+    required this.partial,
     required this.total,
     required this.topItems,
+    required this.extraPendingCount,
   });
 
   final int completed;
+  final int partial;
   final int total;
+
+  /// Pending + up to 1 partial items to preview (max 3 total).
   final List<HomeAmalItem> topItems;
 
+  /// Pending items beyond the first 3 (for the "+ N more" label).
+  final int extraPendingCount;
+
   double get progress => total == 0 ? 0.0 : completed / total;
+  int get pending => total - completed - partial;
 }
 
 class HomeAmalItem {
-  const HomeAmalItem({required this.name, required this.isDone});
+  const HomeAmalItem({
+    required this.name,
+    required this.isDone,
+    this.isPartial = false,
+    this.categoryName,
+  });
 
   final String name;
   final bool isDone;
+  final bool isPartial;
+  final String? categoryName;
 }
 
 class HomeDhikrSummary {

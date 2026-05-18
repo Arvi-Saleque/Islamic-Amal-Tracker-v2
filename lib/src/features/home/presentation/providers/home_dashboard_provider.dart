@@ -49,24 +49,65 @@ String _prayerDisplayName(String prayerName) {
 final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
   final itemsAsync = ref.watch(todayAmalItemsProvider);
   final logsAsync = ref.watch(todayAmalLogsProvider);
+  final categoriesAsync = ref.watch(dailyAmalCategoriesProvider);
 
   return itemsAsync.whenData((items) {
     final logs = logsAsync.asData?.value ?? <DailyAmalLog>[];
+    final categories = categoriesAsync.asData?.value ?? <TrackerCategory>[];
     final logMap = {for (final l in logs) l.trackerItemId: l};
+    final categoryMap = {for (final c in categories) c.id: c.name};
 
-    final completed = items
-        .where((i) => logMap[i.id]?.isCompleted ?? false)
-        .length;
+    var completed = 0;
+    var partial = 0;
+    final pendingItems = <HomeAmalItem>[];
+    final partialItems = <HomeAmalItem>[];
 
-    final topItems = items.take(3).map((item) {
-      final done = logMap[item.id]?.isCompleted ?? false;
-      return HomeAmalItem(name: item.title, isDone: done);
-    }).toList();
+    for (final item in items) {
+      final log = logMap[item.id];
+      final categoryName = categoryMap[item.categoryId];
+      final isCompleted = log?.isCompleted ?? false;
+      final completedValue = log?.completedValue ?? 0.0;
+      final isPartial = !isCompleted && completedValue > 0;
+
+      if (isCompleted) {
+        completed++;
+      } else if (isPartial) {
+        partial++;
+        partialItems.add(
+          HomeAmalItem(
+            name: item.title,
+            isDone: false,
+            isPartial: true,
+            categoryName: categoryName,
+          ),
+        );
+      } else {
+        pendingItems.add(
+          HomeAmalItem(
+            name: item.title,
+            isDone: false,
+            categoryName: categoryName,
+          ),
+        );
+      }
+    }
+
+    // Show up to 3 pending items; fill remaining slot with 1 partial if space.
+    final showPending = pendingItems.take(3).toList();
+    final extraPendingCount = pendingItems.length > 3
+        ? pendingItems.length - 3
+        : 0;
+    final topItems = <HomeAmalItem>[
+      ...showPending,
+      if (showPending.length < 3 && partialItems.isNotEmpty) partialItems.first,
+    ];
 
     return HomeAmalSummary(
       completed: completed,
+      partial: partial,
       total: items.length,
       topItems: topItems,
+      extraPendingCount: extraPendingCount,
     );
   });
 });
