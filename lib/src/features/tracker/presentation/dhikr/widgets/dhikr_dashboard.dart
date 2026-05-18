@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/database/app_database.dart';
-import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../data/tracker_repository.dart';
 import '../providers/selected_dhikr_item_controller.dart';
-import 'dhikr_counter_panel.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_card.dart';
 import 'dhikr_list_title.dart';
+import 'dhikr_summary_strip.dart';
+import 'dhikr_tasbih_counter.dart';
+import 'dhikr_milestone_row.dart';
+import 'dhikr_selector_carousel.dart';
 
 class DhikrDashboard extends ConsumerWidget {
   const DhikrDashboard({
@@ -51,40 +54,68 @@ class DhikrDashboard extends ConsumerWidget {
       return target > 0 && completed >= target;
     }).length;
 
+    final tokens = context.tokens;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildDhikrProgressCard(
-          context,
-          completedCount: totalCompleted,
-          targetCount: totalTarget,
+        DhikrSummaryStrip(
+          totalCompleted: totalCompleted,
           completedItems: completedItems,
           totalItems: items.length,
+          totalTarget: totalTarget,
         ),
         const SizedBox(height: AppSpacing.xl),
+        
         if (items.isEmpty)
-          PremiumEmptyState(
-            icon: Icons.motion_photos_on_rounded,
-            title: AppLocalizations.of(context).noDhikrItems,
-            body: AppLocalizations.of(context).addFirstDhikr,
-            accentColor: context.tokens.dhikr,
-            action: FilledButton.icon(
-              onPressed: onAddPressed,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(AppLocalizations.of(context).addDhikr),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: PremiumEmptyState(
+              icon: Icons.mosque_rounded,
+              title: 'Start your first remembrance',
+              body: 'Add a Dhikr target and begin with a calm heart.',
+              accentColor: tokens.dhikrAccent,
+              action: FilledButton.icon(
+                onPressed: onAddPressed,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add First Dhikr'),
+              ),
             ),
           )
         else ...[
+          // Carousel selector (takes full width, unpadded internally)
+          Transform.translate(
+            offset: const Offset(-AppSpacing.lg, 0), // Adjust if layout adds padding
+            child: SizedBox(
+              width: MediaQuery.sizeOf(context).width,
+              child: DhikrSelectorCarousel(
+                items: items,
+                logsByItemId: logsByItemId,
+                categories: categories,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+
           if (effectiveItem != null) ...[
-            DhikrCounterPanel(
-              date: date,
-              item: effectiveItem,
-              log: logsByItemId[effectiveItem.id],
-              category: findDhikrCategory(categories, effectiveItem.categoryId),
-              reminder: remindersByItemId[effectiveItem.id],
+            DhikrTasbihCounter(
+              title: effectiveItem.title,
+              subtitle: findDhikrCategory(categories, effectiveItem.categoryId)?.name,
+              completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
+              target: dhikrTargetFor(effectiveItem, logsByItemId[effectiveItem.id]),
+              onAdd: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], 1),
+              onMinus: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], -1),
+              onPlusTen: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], 10),
+              onReset: () => _resetCount(ref, effectiveItem, logsByItemId[effectiveItem.id]),
             ),
             const SizedBox(height: AppSpacing.xl),
+            DhikrMilestoneRow(
+              completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
+              target: dhikrTargetFor(effectiveItem, logsByItemId[effectiveItem.id]),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
           ],
+          
           DhikrListTitle(onAddPressed: onAddPressed),
           const SizedBox(height: AppSpacing.md),
           for (final item in items) ...[
@@ -105,46 +136,24 @@ class DhikrDashboard extends ConsumerWidget {
       ],
     );
   }
-}
 
-Widget _buildDhikrProgressCard(
-  BuildContext context, {
-  required int completedCount,
-  required int targetCount,
-  required int completedItems,
-  required int totalItems,
-}) {
-  final l10n = AppLocalizations.of(context);
-  final tokens = context.tokens;
-  final progress = targetCount == 0
-      ? 0.0
-      : (completedCount / targetCount).clamp(0.0, 1.0);
-  final percent = (progress * 100).round();
+  Future<void> _addCount(WidgetRef ref, TrackerItem item, DhikrLog? log, int amount) {
+    final target = dhikrTargetFor(item, log);
+    return ref.read(trackerRepositoryProvider).addDhikrCount(
+      trackerItemId: item.id,
+      date: date,
+      amount: amount,
+      targetCount: target == 0 ? null : target,
+    );
+  }
 
-  return PremiumProgressCard(
-    title: l10n.dhikrProgress,
-    subtitle: l10n.totalDhikrToday,
-    progress: progress,
-    icon: Icons.auto_graph_rounded,
-    accent: tokens.dhikr,
-    valueLabel: '$percent%',
-    heroValue: '$completedCount',
-    heroSuffix: targetCount > 0 ? '/$targetCount' : null,
-    heroLabel: l10n.totalDhikrToday,
-    backgroundIcon: Icons.motion_photos_on_rounded,
-    metrics: [
-      PremiumMetricChip(
-        icon: Icons.check_circle_outline_rounded,
-        label: l10n.completed,
-        value: '$completedItems/$totalItems',
-        accent: tokens.dhikr,
-      ),
-      PremiumMetricChip(
-        icon: Icons.flag_rounded,
-        label: l10n.targetCount,
-        value: targetCount == 0 ? l10n.noTarget : '$targetCount',
-        accent: tokens.dhikr,
-      ),
-    ],
-  );
+  Future<void> _resetCount(WidgetRef ref, TrackerItem item, DhikrLog? log) {
+    final target = dhikrTargetFor(item, log);
+    return ref.read(trackerRepositoryProvider).setDhikrCount(
+      trackerItemId: item.id,
+      date: date,
+      completedCount: 0,
+      targetCount: target == 0 ? null : target,
+    );
+  }
 }

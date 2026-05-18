@@ -6,8 +6,8 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
-import 'count_pill.dart';
 import 'dhikr_helpers.dart';
+import 'dhikr_item_menu.dart';
 
 class DhikrItemCard extends ConsumerWidget {
   const DhikrItemCard({
@@ -33,71 +33,124 @@ class DhikrItemCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
     final completed = log?.completedCount ?? 0;
     final target = dhikrTargetFor(item, log);
+    final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
 
     return PremiumCard(
       selected: selected,
-      accent: tokens.dhikr,
+      accent: tokens.dhikrAccent,
       onTap: onSelected,
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PremiumRoundBadge(
-            icon: dhikrIconForKey(item.iconKey),
-            color: tokens.dhikr,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            children: [
+              PremiumRoundBadge(
+                icon: dhikrIconForKey(item.iconKey),
+                color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      category?.name ?? l10n.dhikr,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      item.title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
                       ),
                     ),
-                    if (item.reminderEnabled)
-                      Icon(
-                        Icons.notifications_active_outlined,
-                        size: AppIconSizes.sm,
-                        color: tokens.dhikr,
-                      ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          category?.name ?? l10n.dhikr,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                        if (item.reminderEnabled)
+                          Icon(
+                            Icons.notifications_active_rounded,
+                            size: AppIconSizes.sm,
+                            color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              ),
+              DhikrItemMenu(item: item, reminder: reminder),
+            ],
           ),
-          const SizedBox(width: AppSpacing.sm),
-          CountPill(completed: completed, target: target, selected: selected),
-          const SizedBox(width: AppSpacing.xs),
-          IconButton(
-            onPressed: () => ref
-                .read(trackerRepositoryProvider)
-                .addDhikrCount(
-                  trackerItemId: item.id,
-                  date: date,
-                  amount: 1,
-                  targetCount: target == 0 ? null : target,
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Progress',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.textMuted,
+                          ),
+                        ),
+                        Text(
+                          '$completed${target > 0 ? '/$target' : ''}',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (target > 0) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      PremiumProgressBar(
+                        progress: progress,
+                        color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+                        height: 6,
+                      ),
+                    ],
+                  ],
                 ),
-            icon: Icon(Icons.add_circle_rounded, color: tokens.dhikr),
-            tooltip: l10n.plusOne,
+              ),
+              const SizedBox(width: AppSpacing.xl),
+              Material(
+                color: tokens.dhikrAccent.withValues(alpha: 0.1),
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => ref
+                      .read(trackerRepositoryProvider)
+                      .addDhikrCount(
+                        trackerItemId: item.id,
+                        date: date,
+                        amount: 1,
+                        targetCount: target == 0 ? null : target,
+                      ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: tokens.dhikrAccent,
+                      size: AppIconSizes.lg,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dhikr_date_controller.dart';
 import 'sheets/add_edit_dhikr_sheet.dart';
 import 'widgets/dhikr_dashboard.dart';
 import 'widgets/dhikr_date_switcher.dart';
+import 'widgets/dhikr_sanctuary_header.dart';
 
 class DhikrScreen extends ConsumerWidget {
   const DhikrScreen({super.key});
@@ -20,27 +20,15 @@ class DhikrScreen extends ConsumerWidget {
     final logs = ref.watch(dhikrLogsProvider(selectedDate));
     final categories = ref.watch(dhikrCategoriesProvider);
     final reminders = ref.watch(dhikrReminderRulesProvider);
-
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
       children: [
-        PremiumScreenHeader(
-          title: l10n.dhikr,
-          subtitle: l10n.dhikrSubtitle,
-          icon: Icons.motion_photos_on_rounded,
-          accent: tokens.dhikrAccent,
-          trailing: PremiumSquareIconButton(
-            icon: Icons.add_rounded,
-            tooltip: l10n.addDhikr,
-            color: tokens.dhikrAccent,
-            onPressed: () => _showAddDhikrSheet(context),
-          ),
+        DhikrSanctuaryHeader(
+          onAddPressed: () => _showAddDhikrSheet(context),
+          dateSwitcher: DhikrDateSwitcher(date: selectedDate),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        DhikrDateSwitcher(date: selectedDate),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.xl),
         items.when(
           data: (dhikrItems) => logs.when(
             data: (dhikrLogs) => categories.when(
@@ -55,13 +43,13 @@ class DhikrScreen extends ConsumerWidget {
                 onAddPressed: () => _showAddDhikrSheet(context),
               ),
               error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
+              loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),
             ),
             error: (error, _) => PremiumErrorCard(message: error.toString()),
-            loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
+            loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),
           ),
           error: (error, _) => PremiumErrorCard(message: error.toString()),
-          loading: () => PremiumLoadingCard(accentColor: tokens.dhikr),
+          loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),
         ),
       ],
     );
