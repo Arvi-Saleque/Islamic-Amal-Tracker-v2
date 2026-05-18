@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 
 const onboardingCompletedSettingKey = 'onboarding.completed';
+const onboardingSetupModeSettingKey = 'onboarding.setup_mode';
 
 final onboardingRepositoryProvider = Provider<OnboardingRepository>((ref) {
   return OnboardingRepository(database: ref.watch(appDatabaseProvider));
@@ -32,6 +33,18 @@ class OnboardingRepository {
           AppSettingsCompanion.insert(
             key: onboardingCompletedSettingKey,
             value: completed ? 'true' : 'false',
+            updatedAt: DateTime.now(),
+          ),
+        );
+  }
+
+  Future<void> setSetupMode(String setupMode) {
+    return _database
+        .into(_database.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: onboardingSetupModeSettingKey,
+            value: setupMode,
             updatedAt: DateTime.now(),
           ),
         );

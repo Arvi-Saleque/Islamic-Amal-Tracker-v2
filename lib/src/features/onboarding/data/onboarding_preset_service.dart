@@ -1,0 +1,355 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
+import '../../tracker/data/tracker_repository.dart';
+import '../presentation/models/onboarding_starter_preset.dart';
+
+final onboardingPresetServiceProvider = Provider<OnboardingPresetService>((
+  ref,
+) {
+  return OnboardingPresetService(
+    trackerRepository: ref.watch(trackerRepositoryProvider),
+  );
+});
+
+class OnboardingPresetService {
+  const OnboardingPresetService({required TrackerRepository trackerRepository})
+    : _trackerRepository = trackerRepository;
+
+  final TrackerRepository _trackerRepository;
+
+  Future<void> applyPreset(OnboardingStarterPreset preset) async {
+    for (final item in _presetItems(preset)) {
+      await _ensurePresetItem(item, preset);
+    }
+  }
+
+  Future<void> _ensurePresetItem(
+    _PresetTrackerItem item,
+    OnboardingStarterPreset preset,
+  ) async {
+    final categories = await _trackerRepository.getCategories(item.section);
+    final categoryId = await _ensureCategory(item, categories);
+    final updatedCategories = await _trackerRepository.getCategories(
+      item.section,
+    );
+    final categoryNameById = {
+      for (final category in updatedCategories)
+        category.id: _normalize(category.name),
+    };
+    final existingItems = await _trackerRepository.getItems(item.section);
+
+    final alreadyExists = existingItems.any((existing) {
+      final metadata = _decodePresetMetadata(existing.metadataJson);
+      final metadataKey = metadata['key'];
+      if (metadataKey == item.key) {
+        return true;
+      }
+
+      return _normalize(existing.title) == _normalize(item.title) &&
+          categoryNameById[existing.categoryId] ==
+              _normalize(item.categoryName);
+    });
+
+    if (alreadyExists) return;
+
+    await _trackerRepository.createTrackerItem(
+      section: item.section,
+      categoryId: categoryId,
+      title: item.title,
+      trackerType: item.trackerType,
+      description: item.description,
+      targetValue: item.targetValue,
+      unit: item.unit,
+      iconKey: item.iconKey,
+      colorToken: item.colorToken,
+      metadataJson: jsonEncode({
+        'source': 'onboarding',
+        'preset': preset.settingValue,
+        'key': item.key,
+      }),
+    );
+  }
+
+  Future<String> _ensureCategory(
+    _PresetTrackerItem item,
+    List<TrackerCategory> categories,
+  ) async {
+    for (final category in categories) {
+      if (_normalize(category.name) == _normalize(item.categoryName)) {
+        return category.id;
+      }
+    }
+
+    return _trackerRepository.createCategory(
+      section: item.section,
+      name: item.categoryName,
+      iconKey: item.categoryIconKey,
+      colorToken: item.colorToken,
+    );
+  }
+}
+
+Map<String, Object?> _decodePresetMetadata(String? metadataJson) {
+  if (metadataJson == null || metadataJson.trim().isEmpty) return const {};
+
+  try {
+    final decoded = jsonDecode(metadataJson);
+    if (decoded is Map<String, Object?>) {
+      return decoded;
+    }
+  } on FormatException {
+    return const {};
+  }
+
+  return const {};
+}
+
+String _normalize(String value) => value.trim().toLowerCase();
+
+List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
+  return switch (preset) {
+    OnboardingStarterPreset.balanced => const [
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_miswak',
+        title: 'Miswak',
+        categoryName: 'Miswak',
+        iconKey: 'checklist',
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'balanced_surah_mulk',
+        title: 'Surah Mulk',
+        categoryName: 'Quran',
+        iconKey: 'menu_book',
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'balanced_morning_dhikr',
+        title: 'Morning dhikr',
+        categoryName: 'Morning Dhikr',
+        targetValue: 1,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'balanced_evening_dhikr',
+        title: 'Evening dhikr',
+        categoryName: 'Evening Dhikr',
+        targetValue: 1,
+      ),
+      _PresetTrackerItem.reading(
+        key: 'balanced_quran_reading',
+        title: 'Quran reading',
+        categoryName: 'Quran',
+        targetValue: 1,
+        unit: 'pages',
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'balanced_istighfar',
+        title: 'Istighfar',
+        categoryName: 'Istighfar',
+        targetValue: 100,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'balanced_durood',
+        title: 'Durood',
+        categoryName: 'Durood',
+        targetValue: 100,
+      ),
+      _PresetTrackerItem.reflection(
+        key: 'balanced_good_character_reflection',
+        title: 'Good character reflection',
+        categoryName: 'Good Character',
+      ),
+    ],
+    OnboardingStarterPreset.prayerFocused => const [
+      _PresetTrackerItem.dailyAmal(
+        key: 'prayer_focused_sunnah_awareness',
+        title: 'Sunnah awareness',
+        categoryName: 'Nafl Prayer',
+        iconKey: 'checklist',
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'prayer_focused_witr',
+        title: 'Witr',
+        categoryName: 'Nafl Prayer',
+        iconKey: 'checklist',
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'prayer_focused_kaza_review',
+        title: 'Review kaza target',
+        categoryName: 'Nafl Prayer',
+        iconKey: 'checklist',
+      ),
+    ],
+    OnboardingStarterPreset.dhikrQuran => const [
+      _PresetTrackerItem.dhikr(
+        key: 'dhikr_quran_subhanallah_33',
+        title: 'SubhanAllah',
+        categoryName: 'Tasbih',
+        targetValue: 33,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'dhikr_quran_alhamdulillah_33',
+        title: 'Alhamdulillah',
+        categoryName: 'Tasbih',
+        targetValue: 33,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'dhikr_quran_allahu_akbar_34',
+        title: 'Allahu Akbar',
+        categoryName: 'Tasbih',
+        targetValue: 34,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'dhikr_quran_astaghfirullah_100',
+        title: 'Astaghfirullah',
+        categoryName: 'Istighfar',
+        targetValue: 100,
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'dhikr_quran_durood_100',
+        title: 'Durood',
+        categoryName: 'Durood',
+        targetValue: 100,
+      ),
+      _PresetTrackerItem.reading(
+        key: 'dhikr_quran_reading',
+        title: 'Quran reading',
+        categoryName: 'Quran',
+        targetValue: 1,
+        unit: 'pages',
+      ),
+    ],
+    OnboardingStarterPreset.studentBusy => const [
+      _PresetTrackerItem.dailyAmal(
+        key: 'student_busy_fajr_check',
+        title: 'Fajr prayer check',
+        categoryName: 'Nafl Prayer',
+        iconKey: 'checklist',
+      ),
+      _PresetTrackerItem.dhikr(
+        key: 'student_busy_short_morning_dhikr',
+        title: 'Short morning dhikr',
+        categoryName: 'Morning Dhikr',
+        targetValue: 1,
+      ),
+      _PresetTrackerItem.reading(
+        key: 'student_busy_quran_5_minutes',
+        title: 'Quran 5 minutes',
+        categoryName: 'Quran',
+        targetValue: 5,
+        unit: 'minutes',
+      ),
+      _PresetTrackerItem.dailyAmal(
+        key: 'student_busy_one_good_deed',
+        title: 'One good deed',
+        categoryName: 'Good Character',
+        iconKey: 'checklist',
+      ),
+      _PresetTrackerItem.reflection(
+        key: 'student_busy_night_reflection',
+        title: 'Night reflection',
+        categoryName: 'Time Wasting',
+      ),
+    ],
+  };
+}
+
+class _PresetTrackerItem {
+  const _PresetTrackerItem({
+    required this.key,
+    required this.section,
+    required this.categoryName,
+    required this.title,
+    required this.trackerType,
+    required this.iconKey,
+    required this.colorToken,
+    required this.categoryIconKey,
+    this.description,
+    this.targetValue,
+    this.unit,
+  });
+
+  const _PresetTrackerItem.dailyAmal({
+    required String key,
+    required String title,
+    required String categoryName,
+    required String iconKey,
+    String? description,
+  }) : this(
+         key: key,
+         section: TrackerSection.dailyAmal,
+         categoryName: categoryName,
+         title: title,
+         trackerType: TrackerType.boolean,
+         iconKey: iconKey,
+         colorToken: 'amal',
+         categoryIconKey: 'checklist',
+         description: description,
+       );
+
+  const _PresetTrackerItem.dhikr({
+    required String key,
+    required String title,
+    required String categoryName,
+    required double targetValue,
+  }) : this(
+         key: key,
+         section: TrackerSection.dhikr,
+         categoryName: categoryName,
+         title: title,
+         trackerType: TrackerType.counter,
+         targetValue: targetValue,
+         unit: 'count',
+         iconKey: 'repeat',
+         colorToken: 'dhikr',
+         categoryIconKey: 'repeat',
+       );
+
+  const _PresetTrackerItem.reading({
+    required String key,
+    required String title,
+    required String categoryName,
+    required double targetValue,
+    required String unit,
+  }) : this(
+         key: key,
+         section: TrackerSection.reading,
+         categoryName: categoryName,
+         title: title,
+         trackerType: TrackerType.readingProgress,
+         targetValue: targetValue,
+         unit: unit,
+         iconKey: 'menu_book',
+         colorToken: 'dua',
+         categoryIconKey: 'menu_book',
+       );
+
+  const _PresetTrackerItem.reflection({
+    required String key,
+    required String title,
+    required String categoryName,
+  }) : this(
+         key: key,
+         section: TrackerSection.gunah,
+         categoryName: categoryName,
+         title: title,
+         trackerType: TrackerType.reflection,
+         iconKey: 'lock',
+         colorToken: 'warning',
+         categoryIconKey: 'lock',
+       );
+
+  final String key;
+  final TrackerSection section;
+  final String categoryName;
+  final String title;
+  final TrackerType trackerType;
+  final String iconKey;
+  final String colorToken;
+  final String categoryIconKey;
+  final String? description;
+  final double? targetValue;
+  final String? unit;
+}

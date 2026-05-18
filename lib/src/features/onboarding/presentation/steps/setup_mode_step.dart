@@ -24,9 +24,26 @@ class SetupModeStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return ListView(
       children: [
+        Text(
+          l10n.onboardingSetupModeTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.onboardingSetupModeSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: tokens.textSecondary,
+            height: AppLineHeights.normal,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
         OnboardingChoiceCard(
           icon: Icons.tune_rounded,
           title: l10n.onboardingManualMode,
@@ -36,42 +53,30 @@ class SetupModeStep extends StatelessWidget {
           accent: tokens.amalAccent,
         ),
         const SizedBox(height: AppSpacing.md),
-        OnboardingChoiceCard(
-          icon: Icons.auto_awesome_rounded,
-          title: l10n.onboardingPresetMode,
-          description: l10n.onboardingPresetModeDescription,
-          selected: selectedMode == OnboardingMode.guided,
-          onTap: () => onModeSelected(OnboardingMode.guided),
-          accent: tokens.amalAccent,
-        ),
-        if (selectedMode == OnboardingMode.guided) ...[
-          const SizedBox(height: AppSpacing.lg),
-          for (final preset in OnboardingStarterPreset.values) ...[
-            OnboardingChoiceCard(
-              icon: Icons.checklist_rounded,
-              title: preset.label(l10n),
-              description: _presetDescription(preset, l10n),
-              selected: selectedPreset == preset,
-              onTap: () => onPresetSelected(preset),
-              accent: tokens.amalAccent,
-            ),
-            if (preset != OnboardingStarterPreset.values.last)
-              const SizedBox(height: AppSpacing.md),
-          ],
+        for (final preset in OnboardingStarterPreset.values) ...[
+          OnboardingChoiceCard(
+            icon: _presetIcon(preset),
+            title: preset.label(l10n),
+            description: preset.description(l10n),
+            selected:
+                selectedMode == OnboardingMode.guided &&
+                selectedPreset == preset,
+            onTap: () => onPresetSelected(preset),
+            accent: tokens.amalAccent,
+          ),
+          if (preset != OnboardingStarterPreset.values.last)
+            const SizedBox(height: AppSpacing.md),
         ],
       ],
     );
   }
 }
 
-String _presetDescription(
-  OnboardingStarterPreset preset,
-  AppLocalizations l10n,
-) {
+IconData _presetIcon(OnboardingStarterPreset preset) {
   return switch (preset) {
-    OnboardingStarterPreset.gentle => l10n.onboardingPresetGentleDescription,
-    OnboardingStarterPreset.balanced =>
-      l10n.onboardingPresetBalancedDescription,
-    OnboardingStarterPreset.focused => l10n.onboardingPresetFocusedDescription,
+    OnboardingStarterPreset.balanced => Icons.auto_awesome_rounded,
+    OnboardingStarterPreset.prayerFocused => Icons.mosque_outlined,
+    OnboardingStarterPreset.dhikrQuran => Icons.menu_book_outlined,
+    OnboardingStarterPreset.studentBusy => Icons.light_mode_outlined,
   };
 }

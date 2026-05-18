@@ -352,11 +352,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingAdjustPrayerRules => 'Adjust prayer rules';
 
   @override
-  String get onboardingManualMode => 'Manual mode';
+  String get onboardingSetupModeTitle => 'How do you want to begin?';
+
+  @override
+  String get onboardingSetupModeSubtitle =>
+      'You can start simple and customize everything later.';
+
+  @override
+  String get onboardingManualMode => 'Full Manual Mode';
 
   @override
   String get onboardingManualModeDescription =>
-      'Start with an empty routine and build each tracker yourself.';
+      'Start with an empty flexible setup. You will create your own daily amal, dhikr, reading and reflection items.';
 
   @override
   String get onboardingPresetMode => 'Preset mode';
@@ -373,11 +380,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A light start for one or two daily habits.';
 
   @override
-  String get onboardingPresetBalanced => 'Balanced';
+  String get onboardingPresetBalanced => 'Balanced Starter Preset';
 
   @override
   String get onboardingPresetBalancedDescription =>
-      'A measured routine across prayer, dhikr, reading, and amal.';
+      'Start with a small balanced routine for prayer, dhikr, reading and daily amal.';
 
   @override
   String get onboardingPresetFocused => 'Focused';
@@ -385,6 +392,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingPresetFocusedDescription =>
       'A stronger setup for users who already have a daily rhythm.';
+
+  @override
+  String get onboardingPresetPrayerFocused => 'Prayer-Focused Preset';
+
+  @override
+  String get onboardingPresetPrayerFocusedDescription =>
+      'Focus first on prayer consistency, sunnah and kaza tracking.';
+
+  @override
+  String get onboardingPresetDhikrQuran => 'Dhikr & Quran Preset';
+
+  @override
+  String get onboardingPresetDhikrQuranDescription =>
+      'Start with dhikr counters and reading habits.';
+
+  @override
+  String get onboardingPresetStudentBusy => 'Student / Busy Routine';
+
+  @override
+  String get onboardingPresetStudentBusyDescription =>
+      'Start with a light routine that is easy to maintain.';
 
   @override
   String get onboardingNotificationsTitle =>

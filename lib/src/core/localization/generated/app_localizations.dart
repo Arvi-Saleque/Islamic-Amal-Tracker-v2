@@ -690,16 +690,28 @@ abstract class AppLocalizations {
   /// **'Adjust prayer rules'**
   String get onboardingAdjustPrayerRules;
 
+  /// No description provided for @onboardingSetupModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to begin?'**
+  String get onboardingSetupModeTitle;
+
+  /// No description provided for @onboardingSetupModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can start simple and customize everything later.'**
+  String get onboardingSetupModeSubtitle;
+
   /// No description provided for @onboardingManualMode.
   ///
   /// In en, this message translates to:
-  /// **'Manual mode'**
+  /// **'Full Manual Mode'**
   String get onboardingManualMode;
 
   /// No description provided for @onboardingManualModeDescription.
   ///
   /// In en, this message translates to:
-  /// **'Start with an empty routine and build each tracker yourself.'**
+  /// **'Start with an empty flexible setup. You will create your own daily amal, dhikr, reading and reflection items.'**
   String get onboardingManualModeDescription;
 
   /// No description provided for @onboardingPresetMode.
@@ -729,13 +741,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPresetBalanced.
   ///
   /// In en, this message translates to:
-  /// **'Balanced'**
+  /// **'Balanced Starter Preset'**
   String get onboardingPresetBalanced;
 
   /// No description provided for @onboardingPresetBalancedDescription.
   ///
   /// In en, this message translates to:
-  /// **'A measured routine across prayer, dhikr, reading, and amal.'**
+  /// **'Start with a small balanced routine for prayer, dhikr, reading and daily amal.'**
   String get onboardingPresetBalancedDescription;
 
   /// No description provided for @onboardingPresetFocused.
@@ -749,6 +761,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A stronger setup for users who already have a daily rhythm.'**
   String get onboardingPresetFocusedDescription;
+
+  /// No description provided for @onboardingPresetPrayerFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-Focused Preset'**
+  String get onboardingPresetPrayerFocused;
+
+  /// No description provided for @onboardingPresetPrayerFocusedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus first on prayer consistency, sunnah and kaza tracking.'**
+  String get onboardingPresetPrayerFocusedDescription;
+
+  /// No description provided for @onboardingPresetDhikrQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr & Quran Preset'**
+  String get onboardingPresetDhikrQuran;
+
+  /// No description provided for @onboardingPresetDhikrQuranDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with dhikr counters and reading habits.'**
+  String get onboardingPresetDhikrQuranDescription;
+
+  /// No description provided for @onboardingPresetStudentBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Student / Busy Routine'**
+  String get onboardingPresetStudentBusy;
+
+  /// No description provided for @onboardingPresetStudentBusyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a light routine that is easy to maintain.'**
+  String get onboardingPresetStudentBusyDescription;
 
   /// No description provided for @onboardingNotificationsTitle.
   ///

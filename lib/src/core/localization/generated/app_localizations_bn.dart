@@ -354,11 +354,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingAdjustPrayerRules => 'নামাজের নিয়ম ঠিক করুন';
 
   @override
-  String get onboardingManualMode => 'ম্যানুয়াল মোড';
+  String get onboardingSetupModeTitle => 'আপনি কীভাবে শুরু করতে চান?';
+
+  @override
+  String get onboardingSetupModeSubtitle =>
+      'সহজভাবে শুরু করে পরে সবকিছু নিজের মতো কাস্টমাইজ করতে পারবেন।';
+
+  @override
+  String get onboardingManualMode => 'পুরো ম্যানুয়াল মোড';
 
   @override
   String get onboardingManualModeDescription =>
-      'খালি রুটিন দিয়ে শুরু করুন এবং প্রতিটি ট্র্যাকার নিজে তৈরি করুন।';
+      'একটি খালি ও নমনীয় সেটআপ দিয়ে শুরু করুন। দৈনিক আমল, যিকির, পাঠ এবং রিফ্লেকশন আইটেম আপনি নিজেই তৈরি করবেন।';
 
   @override
   String get onboardingPresetMode => 'প্রিসেট মোড';
@@ -375,11 +382,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'এক বা দুইটি দৈনিক অভ্যাসের হালকা শুরু।';
 
   @override
-  String get onboardingPresetBalanced => 'ভারসাম্যপূর্ণ';
+  String get onboardingPresetBalanced => 'ভারসাম্যপূর্ণ স্টার্টার প্রিসেট';
 
   @override
   String get onboardingPresetBalancedDescription =>
-      'নামাজ, যিকির, পাঠ ও আমল জুড়ে মাপা রুটিন।';
+      'নামাজ, যিকির, পাঠ ও দৈনিক আমলের একটি ছোট ভারসাম্যপূর্ণ রুটিন দিয়ে শুরু করুন।';
 
   @override
   String get onboardingPresetFocused => 'ফোকাসড';
@@ -387,6 +394,27 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get onboardingPresetFocusedDescription =>
       'যাদের আগে থেকেই দৈনিক ছন্দ আছে তাদের জন্য শক্তিশালী সেটআপ।';
+
+  @override
+  String get onboardingPresetPrayerFocused => 'নামাজ-কেন্দ্রিক প্রিসেট';
+
+  @override
+  String get onboardingPresetPrayerFocusedDescription =>
+      'প্রথমে নামাজের ধারাবাহিকতা, সুন্নাহ এবং কাযা ট্র্যাকিংয়ে ফোকাস করুন।';
+
+  @override
+  String get onboardingPresetDhikrQuran => 'যিকির ও কুরআন প্রিসেট';
+
+  @override
+  String get onboardingPresetDhikrQuranDescription =>
+      'যিকির কাউন্টার এবং পাঠের অভ্যাস দিয়ে শুরু করুন।';
+
+  @override
+  String get onboardingPresetStudentBusy => 'শিক্ষার্থী / ব্যস্ত রুটিন';
+
+  @override
+  String get onboardingPresetStudentBusyDescription =>
+      'সহজে ধরে রাখা যায় এমন হালকা রুটিন দিয়ে শুরু করুন।';
 
   @override
   String get onboardingNotificationsTitle => 'রিমাইন্ডার আপনার নিয়ন্ত্রণে থাকে';

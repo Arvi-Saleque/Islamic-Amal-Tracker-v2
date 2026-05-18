@@ -11,7 +11,7 @@ class OnboardingFormState {
     this.selectedLocaleCode,
     this.selectedTheme = AppThemePreset.minimalWhite,
     this.prayerSetupMode = OnboardingPrayerSetupMode.skip,
-    this.starterPreset = OnboardingStarterPreset.gentle,
+    this.starterPreset = OnboardingStarterPreset.balanced,
     this.notificationsEnabled = false,
     this.saving = false,
   });

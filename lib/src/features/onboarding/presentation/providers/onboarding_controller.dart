@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/theme/theme_controller.dart';
+import '../../data/onboarding_preset_service.dart';
 import '../../data/onboarding_repository.dart';
 import '../models/onboarding_mode.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
@@ -62,17 +63,30 @@ class OnboardingController extends Notifier<OnboardingFormState> {
   }
 
   void selectStarterPreset(OnboardingStarterPreset preset) {
-    state = state.copyWith(starterPreset: preset);
+    state = state.copyWith(mode: OnboardingMode.guided, starterPreset: preset);
   }
 
   void setNotificationsEnabled(bool enabled) {
     state = state.copyWith(notificationsEnabled: enabled);
   }
 
-  Future<void> complete({OnboardingMode mode = OnboardingMode.guided}) async {
-    state = state.copyWith(mode: mode, saving: true);
+  Future<void> complete({OnboardingMode? mode}) async {
+    final effectiveMode = mode ?? state.mode;
+    final setupMode = effectiveMode == OnboardingMode.manual
+        ? 'manual'
+        : state.starterPreset.settingValue;
+
+    state = state.copyWith(mode: effectiveMode, saving: true);
     try {
-      await ref.read(onboardingRepositoryProvider).setCompleted(true);
+      if (effectiveMode == OnboardingMode.guided) {
+        await ref
+            .read(onboardingPresetServiceProvider)
+            .applyPreset(state.starterPreset);
+      }
+
+      final repository = ref.read(onboardingRepositoryProvider);
+      await repository.setSetupMode(setupMode);
+      await repository.setCompleted(true);
     } finally {
       state = state.copyWith(saving: false);
     }
