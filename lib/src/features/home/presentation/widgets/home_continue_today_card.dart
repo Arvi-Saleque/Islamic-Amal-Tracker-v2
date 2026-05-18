@@ -87,9 +87,9 @@ class HomeContinueTodayCard extends ConsumerWidget {
                 color: tokens.prayerAccent,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.chevron_right_rounded,
-                color: Colors.white,
+                color: tokens.textInverse,
                 size: 20,
               ),
             ),

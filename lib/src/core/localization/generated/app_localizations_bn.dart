@@ -1919,6 +1919,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeTodayProgressTitle => 'আজকের অগ্রগতি';
 
   @override
+  String homeProgressOverallPercent(int percent) {
+    return 'মোট $percent%';
+  }
+
+  @override
+  String homeProgressStepsCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'আজ $countটি ধাপ সম্পন্ন',
+      one: 'আজ ১টি ধাপ সম্পন্ন',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePrayerTitle => 'নামাজ';
 
   @override

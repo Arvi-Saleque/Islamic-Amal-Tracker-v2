@@ -975,6 +975,18 @@
   "@homeTodayJourneyTitle": {},
   "homeTodayProgressTitle": "আজকের অগ্রগতি",
   "@homeTodayProgressTitle": {},
+  "homeProgressOverallPercent": "মোট {percent}%",
+  "@homeProgressOverallPercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "homeProgressStepsCompleted": "{count, plural, one{আজ ১টি ধাপ সম্পন্ন} other{আজ {count}টি ধাপ সম্পন্ন}}",
+  "@homeProgressStepsCompleted": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "homePrayerTitle": "নামাজ",
   "@homePrayerTitle": {},
   "homeDailyAmalTitle": "দৈনিক আমল",

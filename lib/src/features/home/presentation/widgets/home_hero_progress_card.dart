@@ -8,7 +8,6 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/home_dashboard_provider.dart';
 
-/// Today's Progress card — three mini arc rings for Prayer, Amal, and Dhikr.
 class HomeHeroProgressCard extends ConsumerWidget {
   const HomeHeroProgressCard({super.key});
 
@@ -19,13 +18,9 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     final overall = ref.watch(homeOverallProgressProvider);
-    final prayerAsync = ref.watch(homePrayerSummaryProvider);
-    final amalAsync = ref.watch(homeAmalSummaryProvider);
-    final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
-
-    final prayerData = prayerAsync.asData?.value;
-    final amalData = amalAsync.asData?.value;
-    final dhikrData = dhikrAsync.asData?.value;
+    final prayerData = ref.watch(homePrayerSummaryProvider).asData?.value;
+    final amalData = ref.watch(homeAmalSummaryProvider).asData?.value;
+    final dhikrData = ref.watch(homeDhikrSummaryProvider).asData?.value;
 
     final prayerCompleted = prayerData?.completed ?? 0;
     final prayerTotal = prayerData?.total ?? 5;
@@ -33,17 +28,14 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final amalTotal = amalData?.total ?? 0;
     final dhikrCompleted = dhikrData?.completedItems ?? 0;
     final dhikrTotal = dhikrData?.totalItems ?? 0;
-
     final stepsCompleted = prayerCompleted + amalCompleted + dhikrCompleted;
-    final overallPct = (overall * 100).round();
 
     return PremiumCard(
       accent: tokens.reportsAccent,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── Title row ──────────────────────────────────────────────────────
           Row(
             children: [
               Expanded(
@@ -58,7 +50,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                'Overall $overallPct%',
+                l10n.homeProgressOverallPercent((overall * 100).round()),
                 style: textTheme.labelMedium?.copyWith(
                   color: tokens.homeProgressAccent,
                   fontWeight: FontWeight.w700,
@@ -66,9 +58,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-
-          // ── Three mini rings ───────────────────────────────────────────────
+          const SizedBox(height: AppSpacing.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -95,11 +85,9 @@ class HomeHeroProgressCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-
-          // ── Bottom motivational line ───────────────────────────────────────
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            '✦ $stepsCompleted steps completed today  •  Keep going!  •',
+            l10n.homeProgressStepsCompleted(stepsCompleted),
             style: textTheme.labelSmall?.copyWith(
               color: tokens.textMuted,
               fontSize: 10,
@@ -113,8 +101,6 @@ class HomeHeroProgressCard extends ConsumerWidget {
     );
   }
 }
-
-// ─── Mini ring widget ─────────────────────────────────────────────────────────
 
 class _MiniRing extends StatelessWidget {
   const _MiniRing({
@@ -141,8 +127,8 @@ class _MiniRing extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: 76,
-          height: 76,
+          width: 66,
+          height: 66,
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: progress),
             duration: const Duration(milliseconds: 700),
@@ -153,7 +139,7 @@ class _MiniRing extends StatelessWidget {
                   progress: animValue,
                   fillColor: fillColor,
                   trackColor: trackColor,
-                  strokeWidth: 8,
+                  strokeWidth: 7,
                 ),
                 child: Center(
                   child: Text(
@@ -177,13 +163,13 @@ class _MiniRing extends StatelessWidget {
             fontWeight: FontWeight.w600,
             fontSize: 11,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
   }
 }
-
-// ─── Mini arc painter ─────────────────────────────────────────────────────────
 
 class _MiniArcPainter extends CustomPainter {
   const _MiniArcPainter({

@@ -3552,6 +3552,18 @@ abstract class AppLocalizations {
   /// **'Today\'s Progress'**
   String get homeTodayProgressTitle;
 
+  /// No description provided for @homeProgressOverallPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% overall'**
+  String homeProgressOverallPercent(int percent);
+
+  /// No description provided for @homeProgressStepsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 step completed today} other{# steps completed today}}'**
+  String homeProgressStepsCompleted(int count);
+
   /// No description provided for @homePrayerTitle.
   ///
   /// In en, this message translates to:

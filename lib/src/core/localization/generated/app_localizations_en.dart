@@ -1973,6 +1973,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTodayProgressTitle => 'Today\'s Progress';
 
   @override
+  String homeProgressOverallPercent(int percent) {
+    return '$percent% overall';
+  }
+
+  @override
+  String homeProgressStepsCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# steps completed today',
+      one: '1 step completed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get homePrayerTitle => 'Prayer';
 
   @override
