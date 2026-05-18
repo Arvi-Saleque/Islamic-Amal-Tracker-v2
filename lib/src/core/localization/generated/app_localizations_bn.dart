@@ -1881,4 +1881,131 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsOvercome => 'কাটিয়ে উঠেছেন';
+
+  @override
+  String get homeGreeting => 'আস-সালামু আলাইকুম';
+
+  @override
+  String get homeSubtitleMorning => 'আজকের দিনটি আন্তরিকতা দিয়ে শুরু করুন।';
+
+  @override
+  String get homeSubtitleAfternoon => 'ধারাবাহিকতা বজায় রাখুন।';
+
+  @override
+  String get homeSubtitleEvening => 'প্রতিফলন করুন এবং কৃতজ্ঞ থাকুন।';
+
+  @override
+  String get homeSubtitleNight => 'স্মরণের মাধ্যমে দিন শেষ করুন।';
+
+  @override
+  String get homeTodayJourneyTitle => 'আজকের যাত্রা';
+
+  @override
+  String get homePrayerTitle => 'নামাজ';
+
+  @override
+  String get homeDailyAmalTitle => 'দৈনিক আমল';
+
+  @override
+  String get homeDhikrTitle => 'যিকির';
+
+  @override
+  String get homeReadingTitle => 'পাঠ';
+
+  @override
+  String get homeReflectionTitle => 'প্রতিফলন';
+
+  @override
+  String get homeDuaTitle => 'দোয়া';
+
+  @override
+  String get homeKazaTitle => 'কাযা';
+
+  @override
+  String get homeQuickActionsTitle => 'দ্রুত প্রবেশ';
+
+  @override
+  String get homeInsightTitle => 'দৈনিক অন্তর্দৃষ্টি';
+
+  @override
+  String get homeOpenPrayer => 'নামাজ ট্র্যাকার খুলুন';
+
+  @override
+  String get homeOpenDailyAmal => 'দৈনিক আমল খুলুন';
+
+  @override
+  String get homeOpenDhikr => 'যিকির খুলুন';
+
+  @override
+  String get homeSetLocation => 'নামাজের সময় সেট করুন';
+
+  @override
+  String get homePrayerTimesNotConfiguredTitle =>
+      'নামাজের সময় এখনো সেট করা হয়নি।';
+
+  @override
+  String get homePrayerTimesNotConfiguredSubtitle =>
+      'নামাজের সময় ও রিমাইন্ডার দেখতে লোকেশন চালু করুন বা শহর লিখুন।';
+
+  @override
+  String get homeAddFirstAmal => 'দৈনিক আমল যোগ করুন';
+
+  @override
+  String get homeAddFirstDhikr => 'যিকির যোগ করুন';
+
+  @override
+  String get homeStatsShortcut => 'পরিসংখ্যান';
+
+  @override
+  String get homeCurrentStreak => 'বর্তমান ধারা';
+
+  @override
+  String get homeBestStreak => 'সেরা ধারা';
+
+  @override
+  String get homeCompletedTargets => 'সম্পন্ন';
+
+  @override
+  String get homePendingItems => 'বাকি';
+
+  @override
+  String get homeNextPrayer => 'পরবর্তী নামাজ';
+
+  @override
+  String get homeStartsIn => 'শুরু হবে';
+
+  @override
+  String get homeNoDataYet => 'শুরু করতে আপনার দৈনিক আমল সেট করুন।';
+
+  @override
+  String get homeSmallStepMessage => 'একটি ছোট পদক্ষেপও অগ্রগতি।';
+
+  @override
+  String get homeAllPrayersCompleted =>
+      'আজকের সব নামাজ সম্পন্ন। আল্লাহ কবুল করুন।';
+
+  @override
+  String get homeAllAmalCompleted => 'আজকের সব আমল সম্পন্ন। আলহামদুলিল্লাহ!';
+
+  @override
+  String get homeDateLabelBangla => 'বাংলা';
+
+  @override
+  String get homeDateLabelEnglish => 'ইংরেজি';
+
+  @override
+  String get homeDateLabelHijri => 'হিজরি';
+
+  @override
+  String get homeJumuahBadge => 'জুমা মোবারক';
+
+  @override
+  String get homeProgressLoading => 'লোড হচ্ছে…';
+
+  @override
+  String get homeProgressError => 'অগ্রগতি লোড করা যায়নি।';
+
+  @override
+  String get homeProgressNoTargets =>
+      'দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।';
 }

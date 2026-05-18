@@ -1935,4 +1935,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsOvercome => 'Overcome';
+
+  @override
+  String get homeGreeting => 'Assalamu Alaikum';
+
+  @override
+  String get homeSubtitleMorning => 'Let today begin with sincerity.';
+
+  @override
+  String get homeSubtitleAfternoon => 'Keep the momentum going.';
+
+  @override
+  String get homeSubtitleEvening => 'Reflect and be grateful.';
+
+  @override
+  String get homeSubtitleNight => 'End your day with remembrance.';
+
+  @override
+  String get homeTodayJourneyTitle => 'Today\'s Journey';
+
+  @override
+  String get homePrayerTitle => 'Prayer';
+
+  @override
+  String get homeDailyAmalTitle => 'Daily Amal';
+
+  @override
+  String get homeDhikrTitle => 'Dhikr';
+
+  @override
+  String get homeReadingTitle => 'Reading';
+
+  @override
+  String get homeReflectionTitle => 'Reflection';
+
+  @override
+  String get homeDuaTitle => 'Dua';
+
+  @override
+  String get homeKazaTitle => 'Kaza';
+
+  @override
+  String get homeQuickActionsTitle => 'Quick Access';
+
+  @override
+  String get homeInsightTitle => 'Daily Insight';
+
+  @override
+  String get homeOpenPrayer => 'Open Prayer Tracker';
+
+  @override
+  String get homeOpenDailyAmal => 'Open Daily Amal';
+
+  @override
+  String get homeOpenDhikr => 'Open Dhikr';
+
+  @override
+  String get homeSetLocation => 'Set up Prayer Times';
+
+  @override
+  String get homePrayerTimesNotConfiguredTitle =>
+      'Prayer times are not set up yet.';
+
+  @override
+  String get homePrayerTimesNotConfiguredSubtitle =>
+      'Turn on location or enter your city to see prayer times and reminders.';
+
+  @override
+  String get homeAddFirstAmal => 'Add Daily Amal';
+
+  @override
+  String get homeAddFirstDhikr => 'Add Dhikr';
+
+  @override
+  String get homeStatsShortcut => 'Stats';
+
+  @override
+  String get homeCurrentStreak => 'Current streak';
+
+  @override
+  String get homeBestStreak => 'Best streak';
+
+  @override
+  String get homeCompletedTargets => 'completed';
+
+  @override
+  String get homePendingItems => 'pending';
+
+  @override
+  String get homeNextPrayer => 'Next Prayer';
+
+  @override
+  String get homeStartsIn => 'Starts in';
+
+  @override
+  String get homeNoDataYet => 'Set up your daily amal to begin.';
+
+  @override
+  String get homeSmallStepMessage => 'A gentle step forward is still progress.';
+
+  @override
+  String get homeAllPrayersCompleted =>
+      'All prayers completed today. May Allah accept them.';
+
+  @override
+  String get homeAllAmalCompleted =>
+      'All amal completed for today. Alhamdulillah!';
+
+  @override
+  String get homeDateLabelBangla => 'Bangla';
+
+  @override
+  String get homeDateLabelEnglish => 'English';
+
+  @override
+  String get homeDateLabelHijri => 'Hijri';
+
+  @override
+  String get homeJumuahBadge => 'Jumu\'ah Mubarak';
+
+  @override
+  String get homeProgressLoading => 'Loading…';
+
+  @override
+  String get homeProgressError => 'Progress could not be loaded.';
+
+  @override
+  String get homeProgressNoTargets =>
+      'Set up Prayer, Amal, or Dhikr to see your daily progress.';
 }

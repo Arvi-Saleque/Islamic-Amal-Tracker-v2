@@ -3479,6 +3479,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overcome'**
   String get statsOvercome;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Assalamu Alaikum'**
+  String get homeGreeting;
+
+  /// No description provided for @homeSubtitleMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Let today begin with sincerity.'**
+  String get homeSubtitleMorning;
+
+  /// No description provided for @homeSubtitleAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the momentum going.'**
+  String get homeSubtitleAfternoon;
+
+  /// No description provided for @homeSubtitleEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflect and be grateful.'**
+  String get homeSubtitleEvening;
+
+  /// No description provided for @homeSubtitleNight.
+  ///
+  /// In en, this message translates to:
+  /// **'End your day with remembrance.'**
+  String get homeSubtitleNight;
+
+  /// No description provided for @homeTodayJourneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Journey'**
+  String get homeTodayJourneyTitle;
+
+  /// No description provided for @homePrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get homePrayerTitle;
+
+  /// No description provided for @homeDailyAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal'**
+  String get homeDailyAmalTitle;
+
+  /// No description provided for @homeDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get homeDhikrTitle;
+
+  /// No description provided for @homeReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get homeReadingTitle;
+
+  /// No description provided for @homeReflectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get homeReflectionTitle;
+
+  /// No description provided for @homeDuaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get homeDuaTitle;
+
+  /// No description provided for @homeKazaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get homeKazaTitle;
+
+  /// No description provided for @homeQuickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Access'**
+  String get homeQuickActionsTitle;
+
+  /// No description provided for @homeInsightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Insight'**
+  String get homeInsightTitle;
+
+  /// No description provided for @homeOpenPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer Tracker'**
+  String get homeOpenPrayer;
+
+  /// No description provided for @homeOpenDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Daily Amal'**
+  String get homeOpenDailyAmal;
+
+  /// No description provided for @homeOpenDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dhikr'**
+  String get homeOpenDhikr;
+
+  /// No description provided for @homeSetLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Prayer Times'**
+  String get homeSetLocation;
+
+  /// No description provided for @homePrayerTimesNotConfiguredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times are not set up yet.'**
+  String get homePrayerTimesNotConfiguredTitle;
+
+  /// No description provided for @homePrayerTimesNotConfiguredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location or enter your city to see prayer times and reminders.'**
+  String get homePrayerTimesNotConfiguredSubtitle;
+
+  /// No description provided for @homeAddFirstAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Daily Amal'**
+  String get homeAddFirstAmal;
+
+  /// No description provided for @homeAddFirstDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Dhikr'**
+  String get homeAddFirstDhikr;
+
+  /// No description provided for @homeStatsShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get homeStatsShortcut;
+
+  /// No description provided for @homeCurrentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get homeCurrentStreak;
+
+  /// No description provided for @homeBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak'**
+  String get homeBestStreak;
+
+  /// No description provided for @homeCompletedTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get homeCompletedTargets;
+
+  /// No description provided for @homePendingItems.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get homePendingItems;
+
+  /// No description provided for @homeNextPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Prayer'**
+  String get homeNextPrayer;
+
+  /// No description provided for @homeStartsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in'**
+  String get homeStartsIn;
+
+  /// No description provided for @homeNoDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your daily amal to begin.'**
+  String get homeNoDataYet;
+
+  /// No description provided for @homeSmallStepMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle step forward is still progress.'**
+  String get homeSmallStepMessage;
+
+  /// No description provided for @homeAllPrayersCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All prayers completed today. May Allah accept them.'**
+  String get homeAllPrayersCompleted;
+
+  /// No description provided for @homeAllAmalCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All amal completed for today. Alhamdulillah!'**
+  String get homeAllAmalCompleted;
+
+  /// No description provided for @homeDateLabelBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get homeDateLabelBangla;
+
+  /// No description provided for @homeDateLabelEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get homeDateLabelEnglish;
+
+  /// No description provided for @homeDateLabelHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri'**
+  String get homeDateLabelHijri;
+
+  /// No description provided for @homeJumuahBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah Mubarak'**
+  String get homeJumuahBadge;
+
+  /// No description provided for @homeProgressLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get homeProgressLoading;
+
+  /// No description provided for @homeProgressError.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress could not be loaded.'**
+  String get homeProgressError;
+
+  /// No description provided for @homeProgressNoTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Prayer, Amal, or Dhikr to see your daily progress.'**
+  String get homeProgressNoTargets;
 }
 
 class _AppLocalizationsDelegate
