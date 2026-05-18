@@ -1032,5 +1032,96 @@
   "homeProgressError": "Progress could not be loaded.",
   "@homeProgressError": {},
   "homeProgressNoTargets": "Set up Prayer, Amal, or Dhikr to see your daily progress.",
-  "@homeProgressNoTargets": {}
+  "@homeProgressNoTargets": {},
+  "homePriorityTodayTitle": "Priority Today",
+  "@homePriorityTodayTitle": {},
+  "homeOtherSectionsTitle": "Other Sections",
+  "@homeOtherSectionsTitle": {},
+  "homeReportsTitle": "Reports",
+  "@homeReportsTitle": {},
+  "homeRemindersTitle": "Reminders",
+  "@homeRemindersTitle": {},
+  "homeStreakDays": "{count, plural, one{1 day} other{# days}}",
+  "@homeStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeAllDhikrCompleted": "All dhikr completed for today. Alhamdulillah!",
+  "@homeAllDhikrCompleted": {},
+  "homeDhikrTargetLabel": "target",
+  "@homeDhikrTargetLabel": {},
+  "homeDhikrEmptySubtitle": "Start your first dhikr target to build a consistent remembrance habit.",
+  "@homeDhikrEmptySubtitle": {},
+  "homeNoDhikrConfigured": "No dhikr configured yet.",
+  "@homeNoDhikrConfigured": {},
+  "homeAmalEmptySubtitle": "Create your first amal item to begin tracking your daily deeds.",
+  "@homeAmalEmptySubtitle": {},
+  "homeNoAmalConfigured": "No daily amal configured yet.",
+  "@homeNoAmalConfigured": {},
+  "homeAmalPartialLabel": "partial",
+  "@homeAmalPartialLabel": {},
+  "homeMorePendingCount": "+ {count} more pending",
+  "@homeMorePendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeTapToView": "Tap to view",
+  "@homeTapToView": {},
+  "homeTapToReflect": "Tap to reflect",
+  "@homeTapToReflect": {},
+  "homeAllClearLabel": "All clear",
+  "@homeAllClearLabel": {},
+  "homeViewProgressLabel": "View progress",
+  "@homeViewProgressLabel": {},
+  "homeReadingGroupsCount": "{count, plural, one{{count} group} other{{count} groups}}",
+  "@homeReadingGroupsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeDuaCategoriesCount": "{count, plural, one{{count} category} other{{count} categories}}",
+  "@homeDuaCategoriesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeReflectionEntriesCount": "{count, plural, one{{count} entry} other{{count} entries}}",
+  "@homeReflectionEntriesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeCountdownStartingNow": "Starting now",
+  "@homeCountdownStartingNow": {},
+  "homeCountdownHoursMinutes": "in {hours}h {minutes}m",
+  "@homeCountdownHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "homeCountdownMinutes": "in {minutes}m",
+  "@homeCountdownMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "homePrayersRemainingInsight": "{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}",
+  "@homePrayersRemainingInsight": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeAmalAlmostDoneInsight": "Almost there — {count} amal left to complete your day.",
+  "@homeAmalAlmostDoneInsight": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeDhikrDoneInsight": "Dhikr is complete for today. Alhamdulillah!",
+  "@homeDhikrDoneInsight": {},
+  "homeStartWithSincerityInsight": "Let today begin with sincerity. Start with one small amal.",
+  "@homeStartWithSincerityInsight": {}
 }

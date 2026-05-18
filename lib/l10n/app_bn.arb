@@ -1032,5 +1032,96 @@
   "homeProgressError": "অগ্রগতি লোড করা যায়নি।",
   "@homeProgressError": {},
   "homeProgressNoTargets": "দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।",
-  "@homeProgressNoTargets": {}
+  "@homeProgressNoTargets": {},
+  "homePriorityTodayTitle": "আজকের অগ্রাধিকার",
+  "@homePriorityTodayTitle": {},
+  "homeOtherSectionsTitle": "অন্যান্য বিভাগ",
+  "@homeOtherSectionsTitle": {},
+  "homeReportsTitle": "প্রতিবেদন",
+  "@homeReportsTitle": {},
+  "homeRemindersTitle": "রিমাইন্ডার",
+  "@homeRemindersTitle": {},
+  "homeStreakDays": "{count, plural, one{১ দিন} other{# দিন}}",
+  "@homeStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeAllDhikrCompleted": "আজকের সব যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
+  "@homeAllDhikrCompleted": {},
+  "homeDhikrTargetLabel": "লক্ষ্য",
+  "@homeDhikrTargetLabel": {},
+  "homeDhikrEmptySubtitle": "ধারাবাহিক যিকিরের অভ্যাস গড়তে প্রথম লক্ষ্য শুরু করুন।",
+  "@homeDhikrEmptySubtitle": {},
+  "homeNoDhikrConfigured": "এখনো কোনো যিকির কনফিগার করা হয়নি।",
+  "@homeNoDhikrConfigured": {},
+  "homeAmalEmptySubtitle": "দৈনিক আমল ট্র্যাক শুরু করতে প্রথম আইটেম তৈরি করুন।",
+  "@homeAmalEmptySubtitle": {},
+  "homeNoAmalConfigured": "এখনো কোনো দৈনিক আমল কনফিগার করা হয়নি।",
+  "@homeNoAmalConfigured": {},
+  "homeAmalPartialLabel": "আংশিক",
+  "@homeAmalPartialLabel": {},
+  "homeMorePendingCount": "+ {count}টি আরো বাকি",
+  "@homeMorePendingCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeTapToView": "দেখতে ট্যাপ করুন",
+  "@homeTapToView": {},
+  "homeTapToReflect": "রিফ্লেক্ট করতে ট্যাপ করুন",
+  "@homeTapToReflect": {},
+  "homeAllClearLabel": "সব ঠিক",
+  "@homeAllClearLabel": {},
+  "homeViewProgressLabel": "অগ্রগতি দেখুন",
+  "@homeViewProgressLabel": {},
+  "homeReadingGroupsCount": "{count, plural, one{{count}টি গ্রুপ} other{{count}টি গ্রুপ}}",
+  "@homeReadingGroupsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeDuaCategoriesCount": "{count, plural, one{{count}টি ক্যাটাগরি} other{{count}টি ক্যাটাগরি}}",
+  "@homeDuaCategoriesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeReflectionEntriesCount": "{count, plural, one{{count}টি এন্ট্রি} other{{count}টি এন্ট্রি}}",
+  "@homeReflectionEntriesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeCountdownStartingNow": "এখন শুরু হচ্ছে",
+  "@homeCountdownStartingNow": {},
+  "homeCountdownHoursMinutes": "{hours} ঘণ্টা {minutes} মিনিটে",
+  "@homeCountdownHoursMinutes": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "homeCountdownMinutes": "{minutes} মিনিটে",
+  "@homeCountdownMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "homePrayersRemainingInsight": "{count, plural, one{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।} other{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।}}",
+  "@homePrayersRemainingInsight": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeAmalAlmostDoneInsight": "প্রায় শেষ — আরও {count}টি আমল বাকি।",
+  "@homeAmalAlmostDoneInsight": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeDhikrDoneInsight": "আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
+  "@homeDhikrDoneInsight": {},
+  "homeStartWithSincerityInsight": "আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।",
+  "@homeStartWithSincerityInsight": {}
 }

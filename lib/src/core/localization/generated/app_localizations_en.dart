@@ -2063,4 +2063,138 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeProgressNoTargets =>
       'Set up Prayer, Amal, or Dhikr to see your daily progress.';
+
+  @override
+  String get homePriorityTodayTitle => 'Priority Today';
+
+  @override
+  String get homeOtherSectionsTitle => 'Other Sections';
+
+  @override
+  String get homeReportsTitle => 'Reports';
+
+  @override
+  String get homeRemindersTitle => 'Reminders';
+
+  @override
+  String homeStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAllDhikrCompleted =>
+      'All dhikr completed for today. Alhamdulillah!';
+
+  @override
+  String get homeDhikrTargetLabel => 'target';
+
+  @override
+  String get homeDhikrEmptySubtitle =>
+      'Start your first dhikr target to build a consistent remembrance habit.';
+
+  @override
+  String get homeNoDhikrConfigured => 'No dhikr configured yet.';
+
+  @override
+  String get homeAmalEmptySubtitle =>
+      'Create your first amal item to begin tracking your daily deeds.';
+
+  @override
+  String get homeNoAmalConfigured => 'No daily amal configured yet.';
+
+  @override
+  String get homeAmalPartialLabel => 'partial';
+
+  @override
+  String homeMorePendingCount(int count) {
+    return '+ $count more pending';
+  }
+
+  @override
+  String get homeTapToView => 'Tap to view';
+
+  @override
+  String get homeTapToReflect => 'Tap to reflect';
+
+  @override
+  String get homeAllClearLabel => 'All clear';
+
+  @override
+  String get homeViewProgressLabel => 'View progress';
+
+  @override
+  String homeReadingGroupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '$count group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDuaCategoriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '$count category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeReflectionEntriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '$count entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCountdownStartingNow => 'Starting now';
+
+  @override
+  String homeCountdownHoursMinutes(int hours, int minutes) {
+    return 'in ${hours}h ${minutes}m';
+  }
+
+  @override
+  String homeCountdownMinutes(int minutes) {
+    return 'in ${minutes}m';
+  }
+
+  @override
+  String homePrayersRemainingInsight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# prayers remaining — you still have time to complete your day.',
+      one: '1 prayer remaining — you still have time to complete your day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAmalAlmostDoneInsight(int count) {
+    return 'Almost there — $count amal left to complete your day.';
+  }
+
+  @override
+  String get homeDhikrDoneInsight =>
+      'Dhikr is complete for today. Alhamdulillah!';
+
+  @override
+  String get homeStartWithSincerityInsight =>
+      'Let today begin with sincerity. Start with one small amal.';
 }

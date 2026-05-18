@@ -2008,4 +2008,136 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get homeProgressNoTargets =>
       'দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।';
+
+  @override
+  String get homePriorityTodayTitle => 'আজকের অগ্রাধিকার';
+
+  @override
+  String get homeOtherSectionsTitle => 'অন্যান্য বিভাগ';
+
+  @override
+  String get homeReportsTitle => 'প্রতিবেদন';
+
+  @override
+  String get homeRemindersTitle => 'রিমাইন্ডার';
+
+  @override
+  String homeStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# দিন',
+      one: '১ দিন',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAllDhikrCompleted => 'আজকের সব যিকির সম্পন্ন। আলহামদুলিল্লাহ!';
+
+  @override
+  String get homeDhikrTargetLabel => 'লক্ষ্য';
+
+  @override
+  String get homeDhikrEmptySubtitle =>
+      'ধারাবাহিক যিকিরের অভ্যাস গড়তে প্রথম লক্ষ্য শুরু করুন।';
+
+  @override
+  String get homeNoDhikrConfigured => 'এখনো কোনো যিকির কনফিগার করা হয়নি।';
+
+  @override
+  String get homeAmalEmptySubtitle =>
+      'দৈনিক আমল ট্র্যাক শুরু করতে প্রথম আইটেম তৈরি করুন।';
+
+  @override
+  String get homeNoAmalConfigured => 'এখনো কোনো দৈনিক আমল কনফিগার করা হয়নি।';
+
+  @override
+  String get homeAmalPartialLabel => 'আংশিক';
+
+  @override
+  String homeMorePendingCount(int count) {
+    return '+ $countটি আরো বাকি';
+  }
+
+  @override
+  String get homeTapToView => 'দেখতে ট্যাপ করুন';
+
+  @override
+  String get homeTapToReflect => 'রিফ্লেক্ট করতে ট্যাপ করুন';
+
+  @override
+  String get homeAllClearLabel => 'সব ঠিক';
+
+  @override
+  String get homeViewProgressLabel => 'অগ্রগতি দেখুন';
+
+  @override
+  String homeReadingGroupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি গ্রুপ',
+      one: '$countটি গ্রুপ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDuaCategoriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ক্যাটাগরি',
+      one: '$countটি ক্যাটাগরি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeReflectionEntriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি এন্ট্রি',
+      one: '$countটি এন্ট্রি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeCountdownStartingNow => 'এখন শুরু হচ্ছে';
+
+  @override
+  String homeCountdownHoursMinutes(int hours, int minutes) {
+    return '$hours ঘণ্টা $minutes মিনিটে';
+  }
+
+  @override
+  String homeCountdownMinutes(int minutes) {
+    return '$minutes মিনিটে';
+  }
+
+  @override
+  String homePrayersRemainingInsight(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি ওয়াক্ত বাকি — এখনও সময় আছে।',
+      one: '$countটি ওয়াক্ত বাকি — এখনও সময় আছে।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeAmalAlmostDoneInsight(int count) {
+    return 'প্রায় শেষ — আরও $countটি আমল বাকি।';
+  }
+
+  @override
+  String get homeDhikrDoneInsight => 'আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!';
+
+  @override
+  String get homeStartWithSincerityInsight =>
+      'আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।';
 }

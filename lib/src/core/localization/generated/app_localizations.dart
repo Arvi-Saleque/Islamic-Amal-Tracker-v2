@@ -3725,6 +3725,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set up Prayer, Amal, or Dhikr to see your daily progress.'**
   String get homeProgressNoTargets;
+
+  /// No description provided for @homePriorityTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority Today'**
+  String get homePriorityTodayTitle;
+
+  /// No description provided for @homeOtherSectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Sections'**
+  String get homeOtherSectionsTitle;
+
+  /// No description provided for @homeReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get homeReportsTitle;
+
+  /// No description provided for @homeRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get homeRemindersTitle;
+
+  /// No description provided for @homeStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day} other{# days}}'**
+  String homeStreakDays(int count);
+
+  /// No description provided for @homeAllDhikrCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All dhikr completed for today. Alhamdulillah!'**
+  String get homeAllDhikrCompleted;
+
+  /// No description provided for @homeDhikrTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'target'**
+  String get homeDhikrTargetLabel;
+
+  /// No description provided for @homeDhikrEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your first dhikr target to build a consistent remembrance habit.'**
+  String get homeDhikrEmptySubtitle;
+
+  /// No description provided for @homeNoDhikrConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No dhikr configured yet.'**
+  String get homeNoDhikrConfigured;
+
+  /// No description provided for @homeAmalEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first amal item to begin tracking your daily deeds.'**
+  String get homeAmalEmptySubtitle;
+
+  /// No description provided for @homeNoAmalConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily amal configured yet.'**
+  String get homeNoAmalConfigured;
+
+  /// No description provided for @homeAmalPartialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'partial'**
+  String get homeAmalPartialLabel;
+
+  /// No description provided for @homeMorePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more pending'**
+  String homeMorePendingCount(int count);
+
+  /// No description provided for @homeTapToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view'**
+  String get homeTapToView;
+
+  /// No description provided for @homeTapToReflect.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to reflect'**
+  String get homeTapToReflect;
+
+  /// No description provided for @homeAllClearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All clear'**
+  String get homeAllClearLabel;
+
+  /// No description provided for @homeViewProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View progress'**
+  String get homeViewProgressLabel;
+
+  /// No description provided for @homeReadingGroupsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} group} other{{count} groups}}'**
+  String homeReadingGroupsCount(int count);
+
+  /// No description provided for @homeDuaCategoriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} category} other{{count} categories}}'**
+  String homeDuaCategoriesCount(int count);
+
+  /// No description provided for @homeReflectionEntriesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} entry} other{{count} entries}}'**
+  String homeReflectionEntriesCount(int count);
+
+  /// No description provided for @homeCountdownStartingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting now'**
+  String get homeCountdownStartingNow;
+
+  /// No description provided for @homeCountdownHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'in {hours}h {minutes}m'**
+  String homeCountdownHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @homeCountdownMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'in {minutes}m'**
+  String homeCountdownMinutes(int minutes);
+
+  /// No description provided for @homePrayersRemainingInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}'**
+  String homePrayersRemainingInsight(int count);
+
+  /// No description provided for @homeAmalAlmostDoneInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there — {count} amal left to complete your day.'**
+  String homeAmalAlmostDoneInsight(int count);
+
+  /// No description provided for @homeDhikrDoneInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr is complete for today. Alhamdulillah!'**
+  String get homeDhikrDoneInsight;
+
+  /// No description provided for @homeStartWithSincerityInsight.
+  ///
+  /// In en, this message translates to:
+  /// **'Let today begin with sincerity. Start with one small amal.'**
+  String get homeStartWithSincerityInsight;
 }
 
 class _AppLocalizationsDelegate
