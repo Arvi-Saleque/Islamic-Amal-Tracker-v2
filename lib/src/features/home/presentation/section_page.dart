@@ -17,7 +17,7 @@ import '../../tracker/presentation/dhikr_screen.dart';
 import '../../tracker/presentation/reading_screen.dart';
 import '../../tracker/presentation/reflection_screen.dart';
 import 'models/app_section.dart';
-import 'today_dashboard.dart';
+import 'home_screen.dart';
 import 'widgets/foundation_overview.dart';
 import 'widgets/prayer_settings_section.dart';
 import 'widgets/theme_picker.dart';
@@ -32,7 +32,7 @@ class SectionPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (section == AppSection.today) {
-      return const TodayDashboard();
+      return const HomeScreen();
     }
     if (section == AppSection.amal) {
       return const DailyAmalScreen();
