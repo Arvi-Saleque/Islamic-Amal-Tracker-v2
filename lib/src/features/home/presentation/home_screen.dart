@@ -16,7 +16,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPad =
-        96 + AppSpacing.xl + MediaQuery.viewPaddingOf(context).bottom;
+        96 + AppSpacing.xl + MediaQuery.paddingOf(context).bottom;
 
     return PremiumPageScaffold(
       bottomPadding: bottomPad,
