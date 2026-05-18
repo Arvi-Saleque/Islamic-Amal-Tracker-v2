@@ -3486,6 +3486,36 @@ abstract class AppLocalizations {
   /// **'Assalamu Alaikum'**
   String get homeGreeting;
 
+  /// No description provided for @homeArabicGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'ٱلسَّلَامُ عَلَيْكُمْ'**
+  String get homeArabicGreeting;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeGreetingNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Night'**
+  String get homeGreetingNight;
+
   /// No description provided for @homeSubtitleMorning.
   ///
   /// In en, this message translates to:
@@ -3804,6 +3834,12 @@ abstract class AppLocalizations {
   /// **'+ {count} more pending'**
   String homeMorePendingCount(int count);
 
+  /// No description provided for @homeMoreItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String homeMoreItemsCount(int count);
+
   /// No description provided for @homeTapToView.
   ///
   /// In en, this message translates to:
@@ -3846,6 +3882,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} entry} other{{count} entries}}'**
   String homeReflectionEntriesCount(int count);
 
+  /// No description provided for @homeReflectionGroupsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} group} other{{count} groups}}'**
+  String homeReflectionGroupsCount(int count);
+
+  /// No description provided for @homeTargetsProgressCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total}'**
+  String homeTargetsProgressCount(int completed, int total);
+
   /// No description provided for @homeCountdownStartingNow.
   ///
   /// In en, this message translates to:
@@ -3887,6 +3935,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let today begin with sincerity. Start with one small amal.'**
   String get homeStartWithSincerityInsight;
+
+  /// No description provided for @homeInsightQuotePrayerConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Every prayer is a conversation with Allah. Make it your best.'**
+  String get homeInsightQuotePrayerConversation;
+
+  /// No description provided for @homeInsightQuoteConsistentDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'The best of deeds are those done consistently, even if they are small.'**
+  String get homeInsightQuoteConsistentDeeds;
+
+  /// No description provided for @homeInsightQuoteBeginWithAllah.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin your day with the Name of Allah, and end it with gratitude.'**
+  String get homeInsightQuoteBeginWithAllah;
+
+  /// No description provided for @homeInsightQuoteFirmDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever is consistent in remembering Allah, Allah will keep him firm.'**
+  String get homeInsightQuoteFirmDhikr;
+
+  /// No description provided for @homeInsightQuoteGoodDeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not belittle any good deed, even meeting your brother with a cheerful face.'**
+  String get homeInsightQuoteGoodDeed;
+
+  /// No description provided for @homeInsightQuoteHardshipEase.
+  ///
+  /// In en, this message translates to:
+  /// **'Verily, with every hardship comes ease. So rise, and do not tire.'**
+  String get homeInsightQuoteHardshipEase;
+
+  /// No description provided for @homeInsightQuoteSincereDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'A moment of sincere dhikr outweighs gold spent in charity without presence of heart.'**
+  String get homeInsightQuoteSincereDhikr;
+
+  /// No description provided for @homeInsightSourceDailyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reminder'**
+  String get homeInsightSourceDailyReminder;
+
+  /// No description provided for @homeInsightSourceBukhariMuslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith — Bukhari & Muslim'**
+  String get homeInsightSourceBukhariMuslim;
+
+  /// No description provided for @homeInsightSourceIbnAlQayyim.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibn al-Qayyim'**
+  String get homeInsightSourceIbnAlQayyim;
+
+  /// No description provided for @homeInsightSourceMuslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith — Muslim'**
+  String get homeInsightSourceMuslim;
+
+  /// No description provided for @homeInsightSourceQuran9456.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran 94:5–6'**
+  String get homeInsightSourceQuran9456;
 }
 
 class _AppLocalizationsDelegate

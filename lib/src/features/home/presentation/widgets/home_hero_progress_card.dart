@@ -24,7 +24,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
     final amalAsync = ref.watch(homeAmalSummaryProvider);
     final streakAsync = ref.watch(homeStreakProvider);
-    final insight = ref.watch(homeInsightProvider);
+    final insightIndex = ref.watch(homeInsightProvider);
 
     final isLoading = prayerAsync.isLoading || amalAsync.isLoading;
     final hasError = prayerAsync.hasError || amalAsync.hasError;
@@ -108,7 +108,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
                                 ? l10n.homeProgressError
                                 : totalTargets == 0
                                 ? l10n.homeNoDataYet
-                                : '$completedTargets of $totalTargets',
+                                : l10n.homeTargetsProgressCount(
+                                    completedTargets,
+                                    totalTargets,
+                                  ),
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textMuted,
                             ),
@@ -150,7 +153,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    insight.text,
+                    homeInsightText(l10n, insightIndex),
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textMuted,
                       fontStyle: FontStyle.italic,

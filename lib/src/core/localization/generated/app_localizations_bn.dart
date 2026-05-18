@@ -1886,6 +1886,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeGreeting => 'আস-সালামু আলাইকুম';
 
   @override
+  String get homeArabicGreeting => 'ٱلسَّلَامُ عَلَيْكُمْ';
+
+  @override
+  String get homeGreetingMorning => 'শুভ সকাল';
+
+  @override
+  String get homeGreetingAfternoon => 'শুভ দুপুর';
+
+  @override
+  String get homeGreetingEvening => 'শুভ সন্ধ্যা';
+
+  @override
+  String get homeGreetingNight => 'শুভ রাত্রি';
+
+  @override
   String get homeSubtitleMorning => 'আজকের দিনটি আন্তরিকতা দিয়ে শুরু করুন।';
 
   @override
@@ -2061,6 +2076,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String homeMoreItemsCount(int count) {
+    return '+ আরও $countটি';
+  }
+
+  @override
   String get homeTapToView => 'দেখতে ট্যাপ করুন';
 
   @override
@@ -2106,6 +2126,22 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String homeReflectionGroupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countটি গ্রুপ',
+      one: '$countটি গ্রুপ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTargetsProgressCount(int completed, int total) {
+    return '$completed / $total';
+  }
+
+  @override
   String get homeCountdownStartingNow => 'এখন শুরু হচ্ছে';
 
   @override
@@ -2140,4 +2176,47 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get homeStartWithSincerityInsight =>
       'আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।';
+
+  @override
+  String get homeInsightQuotePrayerConversation =>
+      'প্রতিটি নামাজ আল্লাহর সাথে একান্ত কথোপকথন। এটিকে সুন্দর করুন।';
+
+  @override
+  String get homeInsightQuoteConsistentDeeds =>
+      'সেরা আমল হলো যা নিয়মিত করা হয়, তা ছোট হলেও।';
+
+  @override
+  String get homeInsightQuoteBeginWithAllah =>
+      'আল্লাহর নামে দিন শুরু করুন, আর কৃতজ্ঞতা দিয়ে শেষ করুন।';
+
+  @override
+  String get homeInsightQuoteFirmDhikr =>
+      'যে আল্লাহর স্মরণে স্থির থাকে, আল্লাহ তাকে দৃঢ় রাখেন।';
+
+  @override
+  String get homeInsightQuoteGoodDeed =>
+      'কোনো ভালো কাজকে ছোট ভাববেন না, হাসিমুখে দেখা করাও সওয়াব।';
+
+  @override
+  String get homeInsightQuoteHardshipEase =>
+      'নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে। তাই উঠুন, ক্লান্ত হবেন না।';
+
+  @override
+  String get homeInsightQuoteSincereDhikr =>
+      'এক মুহূর্তের আন্তরিক যিকিরও হৃদয়হীন দানের চেয়ে মূল্যবান।';
+
+  @override
+  String get homeInsightSourceDailyReminder => 'দৈনিক স্মরণ';
+
+  @override
+  String get homeInsightSourceBukhariMuslim => 'হাদিস — বুখারি ও মুসলিম';
+
+  @override
+  String get homeInsightSourceIbnAlQayyim => 'ইবনুল কাইয়্যিম';
+
+  @override
+  String get homeInsightSourceMuslim => 'হাদিস — মুসলিম';
+
+  @override
+  String get homeInsightSourceQuran9456 => 'কুরআন ৯৪:৫-৬';
 }

@@ -103,6 +103,7 @@ String _prayerLabel(String name, AppLocalizations l10n) =>
       'asr' => l10n.asr,
       'maghrib' => l10n.maghrib,
       'isha' => l10n.isha,
+      'jumuah' => l10n.jumuah,
       _ => name,
     };
 
@@ -454,6 +455,7 @@ class _PrayerChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     final (bg, fg, icon) = _chipAppearance(tokens, item.status, isNext);
 
@@ -481,7 +483,7 @@ class _PrayerChip extends StatelessWidget {
           Icon(icon, color: fg, size: AppIconSizes.option),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            item.name,
+            _prayerLabel(item.name, l10n),
             style: textTheme.labelSmall?.copyWith(color: fg, fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

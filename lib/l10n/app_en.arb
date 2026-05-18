@@ -953,6 +953,16 @@
   "@statsOvercome": {},
   "homeGreeting": "Assalamu Alaikum",
   "@homeGreeting": {},
+  "homeArabicGreeting": "ٱلسَّلَامُ عَلَيْكُمْ",
+  "@homeArabicGreeting": {},
+  "homeGreetingMorning": "Good Morning",
+  "@homeGreetingMorning": {},
+  "homeGreetingAfternoon": "Good Afternoon",
+  "@homeGreetingAfternoon": {},
+  "homeGreetingEvening": "Good Evening",
+  "@homeGreetingEvening": {},
+  "homeGreetingNight": "Good Night",
+  "@homeGreetingNight": {},
   "homeSubtitleMorning": "Let today begin with sincerity.",
   "@homeSubtitleMorning": {},
   "homeSubtitleAfternoon": "Keep the momentum going.",
@@ -1067,6 +1077,12 @@
       "count": { "type": "int" }
     }
   },
+  "homeMoreItemsCount": "+ {count} more",
+  "@homeMoreItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "homeTapToView": "Tap to view",
   "@homeTapToView": {},
   "homeTapToReflect": "Tap to reflect",
@@ -1091,6 +1107,19 @@
   "@homeReflectionEntriesCount": {
     "placeholders": {
       "count": { "type": "int" }
+    }
+  },
+  "homeReflectionGroupsCount": "{count, plural, one{{count} group} other{{count} groups}}",
+  "@homeReflectionGroupsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeTargetsProgressCount": "{completed} of {total}",
+  "@homeTargetsProgressCount": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
     }
   },
   "homeCountdownStartingNow": "Starting now",
@@ -1123,5 +1152,29 @@
   "homeDhikrDoneInsight": "Dhikr is complete for today. Alhamdulillah!",
   "@homeDhikrDoneInsight": {},
   "homeStartWithSincerityInsight": "Let today begin with sincerity. Start with one small amal.",
-  "@homeStartWithSincerityInsight": {}
+  "@homeStartWithSincerityInsight": {},
+  "homeInsightQuotePrayerConversation": "Every prayer is a conversation with Allah. Make it your best.",
+  "@homeInsightQuotePrayerConversation": {},
+  "homeInsightQuoteConsistentDeeds": "The best of deeds are those done consistently, even if they are small.",
+  "@homeInsightQuoteConsistentDeeds": {},
+  "homeInsightQuoteBeginWithAllah": "Begin your day with the Name of Allah, and end it with gratitude.",
+  "@homeInsightQuoteBeginWithAllah": {},
+  "homeInsightQuoteFirmDhikr": "Whoever is consistent in remembering Allah, Allah will keep him firm.",
+  "@homeInsightQuoteFirmDhikr": {},
+  "homeInsightQuoteGoodDeed": "Do not belittle any good deed, even meeting your brother with a cheerful face.",
+  "@homeInsightQuoteGoodDeed": {},
+  "homeInsightQuoteHardshipEase": "Verily, with every hardship comes ease. So rise, and do not tire.",
+  "@homeInsightQuoteHardshipEase": {},
+  "homeInsightQuoteSincereDhikr": "A moment of sincere dhikr outweighs gold spent in charity without presence of heart.",
+  "@homeInsightQuoteSincereDhikr": {},
+  "homeInsightSourceDailyReminder": "Daily Reminder",
+  "@homeInsightSourceDailyReminder": {},
+  "homeInsightSourceBukhariMuslim": "Hadith — Bukhari & Muslim",
+  "@homeInsightSourceBukhariMuslim": {},
+  "homeInsightSourceIbnAlQayyim": "Ibn al-Qayyim",
+  "@homeInsightSourceIbnAlQayyim": {},
+  "homeInsightSourceMuslim": "Hadith — Muslim",
+  "@homeInsightSourceMuslim": {},
+  "homeInsightSourceQuran9456": "Quran 94:5–6",
+  "@homeInsightSourceQuran9456": {}
 }

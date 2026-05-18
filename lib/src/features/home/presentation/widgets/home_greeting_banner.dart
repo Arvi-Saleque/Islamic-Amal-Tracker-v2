@@ -27,7 +27,7 @@ class HomeGreetingBanner extends ConsumerWidget {
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Text(
-            'ٱلسَّلَامُ عَلَيْكُمْ',
+            l10n.homeArabicGreeting,
             textDirection: TextDirection.rtl,
             style: textTheme.headlineMedium?.copyWith(
               color: tokens.prayerAccent,
@@ -89,24 +89,28 @@ class HomeGreetingBanner extends ConsumerWidget {
   ) {
     if (hour >= 5 && hour < 12) {
       return (
-        'Good Morning',
+        l10n.homeGreetingMorning,
         l10n.homeSubtitleMorning,
         Icons.wb_sunny_outlined,
       );
     } else if (hour >= 12 && hour < 17) {
       return (
-        'Good Afternoon',
+        l10n.homeGreetingAfternoon,
         l10n.homeSubtitleAfternoon,
         Icons.wb_cloudy_outlined,
       );
     } else if (hour >= 17 && hour < 21) {
       return (
-        'Good Evening',
+        l10n.homeGreetingEvening,
         l10n.homeSubtitleEvening,
         Icons.nights_stay_outlined,
       );
     } else {
-      return ('Good Night', l10n.homeSubtitleNight, Icons.bedtime_outlined);
+      return (
+        l10n.homeGreetingNight,
+        l10n.homeSubtitleNight,
+        Icons.bedtime_outlined,
+      );
     }
   }
 }

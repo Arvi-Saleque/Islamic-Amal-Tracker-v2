@@ -953,6 +953,16 @@
   "@statsOvercome": {},
   "homeGreeting": "আস-সালামু আলাইকুম",
   "@homeGreeting": {},
+  "homeArabicGreeting": "ٱلسَّلَامُ عَلَيْكُمْ",
+  "@homeArabicGreeting": {},
+  "homeGreetingMorning": "শুভ সকাল",
+  "@homeGreetingMorning": {},
+  "homeGreetingAfternoon": "শুভ দুপুর",
+  "@homeGreetingAfternoon": {},
+  "homeGreetingEvening": "শুভ সন্ধ্যা",
+  "@homeGreetingEvening": {},
+  "homeGreetingNight": "শুভ রাত্রি",
+  "@homeGreetingNight": {},
   "homeSubtitleMorning": "আজকের দিনটি আন্তরিকতা দিয়ে শুরু করুন।",
   "@homeSubtitleMorning": {},
   "homeSubtitleAfternoon": "ধারাবাহিকতা বজায় রাখুন।",
@@ -1067,6 +1077,12 @@
       "count": { "type": "int" }
     }
   },
+  "homeMoreItemsCount": "+ আরও {count}টি",
+  "@homeMoreItemsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "homeTapToView": "দেখতে ট্যাপ করুন",
   "@homeTapToView": {},
   "homeTapToReflect": "রিফ্লেক্ট করতে ট্যাপ করুন",
@@ -1091,6 +1107,19 @@
   "@homeReflectionEntriesCount": {
     "placeholders": {
       "count": { "type": "int" }
+    }
+  },
+  "homeReflectionGroupsCount": "{count, plural, one{{count}টি গ্রুপ} other{{count}টি গ্রুপ}}",
+  "@homeReflectionGroupsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeTargetsProgressCount": "{completed} / {total}",
+  "@homeTargetsProgressCount": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "total": { "type": "int" }
     }
   },
   "homeCountdownStartingNow": "এখন শুরু হচ্ছে",
@@ -1123,5 +1152,29 @@
   "homeDhikrDoneInsight": "আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
   "@homeDhikrDoneInsight": {},
   "homeStartWithSincerityInsight": "আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।",
-  "@homeStartWithSincerityInsight": {}
+  "@homeStartWithSincerityInsight": {},
+  "homeInsightQuotePrayerConversation": "প্রতিটি নামাজ আল্লাহর সাথে একান্ত কথোপকথন। এটিকে সুন্দর করুন।",
+  "@homeInsightQuotePrayerConversation": {},
+  "homeInsightQuoteConsistentDeeds": "সেরা আমল হলো যা নিয়মিত করা হয়, তা ছোট হলেও।",
+  "@homeInsightQuoteConsistentDeeds": {},
+  "homeInsightQuoteBeginWithAllah": "আল্লাহর নামে দিন শুরু করুন, আর কৃতজ্ঞতা দিয়ে শেষ করুন।",
+  "@homeInsightQuoteBeginWithAllah": {},
+  "homeInsightQuoteFirmDhikr": "যে আল্লাহর স্মরণে স্থির থাকে, আল্লাহ তাকে দৃঢ় রাখেন।",
+  "@homeInsightQuoteFirmDhikr": {},
+  "homeInsightQuoteGoodDeed": "কোনো ভালো কাজকে ছোট ভাববেন না, হাসিমুখে দেখা করাও সওয়াব।",
+  "@homeInsightQuoteGoodDeed": {},
+  "homeInsightQuoteHardshipEase": "নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে। তাই উঠুন, ক্লান্ত হবেন না।",
+  "@homeInsightQuoteHardshipEase": {},
+  "homeInsightQuoteSincereDhikr": "এক মুহূর্তের আন্তরিক যিকিরও হৃদয়হীন দানের চেয়ে মূল্যবান।",
+  "@homeInsightQuoteSincereDhikr": {},
+  "homeInsightSourceDailyReminder": "দৈনিক স্মরণ",
+  "@homeInsightSourceDailyReminder": {},
+  "homeInsightSourceBukhariMuslim": "হাদিস — বুখারি ও মুসলিম",
+  "@homeInsightSourceBukhariMuslim": {},
+  "homeInsightSourceIbnAlQayyim": "ইবনুল কাইয়্যিম",
+  "@homeInsightSourceIbnAlQayyim": {},
+  "homeInsightSourceMuslim": "হাদিস — মুসলিম",
+  "@homeInsightSourceMuslim": {},
+  "homeInsightSourceQuran9456": "কুরআন ৯৪:৫-৬",
+  "@homeInsightSourceQuran9456": {}
 }

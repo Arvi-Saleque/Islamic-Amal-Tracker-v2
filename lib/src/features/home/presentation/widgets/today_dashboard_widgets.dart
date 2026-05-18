@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
+import '../providers/home_insight_provider.dart';
 
 // ─── Existing summary card ────────────────────────────────────────────────────
 
@@ -597,7 +598,7 @@ class TodayAmalSummaryCard extends StatelessWidget {
                 if (itemList.length > 5) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    '+ ${itemList.length - 5} more',
+                    l10n.homeMoreItemsCount(itemList.length - 5),
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textMuted,
                     ),
@@ -822,7 +823,7 @@ class TodaySecondaryGrid extends StatelessWidget {
                 subtitle: l10n.readingSubtitle,
                 accent: tokens.readingAccent,
                 countLabel: readingCount != null
-                    ? '$readingCount groups'
+                    ? l10n.homeReadingGroupsCount(readingCount)
                     : null,
               ),
             ),
@@ -833,7 +834,9 @@ class TodaySecondaryGrid extends StatelessWidget {
                 label: l10n.dua,
                 subtitle: l10n.duaSubtitle,
                 accent: tokens.duaAccent,
-                countLabel: duaCount != null ? '$duaCount categories' : null,
+                countLabel: duaCount != null
+                    ? l10n.homeDuaCategoriesCount(duaCount)
+                    : null,
               ),
             ),
           ],
@@ -849,7 +852,7 @@ class TodaySecondaryGrid extends StatelessWidget {
                 subtitle: l10n.reflectionSubtitle,
                 accent: tokens.reflectionAccent,
                 countLabel: reflectionCount != null
-                    ? '$reflectionCount groups'
+                    ? l10n.homeReflectionGroupsCount(reflectionCount)
                     : null,
               ),
             ),
@@ -937,33 +940,12 @@ class _SecondaryCard extends StatelessWidget {
 class TodayInsightCard extends StatelessWidget {
   const TodayInsightCard({super.key});
 
-  static const _quotes = [
-    ['Verily, with hardship comes ease.', 'Quran 94:5'],
-    [
-      'The best of deeds are those done consistently, even if small.',
-      'Hadith — Bukhari & Muslim',
-    ],
-    [
-      'Whoever is consistent in remembering Allah, Allah will keep him firm.',
-      'Ibn al-Qayyim',
-    ],
-    [
-      'Do not belittle any good deed, even meeting your brother with a cheerful face.',
-      'Hadith — Muslim',
-    ],
-    [
-      'Whoever prays the dawn prayer is under the protection of Allah.',
-      'Hadith — Muslim',
-    ],
-    ['Make things easy, do not make them difficult.', 'Hadith — Bukhari'],
-    ['Keep to the middle path — it is closest to the truth.', 'Ibn al-Qayyim'],
-  ];
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final quote = _quotes[DateTime.now().day % _quotes.length];
+    final l10n = AppLocalizations.of(context);
+    final quoteIndex = DateTime.now().day % 7;
 
     return PremiumCard(
       accent: tokens.reportsAccent,
@@ -982,7 +964,7 @@ class TodayInsightCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  quote[0],
+                  homeInsightText(l10n, quoteIndex),
                   style: textTheme.bodyMedium?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w600,
@@ -991,7 +973,7 @@ class TodayInsightCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  quote[1],
+                  homeInsightSource(l10n, quoteIndex),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.reportsAccent,
                     fontWeight: FontWeight.w700,

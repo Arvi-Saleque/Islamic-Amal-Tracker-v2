@@ -23,13 +23,13 @@ class HomeInsightCard extends ConsumerWidget {
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
     final amalAsync = ref.watch(homeAmalSummaryProvider);
     final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
-    final fallbackQuote = ref.watch(homeInsightProvider);
+    final fallbackQuoteIndex = ref.watch(homeInsightProvider);
 
     final insightText = _resolveInsight(
       prayerAsync,
       amalAsync,
       dhikrAsync,
-      fallbackQuote.text,
+      homeInsightText(l10n, fallbackQuoteIndex),
       l10n,
     );
 

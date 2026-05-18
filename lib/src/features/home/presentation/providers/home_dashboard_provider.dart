@@ -1,6 +1,10 @@
+import 'dart:ui' show Locale, PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
@@ -22,7 +26,7 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
     final prayers = sorted.map((log) {
       final status = displayStatusForLog(log);
       return HomePrayerItem(
-        name: log.isJumuah ? 'Jumuah' : _prayerDisplayName(log.prayerName),
+        name: log.isJumuah ? 'jumuah' : log.prayerName,
         status: status.value,
         isJumuah: log.isJumuah,
       );
@@ -34,17 +38,6 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
     );
   });
 });
-
-String _prayerDisplayName(String prayerName) {
-  return switch (prayerName) {
-    'fajr' => 'Fajr',
-    'dhuhr' => 'Dhuhr',
-    'asr' => 'Asr',
-    'maghrib' => 'Maghrib',
-    'isha' => 'Isha',
-    _ => prayerName,
-  };
-}
 
 // ─── Amal summary ─────────────────────────────────────────────────────────────
 
@@ -230,7 +223,16 @@ final homeViewModelProvider = Provider<AsyncValue<HomeViewModel>>((ref) {
   final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
   final streakAsync = ref.watch(homeStreakProvider);
   final dateData = ref.watch(homeDateProvider);
-  final insight = ref.watch(homeInsightProvider);
+  final insightIndex = ref.watch(homeInsightProvider);
+  final locale = ref.watch(localeControllerProvider);
+  final effectiveLocale = locale ?? PlatformDispatcher.instance.locale;
+  final l10n = lookupAppLocalizations(
+    AppLocalizations.supportedLocales.any(
+          (supported) => supported.languageCode == effectiveLocale.languageCode,
+        )
+        ? effectiveLocale
+        : const Locale('en'),
+  );
 
   if (prayerAsync.isLoading || amalAsync.isLoading || dhikrAsync.isLoading) {
     return const AsyncValue.loading();
@@ -261,7 +263,7 @@ final homeViewModelProvider = Provider<AsyncValue<HomeViewModel>>((ref) {
   return AsyncValue.data(
     HomeViewModel(
       dateData: dateData,
-      insightText: insight.text,
+      insightText: homeInsightText(l10n, insightIndex),
       currentStreak: streak,
       overallProgress: overallProgress,
       completedTargets: prayer.completed + amal.completed,

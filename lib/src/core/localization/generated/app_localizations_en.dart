@@ -1940,6 +1940,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreeting => 'Assalamu Alaikum';
 
   @override
+  String get homeArabicGreeting => 'ٱلسَّلَامُ عَلَيْكُمْ';
+
+  @override
+  String get homeGreetingMorning => 'Good Morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good Afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good Evening';
+
+  @override
+  String get homeGreetingNight => 'Good Night';
+
+  @override
   String get homeSubtitleMorning => 'Let today begin with sincerity.';
 
   @override
@@ -2117,6 +2132,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeMoreItemsCount(int count) {
+    return '+ $count more';
+  }
+
+  @override
   String get homeTapToView => 'Tap to view';
 
   @override
@@ -2162,6 +2182,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeReflectionGroupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '$count group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeTargetsProgressCount(int completed, int total) {
+    return '$completed of $total';
+  }
+
+  @override
   String get homeCountdownStartingNow => 'Starting now';
 
   @override
@@ -2197,4 +2233,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homeStartWithSincerityInsight =>
       'Let today begin with sincerity. Start with one small amal.';
+
+  @override
+  String get homeInsightQuotePrayerConversation =>
+      'Every prayer is a conversation with Allah. Make it your best.';
+
+  @override
+  String get homeInsightQuoteConsistentDeeds =>
+      'The best of deeds are those done consistently, even if they are small.';
+
+  @override
+  String get homeInsightQuoteBeginWithAllah =>
+      'Begin your day with the Name of Allah, and end it with gratitude.';
+
+  @override
+  String get homeInsightQuoteFirmDhikr =>
+      'Whoever is consistent in remembering Allah, Allah will keep him firm.';
+
+  @override
+  String get homeInsightQuoteGoodDeed =>
+      'Do not belittle any good deed, even meeting your brother with a cheerful face.';
+
+  @override
+  String get homeInsightQuoteHardshipEase =>
+      'Verily, with every hardship comes ease. So rise, and do not tire.';
+
+  @override
+  String get homeInsightQuoteSincereDhikr =>
+      'A moment of sincere dhikr outweighs gold spent in charity without presence of heart.';
+
+  @override
+  String get homeInsightSourceDailyReminder => 'Daily Reminder';
+
+  @override
+  String get homeInsightSourceBukhariMuslim => 'Hadith — Bukhari & Muslim';
+
+  @override
+  String get homeInsightSourceIbnAlQayyim => 'Ibn al-Qayyim';
+
+  @override
+  String get homeInsightSourceMuslim => 'Hadith — Muslim';
+
+  @override
+  String get homeInsightSourceQuran9456 => 'Quran 94:5–6';
 }
