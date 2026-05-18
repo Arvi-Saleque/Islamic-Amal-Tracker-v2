@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
+import '../../../stats/data/stats_repository_provider.dart';
 import '../../presentation/providers/today_dashboard_providers.dart';
 import '../models/home_dashboard_data.dart';
 
@@ -120,4 +122,43 @@ final homeOverallProgressProvider = Provider<double>((ref) {
 
   if (progresses.isEmpty) return 0.0;
   return progresses.fold(0.0, (a, b) => a + b) / progresses.length;
+});
+
+// ─── Combined target count (prayer + amal) for progress display ───────────────
+
+/// Returns (completed, total) across prayers and amal items.
+(int completed, int total) homeTargetCountsFrom(
+  AsyncValue<HomePrayerSummary> prayer,
+  AsyncValue<HomeAmalSummary> amal,
+) {
+  int completed = 0;
+  int total = 0;
+  prayer.whenData((p) {
+    completed += p.completed;
+    total += p.total;
+  });
+  amal.whenData((a) {
+    completed += a.completed;
+    total += a.total;
+  });
+  return (completed, total);
+}
+
+// ─── Streak (consecutive active days) ────────────────────────────────────────
+
+/// Returns the current streak count (consecutive days with any activity).
+/// Uses the calendar stats snapshot to avoid heavy computation.
+/// Falls back to 0 while loading or on error.
+final homeStreakProvider = FutureProvider<int>((ref) async {
+  await ref.watch(statsSnapshotBackfillProvider.future);
+  final repo = ref.watch(calendarStatsRepositoryProvider);
+  final today = AppDateUtils.dateOnly(DateTime.now());
+  final start = today.subtract(const Duration(days: 60));
+  final days = await repo.loadRange(start, today);
+  var streak = 0;
+  for (final day in days.reversed) {
+    if (!day.hasAnyActivity) break;
+    streak++;
+  }
+  return streak;
 });

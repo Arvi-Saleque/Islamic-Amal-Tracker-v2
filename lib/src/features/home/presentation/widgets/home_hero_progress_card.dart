@@ -1,12 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/home_dashboard_provider.dart';
-import 'home_mini_progress_bar.dart';
+import '../providers/home_insight_provider.dart';
+import 'home_streak_chip.dart';
 
-/// Overall today progress hero card shown below the header.
+/// Overall today progress hero card — arc ring edition.
 class HomeHeroProgressCard extends ConsumerWidget {
   const HomeHeroProgressCard({super.key});
 
@@ -14,72 +17,110 @@ class HomeHeroProgressCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+
     final overall = ref.watch(homeOverallProgressProvider);
+    final prayerAsync = ref.watch(homePrayerSummaryProvider);
+    final amalAsync = ref.watch(homeAmalSummaryProvider);
+    final streakAsync = ref.watch(homeStreakProvider);
+    final insight = ref.watch(homeInsightProvider);
+
     final percent = (overall * 100).round();
+    final (completedTargets, totalTargets) = homeTargetCountsFrom(
+      prayerAsync,
+      amalAsync,
+    );
+    final streakDays = streakAsync.asData?.value ?? 0;
 
     return PremiumCard(
-      accent: tokens.successColor,
+      accent: tokens.reportsAccent,
       glow: true,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Title row ─────────────────────────────────────────────────────
           Row(
             children: [
-              PremiumRoundIconBadge(
-                icon: Icons.today_rounded,
-                accent: tokens.successColor,
-                size: AppIconSizes.badge,
-                iconSize: AppIconSizes.md,
-              ),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Today's Journey",
-                      style: textTheme.titleLarge?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      'Prayer · Amal · Dhikr combined',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                child: Text(
+                  "Today's Journey",
+                  style: textTheme.titleLarge?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              _PercentBadge(percent: percent, accent: tokens.successColor),
+              HomeStreakChip(streakDays: streakDays),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          HomeMiniProgressBar(
-            progress: overall,
-            accent: tokens.successColor,
-            height: 10,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            percent == 0
-                ? "Let's begin — bismillah!"
-                : percent == 100
-                ? 'Alhamdulillah — day complete!'
-                : '$percent% of today completed',
-            style: textTheme.bodySmall?.copyWith(
-              color: tokens.textMuted,
-              fontStyle: percent == 100 ? FontStyle.italic : FontStyle.normal,
+          const SizedBox(height: AppSpacing.lg),
+
+          // ── Arc ring (centred) ────────────────────────────────────────────
+          Center(
+            child: SizedBox(
+              width: 160,
+              height: 160,
+              child: CustomPaint(
+                painter: _ProgressArcPainter(
+                  progress: overall,
+                  fillColor: tokens.successColor,
+                  trackColor: tokens.cardBackgroundSoft,
+                  strokeWidth: 14,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$percent%',
+                        style: textTheme.headlineLarge?.copyWith(
+                          color: tokens.successColor,
+                          fontWeight: FontWeight.w900,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        totalTargets == 0
+                            ? 'No targets yet'
+                            : '$completedTargets of $totalTargets',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textMuted,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+
+          // ── Motivational line ─────────────────────────────────────────────
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.format_quote_rounded,
+                size: AppIconSizes.xs,
+                color: tokens.textMuted,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  insight.text,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: tokens.textMuted,
+                    fontStyle: FontStyle.italic,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -87,33 +128,64 @@ class HomeHeroProgressCard extends ConsumerWidget {
   }
 }
 
-class _PercentBadge extends StatelessWidget {
-  const _PercentBadge({required this.percent, required this.accent});
+// ─── Arc ring painter ─────────────────────────────────────────────────────────
 
-  final int percent;
-  final Color accent;
+/// Draws a 240° arc ring. The arc sweeps from the bottom-left (−210° from
+/// positive x-axis = 150° offset) clockwise, 240° total sweep.
+/// The filled portion represents [progress] ∈ [0, 1].
+class _ProgressArcPainter extends CustomPainter {
+  const _ProgressArcPainter({
+    required this.progress,
+    required this.fillColor,
+    required this.trackColor,
+    required this.strokeWidth,
+  });
+
+  final double progress;
+  final Color fillColor;
+  final Color trackColor;
+  final double strokeWidth;
+
+  static const double _sweepDeg = 240.0;
+  static const double _startDeg = 150.0; // starts at bottom-left
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: accent.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        '$percent%',
-        style: textTheme.titleMedium?.copyWith(
-          color: accent,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    );
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final fillPaint = Paint()
+      ..color = fillColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    final startRad = _toRad(_startDeg);
+    final sweepRad = _toRad(_sweepDeg);
+
+    // Track (full 240° in muted colour)
+    canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
+
+    // Fill (progress × 240° in accent colour)
+    final clamped = progress.clamp(0.0, 1.0);
+    if (clamped > 0) {
+      canvas.drawArc(rect, startRad, sweepRad * clamped, false, fillPaint);
+    }
   }
+
+  static double _toRad(double degrees) => degrees * math.pi / 180.0;
+
+  @override
+  bool shouldRepaint(_ProgressArcPainter old) =>
+      old.progress != progress ||
+      old.fillColor != fillColor ||
+      old.trackColor != trackColor ||
+      old.strokeWidth != strokeWidth;
 }
