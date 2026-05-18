@@ -5,8 +5,8 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import 'home_date_panel.dart';
 import 'home_greeting_banner.dart';
 
-/// The top hero banner of the Today screen.
-/// Combines the Islamic greeting and the tri-date panel in a premium card.
+/// The top command-center banner of the Today screen.
+/// Combines the Islamic greeting and the premium tri-date panel.
 class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
 
@@ -20,22 +20,27 @@ class HomeHeader extends ConsumerWidget {
         borderRadius: BorderRadius.circular(tokens.panelRadius),
         border: Border.all(
           color: Color.alphaBlend(
-            tokens.prayerAccent.withValues(alpha: 0.2),
+            tokens.prayerAccent.withValues(alpha: 0.18),
             tokens.borderColor,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+            color: tokens.shadowColor.withValues(alpha: 0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: tokens.prayerAccent.withValues(alpha: 0.04),
+            blurRadius: 16,
+            spreadRadius: -2,
           ),
         ],
       ),
       child: const Padding(
         padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             HomeGreetingBanner(),
             SizedBox(height: AppSpacing.md),

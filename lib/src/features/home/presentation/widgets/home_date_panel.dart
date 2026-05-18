@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_date_provider.dart';
 
-/// Displays the three-date panel: Gregorian / Bangla / Hijri.
+/// Premium tri-date panel showing Bangla solar, Gregorian, and Hijri dates
+/// as stacked pill-rows inside a single decorated container.
 class HomeDatePanel extends ConsumerWidget {
   const HomeDatePanel({super.key});
 
@@ -13,115 +14,120 @@ class HomeDatePanel extends ConsumerWidget {
     final tokens = context.tokens;
     final data = ref.watch(homeDateProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _DateRow(
-          icon: Icons.calendar_today_outlined,
-          text: data.gregorianFull,
-          accent: tokens.textMuted,
-          style: _DateRowStyle.small,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        _DateRow(
-          icon: Icons.language_outlined,
-          text: data.bengaliFull,
-          accent: tokens.textSecondary,
-          style: _DateRowStyle.medium,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        _HijriRow(hijriFull: data.hijriFull, accent: tokens.prayerAccent),
-      ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Column(
+        children: [
+          _DatePillRow(
+            label: 'বাংলা',
+            labelColor: tokens.successColor,
+            dateText: data.bengaliBanglaFull,
+            dateTextDirection: TextDirection.ltr,
+            isAccented: false,
+            tokens: tokens,
+          ),
+          Divider(height: 1, color: tokens.dividerColor),
+          _DatePillRow(
+            label: 'English',
+            labelColor: tokens.textMuted,
+            dateText: data.gregorianShort,
+            dateTextDirection: TextDirection.ltr,
+            isAccented: false,
+            tokens: tokens,
+          ),
+          Divider(height: 1, color: tokens.dividerColor),
+          _DatePillRow(
+            label: 'هجري',
+            labelColor: tokens.prayerAccent,
+            dateText: data.hijriFull,
+            dateTextDirection: TextDirection.rtl,
+            isAccented: true,
+            tokens: tokens,
+          ),
+        ],
+      ),
     );
   }
 }
 
-enum _DateRowStyle { small, medium }
-
-class _DateRow extends StatelessWidget {
-  const _DateRow({
-    required this.icon,
-    required this.text,
-    required this.accent,
-    required this.style,
+class _DatePillRow extends StatelessWidget {
+  const _DatePillRow({
+    required this.label,
+    required this.labelColor,
+    required this.dateText,
+    required this.dateTextDirection,
+    required this.isAccented,
+    required this.tokens,
   });
 
-  final IconData icon;
-  final String text;
-  final Color accent;
-  final _DateRowStyle style;
+  final String label;
+  final Color labelColor;
+  final String dateText;
+  final TextDirection dateTextDirection;
+  final bool isAccented;
+  final AppThemeTokens tokens;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    final textStyle = switch (style) {
-      _DateRowStyle.small => textTheme.bodySmall?.copyWith(color: accent),
-      _DateRowStyle.medium => textTheme.bodyMedium?.copyWith(
-        color: accent,
-        fontWeight: FontWeight.w600,
-      ),
-    };
+    final dateStyle = isAccented
+        ? textTheme.bodyMedium?.copyWith(
+            color: tokens.prayerAccent,
+            fontWeight: FontWeight.w700,
+            height: AppLineHeights.arabic,
+          )
+        : textTheme.bodyMedium?.copyWith(
+            color: tokens.textSecondary,
+            fontWeight: FontWeight.w600,
+          );
 
-    return Row(
-      children: [
-        Icon(icon, size: AppIconSizes.xs, color: accent),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: Text(
-            text,
-            style: textStyle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HijriRow extends StatelessWidget {
-  const _HijriRow({required this.hijriFull, required this.accent});
-
-  final String hijriFull;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        vertical: AppSpacing.sm,
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.mosque_outlined, size: AppIconSizes.xs, color: accent),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            hijriFull,
-            textDirection: TextDirection.rtl,
-            style: textTheme.bodyMedium?.copyWith(
-              color: accent,
-              fontWeight: FontWeight.w700,
-              height: AppLineHeights.arabic,
+          // Calendar system label pill
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: 2,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            decoration: BoxDecoration(
+              color: labelColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(color: labelColor.withValues(alpha: 0.28)),
+            ),
+            child: Text(
+              label,
+              style: textTheme.labelSmall?.copyWith(
+                color: labelColor,
+                fontWeight: FontWeight.w800,
+                fontSize: 10,
+                height: isAccented ? AppLineHeights.arabic : null,
+              ),
+              textDirection: label == 'هجري'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+            ),
           ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            '(tabular)',
-            style: textTheme.labelSmall?.copyWith(
-              color: accent.withValues(alpha: 0.6),
-              fontSize: 9,
+          const SizedBox(width: AppSpacing.md),
+
+          // Date value — right-aligned
+          Expanded(
+            child: Text(
+              dateText,
+              textDirection: dateTextDirection,
+              textAlign: TextAlign.end,
+              style: dateStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

@@ -4,14 +4,26 @@
 class HomeDateData {
   const HomeDateData({
     required this.gregorianFull,
+    required this.gregorianShort,
     required this.bengaliFull,
+    required this.bengaliBanglaFull,
     required this.hijriFull,
     required this.hijriMonthName,
     required this.isJumuah,
   });
 
+  /// Full Gregorian: "Monday, 18 May 2026"
   final String gregorianFull;
+
+  /// Short Gregorian: "18 May 2026"
+  final String gregorianShort;
+
+  /// Gregorian months in Bangla script: "সোমবার, ১৮ মে ২০২৬"
   final String bengaliFull;
+
+  /// Proper Bangla solar (Bangla Saal) calendar: "৪ জ্যৈষ্ঠ ১৪৩৩"
+  final String bengaliBanglaFull;
+
   final String hijriFull;
   final String hijriMonthName;
   final bool isJumuah;

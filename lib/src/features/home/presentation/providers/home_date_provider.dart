@@ -51,9 +51,81 @@ double _islamicToJd(int year, int month, int day) {
   return _julianDateToHijri(jd);
 }
 
-// ─── Bangla / Bengali date helpers ────────────────────────────────────────────
+// ─── Bangla solar (Bangla Saal) calendar ──────────────────────────────────────
+// Approximate Gregorian start dates for each Bangla month.
+// Index 0 = বৈশাখ (Baishakh, starts ~Apr 14),
+// Index 11 = চৈত্র (Chaitra, starts ~Mar 14).
+const _banglaCalMonths = [
+  'বৈশাখ', // 0 — Apr 14
+  'জ্যৈষ্ঠ', // 1 — May 15
+  'আষাঢ়', // 2 — Jun 15
+  'শ্রাবণ', // 3 — Jul 16
+  'ভাদ্র', // 4 — Aug 16
+  'আশ্বিন', // 5 — Sep 16
+  'কার্তিক', // 6 — Oct 16
+  'অগ্রহায়ণ', // 7 — Nov 15
+  'পৌষ', // 8 — Dec 15
+  'মাঘ', // 9 — Jan 14
+  'ফাল্গুন', // 10 — Feb 13
+  'চৈত্র', // 11 — Mar 14
+];
 
-const _banglaMonths = [
+// Gregorian (month, day) when each Bangla month starts.
+// Months 0–8 fall in the same Gregorian year as Bangla new year (Apr–Dec).
+// Months 9–11 fall in the following Gregorian year (Jan–Mar).
+const _banglaStartGM = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
+const _banglaStartGD = [14, 15, 15, 16, 16, 16, 16, 15, 15, 14, 13, 14];
+
+String _computeBanglaDate(DateTime g) {
+  final isAfterNewYear =
+      g.month > 4 || (g.month == 4 && g.day >= _banglaStartGD[0]);
+
+  // Bangla year: the year whose Baishakh falls in Gregorian year:
+  //   banglaYear + 593 ≈ Gregorian year of Baishakh
+  final banglaYear = isAfterNewYear ? g.year - 593 : g.year - 594;
+
+  int banglaMonth = -1;
+  int banglaDay = 0;
+
+  if (isAfterNewYear) {
+    // Date is in Apr–Dec: search months 0–8 in reverse.
+    for (int i = 8; i >= 0; i--) {
+      final sm = _banglaStartGM[i];
+      final sd = _banglaStartGD[i];
+      if (g.month > sm || (g.month == sm && g.day >= sd)) {
+        banglaMonth = i;
+        final start = DateTime(g.year, sm, sd);
+        banglaDay = g.difference(start).inDays + 1;
+        break;
+      }
+    }
+  } else {
+    // Date is in Jan–Mar: search months 9–11 in reverse.
+    for (int i = 11; i >= 9; i--) {
+      final sm = _banglaStartGM[i];
+      final sd = _banglaStartGD[i];
+      if (g.month > sm || (g.month == sm && g.day >= sd)) {
+        banglaMonth = i;
+        final start = DateTime(g.year, sm, sd);
+        banglaDay = g.difference(start).inDays + 1;
+        break;
+      }
+    }
+    if (banglaMonth == -1) {
+      // Before মাঘ (Jan 14) — still in পৌষ from December of the previous year.
+      banglaMonth = 8; // পৌষ
+      final start = DateTime(g.year - 1, 12, _banglaStartGD[8]);
+      banglaDay = g.difference(start).inDays + 1;
+    }
+  }
+
+  return '${_toBengaliDigits(banglaDay)} ${_banglaCalMonths[banglaMonth]} '
+      '${_toBengaliDigits(banglaYear)}';
+}
+
+// ─── Bangla / Bengali script helpers ──────────────────────────────────────────
+
+const _banglaGregorianMonths = [
   'জানুয়ারি',
   'ফেব্রুয়ারি',
   'মার্চ',
@@ -69,7 +141,7 @@ const _banglaMonths = [
 ];
 
 const _banglaWeekdays = [
-  'রবিবার', // Sunday = weekday 7 in Dart (DateTime.sunday)
+  'রবিবার', // Sunday
   'সোমবার',
   'মঙ্গলবার',
   'বুধবার',
@@ -145,17 +217,23 @@ const _gregorianWeekdays = [
 final homeDateProvider = Provider<HomeDateData>((ref) {
   final now = DateTime.now();
 
-  // Gregorian
-  final gWeekday = _gregorianWeekdays[now.weekday - 1]; // Monday=1 → index 0
+  // Gregorian full: "Monday, 18 May 2026"
+  final gWeekday = _gregorianWeekdays[now.weekday - 1];
   final gMonth = _gregorianMonths[now.month - 1];
   final gregorianFull = '$gWeekday, ${now.day} $gMonth ${now.year}';
 
-  // Bengali
-  final bnDay = _banglaWeekdays[now.weekday % 7]; // weekday 7 (Sun) → index 0
+  // Gregorian short: "18 May 2026"
+  final gregorianShort = '${now.day} $gMonth ${now.year}';
+
+  // Bengali (Gregorian months in Bangla script): "সোমবার, ১৮ মে ২০২৬"
+  final bnDay = _banglaWeekdays[now.weekday % 7];
   final bnDate = _toBengaliDigits(now.day);
-  final bnMonth = _banglaMonths[now.month - 1];
+  final bnMonth = _banglaGregorianMonths[now.month - 1];
   final bnYear = _toBengaliDigits(now.year);
   final bengaliFull = '$bnDay, $bnDate $bnMonth $bnYear';
+
+  // Bangla solar calendar: "৪ জ্যৈষ্ঠ ১৪৩৩"
+  final bengaliBanglaFull = _computeBanglaDate(now);
 
   // Hijri (arithmetic tabular)
   final (hYear, hMonth, hDay) = _gregorianToHijri(now);
@@ -167,7 +245,9 @@ final homeDateProvider = Provider<HomeDateData>((ref) {
 
   return HomeDateData(
     gregorianFull: gregorianFull,
+    gregorianShort: gregorianShort,
     bengaliFull: bengaliFull,
+    bengaliBanglaFull: bengaliBanglaFull,
     hijriFull: hijriFull,
     hijriMonthName: hMonthName,
     isJumuah: now.weekday == DateTime.friday,
