@@ -4,87 +4,88 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import '../../presentation/providers/today_dashboard_providers.dart';
+import '../providers/today_dashboard_providers.dart';
+import 'home_section_header.dart';
 
-/// 2-column compact grid for Reading, Dua, and Reflection sections.
+/// 2-column compact grid for Reading, Dua, Reflection and Reports sections.
+/// Live counts are wired to existing providers where available; other cards
+/// use a static "Tap to view" fallback.
 class HomeSecondaryOverview extends ConsumerWidget {
   const HomeSecondaryOverview({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final readingCategories = ref.watch(readingCategoriesProvider);
-    final duaCategories = ref.watch(todayDuaCategoriesProvider);
-    final reflectionCategories = ref.watch(gunahCategoriesProvider);
 
-    final readingCount = readingCategories.asData?.value.length;
-    final duaCount = duaCategories.asData?.value.length;
-    final reflectionCount = reflectionCategories.asData?.value.length;
+    final readingCount = ref
+        .watch(readingCategoriesProvider)
+        .asData
+        ?.value
+        .length;
+    final duaCount = ref.watch(todayDuaCategoriesProvider).asData?.value.length;
+    final gunahCount = ref.watch(gunahCategoriesProvider).asData?.value.length;
+
+    String readingSubtitle() {
+      if (readingCount == null) return 'Tap to view';
+      return '$readingCount group${readingCount == 1 ? '' : 's'}';
+    }
+
+    String duaSubtitle() {
+      if (duaCount == null) return 'Tap to view';
+      return '$duaCount categor${duaCount == 1 ? 'y' : 'ies'}';
+    }
+
+    String reflectionSubtitle() {
+      if (gunahCount == null) return 'Tap to reflect';
+      return gunahCount == 0
+          ? 'All clear'
+          : '$gunahCount entr${gunahCount == 1 ? 'y' : 'ies'}';
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'More Sections',
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: tokens.textMuted,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
+        HomeSectionHeader(
+          icon: Icons.grid_view_rounded,
+          label: 'Other Sections',
+          accent: tokens.textMuted,
         ),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        GridView.count(
+          crossAxisCount: 2,
+          crossAxisSpacing: AppSpacing.md,
+          mainAxisSpacing: AppSpacing.md,
+          childAspectRatio: 1.3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           children: [
-            Expanded(
-              child: _SecondaryCard(
-                icon: Icons.auto_stories_outlined,
-                label: 'Reading',
-                subtitle: readingCount != null
-                    ? '$readingCount group${readingCount == 1 ? '' : 's'}'
-                    : 'Tap to view',
-                accent: tokens.readingAccent,
-                onTap: () => context.go('/reading'),
-              ),
+            _SecondaryCard(
+              icon: Icons.auto_stories_outlined,
+              label: 'Reading',
+              subtitle: readingSubtitle(),
+              accent: tokens.readingAccent,
+              onTap: () => context.go('/reading'),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _SecondaryCard(
-                icon: Icons.menu_book_outlined,
-                label: 'Dua',
-                subtitle: duaCount != null
-                    ? '$duaCount categor${duaCount == 1 ? 'y' : 'ies'}'
-                    : 'Tap to view',
-                accent: tokens.duaAccent,
-                onTap: () => context.go('/dua'),
-              ),
+            _SecondaryCard(
+              icon: Icons.menu_book_outlined,
+              label: 'Dua',
+              subtitle: duaSubtitle(),
+              accent: tokens.duaAccent,
+              onTap: () => context.go('/dua'),
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _SecondaryCard(
-                icon: Icons.shield_outlined,
-                label: 'Reflection',
-                subtitle: reflectionCount != null
-                    ? '$reflectionCount group${reflectionCount == 1 ? '' : 's'}'
-                    : 'Tap to view',
-                accent: tokens.reflectionAccent,
-                onTap: () => context.go('/reflection'),
-              ),
+            _SecondaryCard(
+              icon: Icons.shield_outlined,
+              label: 'Reflection',
+              subtitle: reflectionSubtitle(),
+              accent: tokens.reflectionAccent,
+              onTap: () => context.go('/reflection'),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _SecondaryCard(
-                icon: Icons.insights_outlined,
-                label: 'Reports',
-                subtitle: 'View progress',
-                accent: tokens.reportsAccent,
-                onTap: () => context.go('/reports'),
-              ),
+            _SecondaryCard(
+              icon: Icons.insights_outlined,
+              label: 'Reports',
+              subtitle: 'View progress',
+              accent: tokens.reportsAccent,
+              onTap: () => context.go('/reports'),
             ),
           ],
         ),
@@ -110,8 +111,8 @@ class _SecondaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return PremiumCard(
       accent: accent,
@@ -119,6 +120,7 @@ class _SecondaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           PremiumRoundIconBadge(
             icon: icon,
@@ -144,7 +146,7 @@ class _SecondaryCard extends StatelessWidget {
               fontSize: 11,
               height: AppLineHeights.compact,
             ),
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
