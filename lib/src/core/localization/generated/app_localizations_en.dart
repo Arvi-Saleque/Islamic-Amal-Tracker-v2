@@ -1970,6 +1970,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTodayJourneyTitle => 'Today\'s Journey';
 
   @override
+  String get homeTodayProgressTitle => 'Today\'s Progress';
+
+  @override
   String get homePrayerTitle => 'Prayer';
 
   @override

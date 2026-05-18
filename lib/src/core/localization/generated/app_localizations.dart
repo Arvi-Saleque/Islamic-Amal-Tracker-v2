@@ -3546,6 +3546,12 @@ abstract class AppLocalizations {
   /// **'Today\'s Journey'**
   String get homeTodayJourneyTitle;
 
+  /// No description provided for @homeTodayProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Progress'**
+  String get homeTodayProgressTitle;
+
   /// No description provided for @homePrayerTitle.
   ///
   /// In en, this message translates to:

@@ -1916,6 +1916,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeTodayJourneyTitle => 'আজকের যাত্রা';
 
   @override
+  String get homeTodayProgressTitle => 'আজকের অগ্রগতি';
+
+  @override
   String get homePrayerTitle => 'নামাজ';
 
   @override

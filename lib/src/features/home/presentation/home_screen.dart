@@ -8,7 +8,6 @@ import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_insight_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
-import 'widgets/home_secondary_overview.dart';
 
 /// Premium Islamic daily dashboard — the main Today screen.
 class HomeScreen extends StatelessWidget {
@@ -16,35 +15,34 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PremiumPageScaffold(
-      children: [
+    final bottomPad =
+        96 + AppSpacing.xl + MediaQuery.viewPaddingOf(context).bottom;
+
+    return PremiumPageScaffold(
+      bottomPadding: bottomPad,
+      children: const [
         // ── Greeting + Cover image + Date panel ───────────────────────────
         HomeHeader(),
-        SizedBox(height: AppSpacing.lg),
+        SizedBox(height: AppSpacing.sm),
 
-        // ── Today's Progress (3 mini arc rings) ───────────────────────────
-        HomeHeroProgressCard(),
-        SizedBox(height: AppSpacing.lg),
-
-        // ── Prayer focus card (dark green) ────────────────────────────────
+        // ── Prayer focus hero (prominent) ─────────────────────────────────
         HomePrayerFocusCard(),
         SizedBox(height: AppSpacing.md),
+
+        // ── Today's Progress (3 mini arc rings) ─────────────────────────────
+        HomeHeroProgressCard(),
+        SizedBox(height: AppSpacing.lg),
 
         // ── Continue Today suggestion ──────────────────────────────────────
         HomeContinueTodayCard(),
         SizedBox(height: AppSpacing.lg),
 
-        // ── Quick actions ─────────────────────────────────────────────────
+        // ── Quick Access (Reading, Dua, Reflection, Stats) ─────────────────
         HomeQuickActionsRow(),
-        SizedBox(height: AppSpacing.lg),
-
-        // ── Secondary sections overview ───────────────────────────────────
-        HomeSecondaryOverview(),
         SizedBox(height: AppSpacing.lg),
 
         // ── Daily insight card ────────────────────────────────────────────
         HomeInsightCard(),
-        SizedBox(height: AppSpacing.xl),
       ],
     );
   }

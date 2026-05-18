@@ -973,6 +973,8 @@
   "@homeSubtitleNight": {},
   "homeTodayJourneyTitle": "Today's Journey",
   "@homeTodayJourneyTitle": {},
+  "homeTodayProgressTitle": "Today's Progress",
+  "@homeTodayProgressTitle": {},
   "homePrayerTitle": "Prayer",
   "@homePrayerTitle": {},
   "homeDailyAmalTitle": "Daily Amal",

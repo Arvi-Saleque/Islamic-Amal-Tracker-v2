@@ -48,7 +48,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.homeTodayJourneyTitle,
+                  l10n.homeTodayProgressTitle,
                   style: textTheme.titleMedium?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w900,
