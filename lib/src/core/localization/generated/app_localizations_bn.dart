@@ -1955,15 +1955,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeOpenDhikr => 'যিকির খুলুন';
 
   @override
-  String get homeSetLocation => 'নামাজের সময় সেট করুন';
+  String get homeSetLocation => 'লোকেশন সেট করুন';
 
   @override
   String get homePrayerTimesNotConfiguredTitle =>
-      'নামাজের সময় এখনো সেট করা হয়নি।';
+      'নামাজের সময় এখনো সেট করা হয়নি';
 
   @override
   String get homePrayerTimesNotConfiguredSubtitle =>
-      'নামাজের সময় ও রিমাইন্ডার দেখতে লোকেশন চালু করুন বা শহর লিখুন।';
+      'সঠিক স্থানীয় নামাজের সময় দেখতে আপনার লোকেশন সেট করুন।';
 
   @override
   String get homeAddFirstAmal => 'দৈনিক আমল যোগ করুন';
@@ -2003,6 +2003,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আজকের সব নামাজ সম্পন্ন। আল্লাহ কবুল করুন।';
 
   @override
+  String get homeAllPrayersListedToday =>
+      'আজকের সব নামাজের সময় দেখানো হয়েছে।';
+
+  @override
   String get homeAllAmalCompleted => 'আজকের সব আমল সম্পন্ন। আলহামদুলিল্লাহ!';
 
   @override
@@ -2022,6 +2026,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeProgressError => 'অগ্রগতি লোড করা যায়নি।';
+
+  @override
+  String get homePrayerTimesFetchingToday => 'আজকের নামাজের সময় আনা হচ্ছে…';
+
+  @override
+  String get homePrayerTimesUnableToLoad =>
+      'এখন নামাজের সময় লোড করা যাচ্ছে না।';
+
+  @override
+  String get homePrayerTimesCheckConnectionSettings =>
+      'আপনার ইন্টারনেট বা নামাজ সেটিংস দেখুন।';
+
+  @override
+  String get homePrayerTimesRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get homePrayerSettingsButton => 'নামাজ সেটিংস';
+
+  @override
+  String get homeTodaysPrayers => 'আজকের নামাজ';
 
   @override
   String get homeProgressNoTargets =>

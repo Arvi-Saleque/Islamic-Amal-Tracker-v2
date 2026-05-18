@@ -3627,19 +3627,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeSetLocation.
   ///
   /// In en, this message translates to:
-  /// **'Set up Prayer Times'**
+  /// **'Set location'**
   String get homeSetLocation;
 
   /// No description provided for @homePrayerTimesNotConfiguredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Prayer times are not set up yet.'**
+  /// **'Prayer times are not set up yet'**
   String get homePrayerTimesNotConfiguredTitle;
 
   /// No description provided for @homePrayerTimesNotConfiguredSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Turn on location or enter your city to see prayer times and reminders.'**
+  /// **'Set your location to see accurate local prayer times.'**
   String get homePrayerTimesNotConfiguredSubtitle;
 
   /// No description provided for @homeAddFirstAmal.
@@ -3714,6 +3714,12 @@ abstract class AppLocalizations {
   /// **'All prayers completed today. May Allah accept them.'**
   String get homeAllPrayersCompleted;
 
+  /// No description provided for @homeAllPrayersListedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All prayers for today are listed.'**
+  String get homeAllPrayersListedToday;
+
   /// No description provided for @homeAllAmalCompleted.
   ///
   /// In en, this message translates to:
@@ -3755,6 +3761,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Progress could not be loaded.'**
   String get homeProgressError;
+
+  /// No description provided for @homePrayerTimesFetchingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching today’s prayer times…'**
+  String get homePrayerTimesFetchingToday;
+
+  /// No description provided for @homePrayerTimesUnableToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load prayer times right now.'**
+  String get homePrayerTimesUnableToLoad;
+
+  /// No description provided for @homePrayerTimesCheckConnectionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet or prayer settings.'**
+  String get homePrayerTimesCheckConnectionSettings;
+
+  /// No description provided for @homePrayerTimesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get homePrayerTimesRetry;
+
+  /// No description provided for @homePrayerSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer settings'**
+  String get homePrayerSettingsButton;
+
+  /// No description provided for @homeTodaysPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s prayers'**
+  String get homeTodaysPrayers;
 
   /// No description provided for @homeProgressNoTargets.
   ///

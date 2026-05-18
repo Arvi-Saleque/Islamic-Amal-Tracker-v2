@@ -68,6 +68,24 @@ class HomePrayerItem {
   final bool isJumuah;
 }
 
+enum HomePrayerHeroStatus { notConfigured, loading, ready, error, noMoreToday }
+
+class HomePrayerHeroState {
+  const HomePrayerHeroState({
+    required this.status,
+    required this.summary,
+    this.nextPrayerName,
+    this.nextPrayerTime,
+  });
+
+  final HomePrayerHeroStatus status;
+  final HomePrayerSummary summary;
+  final String? nextPrayerName;
+  final DateTime? nextPrayerTime;
+
+  bool get hasNextPrayer => nextPrayerName != null && nextPrayerTime != null;
+}
+
 class HomeAmalSummary {
   const HomeAmalSummary({
     required this.completed,

@@ -97,7 +97,7 @@ class _PrayerTimesSetupCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: PremiumPillButton(
               label: l10n.prayerTimesSetLocationButton,
-              onPressed: () => _showPrayerTimeSettings(context),
+              onPressed: () => showPrayerTimeSettings(context),
               accentColor: tokens.prayer,
               leadingIcon: Icons.my_location_rounded,
             ),
@@ -186,7 +186,7 @@ class _PrayerTimesContent extends StatelessWidget {
   }
 }
 
-void _showPrayerTimeSettings(BuildContext context) {
+void showPrayerTimeSettings(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   final tokens = context.tokens;
 

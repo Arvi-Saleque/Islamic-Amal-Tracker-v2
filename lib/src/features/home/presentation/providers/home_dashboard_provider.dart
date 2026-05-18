@@ -6,6 +6,9 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_time_models.dart';
+import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 import '../../../stats/data/stats_repository_provider.dart';
@@ -20,24 +23,118 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   ref,
 ) {
   final logsAsync = ref.watch(todayPrayerLogsProvider);
-  return logsAsync.whenData((logs) {
-    final sorted = sortPrayerLogs(logs);
-    final completed = sorted.where(isPrayerCompleted).length;
-    final prayers = sorted.map((log) {
-      final status = displayStatusForLog(log);
-      return HomePrayerItem(
-        name: log.isJumuah ? 'jumuah' : log.prayerName,
-        status: status.value,
-        isJumuah: log.isJumuah,
-      );
-    }).toList();
-    return HomePrayerSummary(
-      completed: completed,
-      total: sorted.length,
-      prayers: prayers,
-    );
-  });
+  return logsAsync.whenData(_homePrayerSummaryFromLogs);
 });
+
+final homePrayerHeroProvider = Provider<HomePrayerHeroState>((ref) {
+  final logsAsync = ref.watch(todayPrayerLogsProvider);
+  final summary = logsAsync.hasValue
+      ? _homePrayerSummaryFromLogs(logsAsync.value ?? const [])
+      : const HomePrayerSummary(completed: 0, total: 0, prayers: []);
+
+  final settingsAsync = ref.watch(prayerTimeSettingsProvider);
+  if (settingsAsync.hasError) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.error,
+      summary: summary,
+    );
+  }
+  if (!settingsAsync.hasValue) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.loading,
+      summary: summary,
+    );
+  }
+
+  final settings = settingsAsync.value;
+  if (settings == null || !settings.hasLocation) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.notConfigured,
+      summary: summary,
+    );
+  }
+
+  final today = AppDateUtils.dateOnly(DateTime.now());
+  final timesAsync = ref.watch(prayerTimesProvider(today));
+  if (timesAsync.hasError) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.error,
+      summary: summary,
+    );
+  }
+  if (!timesAsync.hasValue) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.loading,
+      summary: summary,
+    );
+  }
+
+  final times = timesAsync.value;
+  if (times == null) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.error,
+      summary: summary,
+    );
+  }
+
+  final nextPrayer = _computeNextPrayer(times);
+  if (nextPrayer == null) {
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.noMoreToday,
+      summary: summary,
+    );
+  }
+
+  return HomePrayerHeroState(
+    status: HomePrayerHeroStatus.ready,
+    summary: summary,
+    nextPrayerName: nextPrayer.name,
+    nextPrayerTime: nextPrayer.scheduledTime,
+  );
+});
+
+HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
+  final sorted = sortPrayerLogs(logs);
+  final completed = sorted.where(isPrayerCompleted).length;
+  final prayers = sorted.map((log) {
+    final status = displayStatusForLog(log);
+    return HomePrayerItem(
+      name: log.isJumuah ? 'jumuah' : log.prayerName,
+      status: status.value,
+      isJumuah: log.isJumuah,
+    );
+  }).toList();
+  return HomePrayerSummary(
+    completed: completed,
+    total: sorted.length,
+    prayers: prayers,
+  );
+}
+
+_NextPrayer? _computeNextPrayer(DailyPrayerTimes times) {
+  final now = DateTime.now();
+  final d = times.date;
+  for (final entry in times.entries()) {
+    final scheduled = DateTime(
+      d.year,
+      d.month,
+      d.day,
+      entry.time.hour,
+      entry.time.minute,
+    );
+    if (scheduled.isAfter(now)) {
+      return _NextPrayer(name: entry.name, scheduledTime: scheduled);
+    }
+  }
+  return null;
+}
+
+class _NextPrayer {
+  const _NextPrayer({required this.name, required this.scheduledTime});
+
+  final String name;
+  final DateTime scheduledTime;
+}
 
 // ─── Amal summary ─────────────────────────────────────────────────────────────
 

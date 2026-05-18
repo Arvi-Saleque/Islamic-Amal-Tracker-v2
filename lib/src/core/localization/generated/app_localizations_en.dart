@@ -2009,15 +2009,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeOpenDhikr => 'Open Dhikr';
 
   @override
-  String get homeSetLocation => 'Set up Prayer Times';
+  String get homeSetLocation => 'Set location';
 
   @override
   String get homePrayerTimesNotConfiguredTitle =>
-      'Prayer times are not set up yet.';
+      'Prayer times are not set up yet';
 
   @override
   String get homePrayerTimesNotConfiguredSubtitle =>
-      'Turn on location or enter your city to see prayer times and reminders.';
+      'Set your location to see accurate local prayer times.';
 
   @override
   String get homeAddFirstAmal => 'Add Daily Amal';
@@ -2057,6 +2057,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'All prayers completed today. May Allah accept them.';
 
   @override
+  String get homeAllPrayersListedToday => 'All prayers for today are listed.';
+
+  @override
   String get homeAllAmalCompleted =>
       'All amal completed for today. Alhamdulillah!';
 
@@ -2077,6 +2080,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeProgressError => 'Progress could not be loaded.';
+
+  @override
+  String get homePrayerTimesFetchingToday => 'Fetching today’s prayer times…';
+
+  @override
+  String get homePrayerTimesUnableToLoad =>
+      'Unable to load prayer times right now.';
+
+  @override
+  String get homePrayerTimesCheckConnectionSettings =>
+      'Check your internet or prayer settings.';
+
+  @override
+  String get homePrayerTimesRetry => 'Retry';
+
+  @override
+  String get homePrayerSettingsButton => 'Prayer settings';
+
+  @override
+  String get homeTodaysPrayers => 'Today’s prayers';
 
   @override
   String get homeProgressNoTargets =>
