@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_date_provider.dart';
 
@@ -13,10 +14,11 @@ class HomeGreetingBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
     final dateData = ref.watch(homeDateProvider);
     final hour = DateTime.now().hour;
 
-    final (greeting, subtitle, icon) = _greetingFor(hour);
+    final (greeting, subtitle, icon) = _greetingFor(hour, l10n);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,7 +74,7 @@ class HomeGreetingBanner extends ConsumerWidget {
             ),
             if (dateData.isJumuah) ...[
               const SizedBox(width: AppSpacing.sm),
-              const _JumuahBadge(),
+              _JumuahBadge(label: l10n.homeJumuahBadge),
             ],
           ],
         ),
@@ -81,37 +83,38 @@ class HomeGreetingBanner extends ConsumerWidget {
   }
 
   /// Returns (greeting title, subtitle, icon) for a given hour (0–23).
-  static (String, String, IconData) _greetingFor(int hour) {
+  static (String, String, IconData) _greetingFor(
+    int hour,
+    AppLocalizations l10n,
+  ) {
     if (hour >= 5 && hour < 12) {
       return (
         'Good Morning',
-        'Let today begin with sincerity.',
+        l10n.homeSubtitleMorning,
         Icons.wb_sunny_outlined,
       );
     } else if (hour >= 12 && hour < 17) {
       return (
         'Good Afternoon',
-        'Keep the momentum going.',
+        l10n.homeSubtitleAfternoon,
         Icons.wb_cloudy_outlined,
       );
     } else if (hour >= 17 && hour < 21) {
       return (
         'Good Evening',
-        'Reflect and be grateful.',
+        l10n.homeSubtitleEvening,
         Icons.nights_stay_outlined,
       );
     } else {
-      return (
-        'Good Night',
-        'End your day with remembrance.',
-        Icons.bedtime_outlined,
-      );
+      return ('Good Night', l10n.homeSubtitleNight, Icons.bedtime_outlined);
     }
   }
 }
 
 class _JumuahBadge extends StatelessWidget {
-  const _JumuahBadge();
+  const _JumuahBadge({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -141,13 +144,11 @@ class _JumuahBadge extends StatelessWidget {
           Icon(Icons.star_rounded, color: tokens.prayerAccent, size: 11),
           const SizedBox(width: 3),
           Text(
-            'جمعة مبارك',
-            textDirection: TextDirection.rtl,
+            label,
             style: textTheme.labelSmall?.copyWith(
               color: tokens.prayerAccent,
               fontWeight: FontWeight.w800,
               fontSize: 11,
-              height: AppLineHeights.arabic,
             ),
           ),
         ],

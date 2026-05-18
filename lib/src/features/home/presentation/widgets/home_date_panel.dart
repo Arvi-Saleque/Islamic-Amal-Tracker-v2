@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_date_provider.dart';
 
@@ -12,6 +13,7 @@ class HomeDatePanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final data = ref.watch(homeDateProvider);
 
     return DecoratedBox(
@@ -23,7 +25,7 @@ class HomeDatePanel extends ConsumerWidget {
       child: Column(
         children: [
           _DatePillRow(
-            label: 'বাংলা',
+            label: l10n.homeDateLabelBangla,
             labelColor: tokens.successColor,
             dateText: data.bengaliBanglaFull,
             dateTextDirection: TextDirection.ltr,
@@ -32,7 +34,7 @@ class HomeDatePanel extends ConsumerWidget {
           ),
           Divider(height: 1, color: tokens.dividerColor),
           _DatePillRow(
-            label: 'English',
+            label: l10n.homeDateLabelEnglish,
             labelColor: tokens.textMuted,
             dateText: data.gregorianFull,
             dateTextDirection: TextDirection.ltr,
@@ -41,7 +43,7 @@ class HomeDatePanel extends ConsumerWidget {
           ),
           Divider(height: 1, color: tokens.dividerColor),
           _DatePillRow(
-            label: 'هجري',
+            label: l10n.homeDateLabelHijri,
             labelColor: tokens.prayerAccent,
             dateText: data.hijriFull,
             dateTextDirection: TextDirection.rtl,
@@ -112,9 +114,6 @@ class _DatePillRow extends StatelessWidget {
                 fontSize: 10,
                 height: isAccented ? AppLineHeights.arabic : null,
               ),
-              textDirection: label == 'هجري'
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
             ),
           ),
           const SizedBox(width: AppSpacing.md),

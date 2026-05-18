@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import 'home_section_header.dart';
 
@@ -12,13 +13,14 @@ class HomeQuickActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
           icon: Icons.bolt_outlined,
-          label: 'Quick Access',
+          label: l10n.homeQuickActionsTitle,
           accent: tokens.textMuted,
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -30,42 +32,42 @@ class HomeQuickActionsRow extends StatelessWidget {
             children: [
               _ActionChip(
                 icon: Icons.mosque_outlined,
-                label: 'Prayer',
+                label: l10n.prayer,
                 accent: tokens.prayerAccent,
                 onTap: () => context.go('/prayer'),
               ),
               const SizedBox(width: AppSpacing.sm),
               _ActionChip(
                 icon: Icons.checklist_rounded,
-                label: 'Amal',
+                label: l10n.amal,
                 accent: tokens.amalAccent,
                 onTap: () => context.go('/amal'),
               ),
               const SizedBox(width: AppSpacing.sm),
               _ActionChip(
                 icon: Icons.repeat_rounded,
-                label: 'Dhikr',
+                label: l10n.dhikr,
                 accent: tokens.dhikrAccent,
                 onTap: () => context.go('/dhikr'),
               ),
               const SizedBox(width: AppSpacing.sm),
               _ActionChip(
                 icon: Icons.auto_stories_outlined,
-                label: 'Reading',
+                label: l10n.reading,
                 accent: tokens.readingAccent,
                 onTap: () => context.go('/reading'),
               ),
               const SizedBox(width: AppSpacing.sm),
               _ActionChip(
                 icon: Icons.menu_book_outlined,
-                label: 'Dua',
+                label: l10n.dua,
                 accent: tokens.duaAccent,
                 onTap: () => context.go('/dua'),
               ),
               const SizedBox(width: AppSpacing.sm),
               _ActionChip(
                 icon: Icons.analytics_outlined,
-                label: 'Stats',
+                label: l10n.homeStatsShortcut,
                 accent: tokens.reportsAccent,
                 onTap: () => context.go('/stats'),
               ),
