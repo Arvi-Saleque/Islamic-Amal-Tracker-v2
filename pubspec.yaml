@@ -101,3 +101,46 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/HindSiliguri-Light.ttf
+          weight: 300
+        - asset: assets/fonts/HindSiliguri-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700
+    
+    - family: AlinurBanglaborno
+      fonts:
+        - asset: assets/fonts/Li Alinur Banglaborno Unicode.ttf
+        - asset: assets/fonts/Li Alinur Banglaborno Unicode Italic.ttf
+          style: italic
+    
+    - family: AlinurNakkhatra
+      fonts:
+        - asset: assets/fonts/Li Alinur Nakkhatra Unicode.ttf
+        - asset: assets/fonts/Li Alinur Nakkhatra Unicode Italic.ttf
+          style: italic
+    
+    - family: MasudKortoa
+      fonts:
+        - asset: assets/fonts/BL Masud Kortoa Unicode Plain.ttf
+        - asset: assets/fonts/BL Masud Kortoa Unicode Plain Italic.ttf
+          style: italic
+    
+    - family: JashirAbhyuday
+      fonts:
+        - asset: assets/fonts/Li Jashir Abhyuday Unicode.ttf
+        - asset: assets/fonts/Li Jashir Abhyuday Unicode Italic.ttf
+          style: italic
+    
+    - family: MehdiEkushey
+      fonts:
+        - asset: assets/fonts/Li Mehdi Ekushey Unicode.ttf
+        - asset: assets/fonts/Li Mehdi Ekushey Unicode Italic.ttf
+          style: italic

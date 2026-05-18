@@ -9,7 +9,7 @@ import '../providers/selected_dhikr_item_controller.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_card.dart';
 import 'dhikr_list_title.dart';
-import 'dhikr_summary_strip.dart';
+import 'dhikr_total_summary_card.dart';
 import 'dhikr_tasbih_counter.dart';
 import 'dhikr_milestone_row.dart';
 import 'dhikr_selector_carousel.dart';
@@ -59,11 +59,11 @@ class DhikrDashboard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DhikrSummaryStrip(
-          totalCompleted: totalCompleted,
+        DhikrTotalSummaryCard(
+          completedCount: totalCompleted,
           completedItems: completedItems,
           totalItems: items.length,
-          totalTarget: totalTarget,
+          targetCount: totalTarget,
         ),
         const SizedBox(height: AppSpacing.xl),
         

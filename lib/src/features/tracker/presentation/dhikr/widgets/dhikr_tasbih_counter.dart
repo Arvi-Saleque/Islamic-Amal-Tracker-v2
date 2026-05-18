@@ -98,6 +98,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.3,
+                  fontFamily: 'HindSiliguri',
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -108,6 +109,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textSecondary,
                     fontWeight: FontWeight.w600,
+                    fontFamily: 'HindSiliguri',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -201,6 +203,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                             fontSize: 68,
                             height: 1.0,
                             letterSpacing: -1.5,
+                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -211,6 +214,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           style: textTheme.titleSmall?.copyWith(
                             color: tokens.textMuted,
                             fontWeight: FontWeight.w600,
+                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                       ],
@@ -304,6 +308,7 @@ class _ActionButton extends StatelessWidget {
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w700,
+                  fontFamily: 'HindSiliguri',
                 ),
               ),
             ],

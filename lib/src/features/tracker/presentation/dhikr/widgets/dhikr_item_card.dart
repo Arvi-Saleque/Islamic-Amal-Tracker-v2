@@ -62,6 +62,7 @@ class DhikrItemCard extends ConsumerWidget {
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                        fontFamily: 'HindSiliguri',
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -74,6 +75,7 @@ class DhikrItemCard extends ConsumerWidget {
                           category?.name ?? l10n.dhikr,
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
+                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                         if (item.reminderEnabled)
@@ -104,6 +106,7 @@ class DhikrItemCard extends ConsumerWidget {
                           'Progress',
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textMuted,
+                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                         Text(
@@ -111,6 +114,7 @@ class DhikrItemCard extends ConsumerWidget {
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w700,
+                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                       ],
