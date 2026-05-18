@@ -143,6 +143,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage language, theme, privacy, reminders, and sync.';
 
   @override
+  String get onboardingWelcomeTitle => 'Begin with clarity';
+
+  @override
+  String get onboardingWelcomeDescription =>
+      'Set up a calm, private space for prayer, daily amal, dhikr, reading, dua, and reflection.';
+
+  @override
+  String get onboardingPrivateTitle => 'Your data stays local';
+
+  @override
+  String get onboardingPrivateDescription =>
+      'Your tracking and reflection notes stay on this device unless you choose otherwise later.';
+
+  @override
+  String get onboardingPrayerTimesTitle => 'Prayer times need your location';
+
+  @override
+  String get onboardingPrayerTimesDescription =>
+      'Use current location or enter coordinates manually. If you skip this, no location is saved and prayer times stay hidden until you configure them.';
+
+  @override
+  String get onboardingReadyTitle => 'Start gently';
+
+  @override
+  String get onboardingReadyDescription =>
+      'Your starter trackers are ready. Begin with one small action and let consistency grow at a human pace.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkipForNow => 'Skip for now';
+
+  @override
+  String get onboardingSetLocation => 'Set location';
+
+  @override
+  String get onboardingStartTracking => 'Start tracking';
+
+  @override
+  String get onboardingLocationSheetSubtitle =>
+      'Optional. Save a real location now, or leave it empty and configure it later.';
+
+  @override
+  String get resetOnboardingTitle => 'Reset onboarding';
+
+  @override
+  String get resetOnboardingDescription =>
+      'Show the first-time setup flow again on the next app start.';
+
+  @override
+  String get resetOnboardingDone => 'Onboarding has been reset.';
+
+  @override
   String get foundationStatus => 'Foundation ready';
 
   @override
@@ -485,7 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerTimesUnavailableDescription =>
-      'Set latitude and longitude in Settings to fetch live wakt times.';
+      'Turn on location or set your location manually to see prayer times.';
 
   @override
   String get prayerTimeSettingsTitle => 'Prayer time settings';

@@ -318,6 +318,102 @@ abstract class AppLocalizations {
   /// **'Manage language, theme, privacy, reminders, and sync.'**
   String get settingsSubtitle;
 
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin with clarity'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a calm, private space for prayer, daily amal, dhikr, reading, dua, and reflection.'**
+  String get onboardingWelcomeDescription;
+
+  /// No description provided for @onboardingPrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays local'**
+  String get onboardingPrivateTitle;
+
+  /// No description provided for @onboardingPrivateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tracking and reflection notes stay on this device unless you choose otherwise later.'**
+  String get onboardingPrivateDescription;
+
+  /// No description provided for @onboardingPrayerTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times need your location'**
+  String get onboardingPrayerTimesTitle;
+
+  /// No description provided for @onboardingPrayerTimesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location or enter coordinates manually. If you skip this, no location is saved and prayer times stay hidden until you configure them.'**
+  String get onboardingPrayerTimesDescription;
+
+  /// No description provided for @onboardingReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start gently'**
+  String get onboardingReadyTitle;
+
+  /// No description provided for @onboardingReadyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your starter trackers are ready. Begin with one small action and let consistency grow at a human pace.'**
+  String get onboardingReadyDescription;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingSkipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingSkipForNow;
+
+  /// No description provided for @onboardingSetLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set location'**
+  String get onboardingSetLocation;
+
+  /// No description provided for @onboardingStartTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tracking'**
+  String get onboardingStartTracking;
+
+  /// No description provided for @onboardingLocationSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Save a real location now, or leave it empty and configure it later.'**
+  String get onboardingLocationSheetSubtitle;
+
+  /// No description provided for @resetOnboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset onboarding'**
+  String get resetOnboardingTitle;
+
+  /// No description provided for @resetOnboardingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the first-time setup flow again on the next app start.'**
+  String get resetOnboardingDescription;
+
+  /// No description provided for @resetOnboardingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Onboarding has been reset.'**
+  String get resetOnboardingDone;
+
   /// No description provided for @foundationStatus.
   ///
   /// In en, this message translates to:
@@ -951,7 +1047,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerTimesUnavailableDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set latitude and longitude in Settings to fetch live wakt times.'**
+  /// **'Turn on location or set your location manually to see prayer times.'**
   String get prayerTimesUnavailableDescription;
 
   /// No description provided for @prayerTimeSettingsTitle.

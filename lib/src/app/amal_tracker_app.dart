@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/localization/generated/app_localizations.dart';
 import '../core/localization/locale_controller.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
+import '../features/onboarding/data/onboarding_repository.dart';
 import '../features/prayer/data/prayer_notification_scheduler.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import 'app_router.dart';
@@ -14,23 +16,92 @@ class AmalTrackerApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(appRouterProvider);
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
+    final onboardingCompleted = ref.watch(onboardingCompletedProvider);
 
     // Trigger rolling-window prayer notification scheduling on app start.
     // Uses watch so it re-runs if prayer settings change during the session.
     ref.watch(prayerWindowScheduleProvider);
     ref.watch(statsSnapshotBackfillProvider);
 
-    return MaterialApp.router(
-      title: 'Amal Tracker',
-      debugShowCheckedModeBanner: false,
-      routerConfig: router,
-      theme: AppTheme.fromPreset(selectedTheme),
-      locale: selectedLocale,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+    return onboardingCompleted.when(
+      data: (completed) {
+        final router = ref.watch(appRouterProvider(completed));
+
+        return MaterialApp.router(
+          title: 'Amal Tracker',
+          debugShowCheckedModeBanner: false,
+          routerConfig: router,
+          theme: AppTheme.fromPreset(selectedTheme),
+          locale: selectedLocale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+        );
+      },
+      error: (error, _) => MaterialApp(
+        title: 'Amal Tracker',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.fromPreset(selectedTheme),
+        locale: selectedLocale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: _StartupError(message: error.toString()),
+      ),
+      loading: () => MaterialApp(
+        title: 'Amal Tracker',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.fromPreset(selectedTheme),
+        locale: selectedLocale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const _StartupLoading(),
+      ),
+    );
+  }
+}
+
+class _StartupLoading extends StatelessWidget {
+  const _StartupLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      body: Center(
+        child: CircularProgressIndicator(color: tokens.primaryAccent),
+      ),
+    );
+  }
+}
+
+class _StartupError extends StatelessWidget {
+  const _StartupError({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(tokens.pagePadding),
+          child: Center(
+            child: Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

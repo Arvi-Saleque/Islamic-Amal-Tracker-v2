@@ -142,6 +142,61 @@ class AppLocalizationsBn extends AppLocalizations {
       'ভাষা, থিম, প্রাইভেসি, রিমাইন্ডার এবং সিঙ্ক পরিচালনা করুন।';
 
   @override
+  String get onboardingWelcomeTitle => 'স্বচ্ছভাবে শুরু করুন';
+
+  @override
+  String get onboardingWelcomeDescription =>
+      'নামাজ, দৈনিক আমল, যিকির, পাঠ, দোয়া ও প্রতিফলনের জন্য একটি শান্ত ও ব্যক্তিগত জায়গা তৈরি করুন।';
+
+  @override
+  String get onboardingPrivateTitle => 'আপনার ডেটা লোকাল থাকে';
+
+  @override
+  String get onboardingPrivateDescription =>
+      'আপনার ট্র্যাকিং ও প্রতিফলনের নোট এই ডিভাইসেই থাকে, যদি না আপনি পরে অন্যভাবে বেছে নেন।';
+
+  @override
+  String get onboardingPrayerTimesTitle =>
+      'নামাজের সময়ের জন্য আপনার লোকেশন দরকার';
+
+  @override
+  String get onboardingPrayerTimesDescription =>
+      'বর্তমান লোকেশন ব্যবহার করুন বা ম্যানুয়ালি কোঅর্ডিনেট দিন। এটি এড়িয়ে গেলে কোনো লোকেশন সেভ হবে না এবং কনফিগার না করা পর্যন্ত নামাজের সময় লুকানো থাকবে।';
+
+  @override
+  String get onboardingReadyTitle => 'কোমলভাবে শুরু করুন';
+
+  @override
+  String get onboardingReadyDescription =>
+      'আপনার শুরু করার ট্র্যাকারগুলো প্রস্তুত। একটি ছোট কাজ দিয়ে শুরু করুন এবং ধারাবাহিকতা ধীরে ধীরে বাড়তে দিন।';
+
+  @override
+  String get onboardingNext => 'পরবর্তী';
+
+  @override
+  String get onboardingSkipForNow => 'এখন এড়িয়ে যান';
+
+  @override
+  String get onboardingSetLocation => 'লোকেশন সেট করুন';
+
+  @override
+  String get onboardingStartTracking => 'ট্র্যাকিং শুরু করুন';
+
+  @override
+  String get onboardingLocationSheetSubtitle =>
+      'ঐচ্ছিক। এখন একটি বাস্তব লোকেশন সেভ করুন, অথবা খালি রেখে পরে কনফিগার করুন।';
+
+  @override
+  String get resetOnboardingTitle => 'অনবোর্ডিং রিসেট করুন';
+
+  @override
+  String get resetOnboardingDescription =>
+      'পরেরবার অ্যাপ চালু হলে প্রথম সেটআপ ফ্লো আবার দেখান।';
+
+  @override
+  String get resetOnboardingDone => 'অনবোর্ডিং রিসেট করা হয়েছে।';
+
+  @override
   String get foundationStatus => 'ফাউন্ডেশন প্রস্তুত';
 
   @override
@@ -484,7 +539,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerTimesUnavailableDescription =>
-      'লাইভ ওয়াক্তের সময় আনতে সেটিংসে latitude ও longitude দিন।';
+      'নামাজের সময় দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি আপনার লোকেশন সেট করুন।';
 
   @override
   String get prayerTimeSettingsTitle => 'নামাজের সময় সেটিংস';

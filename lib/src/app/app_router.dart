@@ -3,11 +3,32 @@ import 'package:go_router/go_router.dart';
 
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
 
-final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    initialLocation: AppRoute.today.path,
+const onboardingPath = '/onboarding';
+
+final appRouterProvider = Provider.family<GoRouter, bool>((
+  ref,
+  onboardingCompleted,
+) {
+  final router = GoRouter(
+    initialLocation: onboardingCompleted ? AppRoute.today.path : onboardingPath,
+    redirect: (context, state) {
+      final onOnboarding = state.matchedLocation == onboardingPath;
+
+      if (!onboardingCompleted && !onOnboarding) {
+        return onboardingPath;
+      }
+      if (onboardingCompleted && onOnboarding) {
+        return AppRoute.today.path;
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: onboardingPath,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -30,6 +51,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 enum AppRoute {

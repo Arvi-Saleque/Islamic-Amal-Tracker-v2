@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../dua/presentation/dua_screen.dart';
+import '../../onboarding/data/onboarding_repository.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
@@ -103,6 +104,21 @@ class SectionPage extends ConsumerWidget {
             selectedTheme: ref.watch(themeControllerProvider),
             onThemeSelected: (theme) {
               ref.read(themeControllerProvider.notifier).selectTheme(theme);
+            },
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          PremiumSettingTile(
+            icon: Icons.restart_alt_rounded,
+            title: l10n.resetOnboardingTitle,
+            subtitle: l10n.resetOnboardingDescription,
+            accent: tokens.settingsAccent,
+            onTap: () async {
+              await ref.read(onboardingRepositoryProvider).reset();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.resetOnboardingDone)),
+                );
+              }
             },
           ),
           const SizedBox(height: AppSpacing.xl),
