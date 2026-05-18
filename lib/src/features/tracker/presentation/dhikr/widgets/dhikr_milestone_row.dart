@@ -63,24 +63,40 @@ class _MilestoneBead extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: 14,
+          height: 14,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: reached ? color : tokens.cardBackgroundSoft,
+            color: reached ? color : tokens.cardBackground,
+            gradient: reached
+                ? RadialGradient(
+                    colors: [
+                      color.withValues(alpha: 0.7),
+                      color,
+                    ],
+                    center: const Alignment(-0.3, -0.3),
+                  )
+                : null,
             border: Border.all(
-              color: reached ? color : tokens.borderColor,
-              width: 2,
+              color: reached ? color.withValues(alpha: 0.8) : tokens.borderColor,
+              width: 1.5,
             ),
             boxShadow: reached
                 ? [
                     BoxShadow(
-                      color: color.withValues(alpha: 0.3),
-                      blurRadius: 4,
+                      color: color.withValues(alpha: 0.4),
+                      blurRadius: 6,
                       spreadRadius: 1,
+                      offset: const Offset(0, 2),
                     )
                   ]
-                : null,
+                : [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: 0.05),
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    )
+                  ],
           ),
         ),
         const SizedBox(height: AppSpacing.xs),

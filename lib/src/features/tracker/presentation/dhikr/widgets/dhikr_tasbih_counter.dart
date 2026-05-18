@@ -74,13 +74,20 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
         // Title & Subtitle Info Focus
         Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
+            horizontal: AppSpacing.xxl,
             vertical: AppSpacing.md,
           ),
           decoration: BoxDecoration(
             color: tokens.cardBackgroundSoft,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: tokens.borderColor),
+            border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -90,6 +97,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: -0.3,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -99,6 +107,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   widget.subtitle!,
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textSecondary,
+                    fontWeight: FontWeight.w600,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -150,21 +159,34 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: tokens.cardBackground,
+                      gradient: RadialGradient(
+                        colors: [
+                          tokens.cardBackground,
+                          primaryColor.withValues(alpha: 0.05),
+                        ],
+                        stops: const [0.7, 1.0],
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: primaryColor.withValues(alpha: isComplete ? 0.2 : 0.05),
-                          blurRadius: 30,
-                          spreadRadius: isComplete ? 10 : 0,
+                          color: primaryColor.withValues(alpha: isComplete ? 0.3 : 0.1),
+                          blurRadius: isComplete ? 40 : 25,
+                          spreadRadius: isComplete ? 12 : 2,
                         ),
                         BoxShadow(
-                          color: tokens.shadowColor,
+                          color: tokens.shadowColor.withValues(alpha: 0.1),
+                          blurRadius: 15,
+                          offset: const Offset(0, 8),
+                        ),
+                        // Inner bevel simulation
+                        BoxShadow(
+                          color: tokens.cardBackground,
                           blurRadius: 10,
-                          offset: const Offset(0, 4),
+                          spreadRadius: -5,
                         ),
                       ],
                       border: Border.all(
-                        color: tokens.borderColor,
-                        width: 2,
+                        color: isComplete ? primaryColor : tokens.borderColor.withValues(alpha: 0.3),
+                        width: isComplete ? 3 : 1,
                       ),
                     ),
                     alignment: Alignment.center,
@@ -176,8 +198,9 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           style: textTheme.displayLarge?.copyWith(
                             color: primaryColor,
                             fontWeight: FontWeight.w900,
-                            fontSize: 64,
+                            fontSize: 68,
                             height: 1.0,
+                            letterSpacing: -1.5,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -255,13 +278,14 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? color.withValues(alpha: 0.1) : tokens.cardBackgroundSoft,
+      color: filled ? color.withValues(alpha: 0.15) : tokens.cardBackgroundSoft,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         side: BorderSide(
-          color: filled ? color.withValues(alpha: 0.3) : tokens.borderColor,
+          color: filled ? color.withValues(alpha: 0.4) : tokens.borderColor.withValues(alpha: 0.6),
         ),
       ),
+      elevation: filled ? 0 : 0.5,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -333,15 +357,16 @@ class _TasbihRingPainter extends CustomPainter {
     }
     
     // Draw tiny beads on the track
+    final beadRadius = strokeWidth * 0.4;
     final beadPaint = Paint()
-      ..color = trackColor.withValues(alpha: 0.5)
+      ..color = fillColor.withValues(alpha: 0.3)
       ..style = PaintingStyle.fill;
     
     for (int i = 0; i < 33; i++) {
       final angle = startRad + (i / 33) * sweepRad;
       final x = center.dx + radius * math.cos(angle);
       final y = center.dy + radius * math.sin(angle);
-      canvas.drawCircle(Offset(x, y), 2, beadPaint);
+      canvas.drawCircle(Offset(x, y), beadRadius, beadPaint);
     }
   }
 

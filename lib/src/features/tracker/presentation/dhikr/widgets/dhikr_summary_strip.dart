@@ -88,7 +88,14 @@ class _SummaryChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackgroundSoft,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: tokens.borderColor),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

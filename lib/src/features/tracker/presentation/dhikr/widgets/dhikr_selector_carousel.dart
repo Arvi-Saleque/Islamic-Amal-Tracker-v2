@@ -95,23 +95,39 @@ class _CarouselCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: 140,
-        padding: const EdgeInsets.all(AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: bgColor,
+          gradient: isSelected
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    tokens.dhikrAccent.withValues(alpha: 0.15),
+                    tokens.dhikrAccent.withValues(alpha: 0.05),
+                  ],
+                )
+              : null,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
             color: borderColor,
-            width: isSelected ? 2 : 1,
+            width: isSelected ? 1.5 : 1,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: tokens.dhikrAccent.withValues(alpha: 0.15),
-                    blurRadius: 8,
-                    spreadRadius: 1,
+                    color: tokens.dhikrAccent.withValues(alpha: 0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   )
                 ]
-              : null,
+              : [
+                  BoxShadow(
+                    color: tokens.shadowColor.withValues(alpha: 0.02),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  )
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

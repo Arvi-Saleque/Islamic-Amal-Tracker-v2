@@ -17,6 +17,8 @@ class DhikrSanctuaryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = tokens.dhikrAccent;
 
     return Container(
       decoration: BoxDecoration(
@@ -25,23 +27,34 @@ class DhikrSanctuaryHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            tokens.dhikrAccent.withValues(alpha: 0.15),
+            accent.withValues(alpha: isDark ? 0.25 : 0.12),
             tokens.cardBackground,
           ],
+          stops: const [0, 0.8],
         ),
-        border: Border.all(color: tokens.borderColor),
+        border: Border.all(
+          color: accent.withValues(alpha: isDark ? 0.2 : 0.1),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           // Subtle decorative shape
           Positioned(
-            right: -40,
-            top: -20,
+            right: -30,
+            top: -30,
             child: Icon(
               Icons.mosque_rounded,
-              size: 150,
-              color: tokens.dhikrAccent.withValues(alpha: 0.05),
+              size: 160,
+              color: accent.withValues(alpha: isDark ? 0.1 : 0.05),
             ),
           ),
           Padding(
@@ -59,9 +72,10 @@ class DhikrSanctuaryHeader extends StatelessWidget {
                           Text(
                             'سُبْحَانَ اللّٰه',
                             style: textTheme.headlineSmall?.copyWith(
-                              color: tokens.dhikrAccent,
+                              color: accent,
                               fontFamily: 'Amiri', // Assuming an Arabic font might be used, otherwise standard
                               height: AppLineHeights.arabic,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -70,6 +84,7 @@ class DhikrSanctuaryHeader extends StatelessWidget {
                             style: textTheme.headlineMedium?.copyWith(
                               color: tokens.textPrimary,
                               fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
@@ -77,6 +92,7 @@ class DhikrSanctuaryHeader extends StatelessWidget {
                             'Remember Allah with calm focus',
                             style: textTheme.bodyMedium?.copyWith(
                               color: tokens.textSecondary,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ],
@@ -85,7 +101,7 @@ class DhikrSanctuaryHeader extends StatelessWidget {
                     PremiumSquareIconButton(
                       icon: Icons.add_rounded,
                       tooltip: 'Add Dhikr',
-                      color: tokens.dhikrAccent,
+                      color: accent,
                       onPressed: onAddPressed,
                     ),
                   ],
