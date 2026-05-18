@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 
 /// Thin, reusable progress bar for home dashboard cards.
+/// Animates smoothly from 0 to [progress] on first render and between values.
 class HomeMiniProgressBar extends StatelessWidget {
   const HomeMiniProgressBar({
     required this.progress,
@@ -21,24 +22,23 @@ class HomeMiniProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final clamped = progress.clamp(0.0, 1.0);
-    final track = trackColor ?? tokens.progressTrack;
+    final track = trackColor ?? tokens.cardBackgroundSoft;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(tokens.pillRadius),
-      child: SizedBox(
-        height: height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: track),
-            FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: clamped,
-              child: ColoredBox(color: accent),
-            ),
-          ],
-        ),
-      ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: clamped),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(height / 2),
+          child: LinearProgressIndicator(
+            value: value,
+            backgroundColor: track,
+            valueColor: AlwaysStoppedAnimation<Color>(accent),
+            minHeight: height,
+          ),
+        );
+      },
     );
   }
 }
