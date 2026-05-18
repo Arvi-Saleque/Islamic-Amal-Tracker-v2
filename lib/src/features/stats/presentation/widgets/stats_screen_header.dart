@@ -17,13 +17,12 @@ class StatsScreenHeader extends StatelessWidget {
 
     return PremiumScreenHeader(
       title: l10n.statsLabel,
-      subtitle:
-          'Track your prayer, amal, dhikr, reading and reflection journey · $dateLabel',
+      subtitle: l10n.statsHeaderSubtitle(dateLabel),
       icon: Icons.analytics_rounded,
       accent: tokens.reportsAccent,
       trailing: PremiumCircleIconButton(
         icon: Icons.today_rounded,
-        tooltip: 'Today',
+        tooltip: l10n.goToToday,
         color: tokens.reportsAccent,
         onPressed: onTodayPressed,
       ),

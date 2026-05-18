@@ -22,6 +22,7 @@ class StatsSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final accent = stat.type.accent(tokens);
 
@@ -53,7 +54,7 @@ class StatsSectionCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            stat.type.label,
+            stat.type.label(l10n),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textTheme.titleSmall?.copyWith(
@@ -68,7 +69,7 @@ class StatsSectionCard extends StatelessWidget {
             children: [
               Expanded(
                 child: TinyInfoBlock(
-                  label: 'Done',
+                  label: l10n.done,
                   value: stat.completedLabel,
                   accent: accent,
                 ),
@@ -76,7 +77,7 @@ class StatsSectionCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: TinyInfoBlock(
-                  label: 'Target',
+                  label: l10n.statsTarget,
                   value: stat.targetLabel,
                   accent: tokens.textMuted,
                 ),

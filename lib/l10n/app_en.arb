@@ -609,5 +609,230 @@
   "statsNoRecordsForDay": "No records for this day",
   "@statsNoRecordsForDay": {},
   "statsCalendarGrowthHint": "Your calendar will grow as you track your daily amal",
-  "@statsCalendarGrowthHint": {}
+  "@statsCalendarGrowthHint": {},
+  "statsHeaderSubtitle": "Track your prayer, amal, dhikr, reading and reflection journey · {date}",
+  "@statsHeaderSubtitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statsHeroTodayTitle": "Your Amal Journey Today",
+  "@statsHeroTodayTitle": {},
+  "statsHeroWeekTitle": "This Week's Consistency",
+  "@statsHeroWeekTitle": {},
+  "statsHeroMonthTitle": "Monthly Progress",
+  "@statsHeroMonthTitle": {},
+  "statsTargetsCompleted": "{completed} of {target} targets completed",
+  "@statsTargetsCompleted": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "statsActiveDaysOutOf": "{active} active days out of {total}",
+  "@statsActiveDaysOutOf": {
+    "placeholders": {
+      "active": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "statsActiveDaysThisMonth": "{active, plural, =1{1 active day this month} other{# active days this month}}",
+  "@statsActiveDaysThisMonth": {
+    "placeholders": {
+      "active": { "type": "int" }
+    }
+  },
+  "statsProgressCompletedPercent": "{percent}% completed. {message}",
+  "@statsProgressCompletedPercent": {
+    "placeholders": {
+      "percent": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsCurrentStreakDays": "Current streak: {count, plural, =1{1 day} other{# days}}. {message}",
+  "@statsCurrentStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsBestStreakDays": "Best streak: {count, plural, =1{1 day} other{# days}}. {message}",
+  "@statsBestStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsDaysCount": "{count, plural, =1{1 day} other{# days}}",
+  "@statsDaysCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsStrongestSection": "Your strongest section {period} was {section}.",
+  "@statsStrongestSection": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "section": { "type": "String" }
+    }
+  },
+  "statsProgressDays": "You made progress on {activeDays, plural, =1{1 day} other{# days}} {period}.",
+  "@statsProgressDays": {
+    "placeholders": {
+      "activeDays": { "type": "int" },
+      "period": { "type": "String" }
+    }
+  },
+  "statsPeriodToday": "today",
+  "@statsPeriodToday": {},
+  "statsPeriodThisWeek": "this week",
+  "@statsPeriodThisWeek": {},
+  "statsPeriodThisMonth": "this month",
+  "@statsPeriodThisMonth": {},
+  "statsPreviousDay": "Previous day",
+  "@statsPreviousDay": {},
+  "statsPreviousWeek": "Previous week",
+  "@statsPreviousWeek": {},
+  "statsPreviousMonth": "Previous month",
+  "@statsPreviousMonth": {},
+  "statsNextDay": "Next day",
+  "@statsNextDay": {},
+  "statsNextWeek": "Next week",
+  "@statsNextWeek": {},
+  "statsNextMonth": "Next month",
+  "@statsNextMonth": {},
+  "statsGentleDayLook": "A gentle look at this day",
+  "@statsGentleDayLook": {},
+  "statsWeeklyRhythm": "Your rhythm across the week",
+  "@statsWeeklyRhythm": {},
+  "statsEncouragementPerfect": "A full day of steady care. May it continue.",
+  "@statsEncouragementPerfect": {},
+  "statsEncouragementStrong": "A strong rhythm is forming. Keep it gentle.",
+  "@statsEncouragementStrong": {},
+  "statsEncouragementPartial": "Every marked step counts. Continue with ease.",
+  "@statsEncouragementPartial": {},
+  "statsEncouragementStartSmall": "Begin with one small amal. The day is still open.",
+  "@statsEncouragementStartSmall": {},
+  "statsStartSmallToday": "Start with one small amal today.",
+  "@statsStartSmallToday": {},
+  "statsOpenTarget": "Open target",
+  "@statsOpenTarget": {},
+  "statsTarget": "Target",
+  "@statsTarget": {},
+  "statsSelectedDayDetail": "Selected day detail",
+  "@statsSelectedDayDetail": {},
+  "statsPrivateReflectionHidden": "Private reflection notes are not shown here.",
+  "@statsPrivateReflectionHidden": {},
+  "statsNoKazaRecordForDay": "No kaza record for this day.",
+  "@statsNoKazaRecordForDay": {},
+  "statsNothingTargetedForDay": "Nothing targeted for this day.",
+  "@statsNothingTargetedForDay": {},
+  "statsLoadingYourData": "Loading your data…",
+  "@statsLoadingYourData": {},
+  "statsSomethingWentWrong": "Something went wrong",
+  "@statsSomethingWentWrong": {},
+  "statsCompletedLowercase": "completed",
+  "@statsCompletedLowercase": {},
+  "statsCurrentStreak": "Current Streak",
+  "@statsCurrentStreak": {},
+  "statsBestStreak": "Best Streak",
+  "@statsBestStreak": {},
+  "statsCompletedOfTarget": "{completed} of {target} completed",
+  "@statsCompletedOfTarget": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "statsSectionPrayer": "Prayer",
+  "@statsSectionPrayer": {},
+  "statsSectionDailyAmal": "Daily Amal",
+  "@statsSectionDailyAmal": {},
+  "statsSectionDhikr": "Dhikr",
+  "@statsSectionDhikr": {},
+  "statsSectionReading": "Reading",
+  "@statsSectionReading": {},
+  "statsSectionReflection": "Reflection",
+  "@statsSectionReflection": {},
+  "statsSectionKaza": "Kaza",
+  "@statsSectionKaza": {},
+  "statsSeparate": "Separate",
+  "@statsSeparate": {},
+  "statsDailyActivity": "Daily Activity",
+  "@statsDailyActivity": {},
+  "statsThisWeek": "This Week",
+  "@statsThisWeek": {},
+  "statsNone": "None",
+  "@statsNone": {},
+  "statsFull": "Full",
+  "@statsFull": {},
+  "statsFard": "Fard",
+  "@statsFard": {},
+  "statsPunctuality": "Punctuality",
+  "@statsPunctuality": {},
+  "statsJamaat": "Jamaat",
+  "@statsJamaat": {},
+  "statsSunnah": "Sunnah",
+  "@statsSunnah": {},
+  "statsBefore": "Before",
+  "@statsBefore": {},
+  "statsAfter": "After",
+  "@statsAfter": {},
+  "statsWitr": "Witr",
+  "@statsWitr": {},
+  "statsStatusWithLabel": "{label}: {status}",
+  "@statsStatusWithLabel": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  },
+  "statsPrivateReflection": "Private reflection",
+  "@statsPrivateReflection": {},
+  "statsReflectionCheckIn": "Reflection check-in",
+  "@statsReflectionCheckIn": {},
+  "statsIntensityOutOfFive": "Intensity: {intensity}/5",
+  "@statsIntensityOutOfFive": {
+    "placeholders": {
+      "intensity": { "type": "int" }
+    }
+  },
+  "statsResistanceCount": "{count, plural, =1{1 resistance} other{# resistances}}",
+  "@statsResistanceCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsDetailsArePrivate": "Details are private",
+  "@statsDetailsArePrivate": {},
+  "statsSessionsCount": "{count, plural, =1{1 session} other{# sessions}}",
+  "@statsSessionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsPagesCount": "{count, plural, =1{1 page} other{# pages}}",
+  "@statsPagesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsMinutesShort": "{count} min",
+  "@statsMinutesShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsGunahKaza": "Gunah / Kaza",
+  "@statsGunahKaza": {},
+  "statsPrayersCount": "{count, plural, =1{1 prayer} other{# prayers}}",
+  "@statsPrayersCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsTimesUnit": "times",
+  "@statsTimesUnit": {},
+  "statsOvercome": "Overcome",
+  "@statsOvercome": {}
 }

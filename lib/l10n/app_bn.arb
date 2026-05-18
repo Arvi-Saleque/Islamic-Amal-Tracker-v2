@@ -609,5 +609,230 @@
   "statsNoRecordsForDay": "এই দিনের কোনো রেকর্ড নেই",
   "@statsNoRecordsForDay": {},
   "statsCalendarGrowthHint": "আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে",
-  "@statsCalendarGrowthHint": {}
+  "@statsCalendarGrowthHint": {},
+  "statsHeaderSubtitle": "আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · {date}",
+  "@statsHeaderSubtitle": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "statsHeroTodayTitle": "আজকের আমল যাত্রা",
+  "@statsHeroTodayTitle": {},
+  "statsHeroWeekTitle": "এই সপ্তাহের ধারাবাহিকতা",
+  "@statsHeroWeekTitle": {},
+  "statsHeroMonthTitle": "মাসিক অগ্রগতি",
+  "@statsHeroMonthTitle": {},
+  "statsTargetsCompleted": "{completed}টির মধ্যে {target}টি লক্ষ্য সম্পন্ন",
+  "@statsTargetsCompleted": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "statsActiveDaysOutOf": "{total} দিনের মধ্যে {active} দিন সক্রিয়",
+  "@statsActiveDaysOutOf": {
+    "placeholders": {
+      "active": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "statsActiveDaysThisMonth": "এই মাসে {active} দিন সক্রিয়",
+  "@statsActiveDaysThisMonth": {
+    "placeholders": {
+      "active": { "type": "int" }
+    }
+  },
+  "statsProgressCompletedPercent": "{percent}% সম্পন্ন। {message}",
+  "@statsProgressCompletedPercent": {
+    "placeholders": {
+      "percent": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsCurrentStreakDays": "বর্তমান ধারাবাহিকতা: {count} দিন। {message}",
+  "@statsCurrentStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsBestStreakDays": "সেরা ধারাবাহিকতা: {count} দিন। {message}",
+  "@statsBestStreakDays": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "message": { "type": "String" }
+    }
+  },
+  "statsDaysCount": "{count} দিন",
+  "@statsDaysCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsStrongestSection": "{period} আপনার সবচেয়ে শক্তিশালী সেকশন ছিল {section}।",
+  "@statsStrongestSection": {
+    "placeholders": {
+      "period": { "type": "String" },
+      "section": { "type": "String" }
+    }
+  },
+  "statsProgressDays": "{period} আপনি {activeDays} দিন অগ্রগতি করেছেন।",
+  "@statsProgressDays": {
+    "placeholders": {
+      "activeDays": { "type": "int" },
+      "period": { "type": "String" }
+    }
+  },
+  "statsPeriodToday": "আজ",
+  "@statsPeriodToday": {},
+  "statsPeriodThisWeek": "এই সপ্তাহে",
+  "@statsPeriodThisWeek": {},
+  "statsPeriodThisMonth": "এই মাসে",
+  "@statsPeriodThisMonth": {},
+  "statsPreviousDay": "আগের দিন",
+  "@statsPreviousDay": {},
+  "statsPreviousWeek": "আগের সপ্তাহ",
+  "@statsPreviousWeek": {},
+  "statsPreviousMonth": "আগের মাস",
+  "@statsPreviousMonth": {},
+  "statsNextDay": "পরের দিন",
+  "@statsNextDay": {},
+  "statsNextWeek": "পরের সপ্তাহ",
+  "@statsNextWeek": {},
+  "statsNextMonth": "পরের মাস",
+  "@statsNextMonth": {},
+  "statsGentleDayLook": "এই দিনের একটি কোমল পর্যালোচনা",
+  "@statsGentleDayLook": {},
+  "statsWeeklyRhythm": "সপ্তাহজুড়ে আপনার ছন্দ",
+  "@statsWeeklyRhythm": {},
+  "statsEncouragementPerfect": "পুরো দিনটি যত্নে পূর্ণ ছিল। আল্লাহ ধারাবাহিক রাখুন।",
+  "@statsEncouragementPerfect": {},
+  "statsEncouragementStrong": "শক্ত ছন্দ তৈরি হচ্ছে। কোমলভাবে চালিয়ে যান।",
+  "@statsEncouragementStrong": {},
+  "statsEncouragementPartial": "প্রতিটি চিহ্নিত পদক্ষেপ গুরুত্বপূর্ণ। স্বস্তিতে চালিয়ে যান।",
+  "@statsEncouragementPartial": {},
+  "statsEncouragementStartSmall": "একটি ছোট আমল দিয়ে শুরু করুন। দিন এখনো খোলা আছে।",
+  "@statsEncouragementStartSmall": {},
+  "statsStartSmallToday": "আজ একটি ছোট আমল দিয়ে শুরু করুন।",
+  "@statsStartSmallToday": {},
+  "statsOpenTarget": "খোলা লক্ষ্য",
+  "@statsOpenTarget": {},
+  "statsTarget": "লক্ষ্য",
+  "@statsTarget": {},
+  "statsSelectedDayDetail": "নির্বাচিত দিনের বিস্তারিত",
+  "@statsSelectedDayDetail": {},
+  "statsPrivateReflectionHidden": "ব্যক্তিগত প্রতিফলনের নোট এখানে দেখানো হয় না।",
+  "@statsPrivateReflectionHidden": {},
+  "statsNoKazaRecordForDay": "এই দিনের কোনো কাযা রেকর্ড নেই।",
+  "@statsNoKazaRecordForDay": {},
+  "statsNothingTargetedForDay": "এই দিনের জন্য কোনো লক্ষ্য নেই।",
+  "@statsNothingTargetedForDay": {},
+  "statsLoadingYourData": "আপনার ডেটা লোড হচ্ছে…",
+  "@statsLoadingYourData": {},
+  "statsSomethingWentWrong": "কিছু ভুল হয়েছে",
+  "@statsSomethingWentWrong": {},
+  "statsCompletedLowercase": "সম্পন্ন",
+  "@statsCompletedLowercase": {},
+  "statsCurrentStreak": "বর্তমান ধারাবাহিকতা",
+  "@statsCurrentStreak": {},
+  "statsBestStreak": "সেরা ধারাবাহিকতা",
+  "@statsBestStreak": {},
+  "statsCompletedOfTarget": "{target}টির মধ্যে {completed}টি সম্পন্ন",
+  "@statsCompletedOfTarget": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "statsSectionPrayer": "নামাজ",
+  "@statsSectionPrayer": {},
+  "statsSectionDailyAmal": "দৈনিক আমল",
+  "@statsSectionDailyAmal": {},
+  "statsSectionDhikr": "যিকর",
+  "@statsSectionDhikr": {},
+  "statsSectionReading": "পাঠ",
+  "@statsSectionReading": {},
+  "statsSectionReflection": "প্রতিফলন",
+  "@statsSectionReflection": {},
+  "statsSectionKaza": "কাযা",
+  "@statsSectionKaza": {},
+  "statsSeparate": "আলাদা",
+  "@statsSeparate": {},
+  "statsDailyActivity": "দৈনিক কার্যকলাপ",
+  "@statsDailyActivity": {},
+  "statsThisWeek": "এই সপ্তাহ",
+  "@statsThisWeek": {},
+  "statsNone": "কোনোটি নয়",
+  "@statsNone": {},
+  "statsFull": "পূর্ণ",
+  "@statsFull": {},
+  "statsFard": "ফরজ",
+  "@statsFard": {},
+  "statsPunctuality": "সময়নিষ্ঠতা",
+  "@statsPunctuality": {},
+  "statsJamaat": "জামাত",
+  "@statsJamaat": {},
+  "statsSunnah": "সুন্নাহ",
+  "@statsSunnah": {},
+  "statsBefore": "আগে",
+  "@statsBefore": {},
+  "statsAfter": "পরে",
+  "@statsAfter": {},
+  "statsWitr": "বিতর",
+  "@statsWitr": {},
+  "statsStatusWithLabel": "{label}: {status}",
+  "@statsStatusWithLabel": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  },
+  "statsPrivateReflection": "ব্যক্তিগত প্রতিফলন",
+  "@statsPrivateReflection": {},
+  "statsReflectionCheckIn": "প্রতিফলন চেক-ইন",
+  "@statsReflectionCheckIn": {},
+  "statsIntensityOutOfFive": "তীব্রতা: {intensity}/৫",
+  "@statsIntensityOutOfFive": {
+    "placeholders": {
+      "intensity": { "type": "int" }
+    }
+  },
+  "statsResistanceCount": "{count} বার সংযম",
+  "@statsResistanceCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsDetailsArePrivate": "বিস্তারিত ব্যক্তিগত",
+  "@statsDetailsArePrivate": {},
+  "statsSessionsCount": "{count} সেশন",
+  "@statsSessionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsPagesCount": "{count} পৃষ্ঠা",
+  "@statsPagesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsMinutesShort": "{count} মিনিট",
+  "@statsMinutesShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsGunahKaza": "গুনাহ / কাযা",
+  "@statsGunahKaza": {},
+  "statsPrayersCount": "{count} নামাজ",
+  "@statsPrayersCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "statsTimesUnit": "বার",
+  "@statsTimesUnit": {},
+  "statsOvercome": "কাটিয়ে উঠেছেন",
+  "@statsOvercome": {}
 }

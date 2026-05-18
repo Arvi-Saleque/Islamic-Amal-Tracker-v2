@@ -8,6 +8,7 @@ class DayAmalRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final accent = tokens.amalAccent;
 
     return Column(
@@ -15,12 +16,13 @@ class DayAmalRecordCard extends StatelessWidget {
       children: [
         DayGenericRecordCard(
           title: record.title,
-          targetLabel: _targetLabel(record.targetValue, record.unit),
+          targetLabel: _targetLabel(record.targetValue, record.unit, l10n),
           completedLabel: _completedValueLabel(
             record.completedValue,
             record.unit,
             record.isCompleted,
-            fallbackUnit: 'done',
+            fallbackUnit: l10n.done,
+            l10n: l10n,
           ),
           progress: record.progress,
           status: _progressStatus(

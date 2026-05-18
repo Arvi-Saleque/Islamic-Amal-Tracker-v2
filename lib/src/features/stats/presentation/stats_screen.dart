@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' as intl;
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -51,6 +52,7 @@ class StatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final mode = ref.watch(selectedStatsModeProvider);
     final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
@@ -84,7 +86,7 @@ class StatsScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       header: StatsScreenHeader(
-        dateLabel: _dateLabel(normalizedDate),
+        dateLabel: _dateLabel(normalizedDate, l10n),
         onTodayPressed: () {
           ref
               .read(selectedStatsModeProvider.notifier)
@@ -132,7 +134,7 @@ class StatsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 StatsInsightCard(
-                  message: _simpleInsight(mode, report, sectionStats),
+                  message: _simpleInsight(mode, report, sectionStats, l10n),
                   icon: Icons.lightbulb_outline_rounded,
                   accent: tokens.reportsAccent,
                 ),
@@ -206,33 +208,55 @@ class StatsMainContent extends StatelessWidget {
 
 String _heroTitle(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
-    StatsViewMode.today => 'Your Amal Journey Today',
-    StatsViewMode.week => "This Week's Consistency",
-    StatsViewMode.month => 'Monthly Progress',
+    StatsViewMode.today => l10n.statsHeroTodayTitle,
+    StatsViewMode.week => l10n.statsHeroWeekTitle,
+    StatsViewMode.month => l10n.statsHeroMonthTitle,
     StatsViewMode.calendar => l10n.statsCalendarProgress,
   };
 }
 
-String _heroSubtitle(StatsViewMode mode, PeriodStatsReport report) {
+String _heroSubtitle(
+  StatsViewMode mode,
+  PeriodStatsReport report,
+  AppLocalizations l10n,
+) {
   return switch (mode) {
-    StatsViewMode.today =>
-      '${report.completedCount} of ${report.targetCount} targets completed',
-    StatsViewMode.week =>
-      '${report.activeDays} active days out of ${report.totalDays}',
-    StatsViewMode.month => '${report.activeDays} active days',
-    StatsViewMode.calendar => '${report.activeDays} active days this month',
+    StatsViewMode.today => l10n.statsTargetsCompleted(
+      report.completedCount,
+      report.targetCount,
+    ),
+    StatsViewMode.week => l10n.statsActiveDaysOutOf(
+      report.activeDays,
+      report.totalDays,
+    ),
+    StatsViewMode.month => l10n.statsProgressDays(
+      report.activeDays,
+      l10n.statsPeriodThisMonth,
+    ),
+    StatsViewMode.calendar => l10n.statsActiveDaysThisMonth(report.activeDays),
   };
 }
 
-String _heroMessage(StatsViewMode mode, PeriodStatsReport report) {
+String _heroMessage(
+  StatsViewMode mode,
+  PeriodStatsReport report,
+  AppLocalizations l10n,
+) {
+  final encouragement = _encouragementFor(report.overallProgress, l10n);
   return switch (mode) {
-    StatsViewMode.today =>
-      '${report.progressPercent}% completed. ${_encouragementFor(report.overallProgress)}',
-    StatsViewMode.week =>
-      'Current streak: ${report.currentStreak} days. ${_encouragementFor(report.overallProgress)}',
-    StatsViewMode.month =>
-      'Best streak: ${report.bestStreak} days. ${_encouragementFor(report.overallProgress)}',
-    StatsViewMode.calendar => _encouragementFor(report.overallProgress),
+    StatsViewMode.today => l10n.statsProgressCompletedPercent(
+      report.progressPercent,
+      encouragement,
+    ),
+    StatsViewMode.week => l10n.statsCurrentStreakDays(
+      report.currentStreak,
+      encouragement,
+    ),
+    StatsViewMode.month => l10n.statsBestStreakDays(
+      report.bestStreak,
+      encouragement,
+    ),
+    StatsViewMode.calendar => encouragement,
   };
 }
 
@@ -240,9 +264,10 @@ String _simpleInsight(
   StatsViewMode mode,
   PeriodStatsReport report,
   List<StatsSectionStat> stats,
+  AppLocalizations l10n,
 ) {
   if (report.activeDays == 0 || report.targetCount == 0) {
-    return 'Start with one small amal today.';
+    return l10n.statsStartSmallToday;
   }
 
   final strongest = stats
@@ -252,32 +277,38 @@ String _simpleInsight(
         return best;
       });
   if (strongest != null && strongest.progress >= 0.5) {
-    return 'Your strongest section ${_periodInsightRange(mode)} was ${strongest.type.label}.';
+    return l10n.statsStrongestSection(
+      _periodInsightRange(mode, l10n),
+      strongest.type.label(l10n),
+    );
   }
-  return 'You made progress on ${report.activeDays} ${report.activeDays == 1 ? 'day' : 'days'} ${_periodInsightRange(mode)}.';
+  return l10n.statsProgressDays(
+    report.activeDays,
+    _periodInsightRange(mode, l10n),
+  );
 }
 
-String _periodInsightRange(StatsViewMode mode) {
+String _periodInsightRange(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
-    StatsViewMode.today => 'today',
-    StatsViewMode.week => 'this week',
-    StatsViewMode.month || StatsViewMode.calendar => 'this month',
+    StatsViewMode.today => l10n.statsPeriodToday,
+    StatsViewMode.week => l10n.statsPeriodThisWeek,
+    StatsViewMode.month || StatsViewMode.calendar => l10n.statsPeriodThisMonth,
   };
 }
 
-String _previousTooltip(StatsViewMode mode) {
+String _previousTooltip(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
-    StatsViewMode.today => 'Previous day',
-    StatsViewMode.week => 'Previous week',
-    StatsViewMode.month || StatsViewMode.calendar => 'Previous month',
+    StatsViewMode.today => l10n.statsPreviousDay,
+    StatsViewMode.week => l10n.statsPreviousWeek,
+    StatsViewMode.month || StatsViewMode.calendar => l10n.statsPreviousMonth,
   };
 }
 
-String _nextTooltip(StatsViewMode mode) {
+String _nextTooltip(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
-    StatsViewMode.today => 'Next day',
-    StatsViewMode.week => 'Next week',
-    StatsViewMode.month || StatsViewMode.calendar => 'Next month',
+    StatsViewMode.today => l10n.statsNextDay,
+    StatsViewMode.week => l10n.statsNextWeek,
+    StatsViewMode.month || StatsViewMode.calendar => l10n.statsNextMonth,
   };
 }
 
@@ -291,60 +322,51 @@ DateTime _shiftMonth(DateTime date, int direction) {
   );
 }
 
-String _periodTitle(StatsViewMode mode, PeriodStatsReport report) {
+String _periodTitle(
+  StatsViewMode mode,
+  PeriodStatsReport report,
+  AppLocalizations l10n,
+) {
   return switch (mode) {
-    StatsViewMode.today => _dateLabel(report.startDate),
+    StatsViewMode.today => _dateLabel(report.startDate, l10n),
     StatsViewMode.week =>
-      '${_dateLabel(report.startDate)} - ${_dateLabel(report.endDate)}',
+      '${_dateLabel(report.startDate, l10n)} - ${_dateLabel(report.endDate, l10n)}',
     StatsViewMode.month ||
-    StatsViewMode.calendar => _monthLabel(report.startDate),
+    StatsViewMode.calendar => _monthLabel(report.startDate, l10n),
   };
 }
 
 String _periodSubtitle(StatsViewMode mode, AppLocalizations l10n) {
   return switch (mode) {
-    StatsViewMode.today => 'A gentle look at this day',
-    StatsViewMode.week => 'Your rhythm across the week',
+    StatsViewMode.today => l10n.statsGentleDayLook,
+    StatsViewMode.week => l10n.statsWeeklyRhythm,
     StatsViewMode.month => l10n.statsMonthlySubtitle,
     StatsViewMode.calendar => l10n.statsCalendarSubtitle,
   };
 }
 
-String _encouragementFor(double progress) {
-  if (progress >= 1) return 'A full day of steady care. May it continue.';
-  if (progress >= 0.65) return 'A strong rhythm is forming. Keep it gentle.';
-  if (progress > 0) return 'Every marked step counts. Continue with ease.';
-  return 'Begin with one small amal. The day is still open.';
+String _encouragementFor(double progress, AppLocalizations l10n) {
+  if (progress >= 1) return l10n.statsEncouragementPerfect;
+  if (progress >= 0.65) return l10n.statsEncouragementStrong;
+  if (progress > 0) return l10n.statsEncouragementPartial;
+  return l10n.statsEncouragementStartSmall;
 }
 
-String _dateLabel(DateTime date) {
-  return '${_monthName(date.month)} ${date.day}, ${date.year}';
+String _dateLabel(DateTime date, AppLocalizations l10n) {
+  return intl.DateFormat.yMMMMd(l10n.localeName).format(date);
 }
 
-String _monthLabel(DateTime date) {
-  return '${_monthName(date.month)} ${date.year}';
+String _monthLabel(DateTime date, AppLocalizations l10n) {
+  return intl.DateFormat.yMMMM(l10n.localeName).format(date);
 }
 
-String _monthName(int month) {
-  return const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ][month - 1];
+String _weekdayShort(DateTime date, AppLocalizations l10n) {
+  return intl.DateFormat('EEEEE', l10n.localeName).format(date);
 }
 
-String _targetLabel(double? target, String? unit) {
-  if (target == null || target <= 0) return 'Open target';
-  return _numberWithUnit(target, unit);
+String _targetLabel(double? target, String? unit, AppLocalizations l10n) {
+  if (target == null || target <= 0) return l10n.statsOpenTarget;
+  return _numberWithUnit(target, unit, l10n);
 }
 
 String _completedValueLabel(
@@ -352,16 +374,19 @@ String _completedValueLabel(
   String? unit,
   bool isCompleted, {
   required String fallbackUnit,
+  required AppLocalizations l10n,
 }) {
   if (unit == null || unit.isEmpty) {
     return isCompleted ? '1 $fallbackUnit' : '0 $fallbackUnit';
   }
-  return _numberWithUnit(value, unit);
+  return _numberWithUnit(value, unit, l10n);
 }
 
-String _numberWithUnit(double value, String? unit) {
+String _numberWithUnit(num value, String? unit, AppLocalizations l10n) {
   final number = _compactNumber(value);
-  final suffix = unit == null || unit.isEmpty ? '' : ' $unit';
+  final suffix = unit == null || unit.isEmpty
+      ? ''
+      : ' ${_localizedUnit(unit, l10n)}';
   return '$number$suffix';
 }
 
@@ -370,9 +395,56 @@ String _compactNumber(num value) {
   return value.toStringAsFixed(1);
 }
 
-String _statusText(String? status) {
-  if (status == null || status.isEmpty) return 'Not marked';
-  return status.split('_').map(_titleCase).join(' ');
+String _localizedUnit(String unit, AppLocalizations l10n) {
+  return switch (unit) {
+    'pages' => l10n.pages,
+    'minutes' => l10n.minutes,
+    'ayah' => l10n.ayah,
+    'surah' => l10n.surah,
+    'juz' => l10n.juz,
+    'chapters' => l10n.chapters,
+    'hadith_count' => l10n.hadithCount,
+    'times' || 'count' => l10n.statsTimesUnit,
+    _ => unit,
+  };
+}
+
+String _statusText(String? status, AppLocalizations l10n) {
+  return switch (status) {
+    null || '' || 'not_marked' => l10n.statsNotMarked,
+    'prayed' => l10n.prayed,
+    'kaza' => l10n.kaza,
+    'missed' => l10n.missed,
+    'excused' => l10n.excused,
+    'on_time' => l10n.onTime,
+    'late_within_time' => l10n.late,
+    'not_applicable' => l10n.notApplicable,
+    'congregation' => l10n.congregation,
+    'alone' => l10n.alone,
+    'prayed_jumuah' => l10n.jumuahWithCongregation,
+    'prayed_dhuhr_instead' => l10n.dhuhrPrayedInstead,
+    'completed' => l10n.statsCompleted,
+    'partial' => l10n.statsPartial,
+    'empty' => l10n.statsEmpty,
+    'clean_day' => l10n.cleanDay,
+    'resisted' => l10n.resisted,
+    'struggled' => l10n.struggled,
+    'repented' => l10n.repented,
+    'needs_reflection' => l10n.needsReflection,
+    'overcome' || 'overcame' || 'is_overcome' => l10n.statsOvercome,
+    _ => _titleCase(status),
+  };
+}
+
+String _prayerNameLabel(String prayerName, AppLocalizations l10n) {
+  return switch (prayerName) {
+    'fajr' => l10n.fajr,
+    'dhuhr' => l10n.dhuhr,
+    'asr' => l10n.asr,
+    'maghrib' => l10n.maghrib,
+    'isha' => l10n.isha,
+    _ => _titleCase(prayerName),
+  };
 }
 
 String _titleCase(String value) {

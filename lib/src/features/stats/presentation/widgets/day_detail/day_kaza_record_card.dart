@@ -8,6 +8,7 @@ class DayKazaRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final accent = tokens.warningColor;
     final progress = record.targetCount == null || record.targetCount! <= 0
@@ -40,7 +41,7 @@ class DayKazaRecordCard extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    'Gunah / Kaza',
+                    l10n.statsGunahKaza,
                     style: textTheme.labelSmall?.copyWith(
                       color: accent,
                       fontWeight: FontWeight.w900,
@@ -53,11 +54,11 @@ class DayKazaRecordCard extends StatelessWidget {
           ),
         ),
         DayGenericRecordCard(
-          title: _titleCase(record.prayerName),
+          title: _prayerNameLabel(record.prayerName, l10n),
           targetLabel: record.targetCount == null
-              ? 'No daily target'
-              : '${record.targetCount} prayers',
-          completedLabel: '${record.completedCount} prayers',
+              ? l10n.kazaNoDailyTarget
+              : l10n.statsPrayersCount(record.targetCount!),
+          completedLabel: l10n.statsPrayersCount(record.completedCount),
           progress: progress,
           status: record.completedCount > 0
               ? DayRecordStatus.completed

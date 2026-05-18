@@ -1228,4 +1228,315 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsCalendarGrowthHint =>
       'Your calendar will grow as you track your daily amal';
+
+  @override
+  String statsHeaderSubtitle(String date) {
+    return 'Track your prayer, amal, dhikr, reading and reflection journey · $date';
+  }
+
+  @override
+  String get statsHeroTodayTitle => 'Your Amal Journey Today';
+
+  @override
+  String get statsHeroWeekTitle => 'This Week\'s Consistency';
+
+  @override
+  String get statsHeroMonthTitle => 'Monthly Progress';
+
+  @override
+  String statsTargetsCompleted(int completed, int target) {
+    return '$completed of $target targets completed';
+  }
+
+  @override
+  String statsActiveDaysOutOf(int active, int total) {
+    return '$active active days out of $total';
+  }
+
+  @override
+  String statsActiveDaysThisMonth(int active) {
+    String _temp0 = intl.Intl.pluralLogic(
+      active,
+      locale: localeName,
+      other: '# active days this month',
+      one: '1 active day this month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsProgressCompletedPercent(int percent, String message) {
+    return '$percent% completed. $message';
+  }
+
+  @override
+  String statsCurrentStreakDays(int count, String message) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# days',
+      one: '1 day',
+    );
+    return 'Current streak: $_temp0. $message';
+  }
+
+  @override
+  String statsBestStreakDays(int count, String message) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# days',
+      one: '1 day',
+    );
+    return 'Best streak: $_temp0. $message';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsStrongestSection(String period, String section) {
+    return 'Your strongest section $period was $section.';
+  }
+
+  @override
+  String statsProgressDays(int activeDays, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      activeDays,
+      locale: localeName,
+      other: '# days',
+      one: '1 day',
+    );
+    return 'You made progress on $_temp0 $period.';
+  }
+
+  @override
+  String get statsPeriodToday => 'today';
+
+  @override
+  String get statsPeriodThisWeek => 'this week';
+
+  @override
+  String get statsPeriodThisMonth => 'this month';
+
+  @override
+  String get statsPreviousDay => 'Previous day';
+
+  @override
+  String get statsPreviousWeek => 'Previous week';
+
+  @override
+  String get statsPreviousMonth => 'Previous month';
+
+  @override
+  String get statsNextDay => 'Next day';
+
+  @override
+  String get statsNextWeek => 'Next week';
+
+  @override
+  String get statsNextMonth => 'Next month';
+
+  @override
+  String get statsGentleDayLook => 'A gentle look at this day';
+
+  @override
+  String get statsWeeklyRhythm => 'Your rhythm across the week';
+
+  @override
+  String get statsEncouragementPerfect =>
+      'A full day of steady care. May it continue.';
+
+  @override
+  String get statsEncouragementStrong =>
+      'A strong rhythm is forming. Keep it gentle.';
+
+  @override
+  String get statsEncouragementPartial =>
+      'Every marked step counts. Continue with ease.';
+
+  @override
+  String get statsEncouragementStartSmall =>
+      'Begin with one small amal. The day is still open.';
+
+  @override
+  String get statsStartSmallToday => 'Start with one small amal today.';
+
+  @override
+  String get statsOpenTarget => 'Open target';
+
+  @override
+  String get statsTarget => 'Target';
+
+  @override
+  String get statsSelectedDayDetail => 'Selected day detail';
+
+  @override
+  String get statsPrivateReflectionHidden =>
+      'Private reflection notes are not shown here.';
+
+  @override
+  String get statsNoKazaRecordForDay => 'No kaza record for this day.';
+
+  @override
+  String get statsNothingTargetedForDay => 'Nothing targeted for this day.';
+
+  @override
+  String get statsLoadingYourData => 'Loading your data…';
+
+  @override
+  String get statsSomethingWentWrong => 'Something went wrong';
+
+  @override
+  String get statsCompletedLowercase => 'completed';
+
+  @override
+  String get statsCurrentStreak => 'Current Streak';
+
+  @override
+  String get statsBestStreak => 'Best Streak';
+
+  @override
+  String statsCompletedOfTarget(int completed, int target) {
+    return '$completed of $target completed';
+  }
+
+  @override
+  String get statsSectionPrayer => 'Prayer';
+
+  @override
+  String get statsSectionDailyAmal => 'Daily Amal';
+
+  @override
+  String get statsSectionDhikr => 'Dhikr';
+
+  @override
+  String get statsSectionReading => 'Reading';
+
+  @override
+  String get statsSectionReflection => 'Reflection';
+
+  @override
+  String get statsSectionKaza => 'Kaza';
+
+  @override
+  String get statsSeparate => 'Separate';
+
+  @override
+  String get statsDailyActivity => 'Daily Activity';
+
+  @override
+  String get statsThisWeek => 'This Week';
+
+  @override
+  String get statsNone => 'None';
+
+  @override
+  String get statsFull => 'Full';
+
+  @override
+  String get statsFard => 'Fard';
+
+  @override
+  String get statsPunctuality => 'Punctuality';
+
+  @override
+  String get statsJamaat => 'Jamaat';
+
+  @override
+  String get statsSunnah => 'Sunnah';
+
+  @override
+  String get statsBefore => 'Before';
+
+  @override
+  String get statsAfter => 'After';
+
+  @override
+  String get statsWitr => 'Witr';
+
+  @override
+  String statsStatusWithLabel(String label, String status) {
+    return '$label: $status';
+  }
+
+  @override
+  String get statsPrivateReflection => 'Private reflection';
+
+  @override
+  String get statsReflectionCheckIn => 'Reflection check-in';
+
+  @override
+  String statsIntensityOutOfFive(int intensity) {
+    return 'Intensity: $intensity/5';
+  }
+
+  @override
+  String statsResistanceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# resistances',
+      one: '1 resistance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsDetailsArePrivate => 'Details are private';
+
+  @override
+  String statsSessionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsPagesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsMinutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get statsGunahKaza => 'Gunah / Kaza';
+
+  @override
+  String statsPrayersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# prayers',
+      one: '1 prayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsTimesUnit => 'times';
+
+  @override
+  String get statsOvercome => 'Overcome';
 }

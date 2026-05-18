@@ -43,6 +43,7 @@ class StatsQuickMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final accent = stat.type.accent(tokens);
     final isActive = stat.progress >= 0.8;
@@ -97,7 +98,7 @@ class StatsQuickMetricCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                stat.type.label,
+                stat.type.label(l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.labelLarge?.copyWith(

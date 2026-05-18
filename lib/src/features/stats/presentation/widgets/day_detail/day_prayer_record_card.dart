@@ -8,6 +8,7 @@ class DayPrayerRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isJumuah = record.isJumuah;
     final status = isJumuah ? record.jumuahStatus : record.fardStatus;
@@ -32,7 +33,7 @@ class DayPrayerRecordCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  _titleCase(record.prayerName),
+                  _prayerNameLabel(record.prayerName, l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleSmall?.copyWith(
@@ -50,16 +51,16 @@ class DayPrayerRecordCard extends StatelessWidget {
             children: [
               Expanded(
                 child: TinyInfoBlock(
-                  label: isJumuah ? 'Jumuah' : 'Fard',
-                  value: _statusText(status),
+                  label: isJumuah ? l10n.jumuah : l10n.statsFard,
+                  value: _statusText(status, l10n),
                   accent: completed ? accent : tokens.textMuted,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: TinyInfoBlock(
-                  label: 'Punctuality',
-                  value: _statusText(record.punctualityStatus),
+                  label: l10n.statsPunctuality,
+                  value: _statusText(record.punctualityStatus, l10n),
                   accent: tokens.textMuted,
                 ),
               ),
@@ -71,8 +72,8 @@ class DayPrayerRecordCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: TinyInfoBlock(
-                    label: 'Jamaat',
-                    value: _statusText(record.jamaatStatus),
+                    label: l10n.statsJamaat,
+                    value: _statusText(record.jamaatStatus, l10n),
                     accent: tokens.textMuted,
                   ),
                 ),
@@ -106,7 +107,7 @@ class DayPrayerRecordCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          'Sunnah',
+                          l10n.statsSunnah,
                           style: textTheme.labelSmall?.copyWith(
                             color: accent,
                             fontWeight: FontWeight.w900,
@@ -122,19 +123,19 @@ class DayPrayerRecordCard extends StatelessWidget {
                       children: [
                         if (record.sunnahBeforeStatus != null)
                           _SunnahChip(
-                            label: 'Before',
+                            label: l10n.statsBefore,
                             status: record.sunnahBeforeStatus!,
                             accent: accent,
                           ),
                         if (record.sunnahAfterStatus != null)
                           _SunnahChip(
-                            label: 'After',
+                            label: l10n.statsAfter,
                             status: record.sunnahAfterStatus!,
                             accent: accent,
                           ),
                         if (record.witrStatus != null)
                           _SunnahChip(
-                            label: 'Witr',
+                            label: l10n.statsWitr,
                             status: record.witrStatus!,
                             accent: accent,
                           ),
@@ -176,6 +177,7 @@ class _SunnahChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final isDone = status == 'prayed' || status == 'completed';
     final chipColor = isDone ? accent : tokens.textMuted;
@@ -203,7 +205,7 @@ class _SunnahChip extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              '$label: ${_statusText(status)}',
+              l10n.statsStatusWithLabel(label, _statusText(status, l10n)),
               style: textTheme.labelSmall?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,

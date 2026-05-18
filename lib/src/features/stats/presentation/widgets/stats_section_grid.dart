@@ -33,6 +33,7 @@ List<StatsSectionStat> statsSectionStats(
   BuildContext context,
   List<CalendarDaySummary> days,
 ) {
+  final l10n = AppLocalizations.of(context);
   final prayerCompleted = days.fold<int>(
     0,
     (sum, day) => sum + day.prayerCompletedCount,
@@ -109,7 +110,7 @@ List<StatsSectionStat> statsSectionStats(
     StatsSectionStat(
       type: StatsSectionType.kaza,
       completedLabel: kazaCompleted.toString(),
-      targetLabel: 'Separate',
+      targetLabel: l10n.statsSeparate,
       progress: kazaCompleted > 0 ? 1 : 0,
     ),
   ];

@@ -19,8 +19,9 @@ class DayDetailSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final visibleChildren = children.isEmpty
-        ? const [DayDetailEmptyRow(message: 'Nothing targeted for this day.')]
+        ? [DayDetailEmptyRow(message: l10n.statsNothingTargetedForDay)]
         : children;
 
     return Padding(

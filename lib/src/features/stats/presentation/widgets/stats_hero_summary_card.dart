@@ -56,7 +56,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          _heroSubtitle(mode, report),
+                          _heroSubtitle(mode, report, l10n),
                           style: textTheme.bodyMedium?.copyWith(
                             color: tokens.textSecondary,
                             height: AppLineHeights.normal,
@@ -64,7 +64,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          _heroMessage(mode, report),
+                          _heroMessage(mode, report, l10n),
                           style: textTheme.titleSmall?.copyWith(
                             color: tokens.reportsAccent,
                             fontWeight: FontWeight.w700,
@@ -79,7 +79,7 @@ class StatsHeroSummaryCard extends StatelessWidget {
                     progress: report.overallProgress,
                     accent: tokens.reportsAccent,
                     label: '${report.progressPercent}%',
-                    caption: 'completed',
+                    caption: l10n.statsCompletedLowercase,
                     size: 116,
                   ),
                 ],
@@ -94,22 +94,20 @@ class StatsHeroSummaryCard extends StatelessWidget {
                 metrics: [
                   StatsSoftMetricTile(
                     icon: Icons.done_all_rounded,
-                    label: 'Completed',
+                    label: l10n.statsCompleted,
                     value: '${report.completedCount}/${report.targetCount}',
                     accent: tokens.successColor,
                   ),
                   StatsSoftMetricTile(
                     icon: Icons.local_fire_department_rounded,
-                    label: 'Current Streak',
-                    value:
-                        '${report.currentStreak} ${report.currentStreak == 1 ? 'day' : 'days'}',
+                    label: l10n.statsCurrentStreak,
+                    value: l10n.statsDaysCount(report.currentStreak),
                     accent: tokens.warningColor,
                   ),
                   StatsSoftMetricTile(
                     icon: Icons.emoji_events_rounded,
-                    label: 'Best Streak',
-                    value:
-                        '${report.bestStreak} ${report.bestStreak == 1 ? 'day' : 'days'}',
+                    label: l10n.statsBestStreak,
+                    value: l10n.statsDaysCount(report.bestStreak),
                     accent: tokens.reportsAccent,
                   ),
                 ],

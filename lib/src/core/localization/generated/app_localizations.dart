@@ -2351,6 +2351,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your calendar will grow as you track your daily amal'**
   String get statsCalendarGrowthHint;
+
+  /// No description provided for @statsHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your prayer, amal, dhikr, reading and reflection journey · {date}'**
+  String statsHeaderSubtitle(String date);
+
+  /// No description provided for @statsHeroTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Amal Journey Today'**
+  String get statsHeroTodayTitle;
+
+  /// No description provided for @statsHeroWeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week\'s Consistency'**
+  String get statsHeroWeekTitle;
+
+  /// No description provided for @statsHeroMonthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Progress'**
+  String get statsHeroMonthTitle;
+
+  /// No description provided for @statsTargetsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {target} targets completed'**
+  String statsTargetsCompleted(int completed, int target);
+
+  /// No description provided for @statsActiveDaysOutOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} active days out of {total}'**
+  String statsActiveDaysOutOf(int active, int total);
+
+  /// No description provided for @statsActiveDaysThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{active, plural, =1{1 active day this month} other{# active days this month}}'**
+  String statsActiveDaysThisMonth(int active);
+
+  /// No description provided for @statsProgressCompletedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% completed. {message}'**
+  String statsProgressCompletedPercent(int percent, String message);
+
+  /// No description provided for @statsCurrentStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak: {count, plural, =1{1 day} other{# days}}. {message}'**
+  String statsCurrentStreakDays(int count, String message);
+
+  /// No description provided for @statsBestStreakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Best streak: {count, plural, =1{1 day} other{# days}}. {message}'**
+  String statsBestStreakDays(int count, String message);
+
+  /// No description provided for @statsDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{# days}}'**
+  String statsDaysCount(int count);
+
+  /// No description provided for @statsStrongestSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your strongest section {period} was {section}.'**
+  String statsStrongestSection(String period, String section);
+
+  /// No description provided for @statsProgressDays.
+  ///
+  /// In en, this message translates to:
+  /// **'You made progress on {activeDays, plural, =1{1 day} other{# days}} {period}.'**
+  String statsProgressDays(int activeDays, String period);
+
+  /// No description provided for @statsPeriodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get statsPeriodToday;
+
+  /// No description provided for @statsPeriodThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'this week'**
+  String get statsPeriodThisWeek;
+
+  /// No description provided for @statsPeriodThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'this month'**
+  String get statsPeriodThisMonth;
+
+  /// No description provided for @statsPreviousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get statsPreviousDay;
+
+  /// No description provided for @statsPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get statsPreviousWeek;
+
+  /// No description provided for @statsPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get statsPreviousMonth;
+
+  /// No description provided for @statsNextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get statsNextDay;
+
+  /// No description provided for @statsNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get statsNextWeek;
+
+  /// No description provided for @statsNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get statsNextMonth;
+
+  /// No description provided for @statsGentleDayLook.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle look at this day'**
+  String get statsGentleDayLook;
+
+  /// No description provided for @statsWeeklyRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rhythm across the week'**
+  String get statsWeeklyRhythm;
+
+  /// No description provided for @statsEncouragementPerfect.
+  ///
+  /// In en, this message translates to:
+  /// **'A full day of steady care. May it continue.'**
+  String get statsEncouragementPerfect;
+
+  /// No description provided for @statsEncouragementStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'A strong rhythm is forming. Keep it gentle.'**
+  String get statsEncouragementStrong;
+
+  /// No description provided for @statsEncouragementPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Every marked step counts. Continue with ease.'**
+  String get statsEncouragementPartial;
+
+  /// No description provided for @statsEncouragementStartSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin with one small amal. The day is still open.'**
+  String get statsEncouragementStartSmall;
+
+  /// No description provided for @statsStartSmallToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one small amal today.'**
+  String get statsStartSmallToday;
+
+  /// No description provided for @statsOpenTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Open target'**
+  String get statsOpenTarget;
+
+  /// No description provided for @statsTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get statsTarget;
+
+  /// No description provided for @statsSelectedDayDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected day detail'**
+  String get statsSelectedDayDetail;
+
+  /// No description provided for @statsPrivateReflectionHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Private reflection notes are not shown here.'**
+  String get statsPrivateReflectionHidden;
+
+  /// No description provided for @statsNoKazaRecordForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'No kaza record for this day.'**
+  String get statsNoKazaRecordForDay;
+
+  /// No description provided for @statsNothingTargetedForDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing targeted for this day.'**
+  String get statsNothingTargetedForDay;
+
+  /// No description provided for @statsLoadingYourData.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your data…'**
+  String get statsLoadingYourData;
+
+  /// No description provided for @statsSomethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get statsSomethingWentWrong;
+
+  /// No description provided for @statsCompletedLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get statsCompletedLowercase;
+
+  /// No description provided for @statsCurrentStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Streak'**
+  String get statsCurrentStreak;
+
+  /// No description provided for @statsBestStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Streak'**
+  String get statsBestStreak;
+
+  /// No description provided for @statsCompletedOfTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {target} completed'**
+  String statsCompletedOfTarget(int completed, int target);
+
+  /// No description provided for @statsSectionPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get statsSectionPrayer;
+
+  /// No description provided for @statsSectionDailyAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Amal'**
+  String get statsSectionDailyAmal;
+
+  /// No description provided for @statsSectionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr'**
+  String get statsSectionDhikr;
+
+  /// No description provided for @statsSectionReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get statsSectionReading;
+
+  /// No description provided for @statsSectionReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get statsSectionReflection;
+
+  /// No description provided for @statsSectionKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza'**
+  String get statsSectionKaza;
+
+  /// No description provided for @statsSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate'**
+  String get statsSeparate;
+
+  /// No description provided for @statsDailyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Activity'**
+  String get statsDailyActivity;
+
+  /// No description provided for @statsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get statsThisWeek;
+
+  /// No description provided for @statsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get statsNone;
+
+  /// No description provided for @statsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get statsFull;
+
+  /// No description provided for @statsFard.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard'**
+  String get statsFard;
+
+  /// No description provided for @statsPunctuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Punctuality'**
+  String get statsPunctuality;
+
+  /// No description provided for @statsJamaat.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaat'**
+  String get statsJamaat;
+
+  /// No description provided for @statsSunnah.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunnah'**
+  String get statsSunnah;
+
+  /// No description provided for @statsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get statsBefore;
+
+  /// No description provided for @statsAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get statsAfter;
+
+  /// No description provided for @statsWitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr'**
+  String get statsWitr;
+
+  /// No description provided for @statsStatusWithLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {status}'**
+  String statsStatusWithLabel(String label, String status);
+
+  /// No description provided for @statsPrivateReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Private reflection'**
+  String get statsPrivateReflection;
+
+  /// No description provided for @statsReflectionCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection check-in'**
+  String get statsReflectionCheckIn;
+
+  /// No description provided for @statsIntensityOutOfFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity: {intensity}/5'**
+  String statsIntensityOutOfFive(int intensity);
+
+  /// No description provided for @statsResistanceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 resistance} other{# resistances}}'**
+  String statsResistanceCount(int count);
+
+  /// No description provided for @statsDetailsArePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Details are private'**
+  String get statsDetailsArePrivate;
+
+  /// No description provided for @statsSessionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{# sessions}}'**
+  String statsSessionsCount(int count);
+
+  /// No description provided for @statsPagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{# pages}}'**
+  String statsPagesCount(int count);
+
+  /// No description provided for @statsMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String statsMinutesShort(int count);
+
+  /// No description provided for @statsGunahKaza.
+  ///
+  /// In en, this message translates to:
+  /// **'Gunah / Kaza'**
+  String get statsGunahKaza;
+
+  /// No description provided for @statsPrayersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer} other{# prayers}}'**
+  String statsPrayersCount(int count);
+
+  /// No description provided for @statsTimesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'times'**
+  String get statsTimesUnit;
+
+  /// No description provided for @statsOvercome.
+  ///
+  /// In en, this message translates to:
+  /// **'Overcome'**
+  String get statsOvercome;
 }
 
 class _AppLocalizationsDelegate

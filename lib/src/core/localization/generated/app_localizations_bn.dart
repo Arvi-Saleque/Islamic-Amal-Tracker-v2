@@ -1226,4 +1226,261 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get statsCalendarGrowthHint =>
       'আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে';
+
+  @override
+  String statsHeaderSubtitle(String date) {
+    return 'আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · $date';
+  }
+
+  @override
+  String get statsHeroTodayTitle => 'আজকের আমল যাত্রা';
+
+  @override
+  String get statsHeroWeekTitle => 'এই সপ্তাহের ধারাবাহিকতা';
+
+  @override
+  String get statsHeroMonthTitle => 'মাসিক অগ্রগতি';
+
+  @override
+  String statsTargetsCompleted(int completed, int target) {
+    return '$completedটির মধ্যে $targetটি লক্ষ্য সম্পন্ন';
+  }
+
+  @override
+  String statsActiveDaysOutOf(int active, int total) {
+    return '$total দিনের মধ্যে $active দিন সক্রিয়';
+  }
+
+  @override
+  String statsActiveDaysThisMonth(int active) {
+    return 'এই মাসে $active দিন সক্রিয়';
+  }
+
+  @override
+  String statsProgressCompletedPercent(int percent, String message) {
+    return '$percent% সম্পন্ন। $message';
+  }
+
+  @override
+  String statsCurrentStreakDays(int count, String message) {
+    return 'বর্তমান ধারাবাহিকতা: $count দিন। $message';
+  }
+
+  @override
+  String statsBestStreakDays(int count, String message) {
+    return 'সেরা ধারাবাহিকতা: $count দিন। $message';
+  }
+
+  @override
+  String statsDaysCount(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String statsStrongestSection(String period, String section) {
+    return '$period আপনার সবচেয়ে শক্তিশালী সেকশন ছিল $section।';
+  }
+
+  @override
+  String statsProgressDays(int activeDays, String period) {
+    return '$period আপনি $activeDays দিন অগ্রগতি করেছেন।';
+  }
+
+  @override
+  String get statsPeriodToday => 'আজ';
+
+  @override
+  String get statsPeriodThisWeek => 'এই সপ্তাহে';
+
+  @override
+  String get statsPeriodThisMonth => 'এই মাসে';
+
+  @override
+  String get statsPreviousDay => 'আগের দিন';
+
+  @override
+  String get statsPreviousWeek => 'আগের সপ্তাহ';
+
+  @override
+  String get statsPreviousMonth => 'আগের মাস';
+
+  @override
+  String get statsNextDay => 'পরের দিন';
+
+  @override
+  String get statsNextWeek => 'পরের সপ্তাহ';
+
+  @override
+  String get statsNextMonth => 'পরের মাস';
+
+  @override
+  String get statsGentleDayLook => 'এই দিনের একটি কোমল পর্যালোচনা';
+
+  @override
+  String get statsWeeklyRhythm => 'সপ্তাহজুড়ে আপনার ছন্দ';
+
+  @override
+  String get statsEncouragementPerfect =>
+      'পুরো দিনটি যত্নে পূর্ণ ছিল। আল্লাহ ধারাবাহিক রাখুন।';
+
+  @override
+  String get statsEncouragementStrong =>
+      'শক্ত ছন্দ তৈরি হচ্ছে। কোমলভাবে চালিয়ে যান।';
+
+  @override
+  String get statsEncouragementPartial =>
+      'প্রতিটি চিহ্নিত পদক্ষেপ গুরুত্বপূর্ণ। স্বস্তিতে চালিয়ে যান।';
+
+  @override
+  String get statsEncouragementStartSmall =>
+      'একটি ছোট আমল দিয়ে শুরু করুন। দিন এখনো খোলা আছে।';
+
+  @override
+  String get statsStartSmallToday => 'আজ একটি ছোট আমল দিয়ে শুরু করুন।';
+
+  @override
+  String get statsOpenTarget => 'খোলা লক্ষ্য';
+
+  @override
+  String get statsTarget => 'লক্ষ্য';
+
+  @override
+  String get statsSelectedDayDetail => 'নির্বাচিত দিনের বিস্তারিত';
+
+  @override
+  String get statsPrivateReflectionHidden =>
+      'ব্যক্তিগত প্রতিফলনের নোট এখানে দেখানো হয় না।';
+
+  @override
+  String get statsNoKazaRecordForDay => 'এই দিনের কোনো কাযা রেকর্ড নেই।';
+
+  @override
+  String get statsNothingTargetedForDay => 'এই দিনের জন্য কোনো লক্ষ্য নেই।';
+
+  @override
+  String get statsLoadingYourData => 'আপনার ডেটা লোড হচ্ছে…';
+
+  @override
+  String get statsSomethingWentWrong => 'কিছু ভুল হয়েছে';
+
+  @override
+  String get statsCompletedLowercase => 'সম্পন্ন';
+
+  @override
+  String get statsCurrentStreak => 'বর্তমান ধারাবাহিকতা';
+
+  @override
+  String get statsBestStreak => 'সেরা ধারাবাহিকতা';
+
+  @override
+  String statsCompletedOfTarget(int completed, int target) {
+    return '$targetটির মধ্যে $completedটি সম্পন্ন';
+  }
+
+  @override
+  String get statsSectionPrayer => 'নামাজ';
+
+  @override
+  String get statsSectionDailyAmal => 'দৈনিক আমল';
+
+  @override
+  String get statsSectionDhikr => 'যিকর';
+
+  @override
+  String get statsSectionReading => 'পাঠ';
+
+  @override
+  String get statsSectionReflection => 'প্রতিফলন';
+
+  @override
+  String get statsSectionKaza => 'কাযা';
+
+  @override
+  String get statsSeparate => 'আলাদা';
+
+  @override
+  String get statsDailyActivity => 'দৈনিক কার্যকলাপ';
+
+  @override
+  String get statsThisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get statsNone => 'কোনোটি নয়';
+
+  @override
+  String get statsFull => 'পূর্ণ';
+
+  @override
+  String get statsFard => 'ফরজ';
+
+  @override
+  String get statsPunctuality => 'সময়নিষ্ঠতা';
+
+  @override
+  String get statsJamaat => 'জামাত';
+
+  @override
+  String get statsSunnah => 'সুন্নাহ';
+
+  @override
+  String get statsBefore => 'আগে';
+
+  @override
+  String get statsAfter => 'পরে';
+
+  @override
+  String get statsWitr => 'বিতর';
+
+  @override
+  String statsStatusWithLabel(String label, String status) {
+    return '$label: $status';
+  }
+
+  @override
+  String get statsPrivateReflection => 'ব্যক্তিগত প্রতিফলন';
+
+  @override
+  String get statsReflectionCheckIn => 'প্রতিফলন চেক-ইন';
+
+  @override
+  String statsIntensityOutOfFive(int intensity) {
+    return 'তীব্রতা: $intensity/৫';
+  }
+
+  @override
+  String statsResistanceCount(int count) {
+    return '$count বার সংযম';
+  }
+
+  @override
+  String get statsDetailsArePrivate => 'বিস্তারিত ব্যক্তিগত';
+
+  @override
+  String statsSessionsCount(int count) {
+    return '$count সেশন';
+  }
+
+  @override
+  String statsPagesCount(int count) {
+    return '$count পৃষ্ঠা';
+  }
+
+  @override
+  String statsMinutesShort(int count) {
+    return '$count মিনিট';
+  }
+
+  @override
+  String get statsGunahKaza => 'গুনাহ / কাযা';
+
+  @override
+  String statsPrayersCount(int count) {
+    return '$count নামাজ';
+  }
+
+  @override
+  String get statsTimesUnit => 'বার';
+
+  @override
+  String get statsOvercome => 'কাটিয়ে উঠেছেন';
 }

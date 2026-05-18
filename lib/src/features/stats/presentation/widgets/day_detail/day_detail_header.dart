@@ -8,6 +8,7 @@ class DayDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Row(
       children: [
@@ -20,7 +21,7 @@ class DayDetailHeader extends StatelessWidget {
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Text(
-            _dateLabel(date),
+            _dateLabel(date, l10n),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: tokens.textPrimary,
               fontWeight: FontWeight.w900,

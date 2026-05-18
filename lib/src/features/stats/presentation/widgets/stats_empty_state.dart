@@ -6,6 +6,7 @@ class StatsInlineLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -23,7 +24,7 @@ class StatsInlineLoading extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Loading your data…',
+              l10n.statsLoadingYourData,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: tokens.textMuted,
                 fontWeight: FontWeight.w700,
@@ -44,6 +45,7 @@ class StatsInlineError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
@@ -69,7 +71,7 @@ class StatsInlineError extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Something went wrong',
+                      l10n.statsSomethingWentWrong,
                       style: textTheme.labelMedium?.copyWith(
                         color: tokens.dangerColor,
                         fontWeight: FontWeight.w900,

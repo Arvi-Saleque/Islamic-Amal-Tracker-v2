@@ -17,6 +17,7 @@ class _DayDetailModal extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final dayDetail = ref.watch(statsDayDetailProvider(date));
 
     return DraggableScrollableSheet(
@@ -27,8 +28,8 @@ class _DayDetailModal extends ConsumerWidget {
       builder: (_, scrollController) {
         return PremiumBottomSheet(
           controller: scrollController,
-          title: _dateLabel(date),
-          subtitle: 'A gentle look at this day',
+          title: _dateLabel(date, l10n),
+          subtitle: l10n.statsGentleDayLook,
           children: [
             dayDetail.when(
               loading: () =>

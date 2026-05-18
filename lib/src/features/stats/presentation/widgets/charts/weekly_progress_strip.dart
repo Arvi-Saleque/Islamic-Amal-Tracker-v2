@@ -1,7 +1,5 @@
 part of '../../stats_screen.dart';
 
-const _kDayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
 class WeeklyProgressStrip extends StatelessWidget {
   const WeeklyProgressStrip({required this.days, super.key});
 
@@ -10,6 +8,7 @@ class WeeklyProgressStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final visibleDays = days.take(DateTime.daysPerWeek).toList();
 
     return PremiumCard(
@@ -22,7 +21,7 @@ class WeeklyProgressStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'This Week',
+            l10n.statsThisWeek,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: tokens.reportsAccent,
               fontWeight: FontWeight.w900,
@@ -40,9 +39,7 @@ class WeeklyProgressStrip extends StatelessWidget {
                     ),
                     child: _DayStripBar(
                       day: visibleDays[i],
-                      dayLetter:
-                          _kDayLetters[(visibleDays[i].date.weekday - 1) %
-                              _kDayLetters.length],
+                      dayLetter: _weekdayShort(visibleDays[i].date, l10n),
                     ),
                   ),
                 ),

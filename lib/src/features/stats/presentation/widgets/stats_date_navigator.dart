@@ -29,7 +29,7 @@ class StatsDateNavigator extends StatelessWidget {
         children: [
           PremiumCircleIconButton(
             icon: Icons.chevron_left_rounded,
-            tooltip: _previousTooltip(mode),
+            tooltip: _previousTooltip(mode, l10n),
             color: tokens.reportsAccent,
             onPressed: onPrevious,
           ),
@@ -38,7 +38,7 @@ class StatsDateNavigator extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  _periodTitle(mode, report),
+                  _periodTitle(mode, report, l10n),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -63,7 +63,7 @@ class StatsDateNavigator extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           PremiumCircleIconButton(
             icon: Icons.chevron_right_rounded,
-            tooltip: _nextTooltip(mode),
+            tooltip: _nextTooltip(mode, l10n),
             color: tokens.reportsAccent,
             onPressed: onNext,
           ),

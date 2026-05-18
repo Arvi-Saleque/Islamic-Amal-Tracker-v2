@@ -11,16 +11,18 @@ class DayDetailSummaryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return PremiumProgressCard(
-      title: _dateLabel(report.date),
-      subtitle: 'Selected day detail',
+      title: _dateLabel(report.date, l10n),
+      subtitle: l10n.statsSelectedDayDetail,
       icon: Icons.fact_check_outlined,
       accent: tokens.reportsAccent,
       progress: report.summary.overallProgress,
-      valueLabel: report.summary.statusCode.replaceAll('_', ' '),
+      valueLabel: _statusText(report.summary.statusCode, l10n),
       heroValue: report.summary.progressPercent.toString(),
       heroSuffix: '%',
-      heroLabel:
-          '${report.summary.completedCount} of ${report.summary.targetCount} completed',
+      heroLabel: l10n.statsCompletedOfTarget(
+        report.summary.completedCount,
+        report.summary.targetCount,
+      ),
       metrics: [
         PremiumMetricChip(
           icon: Icons.timelapse_rounded,

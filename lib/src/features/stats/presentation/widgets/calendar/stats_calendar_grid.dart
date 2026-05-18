@@ -50,13 +50,15 @@ class _WeekdayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final monday = DateTime(2024);
 
     return Row(
       children: [
-        for (final day in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+        for (var index = 0; index < DateTime.daysPerWeek; index++)
           Expanded(
             child: Text(
-              day,
+              _weekdayShort(monday.add(Duration(days: index)), l10n),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 color: tokens.textMuted,

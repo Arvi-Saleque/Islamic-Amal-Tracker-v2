@@ -8,6 +8,7 @@ class DayDetailContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -17,7 +18,7 @@ class DayDetailContent extends StatelessWidget {
         DayDetailSummaryCard(report: report),
         const SizedBox(height: AppSpacing.lg),
         DayDetailSection(
-          title: StatsSectionType.prayer.label,
+          title: StatsSectionType.prayer.label(l10n),
           icon: StatsSectionType.prayer.icon,
           accent: tokens.prayerAccent,
           children: [
@@ -26,7 +27,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.dailyAmal.label,
+          title: StatsSectionType.dailyAmal.label(l10n),
           icon: StatsSectionType.dailyAmal.icon,
           accent: tokens.amalAccent,
           children: [
@@ -35,7 +36,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.dhikr.label,
+          title: StatsSectionType.dhikr.label(l10n),
           icon: StatsSectionType.dhikr.icon,
           accent: tokens.dhikrAccent,
           children: [
@@ -44,7 +45,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.reading.label,
+          title: StatsSectionType.reading.label(l10n),
           icon: StatsSectionType.reading.icon,
           accent: tokens.readingAccent,
           children: [
@@ -53,23 +54,21 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.reflection.label,
+          title: StatsSectionType.reflection.label(l10n),
           icon: StatsSectionType.reflection.icon,
           accent: tokens.reflectionAccent,
-          privacyNote: 'Private reflection notes are not shown here.',
+          privacyNote: l10n.statsPrivateReflectionHidden,
           children: [
             for (final record in report.reflections)
               DayReflectionRecordCard(record: record),
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.kaza.label,
+          title: StatsSectionType.kaza.label(l10n),
           icon: StatsSectionType.kaza.icon,
           accent: tokens.warningColor,
           children: report.kazaLogs.isEmpty
-              ? const [
-                  DayDetailEmptyRow(message: 'No kaza record for this day.'),
-                ]
+              ? [DayDetailEmptyRow(message: l10n.statsNoKazaRecordForDay)]
               : [
                   for (final record in report.kazaLogs)
                     DayKazaRecordCard(record: record),
@@ -179,7 +178,7 @@ class DayGenericRecordCard extends StatelessWidget {
             children: [
               Expanded(
                 child: TinyInfoBlock(
-                  label: 'Target',
+                  label: l10n.statsTarget,
                   value: targetLabel,
                   accent: tokens.textMuted,
                 ),

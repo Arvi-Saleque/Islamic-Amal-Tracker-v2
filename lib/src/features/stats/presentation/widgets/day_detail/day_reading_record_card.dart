@@ -8,6 +8,7 @@ class DayReadingRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final accent = tokens.readingAccent;
     final hasExtra =
         (record.pagesRead != null && record.pagesRead! > 0) ||
@@ -18,8 +19,12 @@ class DayReadingRecordCard extends StatelessWidget {
       children: [
         DayGenericRecordCard(
           title: record.title,
-          targetLabel: _targetLabel(record.targetValue, record.unit),
-          completedLabel: _numberWithUnit(record.completedValue, record.unit),
+          targetLabel: _targetLabel(record.targetValue, record.unit, l10n),
+          completedLabel: _numberWithUnit(
+            record.completedValue,
+            record.unit,
+            l10n,
+          ),
           progress: record.progress,
           status: _progressStatus(
             isCompleted: record.isCompleted,
@@ -38,13 +43,13 @@ class DayReadingRecordCard extends StatelessWidget {
                 if (record.pagesRead != null && record.pagesRead! > 0)
                   _ReadingStatChip(
                     icon: Icons.menu_book_rounded,
-                    label: '${record.pagesRead} pages',
+                    label: l10n.statsPagesCount(record.pagesRead!),
                     accent: accent,
                   ),
                 if (record.minutesRead != null && record.minutesRead! > 0)
                   _ReadingStatChip(
                     icon: Icons.timer_outlined,
-                    label: '${record.minutesRead} min',
+                    label: l10n.statsMinutesShort(record.minutesRead!),
                     accent: accent,
                   ),
               ],

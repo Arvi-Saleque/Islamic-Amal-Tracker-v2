@@ -8,6 +8,7 @@ class MonthlyActivityStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final monthDays = days.isEmpty
         ? <CalendarDaySummary>[]
         : days
@@ -22,7 +23,7 @@ class MonthlyActivityStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Daily Activity',
+            l10n.statsDailyActivity,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: tokens.reportsAccent,
               fontWeight: FontWeight.w900,
@@ -45,17 +46,17 @@ class MonthlyActivityStrip extends StatelessWidget {
               children: [
                 _ActivityLegendDot(
                   color: tokens.textMuted.withValues(alpha: 0.2),
-                  label: 'None',
+                  label: l10n.statsNone,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _ActivityLegendDot(
                   color: tokens.warningColor.withValues(alpha: 0.45),
-                  label: 'Partial',
+                  label: l10n.statsPartial,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 _ActivityLegendDot(
                   color: tokens.successColor.withValues(alpha: 0.8),
-                  label: 'Full',
+                  label: l10n.statsFull,
                 ),
               ],
             ),

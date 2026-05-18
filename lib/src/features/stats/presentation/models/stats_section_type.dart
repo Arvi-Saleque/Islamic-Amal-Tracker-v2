@@ -8,14 +8,14 @@ enum StatsSectionType {
   reflection,
   kaza;
 
-  String get label {
+  String label(AppLocalizations l10n) {
     return switch (this) {
-      StatsSectionType.prayer => 'Prayer',
-      StatsSectionType.dailyAmal => 'Daily Amal',
-      StatsSectionType.dhikr => 'Dhikr',
-      StatsSectionType.reading => 'Reading',
-      StatsSectionType.reflection => 'Reflection',
-      StatsSectionType.kaza => 'Kaza',
+      StatsSectionType.prayer => l10n.statsSectionPrayer,
+      StatsSectionType.dailyAmal => l10n.statsSectionDailyAmal,
+      StatsSectionType.dhikr => l10n.statsSectionDhikr,
+      StatsSectionType.reading => l10n.statsSectionReading,
+      StatsSectionType.reflection => l10n.statsSectionReflection,
+      StatsSectionType.kaza => l10n.statsSectionKaza,
     };
   }
 

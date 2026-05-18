@@ -8,6 +8,7 @@ class DayDhikrRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final accent = tokens.dhikrAccent;
 
@@ -17,9 +18,13 @@ class DayDhikrRecordCard extends StatelessWidget {
         DayGenericRecordCard(
           title: record.title,
           targetLabel: record.targetCount == null
-              ? 'Open target'
-              : '${record.targetCount} ${record.unit}',
-          completedLabel: '${record.completedCount} ${record.unit}',
+              ? l10n.statsOpenTarget
+              : _numberWithUnit(record.targetCount!, record.unit, l10n),
+          completedLabel: _numberWithUnit(
+            record.completedCount,
+            record.unit,
+            l10n,
+          ),
           progress: record.progress,
           status: _progressStatus(
             isCompleted: record.isCompleted,
@@ -40,7 +45,7 @@ class DayDhikrRecordCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  '${record.sessionCount} ${record.sessionCount == 1 ? 'session' : 'sessions'}',
+                  l10n.statsSessionsCount(record.sessionCount),
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textSecondary,
                     fontWeight: FontWeight.w700,

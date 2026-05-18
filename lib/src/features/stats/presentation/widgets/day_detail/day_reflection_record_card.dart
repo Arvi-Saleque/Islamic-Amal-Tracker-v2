@@ -8,10 +8,11 @@ class DayReflectionRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final logged = record.loggedAt != null;
     final title = logged && record.isPrivate
-        ? 'Private reflection'
+        ? l10n.statsPrivateReflection
         : record.title;
     final accent = tokens.reflectionAccent;
 
@@ -20,8 +21,10 @@ class DayReflectionRecordCard extends StatelessWidget {
       children: [
         DayGenericRecordCard(
           title: title,
-          targetLabel: 'Reflection check-in',
-          completedLabel: logged ? _statusText(record.status) : 'Not marked',
+          targetLabel: l10n.statsReflectionCheckIn,
+          completedLabel: logged
+              ? _statusText(record.status, l10n)
+              : l10n.statsNotMarked,
           progress: record.isPositive ? 1 : 0,
           status: record.isPositive
               ? DayRecordStatus.completed
@@ -41,16 +44,14 @@ class DayReflectionRecordCard extends StatelessWidget {
                   if (record.intensity != null)
                     _ReflectionChip(
                       icon: Icons.bar_chart_rounded,
-                      label: 'Intensity: ${record.intensity}/5',
+                      label: l10n.statsIntensityOutOfFive(record.intensity!),
                       accent: accent,
                     ),
                   if (record.resistanceCount != null &&
                       record.resistanceCount! > 0)
                     _ReflectionChip(
                       icon: Icons.shield_rounded,
-                      label:
-                          '${record.resistanceCount} '
-                          '${record.resistanceCount == 1 ? 'resistance' : 'resistances'}',
+                      label: l10n.statsResistanceCount(record.resistanceCount!),
                       accent: tokens.warningColor,
                     ),
                 ],
@@ -74,7 +75,7 @@ class DayReflectionRecordCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  'Details are private',
+                  l10n.statsDetailsArePrivate,
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textMuted,
                     fontStyle: FontStyle.italic,
