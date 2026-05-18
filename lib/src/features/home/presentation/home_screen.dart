@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/home_amal_focus_card.dart';
@@ -21,6 +22,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumPageScaffold(
       children: [
@@ -35,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
         // ── Priority section label ────────────────────────────────────────
         HomeSectionHeader(
           icon: Icons.star_rounded,
-          label: 'Priority Today',
+          label: l10n.homePriorityTodayTitle,
           accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.sm),

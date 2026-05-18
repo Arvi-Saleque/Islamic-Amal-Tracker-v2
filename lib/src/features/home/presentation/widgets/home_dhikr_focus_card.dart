@@ -210,7 +210,7 @@ class _BigCountDisplay extends StatelessWidget {
                 ),
               ),
               Text(
-                'target',
+                l10n.homeDhikrTargetLabel,
                 style: textTheme.labelSmall?.copyWith(color: tokens.textMuted),
               ),
             ],
@@ -316,6 +316,7 @@ class _AllCompletedBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Row(
       children: [
@@ -327,7 +328,7 @@ class _AllCompletedBanner extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
-            'All dhikr completed for today — Alhamdulillah!',
+            l10n.homeAllDhikrCompleted,
             style: textTheme.bodySmall?.copyWith(color: tokens.successColor),
           ),
         ),
@@ -378,7 +379,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Start your first dhikr target to build a consistent remembrance habit.',
+            l10n.homeDhikrEmptySubtitle,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
               height: AppLineHeights.normal,

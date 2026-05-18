@@ -114,8 +114,7 @@ String _resolveInsight(
   // Rule 2: Prayers still remaining.
   if (prayer != null && prayer.total > 0 && prayer.completed < prayer.total) {
     final remaining = prayer.total - prayer.completed;
-    return '$remaining ${remaining == 1 ? 'prayer' : 'prayers'} remaining — '
-        'you still have time to complete your day.';
+    return l10n.homePrayersRemainingInsight(remaining);
   }
 
   // Rule 3: Amal ≥ 70 % complete.
@@ -124,12 +123,12 @@ String _resolveInsight(
       amal.completed >= (amal.total * 0.7).round()) {
     final left = amal.total - amal.completed;
     if (left == 0) return l10n.homeAllAmalCompleted;
-    return 'Almost there — $left amal left to complete your day.';
+    return l10n.homeAmalAlmostDoneInsight(left);
   }
 
   // Rule 4: All dhikr items finished.
   if (dhikr != null && dhikr.allItemsCompleted) {
-    return 'Dhikr is complete for today. Alhamdulillah!';
+    return l10n.homeDhikrDoneInsight;
   }
 
   // Rule 5: Nothing started at all.
@@ -137,7 +136,7 @@ String _resolveInsight(
   final amalDone = amal?.completed ?? 0;
   final dhikrDone = dhikr?.completedCount ?? 0;
   if (prayerDone == 0 && amalDone == 0 && dhikrDone == 0) {
-    return 'Let today begin with sincerity. Start with one small amal.';
+    return l10n.homeStartWithSincerityInsight;
   }
 
   // Rule 6: Generic fallback — rotating static quote.

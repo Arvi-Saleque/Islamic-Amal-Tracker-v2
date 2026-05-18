@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 
 /// Displays a streak count with a flame icon, styled as a pill chip.
@@ -12,6 +13,7 @@ class HomeStreakChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -33,7 +35,7 @@ class HomeStreakChip extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           Text(
-            '$streakDays day${streakDays == 1 ? '' : 's'}',
+            l10n.homeStreakDays(streakDays),
             style: textTheme.labelSmall?.copyWith(
               color: tokens.warningColor,
               fontWeight: FontWeight.w800,

@@ -153,7 +153,7 @@ class _SummaryRow extends StatelessWidget {
           child: Text('•', style: style?.copyWith(color: tokens.dividerColor)),
         ),
         Text(
-          '${summary.partial} partial',
+          '${summary.partial} ${l10n.homeAmalPartialLabel}',
           style: style?.copyWith(color: tokens.warningColor),
         ),
         Padding(
@@ -213,7 +213,7 @@ class _ItemsPreview extends StatelessWidget {
         if (summary.extraPendingCount > 0) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '+ ${summary.extraPendingCount} more pending',
+            l10n.homeMorePendingCount(summary.extraPendingCount),
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textMuted,
               fontStyle: FontStyle.italic,
@@ -333,7 +333,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Create your first amal item to begin tracking your daily deeds.',
+            l10n.homeAmalEmptySubtitle,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
               height: AppLineHeights.normal,

@@ -85,23 +85,26 @@ _NextPrayerInfo? _computeNextPrayer(DailyPrayerTimes times) {
   return null;
 }
 
-String _countdownLabel(DateTime scheduledTime) {
+String _countdownLabel(DateTime scheduledTime, AppLocalizations l10n) {
   final remaining = scheduledTime.difference(DateTime.now());
-  if (remaining.isNegative || remaining.inSeconds < 60) return 'Starting now';
+  if (remaining.isNegative || remaining.inSeconds < 60) {
+    return l10n.homeCountdownStartingNow;
+  }
   final hours = remaining.inHours;
   final minutes = remaining.inMinutes % 60;
-  if (hours > 0) return 'in ${hours}h ${minutes}m';
-  return 'in ${minutes}m';
+  if (hours > 0) return l10n.homeCountdownHoursMinutes(hours, minutes);
+  return l10n.homeCountdownMinutes(minutes);
 }
 
-String _prayerLabel(String name) => switch (name.toLowerCase()) {
-  'fajr' => 'Fajr',
-  'dhuhr' => 'Dhuhr',
-  'asr' => 'Asr',
-  'maghrib' => 'Maghrib',
-  'isha' => 'Isha',
-  _ => name,
-};
+String _prayerLabel(String name, AppLocalizations l10n) =>
+    switch (name.toLowerCase()) {
+      'fajr' => l10n.fajr,
+      'dhuhr' => l10n.dhuhr,
+      'asr' => l10n.asr,
+      'maghrib' => l10n.maghrib,
+      'isha' => l10n.isha,
+      _ => name,
+    };
 
 String _formatTime(BuildContext context, DateTime dt) {
   final tod = TimeOfDay.fromDateTime(dt);
@@ -348,8 +351,8 @@ class _NextPrayerBanner extends StatelessWidget {
     final isNow =
         nextPrayer!.scheduledTime.difference(DateTime.now()).inSeconds < 60;
     final countdownText = isNow
-        ? 'Starting now'
-        : _countdownLabel(nextPrayer!.scheduledTime);
+        ? l10n.homeCountdownStartingNow
+        : _countdownLabel(nextPrayer!.scheduledTime, l10n);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -372,7 +375,7 @@ class _NextPrayerBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  _prayerLabel(nextPrayer!.name),
+                  _prayerLabel(nextPrayer!.name, l10n),
                   style: textTheme.titleLarge?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w800,
