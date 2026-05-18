@@ -866,6 +866,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerTimes => 'Prayer times';
 
   @override
+  String get prayerTimesNotConfiguredTitle =>
+      'Prayer times are not set up yet.';
+
+  @override
+  String get prayerTimesNotConfiguredSubtitle =>
+      'Turn on location or set your location manually to see accurate prayer times.';
+
+  @override
+  String get prayerTimesSetLocationButton => 'Set location';
+
+  @override
   String get prayerTimesUnavailable => 'Prayer times need a location';
 
   @override
@@ -1346,7 +1357,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderNoLocationPreview =>
-      'Set prayer location in Settings to preview the exact time.';
+      'Turn on location or set your location manually to preview accurate prayer-time reminders.';
 
   @override
   String get mercyProgress => 'Mercy-based progress';

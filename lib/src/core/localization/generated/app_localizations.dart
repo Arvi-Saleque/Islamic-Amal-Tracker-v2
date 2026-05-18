@@ -1620,6 +1620,24 @@ abstract class AppLocalizations {
   /// **'Prayer times'**
   String get prayerTimes;
 
+  /// No description provided for @prayerTimesNotConfiguredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times are not set up yet.'**
+  String get prayerTimesNotConfiguredTitle;
+
+  /// No description provided for @prayerTimesNotConfiguredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location or set your location manually to see accurate prayer times.'**
+  String get prayerTimesNotConfiguredSubtitle;
+
+  /// No description provided for @prayerTimesSetLocationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set location'**
+  String get prayerTimesSetLocationButton;
+
   /// No description provided for @prayerTimesUnavailable.
   ///
   /// In en, this message translates to:
@@ -2535,7 +2553,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderNoLocationPreview.
   ///
   /// In en, this message translates to:
-  /// **'Set prayer location in Settings to preview the exact time.'**
+  /// **'Turn on location or set your location manually to preview accurate prayer-time reminders.'**
   String get reminderNoLocationPreview;
 
   /// No description provided for @mercyProgress.

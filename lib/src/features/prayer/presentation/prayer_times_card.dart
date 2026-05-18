@@ -7,6 +7,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
+import 'prayer_time_settings_panel.dart';
 
 class PrayerTimesCard extends ConsumerWidget {
   const PrayerTimesCard({required this.date, super.key, this.compact = false});
@@ -26,32 +27,7 @@ class PrayerTimesCard extends ConsumerWidget {
     return times.when(
       data: (value) {
         if (value == null) {
-          return PremiumInfoStrip(
-            icon: Icons.location_off_outlined,
-            accent: tokens.prayer,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context).prayerTimesUnavailable,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  AppLocalizations.of(
-                    context,
-                  ).prayerTimesUnavailableDescription,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    height: AppLineHeights.normal,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return _PrayerTimesSetupCard(compact: compact);
         }
 
         return _PrayerTimesContent(
@@ -62,6 +38,72 @@ class PrayerTimesCard extends ConsumerWidget {
       },
       error: (error, _) => PremiumErrorCard(message: error.toString()),
       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+    );
+  }
+}
+
+class _PrayerTimesSetupCard extends StatelessWidget {
+  const _PrayerTimesSetupCard({required this.compact});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final tokens = context.tokens;
+
+    return PremiumCard(
+      accent: tokens.prayer,
+      glow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PremiumRoundIconBadge(
+                icon: Icons.location_off_outlined,
+                accent: tokens.prayer,
+                size: AppIconSizes.badge,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.prayerTimesNotConfiguredTitle,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.prayerTimesNotConfiguredSubtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        height: AppLineHeights.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PremiumPillButton(
+              label: l10n.prayerTimesSetLocationButton,
+              onPressed: () => _showPrayerTimeSettings(context),
+              accentColor: tokens.prayer,
+              leadingIcon: Icons.my_location_rounded,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -142,6 +184,33 @@ class _PrayerTimesContent extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showPrayerTimeSettings(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  final tokens = context.tokens;
+
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: tokens.bottomSheetBackground.withValues(alpha: 0),
+    builder: (context) {
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.86,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (context, controller) {
+          return PremiumBottomSheet(
+            controller: controller,
+            title: l10n.prayerTimeSettingsTitle,
+            subtitle: l10n.prayerTimeSettingsDescription,
+            children: const [PrayerTimeSettingsPanel()],
+          );
+        },
+      );
+    },
+  );
 }
 
 String _formatTime(BuildContext context, TimeOfDay time) {

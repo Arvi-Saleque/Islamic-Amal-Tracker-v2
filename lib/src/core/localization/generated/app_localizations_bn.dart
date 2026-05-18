@@ -868,6 +868,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerTimes => 'নামাজের সময়';
 
   @override
+  String get prayerTimesNotConfiguredTitle => 'নামাজের সময় এখনো সেট করা হয়নি।';
+
+  @override
+  String get prayerTimesNotConfiguredSubtitle =>
+      'সঠিক নামাজের সময় দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি আপনার লোকেশন সেট করুন।';
+
+  @override
+  String get prayerTimesSetLocationButton => 'লোকেশন সেট করুন';
+
+  @override
   String get prayerTimesUnavailable => 'নামাজের সময়ের জন্য লোকেশন দরকার';
 
   @override
@@ -1348,7 +1358,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderNoLocationPreview =>
-      'সেটিংসে নামাযের লোকেশন সেট করুন সঠিক সময় দেখতে।';
+      'সঠিক নামাজ-ভিত্তিক রিমাইন্ডার দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি সেট করুন।';
 
   @override
   String get mercyProgress => 'রহমত-কেন্দ্রিক অগ্রগতি';

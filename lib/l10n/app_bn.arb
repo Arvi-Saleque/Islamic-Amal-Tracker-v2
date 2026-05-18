@@ -373,6 +373,9 @@
   "jumuahWithCongregation": "জামাতে জুমুয়া",
   "dhuhrPrayedInstead": "যোহর পড়েছি",
   "prayerTimes": "নামাজের সময়",
+  "prayerTimesNotConfiguredTitle": "নামাজের সময় এখনো সেট করা হয়নি।",
+  "prayerTimesNotConfiguredSubtitle": "সঠিক নামাজের সময় দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি আপনার লোকেশন সেট করুন।",
+  "prayerTimesSetLocationButton": "লোকেশন সেট করুন",
   "prayerTimesUnavailable": "নামাজের সময়ের জন্য লোকেশন দরকার",
   "prayerTimesUnavailableDescription": "নামাজের সময় দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি আপনার লোকেশন সেট করুন।",
   "prayerTimeSettingsTitle": "নামাজের সময় সেটিংস",
@@ -574,7 +577,7 @@
       }
     }
   },
-  "reminderNoLocationPreview": "সেটিংসে নামাযের লোকেশন সেট করুন সঠিক সময় দেখতে।",
+  "reminderNoLocationPreview": "সঠিক নামাজ-ভিত্তিক রিমাইন্ডার দেখতে লোকেশন চালু করুন বা ম্যানুয়ালি সেট করুন।",
   "mercyProgress": "রহমত-কেন্দ্রিক অগ্রগতি",
   "reportsMercyNote": "এই রিপোর্ট ব্যক্তিগত ধারাবাহিকতার জন্য, আধ্যাত্মিক বিচার নয়।",
   "consistency": "ধারাবাহিকতা",
