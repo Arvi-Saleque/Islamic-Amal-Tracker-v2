@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../models/home_dashboard_data.dart';
+import '../providers/home_dashboard_provider.dart';
 import '../providers/home_insight_provider.dart';
 
-/// Rotating daily Islamic quote / reminder card.
+/// Rule-based daily insight card that generates a contextually relevant message
+/// from today's prayer / amal / dhikr progress, falling back to a rotating
+/// static quote when data is unavailable.
 class HomeInsightCard extends ConsumerWidget {
   const HomeInsightCard({super.key});
 
@@ -13,58 +17,125 @@ class HomeInsightCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final quote = ref.watch(homeInsightProvider);
+
+    final prayerAsync = ref.watch(homePrayerSummaryProvider);
+    final amalAsync = ref.watch(homeAmalSummaryProvider);
+    final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
+    final fallbackQuote = ref.watch(homeInsightProvider);
+
+    final insightText = _resolveInsight(
+      prayerAsync,
+      amalAsync,
+      dhikrAsync,
+      fallbackQuote.text,
+    );
 
     return PremiumCard(
       accent: tokens.reportsAccent,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            children: [
-              Icon(
-                Icons.format_quote_rounded,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Premium left accent bar
+            Container(
+              width: 3,
+              decoration: BoxDecoration(
                 color: tokens.reportsAccent,
-                size: AppIconSizes.lg,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-            ],
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Daily Reminder',
-                  style: textTheme.labelSmall?.copyWith(
-                    color: tokens.reportsAccent,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  quote.text,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.w600,
-                    height: AppLineHeights.comfortable,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  quote.source,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: tokens.reportsAccent,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
             ),
-          ),
-        ],
+            const SizedBox(width: AppSpacing.md),
+            Icon(
+              Icons.lightbulb_outline,
+              size: 28,
+              color: tokens.reportsAccent,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'DAILY INSIGHT',
+                    style: textTheme.labelSmall?.copyWith(
+                      color: tokens.textMuted,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    insightText,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w600,
+                      height: AppLineHeights.comfortable,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Applies priority-ordered rules against today's progress data to produce a
+/// contextual motivational message.  Falls back to [fallback] if all data
+/// providers are still loading.
+String _resolveInsight(
+  AsyncValue<HomePrayerSummary> prayerAsync,
+  AsyncValue<HomeAmalSummary> amalAsync,
+  AsyncValue<HomeDhikrSummary> dhikrAsync,
+  String fallback,
+) {
+  final prayer = prayerAsync.asData?.value;
+  final amal = amalAsync.asData?.value;
+  final dhikr = dhikrAsync.asData?.value;
+
+  // All providers still loading — show static quote.
+  if (prayer == null && amal == null && dhikr == null) return fallback;
+
+  // Rule 1: All prayers completed.
+  if (prayer != null && prayer.total > 0 && prayer.completed == prayer.total) {
+    return 'All prayers completed today. May Allah accept them. 🤲';
+  }
+
+  // Rule 2: Prayers still remaining.
+  if (prayer != null && prayer.total > 0 && prayer.completed < prayer.total) {
+    final remaining = prayer.total - prayer.completed;
+    return '$remaining ${remaining == 1 ? 'prayer' : 'prayers'} remaining — '
+        'you still have time to complete your day.';
+  }
+
+  // Rule 3: Amal ≥ 70 % complete.
+  if (amal != null &&
+      amal.total > 0 &&
+      amal.completed >= (amal.total * 0.7).round()) {
+    final left = amal.total - amal.completed;
+    if (left == 0) return 'All amal complete for today! Alhamdulillah!';
+    return 'Almost there — $left amal left to complete your day.';
+  }
+
+  // Rule 4: All dhikr items finished.
+  if (dhikr != null && dhikr.allItemsCompleted) {
+    return 'Dhikr is complete for today. Alhamdulillah!';
+  }
+
+  // Rule 5: Nothing started at all.
+  final prayerDone = prayer?.completed ?? 0;
+  final amalDone = amal?.completed ?? 0;
+  final dhikrDone = dhikr?.completedCount ?? 0;
+  if (prayerDone == 0 && amalDone == 0 && dhikrDone == 0) {
+    return 'Begin with Bismillah. Every great day starts with one small step.';
+  }
+
+  // Rule 6: Generic fallback — rotating static quote.
+  return fallback;
 }
