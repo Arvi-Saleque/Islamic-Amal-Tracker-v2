@@ -297,34 +297,52 @@ class _EmptyState extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      children: [
-        Icon(
-          Icons.checklist_outlined,
-          color: tokens.textMuted,
-          size: AppIconSizes.xl,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.amalAccent.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(
-                'No daily amal configured yet.',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+              Icon(
+                Icons.checklist_outlined,
+                color: tokens.amalAccent,
+                size: AppIconSizes.lg,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Add your amal targets to start tracking.',
-                style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'No daily amal configured yet.',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Create your first amal item to begin tracking your daily deeds.',
+            style: textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: AppLineHeights.normal,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PremiumPillButton(
+            label: 'Add Daily Amal',
+            onPressed: () => context.go('/amal'),
+            accentColor: tokens.amalAccent,
+            leadingIcon: Icons.add_rounded,
+          ),
+        ],
+      ),
     );
   }
 }

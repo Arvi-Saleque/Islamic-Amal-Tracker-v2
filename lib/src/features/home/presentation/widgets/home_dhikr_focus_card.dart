@@ -343,34 +343,52 @@ class _EmptyState extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
 
-    return Row(
-      children: [
-        Icon(
-          Icons.repeat_rounded,
-          color: tokens.textMuted,
-          size: AppIconSizes.xl,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.dhikrAccent.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(
-                'No dhikr configured yet.',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
+              Icon(
+                Icons.repeat_rounded,
+                color: tokens.dhikrAccent,
+                size: AppIconSizes.lg,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Add your dhikr targets to start counting.',
-                style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'No dhikr configured yet.',
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Start your first dhikr target to build a consistent remembrance habit.',
+            style: textTheme.bodySmall?.copyWith(
+              color: tokens.textSecondary,
+              height: AppLineHeights.normal,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          PremiumPillButton(
+            label: 'Add Dhikr',
+            onPressed: () => context.go('/dhikr'),
+            accentColor: tokens.dhikrAccent,
+            leadingIcon: Icons.add_rounded,
+          ),
+        ],
+      ),
     );
   }
 }
