@@ -1,135 +1,143 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import 'home_date_panel.dart';
 
-/// Top command-center banner with cover image, greeting, and tri-date panel.
-class HomeHeader extends ConsumerWidget {
+class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final hour = DateTime.now().hour;
-
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final (greeting, subtitle) = _greetingFor(hour, l10n);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(tokens.panelRadius),
-      child: Container(
-        color: tokens.homeHeaderBackground,
-        child: Stack(
-          children: [
-            // Cover image — bottom-right pinned, partially off-screen
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Opacity(
-                opacity: 0.85,
-                child: Image.asset(
-                  'assets/images/home/cover.webp',
-                  height: 170,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomRight,
-                ),
-              ),
-            ),
-
-            // Left-to-right gradient so text stays readable
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      tokens.homeHeaderBackground,
-                      tokens.homeHeaderBackground.withValues(alpha: 0.92),
-                      tokens.homeHeaderBackground.withValues(alpha: 0.0),
-                    ],
-                    stops: const [0.0, 0.55, 1.0],
+      child: SizedBox(
+        height: 188,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: tokens.homeHeaderBackground),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                top: 6,
+                right: -22,
+                child: Opacity(
+                  opacity: isDark ? 0.34 : 0.72,
+                  child: Image.asset(
+                    'assets/images/home/cover.webp',
+                    height: 178,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.topRight,
                   ),
                 ),
               ),
-            ),
-
-            // Foreground content
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Top row: notification icons
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.menu_rounded,
-                        color: tokens.textSecondary,
-                        size: AppIconSizes.md,
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.notifications_outlined,
-                        color: tokens.textSecondary,
-                        size: AppIconSizes.md,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Arabic salutation row
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.homeArabicGreeting,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: tokens.textSecondary,
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        tokens.homeHeaderBackground,
+                        tokens.homeHeaderBackground.withValues(
+                          alpha: isDark ? 0.96 : 0.9,
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      const Text('👋'),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-
-                  // Large time-based greeting
-                  Text(
-                    greeting,
-                    style: textTheme.headlineMedium?.copyWith(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w900,
-                      height: 1.1,
+                        tokens.homeHeaderBackground.withValues(
+                          alpha: isDark ? 0.78 : 0.32,
+                        ),
+                      ],
+                      stops: const [0, 0.52, 1],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-
-                  // Subtitle
-                  Text(
-                    subtitle,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: tokens.textMuted,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Divider
-                  Divider(height: 1, color: tokens.dividerColor),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Tri-date panel
-                  const HomeDatePanel(),
-                ],
+                ),
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        tokens.pageBackground.withValues(
+                          alpha: isDark ? 0.22 : 0,
+                        ),
+                        tokens.homeHeaderBackground.withValues(
+                          alpha: isDark ? 0.62 : 0.36,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        _HeaderIcon(icon: Icons.menu_rounded),
+                        Spacer(),
+                        _HeaderIcon(icon: Icons.notifications_outlined),
+                      ],
+                    ),
+                    const Spacer(),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 230),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.homeArabicGreeting,
+                            textDirection: TextDirection.rtl,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: tokens.textSecondary,
+                              fontWeight: FontWeight.w700,
+                              height: AppLineHeights.arabic,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            greeting,
+                            style: textTheme.headlineMedium?.copyWith(
+                              color: tokens.textPrimary,
+                              fontWeight: FontWeight.w900,
+                              height: 1.05,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            subtitle,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: tokens.textMuted,
+                              fontWeight: FontWeight.w600,
+                              height: AppLineHeights.normal,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -145,5 +153,27 @@ class HomeHeader extends ConsumerWidget {
     } else {
       return (l10n.homeGreetingNight, l10n.homeSubtitleNight);
     }
+  }
+}
+
+class _HeaderIcon extends StatelessWidget {
+  const _HeaderIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: tokens.cardBackground.withValues(alpha: 0.62),
+        shape: BoxShape.circle,
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.55)),
+      ),
+      child: Icon(icon, color: tokens.textSecondary, size: AppIconSizes.md),
+    );
   }
 }

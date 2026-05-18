@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/home_continue_today_card.dart';
+import 'widgets/home_date_panel.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_insight_card.dart';
@@ -20,9 +21,11 @@ class HomeScreen extends StatelessWidget {
     return PremiumPageScaffold(
       bottomPadding: bottomPad,
       children: const [
-        // ── Greeting + Cover image + Date panel ───────────────────────────
+        // ── Greeting + Cover image ────────────────────────────────────────
         HomeHeader(),
         SizedBox(height: AppSpacing.sm),
+        HomeDatePanel(),
+        SizedBox(height: AppSpacing.md),
 
         // ── Prayer focus hero (prominent) ─────────────────────────────────
         HomePrayerFocusCard(),

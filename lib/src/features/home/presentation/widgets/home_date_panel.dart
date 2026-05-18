@@ -5,8 +5,6 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_date_provider.dart';
 
-/// Three-column date panel: English | বাংলা | Hijri.
-/// Each column shows a calendar icon, day number, month+year, and weekday.
 class HomeDatePanel extends ConsumerWidget {
   const HomeDatePanel({super.key});
 
@@ -16,178 +14,189 @@ class HomeDatePanel extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final data = ref.watch(homeDateProvider);
     final now = DateTime.now();
+    final useBanglaWeekday = l10n.localeName.startsWith('bn');
 
-    // ── English components ──────────────────────────────────────────────────
-    final engDay = '${now.day}';
-    final engMonthYear = '${data.gregorianMonthName} ${now.year}';
-    final engWeekday = data.gregorianDayName;
+    final englishDate = '${now.day} ${data.gregorianMonthName}';
+    final englishYear = '${now.year}';
 
-    // ── Bangla components (split bangaliBanglaFull "৪ জ্যৈষ্ঠ ১৪৩৩") ─────
     final banglaParts = data.bengaliBanglaFull.split(' ');
-    final banglaDay = banglaParts.isNotEmpty ? banglaParts[0] : '';
-    final banglaMonthYear = banglaParts.length >= 3
-        ? '${banglaParts[1]} ${banglaParts[2]}'
+    final banglaDate = banglaParts.length >= 2
+        ? '${banglaParts[0]} ${banglaParts[1]}'
         : data.bengaliBanglaFull;
+    final banglaYear = banglaParts.length >= 3 ? banglaParts[2] : '';
 
-    // ── Hijri components (hijriFull = "٢٠ ذو القعدة ١٤٤٧") ─────────────
     final hijriParts = data.hijriFull.split(' ');
     final hijriDay = hijriParts.isNotEmpty ? hijriParts.first : '';
     final hijriYear = hijriParts.length > 1 ? hijriParts.last : '';
-    final hijriMonthYear = hijriParts.length > 2
-        ? '${data.hijriMonthName} $hijriYear'
-        : data.hijriFull;
+    final hijriDate = '$hijriDay ${data.hijriMonthName}'.trim();
 
-    return Row(
-      children: [
-        Expanded(
-          child: _DateColumn(
-            label: l10n.homeDateLabelEnglish,
-            dayNumber: engDay,
-            monthYear: engMonthYear,
-            weekday: engWeekday,
-            accentColor: tokens.textMuted,
-            isRtl: false,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.72)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
-        ),
-        _ColumnDivider(color: tokens.dividerColor),
-        Expanded(
-          child: _DateColumn(
-            label: l10n.homeDateLabelBangla,
-            dayNumber: banglaDay,
-            monthYear: banglaMonthYear,
-            weekday: data.banglaWeekday,
-            accentColor: tokens.successColor,
-            isRtl: false,
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _DateColumn(
+              label: l10n.homeDateLabelEnglish,
+              mainDate: englishDate,
+              year: englishYear,
+              weekday: data.gregorianDayName,
+              accentColor: tokens.textMuted,
+            ),
           ),
-        ),
-        _ColumnDivider(color: tokens.dividerColor),
-        Expanded(
-          child: _DateColumn(
-            label: l10n.homeDateLabelHijri,
-            dayNumber: hijriDay,
-            monthYear: hijriMonthYear,
-            weekday: '',
-            accentColor: tokens.prayerAccent,
-            isRtl: true,
+          const _ColumnDivider(),
+          Expanded(
+            child: _DateColumn(
+              label: l10n.homeDateLabelBangla,
+              mainDate: banglaDate,
+              year: banglaYear,
+              weekday: data.banglaWeekday,
+              accentColor: tokens.successColor,
+            ),
           ),
-        ),
-      ],
+          const _ColumnDivider(),
+          Expanded(
+            child: _DateColumn(
+              label: l10n.homeDateLabelHijri,
+              mainDate: hijriDate,
+              year: hijriYear,
+              weekday: useBanglaWeekday
+                  ? data.banglaWeekday
+                  : data.gregorianDayName,
+              accentColor: tokens.prayerAccent,
+              textDirection: TextDirection.rtl,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-// ─── Column widget ────────────────────────────────────────────────────────────
-
 class _DateColumn extends StatelessWidget {
   const _DateColumn({
     required this.label,
-    required this.dayNumber,
-    required this.monthYear,
+    required this.mainDate,
+    required this.year,
     required this.weekday,
     required this.accentColor,
-    required this.isRtl,
+    this.textDirection,
   });
 
   final String label;
-  final String dayNumber;
-  final String monthYear;
+  final String mainDate;
+  final String year;
   final String weekday;
   final Color accentColor;
-  final bool isRtl;
+  final TextDirection? textDirection;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final align = isRtl ? CrossAxisAlignment.end : CrossAxisAlignment.center;
-    final textAlign = isRtl ? TextAlign.end : TextAlign.center;
-    final textDir = isRtl ? TextDirection.rtl : TextDirection.ltr;
 
-    return Column(
-      crossAxisAlignment: align,
-      children: [
-        // Label pill
-        Row(
-          mainAxisAlignment: isRtl
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.calendar_today_outlined, size: 10, color: accentColor),
-            const SizedBox(width: 3),
-            Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.calendar_today_rounded,
+                size: AppIconSizes.xs,
                 color: accentColor,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  label,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: accentColor,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 10,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            mainDate,
+            textDirection: textDirection,
+            textAlign: TextAlign.center,
+            style: textTheme.titleSmall?.copyWith(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w900,
+              height: 1.05,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (year.isNotEmpty) ...[
+            const SizedBox(height: 1),
+            Text(
+              year,
+              textDirection: textDirection,
+              textAlign: TextAlign.center,
+              style: textTheme.labelSmall?.copyWith(
+                color: tokens.textSecondary,
                 fontWeight: FontWeight.w700,
                 fontSize: 10,
+                height: 1.1,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-
-        // Large day number
-        Text(
-          dayNumber,
-          textDirection: textDir,
-          textAlign: textAlign,
-          style: textTheme.headlineSmall?.copyWith(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.w900,
-            height: 1.0,
-          ),
-        ),
-        const SizedBox(height: 2),
-
-        // Month + year
-        Text(
-          monthYear,
-          textDirection: textDir,
-          textAlign: textAlign,
-          style: textTheme.labelSmall?.copyWith(
-            color: tokens.textSecondary,
-            fontWeight: FontWeight.w600,
-            fontSize: 10,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-
-        // Weekday name (skip if empty)
-        if (weekday.isNotEmpty) ...[
-          const SizedBox(height: 1),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             weekday,
-            textDirection: textDir,
-            textAlign: textAlign,
+            textAlign: TextAlign.center,
             style: textTheme.labelSmall?.copyWith(
               color: tokens.textMuted,
               fontSize: 9,
+              height: 1.1,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
-      ],
+      ),
     );
   }
 }
 
-// ─── Vertical divider ─────────────────────────────────────────────────────────
-
 class _ColumnDivider extends StatelessWidget {
-  const _ColumnDivider({required this.color});
-
-  final Color color;
+  const _ColumnDivider();
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
     return Container(
       width: 1,
-      height: 56,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      color: color,
+      height: 62,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      color: tokens.dividerColor.withValues(alpha: 0.52),
     );
   }
 }
