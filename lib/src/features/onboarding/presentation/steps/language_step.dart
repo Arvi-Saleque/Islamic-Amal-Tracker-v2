@@ -18,18 +18,26 @@ class LanguageStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return ListView(
       children: [
-        OnboardingChoiceCard(
-          icon: Icons.language_rounded,
-          title: l10n.onboardingUseSystemLanguage,
-          description: l10n.onboardingUseSystemLanguageDescription,
-          selected: selectedLocaleCode == null,
-          onTap: () => onSelected(null),
-          accent: tokens.infoColor,
+        Text(
+          l10n.onboardingLanguageTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w900,
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.onboardingLanguageSubtitle,
+          style: textTheme.bodyMedium?.copyWith(
+            color: tokens.textSecondary,
+            height: AppLineHeights.normal,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
         OnboardingChoiceCard(
           icon: Icons.translate_rounded,
           title: l10n.onboardingEnglish,
@@ -40,7 +48,7 @@ class LanguageStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         OnboardingChoiceCard(
-          icon: Icons.translate_rounded,
+          icon: Icons.language_rounded,
           title: l10n.onboardingBangla,
           description: l10n.onboardingBanglaDescription,
           selected: selectedLocaleCode == 'bn',

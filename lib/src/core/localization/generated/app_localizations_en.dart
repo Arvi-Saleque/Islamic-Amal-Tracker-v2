@@ -234,6 +234,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingStepFinish => 'Finish';
 
   @override
+  String get onboardingLanguageTitle => 'Choose your language';
+
+  @override
+  String get onboardingLanguageSubtitle =>
+      'You can change this later from Settings.';
+
+  @override
   String get onboardingUseSystemLanguage => 'Use system language';
 
   @override
@@ -248,7 +255,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use English for the app interface.';
 
   @override
-  String get onboardingBangla => 'Bangla';
+  String get onboardingBangla => 'বাংলা';
 
   @override
   String get onboardingBanglaDescription => 'Use Bangla for the app interface.';

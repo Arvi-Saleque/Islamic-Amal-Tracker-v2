@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/presentation/prayer_time_settings_panel.dart';
@@ -28,6 +29,7 @@ class OnboardingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
+    final selectedLocale = ref.watch(localeControllerProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final accent = state.currentStep.accent(tokens);
@@ -41,7 +43,12 @@ class OnboardingScreen extends ConsumerWidget {
         duration: const Duration(milliseconds: 220),
         child: KeyedSubtree(
           key: ValueKey(state.currentStep),
-          child: _stepBody(context, state.currentStep, ref),
+          child: _stepBody(
+            context,
+            state.currentStep,
+            ref,
+            selectedLocale?.languageCode ?? state.selectedLocaleCode,
+          ),
         ),
       ),
       actions: Column(
@@ -78,14 +85,19 @@ class OnboardingScreen extends ConsumerWidget {
     );
   }
 
-  Widget _stepBody(BuildContext context, OnboardingStep step, WidgetRef ref) {
+  Widget _stepBody(
+    BuildContext context,
+    OnboardingStep step,
+    WidgetRef ref,
+    String? selectedLocaleCode,
+  ) {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
 
     return switch (step) {
       OnboardingStep.welcome => const WelcomeStep(),
       OnboardingStep.language => LanguageStep(
-        selectedLocaleCode: state.selectedLocaleCode,
+        selectedLocaleCode: selectedLocaleCode,
         onSelected: controller.selectLanguage,
       ),
       OnboardingStep.theme => ThemeStep(

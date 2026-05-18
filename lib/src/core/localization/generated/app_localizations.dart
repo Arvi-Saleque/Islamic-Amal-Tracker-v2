@@ -486,6 +486,18 @@ abstract class AppLocalizations {
   /// **'Finish'**
   String get onboardingStepFinish;
 
+  /// No description provided for @onboardingLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboardingLanguageTitle;
+
+  /// No description provided for @onboardingLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later from Settings.'**
+  String get onboardingLanguageSubtitle;
+
   /// No description provided for @onboardingUseSystemLanguage.
   ///
   /// In en, this message translates to:
@@ -513,7 +525,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBangla.
   ///
   /// In en, this message translates to:
-  /// **'Bangla'**
+  /// **'বাংলা'**
   String get onboardingBangla;
 
   /// No description provided for @onboardingBanglaDescription.

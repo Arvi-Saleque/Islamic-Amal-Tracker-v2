@@ -234,6 +234,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingStepFinish => 'শেষ';
 
   @override
+  String get onboardingLanguageTitle => 'আপনার ভাষা বেছে নিন';
+
+  @override
+  String get onboardingLanguageSubtitle =>
+      'পরে সেটিংস থেকে এটি পরিবর্তন করতে পারবেন।';
+
+  @override
   String get onboardingUseSystemLanguage => 'সিস্টেম ভাষা ব্যবহার করুন';
 
   @override

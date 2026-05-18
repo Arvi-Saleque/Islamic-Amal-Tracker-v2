@@ -122,6 +122,8 @@
   "onboardingStepSetupMode": "সেটআপ মোড",
   "onboardingStepNotifications": "রিমাইন্ডার",
   "onboardingStepFinish": "শেষ",
+  "onboardingLanguageTitle": "আপনার ভাষা বেছে নিন",
+  "onboardingLanguageSubtitle": "পরে সেটিংস থেকে এটি পরিবর্তন করতে পারবেন।",
   "onboardingUseSystemLanguage": "সিস্টেম ভাষা ব্যবহার করুন",
   "onboardingUseSystemLanguageDescription": "অ্যাপ চালুর সময় ডিভাইসের ভাষা অনুসরণ করুন।",
   "onboardingEnglish": "ইংরেজি",
