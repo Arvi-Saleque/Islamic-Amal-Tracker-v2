@@ -142,3 +142,43 @@ class HomeDhikrSummary {
 
   bool get allItemsCompleted => totalItems > 0 && completedItems == totalItems;
 }
+
+// ─── Aggregated Home view model ───────────────────────────────────────────────
+
+/// Combines all home dashboard data into a single, typed object so that
+/// widgets and the hero card can watch one provider instead of five.
+class HomeViewModel {
+  const HomeViewModel({
+    required this.dateData,
+    required this.insightText,
+    required this.currentStreak,
+    required this.overallProgress,
+    required this.completedTargets,
+    required this.totalTargets,
+    required this.prayerSummary,
+    required this.amalSummary,
+    required this.dhikrSummary,
+    required this.readingCount,
+    required this.reflectionCount,
+  });
+
+  final HomeDateData dateData;
+  final String insightText;
+  final int currentStreak;
+
+  /// 0.0–1.0, averaged across Prayer / Amal / Dhikr that have targets.
+  final double overallProgress;
+
+  /// Sum of completed prayers + amal items (used for the hero card label).
+  final int completedTargets;
+
+  /// Sum of total prayers + amal items.
+  final int totalTargets;
+
+  final HomePrayerSummary prayerSummary;
+  final HomeAmalSummary amalSummary;
+  final HomeDhikrSummary dhikrSummary;
+
+  final int readingCount;
+  final int reflectionCount;
+}

@@ -7,6 +7,8 @@ import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 import '../../../stats/data/stats_repository_provider.dart';
 import '../../presentation/providers/today_dashboard_providers.dart';
 import '../models/home_dashboard_data.dart';
+import 'home_date_provider.dart';
+import 'home_insight_provider.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
@@ -217,6 +219,61 @@ final homeOverallProgressProvider = Provider<double>((ref) {
   });
   return (completed, total);
 }
+
+// ─── Aggregated Home view model ───────────────────────────────────────────────
+
+/// Combines Prayer, Amal, Dhikr, streak, date and insight into one
+/// [AsyncValue<HomeViewModel>] so widgets can watch a single provider.
+final homeViewModelProvider = Provider<AsyncValue<HomeViewModel>>((ref) {
+  final prayerAsync = ref.watch(homePrayerSummaryProvider);
+  final amalAsync = ref.watch(homeAmalSummaryProvider);
+  final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
+  final streakAsync = ref.watch(homeStreakProvider);
+  final dateData = ref.watch(homeDateProvider);
+  final insight = ref.watch(homeInsightProvider);
+
+  if (prayerAsync.isLoading || amalAsync.isLoading || dhikrAsync.isLoading) {
+    return const AsyncValue.loading();
+  }
+  if (prayerAsync.hasError) {
+    return AsyncValue.error(prayerAsync.error!, prayerAsync.stackTrace!);
+  }
+  if (amalAsync.hasError) {
+    return AsyncValue.error(amalAsync.error!, amalAsync.stackTrace!);
+  }
+  if (dhikrAsync.hasError) {
+    return AsyncValue.error(dhikrAsync.error!, dhikrAsync.stackTrace!);
+  }
+
+  final prayer = prayerAsync.requireValue;
+  final amal = amalAsync.requireValue;
+  final dhikr = dhikrAsync.requireValue;
+  final streak = streakAsync.asData?.value ?? 0;
+
+  final progresses = <double>[];
+  if (prayer.total > 0) progresses.add(prayer.progress);
+  if (amal.total > 0) progresses.add(amal.progress);
+  if (dhikr.totalCount > 0) progresses.add(dhikr.progress);
+  final overallProgress = progresses.isEmpty
+      ? 0.0
+      : progresses.fold(0.0, (s, x) => s + x) / progresses.length;
+
+  return AsyncValue.data(
+    HomeViewModel(
+      dateData: dateData,
+      insightText: insight.text,
+      currentStreak: streak,
+      overallProgress: overallProgress,
+      completedTargets: prayer.completed + amal.completed,
+      totalTargets: prayer.total + amal.total,
+      prayerSummary: prayer,
+      amalSummary: amal,
+      dhikrSummary: dhikr,
+      readingCount: 0,
+      reflectionCount: 0,
+    ),
+  );
+});
 
 // ─── Streak (consecutive active days) ────────────────────────────────────────
 
