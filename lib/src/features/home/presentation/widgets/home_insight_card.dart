@@ -38,11 +38,12 @@ class HomeInsightCard extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: IntrinsicHeight(
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Premium left accent bar
+            // Left accent bar
             Container(
               width: 3,
+              height: 48,
               decoration: BoxDecoration(
                 color: tokens.reportsAccent,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -50,7 +51,7 @@ class HomeInsightCard extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Icon(
-              Icons.lightbulb_outline,
+              Icons.format_quote_rounded,
               size: 28,
               color: tokens.reportsAccent,
             ),
@@ -81,6 +82,12 @@ class HomeInsightCard extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(
+              Icons.eco_outlined,
+              size: AppIconSizes.lg,
+              color: tokens.successColor,
             ),
           ],
         ),

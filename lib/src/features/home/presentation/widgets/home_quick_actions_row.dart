@@ -5,8 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import 'home_section_header.dart';
 
-/// Horizontally scrollable row of premium square action chips for fast
-/// navigation to the main app sections.
+/// Horizontally scrollable row of pill action chips for fast navigation.
 class HomeQuickActionsRow extends StatelessWidget {
   const HomeQuickActionsRow({super.key});
 
@@ -19,7 +18,7 @@ class HomeQuickActionsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
-          icon: Icons.bolt_outlined,
+          icon: Icons.bolt_rounded,
           label: l10n.homeQuickActionsTitle,
           accent: tokens.textMuted,
         ),
@@ -30,46 +29,46 @@ class HomeQuickActionsRow extends StatelessWidget {
           clipBehavior: Clip.none,
           child: Row(
             children: [
-              _ActionChip(
-                icon: Icons.mosque_outlined,
-                label: l10n.prayer,
-                accent: tokens.prayerAccent,
-                onTap: () => context.go('/prayer'),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _ActionChip(
-                icon: Icons.checklist_rounded,
-                label: l10n.amal,
-                accent: tokens.amalAccent,
-                onTap: () => context.go('/amal'),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _ActionChip(
-                icon: Icons.repeat_rounded,
-                label: l10n.dhikr,
-                accent: tokens.dhikrAccent,
-                onTap: () => context.go('/dhikr'),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _ActionChip(
-                icon: Icons.auto_stories_outlined,
+              _PillChip(
+                emoji: '📖',
                 label: l10n.reading,
-                accent: tokens.readingAccent,
                 onTap: () => context.go('/reading'),
+                tokens: tokens,
               ),
               const SizedBox(width: AppSpacing.sm),
-              _ActionChip(
-                icon: Icons.menu_book_outlined,
+              _PillChip(
+                emoji: '🤲',
                 label: l10n.dua,
-                accent: tokens.duaAccent,
                 onTap: () => context.go('/dua'),
+                tokens: tokens,
               ),
               const SizedBox(width: AppSpacing.sm),
-              _ActionChip(
-                icon: Icons.analytics_outlined,
+              _PillChip(
+                emoji: '📝',
+                label: l10n.reflection,
+                onTap: () => context.go('/reflection'),
+                tokens: tokens,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _PillChip(
+                emoji: '📊',
                 label: l10n.homeStatsShortcut,
-                accent: tokens.reportsAccent,
                 onTap: () => context.go('/stats'),
+                tokens: tokens,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _PillChip(
+                emoji: '🕌',
+                label: l10n.prayer,
+                onTap: () => context.go('/prayer'),
+                tokens: tokens,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _PillChip(
+                emoji: '☑️',
+                label: l10n.amal,
+                onTap: () => context.go('/amal'),
+                tokens: tokens,
               ),
             ],
           ),
@@ -79,57 +78,53 @@ class HomeQuickActionsRow extends StatelessWidget {
   }
 }
 
-class _ActionChip extends StatelessWidget {
-  const _ActionChip({
-    required this.icon,
+class _PillChip extends StatelessWidget {
+  const _PillChip({
+    required this.emoji,
     required this.label,
-    required this.accent,
     required this.onTap,
+    required this.tokens,
   });
 
-  final IconData icon;
+  final String emoji;
   final String label;
-  final Color accent;
   final VoidCallback onTap;
+  final AppThemeTokens tokens;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.pill);
 
-    // DecoratedBox provides the visual card shell (background, border, shadow).
-    // Material + InkWell layered on top deliver the ripple splash effect.
-    final chipShell = DecoratedBox(
+    final shell = DecoratedBox(
       decoration: BoxDecoration(
-        color: tokens.cardBackgroundSoft,
+        color: tokens.homeChipBackground,
         borderRadius: radius,
-        border: Border.all(color: tokens.dividerColor),
+        border: Border.all(color: tokens.borderColor),
         boxShadow: [
           BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: 0.06),
-            blurRadius: 6,
+            color: tokens.shadowColor.withValues(alpha: 0.04),
+            blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: SizedBox(
-        width: 72,
-        height: 72,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 24, color: accent),
-            const SizedBox(height: AppSpacing.xs),
+            Text(emoji, style: const TextStyle(fontSize: 16)),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               label,
-              style: textTheme.labelSmall?.copyWith(
+              style: textTheme.labelMedium?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -139,7 +134,7 @@ class _ActionChip extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       borderRadius: radius,
-      child: InkWell(borderRadius: radius, onTap: onTap, child: chipShell),
+      child: InkWell(borderRadius: radius, onTap: onTap, child: shell),
     );
   }
 }
