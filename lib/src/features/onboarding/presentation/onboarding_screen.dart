@@ -5,128 +5,119 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/presentation/prayer_time_settings_panel.dart';
-import '../data/onboarding_repository.dart';
+import 'models/onboarding_mode.dart';
+import 'models/onboarding_step.dart';
+import 'providers/onboarding_controller.dart';
+import 'steps/finish_step.dart';
+import 'steps/language_step.dart';
+import 'steps/location_step.dart';
+import 'steps/notification_step.dart';
+import 'steps/prayer_rules_step.dart';
+import 'steps/setup_mode_step.dart';
+import 'steps/theme_step.dart';
+import 'steps/welcome_step.dart';
+import 'widgets/onboarding_page_scaffold.dart';
+import 'widgets/onboarding_primary_button.dart';
+import 'widgets/onboarding_progress_header.dart';
+import 'widgets/onboarding_secondary_button.dart';
 
-class OnboardingScreen extends ConsumerStatefulWidget {
+class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
 
   @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(onboardingControllerProvider);
+    final controller = ref.read(onboardingControllerProvider.notifier);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final pages = [
-      _OnboardingPageData(
-        icon: Icons.auto_awesome_rounded,
-        title: l10n.onboardingWelcomeTitle,
-        description: l10n.onboardingWelcomeDescription,
-        accent: tokens.primaryAccent,
-      ),
-      _OnboardingPageData(
-        icon: Icons.lock_outline_rounded,
-        title: l10n.onboardingPrivateTitle,
-        description: l10n.onboardingPrivateDescription,
-        accent: tokens.reflectionAccent,
-      ),
-      _OnboardingPageData(
-        icon: Icons.location_on_outlined,
-        title: l10n.onboardingPrayerTimesTitle,
-        description: l10n.onboardingPrayerTimesDescription,
-        accent: tokens.prayerAccent,
-      ),
-      _OnboardingPageData(
-        icon: Icons.checklist_rounded,
-        title: l10n.onboardingReadyTitle,
-        description: l10n.onboardingReadyDescription,
-        accent: tokens.amalAccent,
-      ),
-    ];
-    final isLastPage = _currentPage == pages.length - 1;
+    final accent = state.currentStep.accent(tokens);
 
-    return PremiumPageScaffold(
-      bottomPadding: AppSpacing.xl,
-      child: Column(
+    return OnboardingPageScaffold(
+      header: OnboardingProgressHeader(
+        currentStep: state.currentStep,
+        steps: OnboardingController.steps,
+      ),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: KeyedSubtree(
+          key: ValueKey(state.currentStep),
+          child: _stepBody(context, state.currentStep, ref),
+        ),
+      ),
+      actions: Column(
         children: [
-          Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: pages.length,
-              onPageChanged: (index) {
-                setState(() => _currentPage = index);
-              },
-              itemBuilder: (context, index) {
-                return _OnboardingPage(data: pages[index]);
-              },
+          OnboardingPrimaryButton(
+            label: state.currentStep == OnboardingStep.welcome
+                ? l10n.onboardingGetStarted
+                : state.currentStep == OnboardingStep.finish
+                ? l10n.onboardingStartTracking
+                : l10n.onboardingNext,
+            icon: state.currentStep == OnboardingStep.finish
+                ? Icons.check_rounded
+                : Icons.arrow_forward_rounded,
+            accent: accent,
+            onPressed: state.saving
+                ? null
+                : state.currentStep == OnboardingStep.finish
+                ? () => controller.complete()
+                : controller.next,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (state.currentStep == OnboardingStep.welcome)
+            OnboardingSecondaryButton(
+              label: l10n.onboardingContinueManually,
+              onPressed: () => controller.complete(mode: OnboardingMode.manual),
+            )
+          else
+            OnboardingSecondaryButton(
+              label: l10n.onboardingBack,
+              onPressed: controller.previous,
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _OnboardingDots(
-            count: pages.length,
-            selectedIndex: _currentPage,
-            accent: pages[_currentPage].accent,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              if (_currentPage == 2)
-                PremiumPillButton(
-                  label: l10n.onboardingSetLocation,
-                  leadingIcon: Icons.my_location_rounded,
-                  accentColor: tokens.prayerAccent,
-                  onPressed: _showPrayerSettings,
-                ),
-              PremiumPillButton(
-                label: isLastPage
-                    ? l10n.onboardingStartTracking
-                    : l10n.onboardingNext,
-                trailingIcon: isLastPage
-                    ? Icons.check_rounded
-                    : Icons.arrow_forward_rounded,
-                accentColor: pages[_currentPage].accent,
-                onPressed: isLastPage ? _completeOnboarding : _nextPage,
-              ),
-              if (!isLastPage)
-                TextButton(
-                  onPressed: _completeOnboarding,
-                  child: Text(l10n.onboardingSkipForNow),
-                ),
-            ],
-          ),
         ],
       ),
     );
   }
 
-  void _nextPage() {
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
-    );
+  Widget _stepBody(BuildContext context, OnboardingStep step, WidgetRef ref) {
+    final state = ref.watch(onboardingControllerProvider);
+    final controller = ref.read(onboardingControllerProvider.notifier);
+
+    return switch (step) {
+      OnboardingStep.welcome => const WelcomeStep(),
+      OnboardingStep.language => LanguageStep(
+        selectedLocaleCode: state.selectedLocaleCode,
+        onSelected: controller.selectLanguage,
+      ),
+      OnboardingStep.theme => ThemeStep(
+        selectedTheme: state.selectedTheme,
+        onSelected: controller.selectTheme,
+      ),
+      OnboardingStep.location => LocationStep(
+        selectedMode: state.prayerSetupMode,
+        onSelected: controller.selectPrayerSetupMode,
+        onOpenPrayerSettings: () => _showPrayerSettings(context),
+      ),
+      OnboardingStep.prayerRules => PrayerRulesStep(
+        onOpenPrayerSettings: () => _showPrayerSettings(context),
+      ),
+      OnboardingStep.setupMode => SetupModeStep(
+        selectedMode: state.mode,
+        selectedPreset: state.starterPreset,
+        onModeSelected: controller.selectMode,
+        onPresetSelected: controller.selectStarterPreset,
+      ),
+      OnboardingStep.notifications => NotificationStep(
+        notificationsEnabled: state.notificationsEnabled,
+        onChanged: controller.setNotificationsEnabled,
+      ),
+      OnboardingStep.finish => const FinishStep(),
+    };
   }
 
-  Future<void> _completeOnboarding() {
-    return ref.read(onboardingRepositoryProvider).setCompleted(true);
-  }
-
-  void _showPrayerSettings() {
+  void _showPrayerSettings(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -149,101 +140,4 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
     );
   }
-}
-
-class _OnboardingPage extends StatelessWidget {
-  const _OnboardingPage({required this.data});
-
-  final _OnboardingPageData data;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Center(
-      child: PremiumCard(
-        accent: data.accent,
-        glow: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            PremiumRoundIconBadge(
-              icon: data.icon,
-              accent: data.accent,
-              size: AppIconSizes.summary,
-              iconSize: AppIconSizes.lg,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              data.title,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineSmall?.copyWith(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              data.description,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMedium?.copyWith(
-                color: tokens.textSecondary,
-                height: AppLineHeights.relaxed,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OnboardingDots extends StatelessWidget {
-  const _OnboardingDots({
-    required this.count,
-    required this.selectedIndex,
-    required this.accent,
-  });
-
-  final int count;
-  final int selectedIndex;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var index = 0; index < count; index++) ...[
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: selectedIndex == index ? 22 : 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: selectedIndex == index ? accent : tokens.dividerColor,
-              borderRadius: BorderRadius.circular(tokens.pillRadius),
-            ),
-          ),
-          if (index < count - 1) const SizedBox(width: AppSpacing.xs),
-        ],
-      ],
-    );
-  }
-}
-
-class _OnboardingPageData {
-  const _OnboardingPageData({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.accent,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final Color accent;
 }

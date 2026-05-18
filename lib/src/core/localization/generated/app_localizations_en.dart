@@ -150,6 +150,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up a calm, private space for prayer, daily amal, dhikr, reading, dua, and reflection.';
 
   @override
+  String get onboardingWelcomeSubtitle =>
+      'Build your daily prayer, dhikr, reading and amal routine with clarity.';
+
+  @override
   String get onboardingPrivateTitle => 'Your data stays local';
 
   @override
@@ -174,6 +178,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingNext => 'Next';
 
   @override
+  String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get onboardingContinueManually => 'Continue manually';
+
+  @override
   String get onboardingSkipForNow => 'Skip for now';
 
   @override
@@ -195,6 +208,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetOnboardingDone => 'Onboarding has been reset.';
+
+  @override
+  String get onboardingStepWelcome => 'Welcome';
+
+  @override
+  String get onboardingStepLanguage => 'Language';
+
+  @override
+  String get onboardingStepTheme => 'Theme';
+
+  @override
+  String get onboardingStepLocation => 'Location';
+
+  @override
+  String get onboardingStepPrayerRules => 'Prayer rules';
+
+  @override
+  String get onboardingStepSetupMode => 'Setup mode';
+
+  @override
+  String get onboardingStepNotifications => 'Notifications';
+
+  @override
+  String get onboardingStepFinish => 'Finish';
+
+  @override
+  String get onboardingUseSystemLanguage => 'Use system language';
+
+  @override
+  String get onboardingUseSystemLanguageDescription =>
+      'Follow your device language when the app starts.';
+
+  @override
+  String get onboardingEnglish => 'English';
+
+  @override
+  String get onboardingEnglishDescription =>
+      'Use English for the app interface.';
+
+  @override
+  String get onboardingBangla => 'Bangla';
+
+  @override
+  String get onboardingBanglaDescription => 'Use Bangla for the app interface.';
+
+  @override
+  String get onboardingThemeChoiceDescription =>
+      'Preview the app with this calm visual mood.';
+
+  @override
+  String get onboardingUseCurrentLocation => 'Use current location';
+
+  @override
+  String get onboardingUseCurrentLocationDescription =>
+      'Grant permission and save your real location for prayer times.';
+
+  @override
+  String get onboardingManualLocation => 'Set location manually';
+
+  @override
+  String get onboardingManualLocationDescription =>
+      'Enter coordinates yourself without using device location.';
+
+  @override
+  String get onboardingSkipLocation => 'Skip location';
+
+  @override
+  String get onboardingSkipLocationDescription =>
+      'No location will be saved. Prayer times can be configured later.';
+
+  @override
+  String get onboardingPrayerRulesTitle => 'Choose prayer calculation rules';
+
+  @override
+  String get onboardingPrayerRulesDescription =>
+      'Review madhhab, calculation method, and high-latitude handling before prayer times are shown.';
+
+  @override
+  String get onboardingAdjustPrayerRules => 'Adjust prayer rules';
+
+  @override
+  String get onboardingManualMode => 'Manual mode';
+
+  @override
+  String get onboardingManualModeDescription =>
+      'Start with an empty routine and build each tracker yourself.';
+
+  @override
+  String get onboardingPresetMode => 'Preset mode';
+
+  @override
+  String get onboardingPresetModeDescription =>
+      'Choose a gentle starter direction. Presets are not applied until you confirm them later.';
+
+  @override
+  String get onboardingPresetGentle => 'Gentle';
+
+  @override
+  String get onboardingPresetGentleDescription =>
+      'A light start for one or two daily habits.';
+
+  @override
+  String get onboardingPresetBalanced => 'Balanced';
+
+  @override
+  String get onboardingPresetBalancedDescription =>
+      'A measured routine across prayer, dhikr, reading, and amal.';
+
+  @override
+  String get onboardingPresetFocused => 'Focused';
+
+  @override
+  String get onboardingPresetFocusedDescription =>
+      'A stronger setup for users who already have a daily rhythm.';
+
+  @override
+  String get onboardingNotificationsTitle =>
+      'Reminders stay under your control';
+
+  @override
+  String get onboardingNotificationsDescription =>
+      'Enable reminders only when you want them. Prayer-relative reminders wait until prayer settings exist.';
+
+  @override
+  String get onboardingEnableNotifications => 'Prepare reminders';
+
+  @override
+  String get onboardingEnableNotificationsDescription =>
+      'Keep notification setup in mind for reminders you create later.';
+
+  @override
+  String get onboardingSkipNotifications => 'Skip reminders';
+
+  @override
+  String get onboardingSkipNotificationsDescription =>
+      'You can turn reminders on from any tracker when you need them.';
+
+  @override
+  String get onboardingFinishTitle => 'Your space is ready';
+
+  @override
+  String get onboardingFinishDescription =>
+      'Begin with one sincere action. The app will grow with your routine.';
+
+  @override
+  String get onboardingFinishSummaryPrivacy => 'Private tracking stays local.';
+
+  @override
+  String get onboardingFinishSummaryPrayerTimes =>
+      'Prayer times appear only after a real location is saved.';
+
+  @override
+  String get onboardingFinishSummaryRoutine =>
+      'Starter presets are optional and never forced.';
 
   @override
   String get foundationStatus => 'Foundation ready';

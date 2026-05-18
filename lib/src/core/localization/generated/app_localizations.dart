@@ -330,6 +330,12 @@ abstract class AppLocalizations {
   /// **'Set up a calm, private space for prayer, daily amal, dhikr, reading, dua, and reflection.'**
   String get onboardingWelcomeDescription;
 
+  /// No description provided for @onboardingWelcomeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build your daily prayer, dhikr, reading and amal routine with clarity.'**
+  String get onboardingWelcomeSubtitle;
+
   /// No description provided for @onboardingPrivateTitle.
   ///
   /// In en, this message translates to:
@@ -372,6 +378,24 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get onboardingNext;
 
+  /// No description provided for @onboardingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get onboardingBack;
+
+  /// No description provided for @onboardingGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// No description provided for @onboardingContinueManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue manually'**
+  String get onboardingContinueManually;
+
   /// No description provided for @onboardingSkipForNow.
   ///
   /// In en, this message translates to:
@@ -413,6 +437,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Onboarding has been reset.'**
   String get resetOnboardingDone;
+
+  /// No description provided for @onboardingStepWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get onboardingStepWelcome;
+
+  /// No description provided for @onboardingStepLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get onboardingStepLanguage;
+
+  /// No description provided for @onboardingStepTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get onboardingStepTheme;
+
+  /// No description provided for @onboardingStepLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get onboardingStepLocation;
+
+  /// No description provided for @onboardingStepPrayerRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer rules'**
+  String get onboardingStepPrayerRules;
+
+  /// No description provided for @onboardingStepSetupMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup mode'**
+  String get onboardingStepSetupMode;
+
+  /// No description provided for @onboardingStepNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get onboardingStepNotifications;
+
+  /// No description provided for @onboardingStepFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get onboardingStepFinish;
+
+  /// No description provided for @onboardingUseSystemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use system language'**
+  String get onboardingUseSystemLanguage;
+
+  /// No description provided for @onboardingUseSystemLanguageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your device language when the app starts.'**
+  String get onboardingUseSystemLanguageDescription;
+
+  /// No description provided for @onboardingEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get onboardingEnglish;
+
+  /// No description provided for @onboardingEnglishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use English for the app interface.'**
+  String get onboardingEnglishDescription;
+
+  /// No description provided for @onboardingBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get onboardingBangla;
+
+  /// No description provided for @onboardingBanglaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Bangla for the app interface.'**
+  String get onboardingBanglaDescription;
+
+  /// No description provided for @onboardingThemeChoiceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the app with this calm visual mood.'**
+  String get onboardingThemeChoiceDescription;
+
+  /// No description provided for @onboardingUseCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get onboardingUseCurrentLocation;
+
+  /// No description provided for @onboardingUseCurrentLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant permission and save your real location for prayer times.'**
+  String get onboardingUseCurrentLocationDescription;
+
+  /// No description provided for @onboardingManualLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set location manually'**
+  String get onboardingManualLocation;
+
+  /// No description provided for @onboardingManualLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coordinates yourself without using device location.'**
+  String get onboardingManualLocationDescription;
+
+  /// No description provided for @onboardingSkipLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip location'**
+  String get onboardingSkipLocation;
+
+  /// No description provided for @onboardingSkipLocationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No location will be saved. Prayer times can be configured later.'**
+  String get onboardingSkipLocationDescription;
+
+  /// No description provided for @onboardingPrayerRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose prayer calculation rules'**
+  String get onboardingPrayerRulesTitle;
+
+  /// No description provided for @onboardingPrayerRulesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review madhhab, calculation method, and high-latitude handling before prayer times are shown.'**
+  String get onboardingPrayerRulesDescription;
+
+  /// No description provided for @onboardingAdjustPrayerRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust prayer rules'**
+  String get onboardingAdjustPrayerRules;
+
+  /// No description provided for @onboardingManualMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual mode'**
+  String get onboardingManualMode;
+
+  /// No description provided for @onboardingManualModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with an empty routine and build each tracker yourself.'**
+  String get onboardingManualModeDescription;
+
+  /// No description provided for @onboardingPresetMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset mode'**
+  String get onboardingPresetMode;
+
+  /// No description provided for @onboardingPresetModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a gentle starter direction. Presets are not applied until you confirm them later.'**
+  String get onboardingPresetModeDescription;
+
+  /// No description provided for @onboardingPresetGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get onboardingPresetGentle;
+
+  /// No description provided for @onboardingPresetGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A light start for one or two daily habits.'**
+  String get onboardingPresetGentleDescription;
+
+  /// No description provided for @onboardingPresetBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get onboardingPresetBalanced;
+
+  /// No description provided for @onboardingPresetBalancedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A measured routine across prayer, dhikr, reading, and amal.'**
+  String get onboardingPresetBalancedDescription;
+
+  /// No description provided for @onboardingPresetFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get onboardingPresetFocused;
+
+  /// No description provided for @onboardingPresetFocusedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A stronger setup for users who already have a daily rhythm.'**
+  String get onboardingPresetFocusedDescription;
+
+  /// No description provided for @onboardingNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders stay under your control'**
+  String get onboardingNotificationsTitle;
+
+  /// No description provided for @onboardingNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable reminders only when you want them. Prayer-relative reminders wait until prayer settings exist.'**
+  String get onboardingNotificationsDescription;
+
+  /// No description provided for @onboardingEnableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare reminders'**
+  String get onboardingEnableNotifications;
+
+  /// No description provided for @onboardingEnableNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep notification setup in mind for reminders you create later.'**
+  String get onboardingEnableNotificationsDescription;
+
+  /// No description provided for @onboardingSkipNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip reminders'**
+  String get onboardingSkipNotifications;
+
+  /// No description provided for @onboardingSkipNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn reminders on from any tracker when you need them.'**
+  String get onboardingSkipNotificationsDescription;
+
+  /// No description provided for @onboardingFinishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your space is ready'**
+  String get onboardingFinishTitle;
+
+  /// No description provided for @onboardingFinishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin with one sincere action. The app will grow with your routine.'**
+  String get onboardingFinishDescription;
+
+  /// No description provided for @onboardingFinishSummaryPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Private tracking stays local.'**
+  String get onboardingFinishSummaryPrivacy;
+
+  /// No description provided for @onboardingFinishSummaryPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times appear only after a real location is saved.'**
+  String get onboardingFinishSummaryPrayerTimes;
+
+  /// No description provided for @onboardingFinishSummaryRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter presets are optional and never forced.'**
+  String get onboardingFinishSummaryRoutine;
 
   /// No description provided for @foundationStatus.
   ///

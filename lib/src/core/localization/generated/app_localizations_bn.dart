@@ -149,6 +149,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'নামাজ, দৈনিক আমল, যিকির, পাঠ, দোয়া ও প্রতিফলনের জন্য একটি শান্ত ও ব্যক্তিগত জায়গা তৈরি করুন।';
 
   @override
+  String get onboardingWelcomeSubtitle =>
+      'আপনার দৈনিক নামাজ, যিকির, পাঠ ও আমলের রুটিন স্বচ্ছভাবে গড়ে তুলুন।';
+
+  @override
   String get onboardingPrivateTitle => 'আপনার ডেটা লোকাল থাকে';
 
   @override
@@ -174,6 +178,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingNext => 'পরবর্তী';
 
   @override
+  String get onboardingBack => 'পেছনে';
+
+  @override
+  String get onboardingGetStarted => 'শুরু করুন';
+
+  @override
+  String get onboardingContinueManually => 'ম্যানুয়ালি চালিয়ে যান';
+
+  @override
   String get onboardingSkipForNow => 'এখন এড়িয়ে যান';
 
   @override
@@ -195,6 +208,161 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resetOnboardingDone => 'অনবোর্ডিং রিসেট করা হয়েছে।';
+
+  @override
+  String get onboardingStepWelcome => 'স্বাগতম';
+
+  @override
+  String get onboardingStepLanguage => 'ভাষা';
+
+  @override
+  String get onboardingStepTheme => 'থিম';
+
+  @override
+  String get onboardingStepLocation => 'লোকেশন';
+
+  @override
+  String get onboardingStepPrayerRules => 'নামাজের নিয়ম';
+
+  @override
+  String get onboardingStepSetupMode => 'সেটআপ মোড';
+
+  @override
+  String get onboardingStepNotifications => 'রিমাইন্ডার';
+
+  @override
+  String get onboardingStepFinish => 'শেষ';
+
+  @override
+  String get onboardingUseSystemLanguage => 'সিস্টেম ভাষা ব্যবহার করুন';
+
+  @override
+  String get onboardingUseSystemLanguageDescription =>
+      'অ্যাপ চালুর সময় ডিভাইসের ভাষা অনুসরণ করুন।';
+
+  @override
+  String get onboardingEnglish => 'ইংরেজি';
+
+  @override
+  String get onboardingEnglishDescription =>
+      'অ্যাপ ইন্টারফেসে ইংরেজি ব্যবহার করুন।';
+
+  @override
+  String get onboardingBangla => 'বাংলা';
+
+  @override
+  String get onboardingBanglaDescription =>
+      'অ্যাপ ইন্টারফেসে বাংলা ব্যবহার করুন।';
+
+  @override
+  String get onboardingThemeChoiceDescription =>
+      'এই শান্ত ভিজ্যুয়াল মুডে অ্যাপ প্রিভিউ করুন।';
+
+  @override
+  String get onboardingUseCurrentLocation => 'বর্তমান লোকেশন ব্যবহার করুন';
+
+  @override
+  String get onboardingUseCurrentLocationDescription =>
+      'পারমিশন দিয়ে নামাজের সময়ের জন্য বাস্তব লোকেশন সেভ করুন।';
+
+  @override
+  String get onboardingManualLocation => 'ম্যানুয়ালি লোকেশন সেট করুন';
+
+  @override
+  String get onboardingManualLocationDescription =>
+      'ডিভাইস লোকেশন ব্যবহার না করে নিজে কোঅর্ডিনেট দিন।';
+
+  @override
+  String get onboardingSkipLocation => 'লোকেশন এড়িয়ে যান';
+
+  @override
+  String get onboardingSkipLocationDescription =>
+      'কোনো লোকেশন সেভ হবে না। পরে নামাজের সময় কনফিগার করা যাবে।';
+
+  @override
+  String get onboardingPrayerRulesTitle => 'নামাজের হিসাবের নিয়ম বেছে নিন';
+
+  @override
+  String get onboardingPrayerRulesDescription =>
+      'নামাজের সময় দেখানোর আগে মাজহাব, হিসাব পদ্ধতি এবং high-latitude নিয়ম দেখে নিন।';
+
+  @override
+  String get onboardingAdjustPrayerRules => 'নামাজের নিয়ম ঠিক করুন';
+
+  @override
+  String get onboardingManualMode => 'ম্যানুয়াল মোড';
+
+  @override
+  String get onboardingManualModeDescription =>
+      'খালি রুটিন দিয়ে শুরু করুন এবং প্রতিটি ট্র্যাকার নিজে তৈরি করুন।';
+
+  @override
+  String get onboardingPresetMode => 'প্রিসেট মোড';
+
+  @override
+  String get onboardingPresetModeDescription =>
+      'একটি কোমল শুরু করার দিক বেছে নিন। পরে নিশ্চিত না করা পর্যন্ত প্রিসেট প্রয়োগ হবে না।';
+
+  @override
+  String get onboardingPresetGentle => 'কোমল';
+
+  @override
+  String get onboardingPresetGentleDescription =>
+      'এক বা দুইটি দৈনিক অভ্যাসের হালকা শুরু।';
+
+  @override
+  String get onboardingPresetBalanced => 'ভারসাম্যপূর্ণ';
+
+  @override
+  String get onboardingPresetBalancedDescription =>
+      'নামাজ, যিকির, পাঠ ও আমল জুড়ে মাপা রুটিন।';
+
+  @override
+  String get onboardingPresetFocused => 'ফোকাসড';
+
+  @override
+  String get onboardingPresetFocusedDescription =>
+      'যাদের আগে থেকেই দৈনিক ছন্দ আছে তাদের জন্য শক্তিশালী সেটআপ।';
+
+  @override
+  String get onboardingNotificationsTitle => 'রিমাইন্ডার আপনার নিয়ন্ত্রণে থাকে';
+
+  @override
+  String get onboardingNotificationsDescription =>
+      'শুধু প্রয়োজন হলে রিমাইন্ডার চালু করুন। নামাজ-সম্পর্কিত রিমাইন্ডার নামাজ সেটিংস না থাকা পর্যন্ত অপেক্ষা করবে।';
+
+  @override
+  String get onboardingEnableNotifications => 'রিমাইন্ডার প্রস্তুত রাখুন';
+
+  @override
+  String get onboardingEnableNotificationsDescription =>
+      'পরে তৈরি করা রিমাইন্ডারের জন্য নোটিফিকেশন সেটআপ মনে রাখুন।';
+
+  @override
+  String get onboardingSkipNotifications => 'রিমাইন্ডার এড়িয়ে যান';
+
+  @override
+  String get onboardingSkipNotificationsDescription =>
+      'যেকোনো ট্র্যাকার থেকে প্রয়োজন হলে রিমাইন্ডার চালু করতে পারবেন।';
+
+  @override
+  String get onboardingFinishTitle => 'আপনার জায়গা প্রস্তুত';
+
+  @override
+  String get onboardingFinishDescription =>
+      'একটি আন্তরিক কাজ দিয়ে শুরু করুন। অ্যাপ আপনার রুটিনের সাথে বাড়বে।';
+
+  @override
+  String get onboardingFinishSummaryPrivacy =>
+      'ব্যক্তিগত ট্র্যাকিং লোকাল থাকে।';
+
+  @override
+  String get onboardingFinishSummaryPrayerTimes =>
+      'বাস্তব লোকেশন সেভ করার পরই নামাজের সময় দেখাবে।';
+
+  @override
+  String get onboardingFinishSummaryRoutine =>
+      'স্টার্টার প্রিসেট ঐচ্ছিক এবং কখনো বাধ্যতামূলক নয়।';
 
   @override
   String get foundationStatus => 'ফাউন্ডেশন প্রস্তুত';

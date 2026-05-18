@@ -1,0 +1,52 @@
+import '../../../../core/theme/app_theme_preset.dart';
+import '../models/onboarding_mode.dart';
+import '../models/onboarding_prayer_setup_mode.dart';
+import '../models/onboarding_starter_preset.dart';
+import '../models/onboarding_step.dart';
+
+class OnboardingFormState {
+  const OnboardingFormState({
+    this.currentStep = OnboardingStep.welcome,
+    this.mode = OnboardingMode.guided,
+    this.selectedLocaleCode,
+    this.selectedTheme = AppThemePreset.minimalWhite,
+    this.prayerSetupMode = OnboardingPrayerSetupMode.skip,
+    this.starterPreset = OnboardingStarterPreset.gentle,
+    this.notificationsEnabled = false,
+    this.saving = false,
+  });
+
+  final OnboardingStep currentStep;
+  final OnboardingMode mode;
+  final String? selectedLocaleCode;
+  final AppThemePreset selectedTheme;
+  final OnboardingPrayerSetupMode prayerSetupMode;
+  final OnboardingStarterPreset starterPreset;
+  final bool notificationsEnabled;
+  final bool saving;
+
+  OnboardingFormState copyWith({
+    OnboardingStep? currentStep,
+    OnboardingMode? mode,
+    String? selectedLocaleCode,
+    bool clearLocale = false,
+    AppThemePreset? selectedTheme,
+    OnboardingPrayerSetupMode? prayerSetupMode,
+    OnboardingStarterPreset? starterPreset,
+    bool? notificationsEnabled,
+    bool? saving,
+  }) {
+    return OnboardingFormState(
+      currentStep: currentStep ?? this.currentStep,
+      mode: mode ?? this.mode,
+      selectedLocaleCode: clearLocale
+          ? null
+          : selectedLocaleCode ?? this.selectedLocaleCode,
+      selectedTheme: selectedTheme ?? this.selectedTheme,
+      prayerSetupMode: prayerSetupMode ?? this.prayerSetupMode,
+      starterPreset: starterPreset ?? this.starterPreset,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      saving: saving ?? this.saving,
+    );
+  }
+}
