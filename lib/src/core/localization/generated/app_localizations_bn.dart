@@ -294,6 +294,41 @@ class AppLocalizationsBn extends AppLocalizations {
       'কোনো লোকেশন সেভ হবে না। পরে নামাজের সময় কনফিগার করা যাবে।';
 
   @override
+  String get onboardingLocationTitle => 'নামাজের সময়ের লোকেশন সেট করুন';
+
+  @override
+  String get onboardingLocationBoldMessage =>
+      'শুধু সঠিক স্থানীয় নামাজের সময় হিসাব করার জন্য আপনার লোকেশন প্রয়োজন।';
+
+  @override
+  String get onboardingLocationTrackingInfo =>
+      'দৈনিক আমল, যিকির, পাঠ, দোয়া বা রিফ্লেকশন ট্র্যাক করার জন্য আমল ট্র্যাকার আপনার লোকেশন প্রয়োজন করে না। এই ফিচারগুলো লোকেশন ছাড়াই পুরোপুরি কাজ করে।';
+
+  @override
+  String get onboardingLocationDisabledWarning =>
+      'লোকেশন চালু না থাকলে, আপনি লোকেশন সেট না করা পর্যন্ত নামাজের সময় এবং নামাজ-সময়ভিত্তিক রিমাইন্ডার বন্ধ থাকবে।';
+
+  @override
+  String get onboardingLocationSuccess => 'লোকেশন সফলভাবে সেট হয়েছে।';
+
+  @override
+  String get onboardingLocationDeniedManual =>
+      'লোকেশন চালু করা হয়নি। তবুও আপনি অ্যাপটি ম্যানুয়ালি ব্যবহার করতে পারবেন।';
+
+  @override
+  String get onboardingLocationTryAgain => 'আবার চেষ্টা করুন';
+
+  @override
+  String get onboardingManualLocationHelper =>
+      'লোকেশন পারমিশন না থাকলে আপনি ম্যানুয়ালি কোঅর্ডিনেট দিতে পারেন।';
+
+  @override
+  String get onboardingLocationNameLabel => 'শহর / এলাকার নাম';
+
+  @override
+  String get onboardingSaveManualLocation => 'লোকেশন সেভ করুন';
+
+  @override
   String get onboardingPrayerRulesTitle => 'নামাজের হিসাবের নিয়ম বেছে নিন';
 
   @override

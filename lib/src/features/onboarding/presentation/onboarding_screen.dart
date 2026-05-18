@@ -111,7 +111,6 @@ class OnboardingScreen extends ConsumerWidget {
       OnboardingStep.location => LocationStep(
         selectedMode: state.prayerSetupMode,
         onSelected: controller.selectPrayerSetupMode,
-        onOpenPrayerSettings: () => _showPrayerSettings(context),
       ),
       OnboardingStep.prayerRules => PrayerRulesStep(
         onOpenPrayerSettings: () => _showPrayerSettings(context),

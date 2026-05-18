@@ -588,6 +588,66 @@ abstract class AppLocalizations {
   /// **'No location will be saved. Prayer times can be configured later.'**
   String get onboardingSkipLocationDescription;
 
+  /// No description provided for @onboardingLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your prayer time location'**
+  String get onboardingLocationTitle;
+
+  /// No description provided for @onboardingLocationBoldMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is needed only to calculate accurate local prayer times.'**
+  String get onboardingLocationBoldMessage;
+
+  /// No description provided for @onboardingLocationTrackingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Tracker does not need your location for daily amal, dhikr, reading, dua or reflection tracking. These features work fully without location.'**
+  String get onboardingLocationTrackingInfo;
+
+  /// No description provided for @onboardingLocationDisabledWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If location is not turned on, prayer times and prayer-time-based reminders will stay disabled until you set a location.'**
+  String get onboardingLocationDisabledWarning;
+
+  /// No description provided for @onboardingLocationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Location set successfully.'**
+  String get onboardingLocationSuccess;
+
+  /// No description provided for @onboardingLocationDeniedManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Location was not enabled. You can still use the app manually.'**
+  String get onboardingLocationDeniedManual;
+
+  /// No description provided for @onboardingLocationTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get onboardingLocationTryAgain;
+
+  /// No description provided for @onboardingManualLocationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'You can enter coordinates manually if location permission is not available.'**
+  String get onboardingManualLocationHelper;
+
+  /// No description provided for @onboardingLocationNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City / area name'**
+  String get onboardingLocationNameLabel;
+
+  /// No description provided for @onboardingSaveManualLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Save location'**
+  String get onboardingSaveManualLocation;
+
   /// No description provided for @onboardingPrayerRulesTitle.
   ///
   /// In en, this message translates to:

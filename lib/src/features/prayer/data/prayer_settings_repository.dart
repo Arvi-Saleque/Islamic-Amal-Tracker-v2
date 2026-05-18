@@ -99,6 +99,33 @@ class PrayerSettingsRepository {
       }
     });
   }
+
+  Future<void> savePrayerLocation({
+    required double latitude,
+    required double longitude,
+    required String locationLabel,
+  }) async {
+    final now = DateTime.now();
+    final values = <String, String>{
+      _latitudeKey: '$latitude',
+      _longitudeKey: '$longitude',
+      _locationLabelKey: locationLabel.trim(),
+    };
+
+    await _database.batch((batch) {
+      for (final entry in values.entries) {
+        batch.insert(
+          _database.appSettings,
+          AppSettingsCompanion.insert(
+            key: entry.key,
+            value: entry.value,
+            updatedAt: now,
+          ),
+          mode: InsertMode.insertOrReplace,
+        );
+      }
+    });
+  }
 }
 
 PrayerTimeSettings _prayerTimeSettingsFromRows(List<AppSetting> rows) {

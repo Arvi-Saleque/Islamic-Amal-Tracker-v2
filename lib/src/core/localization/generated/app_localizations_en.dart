@@ -293,6 +293,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'No location will be saved. Prayer times can be configured later.';
 
   @override
+  String get onboardingLocationTitle => 'Set your prayer time location';
+
+  @override
+  String get onboardingLocationBoldMessage =>
+      'Your location is needed only to calculate accurate local prayer times.';
+
+  @override
+  String get onboardingLocationTrackingInfo =>
+      'Amal Tracker does not need your location for daily amal, dhikr, reading, dua or reflection tracking. These features work fully without location.';
+
+  @override
+  String get onboardingLocationDisabledWarning =>
+      'If location is not turned on, prayer times and prayer-time-based reminders will stay disabled until you set a location.';
+
+  @override
+  String get onboardingLocationSuccess => 'Location set successfully.';
+
+  @override
+  String get onboardingLocationDeniedManual =>
+      'Location was not enabled. You can still use the app manually.';
+
+  @override
+  String get onboardingLocationTryAgain => 'Try again';
+
+  @override
+  String get onboardingManualLocationHelper =>
+      'You can enter coordinates manually if location permission is not available.';
+
+  @override
+  String get onboardingLocationNameLabel => 'City / area name';
+
+  @override
+  String get onboardingSaveManualLocation => 'Save location';
+
+  @override
   String get onboardingPrayerRulesTitle => 'Choose prayer calculation rules';
 
   @override
