@@ -130,6 +130,8 @@
   "onboardingEnglishDescription": "Use English for the app interface.",
   "onboardingBangla": "বাংলা",
   "onboardingBanglaDescription": "Use Bangla for the app interface.",
+  "onboardingThemeTitle": "Choose your theme",
+  "onboardingThemeSubtitle": "Pick the look that feels calm and comfortable for daily use.",
   "onboardingThemeChoiceDescription": "Preview the app with this calm visual mood.",
   "onboardingUseCurrentLocation": "Use current location",
   "onboardingUseCurrentLocationDescription": "Grant permission and save your real location for prayer times.",

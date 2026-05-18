@@ -130,6 +130,8 @@
   "onboardingEnglishDescription": "অ্যাপ ইন্টারফেসে ইংরেজি ব্যবহার করুন।",
   "onboardingBangla": "বাংলা",
   "onboardingBanglaDescription": "অ্যাপ ইন্টারফেসে বাংলা ব্যবহার করুন।",
+  "onboardingThemeTitle": "আপনার থিম বেছে নিন",
+  "onboardingThemeSubtitle": "দৈনন্দিন ব্যবহারের জন্য যে রূপটি শান্ত ও আরামদায়ক লাগে সেটি বেছে নিন।",
   "onboardingThemeChoiceDescription": "এই শান্ত ভিজ্যুয়াল মুডে অ্যাপ প্রিভিউ করুন।",
   "onboardingUseCurrentLocation": "বর্তমান লোকেশন ব্যবহার করুন",
   "onboardingUseCurrentLocationDescription": "পারমিশন দিয়ে নামাজের সময়ের জন্য বাস্তব লোকেশন সেভ করুন।",

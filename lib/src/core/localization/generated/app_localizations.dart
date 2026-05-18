@@ -534,6 +534,18 @@ abstract class AppLocalizations {
   /// **'Use Bangla for the app interface.'**
   String get onboardingBanglaDescription;
 
+  /// No description provided for @onboardingThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your theme'**
+  String get onboardingThemeTitle;
+
+  /// No description provided for @onboardingThemeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the look that feels calm and comfortable for daily use.'**
+  String get onboardingThemeSubtitle;
+
   /// No description provided for @onboardingThemeChoiceDescription.
   ///
   /// In en, this message translates to:

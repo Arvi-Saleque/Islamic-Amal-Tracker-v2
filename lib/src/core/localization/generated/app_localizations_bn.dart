@@ -262,6 +262,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'অ্যাপ ইন্টারফেসে বাংলা ব্যবহার করুন।';
 
   @override
+  String get onboardingThemeTitle => 'আপনার থিম বেছে নিন';
+
+  @override
+  String get onboardingThemeSubtitle =>
+      'দৈনন্দিন ব্যবহারের জন্য যে রূপটি শান্ত ও আরামদায়ক লাগে সেটি বেছে নিন।';
+
+  @override
   String get onboardingThemeChoiceDescription =>
       'এই শান্ত ভিজ্যুয়াল মুডে অ্যাপ প্রিভিউ করুন।';
 

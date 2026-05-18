@@ -261,6 +261,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingBanglaDescription => 'Use Bangla for the app interface.';
 
   @override
+  String get onboardingThemeTitle => 'Choose your theme';
+
+  @override
+  String get onboardingThemeSubtitle =>
+      'Pick the look that feels calm and comfortable for daily use.';
+
+  @override
   String get onboardingThemeChoiceDescription =>
       'Preview the app with this calm visual mood.';
 

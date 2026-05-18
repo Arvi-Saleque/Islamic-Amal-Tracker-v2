@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/theme/theme_controller.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/presentation/prayer_time_settings_panel.dart';
 import 'models/onboarding_mode.dart';
@@ -30,6 +31,7 @@ class OnboardingScreen extends ConsumerWidget {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
     final selectedLocale = ref.watch(localeControllerProvider);
+    final selectedTheme = ref.watch(themeControllerProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final accent = state.currentStep.accent(tokens);
@@ -48,6 +50,7 @@ class OnboardingScreen extends ConsumerWidget {
             state.currentStep,
             ref,
             selectedLocale?.languageCode ?? state.selectedLocaleCode,
+            selectedTheme,
           ),
         ),
       ),
@@ -90,6 +93,7 @@ class OnboardingScreen extends ConsumerWidget {
     OnboardingStep step,
     WidgetRef ref,
     String? selectedLocaleCode,
+    AppThemePreset selectedTheme,
   ) {
     final state = ref.watch(onboardingControllerProvider);
     final controller = ref.read(onboardingControllerProvider.notifier);
@@ -101,7 +105,7 @@ class OnboardingScreen extends ConsumerWidget {
         onSelected: controller.selectLanguage,
       ),
       OnboardingStep.theme => ThemeStep(
-        selectedTheme: state.selectedTheme,
+        selectedTheme: selectedTheme,
         onSelected: controller.selectTheme,
       ),
       OnboardingStep.location => LocationStep(
