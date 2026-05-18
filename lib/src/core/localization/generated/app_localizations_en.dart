@@ -328,11 +328,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSaveManualLocation => 'Save location';
 
   @override
-  String get onboardingPrayerRulesTitle => 'Choose prayer calculation rules';
+  String get onboardingPrayerRulesTitle => 'Prayer time rules';
 
   @override
   String get onboardingPrayerRulesDescription =>
-      'Review madhhab, calculation method, and high-latitude handling before prayer times are shown.';
+      'These rules help calculate prayer times more accurately for your location.';
+
+  @override
+  String get onboardingPrayerRulesNoLocationInfo =>
+      'Prayer time rules are saved, but prayer times will appear after you set a location.';
+
+  @override
+  String get onboardingMadhhabSection => 'Madhhab';
+
+  @override
+  String get onboardingMadhhabHanafiDescription => 'Use Hanafi Asr timing.';
+
+  @override
+  String get onboardingMadhhabStandardDescription =>
+      'Use Shafi, Maliki, and Hanbali Asr timing.';
 
   @override
   String get onboardingAdjustPrayerRules => 'Adjust prayer rules';

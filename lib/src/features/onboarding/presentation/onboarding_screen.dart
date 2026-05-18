@@ -5,8 +5,6 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
-import '../../../shared/widgets/premium_widgets.dart';
-import '../../prayer/presentation/prayer_time_settings_panel.dart';
 import 'models/onboarding_mode.dart';
 import 'models/onboarding_step.dart';
 import 'providers/onboarding_controller.dart';
@@ -112,9 +110,7 @@ class OnboardingScreen extends ConsumerWidget {
         selectedMode: state.prayerSetupMode,
         onSelected: controller.selectPrayerSetupMode,
       ),
-      OnboardingStep.prayerRules => PrayerRulesStep(
-        onOpenPrayerSettings: () => _showPrayerSettings(context),
-      ),
+      OnboardingStep.prayerRules => const PrayerRulesStep(),
       OnboardingStep.setupMode => SetupModeStep(
         selectedMode: state.mode,
         selectedPreset: state.starterPreset,
@@ -127,32 +123,5 @@ class OnboardingScreen extends ConsumerWidget {
       ),
       OnboardingStep.finish => const FinishStep(),
     };
-  }
-
-  void _showPrayerSettings(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: tokens.cardBackground.withValues(alpha: 0),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.86,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          expand: false,
-          builder: (context, controller) {
-            return PremiumBottomSheet(
-              controller: controller,
-              title: l10n.prayerTimeSettingsTitle,
-              subtitle: l10n.onboardingLocationSheetSubtitle,
-              children: const [PrayerTimeSettingsPanel()],
-            );
-          },
-        );
-      },
-    );
   }
 }

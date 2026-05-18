@@ -651,14 +651,38 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPrayerRulesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose prayer calculation rules'**
+  /// **'Prayer time rules'**
   String get onboardingPrayerRulesTitle;
 
   /// No description provided for @onboardingPrayerRulesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Review madhhab, calculation method, and high-latitude handling before prayer times are shown.'**
+  /// **'These rules help calculate prayer times more accurately for your location.'**
   String get onboardingPrayerRulesDescription;
+
+  /// No description provided for @onboardingPrayerRulesNoLocationInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time rules are saved, but prayer times will appear after you set a location.'**
+  String get onboardingPrayerRulesNoLocationInfo;
+
+  /// No description provided for @onboardingMadhhabSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Madhhab'**
+  String get onboardingMadhhabSection;
+
+  /// No description provided for @onboardingMadhhabHanafiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Hanafi Asr timing.'**
+  String get onboardingMadhhabHanafiDescription;
+
+  /// No description provided for @onboardingMadhhabStandardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Shafi, Maliki, and Hanbali Asr timing.'**
+  String get onboardingMadhhabStandardDescription;
 
   /// No description provided for @onboardingAdjustPrayerRules.
   ///

@@ -1,34 +1,283 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../widgets/onboarding_info_card.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_time_models.dart';
+import '../widgets/onboarding_choice_card.dart';
 
-class PrayerRulesStep extends StatelessWidget {
-  const PrayerRulesStep({required this.onOpenPrayerSettings, super.key});
+class PrayerRulesStep extends ConsumerStatefulWidget {
+  const PrayerRulesStep({super.key});
 
-  final VoidCallback onOpenPrayerSettings;
+  @override
+  ConsumerState<PrayerRulesStep> createState() => _PrayerRulesStepState();
+}
+
+class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
+  PrayerCalculationMethod? _method;
+  PrayerMadhab? _madhab;
+  HighLatitudeRule? _highLatitudeRule;
+  bool? _jumuahTrackingEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = ref.watch(prayerTimeSettingsProvider);
+    final jumuahTracking = ref.watch(jumuahTrackingEnabledProvider);
+
+    return settings.when(
+      data: (value) {
+        _syncSettings(value);
+        final jumuahEnabled = jumuahTracking.value ?? false;
+        _jumuahTrackingEnabled ??= jumuahEnabled;
+
+        return _PrayerRulesContent(
+          settings: value,
+          method: _method!,
+          madhab: _madhab!,
+          highLatitudeRule: _highLatitudeRule!,
+          jumuahTrackingEnabled: _jumuahTrackingEnabled!,
+          onMadhabSelected: _setMadhab,
+          onMethodSelected: _setMethod,
+          onHighLatitudeRuleSelected: _setHighLatitudeRule,
+          onJumuahTrackingChanged: _setJumuahTrackingEnabled,
+        );
+      },
+      error: (error, _) => PremiumErrorCard(message: error.toString()),
+      loading: () => const PremiumLoadingCard(),
+    );
+  }
+
+  void _syncSettings(PrayerTimeSettings settings) {
+    _method ??= settings.calculationMethod;
+    _madhab ??= settings.madhab;
+    _highLatitudeRule ??= settings.highLatitudeRule;
+  }
+
+  Future<void> _setMadhab(PrayerMadhab value) async {
+    setState(() => _madhab = value);
+    await _saveRules();
+  }
+
+  Future<void> _setMethod(PrayerCalculationMethod value) async {
+    setState(() => _method = value);
+    await _saveRules();
+  }
+
+  Future<void> _setHighLatitudeRule(HighLatitudeRule value) async {
+    setState(() => _highLatitudeRule = value);
+    await _saveRules();
+  }
+
+  Future<void> _setJumuahTrackingEnabled(bool enabled) async {
+    setState(() => _jumuahTrackingEnabled = enabled);
+    await ref
+        .read(prayerSettingsRepositoryProvider)
+        .setJumuahTrackingEnabled(enabled);
+  }
+
+  Future<void> _saveRules() async {
+    final repository = ref.read(prayerSettingsRepositoryProvider);
+    final currentSettings = await repository.getPrayerTimeSettings();
+
+    await repository.savePrayerTimeSettings(
+      currentSettings.copyWith(
+        calculationMethod: _method,
+        madhab: _madhab,
+        highLatitudeRule: _highLatitudeRule,
+      ),
+    );
+  }
+}
+
+class _PrayerRulesContent extends StatelessWidget {
+  const _PrayerRulesContent({
+    required this.settings,
+    required this.method,
+    required this.madhab,
+    required this.highLatitudeRule,
+    required this.jumuahTrackingEnabled,
+    required this.onMadhabSelected,
+    required this.onMethodSelected,
+    required this.onHighLatitudeRuleSelected,
+    required this.onJumuahTrackingChanged,
+  });
+
+  final PrayerTimeSettings settings;
+  final PrayerCalculationMethod method;
+  final PrayerMadhab madhab;
+  final HighLatitudeRule highLatitudeRule;
+  final bool jumuahTrackingEnabled;
+  final ValueChanged<PrayerMadhab> onMadhabSelected;
+  final ValueChanged<PrayerCalculationMethod> onMethodSelected;
+  final ValueChanged<HighLatitudeRule> onHighLatitudeRuleSelected;
+  final ValueChanged<bool> onJumuahTrackingChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
 
     return ListView(
       children: [
-        OnboardingInfoCard(
-          icon: Icons.mosque_outlined,
-          title: l10n.onboardingPrayerRulesTitle,
-          description: l10n.onboardingPrayerRulesDescription,
-          accent: tokens.prayerAccent,
+        Text(
+          l10n.onboardingPrayerRulesTitle,
+          style: textTheme.headlineSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w900,
+          ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        TextButton.icon(
-          onPressed: onOpenPrayerSettings,
-          icon: const Icon(Icons.tune_rounded),
-          label: Text(l10n.onboardingAdjustPrayerRules),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.onboardingPrayerRulesDescription,
+          style: textTheme.bodyMedium?.copyWith(
+            color: tokens.textSecondary,
+            height: AppLineHeights.normal,
+          ),
+        ),
+        if (!settings.hasLocation) ...[
+          const SizedBox(height: AppSpacing.md),
+          _RulesInfoCard(message: l10n.onboardingPrayerRulesNoLocationInfo),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        _RulesSection(
+          title: l10n.onboardingMadhhabSection,
+          child: Column(
+            children: [
+              OnboardingChoiceCard(
+                icon: Icons.school_outlined,
+                title: PrayerMadhab.hanafi.label,
+                description: l10n.onboardingMadhhabHanafiDescription,
+                selected: madhab == PrayerMadhab.hanafi,
+                onTap: () => onMadhabSelected(PrayerMadhab.hanafi),
+                accent: tokens.prayerAccent,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              OnboardingChoiceCard(
+                icon: Icons.school_outlined,
+                title: PrayerMadhab.standard.label,
+                description: l10n.onboardingMadhhabStandardDescription,
+                selected: madhab == PrayerMadhab.standard,
+                onTap: () => onMadhabSelected(PrayerMadhab.standard),
+                accent: tokens.prayerAccent,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _RulesSection(
+          title: l10n.calculationMethod,
+          child: PremiumDropdownField<PrayerCalculationMethod>(
+            value: method,
+            labelText: l10n.calculationMethod,
+            items: PrayerCalculationMethod.values,
+            itemLabelBuilder: (method) => method.label,
+            onChanged: (value) {
+              if (value != null) onMethodSelected(value);
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _RulesSection(
+          title: l10n.highLatitudeRule,
+          child: PremiumDropdownField<HighLatitudeRule>(
+            value: highLatitudeRule,
+            labelText: l10n.highLatitudeRule,
+            items: HighLatitudeRule.values,
+            itemLabelBuilder: (rule) => rule.label,
+            onChanged: (value) {
+              if (value != null) onHighLatitudeRuleSelected(value);
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        _RulesSection(
+          title: l10n.jumuahMode,
+          child: PremiumCard(
+            accent: tokens.prayerAccent,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: jumuahTrackingEnabled,
+              onChanged: onJumuahTrackingChanged,
+              title: Text(
+                l10n.jumuahTracking,
+                style: textTheme.titleSmall?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              subtitle: Text(
+                l10n.jumuahTrackingDescription,
+                style: textTheme.bodySmall?.copyWith(
+                  color: tokens.textSecondary,
+                  height: AppLineHeights.normal,
+                ),
+              ),
+            ),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _RulesSection extends StatelessWidget {
+  const _RulesSection({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        child,
+      ],
+    );
+  }
+}
+
+class _RulesInfoCard extends StatelessWidget {
+  const _RulesInfoCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return PremiumCard(
+      accent: tokens.infoColor,
+      padding: EdgeInsets.all(tokens.cardPadding),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, color: tokens.infoColor),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: tokens.textSecondary,
+                height: AppLineHeights.normal,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -329,11 +329,26 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingSaveManualLocation => 'লোকেশন সেভ করুন';
 
   @override
-  String get onboardingPrayerRulesTitle => 'নামাজের হিসাবের নিয়ম বেছে নিন';
+  String get onboardingPrayerRulesTitle => 'নামাজের সময়ের নিয়ম';
 
   @override
   String get onboardingPrayerRulesDescription =>
-      'নামাজের সময় দেখানোর আগে মাজহাব, হিসাব পদ্ধতি এবং high-latitude নিয়ম দেখে নিন।';
+      'এই নিয়মগুলো আপনার লোকেশনের জন্য নামাজের সময় আরও সঠিকভাবে হিসাব করতে সাহায্য করে।';
+
+  @override
+  String get onboardingPrayerRulesNoLocationInfo =>
+      'নামাজের সময়ের নিয়ম সেভ থাকবে, তবে লোকেশন সেট করার পর নামাজের সময় দেখা যাবে।';
+
+  @override
+  String get onboardingMadhhabSection => 'মাজহাব';
+
+  @override
+  String get onboardingMadhhabHanafiDescription =>
+      'হানাফি আসর সময় ব্যবহার করুন।';
+
+  @override
+  String get onboardingMadhhabStandardDescription =>
+      'শাফেয়ি, মালিকি এবং হাম্বলি আসর সময় ব্যবহার করুন।';
 
   @override
   String get onboardingAdjustPrayerRules => 'নামাজের নিয়ম ঠিক করুন';
