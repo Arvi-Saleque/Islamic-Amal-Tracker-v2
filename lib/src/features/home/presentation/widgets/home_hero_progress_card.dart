@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/home_dashboard_provider.dart';
@@ -17,6 +18,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     final overall = ref.watch(homeOverallProgressProvider);
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
@@ -48,7 +50,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  "Today's Journey",
+                  l10n.homeTodayJourneyTitle,
                   style: textTheme.titleLarge?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w900,
@@ -101,11 +103,11 @@ class HomeHeroProgressCard extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                             isLoading
-                                ? 'Loading...'
+                                ? l10n.homeProgressLoading
                                 : hasError
-                                ? 'Unavailable'
+                                ? l10n.homeProgressError
                                 : totalTargets == 0
-                                ? 'No targets yet'
+                                ? l10n.homeNoDataYet
                                 : '$completedTargets of $totalTargets',
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textMuted,
@@ -125,7 +127,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
           if (!isLoading && !hasError && totalTargets == 0) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Set up Prayer, Amal, or Dhikr to see your progress here.',
+              l10n.homeProgressNoTargets,
               style: textTheme.bodySmall?.copyWith(
                 color: tokens.textMuted,
                 fontStyle: FontStyle.italic,
@@ -161,7 +163,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
             )
           else
             Text(
-              'Progress data is temporarily unavailable.',
+              l10n.homeProgressError,
               style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
             ),
         ],

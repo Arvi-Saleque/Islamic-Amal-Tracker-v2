@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../models/home_dashboard_data.dart';
@@ -17,6 +18,7 @@ class HomeInsightCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
     final amalAsync = ref.watch(homeAmalSummaryProvider);
@@ -28,6 +30,7 @@ class HomeInsightCard extends ConsumerWidget {
       amalAsync,
       dhikrAsync,
       fallbackQuote.text,
+      l10n,
     );
 
     return PremiumCard(
@@ -58,7 +61,7 @@ class HomeInsightCard extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'DAILY INSIGHT',
+                    l10n.homeInsightTitle.toUpperCase(),
                     style: textTheme.labelSmall?.copyWith(
                       color: tokens.textMuted,
                       fontWeight: FontWeight.w700,
@@ -94,6 +97,7 @@ String _resolveInsight(
   AsyncValue<HomeAmalSummary> amalAsync,
   AsyncValue<HomeDhikrSummary> dhikrAsync,
   String fallback,
+  AppLocalizations l10n,
 ) {
   final prayer = prayerAsync.asData?.value;
   final amal = amalAsync.asData?.value;
@@ -104,7 +108,7 @@ String _resolveInsight(
 
   // Rule 1: All prayers completed.
   if (prayer != null && prayer.total > 0 && prayer.completed == prayer.total) {
-    return 'All prayers completed today. May Allah accept them. 🤲';
+    return l10n.homeAllPrayersCompleted;
   }
 
   // Rule 2: Prayers still remaining.
@@ -119,7 +123,7 @@ String _resolveInsight(
       amal.total > 0 &&
       amal.completed >= (amal.total * 0.7).round()) {
     final left = amal.total - amal.completed;
-    if (left == 0) return 'All amal complete for today! Alhamdulillah!';
+    if (left == 0) return l10n.homeAllAmalCompleted;
     return 'Almost there — $left amal left to complete your day.';
   }
 
@@ -133,7 +137,7 @@ String _resolveInsight(
   final amalDone = amal?.completed ?? 0;
   final dhikrDone = dhikr?.completedCount ?? 0;
   if (prayerDone == 0 && amalDone == 0 && dhikrDone == 0) {
-    return 'Begin with Bismillah. Every great day starts with one small step.';
+    return 'Let today begin with sincerity. Start with one small amal.';
   }
 
   // Rule 6: Generic fallback — rotating static quote.

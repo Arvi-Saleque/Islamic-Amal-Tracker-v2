@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
@@ -127,6 +128,7 @@ class _PrayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumCard(
       accent: tokens.prayerAccent,
@@ -136,10 +138,11 @@ class _PrayerCard extends StatelessWidget {
         children: [
           HomeSectionHeader(
             icon: Icons.mosque_outlined,
-            label: 'Prayer',
+            label: l10n.homePrayerTitle,
             accent: tokens.prayerAccent,
             trailing: _CountBadge(
-              text: '${summary.completed}/${summary.total} completed',
+              text:
+                  '${summary.completed}/${summary.total} ${l10n.homeCompletedTargets}',
               accent: tokens.prayerAccent,
             ),
           ),
@@ -173,7 +176,7 @@ class _PrayerCard extends StatelessWidget {
                 ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Open Prayer Tracker →'),
+              child: Text('${l10n.homeOpenPrayer} →'),
             ),
           ),
         ],
@@ -191,6 +194,7 @@ class _PrayerSetupCta extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -212,7 +216,7 @@ class _PrayerSetupCta extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'Prayer times are not set up yet.',
+                  l10n.homePrayerTimesNotConfiguredTitle,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -223,8 +227,7 @@ class _PrayerSetupCta extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Enable location or set your city manually to see accurate'
-            ' prayer times and reminders.',
+            l10n.homePrayerTimesNotConfiguredSubtitle,
             style: textTheme.bodySmall?.copyWith(
               color: tokens.textSecondary,
               height: AppLineHeights.normal,
@@ -232,7 +235,7 @@ class _PrayerSetupCta extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           PremiumPillButton(
-            label: 'Set up Prayer Times',
+            label: l10n.homeSetLocation,
             onPressed: () => context.go('/prayer'),
             accentColor: tokens.prayerAccent,
             leadingIcon: Icons.my_location_rounded,
@@ -260,6 +263,7 @@ class _NextPrayerBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     final decoration = BoxDecoration(
       color: tokens.cardBackgroundSoft,
@@ -283,7 +287,7 @@ class _NextPrayerBanner extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              'Loading prayer times…',
+              l10n.homeProgressLoading,
               style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
             ),
           ],
@@ -306,7 +310,7 @@ class _NextPrayerBanner extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'Prayer times unavailable',
+                l10n.homeProgressError,
                 style: textTheme.bodySmall?.copyWith(color: tokens.textMuted),
               ),
             ),
@@ -330,7 +334,7 @@ class _NextPrayerBanner extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                'All prayers completed for today 🤲',
+                l10n.homeAllPrayersCompleted,
                 style: textTheme.bodyMedium?.copyWith(
                   color: tokens.textSecondary,
                 ),
@@ -360,7 +364,7 @@ class _NextPrayerBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Next Prayer',
+                  l10n.homeNextPrayer,
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textMuted,
                     letterSpacing: 0.4,

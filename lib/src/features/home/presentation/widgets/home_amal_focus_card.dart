@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../models/home_dashboard_data.dart';
@@ -36,6 +37,7 @@ class _AmalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return PremiumCard(
       accent: tokens.amalAccent,
@@ -44,7 +46,7 @@ class _AmalCard extends StatelessWidget {
         children: [
           HomeSectionHeader(
             icon: Icons.checklist_outlined,
-            label: 'Daily Amal',
+            label: l10n.homeDailyAmalTitle,
             accent: tokens.amalAccent,
             trailing: _CompletionChip(
               completed: summary.completed,
@@ -80,7 +82,7 @@ class _AmalCard extends StatelessWidget {
                 ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Open Daily Amal →'),
+              child: Text('${l10n.homeOpenDailyAmal} →'),
             ),
           ),
         ],
@@ -137,12 +139,13 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
     final style = Theme.of(context).textTheme.bodySmall;
 
     return Row(
       children: [
         Text(
-          '${summary.completed} completed',
+          '${summary.completed} ${l10n.homeCompletedTargets}',
           style: style?.copyWith(color: tokens.successColor),
         ),
         Padding(
@@ -158,7 +161,7 @@ class _SummaryRow extends StatelessWidget {
           child: Text('•', style: style?.copyWith(color: tokens.dividerColor)),
         ),
         Text(
-          '${summary.pending} pending',
+          '${summary.pending} ${l10n.homePendingItems}',
           style: style?.copyWith(color: tokens.textMuted),
         ),
       ],
@@ -177,6 +180,7 @@ class _ItemsPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     // All items completed for today
     if (summary.topItems.isEmpty) {
@@ -190,7 +194,7 @@ class _ItemsPreview extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'All amal completed for today!',
+              l10n.homeAllAmalCompleted,
               style: textTheme.bodySmall?.copyWith(color: tokens.successColor),
             ),
           ),
@@ -296,6 +300,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -317,7 +322,7 @@ class _EmptyState extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'No daily amal configured yet.',
+                  l10n.homeDailyAmalTitle,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -336,7 +341,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           PremiumPillButton(
-            label: 'Add Daily Amal',
+            label: l10n.homeAddFirstAmal,
             onPressed: () => context.go('/amal'),
             accentColor: tokens.amalAccent,
             leadingIcon: Icons.add_rounded,

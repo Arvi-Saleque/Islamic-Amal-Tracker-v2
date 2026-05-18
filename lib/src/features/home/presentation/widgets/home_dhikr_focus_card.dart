@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../models/home_dashboard_data.dart';
@@ -40,9 +41,10 @@ class _DhikrCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     final countLabel = summary.totalItems == 0
-        ? 'No items'
+        ? '—'
         : summary.totalCount > 0
         ? '${summary.completedCount} / ${summary.totalCount}'
         : '${summary.completedCount}';
@@ -55,7 +57,7 @@ class _DhikrCard extends StatelessWidget {
           // ── Header ────────────────────────────────────────────────────────
           HomeSectionHeader(
             icon: Icons.repeat_rounded,
-            label: 'Dhikr',
+            label: l10n.homeDhikrTitle,
             accent: tokens.dhikrAccent,
             trailing: _CountChip(text: countLabel, accent: tokens.dhikrAccent),
           ),
@@ -100,7 +102,7 @@ class _DhikrCard extends StatelessWidget {
                 ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Text('Open Dhikr →'),
+              child: Text('${l10n.homeOpenDhikr} →'),
             ),
           ),
         ],
@@ -154,6 +156,7 @@ class _BigCountDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -172,7 +175,7 @@ class _BigCountDisplay extends StatelessWidget {
               ),
             ),
             Text(
-              'completed',
+              l10n.homeCompletedTargets,
               style: textTheme.labelSmall?.copyWith(color: tokens.textMuted),
             ),
           ],
@@ -342,6 +345,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -363,7 +367,7 @@ class _EmptyState extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  'No dhikr configured yet.',
+                  l10n.homeDhikrTitle,
                   style: textTheme.titleSmall?.copyWith(
                     color: tokens.textPrimary,
                     fontWeight: FontWeight.w700,
@@ -382,7 +386,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           PremiumPillButton(
-            label: 'Add Dhikr',
+            label: l10n.homeAddFirstDhikr,
             onPressed: () => context.go('/dhikr'),
             accentColor: tokens.dhikrAccent,
             leadingIcon: Icons.add_rounded,
