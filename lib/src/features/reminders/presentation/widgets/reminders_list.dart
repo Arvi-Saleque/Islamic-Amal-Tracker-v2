@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../data/reminder_repository.dart';
 import '../providers/reminders_providers.dart';
+import 'reminder_schedule_helpers.dart';
 import 'reminder_ticket_card.dart';
 
 class RemindersList extends ConsumerWidget {
@@ -13,63 +13,69 @@ class RemindersList extends ConsumerWidget {
 
   final List<ReminderRule> rules;
 
-  bool _isReminderScheduledForToday(ReminderRule rule) {
-    final today = DateTime.now().weekday;
-    return rule.daysOfWeek == null ||
-        rule.daysOfWeek!.isEmpty ||
-        decodeReminderDaysOfWeek(rule.daysOfWeek).contains(today);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(remindersFilterProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    
+
     if (filter == RemindersFilter.all) {
-      final todayRules = rules.where((r) => isReminderScheduledForToday(r)).toList();
-      final otherRules = rules.where((r) => !isReminderScheduledForToday(r)).toList();
-      
+      final todayRules = rules
+          .where(isReminderScheduledForToday)
+          .toList(growable: false);
+      final prayerLinked = rules
+          .where(
+            (r) => !isReminderScheduledForToday(r) && isPrayerLinkedReminder(r),
+          )
+          .toList(growable: false);
+      final customPersonal = rules
+          .where(
+            (r) =>
+                !isReminderScheduledForToday(r) &&
+                !isPrayerLinkedReminder(r) &&
+                isCustomOrPersonalReminder(r),
+          )
+          .toList(growable: false);
+      final otherRules = rules
+          .where(
+            (r) =>
+                !isReminderScheduledForToday(r) &&
+                !isPrayerLinkedReminder(r) &&
+                !isCustomOrPersonalReminder(r),
+          )
+          .toList(growable: false);
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (todayRules.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
-              child: Text(
-                l10n.scheduledToday,
-                style: TextStyle(
-                  color: tokens.textSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                ),
-              ),
+          if (todayRules.isNotEmpty)
+            _ReminderSection(
+              title: l10n.scheduledToday,
+              rules: todayRules,
+              tokens: tokens,
+              accent: tokens.amal,
             ),
-            for (int i = 0; i < todayRules.length; i++) ...[
-              ReminderTicketCard(rule: todayRules[i]),
-              if (i < todayRules.length - 1) const SizedBox(height: AppSpacing.sm),
-            ],
-            const SizedBox(height: AppSpacing.xl),
-          ],
-          if (otherRules.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
-              child: Text(
-                l10n.allReminders,
-                style: TextStyle(
-                  color: tokens.textSecondary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                ),
-              ),
+          if (prayerLinked.isNotEmpty)
+            _ReminderSection(
+              title: l10n.prayerLinked,
+              rules: prayerLinked,
+              tokens: tokens,
+              accent: tokens.prayer,
             ),
-            for (int i = 0; i < otherRules.length; i++) ...[
-              ReminderTicketCard(rule: otherRules[i]),
-              if (i < otherRules.length - 1) const SizedBox(height: AppSpacing.sm),
-            ],
-          ],
+          if (customPersonal.isNotEmpty)
+            _ReminderSection(
+              title: l10n.customAndPersonal,
+              rules: customPersonal,
+              tokens: tokens,
+              accent: tokens.primaryAccent,
+            ),
+          if (otherRules.isNotEmpty)
+            _ReminderSection(
+              title: l10n.otherReminders,
+              rules: otherRules,
+              tokens: tokens,
+              accent: tokens.settingsAccent,
+            ),
         ],
       );
     }
@@ -77,11 +83,113 @@ class RemindersList extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (int i = 0; i < rules.length; i++) ...[
-          ReminderTicketCard(rule: rules[i]),
-          if (i < rules.length - 1) const SizedBox(height: AppSpacing.sm),
-        ],
+        _ReminderSection(
+          title: l10n.allFilter,
+          rules: rules,
+          tokens: tokens,
+          accent: tokens.settingsAccent,
+          compact: true,
+        ),
       ],
+    );
+  }
+}
+
+class _ReminderSection extends StatelessWidget {
+  const _ReminderSection({
+    required this.title,
+    required this.rules,
+    required this.tokens,
+    required this.accent,
+    this.compact = false,
+  });
+
+  final String title;
+  final List<ReminderRule> rules;
+  final AppThemeTokens tokens;
+  final Color accent;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? AppSpacing.lg : AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [accent, accent.withValues(alpha: 0.3)],
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      color: tokens.textSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: accent.withValues(alpha: 0.2)),
+                  ),
+                  child: Text(
+                    rules.length.toString(),
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            height: 1.5,
+            margin: const EdgeInsets.only(
+              left: 4,
+              right: 4,
+              bottom: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  accent.withValues(alpha: 0.35),
+                  accent.withValues(alpha: 0.05),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+          for (int i = 0; i < rules.length; i++) ...[
+            ReminderTicketCard(rule: rules[i]),
+            if (i < rules.length - 1) const SizedBox(height: AppSpacing.sm),
+          ],
+        ],
+      ),
     );
   }
 }
