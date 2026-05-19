@@ -4307,6 +4307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
+
+  /// No description provided for @errorLoadingReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load reminders. Please try again.'**
+  String get errorLoadingReminders;
 }
 
 class _AppLocalizationsDelegate

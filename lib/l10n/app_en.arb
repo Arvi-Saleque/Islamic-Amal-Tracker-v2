@@ -1359,5 +1359,6 @@
   "prayerSettings": "Prayer Settings",
   "deleteReminder": "Delete Reminder",
   "deleteReminderConfirm": "Are you sure you want to delete this reminder?",
-  "delete": "Delete"
+  "delete": "Delete",
+  "errorLoadingReminders": "Could not load reminders. Please try again."
 }

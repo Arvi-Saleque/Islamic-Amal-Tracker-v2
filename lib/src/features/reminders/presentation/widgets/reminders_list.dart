@@ -6,11 +6,10 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import '../../../prayer/data/notifications/prayer_notification_payload.dart';
+import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 import '../../data/reminder_repository.dart';
 import '../controllers/reminder_sheet_submit_controller.dart';
 import '../reminder_sheet.dart';
-import 'reminder_weekday_selector.dart';
 
 class RemindersList extends ConsumerWidget {
   const RemindersList({required this.rules, super.key});
@@ -27,6 +26,34 @@ class RemindersList extends ConsumerWidget {
         ],
       ],
     );
+  }
+}
+
+String shortWeekdayLabel(BuildContext context, int weekday) {
+  final l10n = AppLocalizations.of(context);
+  final isBn = l10n.localeName.startsWith('bn');
+  if (isBn) {
+    return switch (weekday) {
+      DateTime.monday => 'সোম',
+      DateTime.tuesday => 'মঙ্গল',
+      DateTime.wednesday => 'বুধ',
+      DateTime.thursday => 'বৃহঃ',
+      DateTime.friday => 'শুক্র',
+      DateTime.saturday => 'শনি',
+      DateTime.sunday => 'রবি',
+      _ => '',
+    };
+  } else {
+    return switch (weekday) {
+      DateTime.monday => 'Mon',
+      DateTime.tuesday => 'Tue',
+      DateTime.wednesday => 'Wed',
+      DateTime.thursday => 'Thu',
+      DateTime.friday => 'Fri',
+      DateTime.saturday => 'Sat',
+      DateTime.sunday => 'Sun',
+      _ => '',
+    };
   }
 }
 
@@ -65,6 +92,13 @@ class _PremiumReminderCard extends ConsumerWidget {
     final accent = _accentFor(tokens);
     final l10n = AppLocalizations.of(context);
 
+    // Build target type chip label
+    final targetLabel = switch (_targetType) {
+      ReminderTargetType.trackerItem => l10n.typeTracker,
+      ReminderTargetType.duaEntry => l10n.typeDua,
+      ReminderTargetType.prayer => l10n.typePrayer,
+    };
+
     // Build schedule chip
     String scheduleLabel;
     if (rule.scheduleType == ReminderScheduleType.beforePrayer.value) {
@@ -92,11 +126,11 @@ class _PremiumReminderCard extends ConsumerWidget {
       }
     }
 
-    // Build repeat days
+    // Build repeat days cleanly
     final days = decodeReminderDaysOfWeek(rule.daysOfWeek);
     String daysLabel = (days.isEmpty || days.length == 7)
         ? l10n.everyDay
-        : days.map((day) => reminderWeekdayLabel(context, day)).join(', ');
+        : days.map((day) => shortWeekdayLabel(context, day)).join(', ');
 
     return PremiumCard(
       accent: accent,
@@ -111,22 +145,21 @@ class _PremiumReminderCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Text(
+                  rule.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
                   children: [
-                    Expanded(
-                      child: Text(
-                        rule.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
+                    _buildChip(context, label: targetLabel, color: accent),
                     _buildChip(
                       context,
                       label: scheduleLabel,
@@ -134,7 +167,7 @@ class _PremiumReminderCard extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     if (timeText.isNotEmpty) ...[
@@ -176,58 +209,31 @@ class _PremiumReminderCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          PopupMenuButton<String>(
-            icon: Icon(
-              Icons.more_vert_rounded,
-              color: tokens.textMuted,
-              size: 20,
-            ),
-            color: tokens.cardBackground,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(tokens.panelRadius),
-              side: BorderSide(color: tokens.borderColor),
-            ),
-            onSelected: (value) {
-              if (value == 'edit') {
-                _openSheet(context);
-              } else if (value == 'delete') {
-                _confirmDelete(context, ref, l10n);
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.edit_outlined,
-                      size: 18,
-                      color: tokens.textPrimary,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      l10n.edit,
-                      style: TextStyle(color: tokens.textPrimary),
-                    ),
-                  ],
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Icon(
+                  Icons.edit_outlined,
+                  color: tokens.textMuted,
+                  size: 20,
                 ),
+                tooltip: l10n.edit,
+                constraints: const BoxConstraints(),
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                onPressed: () => _openSheet(context),
               ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.delete_outline_rounded,
-                      size: 18,
-                      color: tokens.dangerColor,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      l10n.delete,
-                      style: TextStyle(color: tokens.dangerColor),
-                    ),
-                  ],
+              const SizedBox(height: AppSpacing.xs),
+              IconButton(
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: tokens.dangerColor.withValues(alpha: 0.8),
+                  size: 20,
                 ),
+                tooltip: l10n.delete,
+                constraints: const BoxConstraints(),
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                onPressed: () => _confirmDelete(context, ref, l10n),
               ),
             ],
           ),

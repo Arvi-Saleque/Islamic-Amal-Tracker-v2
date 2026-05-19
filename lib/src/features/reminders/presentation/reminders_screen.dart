@@ -200,7 +200,9 @@ class RemindersScreen extends ConsumerWidget {
 
         rules.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.settingsAccent),
-          error: (e, _) => PremiumErrorCard(message: e.toString()),
+          error: (e, _) => PremiumErrorCard(
+            message: '${l10n.errorLoadingReminders}: ${e.toString()}',
+          ),
           data: (items) {
             final displayItems = ref.watch(filteredRemindersProvider);
             if (displayItems.isEmpty) {
@@ -209,6 +211,18 @@ class RemindersScreen extends ConsumerWidget {
                 title: l10n.noRemindersYet,
                 body: l10n.noRemindersDescription,
                 accentColor: tokens.settingsAccent,
+                action: PremiumPillButton(
+                  label: l10n.newReminder,
+                  leadingIcon: Icons.add_rounded,
+                  accentColor: tokens.settingsAccent,
+                  onPressed: () {
+                    showDialog<void>(
+                      context: context,
+                      barrierDismissible: true,
+                      builder: (_) => const ChooseReminderTargetSheet(),
+                    );
+                  },
+                ),
               );
             }
             return RemindersList(rules: displayItems);
@@ -226,7 +240,10 @@ class RemindersScreen extends ConsumerWidget {
               showDialog<void>(
                 context: context,
                 barrierDismissible: true,
-                builder: (_) => const ChooseReminderTargetSheet(),
+                builder: (_) => ChooseReminderTargetSheet(
+                  initialType: ReminderTargetType.trackerItem,
+                  initialSearchQuery: l10n.morningAmal,
+                ),
               );
             },
           ),
@@ -240,7 +257,10 @@ class RemindersScreen extends ConsumerWidget {
               showDialog<void>(
                 context: context,
                 barrierDismissible: true,
-                builder: (_) => const ChooseReminderTargetSheet(),
+                builder: (_) => ChooseReminderTargetSheet(
+                  initialType: ReminderTargetType.trackerItem,
+                  initialSearchQuery: l10n.quranReading,
+                ),
               );
             },
           ),
@@ -254,7 +274,10 @@ class RemindersScreen extends ConsumerWidget {
               showDialog<void>(
                 context: context,
                 barrierDismissible: true,
-                builder: (_) => const ChooseReminderTargetSheet(),
+                builder: (_) => ChooseReminderTargetSheet(
+                  initialType: ReminderTargetType.duaEntry,
+                  initialSearchQuery: l10n.duaAfterMaghrib,
+                ),
               );
             },
           ),

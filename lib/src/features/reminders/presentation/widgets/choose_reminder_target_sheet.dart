@@ -9,7 +9,14 @@ import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 
 class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
-  const ChooseReminderTargetSheet({super.key});
+  const ChooseReminderTargetSheet({
+    this.initialType,
+    this.initialSearchQuery,
+    super.key,
+  });
+
+  final ReminderTargetType? initialType;
+  final String? initialSearchQuery;
 
   @override
   ConsumerState<ChooseReminderTargetSheet> createState() =>
@@ -21,6 +28,16 @@ class _ChooseReminderTargetSheetState
   ReminderTargetType? _selectedType;
   String _searchQuery = '';
   final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.initialType;
+    if (widget.initialSearchQuery != null) {
+      _searchQuery = widget.initialSearchQuery!.toLowerCase();
+      _searchController.text = widget.initialSearchQuery!;
+    }
+  }
 
   @override
   void dispose() {

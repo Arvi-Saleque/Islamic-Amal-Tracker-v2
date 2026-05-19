@@ -2392,4 +2392,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get delete => 'মুছুন';
+
+  @override
+  String get errorLoadingReminders =>
+      'রিমাইন্ডার লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
 }
