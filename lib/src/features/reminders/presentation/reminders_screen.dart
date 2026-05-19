@@ -613,7 +613,7 @@ Future<void> _handleSuggestionPresetTap(
       if (submitResult == ReminderSubmitResult.saved) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.reminderSavedSuccess ?? 'Reminder saved successfully'),
+            content: Text(l10n.reminderSavedSuccess),
             backgroundColor: context.tokens.settingsAccent,
           ),
         );

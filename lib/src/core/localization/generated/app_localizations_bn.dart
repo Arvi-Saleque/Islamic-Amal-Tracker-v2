@@ -2470,6 +2470,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get saveReminder => 'রিমাইন্ডার সেভ করুন';
 
   @override
+  String get reminderSavedSuccess => 'রিমাইন্ডার সফলভাবে সংরক্ষিত হয়েছে';
+
+  @override
   String get tahajjudReminder => 'তাহাজ্জুদ রিমাইন্ডার';
 
   @override

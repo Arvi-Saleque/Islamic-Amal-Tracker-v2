@@ -1,4 +1,4 @@
-import '../../../../core/database/database_enums.dart';
+import '../../../core/database/database_enums.dart';
 
 class ReminderPreset {
   final String id;

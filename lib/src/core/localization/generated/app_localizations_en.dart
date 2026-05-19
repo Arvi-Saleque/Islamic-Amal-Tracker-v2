@@ -2525,6 +2525,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveReminder => 'Save Reminder';
 
   @override
+  String get reminderSavedSuccess => 'Reminder saved successfully';
+
+  @override
   String get tahajjudReminder => 'Tahajjud Reminder';
 
   @override

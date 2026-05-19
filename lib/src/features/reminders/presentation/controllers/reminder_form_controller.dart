@@ -8,6 +8,7 @@ import '../models/reminder_mode.dart';
 
 const reminderPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
+class ReminderFormController extends ValueNotifier<ReminderFormState> {
   ReminderFormController({
     ReminderRule? reminder,
     String? initialScheduleType,

@@ -1388,6 +1388,7 @@
   "presetReminderPreview": "Preset Preview",
   "editSchedule": "Edit Schedule",
   "saveReminder": "Save Reminder",
+  "reminderSavedSuccess": "Reminder saved successfully",
   "tahajjudReminder": "Tahajjud Reminder",
   "tahajjudReminderSubtitle": "Night prayer reminder",
   "tahajjudReminderNote": "Wake gently, make wudu, and pray Tahajjud.",

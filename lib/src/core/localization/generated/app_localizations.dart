@@ -4458,6 +4458,12 @@ abstract class AppLocalizations {
   /// **'Save Reminder'**
   String get saveReminder;
 
+  /// No description provided for @reminderSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder saved successfully'**
+  String get reminderSavedSuccess;
+
   /// No description provided for @tahajjudReminder.
   ///
   /// In en, this message translates to:
