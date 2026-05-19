@@ -164,30 +164,32 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                       gradient: RadialGradient(
                         colors: [
                           tokens.cardBackground,
-                          primaryColor.withValues(alpha: 0.05),
+                          primaryColor.withValues(alpha: 0.08),
                         ],
-                        stops: const [0.7, 1.0],
+                        stops: const [0.5, 1.0],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: primaryColor.withValues(alpha: isComplete ? 0.3 : 0.1),
-                          blurRadius: isComplete ? 40 : 25,
-                          spreadRadius: isComplete ? 12 : 2,
+                          color: primaryColor.withValues(alpha: isComplete ? 0.35 : 0.08),
+                          blurRadius: isComplete ? 45 : 30,
+                          spreadRadius: isComplete ? 10 : 0,
                         ),
                         BoxShadow(
-                          color: tokens.shadowColor.withValues(alpha: 0.1),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
+                          color: tokens.shadowColor.withValues(alpha: 0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
                         ),
-                        // Inner bevel simulation
+                        // Soft inner glow edge
                         BoxShadow(
                           color: tokens.cardBackground,
-                          blurRadius: 10,
-                          spreadRadius: -5,
+                          blurRadius: 8,
+                          spreadRadius: -4,
                         ),
                       ],
                       border: Border.all(
-                        color: isComplete ? primaryColor : tokens.borderColor.withValues(alpha: 0.3),
+                        color: isComplete 
+                            ? primaryColor 
+                            : tokens.borderColor.withValues(alpha: 0.15),
                         width: isComplete ? 3 : 1,
                       ),
                     ),
@@ -200,10 +202,16 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                           style: textTheme.displayLarge?.copyWith(
                             color: primaryColor,
                             fontWeight: FontWeight.w900,
-                            fontSize: 68,
+                            fontSize: 72,
                             height: 1.0,
-                            letterSpacing: -1.5,
+                            letterSpacing: -2.0,
                             fontFamily: 'HindSiliguri',
+                            shadows: [
+                              Shadow(
+                                color: primaryColor.withValues(alpha: 0.3),
+                                blurRadius: 16,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -350,6 +358,13 @@ class _TasbihRingPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
+    final glowPaint = Paint()
+      ..color = fillColor.withValues(alpha: 0.4)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth + 6
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
     // Start at top (-90 degrees)
     const startRad = -math.pi / 2;
     const sweepRad = 2 * math.pi;
@@ -357,14 +372,11 @@ class _TasbihRingPainter extends CustomPainter {
     canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
 
     final clamped = progress.clamp(0.0, 1.0);
-    if (clamped > 0) {
-      canvas.drawArc(rect, startRad, sweepRad * clamped, false, fillPaint);
-    }
     
-    // Draw tiny beads on the track
-    final beadRadius = strokeWidth * 0.4;
+    // Draw tiny beads on the track (underneath the active progress)
+    final beadRadius = strokeWidth * 0.35;
     final beadPaint = Paint()
-      ..color = fillColor.withValues(alpha: 0.3)
+      ..color = fillColor.withValues(alpha: 0.2)
       ..style = PaintingStyle.fill;
     
     for (int i = 0; i < 33; i++) {
@@ -372,6 +384,11 @@ class _TasbihRingPainter extends CustomPainter {
       final x = center.dx + radius * math.cos(angle);
       final y = center.dy + radius * math.sin(angle);
       canvas.drawCircle(Offset(x, y), beadRadius, beadPaint);
+    }
+
+    if (clamped > 0) {
+      canvas.drawArc(rect, startRad, sweepRad * clamped, false, glowPaint);
+      canvas.drawArc(rect, startRad, sweepRad * clamped, false, fillPaint);
     }
   }
 
