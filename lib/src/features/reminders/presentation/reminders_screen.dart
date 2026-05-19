@@ -56,6 +56,9 @@ class RemindersScreen extends ConsumerWidget {
       children: [
         ReminderHeroPanel(
           activeCount: activeCount,
+          todayCount: todayCount,
+          notificationsEnabled: hasPermission,
+          nextReminder: nextReminder,
           onNewReminder: () => _openNewReminderFlow(context: context, ref: ref),
           onQuickPresets: () => _openQuickPresets(context, ref),
         ),
@@ -71,6 +74,14 @@ class RemindersScreen extends ConsumerWidget {
             onTap: () => ref
                 .read(notificationPermissionProvider.notifier)
                 .requestPermission(),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ] else if (rules.asData?.value.isNotEmpty ?? false) ...[
+          ReminderPermissionBanner(
+            title: l10n.notificationsReady,
+            subtitle: '',
+            icon: Icons.notifications_active_rounded,
+            accent: tokens.successColor,
           ),
           const SizedBox(height: AppSpacing.lg),
         ],
@@ -134,6 +145,8 @@ class RemindersScreen extends ConsumerWidget {
                 onCreatePressed: () =>
                     _openNewReminderFlow(context: context, ref: ref),
                 onBrowsePresetsPressed: () => _openQuickPresets(context, ref),
+                onPresetTap: (preset) =>
+                    _handleSuggestionPresetTap(context, ref, preset),
               );
             } else if (displayItems.isEmpty) {
               return PremiumEmptyState(
