@@ -2631,4 +2631,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodDeeds => 'Good Deeds';
+
+  @override
+  String get suggestions => 'Suggestions';
+
+  @override
+  String get allReminders => 'All Reminders';
+
+  @override
+  String get customAndPersonal => 'Custom & Personal';
+
+  @override
+  String get otherReminders => 'Other';
+
+  @override
+  String get noorReminderHub => 'Your gentle nudges for today';
+
+  @override
+  String remindersActiveToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders active today',
+      one: '1 reminder active today',
+    );
+    return '$_temp0';
+  }
 }

@@ -4667,6 +4667,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Good Deeds'**
   String get goodDeeds;
+
+  /// No description provided for @suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @allReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'All Reminders'**
+  String get allReminders;
+
+  /// No description provided for @customAndPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom & Personal'**
+  String get customAndPersonal;
+
+  /// No description provided for @otherReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherReminders;
+
+  /// No description provided for @noorReminderHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gentle nudges for today'**
+  String get noorReminderHub;
+
+  /// No description provided for @remindersActiveToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reminder active today} other{{count} reminders active today}}'**
+  String remindersActiveToday(int count);
 }
 
 class _AppLocalizationsDelegate

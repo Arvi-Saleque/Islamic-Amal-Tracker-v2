@@ -2581,4 +2581,30 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get goodDeeds => 'নেক আমল';
+
+  @override
+  String get suggestions => 'প্রস্তাবনা';
+
+  @override
+  String get allReminders => 'সব রিমাইন্ডার';
+
+  @override
+  String get customAndPersonal => 'কাস্টম ও ব্যক্তিগত';
+
+  @override
+  String get otherReminders => 'অন্যান্য';
+
+  @override
+  String get noorReminderHub => 'আজকের জন্য আপনার নরম স্মরণ';
+
+  @override
+  String remindersActiveToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'আজ $countটি রিমাইন্ডার সক্রিয়',
+      one: 'আজ ১টি রিমাইন্ডার সক্রিয়',
+    );
+    return '$_temp0';
+  }
 }

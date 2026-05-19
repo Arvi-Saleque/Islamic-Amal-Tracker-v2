@@ -1422,5 +1422,18 @@
   "nightAndEarlyMorning": "রাত ও শেষ রাত",
   "prayerAdjacent": "নামাজ সংশ্লিষ্ট",
   "quranAndDhikr": "কুরআন ও জিকির",
-  "goodDeeds": "নেক আমল"
+  "goodDeeds": "নেক আমল",
+  "suggestions": "প্রস্তাবনা",
+  "allReminders": "সব রিমাইন্ডার",
+  "customAndPersonal": "কাস্টম ও ব্যক্তিগত",
+  "otherReminders": "অন্যান্য",
+  "noorReminderHub": "আজকের জন্য আপনার নরম স্মরণ",
+  "remindersActiveToday": "{count, plural, =1{আজ ১টি রিমাইন্ডার সক্রিয়} other{আজ {count}টি রিমাইন্ডার সক্রিয়}}",
+  "@remindersActiveToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

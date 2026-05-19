@@ -1422,5 +1422,18 @@
   "nightAndEarlyMorning": "Night & Early Morning",
   "prayerAdjacent": "Prayer-adjacent",
   "quranAndDhikr": "Quran & Dhikr",
-  "goodDeeds": "Good Deeds"
+  "goodDeeds": "Good Deeds",
+  "suggestions": "Suggestions",
+  "allReminders": "All Reminders",
+  "customAndPersonal": "Custom & Personal",
+  "otherReminders": "Other",
+  "noorReminderHub": "Your gentle nudges for today",
+  "remindersActiveToday": "{count, plural, =1{1 reminder active today} other{{count} reminders active today}}",
+  "@remindersActiveToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
