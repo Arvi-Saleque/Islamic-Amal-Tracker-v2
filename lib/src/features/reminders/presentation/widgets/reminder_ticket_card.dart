@@ -190,6 +190,7 @@ class ReminderTicketCard extends ConsumerWidget {
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
                               child: Column(
+                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(

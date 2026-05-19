@@ -22,6 +22,7 @@ class ReminderPresetCarousel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(

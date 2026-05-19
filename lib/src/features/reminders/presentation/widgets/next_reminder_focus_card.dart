@@ -159,6 +159,7 @@ class NextReminderFocusCard extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(

@@ -46,6 +46,7 @@ class RemindersList extends ConsumerWidget {
           .toList(growable: false);
 
       return Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (todayRules.isNotEmpty)
@@ -81,6 +82,7 @@ class RemindersList extends ConsumerWidget {
     }
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _ReminderSection(
@@ -115,6 +117,7 @@ class _ReminderSection extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: compact ? AppSpacing.lg : AppSpacing.xl),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(

@@ -54,6 +54,7 @@ class ReminderMetricDock extends StatelessWidget {
 
         if (isSmall) {
           return Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
