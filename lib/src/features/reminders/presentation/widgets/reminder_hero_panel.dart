@@ -108,14 +108,7 @@ class ReminderHeroPanel extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      gold.withValues(alpha: 0.22),
-                      accent.withValues(alpha: 0.14),
-                    ],
-                  ),
+                  color: gold.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(color: gold.withValues(alpha: 0.35)),
                   boxShadow: [
@@ -189,12 +182,7 @@ class _StatusPill extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            accent.withValues(alpha: 0.12),
-            accent.withValues(alpha: 0.04),
-          ],
-        ),
+        color: tokens.elevatedCardBackground,
         borderRadius: BorderRadius.circular(tokens.pillRadius),
         border: Border.all(color: accent.withValues(alpha: 0.25)),
       ),
@@ -247,14 +235,7 @@ class _NextMiniPreview extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            accent.withValues(alpha: 0.08),
-            tokens.elevatedCardBackground,
-          ],
-        ),
+        color: tokens.elevatedCardBackground,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: accent.withValues(alpha: 0.22)),
         boxShadow: [

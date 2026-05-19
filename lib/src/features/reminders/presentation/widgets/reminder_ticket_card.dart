@@ -141,12 +141,7 @@ class ReminderTicketCard extends StatelessWidget {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      tokens.cardBackgroundSoft,
-                                      tokens.elevatedCardBackground,
-                                    ],
-                                  ),
+                                  color: tokens.cardBackgroundSoft,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: accent.withValues(alpha: 0.18),

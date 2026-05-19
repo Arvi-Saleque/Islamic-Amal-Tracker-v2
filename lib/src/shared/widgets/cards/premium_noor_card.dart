@@ -95,18 +95,9 @@ class PremiumNoorCard extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            cardAccent.withValues(alpha: isDark ? 0.12 : 0.06),
-            tokens.elevatedCardBackground,
-            tokens.cardBackgroundSoft,
-          ],
-          stops: const [0, 0.4, 1],
-        ),
+        color: tokens.elevatedCardBackground,
         border: Border.all(
-          color: cardAccent.withValues(alpha: isDark ? 0.25 : 0.15),
+          color: cardAccent.withValues(alpha: isDark ? 0.15 : 0.08),
           width: 1,
         ),
         boxShadow: showGlow

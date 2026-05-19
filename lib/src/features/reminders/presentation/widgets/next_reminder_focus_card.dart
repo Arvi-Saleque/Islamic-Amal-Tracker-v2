@@ -99,12 +99,7 @@ class NextReminderFocusCard extends ConsumerWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      accent.withValues(alpha: 0.18),
-                      accent.withValues(alpha: 0.08),
-                    ],
-                  ),
+                  color: tokens.elevatedCardBackground,
                   borderRadius: BorderRadius.circular(tokens.pillRadius),
                   border: Border.all(color: accent.withValues(alpha: 0.28)),
                 ),
@@ -168,12 +163,7 @@ class NextReminderFocusCard extends ConsumerWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              accent.withValues(alpha: 0.06),
-                              tokens.elevatedCardBackground,
-                            ],
-                          ),
+                          color: tokens.cardBackgroundSoft,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: accent.withValues(alpha: 0.2),
