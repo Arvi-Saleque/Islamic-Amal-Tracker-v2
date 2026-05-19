@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -112,7 +111,10 @@ class ReminderHeroPanel extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [gold.withValues(alpha: 0.22), accent.withValues(alpha: 0.14)],
+                    colors: [
+                      gold.withValues(alpha: 0.22),
+                      accent.withValues(alpha: 0.14),
+                    ],
                   ),
                   shape: BoxShape.circle,
                   border: Border.all(color: gold.withValues(alpha: 0.35)),

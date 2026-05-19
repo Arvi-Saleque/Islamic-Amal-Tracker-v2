@@ -11,6 +11,7 @@ class PremiumPageScaffold extends StatelessWidget {
     this.padding,
     this.bottomPadding = 96,
     this.safeArea = true,
+    this.background,
   }) : assert(
          children != null || child != null,
          'PremiumPageScaffold needs children or child.',
@@ -22,6 +23,7 @@ class PremiumPageScaffold extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double bottomPadding;
   final bool safeArea;
+  final Widget? background;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +51,12 @@ class PremiumPageScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
-      body: safeArea ? SafeArea(child: body) : body,
+      body: Stack(
+        children: [
+          if (background != null) Positioned.fill(child: background!),
+          safeArea ? SafeArea(child: body) : body,
+        ],
+      ),
     );
   }
 }

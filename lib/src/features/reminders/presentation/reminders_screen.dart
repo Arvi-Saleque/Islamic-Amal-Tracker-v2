@@ -46,7 +46,24 @@ class RemindersScreen extends ConsumerWidget {
     final nextReminder = ref.watch(nextReminderProvider);
     ref.watch(reminderCategoriesBootstrapProvider);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return PremiumPageScaffold(
+      background: IgnorePointer(
+        ignoring: true,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0.8, -0.6),
+              radius: 1.2,
+              colors: [
+                tokens.primaryAccent.withValues(alpha: isDark ? 0.08 : 0.04),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
       header: PremiumScreenHeader(
         title: l10n.reminders,
         subtitle: l10n.remindersSubtitle,

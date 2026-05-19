@@ -23,68 +23,87 @@ class ReminderMetricDock extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isSmall = constraints.maxWidth < 430;
-        final metrics = [
-          _MetricData(
-            icon: Icons.notifications_active_rounded,
-            label: l10n.activeReminders,
-            value: activeCount.toString(),
-            accent: tokens.settingsAccent,
-          ),
-          _MetricData(
-            icon: Icons.today_rounded,
-            label: l10n.scheduledToday,
-            value: todayCount.toString(),
-            accent: tokens.amal,
-          ),
-          _MetricData(
-            icon: Icons.mosque_rounded,
-            label: l10n.prayerLinked,
-            value: prayerLinkedCount.toString(),
-            accent: tokens.prayer,
-          ),
-          _MetricData(
-            icon: Icons.label_rounded,
-            label: l10n.custom,
-            value: customCount.toString(),
-            accent: tokens.primaryAccent,
-          ),
-        ];
+    return PremiumNoorCard(
+      accent: tokens.settingsAccent,
+      backgroundIcon: Icons.insights_rounded,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.lg,
+        horizontal: AppSpacing.md,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isSmall = constraints.maxWidth < 430;
+          final metrics = [
+            _MetricData(
+              icon: Icons.notifications_active_rounded,
+              label: l10n.activeReminders,
+              value: activeCount.toString(),
+              accent: tokens.settingsAccent,
+            ),
+            _MetricData(
+              icon: Icons.today_rounded,
+              label: l10n.scheduledToday,
+              value: todayCount.toString(),
+              accent: tokens.amal,
+            ),
+            _MetricData(
+              icon: Icons.mosque_rounded,
+              label: l10n.prayerLinked,
+              value: prayerLinkedCount.toString(),
+              accent: tokens.prayer,
+            ),
+            _MetricData(
+              icon: Icons.label_rounded,
+              label: l10n.custom,
+              value: customCount.toString(),
+              accent: tokens.primaryAccent,
+            ),
+          ];
 
-        if (isSmall) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
+          if (isSmall) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _MetricItem(data: metrics[0])),
+                    Container(width: 1, height: 40, color: tokens.dividerColor),
+                    Expanded(child: _MetricItem(data: metrics[1])),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Divider(color: tokens.dividerColor, height: 1),
+                ),
+                Row(
+                  children: [
+                    Expanded(child: _MetricItem(data: metrics[2])),
+                    Container(width: 1, height: 40, color: tokens.dividerColor),
+                    Expanded(child: _MetricItem(data: metrics[3])),
+                  ],
+                ),
+              ],
+            );
+          }
+
+          return Row(
             children: [
-              Row(
-                children: [
-                  Expanded(child: _MetricCapsule(data: metrics[0])),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: _MetricCapsule(data: metrics[1])),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(child: _MetricCapsule(data: metrics[2])),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: _MetricCapsule(data: metrics[3])),
-                ],
-              ),
+              for (int i = 0; i < metrics.length; i++) ...[
+                if (i > 0)
+                  Container(
+                    width: 1,
+                    height: 40,
+                    color: tokens.dividerColor,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                  ),
+                Expanded(child: _MetricItem(data: metrics[i])),
+              ],
             ],
           );
-        }
-
-        return Row(
-          children: [
-            for (int i = 0; i < metrics.length; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.sm),
-              Expanded(child: _MetricCapsule(data: metrics[i])),
-            ],
-          ],
-        );
-      },
+        },
+      ),
     );
   }
 }
@@ -103,74 +122,46 @@ class _MetricData {
   final Color accent;
 }
 
-class _MetricCapsule extends StatelessWidget {
-  const _MetricCapsule({required this.data});
+class _MetricItem extends StatelessWidget {
+  const _MetricItem({required this.data});
 
   final _MetricData data;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return PremiumNoorCard(
-      accent: data.accent,
-      backgroundIcon: data.icon,
-      compact: true,
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.md,
-        horizontal: AppSpacing.sm,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                colors: [
-                  data.accent.withValues(alpha: 0.2),
-                  data.accent.withValues(alpha: 0.06),
-                ],
-              ),
-              shape: BoxShape.circle,
-              border: Border.all(color: data.accent.withValues(alpha: 0.28)),
-              boxShadow: [
-                BoxShadow(
-                  color: data.accent.withValues(alpha: 0.15),
-                  blurRadius: 10,
-                  spreadRadius: 0,
-                ),
-              ],
-            ),
-            child: Icon(data.icon, size: 18, color: data.accent),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(data.icon, size: 20, color: data.accent),
+        const SizedBox(height: 6),
+        Text(
+          data.value,
+          style: TextStyle(
+            color: tokens.textPrimary,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'HindSiliguri',
+            height: 1.1,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            data.value,
+        ),
+        const SizedBox(height: 2),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            data.label,
             style: TextStyle(
-              color: tokens.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              color: tokens.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
               fontFamily: 'HindSiliguri',
             ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              data.label,
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'HindSiliguri',
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
