@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -22,6 +21,15 @@ import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_form_state.dart';
 import 'models/reminder_mode.dart';
 
+import 'widgets/reminder_hero_panel.dart';
+import 'widgets/reminder_metric_dock.dart';
+import 'widgets/next_reminder_focus_card.dart';
+import 'widgets/reminder_preset_carousel.dart';
+import 'widgets/reminder_filter_rail.dart';
+import 'widgets/reminder_launchpad_empty_state.dart';
+import 'widgets/reminder_permission_banner.dart';
+import 'widgets/more_presets_sheet.dart';
+
 class RemindersScreen extends ConsumerWidget {
   const RemindersScreen({super.key});
 
@@ -34,8 +42,8 @@ class RemindersScreen extends ConsumerWidget {
     final activeCount = ref.watch(activeRemindersCountProvider);
     final todayCount = ref.watch(todayRemindersCountProvider);
     final prayerLinkedCount = ref.watch(prayerLinkedRemindersCountProvider);
+    final customCount = ref.watch(customRemindersCountProvider);
     final nextReminder = ref.watch(nextReminderProvider);
-    final filter = ref.watch(remindersFilterProvider);
 
     return PremiumPageScaffold(
       header: PremiumScreenHeader(
@@ -43,16 +51,19 @@ class RemindersScreen extends ConsumerWidget {
         subtitle: l10n.remindersSubtitle,
         icon: Icons.notifications_rounded,
         accent: tokens.settingsAccent,
-        trailing: PremiumPillButton(
-          label: l10n.newReminder,
-          leadingIcon: Icons.add_rounded,
-          accentColor: tokens.settingsAccent,
-          onPressed: () => _openNewReminderFlow(context: context, ref: ref),
-        ),
+        trailing: const SizedBox.shrink(),
       ),
       children: [
-        if (!hasPermission)
-          PremiumActionCard(
+        ReminderHeroPanel(
+          activeCount: activeCount,
+          onNewReminder: () => _openNewReminderFlow(context: context, ref: ref),
+          onQuickPresets: () => _openQuickPresets(context, ref),
+        ),
+
+        const SizedBox(height: AppSpacing.lg),
+
+        if (!hasPermission) ...[
+          ReminderPermissionBanner(
             title: l10n.notificationsBlocked,
             subtitle: l10n.reminderBlocked,
             icon: Icons.notifications_off_rounded,
@@ -60,19 +71,9 @@ class RemindersScreen extends ConsumerWidget {
             onTap: () => ref
                 .read(notificationPermissionProvider.notifier)
                 .requestPermission(),
-          )
-        else
-          PremiumInfoStrip(
-            icon: Icons.notifications_active_rounded,
-            accent: tokens.successColor,
-            child: Text(
-              l10n.notificationsReady,
-              style: TextStyle(
-                color: tokens.successColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
           ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
 
         if (rules.hasValue && ref.watch(prayerTimeSettingsProvider).hasValue)
           if ((rules.value?.any(
@@ -85,125 +86,40 @@ class RemindersScreen extends ConsumerWidget {
                   false) &&
               !(ref.watch(prayerTimeSettingsProvider).value?.hasLocation ??
                   false)) ...[
-            const SizedBox(height: AppSpacing.sm),
-            PremiumActionCard(
+            ReminderPermissionBanner(
               title: l10n.prayerSettings,
               subtitle: l10n.prayerTimeWarning,
               icon: Icons.location_off_rounded,
-              accent: tokens.dangerColor,
+              accent: tokens.warningColor,
               onTap: () => showPrayerTimeSettings(context),
             ),
+            const SizedBox(height: AppSpacing.lg),
           ],
 
-        const SizedBox(height: AppSpacing.lg),
-
-        Row(
-          children: [
-            Expanded(
-              child: _StatBox(
-                title: l10n.activeReminders,
-                value: '$activeCount',
-                accent: tokens.settingsAccent,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _StatBox(
-                title: l10n.scheduledToday,
-                value: '$todayCount',
-                accent: tokens.amal,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _StatBox(
-                title: l10n.prayerLinked,
-                value: '$prayerLinkedCount',
-                accent: tokens.prayer,
-              ),
-            ),
-          ],
+        ReminderMetricDock(
+          activeCount: activeCount,
+          todayCount: todayCount,
+          prayerLinkedCount: prayerLinkedCount,
+          customCount: customCount,
         ),
 
         const SizedBox(height: AppSpacing.xl),
 
-        PremiumSectionTitle(label: l10n.nextReminder),
-        const SizedBox(height: AppSpacing.sm),
-        if (nextReminder != null)
-          _NextReminderCard(reminder: nextReminder)
-        else
-          PremiumCard(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                PremiumRoundIconBadge(
-                  icon: Icons.access_time_rounded,
-                  accent: tokens.textMuted,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    l10n.noNextReminder,
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        if (nextReminder != null) ...[
+          NextReminderFocusCard(reminder: nextReminder),
+          const SizedBox(height: AppSpacing.xl),
+        ],
+
+        if (rules.asData?.value.isNotEmpty ?? false) ...[
+          ReminderPresetCarousel(
+            presets: reminderPresets.take(6).toList(),
+            onPresetTap: (preset) =>
+                _handleSuggestionPresetTap(context, ref, preset),
           ),
+          const SizedBox(height: AppSpacing.xl),
+        ],
 
-        const SizedBox(height: AppSpacing.xl),
-
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _FilterChip(
-                label: l10n.allFilter,
-                filter: RemindersFilter.all,
-                current: filter,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _FilterChip(
-                label: l10n.trackerFilter,
-                filter: RemindersFilter.tracker,
-                current: filter,
-                accent: tokens.amal,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _FilterChip(
-                label: l10n.prayerFilter,
-                filter: RemindersFilter.prayer,
-                current: filter,
-                accent: tokens.prayer,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _FilterChip(
-                label: l10n.duaFilter,
-                filter: RemindersFilter.dua,
-                current: filter,
-                accent: tokens.dua,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _FilterChip(
-                label: l10n.customFilter,
-                filter: RemindersFilter.custom,
-                current: filter,
-                accent: tokens.primaryAccent,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              _FilterChip(
-                label: l10n.todayFilter,
-                filter: RemindersFilter.today,
-                current: filter,
-                accent: tokens.settingsAccent,
-              ),
-            ],
-          ),
-        ),
-
+        const ReminderFilterRail(),
         const SizedBox(height: AppSpacing.md),
 
         rules.when(
@@ -213,208 +129,68 @@ class RemindersScreen extends ConsumerWidget {
           ),
           data: (items) {
             final displayItems = ref.watch(filteredRemindersProvider);
-            if (displayItems.isEmpty) {
+            if (displayItems.isEmpty && items.isEmpty) {
+              return ReminderLaunchpadEmptyState(
+                onCreatePressed: () =>
+                    _openNewReminderFlow(context: context, ref: ref),
+                onBrowsePresetsPressed: () => _openQuickPresets(context, ref),
+              );
+            } else if (displayItems.isEmpty) {
               return PremiumEmptyState(
-                icon: Icons.notifications_none_outlined,
-                title: l10n.noRemindersYet,
+                icon: Icons.search_off_rounded,
+                title: l10n.noItemsFound,
                 body: l10n.noRemindersDescription,
                 accentColor: tokens.settingsAccent,
-                action: PremiumPillButton(
-                  label: l10n.newReminder,
-                  leadingIcon: Icons.add_rounded,
-                  accentColor: tokens.settingsAccent,
-                  onPressed: () =>
-                      _openNewReminderFlow(context: context, ref: ref),
-                ),
               );
             }
             return RemindersList(rules: displayItems);
           },
         ),
 
-        if (rules.asData?.value.isEmpty ?? false) ...[
-          const SizedBox(height: AppSpacing.xl),
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md, left: 4),
-            child: Text(
-              l10n.quickPresets,
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          ...reminderPresets.take(6).map((preset) {
-            final accent = _getColorFromToken(tokens, preset.colorToken);
-            final icon = _getIconFromKey(preset.iconKey);
-            final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
-            final subtitle = _getLocalizedPresetSubtitle(
-              l10n,
-              preset.subtitleKey,
-            );
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: PremiumActionCard(
-                title: title,
-                subtitle: subtitle,
-                icon: icon,
-                accent: accent,
-                onTap: () => _handleSuggestionPresetTap(context, ref, preset),
-              ),
-            );
-          }),
-          const SizedBox(height: AppSpacing.xxl),
-        ],
+        const SizedBox(height: AppSpacing.xxl),
       ],
     );
   }
 }
 
-class _StatBox extends StatelessWidget {
-  const _StatBox({
-    required this.title,
-    required this.value,
-    required this.accent,
-  });
+Future<void> _openQuickPresets(BuildContext context, WidgetRef ref) async {
+  final result = await showDialog<ChooseReminderTargetResult>(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => const MorePresetsSheet(),
+  );
 
-  final String title;
-  final String value;
-  final Color accent;
+  if (result == null || !context.mounted) return;
 
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.md,
-        horizontal: 4,
-      ),
-      decoration: BoxDecoration(
-        color: tokens.cardBackground,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              color: accent,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'HindSiliguri',
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+  if (result.presetSavedDirectly) {
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.reminderSavedSuccess),
+        backgroundColor: context.tokens.settingsAccent,
       ),
     );
+    return;
   }
-}
 
-class _FilterChip extends ConsumerWidget {
-  const _FilterChip({
-    required this.label,
-    required this.filter,
-    required this.current,
-    this.accent,
-  });
-
-  final String label;
-  final RemindersFilter filter;
-  final RemindersFilter current;
-  final Color? accent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final isSelected = filter == current;
-    final color = accent ?? tokens.settingsAccent;
-
-    return GestureDetector(
-      onTap: () => ref.read(remindersFilterProvider.notifier).setFilter(filter),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? color : tokens.borderColor),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? color : tokens.textSecondary,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            fontSize: 13,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NextReminderCard extends StatelessWidget {
-  const _NextReminderCard({required this.reminder});
-
-  final ReminderRule reminder;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final summary = reminderSummary(context, reminder);
-
-    return PremiumCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      accent: tokens.settingsAccent,
-      child: Row(
-        children: [
-          PremiumRoundIconBadge(
-            icon: Icons.timer_outlined,
-            accent: tokens.settingsAccent,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  reminder.title,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (summary.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    summary,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+  if (result.targetType != null) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => ReminderSheet(
+        targetType: result.targetType!,
+        targetId: result.targetId!,
+        title: result.title!,
+        accentColor: result.accentColor!,
+        icon: result.icon!,
+        note: result.note,
+        categoryId: result.categoryId,
+        initialScheduleType: result.initialScheduleType,
+        initialHour: result.initialHour,
+        initialMinute: result.initialMinute,
+        initialPrayerAnchor: result.initialPrayerAnchor,
+        initialOffsetMinutes: result.initialOffsetMinutes,
+        initialWeekdays: result.initialWeekdays,
       ),
     );
   }
@@ -498,6 +274,38 @@ Future<void> _openNewReminderFlow({
   }
 }
 
+String _getLocalizedPresetTitle(AppLocalizations l10n, String titleKey) {
+  return switch (titleKey) {
+    'tahajjudReminder' => l10n.tahajjudReminder,
+    'suhurReminder' => l10n.suhurReminder,
+    'chashtDuhaReminder' => l10n.chashtDuhaReminder,
+    'morningAzkarReminder' => l10n.morningAzkarReminder,
+    'eveningAzkarReminder' => l10n.eveningAzkarReminder,
+    'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
+    'dailyQuranReminder' => l10n.dailyQuranReminder,
+    'istighfarReminder' => l10n.istighfarReminder,
+    'salawatReminder' => l10n.salawatReminder,
+    'sadaqahReminder' => l10n.sadaqahReminder,
+    _ => titleKey,
+  };
+}
+
+String _getLocalizedPresetNote(AppLocalizations l10n, String noteKey) {
+  return switch (noteKey) {
+    'tahajjudReminderNote' => l10n.tahajjudReminderNote,
+    'suhurReminderNote' => l10n.suhurReminderNote,
+    'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
+    'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
+    'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
+    'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
+    'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
+    'istighfarReminderNote' => l10n.istighfarReminderNote,
+    'salawatReminderNote' => l10n.salawatReminderNote,
+    'sadaqahReminderNote' => l10n.sadaqahReminderNote,
+    _ => noteKey,
+  };
+}
+
 Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
   return switch (colorToken) {
     'settings' => tokens.settingsAccent,
@@ -524,54 +332,6 @@ IconData _getIconFromKey(String? iconKey) {
   };
 }
 
-String _getLocalizedPresetTitle(AppLocalizations l10n, String titleKey) {
-  return switch (titleKey) {
-    'tahajjudReminder' => l10n.tahajjudReminder,
-    'suhurReminder' => l10n.suhurReminder,
-    'chashtDuhaReminder' => l10n.chashtDuhaReminder,
-    'morningAzkarReminder' => l10n.morningAzkarReminder,
-    'eveningAzkarReminder' => l10n.eveningAzkarReminder,
-    'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
-    'dailyQuranReminder' => l10n.dailyQuranReminder,
-    'istighfarReminder' => l10n.istighfarReminder,
-    'salawatReminder' => l10n.salawatReminder,
-    'sadaqahReminder' => l10n.sadaqahReminder,
-    _ => titleKey,
-  };
-}
-
-String _getLocalizedPresetSubtitle(AppLocalizations l10n, String subtitleKey) {
-  return switch (subtitleKey) {
-    'tahajjudReminderSubtitle' => l10n.tahajjudReminderSubtitle,
-    'suhurReminderSubtitle' => l10n.suhurReminderSubtitle,
-    'chashtDuhaReminderSubtitle' => l10n.chashtDuhaReminderSubtitle,
-    'morningAzkarReminderSubtitle' => l10n.morningAzkarReminderSubtitle,
-    'eveningAzkarReminderSubtitle' => l10n.eveningAzkarReminderSubtitle,
-    'fridaySurahKahfReminderSubtitle' => l10n.fridaySurahKahfReminderSubtitle,
-    'dailyQuranReminderSubtitle' => l10n.dailyQuranReminderSubtitle,
-    'istighfarReminderSubtitle' => l10n.istighfarReminderSubtitle,
-    'salawatReminderSubtitle' => l10n.salawatReminderSubtitle,
-    'sadaqahReminderSubtitle' => l10n.sadaqahReminderSubtitle,
-    _ => subtitleKey,
-  };
-}
-
-String _getLocalizedPresetNote(AppLocalizations l10n, String noteKey) {
-  return switch (noteKey) {
-    'tahajjudReminderNote' => l10n.tahajjudReminderNote,
-    'suhurReminderNote' => l10n.suhurReminderNote,
-    'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
-    'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
-    'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
-    'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
-    'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
-    'istighfarReminderNote' => l10n.istighfarReminderNote,
-    'salawatReminderNote' => l10n.salawatReminderNote,
-    'sadaqahReminderNote' => l10n.sadaqahReminderNote,
-    _ => noteKey,
-  };
-}
-
 Future<void> _handleSuggestionPresetTap(
   BuildContext context,
   WidgetRef ref,
@@ -586,7 +346,6 @@ Future<void> _handleSuggestionPresetTap(
   if (!context.mounted || result == null) return;
 
   if (result.saveDirectly) {
-    // 1. Ensure Worship category exists
     final categoryRepo = ref.read(reminderCategoryRepositoryProvider);
     await categoryRepo.ensureDefaultReminderCategories();
     final categories = await categoryRepo.getReminderCategories();
@@ -595,10 +354,8 @@ Future<void> _handleSuggestionPresetTap(
       orElse: () => categories.first,
     );
 
-    // 2. Generate targetId
     final targetId = ref.read(idGeneratorProvider).newId();
 
-    // 3. Construct form state
     final defaultHour = preset.defaultHour ?? 9;
     final defaultMinute = preset.defaultMinute ?? 0;
     final form = ReminderFormState(
