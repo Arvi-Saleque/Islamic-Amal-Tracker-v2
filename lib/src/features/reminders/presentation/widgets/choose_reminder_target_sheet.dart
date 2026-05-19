@@ -6,8 +6,6 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/reminders_providers.dart';
-import '../reminder_sheet.dart';
-import 'custom_reminder_composer.dart';
 
 class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
   const ChooseReminderTargetSheet({
@@ -188,12 +186,9 @@ class _ChooseReminderTargetSheetState
           icon: Icons.label_rounded,
           accent: tokens.settingsAccent,
           onTap: () {
-            Navigator.of(context).pop();
-            showDialog<void>(
-              context: context,
-              barrierDismissible: true,
-              builder: (_) => const CustomReminderComposer(),
-            );
+            Navigator.of(
+              context,
+            ).pop(ChooseReminderTargetResult(openComposer: true));
           },
         ),
       ],
@@ -369,11 +364,8 @@ class _ChooseReminderTargetSheetState
         color: context.tokens.textMuted,
       ),
       onTap: () {
-        Navigator.of(context).pop();
-        showDialog<void>(
-          context: context,
-          barrierDismissible: true,
-          builder: (_) => ReminderSheet(
+        Navigator.of(context).pop(
+          ChooseReminderTargetResult(
             targetType: targetType,
             targetId: id,
             title: title,
@@ -384,4 +376,22 @@ class _ChooseReminderTargetSheetState
       },
     );
   }
+}
+
+class ChooseReminderTargetResult {
+  final ReminderTargetType? targetType;
+  final String? targetId;
+  final String? title;
+  final Color? accentColor;
+  final IconData? icon;
+  final bool openComposer;
+
+  ChooseReminderTargetResult({
+    this.targetType,
+    this.targetId,
+    this.title,
+    this.accentColor,
+    this.icon,
+    this.openComposer = false,
+  });
 }

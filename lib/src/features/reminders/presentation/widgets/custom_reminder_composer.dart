@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/utils/id_generator_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_category_repository.dart';
 import '../providers/reminders_providers.dart';
-import '../reminder_sheet.dart';
 import 'reminders_list.dart'; // For getLocalizedCategoryName helper
 
 class CustomReminderComposer extends ConsumerStatefulWidget {
@@ -70,30 +67,23 @@ class _CustomReminderComposerState
       return;
     }
 
-    final targetId = ref.read(idGeneratorProvider).newId();
     final selectedCategory = categories.firstWhere(
       (c) => c.id == _selectedCategoryId,
     );
-
-    Navigator.of(context).pop(); // Close composer
 
     final tokens = context.tokens;
     final accentColor = _getColorFromToken(tokens, selectedCategory.colorToken);
     final iconData = _getIconFromKey(selectedCategory.iconKey);
 
-    showDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      builder: (_) => ReminderSheet(
-        targetType: ReminderTargetType.custom,
-        targetId: targetId,
+    Navigator.of(context).pop(
+      CustomReminderComposerResult(
         title: _titleController.text.trim(),
-        accentColor: accentColor,
-        icon: iconData,
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
-        categoryId: _selectedCategoryId,
+        categoryId: _selectedCategoryId!,
+        accentColor: accentColor,
+        icon: iconData,
       ),
     );
   }
@@ -714,4 +704,20 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
       ),
     );
   }
+}
+
+class CustomReminderComposerResult {
+  final String title;
+  final String? note;
+  final String categoryId;
+  final Color accentColor;
+  final IconData icon;
+
+  CustomReminderComposerResult({
+    required this.title,
+    this.note,
+    required this.categoryId,
+    required this.accentColor,
+    required this.icon,
+  });
 }

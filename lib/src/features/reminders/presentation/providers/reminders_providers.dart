@@ -69,7 +69,10 @@ final prayerLinkedRemindersCountProvider = Provider<int>((ref) {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
   return rules
       .where(
-        (r) => r.isEnabled && r.targetType == ReminderTargetType.prayer.value,
+        (r) =>
+            r.isEnabled &&
+            (r.scheduleType == ReminderScheduleType.beforePrayer.value ||
+                r.scheduleType == ReminderScheduleType.afterPrayer.value),
       )
       .length;
 });

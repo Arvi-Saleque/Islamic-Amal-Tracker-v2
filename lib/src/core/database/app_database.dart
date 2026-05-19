@@ -88,8 +88,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 11) {
         await migrator.createTable(reminderCategories);
-        await migrator.addColumn(reminderRules, reminderRules.note);
-        await migrator.addColumn(reminderRules, reminderRules.categoryId);
+        if (from >= 3) {
+          await migrator.addColumn(reminderRules, reminderRules.note);
+          await migrator.addColumn(reminderRules, reminderRules.categoryId);
+        }
       }
     },
   );

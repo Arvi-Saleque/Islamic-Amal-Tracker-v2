@@ -8,9 +8,11 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/presentation/prayer_times_card.dart';
+import '../../../core/utils/id_generator_provider.dart';
 import 'providers/reminders_providers.dart';
 import 'reminder_sheet.dart';
 import 'widgets/choose_reminder_target_sheet.dart';
+import 'widgets/custom_reminder_composer.dart';
 import 'widgets/reminders_list.dart';
 
 // Removed custom l10n extension since flutter gen-l10n generated these keys.
@@ -40,13 +42,7 @@ class RemindersScreen extends ConsumerWidget {
           label: l10n.newReminder,
           leadingIcon: Icons.add_rounded,
           accentColor: tokens.settingsAccent,
-          onPressed: () {
-            showDialog<void>(
-              context: context,
-              barrierDismissible: true,
-              builder: (_) => const ChooseReminderTargetSheet(),
-            );
-          },
+          onPressed: () => _openNewReminderFlow(context: context, ref: ref),
         ),
       ),
       children: [
@@ -222,13 +218,8 @@ class RemindersScreen extends ConsumerWidget {
                   label: l10n.newReminder,
                   leadingIcon: Icons.add_rounded,
                   accentColor: tokens.settingsAccent,
-                  onPressed: () {
-                    showDialog<void>(
-                      context: context,
-                      barrierDismissible: true,
-                      builder: (_) => const ChooseReminderTargetSheet(),
-                    );
-                  },
+                  onPressed: () =>
+                      _openNewReminderFlow(context: context, ref: ref),
                 ),
               );
             }
@@ -243,16 +234,12 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.wb_sunny_rounded,
             accent: tokens.amal,
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                builder: (_) => ChooseReminderTargetSheet(
-                  initialType: ReminderTargetType.trackerItem,
-                  initialSearchQuery: l10n.morningAmal,
-                ),
-              );
-            },
+            onTap: () => _openNewReminderFlow(
+              context: context,
+              ref: ref,
+              initialType: ReminderTargetType.trackerItem,
+              initialSearchQuery: l10n.morningAmal,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           PremiumActionCard(
@@ -260,16 +247,12 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.menu_book_rounded,
             accent: tokens.primaryAccent,
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                builder: (_) => ChooseReminderTargetSheet(
-                  initialType: ReminderTargetType.trackerItem,
-                  initialSearchQuery: l10n.quranReading,
-                ),
-              );
-            },
+            onTap: () => _openNewReminderFlow(
+              context: context,
+              ref: ref,
+              initialType: ReminderTargetType.trackerItem,
+              initialSearchQuery: l10n.quranReading,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           PremiumActionCard(
@@ -277,16 +260,12 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.nightlight_round,
             accent: tokens.dua,
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                builder: (_) => ChooseReminderTargetSheet(
-                  initialType: ReminderTargetType.duaEntry,
-                  initialSearchQuery: l10n.duaAfterMaghrib,
-                ),
-              );
-            },
+            onTap: () => _openNewReminderFlow(
+              context: context,
+              ref: ref,
+              initialType: ReminderTargetType.duaEntry,
+              initialSearchQuery: l10n.duaAfterMaghrib,
+            ),
           ),
           const SizedBox(height: AppSpacing.xxl),
         ],
@@ -437,6 +416,61 @@ class _NextReminderCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+Future<void> _openNewReminderFlow({
+  required BuildContext context,
+  required WidgetRef ref,
+  ReminderTargetType? initialType,
+  String? initialSearchQuery,
+}) async {
+  final result = await showDialog<ChooseReminderTargetResult>(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => ChooseReminderTargetSheet(
+      initialType: initialType,
+      initialSearchQuery: initialSearchQuery,
+    ),
+  );
+
+  if (!context.mounted || result == null) return;
+
+  if (result.openComposer) {
+    final composerResult = await showDialog<CustomReminderComposerResult>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => const CustomReminderComposer(),
+    );
+
+    if (!context.mounted || composerResult == null) return;
+
+    final targetId = ref.read(idGeneratorProvider).newId();
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => ReminderSheet(
+        targetType: ReminderTargetType.custom,
+        targetId: targetId,
+        title: composerResult.title,
+        accentColor: composerResult.accentColor,
+        icon: composerResult.icon,
+        note: composerResult.note,
+        categoryId: composerResult.categoryId,
+      ),
+    );
+  } else {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => ReminderSheet(
+        targetType: result.targetType!,
+        targetId: result.targetId!,
+        title: result.title!,
+        accentColor: result.accentColor!,
+        icon: result.icon!,
       ),
     );
   }
