@@ -43,7 +43,8 @@ class DhikrScreen extends ConsumerWidget {
                 onAddPressed: () => _showAddDhikrSheet(context),
               ),
               error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),
+              loading: () =>
+                  PremiumLoadingCard(accentColor: tokens.dhikrAccent),
             ),
             error: (error, _) => PremiumErrorCard(message: error.toString()),
             loading: () => PremiumLoadingCard(accentColor: tokens.dhikrAccent),

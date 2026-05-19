@@ -22,15 +22,25 @@ class DhikrTotalSummaryCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
 
-    final progress = targetCount == 0 ? 0.0 : (completedCount / targetCount).clamp(0.0, 1.0);
+    final progress = targetCount == 0
+        ? 0.0
+        : (completedCount / targetCount).clamp(0.0, 1.0);
     final percent = (progress * 100).toInt();
 
     // Map to old style premium dark/light appearance using IAM tokens
-    final cardColor = isDark ? const Color(0xFF161618) : const Color(0xFFFCFAF5); // Charcoal / Ivory
-    final accentColor = isDark ? const Color(0xFFD4AF37) : const Color(0xFFB8860B); // Gold accents
+    final cardColor = isDark
+        ? const Color(0xFF161618)
+        : const Color(0xFFFCFAF5); // Charcoal / Ivory
+    final accentColor = isDark
+        ? const Color(0xFFD4AF37)
+        : const Color(0xFFB8860B); // Gold accents
     final titleColor = isDark ? Colors.white70 : const Color(0xFF5D4037);
-    final border = isDark ? accentColor.withValues(alpha: 0.15) : accentColor.withValues(alpha: 0.3);
-    final shadowColor = isDark ? Colors.black54 : accentColor.withValues(alpha: 0.1);
+    final border = isDark
+        ? accentColor.withValues(alpha: 0.15)
+        : accentColor.withValues(alpha: 0.3);
+    final shadowColor = isDark
+        ? Colors.black54
+        : accentColor.withValues(alpha: 0.1);
 
     return Container(
       width: double.infinity,
@@ -52,7 +62,9 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           final isExtremelyTiny = width < 280;
-          final ringSize = isExtremelyTiny ? 80.0 : (width < 340 ? 88.0 : 104.0);
+          final ringSize = isExtremelyTiny
+              ? 80.0
+              : (width < 340 ? 88.0 : 104.0);
           final reservedRightWidth = ringSize + 24;
 
           return Stack(
@@ -75,11 +87,16 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: accentColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: accentColor.withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Text(
                           '$completedItems/$totalItems ${l10n.completed}',
@@ -106,7 +123,13 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                 child: SizedBox(
                   width: ringSize,
                   height: ringSize,
-                  child: _buildRightSection(accentColor, isDark, progress, percent, ringSize),
+                  child: _buildRightSection(
+                    accentColor,
+                    isDark,
+                    progress,
+                    percent,
+                    ringSize,
+                  ),
                 ),
               ),
             ],
@@ -116,7 +139,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildLeftSection(Color accentColor, Color titleColor, AppLocalizations l10n) {
+  Widget _buildLeftSection(
+    Color accentColor,
+    Color titleColor,
+    AppLocalizations l10n,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -151,10 +178,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
           width: 120,
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                accentColor.withValues(alpha: 0.6),
-                Colors.transparent,
-              ],
+              colors: [accentColor.withValues(alpha: 0.6), Colors.transparent],
             ),
           ),
         ),
@@ -162,8 +186,16 @@ class DhikrTotalSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRightSection(Color accentColor, bool isDark, double progress, int percent, double ringSize) {
-    final trackColor = isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05);
+  Widget _buildRightSection(
+    Color accentColor,
+    bool isDark,
+    double progress,
+    int percent,
+    double ringSize,
+  ) {
+    final trackColor = isDark
+        ? Colors.white10
+        : Colors.black.withValues(alpha: 0.05);
     return SizedBox(
       width: ringSize,
       height: ringSize,

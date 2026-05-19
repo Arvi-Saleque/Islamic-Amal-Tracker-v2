@@ -4121,6 +4121,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quran 94:5–6'**
   String get homeInsightSourceQuran9456;
+
+  /// No description provided for @newReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reminder'**
+  String get newReminder;
+
+  /// No description provided for @notificationsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are ready'**
+  String get notificationsReady;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked'**
+  String get notificationsBlocked;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @activeReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeReminders;
+
+  /// No description provided for @scheduledToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get scheduledToday;
+
+  /// No description provided for @prayerLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Linked'**
+  String get prayerLinked;
+
+  /// No description provided for @nextReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder'**
+  String get nextReminder;
+
+  /// No description provided for @noNextReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming reminder'**
+  String get noNextReminder;
+
+  /// No description provided for @createFirstReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create first reminder'**
+  String get createFirstReminder;
+
+  /// No description provided for @allFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFilter;
+
+  /// No description provided for @trackerFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get trackerFilter;
+
+  /// No description provided for @prayerFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get prayerFilter;
+
+  /// No description provided for @duaFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get duaFilter;
+
+  /// No description provided for @todayFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayFilter;
+
+  /// No description provided for @morningAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Amal'**
+  String get morningAmal;
+
+  /// No description provided for @quranReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran Reading'**
+  String get quranReading;
+
+  /// No description provided for @duaAfterMaghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua after Maghrib'**
+  String get duaAfterMaghrib;
 }
 
 class _AppLocalizationsDelegate

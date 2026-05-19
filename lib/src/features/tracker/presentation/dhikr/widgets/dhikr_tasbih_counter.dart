@@ -80,7 +80,10 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           decoration: BoxDecoration(
             color: tokens.cardBackground,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: tokens.dhikrAccent.withValues(alpha: 0.2), width: 1.0),
+            border: Border.all(
+              color: tokens.dhikrAccent.withValues(alpha: 0.2),
+              width: 1.0,
+            ),
             boxShadow: [
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.05),
@@ -118,7 +121,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           ),
         ),
         const SizedBox(height: AppSpacing.xxl),
-        
+
         // Main Circular Tasbih
         GestureDetector(
           onTap: _handleTap,
@@ -208,7 +211,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           ),
         ),
         const SizedBox(height: AppSpacing.xxl),
-        
+
         // Counter Action Buttons
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -269,20 +272,14 @@ class _ActionButton extends StatelessWidget {
       color: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        side: BorderSide(
-          color: color.withValues(alpha: 0.3),
-          width: 1.0,
-        ),
+        side: BorderSide(color: color.withValues(alpha: 0.3), width: 1.0),
       ),
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 10,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -346,13 +343,13 @@ class _TasbihRingPainter extends CustomPainter {
     canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
 
     final clamped = progress.clamp(0.0, 1.0);
-    
+
     // Draw tiny beads on the track
     final beadRadius = strokeWidth * 0.25;
     final beadPaint = Paint()
       ..color = fillColor.withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
-    
+
     for (int i = 0; i < 33; i++) {
       final angle = startRad + (i / 33) * sweepRad;
       final x = center.dx + radius * math.cos(angle);

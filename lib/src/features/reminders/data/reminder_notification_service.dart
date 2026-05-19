@@ -58,6 +58,18 @@ class ReminderNotificationService {
     return granted ?? true;
   }
 
+  Future<bool> checkNotificationPermission() async {
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (androidPlugin != null) {
+      final enabled = await androidPlugin.areNotificationsEnabled();
+      return enabled ?? false;
+    }
+    return true; // Assume true on other platforms for now
+  }
+
   Future<void> scheduleReminder(ReminderRule rule) async {
     await initialize();
 

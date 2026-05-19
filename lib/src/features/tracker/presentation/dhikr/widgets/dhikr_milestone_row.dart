@@ -15,7 +15,7 @@ class DhikrMilestoneRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    
+
     List<int> milestones;
     if (target > 66) {
       milestones = [0, 33, 66, target];
@@ -26,7 +26,12 @@ class DhikrMilestoneRow extends StatelessWidget {
     } else {
       // Endless mode
       final currentBase = (completed ~/ 33) * 33;
-      milestones = [currentBase, currentBase + 33, currentBase + 66, currentBase + 99];
+      milestones = [
+        currentBase,
+        currentBase + 33,
+        currentBase + 66,
+        currentBase + 99,
+      ];
     }
 
     return Padding(
@@ -36,17 +41,20 @@ class DhikrMilestoneRow extends StatelessWidget {
         children: [
           // Connecting lines
           Positioned(
-            top: 6.5, // Center of 14px bead (approx 7, adjusting for visual center)
+            top:
+                6.5, // Center of 14px bead (approx 7, adjusting for visual center)
             left: 14,
             right: 14,
             child: Row(
               children: List.generate(milestones.length - 1, (i) {
-                final reached = completed >= milestones[i] && completed >= milestones[i + 1];
+                final reached =
+                    completed >= milestones[i] &&
+                    completed >= milestones[i + 1];
                 return Expanded(
                   child: Container(
                     height: 1.5,
-                    color: reached 
-                        ? tokens.dhikrAccent.withValues(alpha: 0.5) 
+                    color: reached
+                        ? tokens.dhikrAccent.withValues(alpha: 0.5)
                         : tokens.borderColor.withValues(alpha: 0.2),
                   ),
                 );
@@ -58,11 +66,7 @@ class DhikrMilestoneRow extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: milestones.map((m) {
               final reached = completed >= m;
-              return _MilestoneBead(
-                value: m,
-                reached: reached,
-                tokens: tokens,
-              );
+              return _MilestoneBead(value: m, reached: reached, tokens: tokens);
             }).toList(),
           ),
         ],
@@ -98,15 +102,14 @@ class _MilestoneBead extends StatelessWidget {
             color: reached ? color : tokens.cardBackground,
             gradient: reached
                 ? RadialGradient(
-                    colors: [
-                      color.withValues(alpha: 0.7),
-                      color,
-                    ],
+                    colors: [color.withValues(alpha: 0.7), color],
                     center: const Alignment(-0.3, -0.3),
                   )
                 : null,
             border: Border.all(
-              color: reached ? color.withValues(alpha: 0.8) : tokens.borderColor,
+              color: reached
+                  ? color.withValues(alpha: 0.8)
+                  : tokens.borderColor,
               width: 1.5,
             ),
             boxShadow: reached
@@ -116,14 +119,14 @@ class _MilestoneBead extends StatelessWidget {
                       blurRadius: 6,
                       spreadRadius: 1,
                       offset: const Offset(0, 2),
-                    )
+                    ),
                   ]
                 : [
                     BoxShadow(
                       color: tokens.shadowColor.withValues(alpha: 0.05),
                       blurRadius: 2,
                       offset: const Offset(0, 1),
-                    )
+                    ),
                   ],
           ),
         ),

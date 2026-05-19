@@ -61,7 +61,9 @@ class DhikrItemCard extends ConsumerWidget {
                       item.title,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
-                        fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                        fontWeight: selected
+                            ? FontWeight.w900
+                            : FontWeight.w700,
                         fontFamily: 'HindSiliguri',
                       ),
                     ),
@@ -82,7 +84,9 @@ class DhikrItemCard extends ConsumerWidget {
                           Icon(
                             Icons.notifications_active_rounded,
                             size: AppIconSizes.sm,
-                            color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+                            color: selected
+                                ? tokens.dhikrAccent
+                                : tokens.textSecondary,
                           ),
                       ],
                     ),
@@ -123,7 +127,9 @@ class DhikrItemCard extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.xs),
                       PremiumProgressBar(
                         progress: progress,
-                        color: selected ? tokens.dhikrAccent : tokens.textSecondary,
+                        color: selected
+                            ? tokens.dhikrAccent
+                            : tokens.textSecondary,
                         height: 6,
                       ),
                     ],

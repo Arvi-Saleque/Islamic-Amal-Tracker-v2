@@ -34,7 +34,8 @@ class DhikrSelectorCarousel extends ConsumerWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: AppSpacing.md),
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.md),
         itemBuilder: (context, index) {
           final item = items[index];
           final log = logsByItemId[item.id];
@@ -49,9 +50,8 @@ class DhikrSelectorCarousel extends ConsumerWidget {
             completed: completed,
             target: target,
             isSelected: isSelected,
-            onTap: () => ref
-                .read(selectedDhikrItemIdProvider.notifier)
-                .select(item.id),
+            onTap: () =>
+                ref.read(selectedDhikrItemIdProvider.notifier).select(item.id),
             tokens: tokens,
           );
         },
@@ -88,8 +88,7 @@ class _CarouselCard extends StatelessWidget {
         : tokens.cardBackgroundSoft;
     final borderColor = isSelected ? tokens.dhikrAccent : tokens.borderColor;
 
-    final progress =
-        target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
+    final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
 
     return GestureDetector(
       onTap: onTap,
@@ -109,24 +108,21 @@ class _CarouselCard extends StatelessWidget {
                 )
               : null,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: borderColor,
-            width: isSelected ? 1.5 : 1,
-          ),
+          border: Border.all(color: borderColor, width: isSelected ? 1.5 : 1),
           boxShadow: isSelected
               ? [
                   BoxShadow(
                     color: tokens.dhikrAccent.withValues(alpha: 0.2),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ]
               : [
                   BoxShadow(
                     color: tokens.shadowColor.withValues(alpha: 0.02),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
-                  )
+                  ),
                 ],
         ),
         child: Column(

@@ -66,7 +66,7 @@ class DhikrDashboard extends ConsumerWidget {
           targetCount: totalTarget,
         ),
         const SizedBox(height: AppSpacing.xl),
-        
+
         if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -85,7 +85,10 @@ class DhikrDashboard extends ConsumerWidget {
         else ...[
           // Carousel selector (takes full width, unpadded internally)
           Transform.translate(
-            offset: const Offset(-AppSpacing.lg, 0), // Adjust if layout adds padding
+            offset: const Offset(
+              -AppSpacing.lg,
+              0,
+            ), // Adjust if layout adds padding
             child: SizedBox(
               width: MediaQuery.sizeOf(context).width,
               child: DhikrSelectorCarousel(
@@ -100,22 +103,50 @@ class DhikrDashboard extends ConsumerWidget {
           if (effectiveItem != null) ...[
             DhikrTasbihCounter(
               title: effectiveItem.title,
-              subtitle: findDhikrCategory(categories, effectiveItem.categoryId)?.name,
+              subtitle: findDhikrCategory(
+                categories,
+                effectiveItem.categoryId,
+              )?.name,
               completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
-              target: dhikrTargetFor(effectiveItem, logsByItemId[effectiveItem.id]),
-              onAdd: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], 1),
-              onMinus: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], -1),
-              onPlusTen: () => _addCount(ref, effectiveItem, logsByItemId[effectiveItem.id], 10),
-              onReset: () => _resetCount(ref, effectiveItem, logsByItemId[effectiveItem.id]),
+              target: dhikrTargetFor(
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+              ),
+              onAdd: () => _addCount(
+                ref,
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+                1,
+              ),
+              onMinus: () => _addCount(
+                ref,
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+                -1,
+              ),
+              onPlusTen: () => _addCount(
+                ref,
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+                10,
+              ),
+              onReset: () => _resetCount(
+                ref,
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             DhikrMilestoneRow(
               completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
-              target: dhikrTargetFor(effectiveItem, logsByItemId[effectiveItem.id]),
+              target: dhikrTargetFor(
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+              ),
             ),
             const SizedBox(height: AppSpacing.xxl),
           ],
-          
+
           DhikrListTitle(onAddPressed: onAddPressed),
           const SizedBox(height: AppSpacing.md),
           for (final item in items) ...[
@@ -137,23 +168,32 @@ class DhikrDashboard extends ConsumerWidget {
     );
   }
 
-  Future<void> _addCount(WidgetRef ref, TrackerItem item, DhikrLog? log, int amount) {
+  Future<void> _addCount(
+    WidgetRef ref,
+    TrackerItem item,
+    DhikrLog? log,
+    int amount,
+  ) {
     final target = dhikrTargetFor(item, log);
-    return ref.read(trackerRepositoryProvider).addDhikrCount(
-      trackerItemId: item.id,
-      date: date,
-      amount: amount,
-      targetCount: target == 0 ? null : target,
-    );
+    return ref
+        .read(trackerRepositoryProvider)
+        .addDhikrCount(
+          trackerItemId: item.id,
+          date: date,
+          amount: amount,
+          targetCount: target == 0 ? null : target,
+        );
   }
 
   Future<void> _resetCount(WidgetRef ref, TrackerItem item, DhikrLog? log) {
     final target = dhikrTargetFor(item, log);
-    return ref.read(trackerRepositoryProvider).setDhikrCount(
-      trackerItemId: item.id,
-      date: date,
-      completedCount: 0,
-      targetCount: target == 0 ? null : target,
-    );
+    return ref
+        .read(trackerRepositoryProvider)
+        .setDhikrCount(
+          trackerItemId: item.id,
+          date: date,
+          completedCount: 0,
+          targetCount: target == 0 ? null : target,
+        );
   }
 }

@@ -73,7 +73,8 @@ class DhikrSanctuaryHeader extends StatelessWidget {
                             'سُبْحَانَ اللّٰه',
                             style: textTheme.headlineSmall?.copyWith(
                               color: accent,
-                              fontFamily: 'Amiri', // Assuming an Arabic font might be used, otherwise standard
+                              fontFamily:
+                                  'Amiri', // Assuming an Arabic font might be used, otherwise standard
                               height: AppLineHeights.arabic,
                               fontWeight: FontWeight.w700,
                             ),

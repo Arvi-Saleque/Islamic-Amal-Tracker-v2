@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "en",
   "appTitle": "Amal Tracker",
   "today": "Today",
@@ -1234,5 +1234,23 @@
   "homeInsightSourceMuslim": "Hadith — Muslim",
   "@homeInsightSourceMuslim": {},
   "homeInsightSourceQuran9456": "Quran 94:5–6",
-  "@homeInsightSourceQuran9456": {}
+  "@homeInsightSourceQuran9456": {},
+  "newReminder": "New Reminder",
+  "notificationsReady": "Notifications are ready",
+  "notificationsBlocked": "Notifications are blocked",
+  "enableNotifications": "Enable notifications",
+  "activeReminders": "Active",
+  "scheduledToday": "Today",
+  "prayerLinked": "Prayer Linked",
+  "nextReminder": "Next reminder",
+  "noNextReminder": "No upcoming reminder",
+  "createFirstReminder": "Create first reminder",
+  "allFilter": "All",
+  "trackerFilter": "Tracker",
+  "prayerFilter": "Prayer",
+  "duaFilter": "Dua",
+  "todayFilter": "Today",
+  "morningAmal": "Morning Amal",
+  "quranReading": "Quran Reading",
+  "duaAfterMaghrib": "Dua after Maghrib"
 }

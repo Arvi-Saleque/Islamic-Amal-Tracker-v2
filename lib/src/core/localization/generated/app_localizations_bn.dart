@@ -2297,4 +2297,58 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homeInsightSourceQuran9456 => 'কুরআন ৯৪:৫-৬';
+
+  @override
+  String get newReminder => 'New Reminder';
+
+  @override
+  String get notificationsReady => 'Notifications are ready';
+
+  @override
+  String get notificationsBlocked => 'Notifications are blocked';
+
+  @override
+  String get enableNotifications => 'Enable notifications';
+
+  @override
+  String get activeReminders => 'Active';
+
+  @override
+  String get scheduledToday => 'Today';
+
+  @override
+  String get prayerLinked => 'Prayer Linked';
+
+  @override
+  String get nextReminder => 'Next reminder';
+
+  @override
+  String get noNextReminder => 'No upcoming reminder';
+
+  @override
+  String get createFirstReminder => 'Create first reminder';
+
+  @override
+  String get allFilter => 'All';
+
+  @override
+  String get trackerFilter => 'Tracker';
+
+  @override
+  String get prayerFilter => 'Prayer';
+
+  @override
+  String get duaFilter => 'Dua';
+
+  @override
+  String get todayFilter => 'Today';
+
+  @override
+  String get morningAmal => 'Morning Amal';
+
+  @override
+  String get quranReading => 'Quran Reading';
+
+  @override
+  String get duaAfterMaghrib => 'Dua after Maghrib';
 }
