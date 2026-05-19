@@ -29,16 +29,44 @@ class DhikrMilestoneRow extends StatelessWidget {
       milestones = [currentBase, currentBase + 33, currentBase + 66, currentBase + 99];
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: milestones.map((m) {
-        final reached = completed >= m;
-        return _MilestoneBead(
-          value: m,
-          reached: reached,
-          tokens: tokens,
-        );
-      }).toList(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 40.0),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          // Connecting lines
+          Positioned(
+            top: 6.5, // Center of 14px bead (approx 7, adjusting for visual center)
+            left: 14,
+            right: 14,
+            child: Row(
+              children: List.generate(milestones.length - 1, (i) {
+                final reached = completed >= milestones[i] && completed >= milestones[i + 1];
+                return Expanded(
+                  child: Container(
+                    height: 1.5,
+                    color: reached 
+                        ? tokens.dhikrAccent.withValues(alpha: 0.5) 
+                        : tokens.borderColor.withValues(alpha: 0.2),
+                  ),
+                );
+              }),
+            ),
+          ),
+          // Beads
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: milestones.map((m) {
+              final reached = completed >= m;
+              return _MilestoneBead(
+                value: m,
+                reached: reached,
+                tokens: tokens,
+              );
+            }).toList(),
+          ),
+        ],
+      ),
     );
   }
 }

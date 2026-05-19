@@ -80,12 +80,12 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
           decoration: BoxDecoration(
             color: tokens.cardBackgroundSoft,
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+            border: Border.all(color: tokens.borderColor.withValues(alpha: 0.2)),
             boxShadow: [
               BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: tokens.shadowColor.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -246,16 +246,23 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
               color: tokens.textSecondary,
               tokens: tokens,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
+            _ActionButton(
+              icon: Icons.add_rounded,
+              label: '+1',
+              onTap: widget.onAdd,
+              color: tokens.dhikrAccent,
+              tokens: tokens,
+            ),
+            const SizedBox(width: AppSpacing.sm),
             _ActionButton(
               icon: Icons.add_rounded,
               label: '+10',
               onTap: widget.onPlusTen,
               color: tokens.dhikrAccent,
               tokens: tokens,
-              filled: true,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             _ActionButton(
               icon: Icons.refresh_rounded,
               label: l10n.reset,
@@ -277,7 +284,6 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     required this.color,
     required this.tokens,
-    this.filled = false,
   });
 
   final IconData icon;
@@ -285,19 +291,19 @@ class _ActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final Color color;
   final AppThemeTokens tokens;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? color.withValues(alpha: 0.15) : tokens.cardBackgroundSoft,
+      color: tokens.cardBackgroundSoft.withValues(alpha: 0.5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         side: BorderSide(
-          color: filled ? color.withValues(alpha: 0.4) : tokens.borderColor.withValues(alpha: 0.6),
+          color: color.withValues(alpha: 0.3),
+          width: 1.5,
         ),
       ),
-      elevation: filled ? 0 : 0.5,
+      elevation: 0,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -346,8 +352,14 @@ class _TasbihRingPainter extends CustomPainter {
     final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
+    final trackOuterPaint = Paint()
+      ..color = trackColor.withValues(alpha: 0.3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth + 2
+      ..strokeCap = StrokeCap.round;
+
     final trackPaint = Paint()
-      ..color = trackColor
+      ..color = trackColor.withValues(alpha: 0.8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -369,14 +381,16 @@ class _TasbihRingPainter extends CustomPainter {
     const startRad = -math.pi / 2;
     const sweepRad = 2 * math.pi;
 
+    // Draw the channel effect
+    canvas.drawArc(rect, startRad, sweepRad, false, trackOuterPaint);
     canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
 
     final clamped = progress.clamp(0.0, 1.0);
     
     // Draw tiny beads on the track (underneath the active progress)
-    final beadRadius = strokeWidth * 0.35;
+    final beadRadius = strokeWidth * 0.3;
     final beadPaint = Paint()
-      ..color = fillColor.withValues(alpha: 0.2)
+      ..color = fillColor.withValues(alpha: 0.4)
       ..style = PaintingStyle.fill;
     
     for (int i = 0; i < 33; i++) {
