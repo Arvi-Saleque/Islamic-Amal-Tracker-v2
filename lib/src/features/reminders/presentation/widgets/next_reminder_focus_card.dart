@@ -109,11 +109,11 @@ class NextReminderFocusCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: -12,
-              bottom: -16,
+          Positioned(
+            right: -12,
+            bottom: -16,
+            child: IgnorePointer(
+              ignoring: true,
               child: Icon(
                 Icons.alarm_rounded,
                 size: 110,
@@ -121,11 +121,11 @@ class NextReminderFocusCard extends ConsumerWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: -20,
-              top: -20,
+          Positioned(
+            left: -20,
+            top: -20,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 80,
                 height: 80,
@@ -141,11 +141,11 @@ class NextReminderFocusCard extends ConsumerWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: 12,
-              top: 12,
+          Positioned(
+            right: 12,
+            top: 12,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 48,
                 height: 48,

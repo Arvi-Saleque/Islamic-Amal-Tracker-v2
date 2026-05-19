@@ -135,12 +135,12 @@ class _MetricCapsule extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 3,
                 color: data.accent.withValues(alpha: 0.55),

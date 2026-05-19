@@ -82,11 +82,11 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                       color: accent.withValues(alpha: isDark ? 0.4 : 0.28),
                     ),
                   ),
-                  IgnorePointer(
-                    ignoring: true,
-                    child: Positioned(
-                      right: 24,
-                      top: 4,
+                  Positioned(
+                    right: 24,
+                    top: 4,
+                    child: IgnorePointer(
+                      ignoring: true,
                       child: Icon(
                         Icons.star_rounded,
                         size: 28,
@@ -94,11 +94,11 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IgnorePointer(
-                    ignoring: true,
-                    child: Positioned(
-                      left: 20,
-                      bottom: 8,
+                  Positioned(
+                    left: 20,
+                    bottom: 8,
+                    child: IgnorePointer(
+                      ignoring: true,
                       child: Icon(
                         Icons.nights_stay_rounded,
                         size: 24,
@@ -106,11 +106,11 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IgnorePointer(
-                    ignoring: true,
-                    child: Positioned(
-                      right: 16,
-                      bottom: 16,
+                  Positioned(
+                    right: 16,
+                    bottom: 16,
+                    child: IgnorePointer(
+                      ignoring: true,
                       child: Icon(
                         Icons.mosque_rounded,
                         size: 22,
@@ -118,11 +118,11 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IgnorePointer(
-                    ignoring: true,
-                    child: Positioned(
-                      left: 36,
-                      top: 16,
+                  Positioned(
+                    left: 36,
+                    top: 16,
+                    child: IgnorePointer(
+                      ignoring: true,
                       child: Container(
                         width: 36,
                         height: 36,

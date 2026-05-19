@@ -71,9 +71,9 @@ class ReminderHeroPanel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned.fill(
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: true,
               child: CustomPaint(
                 painter: _NoorOrbitPainter(
                   accent: accent,
@@ -83,11 +83,11 @@ class ReminderHeroPanel extends StatelessWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: -20,
-              top: -32,
+          Positioned(
+            right: -20,
+            top: -32,
+            child: IgnorePointer(
+              ignoring: true,
               child: Icon(
                 Icons.notifications_active_rounded,
                 size: 140,
@@ -95,11 +95,11 @@ class ReminderHeroPanel extends StatelessWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: -14,
-              bottom: -18,
+          Positioned(
+            left: -14,
+            bottom: -18,
+            child: IgnorePointer(
+              ignoring: true,
               child: Icon(
                 Icons.nightlight_round,
                 size: 96,
@@ -107,11 +107,11 @@ class ReminderHeroPanel extends StatelessWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: 28,
-              top: 22,
+          Positioned(
+            right: 28,
+            top: 22,
+            child: IgnorePointer(
+              ignoring: true,
               child: _OrbitRing(
                 size: 76,
                 color: gold.withValues(alpha: 0.18),
@@ -119,19 +119,19 @@ class ReminderHeroPanel extends StatelessWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: 46,
-              top: 40,
+          Positioned(
+            right: 46,
+            top: 40,
+            child: IgnorePointer(
+              ignoring: true,
               child: _OrbitRing(size: 40, color: accent.withValues(alpha: 0.2)),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: 14,
-              bottom: 14,
+          Positioned(
+            right: 14,
+            bottom: 14,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 64,
                 height: 64,
@@ -442,81 +442,85 @@ class _NextMiniPreview extends StatelessWidget {
           ),
         ],
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              width: 4,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [accent, accent.withValues(alpha: 0.4)],
-                ),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(tokens.cardRadius),
-                  bottomLeft: Radius.circular(tokens.cardRadius),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              ignoring: true,
+              child: Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [accent, accent.withValues(alpha: 0.4)],
+                  ),
                 ),
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.access_time_filled_rounded,
-                      size: 18,
-                      color: accent,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.nextReminder,
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.4,
-                            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.access_time_filled_rounded,
+                    size: 18,
+                    color: accent,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.nextReminder,
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.4,
                           ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          reminder.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (schedule.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
-                            reminder.title,
+                            schedule,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: tokens.textPrimary,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                              color: tokens.textSecondary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          if (schedule.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              schedule,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: tokens.textSecondary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
                         ],
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

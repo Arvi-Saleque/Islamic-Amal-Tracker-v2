@@ -8,16 +8,16 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_repository.dart';
 import '../controllers/reminder_sheet_submit_controller.dart';
-import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 import 'next_reminder_focus_card.dart';
 import 'reminder_schedule_helpers.dart';
 import 'reminders_list.dart';
 
-class ReminderTicketCard extends ConsumerWidget {
-  const ReminderTicketCard({required this.rule, super.key});
+class ReminderTicketCard extends StatelessWidget {
+  const ReminderTicketCard({required this.rule, this.category, super.key});
 
   final ReminderRule rule;
+  final ReminderCategory? category;
 
   ReminderTargetType get _targetType => reminderTargetTypeFor(rule);
 
@@ -32,20 +32,12 @@ class ReminderTicketCard extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final categories =
-        ref.watch(reminderCategoriesProvider).asData?.value ?? [];
-    final category = rule.categoryId != null
-        ? categories.cast<ReminderCategory?>().firstWhere(
-            (c) => c?.id == rule.categoryId,
-            orElse: () => null,
-          )
-        : null;
+    final category = this.category;
 
     final accent = switch (_targetType) {
       ReminderTargetType.trackerItem => tokens.amal,
@@ -107,12 +99,12 @@ class ReminderTicketCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 5,
                 decoration: BoxDecoration(
@@ -125,11 +117,11 @@ class ReminderTicketCard extends ConsumerWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: 12,
-              top: -6,
+          Positioned(
+            left: 12,
+            top: -6,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 12,
                 height: 12,
@@ -141,11 +133,11 @@ class ReminderTicketCard extends ConsumerWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              left: 12,
-              bottom: -6,
+          Positioned(
+            left: 12,
+            bottom: -6,
+            child: IgnorePointer(
+              ignoring: true,
               child: Container(
                 width: 12,
                 height: 12,
@@ -157,25 +149,27 @@ class ReminderTicketCard extends ConsumerWidget {
               ),
             ),
           ),
-          IgnorePointer(
-            ignoring: true,
-            child: Positioned(
-              right: 48,
-              top: 0,
-              bottom: 0,
-              child: CustomPaint(
-                size: const Size(1, double.infinity),
-                painter: _TicketPerforationPainter(
-                  color: tokens.borderColor.withValues(alpha: 0.5),
+          Positioned(
+            right: 48,
+            top: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              ignoring: true,
+              child: SizedBox(
+                width: 1,
+                child: CustomPaint(
+                  painter: _TicketPerforationPainter(
+                    color: tokens.borderColor.withValues(alpha: 0.5),
+                  ),
                 ),
               ),
             ),
           ),
-          IntrinsicHeight(
+          Padding(
+            padding: const EdgeInsets.only(left: 5),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(width: 5),
                 Expanded(
                   child: Material(
                     color: Colors.transparent,
@@ -307,16 +301,20 @@ class ReminderTicketCard extends ConsumerWidget {
                         onPressed: () =>
                             _openSheet(context, category, accent, icon),
                       ),
-                      IconButton(
-                        icon: Icon(
-                          Icons.delete_outline_rounded,
-                          color: tokens.dangerColor.withValues(alpha: 0.8),
-                          size: 20,
-                        ),
-                        tooltip: l10n.delete,
-                        constraints: const BoxConstraints(),
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        onPressed: () => _confirmDelete(context, ref, l10n),
+                      Consumer(
+                        builder: (context, ref, _) {
+                          return IconButton(
+                            icon: Icon(
+                              Icons.delete_outline_rounded,
+                              color: tokens.dangerColor.withValues(alpha: 0.8),
+                              size: 20,
+                            ),
+                            tooltip: l10n.delete,
+                            constraints: const BoxConstraints(),
+                            padding: const EdgeInsets.all(AppSpacing.xs),
+                            onPressed: () => _confirmDelete(context, ref, l10n),
+                          );
+                        },
                       ),
                     ],
                   ),
