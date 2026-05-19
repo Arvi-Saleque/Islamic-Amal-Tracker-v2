@@ -25,51 +25,49 @@ class ReminderMetricDock extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isSmall = constraints.maxWidth < 430;
+        final metrics = [
+          _MetricData(
+            icon: Icons.notifications_active_rounded,
+            label: l10n.activeReminders,
+            value: activeCount.toString(),
+            accent: tokens.settingsAccent,
+          ),
+          _MetricData(
+            icon: Icons.today_rounded,
+            label: l10n.scheduledToday,
+            value: todayCount.toString(),
+            accent: tokens.amal,
+          ),
+          _MetricData(
+            icon: Icons.mosque_rounded,
+            label: l10n.prayerLinked,
+            value: prayerLinkedCount.toString(),
+            accent: tokens.prayer,
+          ),
+          _MetricData(
+            icon: Icons.label_rounded,
+            label: l10n.custom,
+            value: customCount.toString(),
+            accent: tokens.primaryAccent,
+          ),
+        ];
 
         if (isSmall) {
           return Column(
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: _MetricCapsule(
-                      icon: Icons.notifications_active_rounded,
-                      label: l10n.activeReminders,
-                      value: activeCount.toString(),
-                      accent: tokens.settingsAccent,
-                    ),
-                  ),
+                  Expanded(child: _MetricCapsule(data: metrics[0])),
                   const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _MetricCapsule(
-                      icon: Icons.today_rounded,
-                      label: l10n.scheduledToday,
-                      value: todayCount.toString(),
-                      accent: tokens.amal,
-                    ),
-                  ),
+                  Expanded(child: _MetricCapsule(data: metrics[1])),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  Expanded(
-                    child: _MetricCapsule(
-                      icon: Icons.mosque_rounded,
-                      label: l10n.prayerLinked,
-                      value: prayerLinkedCount.toString(),
-                      accent: tokens.prayer,
-                    ),
-                  ),
+                  Expanded(child: _MetricCapsule(data: metrics[2])),
                   const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: _MetricCapsule(
-                      icon: Icons.label_rounded,
-                      label: l10n.custom,
-                      value: customCount.toString(),
-                      accent: tokens.primaryAccent,
-                    ),
-                  ),
+                  Expanded(child: _MetricCapsule(data: metrics[3])),
                 ],
               ),
             ],
@@ -78,41 +76,10 @@ class ReminderMetricDock extends StatelessWidget {
 
         return Row(
           children: [
-            Expanded(
-              child: _MetricCapsule(
-                icon: Icons.notifications_active_rounded,
-                label: l10n.activeReminders,
-                value: activeCount.toString(),
-                accent: tokens.settingsAccent,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _MetricCapsule(
-                icon: Icons.today_rounded,
-                label: l10n.scheduledToday,
-                value: todayCount.toString(),
-                accent: tokens.amal,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _MetricCapsule(
-                icon: Icons.mosque_rounded,
-                label: l10n.prayerLinked,
-                value: prayerLinkedCount.toString(),
-                accent: tokens.prayer,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _MetricCapsule(
-                icon: Icons.label_rounded,
-                label: l10n.custom,
-                value: customCount.toString(),
-                accent: tokens.primaryAccent,
-              ),
-            ),
+            for (int i = 0; i < metrics.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.sm),
+              Expanded(child: _MetricCapsule(data: metrics[i])),
+            ],
           ],
         );
       },
@@ -120,8 +87,8 @@ class ReminderMetricDock extends StatelessWidget {
   }
 }
 
-class _MetricCapsule extends StatelessWidget {
-  const _MetricCapsule({
+class _MetricData {
+  const _MetricData({
     required this.icon,
     required this.label,
     required this.value,
@@ -132,60 +99,112 @@ class _MetricCapsule extends StatelessWidget {
   final String label;
   final String value;
   final Color accent;
+}
+
+class _MetricCapsule extends StatelessWidget {
+  const _MetricCapsule({required this.data});
+
+  final _MetricData data;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.md,
-        horizontal: AppSpacing.xs,
-      ),
       decoration: BoxDecoration(
-        color: tokens.cardBackgroundSoft ?? tokens.cardBackground,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            data.accent.withValues(alpha: isDark ? 0.12 : 0.07),
+            tokens.cardBackgroundSoft,
+          ],
+        ),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+        border: Border.all(color: data.accent.withValues(alpha: 0.22)),
         boxShadow: [
           BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: data.accent.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 18, color: accent),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            value,
-            style: TextStyle(
-              color: tokens.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'HindSiliguri',
+          IgnorePointer(
+            ignoring: true,
+            child: Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 3,
+                color: data.accent.withValues(alpha: 0.55),
+              ),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.md,
+              horizontal: AppSpacing.sm,
             ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [
+                        data.accent.withValues(alpha: 0.2),
+                        data.accent.withValues(alpha: 0.06),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: data.accent.withValues(alpha: 0.28),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: data.accent.withValues(alpha: 0.15),
+                        blurRadius: 10,
+                        spreadRadius: 0,
+                      ),
+                    ],
+                  ),
+                  child: Icon(data.icon, size: 18, color: data.accent),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  data.value,
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'HindSiliguri',
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    data.label,
+                    style: TextStyle(
+                      color: tokens.textSecondary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'HindSiliguri',
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
