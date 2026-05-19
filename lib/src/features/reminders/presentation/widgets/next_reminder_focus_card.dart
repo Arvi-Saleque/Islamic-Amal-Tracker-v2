@@ -61,7 +61,6 @@ class NextReminderFocusCard extends ConsumerWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final categories =
         ref.watch(reminderCategoriesProvider).asData?.value ?? [];
@@ -84,214 +83,135 @@ class NextReminderFocusCard extends ConsumerWidget {
     final noteText = reminder.note;
     final showNote = noteText != null && noteText.trim().isNotEmpty;
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.panelRadius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: isDark ? 0.2 : 0.11),
-            tokens.cardBackground,
-            tokens.cardBackgroundSoft,
-          ],
-          stops: const [0, 0.55, 1],
-        ),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.09),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+    return PremiumNoorCard(
+      accent: accent,
+      backgroundIcon: Icons.alarm_rounded,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -12,
-            bottom: -16,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Icon(
-                Icons.alarm_rounded,
-                size: 110,
-                color: accent.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
-          Positioned(
-            left: -20,
-            top: -20,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Container(
-                width: 80,
-                height: 80,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
+                  gradient: LinearGradient(
                     colors: [
-                      tokens.primaryAccent.withValues(alpha: 0.1),
-                      tokens.primaryAccent.withValues(alpha: 0),
+                      accent.withValues(alpha: 0.18),
+                      accent.withValues(alpha: 0.08),
                     ],
                   ),
+                  borderRadius: BorderRadius.circular(tokens.pillRadius),
+                  border: Border.all(color: accent.withValues(alpha: 0.28)),
                 ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 12,
-            top: 12,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent.withValues(alpha: 0.12)),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            accent.withValues(alpha: 0.18),
-                            accent.withValues(alpha: 0.08),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(tokens.pillRadius),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.28),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.access_time_rounded,
-                            size: 14,
-                            color: accent,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            l10n.nextReminder,
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ],
+                    Icon(Icons.access_time_rounded, size: 14, color: accent),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.nextReminder,
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.4,
                       ),
                     ),
-                    const Spacer(),
-                    _CategoryChip(label: categoryLabel, color: accent),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
+              ),
+              const Spacer(),
+              _CategoryChip(label: categoryLabel, color: accent),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PremiumRoundIconBadge(icon: icon, accent: accent, size: 48),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PremiumRoundIconBadge(icon: icon, accent: accent, size: 48),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            reminder.title,
-                            style: textTheme.titleMedium?.copyWith(
-                              color: tokens.textPrimary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                    Text(
+                      reminder.title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (showNote) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        noteText,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
+                          fontStyle: FontStyle.italic,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.sm),
+                    if (scheduleSummary.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              accent.withValues(alpha: 0.06),
+                              tokens.elevatedCardBackground,
+                            ],
                           ),
-                          if (showNote) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              noteText,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: tokens.textSecondary,
-                                fontStyle: FontStyle.italic,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.2),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.schedule_rounded,
+                              size: 14,
+                              color: accent,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                scheduleSummary,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
-                          const SizedBox(height: AppSpacing.sm),
-                          if (scheduleSummary.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    accent.withValues(alpha: 0.06),
-                                    tokens.elevatedCardBackground,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: accent.withValues(alpha: 0.2),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.schedule_rounded,
-                                    size: 14,
-                                    color: accent,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      scheduleSummary,
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color: tokens.textSecondary,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
-                    ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                _TimelineStrip(
-                  accent: accent,
-                  scheduleTime: scheduleTime,
-                  repeatSummary: repeatSummary,
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _TimelineStrip(
+            accent: accent,
+            scheduleTime: scheduleTime,
+            repeatSummary: repeatSummary,
           ),
         ],
       ),

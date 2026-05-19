@@ -151,10 +151,11 @@ class _PresetCard extends StatelessWidget {
 
     return SizedBox(
       width: 138,
-      child: PremiumCard(
+      child: PremiumNoorCard(
         onTap: onTap,
-        glow: true,
         accent: accent,
+        backgroundIcon: icon,
+        compact: true,
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

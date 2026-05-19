@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
 
 class ReminderMetricDock extends StatelessWidget {
   const ReminderMetricDock({
@@ -110,101 +111,62 @@ class _MetricCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            data.accent.withValues(alpha: isDark ? 0.12 : 0.07),
-            tokens.cardBackgroundSoft,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: data.accent.withValues(alpha: 0.22)),
-        boxShadow: [
-          BoxShadow(
-            color: data.accent.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return PremiumNoorCard(
+      accent: data.accent,
+      backgroundIcon: data.icon,
+      compact: true,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.md,
+        horizontal: AppSpacing.sm,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Container(
-                width: 3,
-                color: data.accent.withValues(alpha: 0.55),
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [
+                  data.accent.withValues(alpha: 0.2),
+                  data.accent.withValues(alpha: 0.06),
+                ],
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: AppSpacing.md,
-              horizontal: AppSpacing.sm,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        data.accent.withValues(alpha: 0.2),
-                        data.accent.withValues(alpha: 0.06),
-                      ],
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: data.accent.withValues(alpha: 0.28),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: data.accent.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        spreadRadius: 0,
-                      ),
-                    ],
-                  ),
-                  child: Icon(data.icon, size: 18, color: data.accent),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  data.value,
-                  style: TextStyle(
-                    color: tokens.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'HindSiliguri',
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    data.label,
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'HindSiliguri',
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+              shape: BoxShape.circle,
+              border: Border.all(color: data.accent.withValues(alpha: 0.28)),
+              boxShadow: [
+                BoxShadow(
+                  color: data.accent.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  spreadRadius: 0,
                 ),
               ],
+            ),
+            child: Icon(data.icon, size: 18, color: data.accent),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            data.value,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'HindSiliguri',
+            ),
+          ),
+          const SizedBox(height: 2),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              data.label,
+              style: TextStyle(
+                color: tokens.textSecondary,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'HindSiliguri',
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

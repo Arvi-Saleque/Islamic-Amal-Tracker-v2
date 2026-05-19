@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -31,316 +30,138 @@ class ReminderHeroPanel extends StatelessWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = tokens.settingsAccent;
     final gold = tokens.primaryAccent;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.panelRadius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            gold.withValues(alpha: isDark ? 0.14 : 0.08),
-            accent.withValues(alpha: isDark ? 0.2 : 0.1),
-            tokens.cardBackground,
-            tokens.cardBackgroundSoft,
-          ],
-          stops: const [0, 0.25, 0.65, 1],
-        ),
-        border: Border.all(
-          color: gold.withValues(alpha: isDark ? 0.32 : 0.22),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: gold.withValues(alpha: 0.1),
-            blurRadius: 28,
-            spreadRadius: 0,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: accent.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+    return PremiumNoorCard(
+      accent: gold,
+      backgroundIcon: Icons.notifications_active_rounded,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              ignoring: true,
-              child: CustomPaint(
-                painter: _NoorOrbitPainter(
-                  accent: accent,
-                  gold: gold,
-                  isDark: isDark,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -20,
-            top: -32,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Icon(
-                Icons.notifications_active_rounded,
-                size: 140,
-                color: accent.withValues(alpha: isDark ? 0.1 : 0.05),
-              ),
-            ),
-          ),
-          Positioned(
-            left: -14,
-            bottom: -18,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Icon(
-                Icons.nightlight_round,
-                size: 96,
-                color: gold.withValues(alpha: 0.1),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 28,
-            top: 22,
-            child: IgnorePointer(
-              ignoring: true,
-              child: _OrbitRing(
-                size: 76,
-                color: gold.withValues(alpha: 0.18),
-                strokeWidth: 1.5,
-              ),
-            ),
-          ),
-          Positioned(
-            right: 46,
-            top: 40,
-            child: IgnorePointer(
-              ignoring: true,
-              child: _OrbitRing(size: 40, color: accent.withValues(alpha: 0.2)),
-            ),
-          ),
-          Positioned(
-            right: 14,
-            bottom: 14,
-            child: IgnorePointer(
-              ignoring: true,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      gold.withValues(alpha: 0.2),
-                      gold.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.noorReminderHub,
-                            style: textTheme.headlineSmall?.copyWith(
-                              color: tokens.textPrimary,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.remindersActiveToday(todayCount),
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: tokens.textSecondary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Container(
-                            height: 2,
-                            width: 72,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  gold.withValues(alpha: 0.7),
-                                  accent.withValues(alpha: 0.2),
-                                  Colors.transparent,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.xs,
-                            children: [
-                              _StatusPill(
-                                icon: Icons.notifications_active_rounded,
-                                label: l10n.activeReminders,
-                                value: activeCount.toString(),
-                                accent: accent,
-                              ),
-                              _StatusPill(
-                                icon: notificationsEnabled
-                                    ? Icons.check_circle_rounded
-                                    : Icons.notifications_off_rounded,
-                                label: notificationsEnabled
-                                    ? l10n.notificationsReady
-                                    : l10n.notificationsBlocked,
-                                accent: notificationsEnabled
-                                    ? tokens.successColor
-                                    : tokens.dangerColor,
-                              ),
-                            ],
-                          ),
-                        ],
+                    Text(
+                      l10n.noorReminderHub,
+                      style: textTheme.headlineSmall?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.3,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.remindersActiveToday(todayCount),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      height: 2,
+                      width: 72,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
                           colors: [
-                            gold.withValues(alpha: 0.22),
-                            accent.withValues(alpha: 0.14),
+                            gold.withValues(alpha: 0.7),
+                            accent.withValues(alpha: 0.2),
+                            Colors.transparent,
                           ],
                         ),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: gold.withValues(alpha: 0.35)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: gold.withValues(alpha: 0.2),
-                            blurRadius: 14,
-                            spreadRadius: 0,
-                          ),
-                        ],
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      child: Icon(
-                        Icons.notifications_active_rounded,
-                        color: gold,
-                        size: 28,
-                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        _StatusPill(
+                          icon: Icons.notifications_active_rounded,
+                          label: l10n.activeReminders,
+                          value: activeCount.toString(),
+                          accent: accent,
+                        ),
+                        _StatusPill(
+                          icon: notificationsEnabled
+                              ? Icons.check_circle_rounded
+                              : Icons.notifications_off_rounded,
+                          label: notificationsEnabled
+                              ? l10n.notificationsReady
+                              : l10n.notificationsBlocked,
+                          accent: notificationsEnabled
+                              ? tokens.successColor
+                              : tokens.dangerColor,
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                if (nextReminder != null) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _NextMiniPreview(reminder: nextReminder!, accent: accent),
-                ],
-                const SizedBox(height: AppSpacing.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PremiumPillButton(
-                        label: l10n.newReminder,
-                        leadingIcon: Icons.add_rounded,
-                        accentColor: accent,
-                        onPressed: onNewReminder,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: PremiumPillButton(
-                        label: l10n.quickPresets,
-                        leadingIcon: Icons.auto_awesome_rounded,
-                        accentColor: gold,
-                        onPressed: onQuickPresets,
-                      ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [gold.withValues(alpha: 0.22), accent.withValues(alpha: 0.14)],
+                  ),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: gold.withValues(alpha: 0.35)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: gold.withValues(alpha: 0.2),
+                      blurRadius: 14,
+                      spreadRadius: 0,
                     ),
                   ],
                 ),
-              ],
-            ),
+                child: Icon(
+                  Icons.notifications_active_rounded,
+                  color: gold,
+                  size: 28,
+                ),
+              ),
+            ],
+          ),
+          if (nextReminder != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _NextMiniPreview(reminder: nextReminder!, accent: accent),
+          ],
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              Expanded(
+                child: PremiumPillButton(
+                  label: l10n.newReminder,
+                  leadingIcon: Icons.add_rounded,
+                  accentColor: accent,
+                  onPressed: onNewReminder,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: PremiumPillButton(
+                  label: l10n.quickPresets,
+                  leadingIcon: Icons.auto_awesome_rounded,
+                  accentColor: gold,
+                  onPressed: onQuickPresets,
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
-
-class _OrbitRing extends StatelessWidget {
-  const _OrbitRing({
-    required this.size,
-    required this.color,
-    this.strokeWidth = 1,
-  });
-
-  final double size;
-  final Color color;
-  final double strokeWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color, width: strokeWidth),
-      ),
-    );
-  }
-}
-
-class _NoorOrbitPainter extends CustomPainter {
-  _NoorOrbitPainter({
-    required this.accent,
-    required this.gold,
-    required this.isDark,
-  });
-
-  final Color accent;
-  final Color gold;
-  final bool isDark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.82, size.height * 0.28);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
-    for (var i = 0; i < 3; i++) {
-      final radius = 36.0 + i * 22;
-      paint.color = (i.isEven ? gold : accent).withValues(
-        alpha: isDark ? 0.08 - i * 0.015 : 0.05 - i * 0.01,
-      );
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -math.pi * 0.15,
-        math.pi * 0.55,
-        false,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _NoorOrbitPainter oldDelegate) => false;
 }
 
 class _StatusPill extends StatelessWidget {

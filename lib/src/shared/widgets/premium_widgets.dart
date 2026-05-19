@@ -8,6 +8,7 @@ export 'cards/premium_progress_card.dart';
 export 'cards/premium_list_card.dart';
 export 'cards/premium_counter_card.dart';
 export 'cards/premium_action_card.dart';
+export 'cards/premium_noor_card.dart';
 export 'cards/premium_stat_card.dart';
 export 'cards/premium_setting_tile.dart';
 export 'navigation/premium_bottom_nav_bar.dart';
