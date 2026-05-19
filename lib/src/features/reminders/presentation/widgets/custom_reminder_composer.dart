@@ -181,10 +181,27 @@ class _CustomReminderComposerState
                             padding: const EdgeInsets.all(AppSpacing.md),
                             decoration: BoxDecoration(
                               color: tokens.cardBackground,
+                              gradient: LinearGradient(
+                                colors: [
+                                  previewColor.withValues(alpha: 0.1),
+                                  tokens.cardBackground,
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               borderRadius: BorderRadius.circular(
                                 tokens.panelRadius,
                               ),
-                              border: Border.all(color: tokens.borderColor),
+                              border: Border.all(
+                                color: previewColor.withValues(alpha: 0.3),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: previewColor.withValues(alpha: 0.05),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: [
@@ -334,20 +351,20 @@ class _CustomReminderComposerState
                                   () => _selectedCategoryId = cat.id,
                                 ),
                                 borderRadius: BorderRadius.circular(
-                                  tokens.cardRadius,
+                                  tokens.pillRadius,
                                 ),
                                 child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 150),
+                                  duration: const Duration(milliseconds: 200),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: AppSpacing.md,
-                                    vertical: AppSpacing.sm,
+                                    vertical: 8,
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? catColor.withValues(alpha: 0.15)
                                         : tokens.cardBackground,
                                     borderRadius: BorderRadius.circular(
-                                      tokens.cardRadius,
+                                      tokens.pillRadius,
                                     ),
                                     border: Border.all(
                                       color: isSelected
@@ -360,13 +377,15 @@ class _CustomReminderComposerState
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
-                                        catIcon,
+                                        isSelected
+                                            ? Icons.check_circle_rounded
+                                            : catIcon,
                                         size: 16,
                                         color: isSelected
                                             ? catColor
                                             : tokens.textSecondary,
                                       ),
-                                      const SizedBox(width: AppSpacing.xs),
+                                      const SizedBox(width: 6),
                                       Text(
                                         getLocalizedCategoryName(
                                           context,
@@ -374,11 +393,11 @@ class _CustomReminderComposerState
                                         ),
                                         style: textTheme.bodyMedium?.copyWith(
                                           color: isSelected
-                                              ? tokens.textPrimary
+                                              ? catColor
                                               : tokens.textSecondary,
                                           fontWeight: isSelected
                                               ? FontWeight.bold
-                                              : FontWeight.normal,
+                                              : FontWeight.w500,
                                         ),
                                       ),
                                     ],
