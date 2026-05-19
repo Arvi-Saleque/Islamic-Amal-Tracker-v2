@@ -2406,4 +2406,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get duaAfterMaghrib => 'Dua after Maghrib';
+
+  @override
+  String get chooseReminderTarget => 'Choose Target';
+
+  @override
+  String get searchTrackerOrDua => 'Search items...';
+
+  @override
+  String get noItemsFound => 'No items found';
+
+  @override
+  String get step1TargetType => 'Select Category';
+
+  @override
+  String get step2SelectTarget => 'Select Item';
+
+  @override
+  String get typePrayer => 'Prayer';
+
+  @override
+  String get typeTracker => 'Tracker';
+
+  @override
+  String get typeDua => 'Dua';
 }

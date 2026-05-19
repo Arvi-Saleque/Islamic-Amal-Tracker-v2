@@ -1336,7 +1336,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerFajr => 'ফজর';
 
   @override
-  String get prayerDhuhr => 'জোহর';
+  String get prayerDhuhr => 'যোহর';
 
   @override
   String get prayerAsr => 'আসর';
@@ -2299,56 +2299,80 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeInsightSourceQuran9456 => 'কুরআন ৯৪:৫-৬';
 
   @override
-  String get newReminder => 'New Reminder';
+  String get newReminder => 'নতুন রিমাইন্ডার';
 
   @override
-  String get notificationsReady => 'Notifications are ready';
+  String get notificationsReady => 'নোটিফিকেশন চালু আছে';
 
   @override
-  String get notificationsBlocked => 'Notifications are blocked';
+  String get notificationsBlocked => 'নোটিফিকেশন বন্ধ আছে';
 
   @override
-  String get enableNotifications => 'Enable notifications';
+  String get enableNotifications => 'নোটিফিকেশন চালু করুন';
 
   @override
-  String get activeReminders => 'Active';
+  String get activeReminders => 'সক্রিয়';
 
   @override
-  String get scheduledToday => 'Today';
+  String get scheduledToday => 'আজকের';
 
   @override
-  String get prayerLinked => 'Prayer Linked';
+  String get prayerLinked => 'নামাজের সাথে যুক্ত';
 
   @override
-  String get nextReminder => 'Next reminder';
+  String get nextReminder => 'পরবর্তী রিমাইন্ডার';
 
   @override
-  String get noNextReminder => 'No upcoming reminder';
+  String get noNextReminder => 'কোন রিমাইন্ডার নেই';
 
   @override
-  String get createFirstReminder => 'Create first reminder';
+  String get createFirstReminder => 'প্রথম রিমাইন্ডার তৈরি করুন';
 
   @override
-  String get allFilter => 'All';
+  String get allFilter => 'সব';
 
   @override
-  String get trackerFilter => 'Tracker';
+  String get trackerFilter => 'ট্র্যাকার';
 
   @override
-  String get prayerFilter => 'Prayer';
+  String get prayerFilter => 'নামাজ';
 
   @override
-  String get duaFilter => 'Dua';
+  String get duaFilter => 'দুআ';
 
   @override
-  String get todayFilter => 'Today';
+  String get todayFilter => 'আজ';
 
   @override
-  String get morningAmal => 'Morning Amal';
+  String get morningAmal => 'সকালের আমল';
 
   @override
-  String get quranReading => 'Quran Reading';
+  String get quranReading => 'কুরআন তিলাওয়াত';
 
   @override
-  String get duaAfterMaghrib => 'Dua after Maghrib';
+  String get duaAfterMaghrib => 'মাগরিবের পরের দুআ';
+
+  @override
+  String get chooseReminderTarget => 'টার্গেট বেছে নিন';
+
+  @override
+  String get searchTrackerOrDua => 'খুঁজুন...';
+
+  @override
+  String get noItemsFound => 'কিছু পাওয়া যায়নি';
+
+  @override
+  String get step1TargetType => 'ক্যাটাগরি বেছে নিন';
+
+  @override
+  String get step2SelectTarget => 'আইটেম বেছে নিন';
+
+  @override
+  String get typePrayer => 'নামাজ';
+
+  @override
+  String get typeTracker => 'ট্র্যাকার';
+
+  @override
+  String get typeDua => 'দুআ';
 }

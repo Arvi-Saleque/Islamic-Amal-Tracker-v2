@@ -564,7 +564,7 @@
     }
   },
   "prayerFajr": "ফজর",
-  "prayerDhuhr": "জোহর",
+  "prayerDhuhr": "যোহর",
   "prayerAsr": "আসর",
   "prayerMaghrib": "মাগরিব",
   "prayerIsha": "ইশা",
@@ -672,7 +672,9 @@
   "routineSlotAssigned": "{slot}-এ যোগ করা হয়েছে",
   "@routineSlotAssigned": {
     "placeholders": {
-      "slot": { "type": "String" }
+      "slot": {
+        "type": "String"
+      }
     }
   },
   "routineSlotRemoved": "রুটিন থেকে সরানো হয়েছে",
@@ -729,7 +731,9 @@
   "statsHeaderSubtitle": "আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · {date}",
   "@statsHeaderSubtitle": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "statsHeroTodayTitle": "আজকের আমল যাত্রা",
@@ -741,62 +745,94 @@
   "statsTargetsCompleted": "{completed}টির মধ্যে {target}টি লক্ষ্য সম্পন্ন",
   "@statsTargetsCompleted": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "target": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "statsActiveDaysOutOf": "{total} দিনের মধ্যে {active} দিন সক্রিয়",
   "@statsActiveDaysOutOf": {
     "placeholders": {
-      "active": { "type": "int" },
-      "total": { "type": "int" }
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "statsActiveDaysThisMonth": "এই মাসে {active} দিন সক্রিয়",
   "@statsActiveDaysThisMonth": {
     "placeholders": {
-      "active": { "type": "int" }
+      "active": {
+        "type": "int"
+      }
     }
   },
   "statsProgressCompletedPercent": "{percent}% সম্পন্ন। {message}",
   "@statsProgressCompletedPercent": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "message": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsCurrentStreakDays": "বর্তমান ধারাবাহিকতা: {count} দিন। {message}",
   "@statsCurrentStreakDays": {
     "placeholders": {
-      "count": { "type": "int" },
-      "message": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsBestStreakDays": "সেরা ধারাবাহিকতা: {count} দিন। {message}",
   "@statsBestStreakDays": {
     "placeholders": {
-      "count": { "type": "int" },
-      "message": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsDaysCount": "{count} দিন",
   "@statsDaysCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsStrongestSection": "{period} আপনার সবচেয়ে শক্তিশালী সেকশন ছিল {section}।",
   "@statsStrongestSection": {
     "placeholders": {
-      "period": { "type": "String" },
-      "section": { "type": "String" }
+      "period": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
     }
   },
   "statsProgressDays": "{period} আপনি {activeDays} দিন অগ্রগতি করেছেন।",
   "@statsProgressDays": {
     "placeholders": {
-      "activeDays": { "type": "int" },
-      "period": { "type": "String" }
+      "activeDays": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
     }
   },
   "statsPeriodToday": "আজ",
@@ -856,8 +892,12 @@
   "statsCompletedOfTarget": "{target}টির মধ্যে {completed}টি সম্পন্ন",
   "@statsCompletedOfTarget": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "target": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "statsSectionPrayer": "নামাজ",
@@ -899,8 +939,12 @@
   "statsStatusWithLabel": "{label}: {status}",
   "@statsStatusWithLabel": {
     "placeholders": {
-      "label": { "type": "String" },
-      "status": { "type": "String" }
+      "label": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
     }
   },
   "statsPrivateReflection": "ব্যক্তিগত প্রতিফলন",
@@ -910,13 +954,17 @@
   "statsIntensityOutOfFive": "তীব্রতা: {intensity}/৫",
   "@statsIntensityOutOfFive": {
     "placeholders": {
-      "intensity": { "type": "int" }
+      "intensity": {
+        "type": "int"
+      }
     }
   },
   "statsResistanceCount": "{count} বার সংযম",
   "@statsResistanceCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsDetailsArePrivate": "বিস্তারিত ব্যক্তিগত",
@@ -924,19 +972,25 @@
   "statsSessionsCount": "{count} সেশন",
   "@statsSessionsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsPagesCount": "{count} পৃষ্ঠা",
   "@statsPagesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsMinutesShort": "{count} মিনিট",
   "@statsMinutesShort": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsGunahKaza": "গুনাহ / কাযা",
@@ -944,7 +998,9 @@
   "statsPrayersCount": "{count} নামাজ",
   "@statsPrayersCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsTimesUnit": "বার",
@@ -978,13 +1034,17 @@
   "homeProgressOverallPercent": "মোট {percent}%",
   "@homeProgressOverallPercent": {
     "placeholders": {
-      "percent": { "type": "int" }
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "homeProgressStepsCompleted": "{count, plural, one{আজ ১টি ধাপ সম্পন্ন} other{আজ {count}টি ধাপ সম্পন্ন}}",
   "@homeProgressStepsCompleted": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homePrayerTitle": "নামাজ",
@@ -1010,19 +1070,25 @@
   "homeContinueCompletePrayer": "{prayerName} নামাজ সম্পন্ন করুন",
   "@homeContinueCompletePrayer": {
     "placeholders": {
-      "prayerName": { "type": "String" }
+      "prayerName": {
+        "type": "String"
+      }
     }
   },
   "homeContinueCompleteItem": "{itemTitle} সম্পন্ন করুন",
   "@homeContinueCompleteItem": {
     "placeholders": {
-      "itemTitle": { "type": "String" }
+      "itemTitle": {
+        "type": "String"
+      }
     }
   },
   "homeContinueItem": "{itemTitle} চালিয়ে যান",
   "@homeContinueItem": {
     "placeholders": {
-      "itemTitle": { "type": "String" }
+      "itemTitle": {
+        "type": "String"
+      }
     }
   },
   "homeContinuePrayerSubtitle": "এখনও সময় আছে। আজকের সুযোগটি কাজে লাগান।",
@@ -1083,7 +1149,7 @@
   "@homeDateLabelHijri": {},
   "homeJumuahBadge": "জুমা মোবারক",
   "@homeJumuahBadge": {},
-  "homeProgressLoading": "লোড হচ্ছে\u2026",
+  "homeProgressLoading": "লোড হচ্ছে…",
   "@homeProgressLoading": {},
   "homeProgressError": "অগ্রগতি লোড করা যায়নি।",
   "@homeProgressError": {},
@@ -1112,7 +1178,9 @@
   "homeStreakDays": "{count, plural, one{১ দিন} other{# দিন}}",
   "@homeStreakDays": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeAllDhikrCompleted": "আজকের সব যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
@@ -1132,13 +1200,17 @@
   "homeMorePendingCount": "+ {count}টি আরো বাকি",
   "@homeMorePendingCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeMoreItemsCount": "+ আরও {count}টি",
   "@homeMoreItemsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeTapToView": "দেখতে ট্যাপ করুন",
@@ -1152,32 +1224,44 @@
   "homeReadingGroupsCount": "{count, plural, one{{count}টি গ্রুপ} other{{count}টি গ্রুপ}}",
   "@homeReadingGroupsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeDuaCategoriesCount": "{count, plural, one{{count}টি ক্যাটাগরি} other{{count}টি ক্যাটাগরি}}",
   "@homeDuaCategoriesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeReflectionEntriesCount": "{count, plural, one{{count}টি এন্ট্রি} other{{count}টি এন্ট্রি}}",
   "@homeReflectionEntriesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeReflectionGroupsCount": "{count, plural, one{{count}টি গ্রুপ} other{{count}টি গ্রুপ}}",
   "@homeReflectionGroupsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeTargetsProgressCount": "{completed} / {total}",
   "@homeTargetsProgressCount": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeCountdownStartingNow": "এখন শুরু হচ্ছে",
@@ -1185,26 +1269,36 @@
   "homeCountdownHoursMinutes": "{hours} ঘণ্টা {minutes} মিনিটে",
   "@homeCountdownHoursMinutes": {
     "placeholders": {
-      "hours": { "type": "int" },
-      "minutes": { "type": "int" }
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "homeCountdownMinutes": "{minutes} মিনিটে",
   "@homeCountdownMinutes": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "homePrayersRemainingInsight": "{count, plural, one{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।} other{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।}}",
   "@homePrayersRemainingInsight": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeAmalAlmostDoneInsight": "প্রায় শেষ — আরও {count}টি আমল বাকি।",
   "@homeAmalAlmostDoneInsight": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeDhikrDoneInsight": "আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
@@ -1234,5 +1328,31 @@
   "homeInsightSourceMuslim": "হাদিস — মুসলিম",
   "@homeInsightSourceMuslim": {},
   "homeInsightSourceQuran9456": "কুরআন ৯৪:৫-৬",
-  "@homeInsightSourceQuran9456": {}
+  "@homeInsightSourceQuran9456": {},
+  "newReminder": "নতুন রিমাইন্ডার",
+  "notificationsReady": "নোটিফিকেশন চালু আছে",
+  "notificationsBlocked": "নোটিফিকেশন বন্ধ আছে",
+  "enableNotifications": "নোটিফিকেশন চালু করুন",
+  "activeReminders": "সক্রিয়",
+  "scheduledToday": "আজকের",
+  "prayerLinked": "নামাজের সাথে যুক্ত",
+  "nextReminder": "পরবর্তী রিমাইন্ডার",
+  "noNextReminder": "কোন রিমাইন্ডার নেই",
+  "createFirstReminder": "প্রথম রিমাইন্ডার তৈরি করুন",
+  "allFilter": "সব",
+  "trackerFilter": "ট্র্যাকার",
+  "prayerFilter": "নামাজ",
+  "duaFilter": "দুআ",
+  "todayFilter": "আজ",
+  "morningAmal": "সকালের আমল",
+  "quranReading": "কুরআন তিলাওয়াত",
+  "duaAfterMaghrib": "মাগরিবের পরের দুআ",
+  "chooseReminderTarget": "টার্গেট বেছে নিন",
+  "searchTrackerOrDua": "খুঁজুন...",
+  "noItemsFound": "কিছু পাওয়া যায়নি",
+  "step1TargetType": "ক্যাটাগরি বেছে নিন",
+  "step2SelectTarget": "আইটেম বেছে নিন",
+  "typePrayer": "নামাজ",
+  "typeTracker": "ট্র্যাকার",
+  "typeDua": "দুআ"
 }

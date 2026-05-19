@@ -2,14 +2,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
+import '../../../../core/database/database_provider.dart';
 import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
+
+final activeTrackerItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return (db.select(
+    db.trackerItems,
+  )..where((t) => t.isArchived.equals(false))).watch();
+});
+
+final activeDuaEntriesProvider = StreamProvider<List<DuaEntry>>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return db.select(db.duaEntries).watch();
+});
 
 final allRemindersProvider = StreamProvider<List<ReminderRule>>((ref) {
   return ref.watch(reminderRepositoryProvider).watchEnabledRules();
 });
 
-final notificationPermissionProvider = NotifierProvider<NotificationPermissionNotifier, bool>(NotificationPermissionNotifier.new);
+final notificationPermissionProvider =
+    NotifierProvider<NotificationPermissionNotifier, bool>(
+      NotificationPermissionNotifier.new,
+    );
 
 class NotificationPermissionNotifier extends Notifier<bool> {
   @override
@@ -59,7 +75,10 @@ final prayerLinkedRemindersCountProvider = Provider<int>((ref) {
 
 enum RemindersFilter { all, tracker, prayer, dua, today }
 
-final remindersFilterProvider = NotifierProvider<RemindersFilterNotifier, RemindersFilter>(RemindersFilterNotifier.new);
+final remindersFilterProvider =
+    NotifierProvider<RemindersFilterNotifier, RemindersFilter>(
+      RemindersFilterNotifier.new,
+    );
 
 class RemindersFilterNotifier extends Notifier<RemindersFilter> {
   @override

@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/reminders_providers.dart';
 import 'reminder_sheet.dart';
+import 'widgets/choose_reminder_target_sheet.dart';
 import 'widgets/reminders_list.dart';
 
 // Removed custom l10n extension since flutter gen-l10n generated these keys.
@@ -37,8 +38,10 @@ class RemindersScreen extends ConsumerWidget {
           leadingIcon: Icons.add_rounded,
           accentColor: tokens.settingsAccent,
           onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Target picker coming soon')),
+            showDialog<void>(
+              context: context,
+              barrierDismissible: true,
+              builder: (_) => const ChooseReminderTargetSheet(),
             );
           },
         ),
@@ -50,7 +53,9 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderBlocked,
             icon: Icons.notifications_off_rounded,
             accent: tokens.dangerColor,
-            onTap: () => ref.read(notificationPermissionProvider.notifier).requestPermission(),
+            onTap: () => ref
+                .read(notificationPermissionProvider.notifier)
+                .requestPermission(),
           )
         else
           PremiumInfoStrip(
@@ -193,9 +198,13 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.wb_sunny_rounded,
             accent: tokens.amal,
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Target picker coming soon')),
-            ),
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                barrierDismissible: true,
+                builder: (_) => const ChooseReminderTargetSheet(),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.sm),
           PremiumActionCard(
@@ -203,9 +212,13 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.menu_book_rounded,
             accent: tokens.primaryAccent,
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Target picker coming soon')),
-            ),
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                barrierDismissible: true,
+                builder: (_) => const ChooseReminderTargetSheet(),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.sm),
           PremiumActionCard(
@@ -213,9 +226,13 @@ class RemindersScreen extends ConsumerWidget {
             subtitle: l10n.reminderType,
             icon: Icons.nightlight_round,
             accent: tokens.dua,
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Target picker coming soon')),
-            ),
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                barrierDismissible: true,
+                builder: (_) => const ChooseReminderTargetSheet(),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.xxl),
         ],

@@ -1252,5 +1252,18 @@
   "todayFilter": "Today",
   "morningAmal": "Morning Amal",
   "quranReading": "Quran Reading",
-  "duaAfterMaghrib": "Dua after Maghrib"
+  "duaAfterMaghrib": "Dua after Maghrib",
+  "chooseReminderTarget": "Choose Target",
+  "searchTrackerOrDua": "Search items...",
+  "noItemsFound": "No items found",
+  "step1TargetType": "Select Category",
+  "step2SelectTarget": "Select Item",
+  "typePrayer": "Prayer",
+  "typeTracker": "Tracker",
+  "typeDua": "Dua",
+  "prayerFajr": "Fajr",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha"
 }

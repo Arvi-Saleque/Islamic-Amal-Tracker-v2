@@ -4229,6 +4229,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dua after Maghrib'**
   String get duaAfterMaghrib;
+
+  /// No description provided for @chooseReminderTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Target'**
+  String get chooseReminderTarget;
+
+  /// No description provided for @searchTrackerOrDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items...'**
+  String get searchTrackerOrDua;
+
+  /// No description provided for @noItemsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No items found'**
+  String get noItemsFound;
+
+  /// No description provided for @step1TargetType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Category'**
+  String get step1TargetType;
+
+  /// No description provided for @step2SelectTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Item'**
+  String get step2SelectTarget;
+
+  /// No description provided for @typePrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get typePrayer;
+
+  /// No description provided for @typeTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracker'**
+  String get typeTracker;
+
+  /// No description provided for @typeDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get typeDua;
 }
 
 class _AppLocalizationsDelegate
