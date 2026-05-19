@@ -9,10 +9,7 @@ import '../../data/reminder_presets.dart';
 import 'reminders_list.dart'; // For shortWeekdayLabel and getLocalizedCategoryName
 
 class PresetReminderPreviewSheet extends ConsumerWidget {
-  const PresetReminderPreviewSheet({
-    required this.preset,
-    super.key,
-  });
+  const PresetReminderPreviewSheet({required this.preset, super.key});
 
   final ReminderPreset preset;
 
@@ -82,9 +79,11 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
     if (preset.weekdays == null || preset.weekdays!.isEmpty) {
       return l10n.everyDay;
     }
-    return preset.weekdays!.map((day) {
-      return shortWeekdayLabel(context, day);
-    }).join(', ');
+    return preset.weekdays!
+        .map((day) {
+          return shortWeekdayLabel(context, day);
+        })
+        .join(', ');
   }
 
   String _getLocalizedPresetTitle(AppLocalizations l10n) {
@@ -129,7 +128,10 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
     final icon = _getIconFromKey(preset.iconKey);
     final title = _getLocalizedPresetTitle(l10n);
     final note = _getLocalizedPresetNote(l10n);
-    final categoryLabel = getLocalizedCategoryName(context, preset.categoryName);
+    final categoryLabel = getLocalizedCategoryName(
+      context,
+      preset.categoryName,
+    );
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),

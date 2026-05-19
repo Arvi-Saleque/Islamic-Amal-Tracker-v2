@@ -297,8 +297,8 @@ class _ChooseReminderTargetSheetState
         mode: preset.scheduleType == ReminderScheduleType.beforePrayer
             ? ReminderMode.beforePrayer
             : (preset.scheduleType == ReminderScheduleType.afterPrayer
-                ? ReminderMode.afterPrayer
-                : ReminderMode.fixedTime),
+                  ? ReminderMode.afterPrayer
+                  : ReminderMode.fixedTime),
         anchorPrayer: preset.prayerAnchor ?? 'fajr',
         offsetMinutes: preset.offsetMinutes ?? 15,
         saving: false,
@@ -319,7 +319,9 @@ class _ChooseReminderTargetSheetState
 
       if (context.mounted) {
         if (submitResult == ReminderSubmitResult.saved) {
-          Navigator.of(context).pop(ChooseReminderTargetResult());
+          Navigator.of(
+            context,
+          ).pop(ChooseReminderTargetResult(presetSavedDirectly: true));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -433,7 +435,9 @@ class _ChooseReminderTargetSheetState
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: tokens.settingsAccent.withValues(alpha: 0.1),
+                              color: tokens.settingsAccent.withValues(
+                                alpha: 0.1,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -767,6 +771,7 @@ class ChooseReminderTargetResult {
   final Color? accentColor;
   final IconData? icon;
   final bool openComposer;
+  final bool presetSavedDirectly;
   final String? note;
   final String? categoryId;
   final String? initialScheduleType;
@@ -783,6 +788,7 @@ class ChooseReminderTargetResult {
     this.accentColor,
     this.icon,
     this.openComposer = false,
+    this.presetSavedDirectly = false,
     this.note,
     this.categoryId,
     this.initialScheduleType,

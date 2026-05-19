@@ -140,8 +140,9 @@ class MorePresetsSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     // Grouping
-    final nightEarly =
-        reminderPresets.where((p) => p.id == 'tahajjud' || p.id == 'suhur');
+    final nightEarly = reminderPresets.where(
+      (p) => p.id == 'tahajjud' || p.id == 'suhur',
+    );
     final prayerAdjacent = reminderPresets.where(
       (p) =>
           p.id == 'morning_azkar' ||
@@ -191,8 +192,10 @@ class MorePresetsSheet extends ConsumerWidget {
                     ),
                   ),
                   IconButton(
-                    icon:
-                        Icon(Icons.close_rounded, color: tokens.textSecondary),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: tokens.textSecondary,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -326,8 +329,8 @@ class MorePresetsSheet extends ConsumerWidget {
         mode: preset.scheduleType == ReminderScheduleType.beforePrayer
             ? ReminderMode.beforePrayer
             : (preset.scheduleType == ReminderScheduleType.afterPrayer
-                ? ReminderMode.afterPrayer
-                : ReminderMode.fixedTime),
+                  ? ReminderMode.afterPrayer
+                  : ReminderMode.fixedTime),
         anchorPrayer: preset.prayerAnchor ?? 'fajr',
         offsetMinutes: preset.offsetMinutes ?? 15,
         saving: false,
@@ -348,8 +351,10 @@ class MorePresetsSheet extends ConsumerWidget {
 
       if (context.mounted) {
         if (submitResult == ReminderSubmitResult.saved) {
-          // Close MorePresetsSheet back to screen
-          Navigator.of(context).pop();
+          // Close MorePresetsSheet and pass presetSavedDirectly to trigger parent pop
+          Navigator.of(
+            context,
+          ).pop(ChooseReminderTargetResult(presetSavedDirectly: true));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

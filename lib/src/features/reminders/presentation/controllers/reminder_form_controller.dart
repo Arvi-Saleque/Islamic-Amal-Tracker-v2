@@ -18,16 +18,16 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
     int? initialOffsetMinutes,
     List<int>? initialWeekdays,
   }) : super(
-          _initialState(
-            reminder,
-            initialScheduleType: initialScheduleType,
-            initialHour: initialHour,
-            initialMinute: initialMinute,
-            initialAnchorPrayer: initialAnchorPrayer,
-            initialOffsetMinutes: initialOffsetMinutes,
-            initialWeekdays: initialWeekdays,
-          ),
-        );
+         _initialState(
+           reminder,
+           initialScheduleType: initialScheduleType,
+           initialHour: initialHour,
+           initialMinute: initialMinute,
+           initialAnchorPrayer: initialAnchorPrayer,
+           initialOffsetMinutes: initialOffsetMinutes,
+           initialWeekdays: initialWeekdays,
+         ),
+       );
 
   static ReminderFormState _initialState(
     ReminderRule? reminder, {

@@ -250,7 +250,10 @@ class RemindersScreen extends ConsumerWidget {
             final accent = _getColorFromToken(tokens, preset.colorToken);
             final icon = _getIconFromKey(preset.iconKey);
             final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
-            final subtitle = _getLocalizedPresetSubtitle(l10n, preset.subtitleKey);
+            final subtitle = _getLocalizedPresetSubtitle(
+              l10n,
+              preset.subtitleKey,
+            );
 
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -432,7 +435,22 @@ Future<void> _openNewReminderFlow({
     ),
   );
 
-  if (result == null || (result.targetType == null && !result.openComposer)) return;
+  if (result == null) return;
+
+  if (result.presetSavedDirectly) {
+    if (context.mounted) {
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.reminderSavedSuccess),
+          backgroundColor: context.tokens.settingsAccent,
+        ),
+      );
+    }
+    return;
+  }
+
+  if (result.targetType == null && !result.openComposer) return;
 
   if (result.openComposer) {
     final composerResult = await showDialog<CustomReminderComposerResult>(
@@ -589,8 +607,8 @@ Future<void> _handleSuggestionPresetTap(
       mode: preset.scheduleType == ReminderScheduleType.beforePrayer
           ? ReminderMode.beforePrayer
           : (preset.scheduleType == ReminderScheduleType.afterPrayer
-              ? ReminderMode.afterPrayer
-              : ReminderMode.fixedTime),
+                ? ReminderMode.afterPrayer
+                : ReminderMode.fixedTime),
       anchorPrayer: preset.prayerAnchor ?? 'fajr',
       offsetMinutes: preset.offsetMinutes ?? 15,
       saving: false,
