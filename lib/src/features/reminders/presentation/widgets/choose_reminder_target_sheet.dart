@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/id_generator_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/reminder_category_repository.dart';
+import '../../data/reminder_presets.dart';
+import '../controllers/reminder_form_controller.dart';
+import '../controllers/reminder_sheet_submit_controller.dart';
+import '../models/reminder_form_state.dart';
+import '../models/reminder_mode.dart';
 import '../providers/reminders_providers.dart';
+import 'more_presets_sheet.dart';
+import 'preset_reminder_preview_sheet.dart';
+import 'reminders_list.dart';
 
 class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
   const ChooseReminderTargetSheet({
@@ -145,14 +156,388 @@ class _ChooseReminderTargetSheetState
     );
   }
 
+  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
+    return switch (colorToken) {
+      'settings' => tokens.settingsAccent,
+      'prayer' => tokens.prayer,
+      'amal' => tokens.amal,
+      'dua' => tokens.dua,
+      'reading' => tokens.primaryAccent,
+      _ => tokens.settingsAccent,
+    };
+  }
+
+  IconData _getIconFromKey(String? iconKey) {
+    return switch (iconKey) {
+      'mosque_rounded' => Icons.mosque_rounded,
+      'restaurant_rounded' => Icons.restaurant_rounded,
+      'wb_sunny_rounded' => Icons.wb_sunny_rounded,
+      'brightness_5_rounded' => Icons.brightness_5_rounded,
+      'nights_stay_rounded' => Icons.nights_stay_rounded,
+      'menu_book_rounded' => Icons.menu_book_rounded,
+      'auto_stories_rounded' => Icons.auto_stories_rounded,
+      'favorite_rounded' => Icons.favorite_rounded,
+      'volunteer_activism_rounded' => Icons.volunteer_activism_rounded,
+      _ => Icons.notifications_none_outlined,
+    };
+  }
+
+  String _getLocalizedPresetTitle(AppLocalizations l10n, String titleKey) {
+    return switch (titleKey) {
+      'tahajjudReminder' => l10n.tahajjudReminder,
+      'suhurReminder' => l10n.suhurReminder,
+      'chashtDuhaReminder' => l10n.chashtDuhaReminder,
+      'morningAzkarReminder' => l10n.morningAzkarReminder,
+      'eveningAzkarReminder' => l10n.eveningAzkarReminder,
+      'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
+      'dailyQuranReminder' => l10n.dailyQuranReminder,
+      'istighfarReminder' => l10n.istighfarReminder,
+      'salawatReminder' => l10n.salawatReminder,
+      'sadaqahReminder' => l10n.sadaqahReminder,
+      _ => titleKey,
+    };
+  }
+
+  String _getLocalizedPresetNote(AppLocalizations l10n, String noteKey) {
+    return switch (noteKey) {
+      'tahajjudReminderNote' => l10n.tahajjudReminderNote,
+      'suhurReminderNote' => l10n.suhurReminderNote,
+      'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
+      'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
+      'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
+      'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
+      'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
+      'istighfarReminderNote' => l10n.istighfarReminderNote,
+      'salawatReminderNote' => l10n.salawatReminderNote,
+      'sadaqahReminderNote' => l10n.sadaqahReminderNote,
+      _ => noteKey,
+    };
+  }
+
+  String _getScheduleSummary(
+    BuildContext context,
+    AppLocalizations l10n,
+    ReminderPreset preset,
+  ) {
+    if (preset.scheduleType == ReminderScheduleType.beforePrayer) {
+      final prayer = preset.prayerAnchor ?? 'fajr';
+      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
+      return l10n.localeName.startsWith('bn')
+          ? '${preset.offsetMinutes} মি: পূর্বে ($localizedPrayer)'
+          : '${preset.offsetMinutes}m before $localizedPrayer';
+    } else if (preset.scheduleType == ReminderScheduleType.afterPrayer) {
+      final prayer = preset.prayerAnchor ?? 'fajr';
+      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
+      return l10n.localeName.startsWith('bn')
+          ? '${preset.offsetMinutes} মি: পর ($localizedPrayer)'
+          : '${preset.offsetMinutes}m after $localizedPrayer';
+    } else {
+      final hour = preset.defaultHour ?? 9;
+      final minute = preset.defaultMinute ?? 0;
+      final time = TimeOfDay(hour: hour, minute: minute);
+      return time.format(context);
+    }
+  }
+
+  String _getLocalizedPrayer(
+    BuildContext context,
+    AppLocalizations l10n,
+    String prayerKey,
+  ) {
+    return switch (prayerKey.toLowerCase()) {
+      'fajr' => l10n.prayerFajr,
+      'dhuhr' => l10n.prayerDhuhr,
+      'asr' => l10n.prayerAsr,
+      'maghrib' => l10n.prayerMaghrib,
+      'isha' => l10n.prayerIsha,
+      _ => prayerKey,
+    };
+  }
+
+  Future<void> _openMorePresets(BuildContext context) async {
+    final result = await showDialog<ChooseReminderTargetResult>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => const MorePresetsSheet(),
+    );
+    if (result != null && context.mounted) {
+      Navigator.of(context).pop(result);
+    }
+  }
+
+  Future<void> _handlePresetTap(
+    BuildContext context,
+    WidgetRef ref,
+    ReminderPreset preset,
+  ) async {
+    final result = await showDialog<PresetReminderPreviewResult>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => PresetReminderPreviewSheet(preset: preset),
+    );
+
+    if (!context.mounted || result == null) return;
+
+    if (result.saveDirectly) {
+      // 1. Ensure Worship category exists
+      final categoryRepo = ref.read(reminderCategoryRepositoryProvider);
+      await categoryRepo.ensureDefaultReminderCategories();
+      final categories = await categoryRepo.getReminderCategories();
+      final worshipCategory = categories.firstWhere(
+        (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
+        orElse: () => categories.first,
+      );
+
+      // 2. Generate targetId
+      final targetId = ref.read(idGeneratorProvider).newId();
+
+      // 3. Construct form state
+      final defaultHour = preset.defaultHour ?? 9;
+      final defaultMinute = preset.defaultMinute ?? 0;
+      final form = ReminderFormState(
+        selectedTime: TimeOfDay(hour: defaultHour, minute: defaultMinute),
+        selectedDays: preset.weekdays?.toSet() ?? <int>{},
+        mode: preset.scheduleType == ReminderScheduleType.beforePrayer
+            ? ReminderMode.beforePrayer
+            : (preset.scheduleType == ReminderScheduleType.afterPrayer
+                ? ReminderMode.afterPrayer
+                : ReminderMode.fixedTime),
+        anchorPrayer: preset.prayerAnchor ?? 'fajr',
+        offsetMinutes: preset.offsetMinutes ?? 15,
+        saving: false,
+      );
+
+      final l10n = AppLocalizations.of(context);
+      final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
+      final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+
+      final submitResult = await ReminderSheetSubmitController(ref).save(
+        form: form,
+        targetType: ReminderTargetType.custom,
+        targetId: targetId,
+        title: presetTitle,
+        note: presetNote,
+        categoryId: worshipCategory.id,
+      );
+
+      if (context.mounted) {
+        if (submitResult == ReminderSubmitResult.saved) {
+          Navigator.of(context).pop(ChooseReminderTargetResult());
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.notificationsBlocked),
+              backgroundColor: context.tokens.dangerColor,
+            ),
+          );
+        }
+      }
+    } else if (result.editSchedule) {
+      final categoryRepo = ref.read(reminderCategoryRepositoryProvider);
+      await categoryRepo.ensureDefaultReminderCategories();
+      final categories = await categoryRepo.getReminderCategories();
+      final worshipCategory = categories.firstWhere(
+        (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
+        orElse: () => categories.first,
+      );
+
+      final l10n = AppLocalizations.of(context);
+      final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
+      final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+      final tokens = context.tokens;
+      final accent = _getColorFromToken(tokens, preset.colorToken);
+      final icon = _getIconFromKey(preset.iconKey);
+
+      Navigator.of(context).pop(
+        ChooseReminderTargetResult(
+          targetType: ReminderTargetType.custom,
+          targetId: ref.read(idGeneratorProvider).newId(),
+          title: presetTitle,
+          accentColor: accent,
+          icon: icon,
+          note: presetNote,
+          categoryId: worshipCategory.id,
+          initialScheduleType: preset.scheduleType.value,
+          initialHour: preset.defaultHour,
+          initialMinute: preset.defaultMinute,
+          initialPrayerAnchor: preset.prayerAnchor,
+          initialOffsetMinutes: preset.offsetMinutes,
+          initialWeekdays: preset.weekdays,
+        ),
+      );
+    }
+  }
+
   Widget _buildTypeSelection(
     BuildContext context,
     AppThemeTokens tokens,
     AppLocalizations l10n,
   ) {
+    // We take the top 5 presets for quick horizontal scroll list
+    final quickPresets = reminderPresets.take(5).toList();
+
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Section A: Quick Presets
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm, left: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.quickPresets,
+                style: TextStyle(
+                  color: tokens.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              GestureDetector(
+                onTap: () => _openMorePresets(context),
+                child: Text(
+                  l10n.morePresets,
+                  style: TextStyle(
+                    color: tokens.settingsAccent,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 125,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: quickPresets.length + 1,
+            itemBuilder: (context, index) {
+              if (index == quickPresets.length) {
+                // More Presets Card
+                return Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: InkWell(
+                    onTap: () => _openMorePresets(context),
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    child: Container(
+                      width: 115,
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: tokens.cardBackground,
+                        borderRadius: BorderRadius.circular(tokens.cardRadius),
+                        border: Border.all(color: tokens.borderColor),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: tokens.settingsAccent.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              color: tokens.settingsAccent,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            l10n.morePresets,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: tokens.textPrimary,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              final preset = quickPresets[index];
+              final accent = _getColorFromToken(tokens, preset.colorToken);
+              final icon = _getIconFromKey(preset.iconKey);
+              final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
+              final scheduleText = _getScheduleSummary(context, l10n, preset);
+
+              return Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: InkWell(
+                  onTap: () => _handlePresetTap(context, ref, preset),
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  child: Container(
+                    width: 125,
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackground,
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                      border: Border.all(color: tokens.borderColor),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        PremiumRoundIconBadge(
+                          icon: icon,
+                          accent: accent,
+                          size: 36,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          scheduleText,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: tokens.textMuted,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+
+        // Section B: Create Manually
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm, left: 4),
+          child: Text(
+            l10n.createManually,
+            style: TextStyle(
+              color: tokens.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ),
         PremiumActionCard(
           title: l10n.typePrayer,
           subtitle: l10n.chooseReminderTarget,
@@ -385,6 +770,14 @@ class ChooseReminderTargetResult {
   final Color? accentColor;
   final IconData? icon;
   final bool openComposer;
+  final String? note;
+  final String? categoryId;
+  final String? initialScheduleType;
+  final int? initialHour;
+  final int? initialMinute;
+  final String? initialPrayerAnchor;
+  final int? initialOffsetMinutes;
+  final List<int>? initialWeekdays;
 
   ChooseReminderTargetResult({
     this.targetType,
@@ -393,5 +786,13 @@ class ChooseReminderTargetResult {
     this.accentColor,
     this.icon,
     this.openComposer = false,
+    this.note,
+    this.categoryId,
+    this.initialScheduleType,
+    this.initialHour,
+    this.initialMinute,
+    this.initialPrayerAnchor,
+    this.initialOffsetMinutes,
+    this.initialWeekdays,
   });
 }

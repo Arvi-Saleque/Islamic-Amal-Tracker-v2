@@ -8,27 +8,59 @@ import '../models/reminder_mode.dart';
 
 const reminderPrayerKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-class ReminderFormController extends ValueNotifier<ReminderFormState> {
-  ReminderFormController({ReminderRule? reminder})
-    : super(_initialState(reminder));
+  ReminderFormController({
+    ReminderRule? reminder,
+    String? initialScheduleType,
+    int? initialHour,
+    int? initialMinute,
+    String? initialAnchorPrayer,
+    int? initialOffsetMinutes,
+    List<int>? initialWeekdays,
+  }) : super(
+          _initialState(
+            reminder,
+            initialScheduleType: initialScheduleType,
+            initialHour: initialHour,
+            initialMinute: initialMinute,
+            initialAnchorPrayer: initialAnchorPrayer,
+            initialOffsetMinutes: initialOffsetMinutes,
+            initialWeekdays: initialWeekdays,
+          ),
+        );
 
-  static ReminderFormState _initialState(ReminderRule? reminder) {
-    final mode = switch (reminder?.scheduleType) {
+  static ReminderFormState _initialState(
+    ReminderRule? reminder, {
+    String? initialScheduleType,
+    int? initialHour,
+    int? initialMinute,
+    String? initialAnchorPrayer,
+    int? initialOffsetMinutes,
+    List<int>? initialWeekdays,
+  }) {
+    final schedType = reminder?.scheduleType ?? initialScheduleType;
+    final mode = switch (schedType) {
       'before_prayer' => ReminderMode.beforePrayer,
       'after_prayer' => ReminderMode.afterPrayer,
       _ => ReminderMode.fixedTime,
     };
 
-    final selectedTime = reminder?.hour == null || reminder?.minute == null
+    final hour = reminder?.hour ?? initialHour;
+    final minute = reminder?.minute ?? initialMinute;
+    final selectedTime = hour == null || minute == null
         ? TimeOfDay.now()
-        : TimeOfDay(hour: reminder!.hour!, minute: reminder.minute!);
+        : TimeOfDay(hour: hour, minute: minute);
+
+    final days = reminder != null
+        ? decodeReminderDaysOfWeek(reminder.daysOfWeek).toSet()
+        : (initialWeekdays != null ? initialWeekdays.toSet() : <int>{});
 
     return ReminderFormState(
       selectedTime: selectedTime,
-      selectedDays: decodeReminderDaysOfWeek(reminder?.daysOfWeek).toSet(),
+      selectedDays: days,
       mode: mode,
-      anchorPrayer: reminder?.anchorPrayer ?? 'fajr',
-      offsetMinutes: reminder?.anchorOffset?.abs() ?? 15,
+      anchorPrayer: reminder?.anchorPrayer ?? initialAnchorPrayer ?? 'fajr',
+      offsetMinutes:
+          reminder?.anchorOffset?.abs() ?? initialOffsetMinutes?.abs() ?? 15,
       saving: false,
     );
   }

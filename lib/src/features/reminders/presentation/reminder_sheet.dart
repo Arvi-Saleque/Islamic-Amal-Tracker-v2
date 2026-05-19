@@ -22,6 +22,12 @@ class ReminderSheet extends ConsumerStatefulWidget {
     this.note,
     this.categoryId,
     this.reminder,
+    this.initialScheduleType,
+    this.initialHour,
+    this.initialMinute,
+    this.initialPrayerAnchor,
+    this.initialOffsetMinutes,
+    this.initialWeekdays,
     super.key,
   });
 
@@ -33,6 +39,12 @@ class ReminderSheet extends ConsumerStatefulWidget {
   final String? note;
   final String? categoryId;
   final ReminderRule? reminder;
+  final String? initialScheduleType;
+  final int? initialHour;
+  final int? initialMinute;
+  final String? initialPrayerAnchor;
+  final int? initialOffsetMinutes;
+  final List<int>? initialWeekdays;
 
   @override
   ConsumerState<ReminderSheet> createState() => _ReminderSheetState();
@@ -46,7 +58,15 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   @override
   void initState() {
     super.initState();
-    _formController = ReminderFormController(reminder: widget.reminder);
+    _formController = ReminderFormController(
+      reminder: widget.reminder,
+      initialScheduleType: widget.initialScheduleType,
+      initialHour: widget.initialHour,
+      initialMinute: widget.initialMinute,
+      initialAnchorPrayer: widget.initialPrayerAnchor,
+      initialOffsetMinutes: widget.initialOffsetMinutes,
+      initialWeekdays: widget.initialWeekdays,
+    );
   }
 
   @override

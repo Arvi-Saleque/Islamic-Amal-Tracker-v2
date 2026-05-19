@@ -15,7 +15,12 @@ import 'widgets/choose_reminder_target_sheet.dart';
 import 'widgets/custom_reminder_composer.dart';
 import 'widgets/reminders_list.dart';
 
-// Removed custom l10n extension since flutter gen-l10n generated these keys.
+import '../data/reminder_category_repository.dart';
+import '../data/reminder_presets.dart';
+import 'widgets/preset_reminder_preview_sheet.dart';
+import 'controllers/reminder_sheet_submit_controller.dart';
+import 'models/reminder_form_state.dart';
+import 'models/reminder_mode.dart';
 
 class RemindersScreen extends ConsumerWidget {
   const RemindersScreen({super.key});
@@ -229,44 +234,35 @@ class RemindersScreen extends ConsumerWidget {
 
         if (rules.asData?.value.isEmpty ?? false) ...[
           const SizedBox(height: AppSpacing.xl),
-          PremiumActionCard(
-            title: l10n.morningAmal,
-            subtitle: l10n.reminderType,
-            icon: Icons.wb_sunny_rounded,
-            accent: tokens.amal,
-            onTap: () => _openNewReminderFlow(
-              context: context,
-              ref: ref,
-              initialType: ReminderTargetType.trackerItem,
-              initialSearchQuery: l10n.morningAmal,
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md, left: 4),
+            child: Text(
+              l10n.quickPresets,
+              style: TextStyle(
+                color: tokens.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.8,
+              ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          PremiumActionCard(
-            title: l10n.quranReading,
-            subtitle: l10n.reminderType,
-            icon: Icons.menu_book_rounded,
-            accent: tokens.primaryAccent,
-            onTap: () => _openNewReminderFlow(
-              context: context,
-              ref: ref,
-              initialType: ReminderTargetType.trackerItem,
-              initialSearchQuery: l10n.quranReading,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          PremiumActionCard(
-            title: l10n.duaAfterMaghrib,
-            subtitle: l10n.reminderType,
-            icon: Icons.nightlight_round,
-            accent: tokens.dua,
-            onTap: () => _openNewReminderFlow(
-              context: context,
-              ref: ref,
-              initialType: ReminderTargetType.duaEntry,
-              initialSearchQuery: l10n.duaAfterMaghrib,
-            ),
-          ),
+          ...reminderPresets.take(6).map((preset) {
+            final accent = _getColorFromToken(tokens, preset.colorToken);
+            final icon = _getIconFromKey(preset.iconKey);
+            final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
+            final subtitle = _getLocalizedPresetSubtitle(l10n, preset.subtitleKey);
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: PremiumActionCard(
+                title: title,
+                subtitle: subtitle,
+                icon: icon,
+                accent: accent,
+                onTap: () => _handleSuggestionPresetTap(context, ref, preset),
+              ),
+            );
+          }),
           const SizedBox(height: AppSpacing.xxl),
         ],
       ],
@@ -436,7 +432,7 @@ Future<void> _openNewReminderFlow({
     ),
   );
 
-  if (!context.mounted || result == null) return;
+  if (result == null || (result.targetType == null && !result.openComposer)) return;
 
   if (result.openComposer) {
     final composerResult = await showDialog<CustomReminderComposerResult>(
@@ -471,6 +467,198 @@ Future<void> _openNewReminderFlow({
         title: result.title!,
         accentColor: result.accentColor!,
         icon: result.icon!,
+        note: result.note,
+        categoryId: result.categoryId,
+        initialScheduleType: result.initialScheduleType,
+        initialHour: result.initialHour,
+        initialMinute: result.initialMinute,
+        initialPrayerAnchor: result.initialPrayerAnchor,
+        initialOffsetMinutes: result.initialOffsetMinutes,
+        initialWeekdays: result.initialWeekdays,
+      ),
+    );
+  }
+}
+
+Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
+  return switch (colorToken) {
+    'settings' => tokens.settingsAccent,
+    'prayer' => tokens.prayer,
+    'amal' => tokens.amal,
+    'dua' => tokens.dua,
+    'reading' => tokens.primaryAccent,
+    _ => tokens.settingsAccent,
+  };
+}
+
+IconData _getIconFromKey(String? iconKey) {
+  return switch (iconKey) {
+    'mosque_rounded' => Icons.mosque_rounded,
+    'restaurant_rounded' => Icons.restaurant_rounded,
+    'wb_sunny_rounded' => Icons.wb_sunny_rounded,
+    'brightness_5_rounded' => Icons.brightness_5_rounded,
+    'nights_stay_rounded' => Icons.nights_stay_rounded,
+    'menu_book_rounded' => Icons.menu_book_rounded,
+    'auto_stories_rounded' => Icons.auto_stories_rounded,
+    'favorite_rounded' => Icons.favorite_rounded,
+    'volunteer_activism_rounded' => Icons.volunteer_activism_rounded,
+    _ => Icons.notifications_none_outlined,
+  };
+}
+
+String _getLocalizedPresetTitle(AppLocalizations l10n, String titleKey) {
+  return switch (titleKey) {
+    'tahajjudReminder' => l10n.tahajjudReminder,
+    'suhurReminder' => l10n.suhurReminder,
+    'chashtDuhaReminder' => l10n.chashtDuhaReminder,
+    'morningAzkarReminder' => l10n.morningAzkarReminder,
+    'eveningAzkarReminder' => l10n.eveningAzkarReminder,
+    'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
+    'dailyQuranReminder' => l10n.dailyQuranReminder,
+    'istighfarReminder' => l10n.istighfarReminder,
+    'salawatReminder' => l10n.salawatReminder,
+    'sadaqahReminder' => l10n.sadaqahReminder,
+    _ => titleKey,
+  };
+}
+
+String _getLocalizedPresetSubtitle(AppLocalizations l10n, String subtitleKey) {
+  return switch (subtitleKey) {
+    'tahajjudReminderSubtitle' => l10n.tahajjudReminderSubtitle,
+    'suhurReminderSubtitle' => l10n.suhurReminderSubtitle,
+    'chashtDuhaReminderSubtitle' => l10n.chashtDuhaReminderSubtitle,
+    'morningAzkarReminderSubtitle' => l10n.morningAzkarReminderSubtitle,
+    'eveningAzkarReminderSubtitle' => l10n.eveningAzkarReminderSubtitle,
+    'fridaySurahKahfReminderSubtitle' => l10n.fridaySurahKahfReminderSubtitle,
+    'dailyQuranReminderSubtitle' => l10n.dailyQuranReminderSubtitle,
+    'istighfarReminderSubtitle' => l10n.istighfarReminderSubtitle,
+    'salawatReminderSubtitle' => l10n.salawatReminderSubtitle,
+    'sadaqahReminderSubtitle' => l10n.sadaqahReminderSubtitle,
+    _ => subtitleKey,
+  };
+}
+
+String _getLocalizedPresetNote(AppLocalizations l10n, String noteKey) {
+  return switch (noteKey) {
+    'tahajjudReminderNote' => l10n.tahajjudReminderNote,
+    'suhurReminderNote' => l10n.suhurReminderNote,
+    'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
+    'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
+    'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
+    'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
+    'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
+    'istighfarReminderNote' => l10n.istighfarReminderNote,
+    'salawatReminderNote' => l10n.salawatReminderNote,
+    'sadaqahReminderNote' => l10n.sadaqahReminderNote,
+    _ => noteKey,
+  };
+}
+
+Future<void> _handleSuggestionPresetTap(
+  BuildContext context,
+  WidgetRef ref,
+  ReminderPreset preset,
+) async {
+  final result = await showDialog<PresetReminderPreviewResult>(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => PresetReminderPreviewSheet(preset: preset),
+  );
+
+  if (!context.mounted || result == null) return;
+
+  if (result.saveDirectly) {
+    // 1. Ensure Worship category exists
+    final categoryRepo = ref.read(reminderCategoryRepositoryProvider);
+    await categoryRepo.ensureDefaultReminderCategories();
+    final categories = await categoryRepo.getReminderCategories();
+    final worshipCategory = categories.firstWhere(
+      (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
+      orElse: () => categories.first,
+    );
+
+    // 2. Generate targetId
+    final targetId = ref.read(idGeneratorProvider).newId();
+
+    // 3. Construct form state
+    final defaultHour = preset.defaultHour ?? 9;
+    final defaultMinute = preset.defaultMinute ?? 0;
+    final form = ReminderFormState(
+      selectedTime: TimeOfDay(hour: defaultHour, minute: defaultMinute),
+      selectedDays: preset.weekdays?.toSet() ?? <int>{},
+      mode: preset.scheduleType == ReminderScheduleType.beforePrayer
+          ? ReminderMode.beforePrayer
+          : (preset.scheduleType == ReminderScheduleType.afterPrayer
+              ? ReminderMode.afterPrayer
+              : ReminderMode.fixedTime),
+      anchorPrayer: preset.prayerAnchor ?? 'fajr',
+      offsetMinutes: preset.offsetMinutes ?? 15,
+      saving: false,
+    );
+
+    final l10n = AppLocalizations.of(context);
+    final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
+    final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+
+    final submitResult = await ReminderSheetSubmitController(ref).save(
+      form: form,
+      targetType: ReminderTargetType.custom,
+      targetId: targetId,
+      title: presetTitle,
+      note: presetNote,
+      categoryId: worshipCategory.id,
+    );
+
+    if (context.mounted) {
+      if (submitResult == ReminderSubmitResult.saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.reminderSavedSuccess ?? 'Reminder saved successfully'),
+            backgroundColor: context.tokens.settingsAccent,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.notificationsBlocked),
+            backgroundColor: context.tokens.dangerColor,
+          ),
+        );
+      }
+    }
+  } else if (result.editSchedule) {
+    final categoryRepo = ref.read(reminderCategoryRepositoryProvider);
+    await categoryRepo.ensureDefaultReminderCategories();
+    final categories = await categoryRepo.getReminderCategories();
+    final worshipCategory = categories.firstWhere(
+      (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
+      orElse: () => categories.first,
+    );
+
+    final l10n = AppLocalizations.of(context);
+    final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
+    final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+    final tokens = context.tokens;
+    final accent = _getColorFromToken(tokens, preset.colorToken);
+    final icon = _getIconFromKey(preset.iconKey);
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => ReminderSheet(
+        targetType: ReminderTargetType.custom,
+        targetId: ref.read(idGeneratorProvider).newId(),
+        title: presetTitle,
+        accentColor: accent,
+        icon: icon,
+        note: presetNote,
+        categoryId: worshipCategory.id,
+        initialScheduleType: preset.scheduleType.value,
+        initialHour: preset.defaultHour,
+        initialMinute: preset.defaultMinute,
+        initialPrayerAnchor: preset.prayerAnchor,
+        initialOffsetMinutes: preset.offsetMinutes,
+        initialWeekdays: preset.weekdays,
       ),
     );
   }

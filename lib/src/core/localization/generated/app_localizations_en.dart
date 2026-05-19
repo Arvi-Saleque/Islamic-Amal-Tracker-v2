@@ -2502,4 +2502,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseCategory => 'Please select a category';
+
+  @override
+  String get quickPresets => 'Quick Presets';
+
+  @override
+  String get morePresets => 'More Presets';
+
+  @override
+  String get createManually => 'Create Manually';
+
+  @override
+  String get presetReminder => 'Preset Reminder';
+
+  @override
+  String get presetReminderPreview => 'Preset Preview';
+
+  @override
+  String get editSchedule => 'Edit Schedule';
+
+  @override
+  String get saveReminder => 'Save Reminder';
+
+  @override
+  String get tahajjudReminder => 'Tahajjud Reminder';
+
+  @override
+  String get tahajjudReminderSubtitle => 'Night prayer reminder';
+
+  @override
+  String get tahajjudReminderNote =>
+      'Wake gently, make wudu, and pray Tahajjud.';
+
+  @override
+  String get chashtDuhaReminder => 'Chasht / Duha';
+
+  @override
+  String get chashtDuhaReminderSubtitle => 'Mid-morning prayer reminder';
+
+  @override
+  String get chashtDuhaReminderNote =>
+      'Pray Chasht/Duha after sunrise when the sun has risen.';
+
+  @override
+  String get suhurReminder => 'Suhur Reminder';
+
+  @override
+  String get suhurReminderSubtitle => 'Pre-dawn meal reminder';
+
+  @override
+  String get suhurReminderNote => 'Prepare for suhur before Fajr.';
+
+  @override
+  String get morningAzkarReminder => 'Morning Azkar';
+
+  @override
+  String get morningAzkarReminderSubtitle =>
+      'Post-Fajr daily morning remembrance';
+
+  @override
+  String get morningAzkarReminderNote => 'Recite morning adhkar after Fajr.';
+
+  @override
+  String get eveningAzkarReminder => 'Evening Azkar';
+
+  @override
+  String get eveningAzkarReminderSubtitle => 'Post-Asr remembrance';
+
+  @override
+  String get eveningAzkarReminderNote => 'Recite evening adhkar after Asr.';
+
+  @override
+  String get fridaySurahKahfReminder => 'Friday Surah Al-Kahf';
+
+  @override
+  String get fridaySurahKahfReminderSubtitle => 'Friday recitation';
+
+  @override
+  String get fridaySurahKahfReminderNote => 'Read Surah Al-Kahf on Friday.';
+
+  @override
+  String get dailyQuranReminder => 'Daily Quran Reading';
+
+  @override
+  String get dailyQuranReminderSubtitle => 'Read a portion of Quran daily';
+
+  @override
+  String get dailyQuranReminderNote => 'Read a portion of the Quran today.';
+
+  @override
+  String get istighfarReminder => 'Istighfar';
+
+  @override
+  String get istighfarReminderSubtitle => 'Seek daily forgiveness';
+
+  @override
+  String get istighfarReminderNote => 'Take a moment to say Astaghfirullah.';
+
+  @override
+  String get salawatReminder => 'Salawat';
+
+  @override
+  String get salawatReminderSubtitle => 'Send blessings upon the Prophet ﷺ';
+
+  @override
+  String get salawatReminderNote => 'Send salawat upon the Prophet ﷺ.';
+
+  @override
+  String get sadaqahReminder => 'Sadaqah';
+
+  @override
+  String get sadaqahReminderSubtitle => 'Weekly charity reminder';
+
+  @override
+  String get sadaqahReminderNote => 'Give charity, even if small.';
+
+  @override
+  String get nightAndEarlyMorning => 'Night & Early Morning';
+
+  @override
+  String get prayerAdjacent => 'Prayer-adjacent';
+
+  @override
+  String get quranAndDhikr => 'Quran & Dhikr';
+
+  @override
+  String get goodDeeds => 'Good Deeds';
 }

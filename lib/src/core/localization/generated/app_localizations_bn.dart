@@ -2447,4 +2447,135 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chooseCategory => 'অনুগ্রহ করে একটি ক্যাটাগরি নির্বাচন করুন';
+
+  @override
+  String get quickPresets => 'সহজ প্রিসেটসমূহ';
+
+  @override
+  String get morePresets => 'অন্যান্য প্রিসেট';
+
+  @override
+  String get createManually => 'ম্যানুয়ালি তৈরি করুন';
+
+  @override
+  String get presetReminder => 'প্রিসেট রিমাইন্ডার';
+
+  @override
+  String get presetReminderPreview => 'প্রিসেট প্রিভিউ';
+
+  @override
+  String get editSchedule => 'সময় পরিবর্তন করুন';
+
+  @override
+  String get saveReminder => 'রিমাইন্ডার সেভ করুন';
+
+  @override
+  String get tahajjudReminder => 'তাহাজ্জুদ রিমাইন্ডার';
+
+  @override
+  String get tahajjudReminderSubtitle => 'রাতের শেষ ভাগের নামাজের রিমাইন্ডার';
+
+  @override
+  String get tahajjudReminderNote =>
+      'ধীরে উঠুন, অজু করুন এবং তাহাজ্জুদের নামাজ আদায় করুন।';
+
+  @override
+  String get chashtDuhaReminder => 'চাশত / দুহা';
+
+  @override
+  String get chashtDuhaReminderSubtitle => 'পূর্বাহ্নের নামাজের রিমাইন্ডার';
+
+  @override
+  String get chashtDuhaReminderNote =>
+      'সূর্যোদয়ের পর যখন সূর্য কিছুটা উপরে উঠে, তখন চাশত/দুহার নামাজ আদায় করুন।';
+
+  @override
+  String get suhurReminder => 'সাহরি রিমাইন্ডার';
+
+  @override
+  String get suhurReminderSubtitle => 'সাহরি খাওয়ার রিমাইন্ডার';
+
+  @override
+  String get suhurReminderNote => 'ফজরের পূর্বে সাহরি প্রস্তুত ও গ্রহণ করুন।';
+
+  @override
+  String get morningAzkarReminder => 'সকাল বেলার আজকার';
+
+  @override
+  String get morningAzkarReminderSubtitle => 'ফজরের পর সকালের দোয়া ও জিকির';
+
+  @override
+  String get morningAzkarReminderNote =>
+      'ফজরের নামাজের পর সকালের আজকারগুলো পাঠ করুন।';
+
+  @override
+  String get eveningAzkarReminder => 'বিকাল বেলার আজকার';
+
+  @override
+  String get eveningAzkarReminderSubtitle => 'আছরের পর বিকালের দোয়া ও জিকির';
+
+  @override
+  String get eveningAzkarReminderNote =>
+      'আছরের নামাজের পর বিকালের আজকারগুলো পাঠ করুন।';
+
+  @override
+  String get fridaySurahKahfReminder => 'জুমাবারের সূরা আল-কাহাফ';
+
+  @override
+  String get fridaySurahKahfReminderSubtitle => 'জুমাবারের তেলাওয়াত';
+
+  @override
+  String get fridaySurahKahfReminderNote =>
+      'জুমাবারে সূরা আল-কাহাফ তেলাওয়াত করুন।';
+
+  @override
+  String get dailyQuranReminder => 'প্রতিদিনের কুরআন তেলাওয়াত';
+
+  @override
+  String get dailyQuranReminderSubtitle =>
+      'প্রতিদিন কুরআনের কিছু অংশ তেলাওয়াত করুন';
+
+  @override
+  String get dailyQuranReminderNote => 'আজ কুরআনের কিছু অংশ তেলাওয়াত করুন।';
+
+  @override
+  String get istighfarReminder => 'ইস্তিগফার';
+
+  @override
+  String get istighfarReminderSubtitle => 'প্রতিদিন ক্ষমা প্রার্থনা করা';
+
+  @override
+  String get istighfarReminderNote =>
+      'কিছুক্ষণ সময় নিয়ে \'আস্তাগফিরুল্লাহ\' বলুন।';
+
+  @override
+  String get salawatReminder => 'সালাওয়াত / দুরুদ শরীফ';
+
+  @override
+  String get salawatReminderSubtitle => 'রাসূলুল্লাহ ﷺ এর প্রতি দুরুদ প্রেরণ';
+
+  @override
+  String get salawatReminderNote =>
+      'রাসূলুল্লাহ ﷺ এর প্রতি সালাওয়াত ও দুরুদ প্রেরণ করুন।';
+
+  @override
+  String get sadaqahReminder => 'সাদাকাহ / দান';
+
+  @override
+  String get sadaqahReminderSubtitle => 'সাপ্তাহিক দান ও সাদাকাহর রিমাইন্ডার';
+
+  @override
+  String get sadaqahReminderNote => 'অল্প হলেও কিছু সাদাকাহ বা দান করুন।';
+
+  @override
+  String get nightAndEarlyMorning => 'রাত ও শেষ রাত';
+
+  @override
+  String get prayerAdjacent => 'নামাজ সংশ্লিষ্ট';
+
+  @override
+  String get quranAndDhikr => 'কুরআন ও জিকির';
+
+  @override
+  String get goodDeeds => 'নেক আমল';
 }

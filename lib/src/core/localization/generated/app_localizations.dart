@@ -4415,6 +4415,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select a category'**
   String get chooseCategory;
+
+  /// No description provided for @quickPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Presets'**
+  String get quickPresets;
+
+  /// No description provided for @morePresets.
+  ///
+  /// In en, this message translates to:
+  /// **'More Presets'**
+  String get morePresets;
+
+  /// No description provided for @createManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Manually'**
+  String get createManually;
+
+  /// No description provided for @presetReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset Reminder'**
+  String get presetReminder;
+
+  /// No description provided for @presetReminderPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset Preview'**
+  String get presetReminderPreview;
+
+  /// No description provided for @editSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Schedule'**
+  String get editSchedule;
+
+  /// No description provided for @saveReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Reminder'**
+  String get saveReminder;
+
+  /// No description provided for @tahajjudReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud Reminder'**
+  String get tahajjudReminder;
+
+  /// No description provided for @tahajjudReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night prayer reminder'**
+  String get tahajjudReminderSubtitle;
+
+  /// No description provided for @tahajjudReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake gently, make wudu, and pray Tahajjud.'**
+  String get tahajjudReminderNote;
+
+  /// No description provided for @chashtDuhaReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Chasht / Duha'**
+  String get chashtDuhaReminder;
+
+  /// No description provided for @chashtDuhaReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mid-morning prayer reminder'**
+  String get chashtDuhaReminderSubtitle;
+
+  /// No description provided for @chashtDuhaReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray Chasht/Duha after sunrise when the sun has risen.'**
+  String get chashtDuhaReminderNote;
+
+  /// No description provided for @suhurReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhur Reminder'**
+  String get suhurReminder;
+
+  /// No description provided for @suhurReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-dawn meal reminder'**
+  String get suhurReminderSubtitle;
+
+  /// No description provided for @suhurReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for suhur before Fajr.'**
+  String get suhurReminderNote;
+
+  /// No description provided for @morningAzkarReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Azkar'**
+  String get morningAzkarReminder;
+
+  /// No description provided for @morningAzkarReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-Fajr daily morning remembrance'**
+  String get morningAzkarReminderSubtitle;
+
+  /// No description provided for @morningAzkarReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite morning adhkar after Fajr.'**
+  String get morningAzkarReminderNote;
+
+  /// No description provided for @eveningAzkarReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Azkar'**
+  String get eveningAzkarReminder;
+
+  /// No description provided for @eveningAzkarReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post-Asr remembrance'**
+  String get eveningAzkarReminderSubtitle;
+
+  /// No description provided for @eveningAzkarReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite evening adhkar after Asr.'**
+  String get eveningAzkarReminderNote;
+
+  /// No description provided for @fridaySurahKahfReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday Surah Al-Kahf'**
+  String get fridaySurahKahfReminder;
+
+  /// No description provided for @fridaySurahKahfReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday recitation'**
+  String get fridaySurahKahfReminderSubtitle;
+
+  /// No description provided for @fridaySurahKahfReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Al-Kahf on Friday.'**
+  String get fridaySurahKahfReminderNote;
+
+  /// No description provided for @dailyQuranReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Quran Reading'**
+  String get dailyQuranReminder;
+
+  /// No description provided for @dailyQuranReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a portion of Quran daily'**
+  String get dailyQuranReminderSubtitle;
+
+  /// No description provided for @dailyQuranReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a portion of the Quran today.'**
+  String get dailyQuranReminderNote;
+
+  /// No description provided for @istighfarReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get istighfarReminder;
+
+  /// No description provided for @istighfarReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seek daily forgiveness'**
+  String get istighfarReminderSubtitle;
+
+  /// No description provided for @istighfarReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to say Astaghfirullah.'**
+  String get istighfarReminderNote;
+
+  /// No description provided for @salawatReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Salawat'**
+  String get salawatReminder;
+
+  /// No description provided for @salawatReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send blessings upon the Prophet ﷺ'**
+  String get salawatReminderSubtitle;
+
+  /// No description provided for @salawatReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send salawat upon the Prophet ﷺ.'**
+  String get salawatReminderNote;
+
+  /// No description provided for @sadaqahReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sadaqah'**
+  String get sadaqahReminder;
+
+  /// No description provided for @sadaqahReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly charity reminder'**
+  String get sadaqahReminderSubtitle;
+
+  /// No description provided for @sadaqahReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Give charity, even if small.'**
+  String get sadaqahReminderNote;
+
+  /// No description provided for @nightAndEarlyMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Night & Early Morning'**
+  String get nightAndEarlyMorning;
+
+  /// No description provided for @prayerAdjacent.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-adjacent'**
+  String get prayerAdjacent;
+
+  /// No description provided for @quranAndDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran & Dhikr'**
+  String get quranAndDhikr;
+
+  /// No description provided for @goodDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Deeds'**
+  String get goodDeeds;
 }
 
 class _AppLocalizationsDelegate
