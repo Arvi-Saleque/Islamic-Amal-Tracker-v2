@@ -5,11 +5,10 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../prayer/data/prayer_notification_scheduler.dart';
-import '../data/reminder_repository.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
+import 'widgets/reminder_schedule_helpers.dart';
 import 'widgets/reminder_sheet_sections.dart';
 
 class ReminderSheet extends ConsumerStatefulWidget {
@@ -214,35 +213,5 @@ String reminderSummary(BuildContext context, ReminderRule? reminder) {
   if (reminder == null || !reminder.isEnabled) {
     return '';
   }
-
-  final st = reminder.scheduleType;
-  if (st == ReminderScheduleType.beforePrayer.value ||
-      st == ReminderScheduleType.afterPrayer.value) {
-    final anchor = reminder.anchorPrayer;
-    if (anchor == null) return '';
-    final label = prayerLabel(anchor);
-    final offset = reminder.anchorOffset;
-    if (offset == null || offset == 0) return label;
-    final direction = st == ReminderScheduleType.beforePrayer.value
-        ? 'before'
-        : 'after';
-    return '$offset min $direction $label';
-  }
-
-  final hour = reminder.hour;
-  final minute = reminder.minute;
-  if (hour == null || minute == null) {
-    return '';
-  }
-
-  final timeText = TimeOfDay(hour: hour, minute: minute).format(context);
-  final days = decodeReminderDaysOfWeek(reminder.daysOfWeek);
-  if (days.isEmpty) {
-    return timeText;
-  }
-
-  final dayText = days
-      .map((day) => reminderWeekdayLabel(context, day))
-      .join(', ');
-  return '$timeText - $dayText';
+  return formatReminderFullScheduleSummary(context, reminder);
 }
