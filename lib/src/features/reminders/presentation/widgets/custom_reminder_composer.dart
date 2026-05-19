@@ -94,6 +94,7 @@ class _CustomReminderComposerState
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
+    ref.watch(reminderCategoriesBootstrapProvider);
     final categoriesAsync = ref.watch(reminderCategoriesProvider);
 
     return Dialog(

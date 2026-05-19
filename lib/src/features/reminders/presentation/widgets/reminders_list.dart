@@ -18,6 +18,9 @@ class RemindersList extends ConsumerWidget {
     final filter = ref.watch(remindersFilterProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final categories =
+        ref.watch(reminderCategoriesProvider).asData?.value ??
+        const <ReminderCategory>[];
 
     if (filter == RemindersFilter.all) {
       final todayRules = rules
@@ -53,6 +56,7 @@ class RemindersList extends ConsumerWidget {
             _ReminderSection(
               title: l10n.scheduledToday,
               rules: todayRules,
+              categories: categories,
               tokens: tokens,
               accent: tokens.amal,
             ),
@@ -60,6 +64,7 @@ class RemindersList extends ConsumerWidget {
             _ReminderSection(
               title: l10n.prayerLinked,
               rules: prayerLinked,
+              categories: categories,
               tokens: tokens,
               accent: tokens.prayer,
             ),
@@ -67,6 +72,7 @@ class RemindersList extends ConsumerWidget {
             _ReminderSection(
               title: l10n.customAndPersonal,
               rules: customPersonal,
+              categories: categories,
               tokens: tokens,
               accent: tokens.primaryAccent,
             ),
@@ -74,6 +80,7 @@ class RemindersList extends ConsumerWidget {
             _ReminderSection(
               title: l10n.otherReminders,
               rules: otherRules,
+              categories: categories,
               tokens: tokens,
               accent: tokens.settingsAccent,
             ),
@@ -88,6 +95,7 @@ class RemindersList extends ConsumerWidget {
         _ReminderSection(
           title: l10n.allFilter,
           rules: rules,
+          categories: categories,
           tokens: tokens,
           accent: tokens.settingsAccent,
           compact: true,
@@ -101,6 +109,7 @@ class _ReminderSection extends StatelessWidget {
   const _ReminderSection({
     required this.title,
     required this.rules,
+    required this.categories,
     required this.tokens,
     required this.accent,
     this.compact = false,
@@ -108,9 +117,19 @@ class _ReminderSection extends StatelessWidget {
 
   final String title;
   final List<ReminderRule> rules;
+  final List<ReminderCategory> categories;
   final AppThemeTokens tokens;
   final Color accent;
   final bool compact;
+
+  ReminderCategory? _categoryFor(ReminderRule rule) {
+    final categoryId = rule.categoryId;
+    if (categoryId == null) return null;
+    for (final category in categories) {
+      if (category.id == categoryId) return category;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +207,10 @@ class _ReminderSection extends StatelessWidget {
             ),
           ),
           for (int i = 0; i < rules.length; i++) ...[
-            ReminderTicketCard(rule: rules[i]),
+            ReminderTicketCard(
+              rule: rules[i],
+              category: _categoryFor(rules[i]),
+            ),
             if (i < rules.length - 1) const SizedBox(height: AppSpacing.sm),
           ],
         ],

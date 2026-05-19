@@ -106,8 +106,12 @@ final reminderCategoriesProvider = StreamProvider<List<ReminderCategory>>((
   ref,
 ) {
   final repo = ref.watch(reminderCategoryRepositoryProvider);
-  repo.ensureDefaultReminderCategories();
   return repo.watchReminderCategories();
+});
+
+final reminderCategoriesBootstrapProvider = FutureProvider<void>((ref) async {
+  final repo = ref.watch(reminderCategoryRepositoryProvider);
+  await repo.ensureDefaultReminderCategories();
 });
 
 final filteredRemindersProvider = Provider<List<ReminderRule>>((ref) {

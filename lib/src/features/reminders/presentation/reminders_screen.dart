@@ -44,6 +44,7 @@ class RemindersScreen extends ConsumerWidget {
     final prayerLinkedCount = ref.watch(prayerLinkedRemindersCountProvider);
     final customCount = ref.watch(customRemindersCountProvider);
     final nextReminder = ref.watch(nextReminderProvider);
+    ref.watch(reminderCategoriesBootstrapProvider);
 
     return PremiumPageScaffold(
       header: PremiumScreenHeader(
@@ -225,17 +226,16 @@ Future<void> _openNewReminderFlow({
   );
 
   if (result == null) return;
+  if (!context.mounted) return;
 
   if (result.presetSavedDirectly) {
-    if (context.mounted) {
-      final l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.reminderSavedSuccess),
-          backgroundColor: context.tokens.settingsAccent,
-        ),
-      );
-    }
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.reminderSavedSuccess),
+        backgroundColor: context.tokens.settingsAccent,
+      ),
+    );
     return;
   }
 
@@ -366,6 +366,7 @@ Future<void> _handleSuggestionPresetTap(
       (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
       orElse: () => categories.first,
     );
+    if (!context.mounted) return;
 
     final targetId = ref.read(idGeneratorProvider).newId();
 
@@ -422,6 +423,7 @@ Future<void> _handleSuggestionPresetTap(
       (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
       orElse: () => categories.first,
     );
+    if (!context.mounted) return;
 
     final l10n = AppLocalizations.of(context);
     final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
