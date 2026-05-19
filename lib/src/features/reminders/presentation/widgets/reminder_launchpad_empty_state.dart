@@ -30,33 +30,36 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
               color: tokens.settingsAccent.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  Icons.notifications_outlined,
-                  size: 64,
-                  color: tokens.settingsAccent.withValues(alpha: 0.5),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Icon(
-                    Icons.star_rounded,
-                    size: 24,
-                    color: tokens.primaryAccent,
+            child: IgnorePointer(
+              ignoring: true,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    Icons.notifications_outlined,
+                    size: 64,
+                    color: tokens.settingsAccent.withValues(alpha: 0.5),
                   ),
-                ),
-                Positioned(
-                  left: 4,
-                  bottom: 4,
-                  child: Icon(
-                    Icons.nights_stay_rounded,
-                    size: 20,
-                    color: tokens.prayer,
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Icon(
+                      Icons.star_rounded,
+                      size: 24,
+                      color: tokens.primaryAccent,
+                    ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    left: 4,
+                    bottom: 4,
+                    child: Icon(
+                      Icons.nights_stay_rounded,
+                      size: 20,
+                      color: tokens.prayer,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),

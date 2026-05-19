@@ -91,8 +91,9 @@ class _FilterChip extends ConsumerWidget {
     final isSelected = filter == current;
     final color = accent ?? tokens.settingsAccent;
 
-    return GestureDetector(
+    return InkWell(
       onTap: () => ref.read(remindersFilterProvider.notifier).setFilter(filter),
+      borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
 
+import '../../../../shared/widgets/premium_widgets.dart';
+
 class ReminderPermissionBanner extends StatelessWidget {
   const ReminderPermissionBanner({
     required this.title,
@@ -22,9 +24,9 @@ class ReminderPermissionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return InkWell(
+    return PremiumCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      padding: EdgeInsets.zero,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(

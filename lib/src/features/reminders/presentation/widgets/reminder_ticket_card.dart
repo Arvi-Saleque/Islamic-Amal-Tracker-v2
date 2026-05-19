@@ -170,24 +170,12 @@ class ReminderTicketCard extends ConsumerWidget {
         ? l10n.everyDay
         : days.map((day) => _shortWeekdayLabel(context, day)).join(', ');
 
-    return InkWell(
+    return PremiumCard(
       onTap: () => _openSheet(context, category, accent, icon),
-      borderRadius: BorderRadius.circular(tokens.cardRadius),
-      child: Container(
-        decoration: BoxDecoration(
-          color: tokens.cardBackground,
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          border: Border.all(color: tokens.borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: tokens.shadowColor.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -113,17 +113,11 @@ class _PresetCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        child: Container(
-          width: 130,
+      child: SizedBox(
+        width: 130,
+        child: PremiumCard(
+          onTap: onTap,
           padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: tokens.cardBackground,
-            borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(color: tokens.borderColor),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
