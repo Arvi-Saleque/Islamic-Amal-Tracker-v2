@@ -14,6 +14,7 @@ import '../models/reminder_mode.dart';
 import '../providers/reminders_providers.dart';
 import 'more_presets_sheet.dart';
 import 'preset_reminder_preview_sheet.dart';
+import 'reminder_schedule_helpers.dart';
 
 class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
   const ChooseReminderTargetSheet({
@@ -109,12 +110,24 @@ class _ChooseReminderTargetSheetState
     AppThemeTokens tokens,
     AppLocalizations l10n,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
       decoration: BoxDecoration(
-        color: tokens.headerBackground,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            tokens.settingsAccent.withValues(alpha: isDark ? 0.18 : 0.1),
+            tokens.headerBackground,
+          ],
+        ),
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(tokens.panelRadius),
+        ),
+        border: Border(
+          bottom: BorderSide(color: tokens.borderColor.withValues(alpha: 0.5)),
         ),
       ),
       child: Row(
@@ -131,17 +144,46 @@ class _ChooseReminderTargetSheetState
               },
             ),
             const SizedBox(width: AppSpacing.sm),
+          ] else ...[
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: tokens.settingsAccent.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: tokens.settingsAccent.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Icon(
+                Icons.add_alert_rounded,
+                color: tokens.settingsAccent,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
           ],
           Expanded(
-            child: Text(
-              _selectedType == null
-                  ? l10n.step1TargetType
-                  : l10n.step2SelectTarget,
-              style: TextStyle(
-                color: tokens.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _selectedType == null
+                      ? l10n.step1TargetType
+                      : l10n.step2SelectTarget,
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (_selectedType == null)
+                  Text(
+                    l10n.chooseReminderTarget,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: tokens.textSecondary, fontSize: 12),
+                  ),
+              ],
             ),
           ),
           IconButton(
@@ -216,39 +258,7 @@ class _ChooseReminderTargetSheetState
     AppLocalizations l10n,
     ReminderPreset preset,
   ) {
-    if (preset.scheduleType == ReminderScheduleType.beforePrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মি: পূর্বে ($localizedPrayer)'
-          : '${preset.offsetMinutes}m before $localizedPrayer';
-    } else if (preset.scheduleType == ReminderScheduleType.afterPrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মি: পর ($localizedPrayer)'
-          : '${preset.offsetMinutes}m after $localizedPrayer';
-    } else {
-      final hour = preset.defaultHour ?? 9;
-      final minute = preset.defaultMinute ?? 0;
-      final time = TimeOfDay(hour: hour, minute: minute);
-      return time.format(context);
-    }
-  }
-
-  String _getLocalizedPrayer(
-    BuildContext context,
-    AppLocalizations l10n,
-    String prayerKey,
-  ) {
-    return switch (prayerKey.toLowerCase()) {
-      'fajr' => l10n.prayerFajr,
-      'dhuhr' => l10n.prayerDhuhr,
-      'asr' => l10n.prayerAsr,
-      'maghrib' => l10n.prayerMaghrib,
-      'isha' => l10n.prayerIsha,
-      _ => prayerKey,
-    };
+    return formatPresetScheduleSummaryFromPreset(context, preset);
   }
 
   Future<void> _openMorePresets(BuildContext context) async {
@@ -418,17 +428,12 @@ class _ChooseReminderTargetSheetState
                 // More Presets Card
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: InkWell(
+                  child: PremiumCard(
                     onTap: () => _openMorePresets(context),
-                    borderRadius: BorderRadius.circular(tokens.cardRadius),
-                    child: Container(
-                      width: 115,
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: tokens.cardBackground,
-                        borderRadius: BorderRadius.circular(tokens.cardRadius),
-                        border: Border.all(color: tokens.borderColor),
-                      ),
+                    accent: tokens.settingsAccent,
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: SizedBox(
+                      width: 100,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -436,9 +441,14 @@ class _ChooseReminderTargetSheetState
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: tokens.settingsAccent.withValues(
-                                alpha: 0.1,
+                                alpha: 0.12,
                               ),
                               shape: BoxShape.circle,
+                              border: Border.all(
+                                color: tokens.settingsAccent.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
                             ),
                             child: Icon(
                               Icons.arrow_forward_rounded,
@@ -473,24 +483,31 @@ class _ChooseReminderTargetSheetState
 
               return Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: InkWell(
+                child: PremiumCard(
                   onTap: () => _handlePresetTap(context, ref, preset),
-                  borderRadius: BorderRadius.circular(tokens.cardRadius),
-                  child: Container(
-                    width: 125,
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    decoration: BoxDecoration(
-                      color: tokens.cardBackground,
-                      borderRadius: BorderRadius.circular(tokens.cardRadius),
-                      border: Border.all(color: tokens.borderColor),
-                    ),
+                  accent: accent,
+                  glow: true,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: SizedBox(
+                    width: 115,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        PremiumRoundIconBadge(
-                          icon: icon,
-                          accent: accent,
-                          size: 36,
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: accent.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: PremiumRoundIconBadge(
+                            icon: icon,
+                            accent: accent,
+                            size: 36,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
@@ -539,7 +556,7 @@ class _ChooseReminderTargetSheetState
             ),
           ),
         ),
-        PremiumActionCard(
+        _ManualTargetCard(
           title: l10n.typePrayer,
           subtitle: l10n.chooseReminderTarget,
           icon: Icons.mosque_rounded,
@@ -548,7 +565,7 @@ class _ChooseReminderTargetSheetState
               setState(() => _selectedType = ReminderTargetType.prayer),
         ),
         const SizedBox(height: AppSpacing.md),
-        PremiumActionCard(
+        _ManualTargetCard(
           title: l10n.typeTracker,
           subtitle: l10n.chooseReminderTarget,
           icon: Icons.checklist_rounded,
@@ -557,7 +574,7 @@ class _ChooseReminderTargetSheetState
               setState(() => _selectedType = ReminderTargetType.trackerItem),
         ),
         const SizedBox(height: AppSpacing.md),
-        PremiumActionCard(
+        _ManualTargetCard(
           title: l10n.typeDua,
           subtitle: l10n.chooseReminderTarget,
           icon: Icons.menu_book_rounded,
@@ -566,7 +583,7 @@ class _ChooseReminderTargetSheetState
               setState(() => _selectedType = ReminderTargetType.duaEntry),
         ),
         const SizedBox(height: AppSpacing.md),
-        PremiumActionCard(
+        _ManualTargetCard(
           title: l10n.customReminder,
           subtitle: l10n.chooseReminderTarget,
           icon: Icons.label_rounded,
@@ -760,6 +777,86 @@ class _ChooseReminderTargetSheetState
           ),
         );
       },
+    );
+  }
+}
+
+class _ManualTargetCard extends StatelessWidget {
+  const _ManualTargetCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: tokens.cardBackground,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(color: accent.withValues(alpha: 0.2)),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                PremiumRoundIconBadge(icon: icon, accent: accent),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

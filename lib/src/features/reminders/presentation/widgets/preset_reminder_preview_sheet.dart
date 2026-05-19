@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_presets.dart';
 import 'reminders_list.dart'; // For shortWeekdayLabel and getLocalizedCategoryName
+import 'reminder_schedule_helpers.dart';
 
 class PresetReminderPreviewSheet extends ConsumerWidget {
   const PresetReminderPreviewSheet({required this.preset, super.key});
@@ -40,39 +40,7 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
   }
 
   String _getScheduleSummary(BuildContext context, AppLocalizations l10n) {
-    if (preset.scheduleType == ReminderScheduleType.beforePrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মিনিট পূর্বে ($localizedPrayer)'
-          : '${preset.offsetMinutes} minutes before $localizedPrayer';
-    } else if (preset.scheduleType == ReminderScheduleType.afterPrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মিনিট পর ($localizedPrayer)'
-          : '${preset.offsetMinutes} minutes after $localizedPrayer';
-    } else {
-      final hour = preset.defaultHour ?? 9;
-      final minute = preset.defaultMinute ?? 0;
-      final time = TimeOfDay(hour: hour, minute: minute);
-      return time.format(context);
-    }
-  }
-
-  String _getLocalizedPrayer(
-    BuildContext context,
-    AppLocalizations l10n,
-    String prayerKey,
-  ) {
-    return switch (prayerKey.toLowerCase()) {
-      'fajr' => l10n.prayerFajr,
-      'dhuhr' => l10n.prayerDhuhr,
-      'asr' => l10n.prayerAsr,
-      'maghrib' => l10n.prayerMaghrib,
-      'isha' => l10n.prayerIsha,
-      _ => prayerKey,
-    };
+    return formatPresetScheduleSummaryFromPreset(context, preset);
   }
 
   String _getRepeatSummary(BuildContext context, AppLocalizations l10n) {
@@ -168,10 +136,25 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 PremiumCard(
                   accent: accent,
+                  glow: true,
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
                     children: [
-                      PremiumRoundIconBadge(icon: icon, accent: accent),
+                      Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.25),
+                              blurRadius: 14,
+                            ),
+                          ],
+                        ),
+                        child: PremiumRoundIconBadge(
+                          icon: icon,
+                          accent: accent,
+                        ),
+                      ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         title,
@@ -319,7 +302,9 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: tokens.cardBackground,
+        gradient: LinearGradient(
+          colors: [tokens.cardBackgroundSoft, tokens.cardBackground],
+        ),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: tokens.borderColor),
       ),

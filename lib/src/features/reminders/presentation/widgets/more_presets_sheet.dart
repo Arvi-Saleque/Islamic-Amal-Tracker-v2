@@ -13,6 +13,7 @@ import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
 import 'choose_reminder_target_sheet.dart'; // For ChooseReminderTargetResult
 import 'preset_reminder_preview_sheet.dart';
+import 'reminder_schedule_helpers.dart';
 
 class MorePresetsSheet extends ConsumerWidget {
   const MorePresetsSheet({super.key});
@@ -99,39 +100,7 @@ class MorePresetsSheet extends ConsumerWidget {
     AppLocalizations l10n,
     ReminderPreset preset,
   ) {
-    if (preset.scheduleType == ReminderScheduleType.beforePrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মিনিট পূর্বে ($localizedPrayer)'
-          : '${preset.offsetMinutes} minutes before $localizedPrayer';
-    } else if (preset.scheduleType == ReminderScheduleType.afterPrayer) {
-      final prayer = preset.prayerAnchor ?? 'fajr';
-      final localizedPrayer = _getLocalizedPrayer(context, l10n, prayer);
-      return l10n.localeName.startsWith('bn')
-          ? '${preset.offsetMinutes} মিনিট পর ($localizedPrayer)'
-          : '${preset.offsetMinutes} minutes after $localizedPrayer';
-    } else {
-      final hour = preset.defaultHour ?? 9;
-      final minute = preset.defaultMinute ?? 0;
-      final time = TimeOfDay(hour: hour, minute: minute);
-      return time.format(context);
-    }
-  }
-
-  String _getLocalizedPrayer(
-    BuildContext context,
-    AppLocalizations l10n,
-    String prayerKey,
-  ) {
-    return switch (prayerKey.toLowerCase()) {
-      'fajr' => l10n.prayerFajr,
-      'dhuhr' => l10n.prayerDhuhr,
-      'asr' => l10n.prayerAsr,
-      'maghrib' => l10n.prayerMaghrib,
-      'isha' => l10n.prayerIsha,
-      _ => prayerKey,
-    };
+    return formatPresetScheduleSummaryFromPreset(context, preset);
   }
 
   @override
@@ -174,13 +143,36 @@ class MorePresetsSheet extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
               decoration: BoxDecoration(
-                color: tokens.headerBackground,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    tokens.primaryAccent.withValues(alpha: 0.12),
+                    tokens.headerBackground,
+                  ],
+                ),
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(tokens.panelRadius),
                 ),
               ),
               child: Row(
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: tokens.primaryAccent.withValues(alpha: 0.14),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: tokens.primaryAccent.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.auto_awesome_rounded,
+                      color: tokens.primaryAccent,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       l10n.morePresets,
@@ -276,9 +268,14 @@ class MorePresetsSheet extends ConsumerWidget {
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: tokens.cardBackground,
+            gradient: LinearGradient(
+              colors: [
+                accent.withValues(alpha: 0.08),
+                tokens.cardBackgroundSoft,
+              ],
+            ),
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: tokens.borderColor),
+            border: Border.all(color: accent.withValues(alpha: 0.2)),
           ),
           child: Text(
             scheduleText,

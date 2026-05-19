@@ -117,10 +117,28 @@ class _CustomReminderComposerState
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(tokens.panelRadius),
                 ),
+                border: Border(
+                  bottom: BorderSide(
+                    color: tokens.settingsAccent.withValues(alpha: 0.15),
+                  ),
+                ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.label_rounded, color: tokens.settingsAccent),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: tokens.settingsAccent.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: tokens.settingsAccent.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.label_rounded,
+                      color: tokens.settingsAccent,
+                    ),
+                  ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
@@ -549,176 +567,216 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
       surfaceTintColor: Colors.transparent,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.newCategory,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: tokens.textPrimary,
-                    fontWeight: FontWeight.bold,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    _getColorFromToken(
+                      tokens,
+                      _selectedColorToken,
+                    ).withValues(alpha: 0.12),
+                    tokens.headerBackground,
+                  ],
+                ),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(tokens.panelRadius),
+                ),
+              ),
+              child: Row(
+                children: [
+                  PremiumRoundIconBadge(
+                    icon: Icons.category_rounded,
+                    accent: _getColorFromToken(tokens, _selectedColorToken),
+                    size: 36,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Name Input
-                Text(
-                  l10n.categoryName,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                PremiumTextField(
-                  controller: _nameController,
-                  hintText: 'e.g. Health',
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Category name is required';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // Icon Grid Select
-                Text(
-                  'Select Icon',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                SizedBox(
-                  height: 48,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: _availableIcons.map((iconTuple) {
-                      final isSelected = iconTuple.$3 == _selectedIconKey;
-                      final accent = _getColorFromToken(
-                        tokens,
-                        _selectedColorToken,
-                      );
-                      return Padding(
-                        padding: const EdgeInsets.only(right: AppSpacing.sm),
-                        child: InkWell(
-                          onTap: () =>
-                              setState(() => _selectedIconKey = iconTuple.$3),
-                          borderRadius: BorderRadius.circular(24),
-                          child: Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSelected
-                                  ? accent.withValues(alpha: 0.15)
-                                  : tokens.cardBackground,
-                              border: Border.all(
-                                color: isSelected ? accent : tokens.borderColor,
-                                width: isSelected ? 2.0 : 1.0,
-                              ),
-                            ),
-                            child: Icon(
-                              iconTuple.$2,
-                              size: 20,
-                              color: isSelected ? accent : tokens.textSecondary,
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // Color Selection
-                Text(
-                  'Select Color Accent',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: _availableTokens.map((tokenTuple) {
-                    final isSelected = tokenTuple.$2 == _selectedColorToken;
-                    final color = _getColorFromToken(tokens, tokenTuple.$2);
-                    return Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: InkWell(
-                        onTap: () =>
-                            setState(() => _selectedColorToken = tokenTuple.$2),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: color,
-                            border: Border.all(
-                              color: isSelected
-                                  ? tokens.textPrimary
-                                  : Colors.transparent,
-                              width: 2.0,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: color.withValues(alpha: 0.4),
-                                      blurRadius: 6,
-                                      spreadRadius: 1,
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                // Actions Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        l10n.cancel,
-                        style: TextStyle(color: tokens.textSecondary),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      l10n.newCategory,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _getColorFromToken(
-                          tokens,
-                          _selectedColorToken,
-                        ),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            tokens.cardRadius,
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      l10n.categoryName,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    PremiumTextField(
+                      controller: _nameController,
+                      hintText: 'e.g. Health',
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Category name is required';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // Icon Grid Select
+                    Text(
+                      'Select Icon',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    SizedBox(
+                      height: 48,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: _availableIcons.map((iconTuple) {
+                          final isSelected = iconTuple.$3 == _selectedIconKey;
+                          final accent = _getColorFromToken(
+                            tokens,
+                            _selectedColorToken,
+                          );
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: InkWell(
+                              onTap: () => setState(
+                                () => _selectedIconKey = iconTuple.$3,
+                              ),
+                              borderRadius: BorderRadius.circular(24),
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isSelected
+                                      ? accent.withValues(alpha: 0.15)
+                                      : tokens.cardBackground,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? accent
+                                        : tokens.borderColor,
+                                    width: isSelected ? 2.0 : 1.0,
+                                  ),
+                                ),
+                                child: Icon(
+                                  iconTuple.$2,
+                                  size: 20,
+                                  color: isSelected
+                                      ? accent
+                                      : tokens.textSecondary,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // Color Selection
+                    Text(
+                      'Select Color Accent',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: _availableTokens.map((tokenTuple) {
+                        final isSelected = tokenTuple.$2 == _selectedColorToken;
+                        final color = _getColorFromToken(tokens, tokenTuple.$2);
+                        return Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: InkWell(
+                            onTap: () => setState(
+                              () => _selectedColorToken = tokenTuple.$2,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: color,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? tokens.textPrimary
+                                      : Colors.transparent,
+                                  width: 2.0,
+                                ),
+                                boxShadow: isSelected
+                                    ? [
+                                        BoxShadow(
+                                          color: color.withValues(alpha: 0.4),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // Actions Row
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(
+                            l10n.cancel,
+                            style: TextStyle(color: tokens.textSecondary),
                           ),
                         ),
-                      ),
-                      onPressed: _onSave,
-                      child: Text(l10n.save),
+                        const SizedBox(width: AppSpacing.sm),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _getColorFromToken(
+                              tokens,
+                              _selectedColorToken,
+                            ),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                tokens.cardRadius,
+                              ),
+                            ),
+                          ),
+                          onPressed: _onSave,
+                          child: Text(l10n.save),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
