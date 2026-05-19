@@ -294,6 +294,7 @@ class _ChooseReminderTargetSheetState
         (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
         orElse: () => categories.first,
       );
+      if (!context.mounted) return;
 
       // 2. Generate targetId
       final targetId = ref.read(idGeneratorProvider).newId();
@@ -349,6 +350,7 @@ class _ChooseReminderTargetSheetState
         (c) => c.name.toLowerCase() == preset.categoryName.toLowerCase(),
         orElse: () => categories.first,
       );
+      if (!context.mounted) return;
 
       final l10n = AppLocalizations.of(context);
       final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
