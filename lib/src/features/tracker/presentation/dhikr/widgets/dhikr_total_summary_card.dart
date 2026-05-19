@@ -34,7 +34,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 250),
+      constraints: const BoxConstraints(minHeight: 210),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -50,53 +50,10 @@ class DhikrTotalSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isExtremelyTiny = constraints.maxWidth < 280;
-          final isNarrow = constraints.maxWidth < 340;
-          final ringSize = isExtremelyTiny ? 82.0 : (isNarrow ? 92.0 : 108.0);
-
-          if (isExtremelyTiny) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.totalDhikrToday,
-                        style: TextStyle(
-                          color: titleColor,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'HindSiliguri',
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: accentColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
-                      ),
-                      child: Text(
-                        '$completedItems/$totalItems ${l10n.completed}',
-                        style: TextStyle(
-                          color: accentColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'HindSiliguri',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                _buildLeftSection(accentColor, titleColor, l10n),
-                const SizedBox(height: AppSpacing.lg),
-                Center(child: _buildRightSection(accentColor, isDark, progress, percent, ringSize)),
-              ],
-            );
-          }
+          final width = constraints.maxWidth;
+          final isExtremelyTiny = width < 280;
+          final ringSize = isExtremelyTiny ? 80.0 : (width < 340 ? 88.0 : 104.0);
+          final reservedRightWidth = ringSize + 24;
 
           return Stack(
             children: [
@@ -104,7 +61,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Text(
@@ -136,16 +93,16 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 32),
                   SizedBox(
-                    width: constraints.maxWidth - ringSize - 24,
+                    width: width - reservedRightWidth,
                     child: _buildLeftSection(accentColor, titleColor, l10n),
                   ),
                 ],
               ),
               Positioned(
-                right: 0,
-                top: 88,
+                right: 4,
+                top: 86,
                 child: SizedBox(
                   width: ringSize,
                   height: ringSize,
@@ -178,7 +135,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: 8),
         Text(
           '${l10n.targetCount}: $targetCount',
           style: TextStyle(
@@ -188,7 +145,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             fontFamily: 'HindSiliguri',
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: 18),
         Container(
           height: 1.5,
           width: 120,
