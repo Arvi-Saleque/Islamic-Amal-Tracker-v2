@@ -24,7 +24,7 @@ class ReminderMetricDock extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isSmall = constraints.maxWidth < 360;
+        final isSmall = constraints.maxWidth < 430;
 
         if (isSmall) {
           return Column(
@@ -143,14 +143,28 @@ class _MetricCapsule extends StatelessWidget {
         horizontal: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: tokens.cardBackground,
+        color: tokens.cardBackgroundSoft ?? tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: tokens.borderColor),
+        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20, color: accent),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: accent),
+          ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             value,

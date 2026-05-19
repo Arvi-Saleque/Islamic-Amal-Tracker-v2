@@ -25,7 +25,6 @@ class ReminderHeroPanel extends ConsumerWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.panelRadius),
@@ -39,70 +38,114 @@ class ReminderHeroPanel extends ConsumerWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.reminders, // or 'Your gentle nudges'
-                      style: textTheme.titleLarge?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.remindersSubtitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: tokens.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: tokens.settingsAccent.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.panelRadius),
+        child: Stack(
+          children: [
+            // Decorative background elements
+            IgnorePointer(
+              ignoring: true,
+              child: Positioned(
+                right: -20,
+                top: -20,
                 child: Icon(
-                  Icons.notifications_active_rounded,
-                  color: tokens.settingsAccent,
-                  size: 28,
+                  Icons.notifications_outlined,
+                  size: 120,
+                  color: tokens.settingsAccent.withValues(alpha: 0.05),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: PremiumPillButton(
-                  label: l10n.newReminder,
-                  leadingIcon: Icons.add_rounded,
-                  accentColor: tokens.settingsAccent,
-                  onPressed: onNewReminder,
+            ),
+            IgnorePointer(
+              ignoring: true,
+              child: Positioned(
+                right: 40,
+                bottom: -10,
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        tokens.settingsAccent.withValues(alpha: 0.1),
+                        tokens.settingsAccent.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: PremiumPillButton(
-                  label: l10n.quickPresets,
-                  leadingIcon: Icons.auto_awesome_rounded,
-                  accentColor: tokens.primaryAccent,
-                  onPressed: onQuickPresets,
-                ),
+            ),
+            // Main content
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.reminders, // or 'Your gentle nudges'
+                              style: textTheme.titleLarge?.copyWith(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.remindersSubtitle,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: tokens.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: tokens.settingsAccent.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.notifications_active_rounded,
+                          color: tokens.settingsAccent,
+                          size: 28,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PremiumPillButton(
+                          label: l10n.newReminder,
+                          leadingIcon: Icons.add_rounded,
+                          accentColor: tokens.settingsAccent,
+                          onPressed: onNewReminder,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: PremiumPillButton(
+                          label: l10n.quickPresets,
+                          leadingIcon: Icons.auto_awesome_rounded,
+                          accentColor: tokens.primaryAccent,
+                          onPressed: onQuickPresets,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -137,25 +137,22 @@ class ReminderTicketCard extends ConsumerWidget {
             : l10n.custom,
     };
 
-    // Build schedule chip
-    String scheduleLabel;
+    // Build schedule chip and wording
+    String scheduleLabel = '';
+    String timeText = '';
+    
     if (rule.scheduleType == ReminderScheduleType.beforePrayer.value) {
       scheduleLabel = l10n.beforePrayer;
+      if (rule.anchorPrayer != null) {
+        timeText = '${rule.anchorOffset ?? 0} min before ${prayerLabel(rule.anchorPrayer!)}';
+      }
     } else if (rule.scheduleType == ReminderScheduleType.afterPrayer.value) {
       scheduleLabel = l10n.afterPrayer;
-    } else {
-      scheduleLabel = l10n.fixedTime;
-    }
-
-    // Build time text
-    String timeText = '';
-    if (rule.scheduleType == ReminderScheduleType.beforePrayer.value ||
-        rule.scheduleType == ReminderScheduleType.afterPrayer.value) {
       if (rule.anchorPrayer != null) {
-        timeText =
-            '${rule.anchorOffset ?? 0} min ${prayerLabel(rule.anchorPrayer!)}';
+        timeText = '${rule.anchorOffset ?? 0} min after ${prayerLabel(rule.anchorPrayer!)}';
       }
     } else {
+      scheduleLabel = l10n.fixedTime;
       if (rule.hour != null && rule.minute != null) {
         timeText = TimeOfDay(
           hour: rule.hour!,

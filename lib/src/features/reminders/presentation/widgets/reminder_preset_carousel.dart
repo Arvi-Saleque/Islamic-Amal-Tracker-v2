@@ -122,7 +122,19 @@ class _PresetCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              PremiumRoundIconBadge(icon: icon, accent: accent, size: 36),
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.2),
+                      blurRadius: 12,
+                      spreadRadius: 2,
+                    ),
+                  ],
+                ),
+                child: PremiumRoundIconBadge(icon: icon, accent: accent, size: 36),
+              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

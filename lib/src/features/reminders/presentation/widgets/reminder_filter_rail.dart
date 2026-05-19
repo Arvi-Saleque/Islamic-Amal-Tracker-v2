@@ -99,10 +99,22 @@ class _FilterChip extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? color.withValues(alpha: 0.15)
+              ? color.withValues(alpha: 0.1)
               : tokens.cardBackground,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? color : tokens.borderColor),
+          border: Border.all(
+            color: isSelected ? color.withValues(alpha: 0.5) : tokens.borderColor,
+            width: isSelected ? 1.5 : 1.0,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
