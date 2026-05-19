@@ -4,6 +4,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_presets.dart';
+import 'reminder_schedule_helpers.dart';
 
 class ReminderPresetCarousel extends StatelessWidget {
   const ReminderPresetCarousel({
@@ -24,23 +25,45 @@ class ReminderPresetCarousel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.xs),
+          child: Row(
+            children: [
+              Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: tokens.primaryAccent,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                l10n.quickPresets,
+                style: TextStyle(
+                  color: tokens.textSecondary,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.only(left: 4, bottom: AppSpacing.sm),
           child: Text(
-            l10n.quickPresets,
+            l10n.suggestions,
             style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.8,
+              color: tokens.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
         SizedBox(
-          height: 140,
-          child: ListView.builder(
+          height: 162,
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: presets.length,
             padding: const EdgeInsets.only(right: AppSpacing.md),
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (context, index) {
               final preset = presets[index];
               return _PresetCard(
@@ -103,6 +126,18 @@ class _PresetCard extends StatelessWidget {
     };
   }
 
+  String _getScheduleHint(BuildContext context, AppLocalizations l10n) {
+    return formatPresetScheduleSummaryFromPreset(context, preset);
+  }
+
+  String _getLocalizedCategory(AppLocalizations l10n, String name) {
+    return switch (name.toLowerCase()) {
+      'worship' => l10n.worship,
+      'personal' => l10n.personal,
+      _ => name,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -110,67 +145,79 @@ class _PresetCard extends StatelessWidget {
     final accent = _getColorFromToken(tokens, preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
     final title = _getLocalizedTitle(l10n, preset.titleKey);
+    final scheduleHint = _getScheduleHint(context, l10n);
+    final categoryLabel = _getLocalizedCategory(l10n, preset.categoryName);
 
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: SizedBox(
-        width: 130,
-        child: PremiumCard(
-          onTap: onTap,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: accent.withValues(alpha: 0.2),
-                      blurRadius: 12,
-                      spreadRadius: 2,
-                    ),
-                  ],
-                ),
-                child: PremiumRoundIconBadge(icon: icon, accent: accent, size: 36),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      preset.categoryName,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+    return SizedBox(
+      width: 138,
+      child: PremiumCard(
+        onTap: onTap,
+        glow: true,
+        accent: accent,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: 0.25),
+                    blurRadius: 14,
+                    spreadRadius: 1,
                   ),
                 ],
               ),
-            ],
-          ),
+              child: PremiumRoundIconBadge(
+                icon: icon,
+                accent: accent,
+                size: 38,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: tokens.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              scheduleHint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: tokens.textMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: accent.withValues(alpha: 0.2)),
+              ),
+              child: Text(
+                categoryLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
