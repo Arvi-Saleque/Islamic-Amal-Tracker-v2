@@ -34,6 +34,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 250),
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -51,66 +52,106 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         builder: (context, constraints) {
           final isExtremelyTiny = constraints.maxWidth < 280;
           final isNarrow = constraints.maxWidth < 340;
-          final ringSize = isNarrow ? 96.0 : 116.0;
+          final ringSize = isExtremelyTiny ? 82.0 : (isNarrow ? 92.0 : 108.0);
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          if (isExtremelyTiny) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.totalDhikrToday,
+                        style: TextStyle(
+                          color: titleColor,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'HindSiliguri',
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: accentColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+                      ),
+                      child: Text(
+                        '$completedItems/$totalItems ${l10n.completed}',
+                        style: TextStyle(
+                          color: accentColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'HindSiliguri',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _buildLeftSection(accentColor, titleColor, l10n),
+                const SizedBox(height: AppSpacing.lg),
+                Center(child: _buildRightSection(accentColor, isDark, progress, percent, ringSize)),
+              ],
+            );
+          }
+
+          return Stack(
             children: [
-              // Top Row
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      l10n.totalDhikrToday,
-                      style: TextStyle(
-                        color: titleColor,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: 'HindSiliguri',
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.totalDhikrToday,
+                          style: TextStyle(
+                            color: titleColor,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'HindSiliguri',
+                          ),
+                        ),
                       ),
-                    ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: accentColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+                        ),
+                        child: Text(
+                          '$completedItems/$totalItems ${l10n.completed}',
+                          style: TextStyle(
+                            color: accentColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            fontFamily: 'HindSiliguri',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: accentColor.withValues(alpha: 0.3)),
-                    ),
-                    child: Text(
-                      '$completedItems/$totalItems ${l10n.completed}',
-                      style: TextStyle(
-                        color: accentColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'HindSiliguri',
-                      ),
-                    ),
+                  const SizedBox(height: 36),
+                  SizedBox(
+                    width: constraints.maxWidth - ringSize - 24,
+                    child: _buildLeftSection(accentColor, titleColor, l10n),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
-              // Body
-              if (isExtremelyTiny)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _buildLeftSection(accentColor, titleColor, l10n),
-                    const SizedBox(height: AppSpacing.lg),
-                    _buildRightSection(accentColor, isDark, progress, percent, ringSize),
-                  ],
-                )
-              else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: _buildLeftSection(accentColor, titleColor, l10n),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    _buildRightSection(accentColor, isDark, progress, percent, ringSize),
-                  ],
+              Positioned(
+                right: 0,
+                top: 88,
+                child: SizedBox(
+                  width: ringSize,
+                  height: ringSize,
+                  child: _buildRightSection(accentColor, isDark, progress, percent, ringSize),
                 ),
+              ),
             ],
           );
         },
