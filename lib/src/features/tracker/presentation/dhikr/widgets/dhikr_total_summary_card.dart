@@ -49,22 +49,25 @@ class DhikrTotalSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isSmall = constraints.maxWidth < 300;
+          final isExtremelyTiny = constraints.maxWidth < 280;
+          final isNarrow = constraints.maxWidth < 340;
+          final ringSize = isNarrow ? 96.0 : 116.0;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Top Row
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l10n.totalDhikrToday,
-                    style: TextStyle(
-                      color: titleColor,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'HindSiliguri',
+                  Expanded(
+                    child: Text(
+                      l10n.totalDhikrToday,
+                      style: TextStyle(
+                        color: titleColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        fontFamily: 'HindSiliguri',
+                      ),
                     ),
                   ),
                   Container(
@@ -88,13 +91,13 @@ class DhikrTotalSummaryCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               // Body
-              if (isSmall)
+              if (isExtremelyTiny)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     _buildLeftSection(accentColor, titleColor, l10n),
                     const SizedBox(height: AppSpacing.lg),
-                    _buildRightSection(accentColor, isDark, progress, percent),
+                    _buildRightSection(accentColor, isDark, progress, percent, ringSize),
                   ],
                 )
               else
@@ -105,7 +108,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                       child: _buildLeftSection(accentColor, titleColor, l10n),
                     ),
                     const SizedBox(width: AppSpacing.md),
-                    _buildRightSection(accentColor, isDark, progress, percent),
+                    _buildRightSection(accentColor, isDark, progress, percent, ringSize),
                   ],
                 ),
             ],
@@ -161,11 +164,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRightSection(Color accentColor, bool isDark, double progress, int percent) {
+  Widget _buildRightSection(Color accentColor, bool isDark, double progress, int percent, double ringSize) {
     final trackColor = isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05);
     return SizedBox(
-      width: 104,
-      height: 104,
+      width: ringSize,
+      height: ringSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -175,11 +178,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             curve: Curves.easeOutCubic,
             builder: (context, value, _) {
               return SizedBox(
-                width: 104,
-                height: 104,
+                width: ringSize,
+                height: ringSize,
                 child: CircularProgressIndicator(
                   value: value,
-                  strokeWidth: 8,
+                  strokeWidth: ringSize > 100 ? 8 : 6,
                   backgroundColor: trackColor,
                   strokeCap: StrokeCap.round,
                   valueColor: AlwaysStoppedAnimation<Color>(accentColor),
@@ -191,7 +194,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             '$percent%',
             style: TextStyle(
               color: accentColor,
-              fontSize: 20,
+              fontSize: ringSize > 100 ? 20 : 16,
               fontWeight: FontWeight.w800,
               fontFamily: 'HindSiliguri',
             ),
