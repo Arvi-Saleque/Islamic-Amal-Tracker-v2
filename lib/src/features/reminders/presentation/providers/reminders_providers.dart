@@ -77,6 +77,15 @@ final prayerLinkedRemindersCountProvider = Provider<int>((ref) {
       .length;
 });
 
+final customRemindersCountProvider = Provider<int>((ref) {
+  final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
+  return rules
+      .where(
+        (r) => r.isEnabled && r.targetType == ReminderTargetType.custom.value,
+      )
+      .length;
+});
+
 enum RemindersFilter { all, tracker, prayer, dua, custom, today }
 
 final remindersFilterProvider =
