@@ -14313,6 +14313,26 @@ class $ReminderRulesTable extends ReminderRules
     requiredDuringInsert: false,
     defaultValue: Constant(SyncStatus.localOnly.value),
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -14363,6 +14383,8 @@ class $ReminderRulesTable extends ReminderRules
     tone,
     isEnabled,
     syncStatus,
+    note,
+    categoryId,
     createdAt,
     updatedAt,
     deletedAt,
@@ -14486,6 +14508,18 @@ class $ReminderRulesTable extends ReminderRules
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
       );
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -14577,6 +14611,14 @@ class $ReminderRulesTable extends ReminderRules
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -14614,6 +14656,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final String tone;
   final bool isEnabled;
   final String syncStatus;
+  final String? note;
+  final String? categoryId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -14633,6 +14677,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     required this.tone,
     required this.isEnabled,
     required this.syncStatus,
+    this.note,
+    this.categoryId,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -14669,6 +14715,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     map['tone'] = Variable<String>(tone);
     map['is_enabled'] = Variable<bool>(isEnabled);
     map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -14706,6 +14758,10 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       tone: Value(tone),
       isEnabled: Value(isEnabled),
       syncStatus: Value(syncStatus),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -14735,6 +14791,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       tone: serializer.fromJson<String>(json['tone']),
       isEnabled: serializer.fromJson<bool>(json['isEnabled']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      note: serializer.fromJson<String?>(json['note']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -14759,6 +14817,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       'tone': serializer.toJson<String>(tone),
       'isEnabled': serializer.toJson<bool>(isEnabled),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'note': serializer.toJson<String?>(note),
+      'categoryId': serializer.toJson<String?>(categoryId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -14781,6 +14841,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     String? tone,
     bool? isEnabled,
     String? syncStatus,
+    Value<String?> note = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -14800,6 +14862,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     tone: tone ?? this.tone,
     isEnabled: isEnabled ?? this.isEnabled,
     syncStatus: syncStatus ?? this.syncStatus,
+    note: note.present ? note.value : this.note,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -14833,6 +14897,10 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      note: data.note.present ? data.note.value : this.note,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -14857,6 +14925,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ..write('tone: $tone, ')
           ..write('isEnabled: $isEnabled, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('note: $note, ')
+          ..write('categoryId: $categoryId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -14881,6 +14951,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     tone,
     isEnabled,
     syncStatus,
+    note,
+    categoryId,
     createdAt,
     updatedAt,
     deletedAt,
@@ -14904,6 +14976,8 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           other.tone == this.tone &&
           other.isEnabled == this.isEnabled &&
           other.syncStatus == this.syncStatus &&
+          other.note == this.note &&
+          other.categoryId == this.categoryId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -14925,6 +14999,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<String> tone;
   final Value<bool> isEnabled;
   final Value<String> syncStatus;
+  final Value<String?> note;
+  final Value<String?> categoryId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -14945,6 +15021,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.tone = const Value.absent(),
     this.isEnabled = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.note = const Value.absent(),
+    this.categoryId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -14966,6 +15044,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.tone = const Value.absent(),
     this.isEnabled = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.note = const Value.absent(),
+    this.categoryId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -14992,6 +15072,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Expression<String>? tone,
     Expression<bool>? isEnabled,
     Expression<String>? syncStatus,
+    Expression<String>? note,
+    Expression<String>? categoryId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -15013,6 +15095,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       if (tone != null) 'tone': tone,
       if (isEnabled != null) 'is_enabled': isEnabled,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (note != null) 'note': note,
+      if (categoryId != null) 'category_id': categoryId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -15036,6 +15120,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Value<String>? tone,
     Value<bool>? isEnabled,
     Value<String>? syncStatus,
+    Value<String?>? note,
+    Value<String?>? categoryId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -15057,6 +15143,8 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       tone: tone ?? this.tone,
       isEnabled: isEnabled ?? this.isEnabled,
       syncStatus: syncStatus ?? this.syncStatus,
+      note: note ?? this.note,
+      categoryId: categoryId ?? this.categoryId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -15112,6 +15200,12 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -15145,6 +15239,571 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
           ..write('tone: $tone, ')
           ..write('isEnabled: $isEnabled, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('note: $note, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReminderCategoriesTable extends ReminderCategories
+    with TableInfo<$ReminderCategoriesTable, ReminderCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReminderCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconKeyMeta = const VerificationMeta(
+    'iconKey',
+  );
+  @override
+  late final GeneratedColumn<String> iconKey = GeneratedColumn<String>(
+    'icon_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorTokenMeta = const VerificationMeta(
+    'colorToken',
+  );
+  @override
+  late final GeneratedColumn<String> colorToken = GeneratedColumn<String>(
+    'color_token',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    iconKey,
+    colorToken,
+    isDefault,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('icon_key')) {
+      context.handle(
+        _iconKeyMeta,
+        iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
+      );
+    }
+    if (data.containsKey('color_token')) {
+      context.handle(
+        _colorTokenMeta,
+        colorToken.isAcceptableOrUnknown(data['color_token']!, _colorTokenMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminderCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderCategory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      iconKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key'],
+      ),
+      colorToken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color_token'],
+      ),
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $ReminderCategoriesTable createAlias(String alias) {
+    return $ReminderCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class ReminderCategory extends DataClass
+    implements Insertable<ReminderCategory> {
+  final String id;
+  final String name;
+  final String? iconKey;
+  final String? colorToken;
+  final bool isDefault;
+  final int sortOrder;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const ReminderCategory({
+    required this.id,
+    required this.name,
+    this.iconKey,
+    this.colorToken,
+    required this.isDefault,
+    required this.sortOrder,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || iconKey != null) {
+      map['icon_key'] = Variable<String>(iconKey);
+    }
+    if (!nullToAbsent || colorToken != null) {
+      map['color_token'] = Variable<String>(colorToken);
+    }
+    map['is_default'] = Variable<bool>(isDefault);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  ReminderCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return ReminderCategoriesCompanion(
+      id: Value(id),
+      name: Value(name),
+      iconKey: iconKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKey),
+      colorToken: colorToken == null && nullToAbsent
+          ? const Value.absent()
+          : Value(colorToken),
+      isDefault: Value(isDefault),
+      sortOrder: Value(sortOrder),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ReminderCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderCategory(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      iconKey: serializer.fromJson<String?>(json['iconKey']),
+      colorToken: serializer.fromJson<String?>(json['colorToken']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'iconKey': serializer.toJson<String?>(iconKey),
+      'colorToken': serializer.toJson<String?>(colorToken),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  ReminderCategory copyWith({
+    String? id,
+    String? name,
+    Value<String?> iconKey = const Value.absent(),
+    Value<String?> colorToken = const Value.absent(),
+    bool? isDefault,
+    int? sortOrder,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => ReminderCategory(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    iconKey: iconKey.present ? iconKey.value : this.iconKey,
+    colorToken: colorToken.present ? colorToken.value : this.colorToken,
+    isDefault: isDefault ?? this.isDefault,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  ReminderCategory copyWithCompanion(ReminderCategoriesCompanion data) {
+    return ReminderCategory(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
+      colorToken: data.colorToken.present
+          ? data.colorToken.value
+          : this.colorToken,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderCategory(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    iconKey,
+    colorToken,
+    isDefault,
+    sortOrder,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderCategory &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.iconKey == this.iconKey &&
+          other.colorToken == this.colorToken &&
+          other.isDefault == this.isDefault &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> iconKey;
+  final Value<String?> colorToken;
+  final Value<bool> isDefault;
+  final Value<int> sortOrder;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const ReminderCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.iconKey = const Value.absent(),
+    this.colorToken = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderCategoriesCompanion.insert({
+    required String id,
+    required String name,
+    this.iconKey = const Value.absent(),
+    this.colorToken = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReminderCategory> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? iconKey,
+    Expression<String>? colorToken,
+    Expression<bool>? isDefault,
+    Expression<int>? sortOrder,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (iconKey != null) 'icon_key': iconKey,
+      if (colorToken != null) 'color_token': colorToken,
+      if (isDefault != null) 'is_default': isDefault,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? iconKey,
+    Value<String?>? colorToken,
+    Value<bool>? isDefault,
+    Value<int>? sortOrder,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return ReminderCategoriesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      iconKey: iconKey ?? this.iconKey,
+      colorToken: colorToken ?? this.colorToken,
+      isDefault: isDefault ?? this.isDefault,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (iconKey.present) {
+      map['icon_key'] = Variable<String>(iconKey.value);
+    }
+    if (colorToken.present) {
+      map['color_token'] = Variable<String>(colorToken.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('iconKey: $iconKey, ')
+          ..write('colorToken: $colorToken, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -16514,6 +17173,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DuaEntriesTable duaEntries = $DuaEntriesTable(this);
   late final $DuaUserStatesTable duaUserStates = $DuaUserStatesTable(this);
   late final $ReminderRulesTable reminderRules = $ReminderRulesTable(this);
+  late final $ReminderCategoriesTable reminderCategories =
+      $ReminderCategoriesTable(this);
   late final $KazaTrackersTable kazaTrackers = $KazaTrackersTable(this);
   late final $KazaLogsTable kazaLogs = $KazaLogsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
@@ -16534,6 +17195,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     duaEntries,
     duaUserStates,
     reminderRules,
+    reminderCategories,
     kazaTrackers,
     kazaLogs,
     appSettings,
@@ -24121,6 +24783,8 @@ typedef $$ReminderRulesTableCreateCompanionBuilder =
       Value<String> tone,
       Value<bool> isEnabled,
       Value<String> syncStatus,
+      Value<String?> note,
+      Value<String?> categoryId,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -24143,6 +24807,8 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<String> tone,
       Value<bool> isEnabled,
       Value<String> syncStatus,
+      Value<String?> note,
+      Value<String?> categoryId,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -24230,6 +24896,16 @@ class $$ReminderRulesTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24333,6 +25009,16 @@ class $$ReminderRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -24415,6 +25101,14 @@ class $$ReminderRulesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -24471,6 +25165,8 @@ class $$ReminderRulesTableTableManager
                 Value<String> tone = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -24491,6 +25187,8 @@ class $$ReminderRulesTableTableManager
                 tone: tone,
                 isEnabled: isEnabled,
                 syncStatus: syncStatus,
+                note: note,
+                categoryId: categoryId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -24513,6 +25211,8 @@ class $$ReminderRulesTableTableManager
                 Value<String> tone = const Value.absent(),
                 Value<bool> isEnabled = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -24533,6 +25233,8 @@ class $$ReminderRulesTableTableManager
                 tone: tone,
                 isEnabled: isEnabled,
                 syncStatus: syncStatus,
+                note: note,
+                categoryId: categoryId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -24561,6 +25263,297 @@ typedef $$ReminderRulesTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ReminderRulesTable, ReminderRule>,
       ),
       ReminderRule,
+      PrefetchHooks Function()
+    >;
+typedef $$ReminderCategoriesTableCreateCompanionBuilder =
+    ReminderCategoriesCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> iconKey,
+      Value<String?> colorToken,
+      Value<bool> isDefault,
+      Value<int> sortOrder,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$ReminderCategoriesTableUpdateCompanionBuilder =
+    ReminderCategoriesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> iconKey,
+      Value<String?> colorToken,
+      Value<bool> isDefault,
+      Value<int> sortOrder,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$ReminderCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ReminderCategoriesTable> {
+  $$ReminderCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReminderCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReminderCategoriesTable> {
+  $$ReminderCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReminderCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReminderCategoriesTable> {
+  $$ReminderCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get iconKey =>
+      $composableBuilder(column: $table.iconKey, builder: (column) => column);
+
+  GeneratedColumn<String> get colorToken => $composableBuilder(
+    column: $table.colorToken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$ReminderCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReminderCategoriesTable,
+          ReminderCategory,
+          $$ReminderCategoriesTableFilterComposer,
+          $$ReminderCategoriesTableOrderingComposer,
+          $$ReminderCategoriesTableAnnotationComposer,
+          $$ReminderCategoriesTableCreateCompanionBuilder,
+          $$ReminderCategoriesTableUpdateCompanionBuilder,
+          (
+            ReminderCategory,
+            BaseReferences<
+              _$AppDatabase,
+              $ReminderCategoriesTable,
+              ReminderCategory
+            >,
+          ),
+          ReminderCategory,
+          PrefetchHooks Function()
+        > {
+  $$ReminderCategoriesTableTableManager(
+    _$AppDatabase db,
+    $ReminderCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReminderCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReminderCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReminderCategoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> iconKey = const Value.absent(),
+                Value<String?> colorToken = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderCategoriesCompanion(
+                id: id,
+                name: name,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                isDefault: isDefault,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> iconKey = const Value.absent(),
+                Value<String?> colorToken = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderCategoriesCompanion.insert(
+                id: id,
+                name: name,
+                iconKey: iconKey,
+                colorToken: colorToken,
+                isDefault: isDefault,
+                sortOrder: sortOrder,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReminderCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReminderCategoriesTable,
+      ReminderCategory,
+      $$ReminderCategoriesTableFilterComposer,
+      $$ReminderCategoriesTableOrderingComposer,
+      $$ReminderCategoriesTableAnnotationComposer,
+      $$ReminderCategoriesTableCreateCompanionBuilder,
+      $$ReminderCategoriesTableUpdateCompanionBuilder,
+      (
+        ReminderCategory,
+        BaseReferences<
+          _$AppDatabase,
+          $ReminderCategoriesTable,
+          ReminderCategory
+        >,
+      ),
+      ReminderCategory,
       PrefetchHooks Function()
     >;
 typedef $$KazaTrackersTableCreateCompanionBuilder =
@@ -25294,6 +26287,8 @@ class $AppDatabaseManager {
       $$DuaUserStatesTableTableManager(_db, _db.duaUserStates);
   $$ReminderRulesTableTableManager get reminderRules =>
       $$ReminderRulesTableTableManager(_db, _db.reminderRules);
+  $$ReminderCategoriesTableTableManager get reminderCategories =>
+      $$ReminderCategoriesTableTableManager(_db, _db.reminderCategories);
   $$KazaTrackersTableTableManager get kazaTrackers =>
       $$KazaTrackersTableTableManager(_db, _db.kazaTrackers);
   $$KazaLogsTableTableManager get kazaLogs =>

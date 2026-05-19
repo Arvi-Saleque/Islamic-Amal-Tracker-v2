@@ -5,6 +5,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/database_provider.dart';
 import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
+import '../../data/reminder_category_repository.dart';
 
 final activeTrackerItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -73,7 +74,7 @@ final prayerLinkedRemindersCountProvider = Provider<int>((ref) {
       .length;
 });
 
-enum RemindersFilter { all, tracker, prayer, dua, today }
+enum RemindersFilter { all, tracker, prayer, dua, custom, today }
 
 final remindersFilterProvider =
     NotifierProvider<RemindersFilterNotifier, RemindersFilter>(
@@ -88,6 +89,14 @@ class RemindersFilterNotifier extends Notifier<RemindersFilter> {
     state = filter;
   }
 }
+
+final reminderCategoriesProvider = StreamProvider<List<ReminderCategory>>((
+  ref,
+) {
+  final repo = ref.watch(reminderCategoryRepositoryProvider);
+  repo.ensureDefaultReminderCategories();
+  return repo.watchReminderCategories();
+});
 
 final filteredRemindersProvider = Provider<List<ReminderRule>>((ref) {
   final all = ref.watch(allRemindersProvider).asData?.value ?? [];
@@ -106,6 +115,8 @@ final filteredRemindersProvider = Provider<List<ReminderRule>>((ref) {
         return rule.targetType == ReminderTargetType.prayer.value;
       case RemindersFilter.dua:
         return rule.targetType == ReminderTargetType.duaEntry.value;
+      case RemindersFilter.custom:
+        return rule.targetType == ReminderTargetType.custom.value;
       case RemindersFilter.today:
         return rule.daysOfWeek == null ||
             rule.daysOfWeek!.isEmpty ||

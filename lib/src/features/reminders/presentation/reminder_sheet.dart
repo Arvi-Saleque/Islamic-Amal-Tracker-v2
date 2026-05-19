@@ -19,6 +19,8 @@ class ReminderSheet extends ConsumerStatefulWidget {
     required this.title,
     required this.accentColor,
     required this.icon,
+    this.note,
+    this.categoryId,
     this.reminder,
     super.key,
   });
@@ -28,6 +30,8 @@ class ReminderSheet extends ConsumerStatefulWidget {
   final String title;
   final Color accentColor;
   final IconData icon;
+  final String? note;
+  final String? categoryId;
   final ReminderRule? reminder;
 
   @override
@@ -151,6 +155,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       targetType: widget.targetType,
       targetId: widget.targetId,
       title: widget.title,
+      note: widget.note ?? widget.reminder?.note,
+      categoryId: widget.categoryId ?? widget.reminder?.categoryId,
     );
     if (!mounted) return;
     if (result == ReminderSubmitResult.permissionDenied) {

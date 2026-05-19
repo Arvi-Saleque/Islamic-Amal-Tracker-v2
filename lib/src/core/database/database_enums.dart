@@ -155,7 +155,8 @@ enum GunahStatus {
 enum ReminderTargetType {
   trackerItem('tracker_item'),
   duaEntry('dua_entry'),
-  prayer('prayer');
+  prayer('prayer'),
+  custom('custom');
 
   const ReminderTargetType(this.value);
 

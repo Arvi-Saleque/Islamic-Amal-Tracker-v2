@@ -9,6 +9,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 import '../../data/reminder_repository.dart';
 import '../controllers/reminder_sheet_submit_controller.dart';
+import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 
 class RemindersList extends ConsumerWidget {
@@ -57,6 +58,20 @@ String shortWeekdayLabel(BuildContext context, int weekday) {
   }
 }
 
+String getLocalizedCategoryName(BuildContext context, String name) {
+  final l10n = AppLocalizations.of(context);
+  return switch (name.toLowerCase()) {
+    'personal' => l10n.personal,
+    'worship' => l10n.worship,
+    'study' => l10n.study,
+    'family' => l10n.family,
+    'finance' => l10n.finance,
+    'health' => l10n.health,
+    'other' => l10n.other,
+    _ => name,
+  };
+}
+
 class _PremiumReminderCard extends ConsumerWidget {
   const _PremiumReminderCard({required this.rule});
 
@@ -69,19 +84,27 @@ class _PremiumReminderCard extends ConsumerWidget {
     );
   }
 
-  Color _accentFor(AppThemeTokens tokens) {
-    return switch (_targetType) {
-      ReminderTargetType.trackerItem => tokens.amal,
-      ReminderTargetType.duaEntry => tokens.dua,
-      ReminderTargetType.prayer => tokens.prayer,
+  Color getColorFromToken(AppThemeTokens tokens, String? colorToken) {
+    return switch (colorToken) {
+      'settings' => tokens.settingsAccent,
+      'prayer' => tokens.prayer,
+      'amal' => tokens.amal,
+      'dua' => tokens.dua,
+      'reading' => tokens.primaryAccent,
+      _ => tokens.settingsAccent,
     };
   }
 
-  IconData get _icon {
-    return switch (_targetType) {
-      ReminderTargetType.trackerItem => Icons.checklist_rounded,
-      ReminderTargetType.duaEntry => Icons.menu_book_rounded,
-      ReminderTargetType.prayer => Icons.mosque_rounded,
+  IconData getIconFromKey(String? iconKey) {
+    return switch (iconKey) {
+      'person_rounded' => Icons.person_rounded,
+      'mosque_rounded' => Icons.mosque_rounded,
+      'school_rounded' => Icons.school_rounded,
+      'family_restroom_rounded' => Icons.family_restroom_rounded,
+      'account_balance_wallet_rounded' => Icons.account_balance_wallet_rounded,
+      'favorite_rounded' => Icons.favorite_rounded,
+      'label_rounded' => Icons.label_rounded,
+      _ => Icons.notifications_none_outlined,
     };
   }
 
@@ -89,14 +112,47 @@ class _PremiumReminderCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final accent = _accentFor(tokens);
     final l10n = AppLocalizations.of(context);
+
+    // Resolve category
+    final categories =
+        ref.watch(reminderCategoriesProvider).asData?.value ?? [];
+    final category = rule.categoryId != null
+        ? categories.cast<ReminderCategory?>().firstWhere(
+            (c) => c?.id == rule.categoryId,
+            orElse: () => null,
+          )
+        : null;
+
+    final accent = switch (_targetType) {
+      ReminderTargetType.trackerItem => tokens.amal,
+      ReminderTargetType.duaEntry => tokens.dua,
+      ReminderTargetType.prayer => tokens.prayer,
+      ReminderTargetType.custom =>
+        category != null
+            ? getColorFromToken(tokens, category.colorToken)
+            : tokens.settingsAccent,
+    };
+
+    final icon = switch (_targetType) {
+      ReminderTargetType.trackerItem => Icons.checklist_rounded,
+      ReminderTargetType.duaEntry => Icons.menu_book_rounded,
+      ReminderTargetType.prayer => Icons.mosque_rounded,
+      ReminderTargetType.custom =>
+        category != null
+            ? getIconFromKey(category.iconKey)
+            : Icons.notifications_none_outlined,
+    };
 
     // Build target type chip label
     final targetLabel = switch (_targetType) {
       ReminderTargetType.trackerItem => l10n.typeTracker,
       ReminderTargetType.duaEntry => l10n.typeDua,
       ReminderTargetType.prayer => l10n.typePrayer,
+      ReminderTargetType.custom =>
+        category != null
+            ? getLocalizedCategoryName(context, category.name)
+            : l10n.custom,
     };
 
     // Build schedule chip
@@ -134,12 +190,12 @@ class _PremiumReminderCard extends ConsumerWidget {
 
     return PremiumCard(
       accent: accent,
-      onTap: () => _openSheet(context),
+      onTap: () => _openSheet(context, category, accent, icon),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundIconBadge(icon: _icon, accent: accent),
+          PremiumRoundIconBadge(icon: icon, accent: accent),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -154,6 +210,18 @@ class _PremiumReminderCard extends ConsumerWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (rule.note != null && rule.note!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    rule.note!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textMuted,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: AppSpacing.xs,
@@ -221,7 +289,7 @@ class _PremiumReminderCard extends ConsumerWidget {
                 tooltip: l10n.edit,
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(AppSpacing.xs),
-                onPressed: () => _openSheet(context),
+                onPressed: () => _openSheet(context, category, accent, icon),
               ),
               const SizedBox(height: AppSpacing.xs),
               IconButton(
@@ -264,7 +332,12 @@ class _PremiumReminderCard extends ConsumerWidget {
     );
   }
 
-  void _openSheet(BuildContext context) {
+  void _openSheet(
+    BuildContext context,
+    ReminderCategory? category,
+    Color accent,
+    IconData icon,
+  ) {
     showDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -272,8 +345,10 @@ class _PremiumReminderCard extends ConsumerWidget {
         targetType: _targetType,
         targetId: rule.targetId,
         title: rule.title,
-        accentColor: _accentFor(context.tokens),
-        icon: _icon,
+        accentColor: accent,
+        icon: icon,
+        note: rule.note,
+        categoryId: rule.categoryId,
         reminder: rule,
       ),
     );

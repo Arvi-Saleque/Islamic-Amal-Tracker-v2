@@ -9,6 +9,8 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     required String anchorPrayer,
     required int anchorOffset,
     ReminderTone tone = ReminderTone.gentle,
+    String? note,
+    String? categoryId,
   }) async {
     final now = DateTime.now();
     final existing = await getRuleForTarget(
@@ -32,6 +34,8 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
                 anchorPrayer: Value(anchorPrayer),
                 anchorOffset: Value(anchorOffset),
                 tone: Value(tone.value),
+                note: Value(note),
+                categoryId: Value(categoryId),
                 syncStatus: Value(SyncStatus.pendingCreate.value),
                 createdAt: now,
                 updatedAt: now,
@@ -57,6 +61,8 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             anchorPrayer: Value(anchorPrayer),
             anchorOffset: Value(anchorOffset),
             tone: Value(tone.value),
+            note: Value(note),
+            categoryId: Value(categoryId),
             isEnabled: const Value(true),
             syncStatus: Value(SyncStatus.pendingUpdate.value),
             updatedAt: Value(now),

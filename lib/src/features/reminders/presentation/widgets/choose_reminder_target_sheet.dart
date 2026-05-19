@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
+import 'custom_reminder_composer.dart';
 
 class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
   const ChooseReminderTargetSheet({
@@ -180,6 +181,21 @@ class _ChooseReminderTargetSheetState
           onTap: () =>
               setState(() => _selectedType = ReminderTargetType.duaEntry),
         ),
+        const SizedBox(height: AppSpacing.md),
+        PremiumActionCard(
+          title: l10n.customReminder,
+          subtitle: l10n.chooseReminderTarget,
+          icon: Icons.label_rounded,
+          accent: tokens.settingsAccent,
+          onTap: () {
+            Navigator.of(context).pop();
+            showDialog<void>(
+              context: context,
+              barrierDismissible: true,
+              builder: (_) => const CustomReminderComposer(),
+            );
+          },
+        ),
       ],
     );
   }
@@ -310,6 +326,8 @@ class _ChooseReminderTargetSheetState
             child: Center(child: Text(e.toString())),
           ),
         );
+      case ReminderTargetType.custom:
+        return const SizedBox.shrink();
     }
   }
 

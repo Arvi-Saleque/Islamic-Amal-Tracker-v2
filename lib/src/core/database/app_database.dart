@@ -30,6 +30,7 @@ part 'tables/settings_tables.dart';
     DuaEntries,
     DuaUserStates,
     ReminderRules,
+    ReminderCategories,
     KazaTrackers,
     KazaLogs,
     AppSettings,
@@ -41,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +85,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 10) {
         await _createStatsIndexes();
+      }
+      if (from < 11) {
+        await migrator.createTable(reminderCategories);
+        await migrator.addColumn(reminderRules, reminderRules.note);
+        await migrator.addColumn(reminderRules, reminderRules.categoryId);
       }
     },
   );

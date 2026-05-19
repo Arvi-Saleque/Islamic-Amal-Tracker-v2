@@ -21,6 +21,8 @@ class ReminderRules extends Table {
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
   TextColumn get syncStatus =>
       text().withDefault(Constant(SyncStatus.localOnly.value))();
+  TextColumn get note => text().nullable()();
+  TextColumn get categoryId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -30,4 +32,19 @@ class ReminderRules extends Table {
 
   @override
   List<String> get customConstraints => ['UNIQUE(target_type, target_id)'];
+}
+
+class ReminderCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get iconKey => text().nullable()();
+  TextColumn get colorToken => text().nullable()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
 }

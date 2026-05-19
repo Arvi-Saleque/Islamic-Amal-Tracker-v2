@@ -624,13 +624,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageCategories => 'Manage categories';
 
   @override
-  String get addCategory => 'Add category';
+  String get addCategory => 'New Category';
 
   @override
   String get editCategory => 'Edit category';
 
   @override
-  String get categoryName => 'Category name';
+  String get categoryName => 'Category Name';
 
   @override
   String get categoryNameRequired => 'Enter a category name';
@@ -2451,4 +2451,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorLoadingReminders =>
       'Could not load reminders. Please try again.';
+
+  @override
+  String get customFilter => 'Custom';
+
+  @override
+  String get personal => 'Personal';
+
+  @override
+  String get worship => 'Worship';
+
+  @override
+  String get study => 'Study';
+
+  @override
+  String get family => 'Family';
+
+  @override
+  String get finance => 'Finance';
+
+  @override
+  String get health => 'Health';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get customReminder => 'Custom Reminder';
+
+  @override
+  String get createCustomReminder => 'Create Custom Reminder';
+
+  @override
+  String get reminderTitle => 'Reminder Title';
+
+  @override
+  String get reminderNoteOptional => 'Note (Optional)';
+
+  @override
+  String get reminderCategory => 'Category';
+
+  @override
+  String get newCategory => 'New Category';
+
+  @override
+  String get noCategoriesYet => 'No categories yet';
+
+  @override
+  String get continueToSchedule => 'Continue to Schedule';
+
+  @override
+  String get chooseCategory => 'Please select a category';
 }

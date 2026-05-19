@@ -21,6 +21,8 @@ class ReminderSheetSubmitController {
     required ReminderTargetType targetType,
     required String targetId,
     required String title,
+    String? note,
+    String? categoryId,
   }) async {
     final service = _ref.read(reminderNotificationServiceProvider);
     final permissionGranted = await service.requestNotificationPermission();
@@ -38,6 +40,8 @@ class ReminderSheetSubmitController {
             hour: form.selectedTime.hour,
             minute: form.selectedTime.minute,
             daysOfWeek: form.selectedDays.toList(growable: false),
+            note: note,
+            categoryId: categoryId,
           );
       await service.scheduleReminder(rule);
     } else {
@@ -54,6 +58,8 @@ class ReminderSheetSubmitController {
             scheduleType: scheduleType,
             anchorPrayer: form.anchorPrayer,
             anchorOffset: form.offsetMinutes,
+            note: note,
+            categoryId: categoryId,
           );
 
       try {

@@ -187,6 +187,13 @@ class RemindersScreen extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               _FilterChip(
+                label: l10n.customFilter,
+                filter: RemindersFilter.custom,
+                current: filter,
+                accent: tokens.primaryAccent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              _FilterChip(
                 label: l10n.todayFilter,
                 filter: RemindersFilter.today,
                 current: filter,

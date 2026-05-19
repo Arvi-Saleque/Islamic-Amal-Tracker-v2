@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "bn",
   "appTitle": "আমল ট্র্যাকার",
   "today": "আজ",
@@ -1360,5 +1360,25 @@
   "deleteReminder": "রিমাইন্ডার মুছুন",
   "deleteReminderConfirm": "আপনি কি নিশ্চিত যে আপনি এই রিমাইন্ডারটি মুছে ফেলতে চান?",
   "delete": "মুছুন",
-  "errorLoadingReminders": "রিমাইন্ডার লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+  "errorLoadingReminders": "রিমাইন্ডার লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  "customFilter": "কাস্টম",
+  "personal": "ব্যক্তিগত",
+  "worship": "ইবাদত",
+  "study": "অধ্যয়ন",
+  "family": "পরিবার",
+  "finance": "অর্থ",
+  "health": "স্বাস্থ্য",
+  "other": "অন্যান্য",
+  "customReminder": "কাস্টম রিমাইন্ডার",
+  "createCustomReminder": "কাস্টম রিমাইন্ডার তৈরি করুন",
+  "reminderTitle": "রিমাইন্ডারের শিরোনাম",
+  "reminderNoteOptional": "নোট (ঐচ্ছিক)",
+  "reminderCategory": "ক্যাটাগরি",
+  "addCategory": "নতুন ক্যাটাগরি",
+  "newCategory": "নতুন ক্যাটাগরি",
+  "categoryName": "ক্যাটাগরির নাম",
+  "noCategoriesYet": "এখনো কোনো ক্যাটাগরি নেই",
+  "continueToSchedule": "সময় নির্ধারণ করতে এগিয়ে যান",
+  "chooseCategory": "অনুগ্রহ করে একটি ক্যাটাগরি নির্বাচন করুন",
+  "custom": "কাস্টম"
 }

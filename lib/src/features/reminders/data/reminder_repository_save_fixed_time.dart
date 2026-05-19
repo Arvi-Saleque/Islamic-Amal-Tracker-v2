@@ -9,6 +9,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     required int minute,
     List<int> daysOfWeek = const [],
     ReminderTone tone = ReminderTone.gentle,
+    String? note,
+    String? categoryId,
   }) async {
     _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
 
@@ -35,6 +37,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 minute: Value(minute),
                 daysOfWeek: Value(daysValue),
                 tone: Value(tone.value),
+                note: Value(note),
+                categoryId: Value(categoryId),
                 syncStatus: Value(SyncStatus.pendingCreate.value),
                 createdAt: now,
                 updatedAt: now,
@@ -64,6 +68,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
           minute: Value(minute),
           daysOfWeek: Value(daysValue),
           tone: Value(tone.value),
+          note: Value(note),
+          categoryId: Value(categoryId),
           isEnabled: const Value(true),
           syncStatus: Value(SyncStatus.pendingUpdate.value),
           updatedAt: Value(now),

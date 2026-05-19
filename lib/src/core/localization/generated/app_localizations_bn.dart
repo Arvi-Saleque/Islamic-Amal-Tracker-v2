@@ -626,7 +626,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get manageCategories => 'ক্যাটাগরি পরিচালনা';
 
   @override
-  String get addCategory => 'ক্যাটাগরি যোগ করুন';
+  String get addCategory => 'নতুন ক্যাটাগরি';
 
   @override
   String get editCategory => 'ক্যাটাগরি সম্পাদনা করুন';
@@ -2396,4 +2396,55 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get errorLoadingReminders =>
       'রিমাইন্ডার লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get customFilter => 'কাস্টম';
+
+  @override
+  String get personal => 'ব্যক্তিগত';
+
+  @override
+  String get worship => 'ইবাদত';
+
+  @override
+  String get study => 'অধ্যয়ন';
+
+  @override
+  String get family => 'পরিবার';
+
+  @override
+  String get finance => 'অর্থ';
+
+  @override
+  String get health => 'স্বাস্থ্য';
+
+  @override
+  String get other => 'অন্যান্য';
+
+  @override
+  String get customReminder => 'কাস্টম রিমাইন্ডার';
+
+  @override
+  String get createCustomReminder => 'কাস্টম রিমাইন্ডার তৈরি করুন';
+
+  @override
+  String get reminderTitle => 'রিমাইন্ডারের শিরোনাম';
+
+  @override
+  String get reminderNoteOptional => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get reminderCategory => 'ক্যাটাগরি';
+
+  @override
+  String get newCategory => 'নতুন ক্যাটাগরি';
+
+  @override
+  String get noCategoriesYet => 'এখনো কোনো ক্যাটাগরি নেই';
+
+  @override
+  String get continueToSchedule => 'সময় নির্ধারণ করতে এগিয়ে যান';
+
+  @override
+  String get chooseCategory => 'অনুগ্রহ করে একটি ক্যাটাগরি নির্বাচন করুন';
 }

@@ -1179,7 +1179,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCategory.
   ///
   /// In en, this message translates to:
-  /// **'Add category'**
+  /// **'New Category'**
   String get addCategory;
 
   /// No description provided for @editCategory.
@@ -1191,7 +1191,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryName.
   ///
   /// In en, this message translates to:
-  /// **'Category name'**
+  /// **'Category Name'**
   String get categoryName;
 
   /// No description provided for @categoryNameRequired.
@@ -4313,6 +4313,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load reminders. Please try again.'**
   String get errorLoadingReminders;
+
+  /// No description provided for @customFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get customFilter;
+
+  /// No description provided for @personal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get personal;
+
+  /// No description provided for @worship.
+  ///
+  /// In en, this message translates to:
+  /// **'Worship'**
+  String get worship;
+
+  /// No description provided for @study.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get study;
+
+  /// No description provided for @family.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get family;
+
+  /// No description provided for @finance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get finance;
+
+  /// No description provided for @health.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get health;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @customReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Reminder'**
+  String get customReminder;
+
+  /// No description provided for @createCustomReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Custom Reminder'**
+  String get createCustomReminder;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Title'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (Optional)'**
+  String get reminderNoteOptional;
+
+  /// No description provided for @reminderCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get reminderCategory;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New Category'**
+  String get newCategory;
+
+  /// No description provided for @noCategoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet'**
+  String get noCategoriesYet;
+
+  /// No description provided for @continueToSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Schedule'**
+  String get continueToSchedule;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a category'**
+  String get chooseCategory;
 }
 
 class _AppLocalizationsDelegate
