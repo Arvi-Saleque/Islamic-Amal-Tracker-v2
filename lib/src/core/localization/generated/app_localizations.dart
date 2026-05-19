@@ -4277,6 +4277,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dua'**
   String get typeDua;
+
+  /// No description provided for @prayerTimeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-time reminders need prayer time settings.'**
+  String get prayerTimeWarning;
+
+  /// No description provided for @prayerSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Settings'**
+  String get prayerSettings;
+
+  /// No description provided for @deleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Reminder'**
+  String get deleteReminder;
+
+  /// No description provided for @deleteReminderConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this reminder?'**
+  String get deleteReminderConfirm;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
 }
 
 class _AppLocalizationsDelegate

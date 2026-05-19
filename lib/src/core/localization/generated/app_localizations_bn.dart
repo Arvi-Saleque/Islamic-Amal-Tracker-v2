@@ -2375,4 +2375,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get typeDua => 'দুআ';
+
+  @override
+  String get prayerTimeWarning =>
+      'নামাজের সময়ের রিমাইন্ডারের জন্য নামাজের সময় সেটিংস প্রয়োজন।';
+
+  @override
+  String get prayerSettings => 'নামাজের সেটিংস';
+
+  @override
+  String get deleteReminder => 'রিমাইন্ডার মুছুন';
+
+  @override
+  String get deleteReminderConfirm =>
+      'আপনি কি নিশ্চিত যে আপনি এই রিমাইন্ডারটি মুছে ফেলতে চান?';
+
+  @override
+  String get delete => 'মুছুন';
 }

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/presentation/prayer_times_card.dart';
 import 'providers/reminders_providers.dart';
 import 'reminder_sheet.dart';
 import 'widgets/choose_reminder_target_sheet.dart';
@@ -69,6 +72,27 @@ class RemindersScreen extends ConsumerWidget {
               ),
             ),
           ),
+
+        if (rules.hasValue && ref.watch(prayerTimeSettingsProvider).hasValue)
+          if ((rules.value?.any(
+                    (r) =>
+                        r.scheduleType ==
+                            ReminderScheduleType.beforePrayer.value ||
+                        r.scheduleType ==
+                            ReminderScheduleType.afterPrayer.value,
+                  ) ??
+                  false) &&
+              !(ref.watch(prayerTimeSettingsProvider).value?.hasLocation ??
+                  false)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            PremiumActionCard(
+              title: l10n.prayerSettings,
+              subtitle: l10n.prayerTimeWarning,
+              icon: Icons.location_off_rounded,
+              accent: tokens.dangerColor,
+              onTap: () => showPrayerTimeSettings(context),
+            ),
+          ],
 
         const SizedBox(height: AppSpacing.lg),
 

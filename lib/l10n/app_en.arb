@@ -672,7 +672,9 @@
   "routineSlotAssigned": "Added to {slot}",
   "@routineSlotAssigned": {
     "placeholders": {
-      "slot": { "type": "String" }
+      "slot": {
+        "type": "String"
+      }
     }
   },
   "routineSlotRemoved": "Removed from routine",
@@ -729,7 +731,9 @@
   "statsHeaderSubtitle": "Track your prayer, amal, dhikr, reading and reflection journey · {date}",
   "@statsHeaderSubtitle": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "statsHeroTodayTitle": "Your Amal Journey Today",
@@ -741,62 +745,94 @@
   "statsTargetsCompleted": "{completed} of {target} targets completed",
   "@statsTargetsCompleted": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "target": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "statsActiveDaysOutOf": "{active} active days out of {total}",
   "@statsActiveDaysOutOf": {
     "placeholders": {
-      "active": { "type": "int" },
-      "total": { "type": "int" }
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "statsActiveDaysThisMonth": "{active, plural, =1{1 active day this month} other{# active days this month}}",
   "@statsActiveDaysThisMonth": {
     "placeholders": {
-      "active": { "type": "int" }
+      "active": {
+        "type": "int"
+      }
     }
   },
   "statsProgressCompletedPercent": "{percent}% completed. {message}",
   "@statsProgressCompletedPercent": {
     "placeholders": {
-      "percent": { "type": "int" },
-      "message": { "type": "String" }
+      "percent": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsCurrentStreakDays": "Current streak: {count, plural, =1{1 day} other{# days}}. {message}",
   "@statsCurrentStreakDays": {
     "placeholders": {
-      "count": { "type": "int" },
-      "message": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsBestStreakDays": "Best streak: {count, plural, =1{1 day} other{# days}}. {message}",
   "@statsBestStreakDays": {
     "placeholders": {
-      "count": { "type": "int" },
-      "message": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
     }
   },
   "statsDaysCount": "{count, plural, =1{1 day} other{# days}}",
   "@statsDaysCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsStrongestSection": "Your strongest section {period} was {section}.",
   "@statsStrongestSection": {
     "placeholders": {
-      "period": { "type": "String" },
-      "section": { "type": "String" }
+      "period": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
     }
   },
   "statsProgressDays": "You made progress on {activeDays, plural, =1{1 day} other{# days}} {period}.",
   "@statsProgressDays": {
     "placeholders": {
-      "activeDays": { "type": "int" },
-      "period": { "type": "String" }
+      "activeDays": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
     }
   },
   "statsPeriodToday": "today",
@@ -856,8 +892,12 @@
   "statsCompletedOfTarget": "{completed} of {target} completed",
   "@statsCompletedOfTarget": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "target": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "statsSectionPrayer": "Prayer",
@@ -899,8 +939,12 @@
   "statsStatusWithLabel": "{label}: {status}",
   "@statsStatusWithLabel": {
     "placeholders": {
-      "label": { "type": "String" },
-      "status": { "type": "String" }
+      "label": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
     }
   },
   "statsPrivateReflection": "Private reflection",
@@ -910,13 +954,17 @@
   "statsIntensityOutOfFive": "Intensity: {intensity}/5",
   "@statsIntensityOutOfFive": {
     "placeholders": {
-      "intensity": { "type": "int" }
+      "intensity": {
+        "type": "int"
+      }
     }
   },
   "statsResistanceCount": "{count, plural, =1{1 resistance} other{# resistances}}",
   "@statsResistanceCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsDetailsArePrivate": "Details are private",
@@ -924,19 +972,25 @@
   "statsSessionsCount": "{count, plural, =1{1 session} other{# sessions}}",
   "@statsSessionsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsPagesCount": "{count, plural, =1{1 page} other{# pages}}",
   "@statsPagesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsMinutesShort": "{count} min",
   "@statsMinutesShort": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsGunahKaza": "Gunah / Kaza",
@@ -944,7 +998,9 @@
   "statsPrayersCount": "{count, plural, =1{1 prayer} other{# prayers}}",
   "@statsPrayersCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "statsTimesUnit": "times",
@@ -978,13 +1034,17 @@
   "homeProgressOverallPercent": "{percent}% overall",
   "@homeProgressOverallPercent": {
     "placeholders": {
-      "percent": { "type": "int" }
+      "percent": {
+        "type": "int"
+      }
     }
   },
   "homeProgressStepsCompleted": "{count, plural, one{1 step completed today} other{# steps completed today}}",
   "@homeProgressStepsCompleted": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homePrayerTitle": "Prayer",
@@ -1010,19 +1070,25 @@
   "homeContinueCompletePrayer": "Complete {prayerName} prayer",
   "@homeContinueCompletePrayer": {
     "placeholders": {
-      "prayerName": { "type": "String" }
+      "prayerName": {
+        "type": "String"
+      }
     }
   },
   "homeContinueCompleteItem": "Complete {itemTitle}",
   "@homeContinueCompleteItem": {
     "placeholders": {
-      "itemTitle": { "type": "String" }
+      "itemTitle": {
+        "type": "String"
+      }
     }
   },
   "homeContinueItem": "Continue {itemTitle}",
   "@homeContinueItem": {
     "placeholders": {
-      "itemTitle": { "type": "String" }
+      "itemTitle": {
+        "type": "String"
+      }
     }
   },
   "homeContinuePrayerSubtitle": "You still have time. Make it count.",
@@ -1083,7 +1149,7 @@
   "@homeDateLabelHijri": {},
   "homeJumuahBadge": "Jumu'ah Mubarak",
   "@homeJumuahBadge": {},
-  "homeProgressLoading": "Loading\u2026",
+  "homeProgressLoading": "Loading…",
   "@homeProgressLoading": {},
   "homeProgressError": "Progress could not be loaded.",
   "@homeProgressError": {},
@@ -1112,7 +1178,9 @@
   "homeStreakDays": "{count, plural, one{1 day} other{# days}}",
   "@homeStreakDays": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeAllDhikrCompleted": "All dhikr completed for today. Alhamdulillah!",
@@ -1132,13 +1200,17 @@
   "homeMorePendingCount": "+ {count} more pending",
   "@homeMorePendingCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeMoreItemsCount": "+ {count} more",
   "@homeMoreItemsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeTapToView": "Tap to view",
@@ -1152,32 +1224,44 @@
   "homeReadingGroupsCount": "{count, plural, one{{count} group} other{{count} groups}}",
   "@homeReadingGroupsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeDuaCategoriesCount": "{count, plural, one{{count} category} other{{count} categories}}",
   "@homeDuaCategoriesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeReflectionEntriesCount": "{count, plural, one{{count} entry} other{{count} entries}}",
   "@homeReflectionEntriesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeReflectionGroupsCount": "{count, plural, one{{count} group} other{{count} groups}}",
   "@homeReflectionGroupsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeTargetsProgressCount": "{completed} of {total}",
   "@homeTargetsProgressCount": {
     "placeholders": {
-      "completed": { "type": "int" },
-      "total": { "type": "int" }
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeCountdownStartingNow": "Starting now",
@@ -1185,26 +1269,36 @@
   "homeCountdownHoursMinutes": "in {hours}h {minutes}m",
   "@homeCountdownHoursMinutes": {
     "placeholders": {
-      "hours": { "type": "int" },
-      "minutes": { "type": "int" }
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "homeCountdownMinutes": "in {minutes}m",
   "@homeCountdownMinutes": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "homePrayersRemainingInsight": "{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}",
   "@homePrayersRemainingInsight": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeAmalAlmostDoneInsight": "Almost there — {count} amal left to complete your day.",
   "@homeAmalAlmostDoneInsight": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "homeDhikrDoneInsight": "Dhikr is complete for today. Alhamdulillah!",
@@ -1261,9 +1355,9 @@
   "typePrayer": "Prayer",
   "typeTracker": "Tracker",
   "typeDua": "Dua",
-  "prayerFajr": "Fajr",
-  "prayerDhuhr": "Dhuhr",
-  "prayerAsr": "Asr",
-  "prayerMaghrib": "Maghrib",
-  "prayerIsha": "Isha"
+  "prayerTimeWarning": "Prayer-time reminders need prayer time settings.",
+  "prayerSettings": "Prayer Settings",
+  "deleteReminder": "Delete Reminder",
+  "deleteReminderConfirm": "Are you sure you want to delete this reminder?",
+  "delete": "Delete"
 }

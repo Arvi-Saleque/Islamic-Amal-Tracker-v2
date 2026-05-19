@@ -1354,5 +1354,10 @@
   "step2SelectTarget": "আইটেম বেছে নিন",
   "typePrayer": "নামাজ",
   "typeTracker": "ট্র্যাকার",
-  "typeDua": "দুআ"
+  "typeDua": "দুআ",
+  "prayerTimeWarning": "নামাজের সময়ের রিমাইন্ডারের জন্য নামাজের সময় সেটিংস প্রয়োজন।",
+  "prayerSettings": "নামাজের সেটিংস",
+  "deleteReminder": "রিমাইন্ডার মুছুন",
+  "deleteReminderConfirm": "আপনি কি নিশ্চিত যে আপনি এই রিমাইন্ডারটি মুছে ফেলতে চান?",
+  "delete": "মুছুন"
 }

@@ -2430,4 +2430,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typeDua => 'Dua';
+
+  @override
+  String get prayerTimeWarning =>
+      'Prayer-time reminders need prayer time settings.';
+
+  @override
+  String get prayerSettings => 'Prayer Settings';
+
+  @override
+  String get deleteReminder => 'Delete Reminder';
+
+  @override
+  String get deleteReminderConfirm =>
+      'Are you sure you want to delete this reminder?';
+
+  @override
+  String get delete => 'Delete';
 }
