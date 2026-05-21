@@ -91,7 +91,7 @@ Widget _buildPrayerProgressCard(
   return Container(
     padding: const EdgeInsets.all(AppSpacing.lg),
     decoration: BoxDecoration(
-      color: isDark ? tokens.cardBackground : const Color(0xFFFCFAF5),
+      color: tokens.cardBackground,
       borderRadius: BorderRadius.circular(24),
       boxShadow: [
         BoxShadow(
@@ -101,7 +101,7 @@ Widget _buildPrayerProgressCard(
         ),
       ],
       border: Border.all(
-        color: isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4),
+        color: tokens.borderColor.withValues(alpha: 0.3),
         width: 1.0,
       ),
     ),
@@ -140,7 +140,7 @@ Widget _buildPrayerProgressCard(
                       value: 1.0,
                       strokeWidth: isCompact ? 7 : 8,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? tokens.cardBackgroundSoft : const Color(0xFFECE9E0),
+                        tokens.cardBackgroundSoft,
                       ),
                     ),
                   ),
@@ -153,7 +153,7 @@ Widget _buildPrayerProgressCard(
                       strokeWidth: isCompact ? 7 : 8,
                       strokeCap: StrokeCap.round,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        isDark ? tokens.primaryAccent : const Color(0xFFDCA100),
+                        tokens.primaryAccent,
                       ),
                     ),
                   ),
@@ -199,7 +199,7 @@ Widget _buildPrayerProgressCard(
             Container(
               width: 1.0,
               height: 90,
-              color: isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.6),
+              color: tokens.borderColor.withValues(alpha: 0.3),
             ),
 
             const SizedBox(width: 14),
@@ -218,7 +218,7 @@ Widget _buildPrayerProgressCard(
                           icon: Icons.edit_calendar_outlined,
                           label: l10n.kaza,
                           value: '$kaza',
-                          accentColor: const Color(0xFFC59B27),
+                          accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
                           isCompact: isCompact,
@@ -231,7 +231,7 @@ Widget _buildPrayerProgressCard(
                           icon: Icons.error_outline_rounded,
                           label: l10n.missed,
                           value: '$missed',
-                          accentColor: const Color(0xFFD35400),
+                          accentColor: tokens.dangerColor,
                           isDark: isDark,
                           tokens: tokens,
                           isCompact: isCompact,
@@ -242,9 +242,9 @@ Widget _buildPrayerProgressCard(
                         child: _buildMiniMetricCard(
                           context,
                           icon: Icons.people_outline_rounded,
-                          label: l10n.congregation,
+                          label: l10n.jamaah,
                           value: '$jamaat/$completed',
-                          accentColor: const Color(0xFF486B5A),
+                          accentColor: tokens.primaryAccent,
                           isDark: isDark,
                           tokens: tokens,
                           isCompact: isCompact,
@@ -285,14 +285,14 @@ Widget _buildMiniMetricCard(
   final textTheme = Theme.of(context).textTheme;
   return Container(
     padding: EdgeInsets.symmetric(
-      horizontal: isCompact ? 4 : 6,
-      vertical: isCompact ? 8 : 10,
+      horizontal: isCompact ? 4 : 8,
+      vertical: isCompact ? 8 : 12,
     ),
     decoration: BoxDecoration(
-      color: isDark ? tokens.cardBackgroundSoft : Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: tokens.cardBackgroundSoft,
+      borderRadius: BorderRadius.circular(16),
       border: Border.all(
-        color: isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.6),
+        color: tokens.borderColor.withValues(alpha: 0.3),
         width: 1.0,
       ),
       boxShadow: [
@@ -303,42 +303,35 @@ Widget _buildMiniMetricCard(
         ),
       ],
     ),
-    child: Row(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
           icon,
           color: accentColor,
-          size: isCompact ? 18 : 22,
+          size: isCompact ? 16 : 20,
         ),
-        SizedBox(width: isCompact ? 4 : 6),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.labelSmall?.copyWith(
-                  color: tokens.textSecondary,
-                  fontSize: isCompact ? 9 : 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  color: accentColor,
-                  fontSize: isCompact ? 12 : 13.5,
-                  fontWeight: FontWeight.w900,
-                  fontFamily: 'serif',
-                ),
-              ),
-            ],
+        const SizedBox(height: 6),
+        Text(
+          value,
+          maxLines: 1,
+          style: textTheme.titleMedium?.copyWith(
+            color: tokens.textPrimary,
+            fontSize: isCompact ? 13 : 15,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'serif',
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.labelSmall?.copyWith(
+            color: tokens.textSecondary,
+            fontSize: isCompact ? 9 : 10,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -359,14 +352,10 @@ Widget _buildKazaManagerButton(
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: isDark
-            ? tokens.primaryAccent.withValues(alpha: 0.05)
-            : const Color(0xFFFFFDF5),
+        color: tokens.primaryAccent.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark
-              ? tokens.primaryAccent.withValues(alpha: 0.25)
-              : const Color(0xFFF3EAD1).withValues(alpha: 0.8),
+          color: tokens.primaryAccent.withValues(alpha: 0.25),
           width: 1.0,
         ),
       ),
@@ -374,7 +363,7 @@ Widget _buildKazaManagerButton(
         children: [
           Icon(
             Icons.assignment_outlined,
-            color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+            color: tokens.primaryAccent,
             size: 16,
           ),
           const SizedBox(width: 8),
@@ -390,7 +379,7 @@ Widget _buildKazaManagerButton(
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+            color: tokens.primaryAccent,
             size: 16,
           ),
         ],
