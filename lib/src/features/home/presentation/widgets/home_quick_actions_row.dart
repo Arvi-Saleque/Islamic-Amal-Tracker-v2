@@ -196,13 +196,13 @@ class _GridItem extends StatelessWidget {
               ),
             ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           child: Row(
             children: [
               // Left Circular Colored Icon Badge
               Container(
-                width: 36,
-                height: 36,
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
                   color: action.badgeColor,
                   shape: BoxShape.circle,
@@ -211,10 +211,10 @@ class _GridItem extends StatelessWidget {
                 child: Icon(
                   action.icon,
                   color: action.iconColor,
-                  size: 18,
+                  size: 13,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 5),
 
               // Text Labels
               Expanded(
