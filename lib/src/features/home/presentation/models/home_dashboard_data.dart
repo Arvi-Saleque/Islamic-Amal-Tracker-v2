@@ -1,3 +1,5 @@
+import '../../../prayer/data/prayer_time_models.dart';
+
 // Data models for the Home (Today) dashboard.
 // These are pure data classes — no Riverpod dependencies.
 
@@ -68,7 +70,16 @@ class HomePrayerItem {
   final bool isJumuah;
 }
 
-enum HomePrayerHeroStatus { notConfigured, loading, ready, error, noMoreToday }
+enum HomePrayerHeroStatus {
+  notConfigured,
+  loading,
+  ready,
+  error,
+  noMoreToday,
+  locationDisabled,
+  permissionDenied,
+  noInternet,
+}
 
 class HomePrayerHeroState {
   const HomePrayerHeroState({
@@ -76,15 +87,24 @@ class HomePrayerHeroState {
     required this.summary,
     this.nextPrayerName,
     this.nextPrayerTime,
+    this.currentPrayerName,
+    this.currentPrayerRange,
+    this.times,
+    this.locationError,
   });
 
   final HomePrayerHeroStatus status;
   final HomePrayerSummary summary;
   final String? nextPrayerName;
   final DateTime? nextPrayerTime;
+  final String? currentPrayerName;
+  final String? currentPrayerRange;
+  final DailyPrayerTimes? times;
+  final String? locationError;
 
   bool get hasNextPrayer => nextPrayerName != null && nextPrayerTime != null;
 }
+
 
 class HomeAmalSummary {
   const HomeAmalSummary({

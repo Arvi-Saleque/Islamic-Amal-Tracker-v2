@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -17,6 +18,8 @@ import '../models/home_dashboard_data.dart';
 import 'home_date_provider.dart';
 import 'home_insight_provider.dart';
 
+import '../../../prayer/data/prayer_location_service.dart';
+
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
 final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
@@ -26,72 +29,266 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   return logsAsync.whenData(_homePrayerSummaryFromLogs);
 });
 
-final homePrayerHeroProvider = Provider<HomePrayerHeroState>((ref) {
-  final logsAsync = ref.watch(todayPrayerLogsProvider);
-  final summary = logsAsync.hasValue
-      ? _homePrayerSummaryFromLogs(logsAsync.value ?? const [])
-      : const HomePrayerSummary(completed: 0, total: 0, prayers: []);
-
-  final settingsAsync = ref.watch(prayerTimeSettingsProvider);
-  if (settingsAsync.hasError) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.error,
-      summary: summary,
-    );
-  }
-  if (!settingsAsync.hasValue) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.loading,
-      summary: summary,
-    );
-  }
-
-  final settings = settingsAsync.value;
-  if (settings == null || !settings.hasLocation) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.notConfigured,
-      summary: summary,
-    );
-  }
-
-  final today = AppDateUtils.dateOnly(DateTime.now());
-  final timesAsync = ref.watch(prayerTimesProvider(today));
-  if (timesAsync.hasError) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.error,
-      summary: summary,
-    );
-  }
-  if (!timesAsync.hasValue) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.loading,
-      summary: summary,
-    );
-  }
-
-  final times = timesAsync.value;
-  if (times == null) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.error,
-      summary: summary,
-    );
-  }
-
-  final nextPrayer = _computeNextPrayer(times);
-  if (nextPrayer == null) {
-    return HomePrayerHeroState(
-      status: HomePrayerHeroStatus.noMoreToday,
-      summary: summary,
-    );
-  }
-
-  return HomePrayerHeroState(
-    status: HomePrayerHeroStatus.ready,
-    summary: summary,
-    nextPrayerName: nextPrayer.name,
-    nextPrayerTime: nextPrayer.scheduledTime,
-  );
+final homePrayerHeroProvider =
+    NotifierProvider<HomePrayerHeroNotifier, HomePrayerHeroState>(() {
+  return HomePrayerHeroNotifier();
 });
+
+class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
+  bool _isFetchingLocation = false;
+
+  @override
+  HomePrayerHeroState build() {
+    final logsAsync = ref.watch(todayPrayerLogsProvider);
+    final summary = logsAsync.hasValue
+        ? _homePrayerSummaryFromLogs(logsAsync.value ?? const [])
+        : const HomePrayerSummary(completed: 0, total: 0, prayers: []);
+
+    final settingsAsync = ref.watch(prayerTimeSettingsProvider);
+    if (settingsAsync.hasError) {
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.error,
+        summary: summary,
+        locationError: settingsAsync.error.toString(),
+      );
+    }
+    if (!settingsAsync.hasValue) {
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.loading,
+        summary: summary,
+      );
+    }
+
+    final settings = settingsAsync.value;
+    if (settings == null || !settings.hasLocation) {
+      _triggerBackgroundLocationFetch();
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.notConfigured,
+        summary: summary,
+      );
+    }
+
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    final timesAsync = ref.watch(prayerTimesProvider(today));
+
+    if (timesAsync.hasError) {
+      final error = timesAsync.error;
+      final status = _isNetworkError(error)
+          ? HomePrayerHeroStatus.noInternet
+          : HomePrayerHeroStatus.error;
+      return HomePrayerHeroState(
+        status: status,
+        summary: summary,
+        locationError: error.toString(),
+      );
+    }
+    if (!timesAsync.hasValue) {
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.loading,
+        summary: summary,
+      );
+    }
+
+    final times = timesAsync.value;
+    if (times == null) {
+      return HomePrayerHeroState(
+        status: HomePrayerHeroStatus.error,
+        summary: summary,
+      );
+    }
+
+    return _calculateDynamicState(times, summary);
+  }
+
+  void forceLocationFetch() {
+    _triggerBackgroundLocationFetch(force: true);
+  }
+
+  void _triggerBackgroundLocationFetch({bool force = false}) {
+    if (_isFetchingLocation && !force) return;
+    _isFetchingLocation = true;
+
+    Future.microtask(() async {
+      state = HomePrayerHeroState(
+        status: HomePrayerHeroStatus.loading,
+        summary: state.summary,
+      );
+      try {
+        final locationService = PrayerLocationService();
+        final result = await locationService.getCurrentPosition();
+
+        final repository = ref.read(prayerSettingsRepositoryProvider);
+        await repository.savePrayerLocation(
+          latitude: result.position.latitude,
+          longitude: result.position.longitude,
+          locationLabel: result.locationName ?? 'Current Location',
+        );
+        _isFetchingLocation = false;
+      } catch (e) {
+        _isFetchingLocation = false;
+        var status = HomePrayerHeroStatus.error;
+        var errMsg = e.toString();
+
+        if (e is PrayerLocationException) {
+          switch (e.error) {
+            case PrayerLocationError.locationServicesDisabled:
+              status = HomePrayerHeroStatus.locationDisabled;
+              errMsg = 'Location services are disabled. Please turn on your device GPS.';
+              break;
+            case PrayerLocationError.permissionDenied:
+            case PrayerLocationError.permissionDeniedForever:
+              status = HomePrayerHeroStatus.permissionDenied;
+              errMsg = 'Location permission denied. Please grant permission in App Settings.';
+              break;
+            case PrayerLocationError.locationTimeout:
+              status = HomePrayerHeroStatus.error;
+              errMsg = 'Location request timed out. Please check your network and GPS.';
+              break;
+          }
+        } else if (_isNetworkError(e)) {
+          status = HomePrayerHeroStatus.noInternet;
+          errMsg = 'Network request failed. Please check your internet connection.';
+        }
+
+        state = HomePrayerHeroState(
+          status: status,
+          summary: state.summary,
+          locationError: errMsg,
+        );
+      }
+    });
+  }
+
+  bool _isNetworkError(Object? error) {
+    if (error == null) return false;
+    final str = error.toString().toLowerCase();
+    return str.contains('socketexception') ||
+        str.contains('httpclientexception') ||
+        str.contains('network') ||
+        str.contains('handshake') ||
+        str.contains('failed host lookup');
+  }
+
+  HomePrayerHeroState _calculateDynamicState(
+    DailyPrayerTimes times,
+    HomePrayerSummary summary,
+  ) {
+    final now = DateTime.now();
+    final d = times.date;
+
+    DateTime toDateTime(TimeOfDay tod, [DateTime? baseDate]) {
+      final base = baseDate ?? d;
+      return DateTime(base.year, base.month, base.day, tod.hour, tod.minute);
+    }
+
+    final fajrToday = toDateTime(times.fajr);
+    final sunriseToday = toDateTime(times.sunrise);
+    final dhuhrToday = toDateTime(times.dhuhr);
+    final asrToday = toDateTime(times.asr);
+    final maghribToday = toDateTime(times.maghrib);
+    final ishaToday = toDateTime(times.isha);
+
+    final sunriseForbiddenEnd = sunriseToday.add(const Duration(minutes: 15));
+    final ishraqEnd = sunriseToday.add(const Duration(minutes: 45));
+    final zawalStart = dhuhrToday.subtract(const Duration(minutes: 10));
+    final sunsetForbiddenStart = maghribToday.subtract(const Duration(minutes: 15));
+
+    String nextFardName = 'Fajr';
+    DateTime nextFardTime = fajrToday;
+
+    if (now.isBefore(fajrToday)) {
+      nextFardName = 'Fajr';
+      nextFardTime = fajrToday;
+    } else if (now.isBefore(dhuhrToday)) {
+      nextFardName = 'Dhuhr';
+      nextFardTime = dhuhrToday;
+    } else if (now.isBefore(asrToday)) {
+      nextFardName = 'Asr';
+      nextFardTime = asrToday;
+    } else if (now.isBefore(maghribToday)) {
+      nextFardName = 'Maghrib';
+      nextFardTime = maghribToday;
+    } else if (now.isBefore(ishaToday)) {
+      nextFardName = 'Isha';
+      nextFardTime = ishaToday;
+    } else {
+      nextFardName = 'Fajr';
+      nextFardTime = fajrToday.add(const Duration(days: 1));
+    }
+
+    String currentName = 'Isha';
+    String currentRange = '';
+
+    if (now.isBefore(fajrToday)) {
+      final ishaYesterday = ishaToday.subtract(const Duration(days: 1));
+      final nightDuration = fajrToday.difference(ishaYesterday);
+      final lastThirdStart = fajrToday.subtract(nightDuration ~/ 3);
+
+      if (now.isAfter(lastThirdStart)) {
+        currentName = 'Tahajjud (Best Time)';
+      } else {
+        currentName = 'Tahajjud / Night';
+      }
+      currentRange = '${_formatTimeOnly(ishaYesterday)} - ${_formatTimeOnly(fajrToday)}';
+    } else if (now.isBefore(sunriseToday)) {
+      currentName = 'Fajr';
+      currentRange = '${_formatTimeOnly(fajrToday)} - ${_formatTimeOnly(sunriseToday)}';
+    } else if (now.isBefore(sunriseForbiddenEnd)) {
+      currentName = 'Forbidden Sunrise';
+      currentRange = '${_formatTimeOnly(sunriseToday)} - ${_formatTimeOnly(sunriseForbiddenEnd)}';
+    } else if (now.isBefore(ishraqEnd)) {
+      currentName = 'Ishraq / Nafl';
+      currentRange = '${_formatTimeOnly(sunriseForbiddenEnd)} - ${_formatTimeOnly(ishraqEnd)}';
+    } else if (now.isBefore(zawalStart)) {
+      currentName = 'Chasht / Duha';
+      currentRange = '${_formatTimeOnly(ishraqEnd)} - ${_formatTimeOnly(zawalStart)}';
+    } else if (now.isBefore(dhuhrToday)) {
+      currentName = 'Forbidden Zawal';
+      currentRange = '${_formatTimeOnly(zawalStart)} - ${_formatTimeOnly(dhuhrToday)}';
+    } else if (now.isBefore(asrToday)) {
+      currentName = 'Dhuhr';
+      currentRange = '${_formatTimeOnly(dhuhrToday)} - ${_formatTimeOnly(asrToday)}';
+    } else if (now.isBefore(sunsetForbiddenStart)) {
+      currentName = 'Asr';
+      currentRange = '${_formatTimeOnly(asrToday)} - ${_formatTimeOnly(sunsetForbiddenStart)}';
+    } else if (now.isBefore(maghribToday)) {
+      currentName = 'Forbidden Sunset';
+      currentRange = '${_formatTimeOnly(sunsetForbiddenStart)} - ${_formatTimeOnly(maghribToday)}';
+    } else if (now.isBefore(ishaToday)) {
+      currentName = 'Maghrib';
+      currentRange = '${_formatTimeOnly(maghribToday)} - ${_formatTimeOnly(ishaToday)}';
+    } else {
+      final fajrTomorrow = fajrToday.add(const Duration(days: 1));
+      final nightDuration = fajrTomorrow.difference(ishaToday);
+      final lastThirdStart = fajrTomorrow.subtract(nightDuration ~/ 3);
+
+      if (now.isAfter(lastThirdStart)) {
+        currentName = 'Tahajjud (Best Time)';
+      } else {
+        currentName = 'Isha';
+      }
+      currentRange = '${_formatTimeOnly(ishaToday)} - ${_formatTimeOnly(fajrTomorrow)}';
+    }
+
+    return HomePrayerHeroState(
+      status: HomePrayerHeroStatus.ready,
+      summary: summary,
+      nextPrayerName: nextFardName,
+      nextPrayerTime: nextFardTime,
+      currentPrayerName: currentName,
+      currentPrayerRange: currentRange,
+      times: times,
+    );
+  }
+
+  String _formatTimeOnly(DateTime dt) {
+    final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
+    final min = dt.minute.toString().padLeft(2, '0');
+    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$min $ampm';
+  }
+}
+
 
 HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
   final sorted = sortPrayerLogs(logs);
@@ -111,30 +308,7 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
   );
 }
 
-_NextPrayer? _computeNextPrayer(DailyPrayerTimes times) {
-  final now = DateTime.now();
-  final d = times.date;
-  for (final entry in times.entries()) {
-    final scheduled = DateTime(
-      d.year,
-      d.month,
-      d.day,
-      entry.time.hour,
-      entry.time.minute,
-    );
-    if (scheduled.isAfter(now)) {
-      return _NextPrayer(name: entry.name, scheduledTime: scheduled);
-    }
-  }
-  return null;
-}
 
-class _NextPrayer {
-  const _NextPrayer({required this.name, required this.scheduledTime});
-
-  final String name;
-  final DateTime scheduledTime;
-}
 
 // ─── Amal summary ─────────────────────────────────────────────────────────────
 

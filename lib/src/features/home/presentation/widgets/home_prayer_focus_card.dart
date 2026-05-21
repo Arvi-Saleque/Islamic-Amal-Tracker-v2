@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/presentation/prayer_times_card.dart';
 import '../models/home_dashboard_data.dart';
@@ -19,7 +21,7 @@ class HomePrayerFocusCard extends ConsumerWidget {
       onRetry: () {
         final today = AppDateUtils.dateOnly(DateTime.now());
         ref.invalidate(prayerTimesProvider(today));
-        ref.invalidate(homePrayerHeroProvider);
+        ref.read(homePrayerHeroProvider.notifier).forceLocationFetch();
       },
     );
   }
@@ -63,7 +65,7 @@ class _DarkPrayerCard extends StatelessWidget {
                     child: _HeroMessagePanel(state: state, onRetry: onRetry),
                   ),
                   const SizedBox(width: 14),
-                  const _ForbiddenTimesInsidePrayerCard(),
+                  _ForbiddenTimesInsidePrayerCard(state: state),
                 ],
               ),
               if (summary.prayers.isNotEmpty) ...[
@@ -71,6 +73,7 @@ class _DarkPrayerCard extends StatelessWidget {
                 _PrayerChipsRow(
                   prayers: summary.prayers,
                   nextPrayerName: state.nextPrayerName,
+                  times: state.times,
                 ),
               ],
             ],
@@ -92,12 +95,15 @@ class _HeroMessagePanel extends StatelessWidget {
     return switch (state.status) {
       HomePrayerHeroStatus.notConfigured => const _SetupPrompt(),
       HomePrayerHeroStatus.loading => const _PrayerTimesLoadingPanel(),
-      HomePrayerHeroStatus.ready => _NextPrayerPanel(
-          prayerName: state.nextPrayerName!,
-          scheduledTime: state.nextPrayerTime!,
+      HomePrayerHeroStatus.ready => _NextPrayerPanel(state: state),
+      HomePrayerHeroStatus.error => _PrayerTimesErrorPanel(
+          errorMessage: state.locationError,
+          onRetry: onRetry,
         ),
-      HomePrayerHeroStatus.error => _PrayerTimesErrorPanel(onRetry: onRetry),
       HomePrayerHeroStatus.noMoreToday => const _NoMorePrayersPanel(),
+      HomePrayerHeroStatus.locationDisabled => _LocationDisabledPanel(onRetry: onRetry),
+      HomePrayerHeroStatus.permissionDenied => _PermissionDeniedPanel(onRetry: onRetry),
+      HomePrayerHeroStatus.noInternet => _NoInternetPanel(onRetry: onRetry),
     };
   }
 }
@@ -132,19 +138,18 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
 }
 
 class _NextPrayerPanel extends StatelessWidget {
-  const _NextPrayerPanel({
-    required this.prayerName,
-    required this.scheduledTime,
-  });
+  const _NextPrayerPanel({required this.state});
 
-  final String prayerName;
-  final DateTime scheduledTime;
+  final HomePrayerHeroState state;
 
   @override
   Widget build(BuildContext context) {
+    final prayerName = state.nextPrayerName ?? 'Fajr';
+    final scheduledTime = state.nextPrayerTime ?? DateTime.now();
     final countdownStr = _formatCountdown(scheduledTime);
-    final currentPrayer = _getCurrentPrayerName(prayerName);
-    final currentRange = _getCurrentPrayerTimeRange(currentPrayer);
+
+    final currentPrayer = state.currentPrayerName ?? 'Isha';
+    final currentRange = state.currentPrayerRange ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,13 +167,17 @@ class _NextPrayerPanel extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              currentPrayer,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: 32,
-                height: 1.1,
+            Flexible(
+              child: Text(
+                currentPrayer,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 24,
+                  height: 1.1,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: 6),
@@ -179,15 +188,16 @@ class _NextPrayerPanel extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          currentRange,
-          style: const TextStyle(
-            color: Color(0xFFE4B007),
-            fontWeight: FontWeight.w700,
-            fontSize: 12.5,
+        const SizedBox(height: 4),
+        if (currentRange.isNotEmpty)
+          Text(
+            currentRange,
+            style: const TextStyle(
+              color: Color(0xFFE4B007),
+              fontWeight: FontWeight.w700,
+              fontSize: 12.5,
+            ),
           ),
-        ),
         const SizedBox(height: 14),
         // Countdown Pill
         Container(
@@ -234,8 +244,9 @@ class _NextPrayerPanel extends StatelessWidget {
 }
 
 class _PrayerTimesErrorPanel extends StatelessWidget {
-  const _PrayerTimesErrorPanel({required this.onRetry});
+  const _PrayerTimesErrorPanel({this.errorMessage, required this.onRetry});
 
+  final String? errorMessage;
   final VoidCallback onRetry;
 
   @override
@@ -256,10 +267,27 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
+        if (errorMessage != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            errorMessage!,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 10.5,
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         ElevatedButton(
           onPressed: onRetry,
-          child: const Text('Retry'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFFCFAF3),
+            foregroundColor: const Color(0xFF1A3D2B),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: const Text('Retry', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
         ),
       ],
     );
@@ -290,7 +318,7 @@ class _NoMorePrayersPanel extends StatelessWidget {
         ),
         SizedBox(height: 8),
         Text(
-          'All prayers listed today',
+          'All prayers completed today',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w700,
@@ -337,8 +365,193 @@ class _SetupPrompt extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFFCFAF3),
             foregroundColor: const Color(0xFF1A3D2B),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text('Set location'),
+          child: const Text('Set location', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
+  }
+}
+
+class _LocationDisabledPanel extends StatelessWidget {
+  const _LocationDisabledPanel({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.location_off_outlined,
+          color: Colors.white70,
+          size: 24,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Location services disabled',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Please turn on device location (GPS) and retry.',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 10.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFCFAF3),
+                foregroundColor: const Color(0xFF1A3D2B),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Retry GPS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: () => Geolocator.openLocationSettings(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white30),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Open Settings', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _PermissionDeniedPanel extends StatelessWidget {
+  const _PermissionDeniedPanel({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.no_accounts_outlined,
+          color: Colors.white70,
+          size: 24,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Location permission off',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Allow location permission to view dynamic prayer times.',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 10.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            ElevatedButton(
+              onPressed: () async {
+                final permission = await Geolocator.requestPermission();
+                if (permission == LocationPermission.whileInUse ||
+                    permission == LocationPermission.always) {
+                  onRetry();
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFCFAF3),
+                foregroundColor: const Color(0xFF1A3D2B),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Grant', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: () => Geolocator.openAppSettings(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white30),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Open Settings', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NoInternetPanel extends StatelessWidget {
+  const _NoInternetPanel({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.cloud_off_outlined,
+          color: Colors.white70,
+          size: 24,
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'No internet connection',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Dynamic calculations require an active connection. Check your network.',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 10.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: onRetry,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFFCFAF3),
+            foregroundColor: const Color(0xFF1A3D2B),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: const Text('Retry Connection', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
         ),
       ],
     );
@@ -346,15 +559,55 @@ class _SetupPrompt extends StatelessWidget {
 }
 
 class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
-  const _ForbiddenTimesInsidePrayerCard();
+  const _ForbiddenTimesInsidePrayerCard({required this.state});
+
+  final HomePrayerHeroState state;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    final times = state.times;
+
+    // Fallback if timings aren't loaded yet
+    String sunriseRange = '6:02 - 6:17 AM';
+    String zawalRange = '11:55 - 12:05 PM';
+    String sunsetRange = '5:42 - 5:57 PM';
+
+    if (times != null) {
+      final d = times.date;
+
+      DateTime toDateTime(TimeOfDay tod) {
+        return DateTime(d.year, d.month, d.day, tod.hour, tod.minute);
+      }
+
+      final sunriseToday = toDateTime(times.sunrise);
+      final sunriseForbiddenEnd = sunriseToday.add(const Duration(minutes: 15));
+
+      final dhuhrToday = toDateTime(times.dhuhr);
+      final zawalStart = dhuhrToday.subtract(const Duration(minutes: 10));
+
+      final maghribToday = toDateTime(times.maghrib);
+      final sunsetForbiddenStart = maghribToday.subtract(const Duration(minutes: 15));
+
+      String formatRange(DateTime start, DateTime end) {
+        String formatT(DateTime dt) {
+          final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
+          final min = dt.minute.toString().padLeft(2, '0');
+          final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+          return '$hour:$min $ampm';
+        }
+        return '${formatT(start)} - ${formatT(end)}';
+      }
+
+      sunriseRange = formatRange(sunriseToday, sunriseForbiddenEnd);
+      zawalRange = formatRange(zawalStart, dhuhrToday);
+      sunsetRange = formatRange(sunsetForbiddenStart, maghribToday);
+    }
+
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        const Text(
           'FORBIDDEN TIMES',
           style: TextStyle(
             color: Color(0xFFE4B007),
@@ -363,23 +616,23 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         _ForbiddenTimeCardItem(
           icon: Icons.wb_twilight,
           label: 'Sunrise',
-          time: '6:02 - 6:17 AM',
+          time: sunriseRange,
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         _ForbiddenTimeCardItem(
           icon: Icons.wb_sunny_outlined,
           label: 'Zawal',
-          time: '11:55 - 12:05 PM',
+          time: zawalRange,
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         _ForbiddenTimeCardItem(
           icon: Icons.wb_twilight,
           label: 'Sunset',
-          time: '5:42 - 5:57 PM',
+          time: sunsetRange,
         ),
       ],
     );
@@ -435,10 +688,15 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
 }
 
 class _PrayerChipsRow extends StatelessWidget {
-  const _PrayerChipsRow({required this.prayers, this.nextPrayerName});
+  const _PrayerChipsRow({
+    required this.prayers,
+    this.nextPrayerName,
+    this.times,
+  });
 
   final List<HomePrayerItem> prayers;
   final String? nextPrayerName;
+  final DailyPrayerTimes? times;
 
   @override
   Widget build(BuildContext context) {
@@ -457,6 +715,7 @@ class _PrayerChipsRow extends StatelessWidget {
                       nextPrayerName != null &&
                       prayers[i].name.toLowerCase() ==
                           nextPrayerName!.toLowerCase(),
+                  times: times,
                 ),
               ),
             ],
@@ -481,10 +740,15 @@ class _PrayerDivider extends StatelessWidget {
 }
 
 class _PrayerStatusColumn extends StatelessWidget {
-  const _PrayerStatusColumn({required this.item, required this.isNext});
+  const _PrayerStatusColumn({
+    required this.item,
+    required this.isNext,
+    this.times,
+  });
 
   final HomePrayerItem item;
   final bool isNext;
+  final DailyPrayerTimes? times;
 
   @override
   Widget build(BuildContext context) {
@@ -537,14 +801,43 @@ class _PrayerStatusColumn extends StatelessWidget {
       );
     }
 
-    final timeStr = switch (item.name.toLowerCase()) {
-      'fajr' => '5:02 AM',
-      'dhuhr' => '12:05 PM',
-      'asr' => '3:45 PM',
-      'maghrib' => '6:42 PM',
-      'isha' => '8:15 PM',
-      _ => '12:00 PM',
-    };
+    String timeStr = '12:00 PM';
+    final localTimes = times;
+    if (localTimes != null) {
+      TimeOfDay? tod;
+      switch (item.name.toLowerCase()) {
+        case 'fajr':
+          tod = localTimes.fajr;
+          break;
+        case 'dhuhr':
+          tod = localTimes.dhuhr;
+          break;
+        case 'asr':
+          tod = localTimes.asr;
+          break;
+        case 'maghrib':
+          tod = localTimes.maghrib;
+          break;
+        case 'isha':
+          tod = localTimes.isha;
+          break;
+      }
+      if (tod != null) {
+        final hour = tod.hour == 0 ? 12 : (tod.hour > 12 ? tod.hour - 12 : tod.hour);
+        final min = tod.minute.toString().padLeft(2, '0');
+        final ampm = tod.hour >= 12 ? 'PM' : 'AM';
+        timeStr = '$hour:$min $ampm';
+      }
+    } else {
+      timeStr = switch (item.name.toLowerCase()) {
+        'fajr' => '5:02 AM',
+        'dhuhr' => '12:05 PM',
+        'asr' => '3:45 PM',
+        'maghrib' => '6:42 PM',
+        'isha' => '8:15 PM',
+        _ => '12:00 PM',
+      };
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -577,28 +870,6 @@ class _PrayerStatusColumn extends StatelessWidget {
       ],
     );
   }
-}
-
-String _getCurrentPrayerName(String nextPrayerName) {
-  final nameLower = nextPrayerName.toLowerCase();
-  return switch (nameLower) {
-    'dhuhr' => 'Fajr',
-    'asr' => 'Dhuhr',
-    'maghrib' => 'Asr',
-    'isha' => 'Maghrib',
-    _ => 'Isha', // if next is fajr, current is isha
-  };
-}
-
-String _getCurrentPrayerTimeRange(String currentPrayerName) {
-  return switch (currentPrayerName.toLowerCase()) {
-    'fajr' => '5:02 AM - 6:02 AM',
-    'dhuhr' => '12:05 PM - 3:45 PM',
-    'asr' => '3:45 PM - 6:42 PM',
-    'maghrib' => '6:42 PM - 8:15 PM',
-    'isha' => '8:15 PM - 5:02 AM',
-    _ => '12:05 PM - 3:45 PM',
-  };
 }
 
 String _formatCountdown(DateTime scheduledTime) {
