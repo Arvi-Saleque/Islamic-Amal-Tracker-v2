@@ -28,9 +28,7 @@ class HomeInsightCard extends ConsumerWidget {
       l10n,
     );
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: Stack(
+    return Stack(
         alignment: Alignment.centerRight,
         children: [
           // Main Container
@@ -143,8 +141,7 @@ class HomeInsightCard extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 }
 

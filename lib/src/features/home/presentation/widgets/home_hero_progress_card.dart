@@ -35,14 +35,16 @@ class HomeHeroProgressCard extends ConsumerWidget {
           width: 1,
         ),
       ),
-      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header Row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          // Header Wrap to prevent horizontal overflow on narrow screens
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               const Text(
                 "Today's Progress",
@@ -53,40 +55,52 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   letterSpacing: -0.2,
                 ),
               ),
-              const Spacer(),
-              Text(
-                "$overallPercent%",
-                style: const TextStyle(
-                  color: Color(0xFF2E2D2A),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 24,
-                  height: 1.0,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.arrow_upward_rounded,
-                    color: Color(0xFF4E7D59), // Soft green trend
-                    size: 15,
-                  ),
-                  SizedBox(width: 1),
                   Text(
-                    "12% ",
-                    style: TextStyle(
-                      color: Color(0xFF4E7D59), // Soft green trend
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
+                    "$overallPercent%",
+                    style: const TextStyle(
+                      color: Color(0xFF2E2D2A),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 24,
+                      height: 1.0,
                     ),
                   ),
-                  Text(
-                    "from yesterday",
-                    style: TextStyle(
-                      color: Color(0xFF8C8A82),
-                      fontWeight: FontWeight.w500,
-                      fontSize: 11,
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4E7D59).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.arrow_upward_rounded,
+                          color: Color(0xFF4E7D59), // Soft green trend
+                          size: 13,
+                        ),
+                        SizedBox(width: 1),
+                        Text(
+                          "12% ",
+                          style: TextStyle(
+                            color: Color(0xFF4E7D59), // Soft green trend
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          ),
+                        ),
+                        Text(
+                          "from yesterday",
+                          style: TextStyle(
+                            color: Color(0xFF8C8A82),
+                            fontWeight: FontWeight.w500,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

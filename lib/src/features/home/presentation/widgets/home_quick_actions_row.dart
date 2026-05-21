@@ -61,94 +61,88 @@ class HomeQuickActionsRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Header
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              const Text(
-                "QUICK ACCESS",
+        Row(
+          children: [
+            const Text(
+              "QUICK ACCESS",
+              style: TextStyle(
+                color: Color(0xFF8C8A82),
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: () => context.go('/settings'),
+              child: const Text(
+                "Edit",
                 style: TextStyle(
-                  color: Color(0xFF8C8A82),
+                  color: Color(0xFFD4A325), // Gold Accent
                   fontWeight: FontWeight.w800,
-                  fontSize: 11,
-                  letterSpacing: 0.6,
+                  fontSize: 12.5,
                 ),
               ),
-              const Spacer(),
-              GestureDetector(
-                onTap: () => context.go('/settings'),
-                child: const Text(
-                  "Edit",
-                  style: TextStyle(
-                    color: Color(0xFFD4A325), // Gold Accent
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 10),
 
         // Grid (2 rows, 3 columns)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              // Row 1
-              Row(
-                children: [
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[0],
-                      onTap: () => context.go(actions[0].route),
-                    ),
+        Column(
+          children: [
+            // Row 1
+            Row(
+              children: [
+                Expanded(
+                  child: _GridItem(
+                    action: actions[0],
+                    onTap: () => context.go(actions[0].route),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[1],
-                      onTap: () => context.go(actions[1].route),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _GridItem(
+                    action: actions[1],
+                    onTap: () => context.go(actions[1].route),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[2],
-                      onTap: () => context.go(actions[2].route),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _GridItem(
+                    action: actions[2],
+                    onTap: () => context.go(actions[2].route),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Row 2
-              Row(
-                children: [
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[3],
-                      onTap: () => context.go(actions[3].route),
-                    ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // Row 2
+            Row(
+              children: [
+                Expanded(
+                  child: _GridItem(
+                    action: actions[3],
+                    onTap: () => context.go(actions[3].route),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[4],
-                      onTap: () => context.go(actions[4].route),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _GridItem(
+                    action: actions[4],
+                    onTap: () => context.go(actions[4].route),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _GridItem(
-                      action: actions[5],
-                      onTap: () => context.go(actions[5].route),
-                    ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _GridItem(
+                    action: actions[5],
+                    onTap: () => context.go(actions[5].route),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ],
     );

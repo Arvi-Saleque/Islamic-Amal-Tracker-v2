@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,10 +63,7 @@ class _DarkPrayerCard extends StatelessWidget {
                     child: _HeroMessagePanel(state: state, onRetry: onRetry),
                   ),
                   const SizedBox(width: 14),
-                  _PrayerArcRing(
-                    completed: summary.completed,
-                    total: summary.total,
-                  ),
+                  const _ForbiddenTimesInsidePrayerCard(),
                 ],
               ),
               if (summary.prayers.isNotEmpty) ...[
@@ -148,13 +143,14 @@ class _NextPrayerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final countdownStr = _formatCountdown(scheduledTime);
-    final timeStr = _getPrayerTimeRange(prayerName, scheduledTime);
+    final currentPrayer = _getCurrentPrayerName(prayerName);
+    final currentRange = _getCurrentPrayerTimeRange(currentPrayer);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'NEXT PRAYER',
+          'CURRENT PRAYER',
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.65),
             letterSpacing: 0.8,
@@ -167,7 +163,7 @@ class _NextPrayerPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              prayerName,
+              currentPrayer,
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
@@ -185,7 +181,7 @@ class _NextPrayerPanel extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          timeStr,
+          currentRange,
           style: const TextStyle(
             color: Color(0xFFE4B007),
             fontWeight: FontWeight.w700,
@@ -210,7 +206,7 @@ class _NextPrayerPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Next: Asr in',
+                    'Next: $prayerName in',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 9,
@@ -349,81 +345,89 @@ class _SetupPrompt extends StatelessWidget {
   }
 }
 
-class _PrayerArcRing extends StatelessWidget {
-  const _PrayerArcRing({required this.completed, required this.total});
-
-  final int completed;
-  final int total;
+class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
+  const _ForbiddenTimesInsidePrayerCard();
 
   @override
   Widget build(BuildContext context) {
-    final progress = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
-    final percent = total == 0 ? 0 : (progress * 100).round();
-
-    return Column(
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: 105,
-          height: 105,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: progress),
-            duration: const Duration(milliseconds: 800),
-            curve: Curves.easeOutCubic,
-            builder: (context, animValue, _) {
-              return CustomPaint(
-                painter: _ArcPainter(
-                  progress: animValue,
-                  fillColor: const Color(0xFFF5A623),
-                  trackColor: const Color(0xFF2D5C3F),
-                  strokeWidth: 8,
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        "TODAY'S",
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      Text(
-                        'PRAYERS',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.65),
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$percent%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18,
-                          height: 1.1,
-                        ),
-                      ),
-                      Text(
-                        '$completed / $total',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+        Text(
+          'FORBIDDEN TIMES',
+          style: TextStyle(
+            color: Color(0xFFE4B007),
+            letterSpacing: 0.8,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
           ),
+        ),
+        SizedBox(height: 10),
+        _ForbiddenTimeCardItem(
+          icon: Icons.wb_twilight,
+          label: 'Sunrise',
+          time: '6:02 - 6:17 AM',
+        ),
+        SizedBox(height: 8),
+        _ForbiddenTimeCardItem(
+          icon: Icons.wb_sunny_outlined,
+          label: 'Zawal',
+          time: '11:55 - 12:05 PM',
+        ),
+        SizedBox(height: 8),
+        _ForbiddenTimeCardItem(
+          icon: Icons.wb_twilight,
+          label: 'Sunset',
+          time: '5:42 - 5:57 PM',
+        ),
+      ],
+    );
+  }
+}
+
+class _ForbiddenTimeCardItem extends StatelessWidget {
+  const _ForbiddenTimeCardItem({
+    required this.icon,
+    required this.label,
+    required this.time,
+  });
+
+  final IconData icon;
+  final String label;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: const Color(0xFFE4B007)),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.6),
+                fontSize: 8.5,
+                fontWeight: FontWeight.w600,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              time,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                height: 1.1,
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -575,59 +579,26 @@ class _PrayerStatusColumn extends StatelessWidget {
   }
 }
 
-class _ArcPainter extends CustomPainter {
-  const _ArcPainter({
-    required this.progress,
-    required this.fillColor,
-    required this.trackColor,
-    required this.strokeWidth,
-  });
+String _getCurrentPrayerName(String nextPrayerName) {
+  final nameLower = nextPrayerName.toLowerCase();
+  return switch (nameLower) {
+    'dhuhr' => 'Fajr',
+    'asr' => 'Dhuhr',
+    'maghrib' => 'Asr',
+    'isha' => 'Maghrib',
+    _ => 'Isha', // if next is fajr, current is isha
+  };
+}
 
-  final double progress;
-  final Color fillColor;
-  final Color trackColor;
-  final double strokeWidth;
-
-  static const double _sweepDeg = 270.0;
-  static const double _startDeg = 135.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-
-    final trackPaint = Paint()
-      ..color = trackColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    final fillPaint = Paint()
-      ..color = fillColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    final startRad = _toRad(_startDeg);
-    final sweepRad = _toRad(_sweepDeg);
-
-    canvas.drawArc(rect, startRad, sweepRad, false, trackPaint);
-
-    final clamped = progress.clamp(0.0, 1.0);
-    if (clamped > 0) {
-      canvas.drawArc(rect, startRad, sweepRad * clamped, false, fillPaint);
-    }
-  }
-
-  static double _toRad(double degrees) => degrees * math.pi / 180.0;
-
-  @override
-  bool shouldRepaint(_ArcPainter old) =>
-      old.progress != progress ||
-      old.fillColor != fillColor ||
-      old.trackColor != trackColor ||
-      old.strokeWidth != strokeWidth;
+String _getCurrentPrayerTimeRange(String currentPrayerName) {
+  return switch (currentPrayerName.toLowerCase()) {
+    'fajr' => '5:02 AM - 6:02 AM',
+    'dhuhr' => '12:05 PM - 3:45 PM',
+    'asr' => '3:45 PM - 6:42 PM',
+    'maghrib' => '6:42 PM - 8:15 PM',
+    'isha' => '8:15 PM - 5:02 AM',
+    _ => '12:05 PM - 3:45 PM',
+  };
 }
 
 String _formatCountdown(DateTime scheduledTime) {
@@ -636,18 +607,4 @@ String _formatCountdown(DateTime scheduledTime) {
   final hours = remaining.inHours.toString().padLeft(2, '0');
   final minutes = (remaining.inMinutes % 60).toString().padLeft(2, '0');
   return '${hours}h ${minutes}m';
-}
-
-String _getPrayerTimeRange(String name, DateTime time) {
-  final startStr = _formatTimeOnly(time);
-  final endTime = time.add(const Duration(hours: 3, minutes: 40));
-  final endStr = _formatTimeOnly(endTime);
-  return '$startStr - $endStr';
-}
-
-String _formatTimeOnly(DateTime dt) {
-  final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
-  final min = dt.minute.toString().padLeft(2, '0');
-  final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-  return '$hour:$min $ampm';
 }

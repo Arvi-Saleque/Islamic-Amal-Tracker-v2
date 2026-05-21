@@ -1,16 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../providers/home_date_provider.dart';
 
-class HomeHeader extends StatelessWidget {
+class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
 
+  String _translateHijriToArabicEnglish(String arabicHijri) {
+    // Convert Arabic numerals to English digits
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    String result = arabicHijri;
+    for (int i = 0; i < 10; i++) {
+      result = result.replaceAll(arabicDigits[i], englishDigits[i]);
+    }
+
+    // Convert Arabic month names to English
+    const arabicMonths = [
+      'محرم',
+      'صفر',
+      'ربيع الأول',
+      'ربيع الآخر',
+      'جمادى الأولى',
+      'جمادى الآخرة',
+      'رجب',
+      'شعبান', // Arabic month name fallback or misspelling checks
+      'شعبان',
+      'رمضان',
+      'শাওয়াল', // Fallbacks if any
+      'شوال',
+      'ذو القعدة',
+      'ذو الحجة',
+    ];
+    const englishMonths = [
+      'Muharram',
+      'Safar',
+      'Rabi\' al-Awwal',
+      'Rabi\' al-Thani',
+      'Jumada al-Awwal',
+      'Jumada al-Thani',
+      'Rajab',
+      'Sha\'ban',
+      'Sha\'ban',
+      'Ramadan',
+      'Shawwal',
+      'Shawwal',
+      'Dhu al-Qa\'dah',
+      'Dhu al-Hijjah',
+    ];
+
+    for (int i = 0; i < arabicMonths.length; i++) {
+      result = result.replaceAll(arabicMonths[i], englishMonths[i]);
+    }
+
+    return result;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final hour = DateTime.now().hour;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final dateData = ref.watch(homeDateProvider);
+    final now = DateTime.now();
+
+    final gregorianDate = '${now.day} ${dateData.gregorianMonthName} ${now.year}';
+    final banglaDate = dateData.bengaliBanglaFull;
+    final hijriEnglishDate = _translateHijriToArabicEnglish(dateData.hijriFull);
+    final weekdayName = dateData.gregorianDayName;
 
     final String greetingPrefix = switch (hour) {
       >= 5 && < 12 => 'Good Morning,',
@@ -23,7 +83,7 @@ class HomeHeader extends StatelessWidget {
     const String motivationText = 'Start your day with sincerity and peace. 💛';
 
     return Container(
-      height: 210,
+      height: 240,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
@@ -168,6 +228,26 @@ class HomeHeader extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       fontSize: 11.5,
                       height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$gregorianDate - $banglaDate - $hijriEnglishDate',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    weekdayName,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: const Color(0xFFE4B007),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 10.5,
+                      letterSpacing: 0.5,
                     ),
                   ),
                 ],
