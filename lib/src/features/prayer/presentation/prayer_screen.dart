@@ -5,7 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/utils/app_date_utils.dart';
+
 import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
@@ -16,7 +16,6 @@ import 'widgets/prayer_date_switcher.dart';
 import 'widgets/prayer_helpers.dart';
 import 'widgets/prayer_dashboard.dart';
 import 'widgets/prayer_screen_header.dart';
-import 'widgets/current_prayer_window_card.dart';
 import 'widgets/prayer_timeline_card.dart';
 import 'widgets/prayer_times_horizontal_card.dart';
 
@@ -55,7 +54,6 @@ class PrayerScreen extends ConsumerWidget {
 
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
     final timesAsync = ref.watch(prayerTimesProvider(selectedDate));
-    final isToday = AppDateUtils.isSameDate(selectedDate, DateTime.now());
 
     return PremiumPageScaffold(
       children: [
@@ -90,12 +88,6 @@ class PrayerScreen extends ConsumerWidget {
                     // Card 3: Horizontal Prayer Times Card
                     PrayerTimesHorizontalCard(date: selectedDate, times: times),
                     const SizedBox(height: AppSpacing.lg),
-
-                    // A. Hero Window Card (Only if selected date is today)
-                    if (isToday) ...[
-                      const CurrentPrayerWindowCard(),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
 
                     // B. Daily Prayer Checklist Tracker
                     bootstrap.when(

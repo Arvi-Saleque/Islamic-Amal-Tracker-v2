@@ -11,6 +11,7 @@ import '../../data/prayer_time_models.dart';
 import '../../domain/prayer_window_resolver.dart';
 import '../prayer_times_card.dart';
 import 'prayer_helpers.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 
 class PrayerTimesHorizontalCard extends ConsumerWidget {
   const PrayerTimesHorizontalCard({
@@ -159,9 +160,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
             entry: heroEntry,
             isToday: isToday,
             isActive: isToday && _isPrayerActive(heroEntry.name, activeWindow),
-            timeRange: isToday && _isPrayerActive(heroEntry.name, activeWindow)
-                ? heroState.currentPrayerRange
-                : null,
+            timeRange: _getPrayerRange(heroEntry, times, context),
           ),
 
           const SizedBox(height: 14),
@@ -176,6 +175,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       entry: otherEntries[0],
                       isToday: isToday,
                       isActive: isToday && _isPrayerActive(otherEntries[0].name, activeWindow),
+                      timeRange: _getPrayerRange(otherEntries[0], times, context),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -184,11 +184,12 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       entry: otherEntries[1],
                       isToday: isToday,
                       isActive: isToday && _isPrayerActive(otherEntries[1].name, activeWindow),
+                      timeRange: _getPrayerRange(otherEntries[1], times, context),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -196,6 +197,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       entry: otherEntries[2],
                       isToday: isToday,
                       isActive: isToday && _isPrayerActive(otherEntries[2].name, activeWindow),
+                      timeRange: _getPrayerRange(otherEntries[2], times, context),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -204,6 +206,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       entry: otherEntries[3],
                       isToday: isToday,
                       isActive: isToday && _isPrayerActive(otherEntries[3].name, activeWindow),
+                      timeRange: _getPrayerRange(otherEntries[3], times, context),
                     ),
                   ),
                 ],
@@ -213,6 +216,38 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _getPrayerRange(PrayerTimeEntry entry, DailyPrayerTimes times, BuildContext context) {
+    final localeCode = Localizations.localeOf(context).languageCode;
+    
+    DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
+    DateTime? end;
+
+    switch (entry.name) {
+      case 'fajr':
+        end = DateTime(2000, 1, 1, times.sunrise.hour, times.sunrise.minute);
+        break;
+      case 'dhuhr':
+        end = DateTime(2000, 1, 1, times.asr.hour, times.asr.minute);
+        break;
+      case 'asr':
+        end = DateTime(2000, 1, 1, times.maghrib.hour, times.maghrib.minute);
+        break;
+      case 'maghrib':
+        end = DateTime(2000, 1, 1, times.isha.hour, times.isha.minute);
+        break;
+      case 'isha':
+        end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
+        break;
+    }
+
+    if (end != null) {
+      return AppTimeFormatter.formatRange(start, end, localeCode);
+    } else {
+      final matLoc = MaterialLocalizations.of(context);
+      return matLoc.formatTimeOfDay(entry.time);
+    }
   }
 
   bool _isHero(
@@ -275,7 +310,7 @@ class _HeroPrayerCard extends StatelessWidget {
   final PrayerTimeEntry entry;
   final bool isToday;
   final bool isActive;
-  final String? timeRange;
+  final String timeRange;
 
   @override
   Widget build(BuildContext context) {
@@ -285,8 +320,6 @@ class _HeroPrayerCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final name = prayerNameLabel(l10n, entry.name);
-    final materialLocalizations = MaterialLocalizations.of(context);
-    final timeStr = materialLocalizations.formatTimeOfDay(entry.time);
 
     // Active or fallback colors
     final List<Color> gradientColors = isActive
@@ -436,72 +469,22 @@ class _HeroPrayerCard extends StatelessWidget {
                     const SizedBox(height: 4),
 
                     // Time range/duration
-                    if (isToday && isActive && timeRange != null)
-                      Text(
-                        timeRange!,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: subtitleColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    else
-                      Text(
-                        l10n.today,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: subtitleColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Text(
+                      timeRange,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: subtitleColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
+                    ),
                   ],
                 ),
-              ),
-
-              // Large starting time display
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _getFormattedTimeOnly(timeStr),
-                    style: textTheme.headlineLarge?.copyWith(
-                      color: textColor,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'serif',
-                      fontSize: 32,
-                      height: 1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _getFormattedAmPmOnly(timeStr),
-                    style: textTheme.labelSmall?.copyWith(
-                      color: subtitleColor,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
         ],
       ),
     );
-  }
-
-  String _getFormattedTimeOnly(String fullTimeStr) {
-    final parts = fullTimeStr.split(RegExp(r'\s+'));
-    if (parts.isNotEmpty) return parts[0];
-    return fullTimeStr;
-  }
-
-  String _getFormattedAmPmOnly(String fullTimeStr) {
-    final parts = fullTimeStr.split(RegExp(r'\s+'));
-    if (parts.length > 1) return parts.sublist(1).join(' ');
-    return "";
   }
 
   IconData _iconForPrayer(String prayerName) {
@@ -521,11 +504,13 @@ class _GridPrayerCard extends StatelessWidget {
     required this.entry,
     required this.isToday,
     required this.isActive,
+    required this.timeRange,
   });
 
   final PrayerTimeEntry entry;
   final bool isToday;
   final bool isActive;
+  final String timeRange;
 
   @override
   Widget build(BuildContext context) {
@@ -535,8 +520,6 @@ class _GridPrayerCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final name = prayerNameLabel(l10n, entry.name);
-    final materialLocalizations = MaterialLocalizations.of(context);
-    final timeStr = materialLocalizations.formatTimeOfDay(entry.time);
 
     // Grid card colors
     final cardBg = isActive
@@ -614,7 +597,7 @@ class _GridPrayerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  timeStr,
+                  timeRange,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.labelSmall?.copyWith(
