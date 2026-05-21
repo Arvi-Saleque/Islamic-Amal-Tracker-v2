@@ -52,7 +52,7 @@ class ThemeController extends Notifier<AppThemePreset> {
   AppThemePreset build() {
     ref.onDispose(() => _disposed = true);
     unawaited(_loadSavedTheme());
-    return AppThemePreset.minimalWhite;
+    return AppThemePreset.iamLight;
   }
 
   void selectTheme(AppThemePreset preset) {
