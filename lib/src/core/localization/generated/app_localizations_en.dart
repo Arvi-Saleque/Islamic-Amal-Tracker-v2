@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayer => 'Prayer';
 
   @override
+  String get prayerHeaderSubtitle => 'Track your daily salah with consistency';
+
+  @override
   String get amal => 'Amal';
 
   @override

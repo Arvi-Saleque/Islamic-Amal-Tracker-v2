@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_prayer_date_controller.dart';
 import 'prayer_helpers.dart';
 
@@ -15,19 +16,189 @@ class PrayerDateSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final isToday = AppDateUtils.isSameDate(date, DateTime.now());
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return PremiumDateSwitcher(
-      label: isToday ? l10n.today : shortPrayerDate(date),
-      sublabel: longPrayerDate(context, date),
-      previousTooltip: l10n.previousDay,
-      nextTooltip: l10n.nextDay,
-      onPrevious: () =>
-          ref.read(selectedPrayerDateProvider.notifier).previousDay(),
-      onNext: () => ref.read(selectedPrayerDateProvider.notifier).nextDay(),
-      showTodayButton: !isToday,
-      todayLabel: l10n.goToToday,
-      onToday: () => ref.read(selectedPrayerDateProvider.notifier).today(),
+    final isToday = AppDateUtils.isSameDate(date, DateTime.now());
+    final isBangla = Localizations.localeOf(context).languageCode == 'bn';
+
+    // Label: "Today" or the localized weekday name
+    final String dayLabel = isToday
+        ? l10n.today
+        : isBangla
+            ? DateFormat.EEEE('bn').format(date)
+            : DateFormat.EEEE('en').format(date);
+
+    // Sublabel: Long formatted date
+    final String fullDateLabel = longPrayerDate(context, date);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.lg,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? tokens.cardBackground : const Color(0xFFFCFAF5),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+        border: Border.all(
+          color: isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4),
+          width: 1.0,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              // Left Chevron Circular Button
+              _ChevronButton(
+                icon: Icons.chevron_left_rounded,
+                onPressed: () => ref.read(selectedPrayerDateProvider.notifier).previousDay(),
+              ),
+
+              // Center Date Labels
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      dayLabel,
+                      style: textTheme.headlineMedium?.copyWith(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'serif',
+                        fontSize: 22,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      fullDateLabel,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Right Chevron Circular Button
+              _ChevronButton(
+                icon: Icons.chevron_right_rounded,
+                onPressed: () => ref.read(selectedPrayerDateProvider.notifier).nextDay(),
+              ),
+            ],
+          ),
+
+          if (!isToday) ...[
+            const SizedBox(height: AppSpacing.md + 2),
+
+            // "Go to Today" Pill Button at the bottom center
+            GestureDetector(
+              onTap: () => ref.read(selectedPrayerDateProvider.notifier).today(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md + 4,
+                  vertical: AppSpacing.sm + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                  border: Border.all(
+                    color: isDark
+                        ? tokens.primaryAccent.withValues(alpha: 0.3)
+                        : const Color(0xFFE4B007).withValues(alpha: 0.2),
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.calendar_month_outlined,
+                      color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                      size: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.goToToday,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ChevronButton extends StatelessWidget {
+  const _ChevronButton({
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+          border: Border.all(
+            color: isDark
+                ? tokens.primaryAccent.withValues(alpha: 0.15)
+                : const Color(0xFFE4B007).withValues(alpha: 0.15),
+            width: 1.0,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          icon,
+          color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+          size: 22,
+        ),
+      ),
     );
   }
 }

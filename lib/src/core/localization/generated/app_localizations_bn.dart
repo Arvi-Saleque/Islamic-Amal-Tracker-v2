@@ -18,6 +18,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayer => 'নামাজ';
 
   @override
+  String get prayerHeaderSubtitle =>
+      'ধারাবাহিকতার সাথে আপনার প্রতিদিনের সালাত ট্র্যাক করুন';
+
+  @override
   String get amal => 'আমল';
 
   @override

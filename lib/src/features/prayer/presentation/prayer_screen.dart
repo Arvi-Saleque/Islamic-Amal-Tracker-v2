@@ -18,6 +18,7 @@ import 'widgets/prayer_dashboard.dart';
 import 'widgets/prayer_screen_header.dart';
 import 'widgets/current_prayer_window_card.dart';
 import 'widgets/prayer_timeline_card.dart';
+import 'widgets/prayer_times_horizontal_card.dart';
 
 final prayerScreenBootstrapProvider = FutureProvider.family<void, DateTime>((
   ref,
@@ -86,6 +87,10 @@ class PrayerScreen extends ConsumerWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Card 3: Horizontal Prayer Times Card
+                    PrayerTimesHorizontalCard(date: selectedDate, times: times),
+                    const SizedBox(height: AppSpacing.lg),
+
                     // A. Hero Window Card (Only if selected date is today)
                     if (isToday) ...[
                       const CurrentPrayerWindowCard(),

@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Prayer'**
   String get prayer;
 
+  /// No description provided for @prayerHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your daily salah with consistency'**
+  String get prayerHeaderSubtitle;
+
   /// No description provided for @amal.
   ///
   /// In en, this message translates to:
