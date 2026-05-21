@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_window_resolver.dart';
+
+void main() {
+  group('PrayerWindowResolver', () {
+    late DailyPrayerTimes mockTimes;
+    const resolver = PrayerWindowResolver();
+    final testDate = DateTime(2026, 5, 21);
+
+    setUp(() {
+      mockTimes = DailyPrayerTimes(
+        date: testDate,
+        fajr: const TimeOfDay(hour: 4, minute: 0),     // 04:00 AM
+        sunrise: const TimeOfDay(hour: 5, minute: 15),  // 05:15 AM
+        dhuhr: const TimeOfDay(hour: 12, minute: 0),    // 12:00 PM
+        asr: const TimeOfDay(hour: 15, minute: 30),     // 03:30 PM
+        maghrib: const TimeOfDay(hour: 18, minute: 45), // 06:45 PM
+        isha: const TimeOfDay(hour: 20, minute: 0),     // 08:00 PM
+        timezone: 'Asia/Dhaka',
+        methodName: 'Muslim World League',
+      );
+    });
+
+    test('resolveWindows returns exactly the configured windows in correct order', () {
+      final windows = resolver.resolveWindows(mockTimes);
+
+      expect(windows, hasLength(13));
+      expect(windows[2].type, PrayerWindowType.fajr);
+      expect(windows[3].type, PrayerWindowType.forbiddenSunrise);
+      expect(windows[4].type, PrayerWindowType.ishraq);
+      expect(windows[5].type, PrayerWindowType.chasht);
+      expect(windows[6].type, PrayerWindowType.forbiddenZawal);
+      expect(windows[7].type, PrayerWindowType.dhuhr);
+      expect(windows[8].type, PrayerWindowType.asr);
+      expect(windows[9].type, PrayerWindowType.forbiddenSunset);
+      expect(windows[10].type, PrayerWindowType.maghrib);
+      expect(windows[11].type, PrayerWindowType.isha);
+    });
+
+    test('resolveCurrentWindow correctly resolves Fajr window', () {
+      final timeDuringFajr = DateTime(2026, 5, 21, 4, 30);
+      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringFajr);
+
+      expect(current, isNotNull);
+      expect(current!.type, PrayerWindowType.fajr);
+      expect(current.isFard, isTrue);
+      expect(current.isForbidden, isFalse);
+    });
+
+    test('resolveCurrentWindow correctly resolves Forbidden Sunrise window', () {
+      final timeDuringSunrise = DateTime(2026, 5, 21, 5, 20); // sunrise is 5:15, window goes to 5:30
+      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringSunrise);
+
+      expect(current, isNotNull);
+      expect(current!.type, PrayerWindowType.forbiddenSunrise);
+      expect(current.isFard, isFalse);
+      expect(current.isForbidden, isTrue);
+    });
+
+    test('resolveCurrentWindow correctly resolves Ishraq window', () {
+      final timeDuringIshraq = DateTime(2026, 5, 21, 5, 40); // sunrise 5:15, forbidden end 5:30, ishraq end 6:00
+      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringIshraq);
+
+      expect(current, isNotNull);
+      expect(current!.type, PrayerWindowType.ishraq);
+      expect(current.isFard, isFalse);
+      expect(current.isForbidden, isFalse);
+    });
+
+    test('resolveCurrentWindow correctly resolves Dhuhr window', () {
+      final timeDuringDhuhr = DateTime(2026, 5, 21, 13, 0);
+      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringDhuhr);
+
+      expect(current, isNotNull);
+      expect(current!.type, PrayerWindowType.dhuhr);
+      expect(current.isFard, isTrue);
+      expect(current.isForbidden, isFalse);
+    });
+
+    test('resolveNextFard resolves correct next fard prayer', () {
+      // 1. When time is during Fajr, next fard is Dhuhr
+      final timeDuringFajr = DateTime(2026, 5, 21, 4, 30);
+      final nextFard1 = resolver.resolveNextFard(mockTimes, timeDuringFajr);
+      expect(nextFard1!.type, PrayerWindowType.dhuhr);
+
+      // 2. When time is during Sunrise (forbidden), next fard is Dhuhr
+      final timeDuringSunrise = DateTime(2026, 5, 21, 5, 20);
+      final nextFard2 = resolver.resolveNextFard(mockTimes, timeDuringSunrise);
+      expect(nextFard2!.type, PrayerWindowType.dhuhr);
+
+      // 3. When time is during Dhuhr, next fard is Asr
+      final timeDuringDhuhr = DateTime(2026, 5, 21, 13, 0);
+      final nextFard3 = resolver.resolveNextFard(mockTimes, timeDuringDhuhr);
+      expect(nextFard3!.type, PrayerWindowType.asr);
+
+      // 4. When time is after Isha, next fard is tomorrow's Fajr
+      final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
+      final nextFard4 = resolver.resolveNextFard(mockTimes, timeAfterIsha);
+      expect(nextFard4!.type, PrayerWindowType.fajr);
+      expect(nextFard4.startTime.day, 22); // Next day
+    });
+
+    test('resolveCurrentWindow returns null if time is out of bounds', () {
+      final outOfBoundsTime = DateTime(2026, 5, 20, 12, 0);
+      final current = resolver.resolveCurrentWindow(mockTimes, outOfBoundsTime);
+      expect(current, isNull);
+    });
+
+    test('resolveForbiddenWindows returns correct forbidden windows in record', () {
+      final (:sunrise, :zawal, :sunset) = resolver.resolveForbiddenWindows(mockTimes);
+      expect(sunrise.type, PrayerWindowType.forbiddenSunrise);
+      expect(zawal.type, PrayerWindowType.forbiddenZawal);
+      expect(sunset.type, PrayerWindowType.forbiddenSunset);
+    });
+
+    test('resolveNextFard and Tahajjud resolves using actual tomorrowTimes if provided', () {
+      final tomorrowTimes = DailyPrayerTimes(
+        date: testDate.add(const Duration(days: 1)),
+        fajr: const TimeOfDay(hour: 3, minute: 45),     // 03:45 AM tomorrow (different from today's 04:00 AM)
+        sunrise: const TimeOfDay(hour: 5, minute: 10),  // 05:10 AM tomorrow
+        dhuhr: const TimeOfDay(hour: 12, minute: 1),
+        asr: const TimeOfDay(hour: 15, minute: 31),
+        maghrib: const TimeOfDay(hour: 18, minute: 46),
+        isha: const TimeOfDay(hour: 20, minute: 5),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Muslim World League',
+      );
+
+      // 1. After Isha, next fard should be tomorrow's Fajr at 03:45 AM
+      final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
+      final nextFard = resolver.resolveNextFard(mockTimes, timeAfterIsha, tomorrowTimes);
+      expect(nextFard, isNotNull);
+      expect(nextFard!.type, PrayerWindowType.fajr);
+      expect(nextFard.startTime, DateTime(2026, 5, 22, 3, 45));
+      expect(nextFard.endTime, DateTime(2026, 5, 22, 5, 10));
+
+      // 2. Tahajjud window (after Isha today) should calculate its end time based on tomorrow's Fajr
+      final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
+      final tahajjudBestToday = windows.lastWhere((w) => w.type == PrayerWindowType.tahajjudBest);
+      expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
+    });
+  });
+}

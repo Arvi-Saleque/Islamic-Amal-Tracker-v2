@@ -1,59 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+
 class HomeQuickActionsRow extends StatelessWidget {
   const HomeQuickActionsRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const actions = [
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    final actions = [
       _QuickGridAction(
         icon: Icons.volunteer_activism_rounded, // Dua hands representation
-        label: "Dua",
-        subtitle: "Daily supplications",
+        label: l10n.homeDuaTitle,
+        subtitle: l10n.homeQuickActionDuaSubtitle,
         route: '/dua',
-        badgeColor: Color(0xFFE8E0F5), // Soft elegant purple
-        iconColor: Color(0xFF8E63CF), // Deep premium purple
+        badgeColor: tokens.duaAccent.withValues(alpha: 0.12),
+        iconColor: tokens.duaAccent,
       ),
       _QuickGridAction(
         icon: Icons.edit_note_rounded, // Pen and paper
-        label: "Reflection",
-        subtitle: "Write thoughts",
+        label: l10n.homeReflectionTitle,
+        subtitle: l10n.homeQuickActionReflectionSubtitle,
         route: '/reflection',
-        badgeColor: Color(0xFFDCEAF9), // Soft blue
-        iconColor: Color(0xFF4A7CBD), // Deep blue
+        badgeColor: tokens.reflectionAccent.withValues(alpha: 0.12),
+        iconColor: tokens.reflectionAccent,
       ),
       _QuickGridAction(
         icon: Icons.description_outlined, // Report sheet
-        label: "Report",
-        subtitle: "Weekly & monthly",
+        label: l10n.homeReportsTitle,
+        subtitle: l10n.homeQuickActionReportsSubtitle,
         route: '/reports',
-        badgeColor: Color(0xFFFDECDA), // Soft orange
-        iconColor: Color(0xFFDF802E), // Deep orange
+        badgeColor: tokens.reportsAccent.withValues(alpha: 0.12),
+        iconColor: tokens.reportsAccent,
       ),
       _QuickGridAction(
         icon: Icons.bar_chart_rounded, // Bar chart stats
-        label: "Stats",
-        subtitle: "Track progress",
+        label: l10n.homeStatsShortcut,
+        subtitle: l10n.homeQuickActionStatsSubtitle,
         route: '/stats',
-        badgeColor: Color(0xFFE2F4E9), // Soft green
-        iconColor: Color(0xFF4E9E6D), // Deep green
+        badgeColor: tokens.prayerAccent.withValues(alpha: 0.12),
+        iconColor: tokens.prayerAccent,
       ),
       _QuickGridAction(
         icon: Icons.notifications_active_outlined, // Alarm bell
-        label: "Reminder",
-        subtitle: "Never miss habits",
+        label: l10n.homeRemindersTitle,
+        subtitle: l10n.homeQuickActionRemindersSubtitle,
         route: '/reminders',
-        badgeColor: Color(0xFFFEE2DF), // Soft coral/red
-        iconColor: Color(0xFFE65C4B), // Deep red/coral
+        badgeColor: tokens.dangerColor.withValues(alpha: 0.12),
+        iconColor: tokens.dangerColor,
       ),
       _QuickGridAction(
         icon: Icons.calendar_today_outlined, // Calendar routine
-        label: "Routine",
-        subtitle: "Plan your day",
+        label: l10n.routines,
+        subtitle: l10n.homeQuickActionRoutinesSubtitle,
         route: '/routines',
-        badgeColor: Color(0xFFE1F5F4), // Soft teal
-        iconColor: Color(0xFF38A39C), // Deep teal
+        badgeColor: tokens.successColor.withValues(alpha: 0.12),
+        iconColor: tokens.successColor,
       ),
     ];
 
@@ -63,10 +69,10 @@ class HomeQuickActionsRow extends StatelessWidget {
         // Header
         Row(
           children: [
-            const Text(
-              "QUICK ACCESS",
+            Text(
+              l10n.homeQuickActionsTitle.toUpperCase(),
               style: TextStyle(
-                color: Color(0xFF8C8A82),
+                color: tokens.textMuted,
                 fontWeight: FontWeight.w800,
                 fontSize: 11,
                 letterSpacing: 0.6,
@@ -75,10 +81,10 @@ class HomeQuickActionsRow extends StatelessWidget {
             const Spacer(),
             GestureDetector(
               onTap: () => context.go('/settings'),
-              child: const Text(
-                "Edit",
+              child: Text(
+                l10n.edit,
                 style: TextStyle(
-                  color: Color(0xFFD4A325), // Gold Accent
+                  color: tokens.primaryAccent, // Gold/Primary Accent
                   fontWeight: FontWeight.w800,
                   fontSize: 12.5,
                 ),
@@ -175,6 +181,8 @@ class _GridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -182,17 +190,17 @@ class _GridItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFFFCFAF3), // Premium soft card ivory
+            color: tokens.cardBackground, // Premium soft card background
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFE6E3DA), // Soft border
+              color: tokens.borderColor, // Soft border
               width: 1,
             ),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color(0x05000000),
+                color: tokens.shadowColor.withValues(alpha: 0.05),
                 blurRadius: 4,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -224,8 +232,8 @@ class _GridItem extends StatelessWidget {
                   children: [
                     Text(
                       action.label,
-                      style: const TextStyle(
-                        color: Color(0xFF2E2D2A),
+                      style: TextStyle(
+                        color: tokens.textPrimary,
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
                         height: 1.1,
@@ -236,8 +244,8 @@ class _GridItem extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       action.subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF8C8A82),
+                      style: TextStyle(
+                        color: tokens.textMuted,
                         fontWeight: FontWeight.w500,
                         fontSize: 9.5,
                         height: 1.1,
@@ -255,3 +263,4 @@ class _GridItem extends StatelessWidget {
     );
   }
 }
+

@@ -62,3 +62,32 @@ class PrayerLogs extends Table {
   @override
   List<String> get customConstraints => ['UNIQUE(prayer_date, prayer_name)'];
 }
+
+class PrayerTimeCaches extends Table {
+  DateTimeColumn get date => dateTime()();
+  RealColumn get latitude => real()();
+  RealColumn get longitude => real()();
+  TextColumn get calculationMethod => text()();
+  TextColumn get madhab => text()();
+  TextColumn get highLatitudeRule => text()();
+  TextColumn get timezone => text()();
+
+  TextColumn get methodName => text()();
+  TextColumn get fajr => text()();
+  TextColumn get sunrise => text()();
+  TextColumn get dhuhr => text()();
+  TextColumn get asr => text()();
+  TextColumn get maghrib => text()();
+  TextColumn get isha => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {
+        date,
+        latitude,
+        longitude,
+        calculationMethod,
+        madhab,
+        highLatitudeRule,
+      };
+}
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
 import '../models/home_dashboard_data.dart';
 import '../providers/home_dashboard_provider.dart';
 import '../providers/home_insight_provider.dart';
@@ -13,6 +14,7 @@ class HomeInsightCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
@@ -29,119 +31,119 @@ class HomeInsightCard extends ConsumerWidget {
     );
 
     return Stack(
-        alignment: Alignment.centerRight,
-        children: [
-          // Main Container
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFFCFAF3), // Premium soft card ivory
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFE6E3DA), // Soft warm border
-                width: 1,
+      alignment: Alignment.centerRight,
+      children: [
+        // Main Container
+        Container(
+          decoration: BoxDecoration(
+            color: tokens.cardBackground, // Premium soft card ivory
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: tokens.borderColor, // Soft warm border
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
               ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x05000000),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Stack(
+              children: [
+                // Beautiful Custom Painted Botanical Leaves on the right side
+                Positioned(
+                  right: 8,
+                  bottom: 0,
+                  top: 0,
+                  width: 72,
+                  child: CustomPaint(
+                    painter: _BotanicalLeavesPainter(
+                      color: tokens.prayerAccent, // Soft green leaf color
+                    ),
+                  ),
+                ),
+
+                // Left Gold Stripe Accent
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 4.5,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: tokens.primaryAccent, // Solid Gold/Primary Accent
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        bottomLeft: Radius.circular(20),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Content Row
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 68, 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Circular Quote Chip
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: tokens.primaryAccent.withValues(alpha: 0.12), // Soft gold/cream circle
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.format_quote_rounded,
+                          color: tokens.primaryAccent, // Gold/Primary Accent
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+
+                      // Text Column
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.homeInsightTitle.toUpperCase(),
+                              style: TextStyle(
+                                color: tokens.primaryAccent, // Gold Title
+                                fontWeight: FontWeight.w800,
+                                fontSize: 10.5,
+                                letterSpacing: 0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              insightText,
+                              style: TextStyle(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Stack(
-                children: [
-                  // Beautiful Custom Painted Botanical Leaves on the right side
-                  const Positioned(
-                    right: 8,
-                    bottom: 0,
-                    top: 0,
-                    width: 72,
-                    child: CustomPaint(
-                      painter: _BotanicalLeavesPainter(
-                        color: Color(0xFF4E7D59), // Soft green leaf color
-                      ),
-                    ),
-                  ),
-
-                  // Left Gold Stripe Accent
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 4.5,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD4A325), // Solid Gold Accent
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(20),
-                          bottomLeft: Radius.circular(20),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Content Row
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 68, 16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Circular Quote Chip
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFAF3E0), // Soft gold/cream circle
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.format_quote_rounded,
-                            color: Color(0xFFD4A325), // Gold Accent
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-
-                        // Text Column
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                "DAILY INSIGHT",
-                                style: TextStyle(
-                                  color: Color(0xFFC5952B), // Gold Title
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 10.5,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                insightText,
-                                style: const TextStyle(
-                                  color: Color(0xFF2E2D2A),
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13.5,
-                                  height: 1.35,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
   }
 }
 

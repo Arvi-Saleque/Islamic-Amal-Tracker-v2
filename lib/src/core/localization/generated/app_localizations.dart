@@ -3870,6 +3870,12 @@ abstract class AppLocalizations {
   /// **'Set up Prayer, Amal, or Dhikr to see your daily progress.'**
   String get homeProgressNoTargets;
 
+  /// No description provided for @homeProgressFromYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'from yesterday'**
+  String get homeProgressFromYesterday;
+
   /// No description provided for @homePriorityTodayTitle.
   ///
   /// In en, this message translates to:
@@ -4025,6 +4031,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in {minutes}m'**
   String homeCountdownMinutes(int minutes);
+
+  /// No description provided for @homeCountdownCompactHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String homeCountdownCompactHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @homeCountdownCompactMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String homeCountdownCompactMinutes(int minutes);
 
   /// No description provided for @homePrayersRemainingInsight.
   ///
@@ -4703,6 +4721,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 reminder active today} other{{count} reminders active today}}'**
   String remindersActiveToday(int count);
+
+  /// No description provided for @prayerWindowTahajjudBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud (Best Time)'**
+  String get prayerWindowTahajjudBest;
+
+  /// No description provided for @prayerWindowTahajjudNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud / Night'**
+  String get prayerWindowTahajjudNight;
+
+  /// No description provided for @prayerWindowForbiddenSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden Sunrise'**
+  String get prayerWindowForbiddenSunrise;
+
+  /// No description provided for @prayerWindowIshraq.
+  ///
+  /// In en, this message translates to:
+  /// **'Ishraq / Nafl'**
+  String get prayerWindowIshraq;
+
+  /// No description provided for @prayerWindowChasht.
+  ///
+  /// In en, this message translates to:
+  /// **'Chasht / Duha'**
+  String get prayerWindowChasht;
+
+  /// No description provided for @prayerWindowForbiddenZawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden Zawal'**
+  String get prayerWindowForbiddenZawal;
+
+  /// No description provided for @prayerWindowForbiddenSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden Sunset'**
+  String get prayerWindowForbiddenSunset;
+
+  /// No description provided for @prayerForbiddenSunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get prayerForbiddenSunrise;
+
+  /// No description provided for @prayerForbiddenZawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Zawal'**
+  String get prayerForbiddenZawal;
+
+  /// No description provided for @prayerForbiddenSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get prayerForbiddenSunset;
+
+  /// No description provided for @prayerForbiddenTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FORBIDDEN TIMES'**
+  String get prayerForbiddenTimesTitle;
+
+  /// No description provided for @prayerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'NOW'**
+  String get prayerNow;
+
+  /// No description provided for @prayerNextIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {prayerName} in'**
+  String prayerNextIn(Object prayerName);
+
+  /// No description provided for @homeDefaultDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Believer'**
+  String get homeDefaultDisplayName;
+
+  /// No description provided for @homeQuickActionDuaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily supplications'**
+  String get homeQuickActionDuaSubtitle;
+
+  /// No description provided for @homeQuickActionReflectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write thoughts'**
+  String get homeQuickActionReflectionSubtitle;
+
+  /// No description provided for @homeQuickActionReportsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly & monthly'**
+  String get homeQuickActionReportsSubtitle;
+
+  /// No description provided for @homeQuickActionStatsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track progress'**
+  String get homeQuickActionStatsSubtitle;
+
+  /// No description provided for @homeQuickActionRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Never miss habits'**
+  String get homeQuickActionRemindersSubtitle;
+
+  /// No description provided for @homeQuickActionRoutinesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your day'**
+  String get homeQuickActionRoutinesSubtitle;
+
+  /// No description provided for @homePrayerTimesLocationGPSPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Please turn on device location (GPS) and retry.'**
+  String get homePrayerTimesLocationGPSPrompt;
+
+  /// No description provided for @homePrayerTimesGPSRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry GPS'**
+  String get homePrayerTimesGPSRetry;
+
+  /// No description provided for @homePrayerTimesOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get homePrayerTimesOpenSettings;
+
+  /// No description provided for @homePrayerTimesPermissionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location permission to view dynamic prayer times.'**
+  String get homePrayerTimesPermissionPrompt;
+
+  /// No description provided for @homePrayerTimesPermissionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
+  String get homePrayerTimesPermissionGrant;
+
+  /// No description provided for @homePrayerTimesNoInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get homePrayerTimesNoInternetTitle;
+
+  /// No description provided for @homePrayerTimesNoInternetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic calculations require an active connection. Check your network.'**
+  String get homePrayerTimesNoInternetSubtitle;
+
+  /// No description provided for @homePrayerTimesNoInternetRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Connection'**
+  String get homePrayerTimesNoInternetRetry;
+
+  /// No description provided for @homePrayerTimesOfflineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · using saved prayer times'**
+  String get homePrayerTimesOfflineSaved;
+
+  /// No description provided for @homePrayerTimesOfflineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times unavailable offline'**
+  String get homePrayerTimesOfflineUnavailable;
+
+  /// No description provided for @homePrayerTimesOfflineSettingsChangeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet required to update prayer times for this location/method.'**
+  String get homePrayerTimesOfflineSettingsChangeRequired;
+
+  /// No description provided for @homePrayerTimesUpdateLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Location'**
+  String get homePrayerTimesUpdateLocation;
 }
 
 class _AppLocalizationsDelegate

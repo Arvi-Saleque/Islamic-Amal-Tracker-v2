@@ -2156,6 +2156,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up Prayer, Amal, or Dhikr to see your daily progress.';
 
   @override
+  String get homeProgressFromYesterday => 'from yesterday';
+
+  @override
   String get homePriorityTodayTitle => 'Priority Today';
 
   @override
@@ -2284,6 +2287,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String homeCountdownMinutes(int minutes) {
     return 'in ${minutes}m';
+  }
+
+  @override
+  String homeCountdownCompactHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String homeCountdownCompactMinutes(int minutes) {
+    return '${minutes}m';
   }
 
   @override
@@ -2657,4 +2670,108 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get prayerWindowTahajjudBest => 'Tahajjud (Best Time)';
+
+  @override
+  String get prayerWindowTahajjudNight => 'Tahajjud / Night';
+
+  @override
+  String get prayerWindowForbiddenSunrise => 'Forbidden Sunrise';
+
+  @override
+  String get prayerWindowIshraq => 'Ishraq / Nafl';
+
+  @override
+  String get prayerWindowChasht => 'Chasht / Duha';
+
+  @override
+  String get prayerWindowForbiddenZawal => 'Forbidden Zawal';
+
+  @override
+  String get prayerWindowForbiddenSunset => 'Forbidden Sunset';
+
+  @override
+  String get prayerForbiddenSunrise => 'Sunrise';
+
+  @override
+  String get prayerForbiddenZawal => 'Zawal';
+
+  @override
+  String get prayerForbiddenSunset => 'Sunset';
+
+  @override
+  String get prayerForbiddenTimesTitle => 'FORBIDDEN TIMES';
+
+  @override
+  String get prayerNow => 'NOW';
+
+  @override
+  String prayerNextIn(Object prayerName) {
+    return 'Next: $prayerName in';
+  }
+
+  @override
+  String get homeDefaultDisplayName => 'Believer';
+
+  @override
+  String get homeQuickActionDuaSubtitle => 'Daily supplications';
+
+  @override
+  String get homeQuickActionReflectionSubtitle => 'Write thoughts';
+
+  @override
+  String get homeQuickActionReportsSubtitle => 'Weekly & monthly';
+
+  @override
+  String get homeQuickActionStatsSubtitle => 'Track progress';
+
+  @override
+  String get homeQuickActionRemindersSubtitle => 'Never miss habits';
+
+  @override
+  String get homeQuickActionRoutinesSubtitle => 'Plan your day';
+
+  @override
+  String get homePrayerTimesLocationGPSPrompt =>
+      'Please turn on device location (GPS) and retry.';
+
+  @override
+  String get homePrayerTimesGPSRetry => 'Retry GPS';
+
+  @override
+  String get homePrayerTimesOpenSettings => 'Open Settings';
+
+  @override
+  String get homePrayerTimesPermissionPrompt =>
+      'Allow location permission to view dynamic prayer times.';
+
+  @override
+  String get homePrayerTimesPermissionGrant => 'Grant';
+
+  @override
+  String get homePrayerTimesNoInternetTitle => 'No internet connection';
+
+  @override
+  String get homePrayerTimesNoInternetSubtitle =>
+      'Dynamic calculations require an active connection. Check your network.';
+
+  @override
+  String get homePrayerTimesNoInternetRetry => 'Retry Connection';
+
+  @override
+  String get homePrayerTimesOfflineSaved =>
+      'Offline · using saved prayer times';
+
+  @override
+  String get homePrayerTimesOfflineUnavailable =>
+      'Prayer times unavailable offline';
+
+  @override
+  String get homePrayerTimesOfflineSettingsChangeRequired =>
+      'Internet required to update prayer times for this location/method.';
+
+  @override
+  String get homePrayerTimesUpdateLocation => 'Update Location';
 }

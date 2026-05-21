@@ -2103,6 +2103,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।';
 
   @override
+  String get homeProgressFromYesterday => 'গতকাল থেকে';
+
+  @override
   String get homePriorityTodayTitle => 'আজকের অগ্রাধিকার';
 
   @override
@@ -2230,6 +2233,16 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String homeCountdownMinutes(int minutes) {
     return '$minutes মিনিটে';
+  }
+
+  @override
+  String homeCountdownCompactHoursMinutes(int hours, int minutes) {
+    return '$hours ঘণ্টা $minutes মিনিট';
+  }
+
+  @override
+  String homeCountdownCompactMinutes(int minutes) {
+    return '$minutes মিনিট';
   }
 
   @override
@@ -2607,4 +2620,108 @@ class AppLocalizationsBn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get prayerWindowTahajjudBest => 'তাহাজ্জুদ (সেরা সময়)';
+
+  @override
+  String get prayerWindowTahajjudNight => 'তাহাজ্জুদ / রাত';
+
+  @override
+  String get prayerWindowForbiddenSunrise => 'নিষিদ্ধ সূর্যোদয়';
+
+  @override
+  String get prayerWindowIshraq => 'ইশরাক / নফল';
+
+  @override
+  String get prayerWindowChasht => 'চাশত / দুহা';
+
+  @override
+  String get prayerWindowForbiddenZawal => 'নিষিদ্ধ জাওয়াল';
+
+  @override
+  String get prayerWindowForbiddenSunset => 'নিষিদ্ধ সূর্যাস্ত';
+
+  @override
+  String get prayerForbiddenSunrise => 'সূর্যোদয়';
+
+  @override
+  String get prayerForbiddenZawal => 'জাওয়াল';
+
+  @override
+  String get prayerForbiddenSunset => 'সূর্যাস্ত';
+
+  @override
+  String get prayerForbiddenTimesTitle => 'নিষিদ্ধ সময়';
+
+  @override
+  String get prayerNow => 'এখন';
+
+  @override
+  String prayerNextIn(Object prayerName) {
+    return 'পরবর্তী $prayerName আর:';
+  }
+
+  @override
+  String get homeDefaultDisplayName => 'মুমিন';
+
+  @override
+  String get homeQuickActionDuaSubtitle => 'দৈনিক দোয়া';
+
+  @override
+  String get homeQuickActionReflectionSubtitle => 'চিন্তাভাবনা লিখুন';
+
+  @override
+  String get homeQuickActionReportsSubtitle => 'সাপ্তাহিক ও মাসিক';
+
+  @override
+  String get homeQuickActionStatsSubtitle => 'অগ্রগতি ট্র্যাকিং';
+
+  @override
+  String get homeQuickActionRemindersSubtitle => 'অভ্যাস মনে রাখুন';
+
+  @override
+  String get homeQuickActionRoutinesSubtitle => 'দিন পরিকল্পনা';
+
+  @override
+  String get homePrayerTimesLocationGPSPrompt =>
+      'অনুগ্রহ করে ডিভাইসের লোকেশন (জিপিএস) চালু করুন এবং আবার চেষ্টা করুন।';
+
+  @override
+  String get homePrayerTimesGPSRetry => 'জিপিএস পুনরায় চেষ্টা করুন';
+
+  @override
+  String get homePrayerTimesOpenSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get homePrayerTimesPermissionPrompt =>
+      'ডাইনামিক নামাজের সময় দেখতে লোকেশন পারমিশন দিন।';
+
+  @override
+  String get homePrayerTimesPermissionGrant => 'অনুমতি দিন';
+
+  @override
+  String get homePrayerTimesNoInternetTitle => 'কোনো ইন্টারনেট সংযোগ নেই';
+
+  @override
+  String get homePrayerTimesNoInternetSubtitle =>
+      'ডাইনামিক হিসাবের জন্য একটি সক্রিয় সংযোগ প্রয়োজন। আপনার নেটওয়ার্ক চেক করুন।';
+
+  @override
+  String get homePrayerTimesNoInternetRetry => 'সংযোগ পুনরায় চেষ্টা করুন';
+
+  @override
+  String get homePrayerTimesOfflineSaved =>
+      'অফলাইন · সংরক্ষিত নামাজের সময় ব্যবহার করা হচ্ছে';
+
+  @override
+  String get homePrayerTimesOfflineUnavailable =>
+      'নামাজের সময় অফলাইনে পাওয়া যাচ্ছে না';
+
+  @override
+  String get homePrayerTimesOfflineSettingsChangeRequired =>
+      'এই অবস্থান/পদ্ধতির নামাজের সময় আপডেট করতে ইন্টারনেট প্রয়োজন।';
+
+  @override
+  String get homePrayerTimesUpdateLocation => 'অবস্থান আপডেট করুন';
 }

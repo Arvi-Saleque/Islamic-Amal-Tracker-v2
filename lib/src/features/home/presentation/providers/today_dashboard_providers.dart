@@ -6,25 +6,28 @@ import '../../../dua/data/dua_repository.dart';
 import '../../../prayer/data/prayer_repository.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../tracker/data/tracker_repository.dart';
+import 'home_date_provider.dart';
 
 final todayBootstrapProvider = FutureProvider<void>((ref) async {
   await ref.watch(databaseSeedProvider.future);
   final jumuahTrackingEnabled = await ref.watch(
     jumuahTrackingEnabledProvider.future,
   );
+  final today = ref.watch(todayDateProvider);
   await ref
       .watch(prayerRepositoryProvider)
       .ensurePrayerLogsForDate(
-        DateTime.now(),
+        today,
         jumuahTrackingEnabled: jumuahTrackingEnabled,
       );
 });
 
 final todayPrayerLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
   return ref
       .watch(prayerRepositoryProvider)
-      .watchPrayerLogsForDate(DateTime.now());
+      .watchPrayerLogsForDate(today);
 });
 
 final dailyAmalCategoriesProvider = StreamProvider((ref) {
@@ -69,9 +72,10 @@ final todayAmalItemsProvider = StreamProvider((ref) {
 
 final todayAmalLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
   return ref
       .watch(trackerRepositoryProvider)
-      .watchDailyAmalLogsForDate(DateTime.now());
+      .watchDailyAmalLogsForDate(today);
 });
 
 final todayDhikrItemsProvider = StreamProvider((ref) {
@@ -81,7 +85,25 @@ final todayDhikrItemsProvider = StreamProvider((ref) {
 
 final todayDhikrLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
   return ref
       .watch(trackerRepositoryProvider)
-      .watchDhikrLogsForDate(DateTime.now());
+      .watchDhikrLogsForDate(today);
 });
+
+final todayReadingLogsProvider = StreamProvider((ref) {
+  ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchReadingLogsForDate(today);
+});
+
+final todayReflectionLogsProvider = StreamProvider((ref) {
+  ref.watch(todayBootstrapProvider);
+  final today = ref.watch(todayDateProvider);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchGunahLogsForDate(today);
+});
+

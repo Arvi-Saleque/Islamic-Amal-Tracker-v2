@@ -1,22 +1,26 @@
-import 'dart:ui' show Locale, PlatformDispatcher;
 
-import 'package:flutter/material.dart' show TimeOfDay;
+
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
+
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
+import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/presentation/widgets/prayer_helpers.dart';
+import '../../../prayer/domain/prayer_window_resolver.dart';
 import '../../../tracker/presentation/dhikr/widgets/dhikr_helpers.dart';
 import '../../../stats/data/stats_repository_provider.dart';
 import '../../presentation/providers/today_dashboard_providers.dart';
 import '../models/home_dashboard_data.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import 'home_date_provider.dart';
-import 'home_insight_provider.dart';
+
 
 import '../../../prayer/data/prayer_location_service.dart';
 
@@ -29,6 +33,11 @@ final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   return logsAsync.whenData(_homePrayerSummaryFromLogs);
 });
 
+final hasAnyCachedTimesProvider = FutureProvider<bool>((ref) {
+  final cache = ref.watch(prayerTimeCacheRepositoryProvider);
+  return cache.hasAnyCachedTimes();
+});
+
 final homePrayerHeroProvider =
     NotifierProvider<HomePrayerHeroNotifier, HomePrayerHeroState>(() {
   return HomePrayerHeroNotifier();
@@ -36,9 +45,16 @@ final homePrayerHeroProvider =
 
 class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   bool _isFetchingLocation = false;
+  bool _isOffline = false;
+  bool _isCheckingOffline = false;
+  bool _isPrefetching = false;
 
   @override
   HomePrayerHeroState build() {
+    final now = ref.watch(minuteTickerProvider);
+    final locale = ref.watch(localeControllerProvider);
+    final localeCode = locale?.languageCode;
+
     final logsAsync = ref.watch(todayPrayerLogsProvider);
     final summary = logsAsync.hasValue
         ? _homePrayerSummaryFromLogs(logsAsync.value ?? const [])
@@ -49,7 +65,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       return HomePrayerHeroState(
         status: HomePrayerHeroStatus.error,
         summary: summary,
-        locationError: settingsAsync.error.toString(),
+        errorType: HomePrayerHeroError.unknown,
       );
     }
     if (!settingsAsync.hasValue) {
@@ -61,14 +77,15 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
 
     final settings = settingsAsync.value;
     if (settings == null || !settings.hasLocation) {
-      _triggerBackgroundLocationFetch();
       return HomePrayerHeroState(
         status: HomePrayerHeroStatus.notConfigured,
         summary: summary,
       );
     }
 
-    final today = AppDateUtils.dateOnly(DateTime.now());
+    final hasAnyCacheAsync = ref.watch(hasAnyCachedTimesProvider);
+
+    final today = ref.watch(todayDateProvider);
     final timesAsync = ref.watch(prayerTimesProvider(today));
 
     if (timesAsync.hasError) {
@@ -76,10 +93,19 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       final status = _isNetworkError(error)
           ? HomePrayerHeroStatus.noInternet
           : HomePrayerHeroStatus.error;
+      final HomePrayerHeroError errorType;
+      if (_isNetworkError(error)) {
+        final hasAnyCached = hasAnyCacheAsync.value ?? false;
+        errorType = hasAnyCached
+            ? HomePrayerHeroError.settingsChangeRequired
+            : HomePrayerHeroError.networkError;
+      } else {
+        errorType = HomePrayerHeroError.unknown;
+      }
       return HomePrayerHeroState(
         status: status,
         summary: summary,
-        locationError: error.toString(),
+        errorType: errorType,
       );
     }
     if (!timesAsync.hasValue) {
@@ -94,14 +120,23 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       return HomePrayerHeroState(
         status: HomePrayerHeroStatus.error,
         summary: summary,
+        errorType: HomePrayerHeroError.unknown,
       );
     }
 
-    return _calculateDynamicState(times, summary);
+    final tomorrow = today.add(const Duration(days: 1));
+    final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrow)).value;
+
+    return _calculateDynamicState(times, tomorrowTimes, summary, now, localeCode);
   }
 
   void forceLocationFetch() {
     _triggerBackgroundLocationFetch(force: true);
+  }
+
+  void refreshPrayerTimesOnly() {
+    final today = ref.read(todayDateProvider);
+    ref.invalidate(prayerTimesProvider(today));
   }
 
   void _triggerBackgroundLocationFetch({bool force = false}) {
@@ -117,43 +152,43 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         final locationService = PrayerLocationService();
         final result = await locationService.getCurrentPosition();
 
-        final repository = ref.read(prayerSettingsRepositoryProvider);
-        await repository.savePrayerLocation(
+        final saver = ref.read(prayerSettingsSaverProvider);
+        await saver.saveLocation(
           latitude: result.position.latitude,
           longitude: result.position.longitude,
-          locationLabel: result.locationName ?? 'Current Location',
+          locationLabel: result.locationName ?? 'gps_location',
         );
         _isFetchingLocation = false;
       } catch (e) {
         _isFetchingLocation = false;
         var status = HomePrayerHeroStatus.error;
-        var errMsg = e.toString();
+        HomePrayerHeroError? errorType = HomePrayerHeroError.unknown;
 
         if (e is PrayerLocationException) {
           switch (e.error) {
             case PrayerLocationError.locationServicesDisabled:
               status = HomePrayerHeroStatus.locationDisabled;
-              errMsg = 'Location services are disabled. Please turn on your device GPS.';
+              errorType = null;
               break;
             case PrayerLocationError.permissionDenied:
             case PrayerLocationError.permissionDeniedForever:
               status = HomePrayerHeroStatus.permissionDenied;
-              errMsg = 'Location permission denied. Please grant permission in App Settings.';
+              errorType = HomePrayerHeroError.unknown;
               break;
             case PrayerLocationError.locationTimeout:
               status = HomePrayerHeroStatus.error;
-              errMsg = 'Location request timed out. Please check your network and GPS.';
+              errorType = HomePrayerHeroError.locationTimeout;
               break;
           }
         } else if (_isNetworkError(e)) {
           status = HomePrayerHeroStatus.noInternet;
-          errMsg = 'Network request failed. Please check your internet connection.';
+          errorType = HomePrayerHeroError.networkError;
         }
 
         state = HomePrayerHeroState(
           status: status,
           summary: state.summary,
-          locationError: errMsg,
+          errorType: errorType,
         );
       }
     });
@@ -169,141 +204,184 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         str.contains('failed host lookup');
   }
 
+  Future<bool> _checkIsOffline() async {
+    try {
+      final result = await InternetAddress.lookup('api.aladhan.com')
+          .timeout(const Duration(seconds: 2));
+      return result.isEmpty || result.first.address.isEmpty;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  void _checkOfflineState() {
+    if (_isCheckingOffline) return;
+    _isCheckingOffline = true;
+
+    Future.microtask(() async {
+      try {
+        final offline = await _checkIsOffline();
+        if (offline != _isOffline) {
+          _isOffline = offline;
+          state = HomePrayerHeroState(
+            status: state.status,
+            summary: state.summary,
+            nextWindowType: state.nextWindowType,
+            nextPrayerTime: state.nextPrayerTime,
+            currentWindowType: state.currentWindowType,
+            currentPrayerRange: state.currentPrayerRange,
+            times: state.times,
+            errorType: state.errorType,
+            isOfflineCache: _isOffline && state.times != null,
+          );
+        }
+      } catch (_) {
+        // Ignore
+      } finally {
+        _isCheckingOffline = false;
+      }
+    });
+  }
+
+  void _checkRollingPrefetch(PrayerTimeSettings settings) {
+    if (_isPrefetching) return;
+    _isPrefetching = true;
+
+    Future.microtask(() async {
+      try {
+        final offline = await _checkIsOffline();
+        if (offline) {
+          _isPrefetching = false;
+          return;
+        }
+
+        final cache = ref.read(prayerTimeCacheRepositoryProvider);
+        final today = ref.read(todayDateProvider);
+        
+        final count = await cache.getFutureCachedDaysCount(
+          fromDate: today.add(const Duration(days: 1)),
+          settings: settings,
+        );
+
+        if (count < 15) {
+          await _performRollingPrefetch(settings, today);
+        }
+      } catch (_) {
+        // Ignore
+      } finally {
+        _isPrefetching = false;
+      }
+    });
+  }
+
+  Future<void> _performRollingPrefetch(
+    PrayerTimeSettings settings,
+    DateTime baseDate,
+  ) async {
+    final service = ref.read(prayerTimeServiceProvider);
+    final cache = ref.read(prayerTimeCacheRepositoryProvider);
+    
+    final monthsToFetch = <(int year, int month)>[];
+    for (int i = 0; i <= 45; i++) {
+      final day = baseDate.add(Duration(days: i));
+      final pair = (day.year, day.month);
+      if (!monthsToFetch.contains(pair)) {
+        monthsToFetch.add(pair);
+      }
+    }
+
+    final allFetchedTimes = <DailyPrayerTimes>[];
+    for (final (year, month) in monthsToFetch) {
+      try {
+        final monthTimes = await service.fetchMonthPrayerTimes(
+          year: year,
+          month: month,
+          settings: settings,
+        );
+        allFetchedTimes.addAll(monthTimes);
+      } catch (_) {
+        // Graceful error handling per month
+      }
+    }
+
+    if (allFetchedTimes.isNotEmpty) {
+      await cache.savePrayerTimes(allFetchedTimes, settings);
+    }
+  }
+
   HomePrayerHeroState _calculateDynamicState(
     DailyPrayerTimes times,
+    DailyPrayerTimes? tomorrowTimes,
     HomePrayerSummary summary,
+    DateTime now,
+    String? localeCode,
   ) {
-    final now = DateTime.now();
-    final d = times.date;
+    const resolver = PrayerWindowResolver();
+    
+    final currentWindow = resolver.resolveCurrentWindow(times, now, tomorrowTimes);
+    final nextFardWindow = resolver.resolveNextFard(times, now, tomorrowTimes);
 
-    DateTime toDateTime(TimeOfDay tod, [DateTime? baseDate]) {
-      final base = baseDate ?? d;
-      return DateTime(base.year, base.month, base.day, tod.hour, tod.minute);
-    }
-
-    final fajrToday = toDateTime(times.fajr);
-    final sunriseToday = toDateTime(times.sunrise);
-    final dhuhrToday = toDateTime(times.dhuhr);
-    final asrToday = toDateTime(times.asr);
-    final maghribToday = toDateTime(times.maghrib);
-    final ishaToday = toDateTime(times.isha);
-
-    final sunriseForbiddenEnd = sunriseToday.add(const Duration(minutes: 15));
-    final ishraqEnd = sunriseToday.add(const Duration(minutes: 45));
-    final zawalStart = dhuhrToday.subtract(const Duration(minutes: 10));
-    final sunsetForbiddenStart = maghribToday.subtract(const Duration(minutes: 15));
-
-    String nextFardName = 'Fajr';
-    DateTime nextFardTime = fajrToday;
-
-    if (now.isBefore(fajrToday)) {
-      nextFardName = 'Fajr';
-      nextFardTime = fajrToday;
-    } else if (now.isBefore(dhuhrToday)) {
-      nextFardName = 'Dhuhr';
-      nextFardTime = dhuhrToday;
-    } else if (now.isBefore(asrToday)) {
-      nextFardName = 'Asr';
-      nextFardTime = asrToday;
-    } else if (now.isBefore(maghribToday)) {
-      nextFardName = 'Maghrib';
-      nextFardTime = maghribToday;
-    } else if (now.isBefore(ishaToday)) {
-      nextFardName = 'Isha';
-      nextFardTime = ishaToday;
-    } else {
-      nextFardName = 'Fajr';
-      nextFardTime = fajrToday.add(const Duration(days: 1));
-    }
-
-    String currentName = 'Isha';
-    String currentRange = '';
-
-    if (now.isBefore(fajrToday)) {
-      final ishaYesterday = ishaToday.subtract(const Duration(days: 1));
-      final nightDuration = fajrToday.difference(ishaYesterday);
-      final lastThirdStart = fajrToday.subtract(nightDuration ~/ 3);
-
-      if (now.isAfter(lastThirdStart)) {
-        currentName = 'Tahajjud (Best Time)';
-      } else {
-        currentName = 'Tahajjud / Night';
-      }
-      currentRange = '${_formatTimeOnly(ishaYesterday)} - ${_formatTimeOnly(fajrToday)}';
-    } else if (now.isBefore(sunriseToday)) {
-      currentName = 'Fajr';
-      currentRange = '${_formatTimeOnly(fajrToday)} - ${_formatTimeOnly(sunriseToday)}';
-    } else if (now.isBefore(sunriseForbiddenEnd)) {
-      currentName = 'Forbidden Sunrise';
-      currentRange = '${_formatTimeOnly(sunriseToday)} - ${_formatTimeOnly(sunriseForbiddenEnd)}';
-    } else if (now.isBefore(ishraqEnd)) {
-      currentName = 'Ishraq / Nafl';
-      currentRange = '${_formatTimeOnly(sunriseForbiddenEnd)} - ${_formatTimeOnly(ishraqEnd)}';
-    } else if (now.isBefore(zawalStart)) {
-      currentName = 'Chasht / Duha';
-      currentRange = '${_formatTimeOnly(ishraqEnd)} - ${_formatTimeOnly(zawalStart)}';
-    } else if (now.isBefore(dhuhrToday)) {
-      currentName = 'Forbidden Zawal';
-      currentRange = '${_formatTimeOnly(zawalStart)} - ${_formatTimeOnly(dhuhrToday)}';
-    } else if (now.isBefore(asrToday)) {
-      currentName = 'Dhuhr';
-      currentRange = '${_formatTimeOnly(dhuhrToday)} - ${_formatTimeOnly(asrToday)}';
-    } else if (now.isBefore(sunsetForbiddenStart)) {
-      currentName = 'Asr';
-      currentRange = '${_formatTimeOnly(asrToday)} - ${_formatTimeOnly(sunsetForbiddenStart)}';
-    } else if (now.isBefore(maghribToday)) {
-      currentName = 'Forbidden Sunset';
-      currentRange = '${_formatTimeOnly(sunsetForbiddenStart)} - ${_formatTimeOnly(maghribToday)}';
-    } else if (now.isBefore(ishaToday)) {
-      currentName = 'Maghrib';
-      currentRange = '${_formatTimeOnly(maghribToday)} - ${_formatTimeOnly(ishaToday)}';
-    } else {
-      final fajrTomorrow = fajrToday.add(const Duration(days: 1));
-      final nightDuration = fajrTomorrow.difference(ishaToday);
-      final lastThirdStart = fajrTomorrow.subtract(nightDuration ~/ 3);
-
-      if (now.isAfter(lastThirdStart)) {
-        currentName = 'Tahajjud (Best Time)';
-      } else {
-        currentName = 'Isha';
-      }
-      currentRange = '${_formatTimeOnly(ishaToday)} - ${_formatTimeOnly(fajrTomorrow)}';
+    _checkOfflineState();
+    final settingsAsync = ref.read(prayerTimeSettingsProvider);
+    if (settingsAsync.hasValue && settingsAsync.value != null) {
+      _checkRollingPrefetch(settingsAsync.value!);
     }
 
     return HomePrayerHeroState(
       status: HomePrayerHeroStatus.ready,
       summary: summary,
-      nextPrayerName: nextFardName,
-      nextPrayerTime: nextFardTime,
-      currentPrayerName: currentName,
-      currentPrayerRange: currentRange,
+      nextWindowType: nextFardWindow?.type,
+      nextPrayerTime: nextFardWindow?.startTime,
+      currentWindowType: currentWindow?.type,
+      currentPrayerRange: currentWindow == null
+          ? null
+          : AppTimeFormatter.formatRange(
+              currentWindow.startTime,
+              currentWindow.endTime,
+              localeCode,
+            ),
       times: times,
+      isOfflineCache: _isOffline,
     );
-  }
-
-  String _formatTimeOnly(DateTime dt) {
-    final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
-    final min = dt.minute.toString().padLeft(2, '0');
-    final ampm = dt.hour >= 12 ? 'PM' : 'AM';
-    return '$hour:$min $ampm';
   }
 }
 
 
+HomePrayerType? _mapToHomePrayerType(String name) {
+  switch (name.toLowerCase()) {
+    case 'fajr': return HomePrayerType.fajr;
+    case 'dhuhr': return HomePrayerType.dhuhr;
+    case 'asr': return HomePrayerType.asr;
+    case 'maghrib': return HomePrayerType.maghrib;
+    case 'isha': return HomePrayerType.isha;
+    default: return null;
+  }
+}
+
 HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
   final sorted = sortPrayerLogs(logs);
-  final completed = sorted.where(isPrayerCompleted).length;
-  final prayers = sorted.map((log) {
+  final prayers = <HomePrayerItem>[];
+  var completed = 0;
+
+  for (final log in sorted) {
+    final type = log.isJumuah ? HomePrayerType.jumuah : _mapToHomePrayerType(log.prayerName);
+    if (type == null) {
+      continue;
+    }
     final status = displayStatusForLog(log);
-    return HomePrayerItem(
-      name: log.isJumuah ? 'jumuah' : log.prayerName,
-      status: status.value,
+    if (isPrayerCompleted(log)) {
+      completed++;
+    }
+    prayers.add(HomePrayerItem(
+      type: type,
+      status: status,
       isJumuah: log.isJumuah,
-    );
-  }).toList();
+    ));
+  }
+
   return HomePrayerSummary(
     completed: completed,
-    total: sorted.length,
+    total: prayers.length,
     prayers: prayers,
   );
 }
@@ -443,25 +521,36 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
 
 // ─── Overall progress ─────────────────────────────────────────────────────────
 
-final homeOverallProgressProvider = Provider<double>((ref) {
+final homeOverallProgressProvider = Provider<AsyncValue<double>>((ref) {
   final prayer = ref.watch(homePrayerSummaryProvider);
   final amal = ref.watch(homeAmalSummaryProvider);
   final dhikr = ref.watch(homeDhikrSummaryProvider);
 
+  if (prayer.isLoading || amal.isLoading || dhikr.isLoading) {
+    return const AsyncValue.loading();
+  }
+  if (prayer.hasError) {
+    return AsyncValue.error(prayer.error!, prayer.stackTrace!);
+  }
+  if (amal.hasError) {
+    return AsyncValue.error(amal.error!, amal.stackTrace!);
+  }
+  if (dhikr.hasError) {
+    return AsyncValue.error(dhikr.error!, dhikr.stackTrace!);
+  }
+
+  final p = prayer.requireValue;
+  final a = amal.requireValue;
+  final d = dhikr.requireValue;
+
   final progresses = <double>[];
+  if (p.total > 0) progresses.add(p.progress);
+  if (a.total > 0) progresses.add(a.progress);
+  if (d.totalCount > 0) progresses.add(d.progress);
 
-  prayer.whenData((p) {
-    if (p.total > 0) progresses.add(p.progress);
-  });
-  amal.whenData((a) {
-    if (a.total > 0) progresses.add(a.progress);
-  });
-  dhikr.whenData((d) {
-    if (d.totalCount > 0) progresses.add(d.progress);
-  });
-
-  if (progresses.isEmpty) return 0.0;
-  return progresses.fold(0.0, (a, b) => a + b) / progresses.length;
+  if (progresses.isEmpty) return const AsyncValue.data(0.0);
+  final avg = progresses.fold(0.0, (x, y) => x + y) / progresses.length;
+  return AsyncValue.data(avg);
 });
 
 // ─── Combined target count (prayer + amal) for progress display ───────────────
@@ -484,69 +573,6 @@ final homeOverallProgressProvider = Provider<double>((ref) {
   return (completed, total);
 }
 
-// ─── Aggregated Home view model ───────────────────────────────────────────────
-
-/// Combines Prayer, Amal, Dhikr, streak, date and insight into one
-/// [AsyncValue<HomeViewModel>] so widgets can watch a single provider.
-final homeViewModelProvider = Provider<AsyncValue<HomeViewModel>>((ref) {
-  final prayerAsync = ref.watch(homePrayerSummaryProvider);
-  final amalAsync = ref.watch(homeAmalSummaryProvider);
-  final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
-  final streakAsync = ref.watch(homeStreakProvider);
-  final dateData = ref.watch(homeDateProvider);
-  final insightIndex = ref.watch(homeInsightProvider);
-  final locale = ref.watch(localeControllerProvider);
-  final effectiveLocale = locale ?? PlatformDispatcher.instance.locale;
-  final l10n = lookupAppLocalizations(
-    AppLocalizations.supportedLocales.any(
-          (supported) => supported.languageCode == effectiveLocale.languageCode,
-        )
-        ? effectiveLocale
-        : const Locale('en'),
-  );
-
-  if (prayerAsync.isLoading || amalAsync.isLoading || dhikrAsync.isLoading) {
-    return const AsyncValue.loading();
-  }
-  if (prayerAsync.hasError) {
-    return AsyncValue.error(prayerAsync.error!, prayerAsync.stackTrace!);
-  }
-  if (amalAsync.hasError) {
-    return AsyncValue.error(amalAsync.error!, amalAsync.stackTrace!);
-  }
-  if (dhikrAsync.hasError) {
-    return AsyncValue.error(dhikrAsync.error!, dhikrAsync.stackTrace!);
-  }
-
-  final prayer = prayerAsync.requireValue;
-  final amal = amalAsync.requireValue;
-  final dhikr = dhikrAsync.requireValue;
-  final streak = streakAsync.asData?.value ?? 0;
-
-  final progresses = <double>[];
-  if (prayer.total > 0) progresses.add(prayer.progress);
-  if (amal.total > 0) progresses.add(amal.progress);
-  if (dhikr.totalCount > 0) progresses.add(dhikr.progress);
-  final overallProgress = progresses.isEmpty
-      ? 0.0
-      : progresses.fold(0.0, (s, x) => s + x) / progresses.length;
-
-  return AsyncValue.data(
-    HomeViewModel(
-      dateData: dateData,
-      insightText: homeInsightText(l10n, insightIndex),
-      currentStreak: streak,
-      overallProgress: overallProgress,
-      completedTargets: prayer.completed + amal.completed,
-      totalTargets: prayer.total + amal.total,
-      prayerSummary: prayer,
-      amalSummary: amal,
-      dhikrSummary: dhikr,
-      readingCount: 0,
-      reflectionCount: 0,
-    ),
-  );
-});
 
 // ─── Streak (consecutive active days) ────────────────────────────────────────
 
@@ -556,7 +582,7 @@ final homeViewModelProvider = Provider<AsyncValue<HomeViewModel>>((ref) {
 final homeStreakProvider = FutureProvider<int>((ref) async {
   await ref.watch(statsSnapshotBackfillProvider.future);
   final repo = ref.watch(calendarStatsRepositoryProvider);
-  final today = AppDateUtils.dateOnly(DateTime.now());
+  final today = ref.watch(todayDateProvider);
   final start = today.subtract(const Duration(days: 60));
   final days = await repo.loadRange(start, today);
   var streak = 0;
@@ -565,4 +591,17 @@ final homeStreakProvider = FutureProvider<int>((ref) async {
     streak++;
   }
   return streak;
+});
+
+final yesterdayProgressProvider = FutureProvider<double>((ref) async {
+  await ref.watch(statsSnapshotBackfillProvider.future);
+  final repo = ref.watch(calendarStatsRepositoryProvider);
+  final today = ref.watch(todayDateProvider);
+  final yesterday = AppDateUtils.dateOnly(today.subtract(const Duration(days: 1)));
+  try {
+    final summary = await repo.loadDaySummary(yesterday);
+    return summary.overallProgress;
+  } catch (_) {
+    return 0.0;
+  }
 });

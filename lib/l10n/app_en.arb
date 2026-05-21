@@ -237,9 +237,9 @@
   "itemNameRequired": "Enter an item name",
   "category": "Category",
   "manageCategories": "Manage categories",
-  "addCategory": "Add category",
+  "addCategory": "New Category",
   "editCategory": "Edit category",
-  "categoryName": "Category name",
+  "categoryName": "Category Name",
   "categoryNameRequired": "Enter a category name",
   "defaultCategory": "Default category",
   "edit": "Edit",
@@ -1167,6 +1167,8 @@
   "@homeTodaysPrayers": {},
   "homeProgressNoTargets": "Set up Prayer, Amal, or Dhikr to see your daily progress.",
   "@homeProgressNoTargets": {},
+  "homeProgressFromYesterday": "from yesterday",
+  "@homeProgressFromYesterday": {},
   "homePriorityTodayTitle": "Priority Today",
   "@homePriorityTodayTitle": {},
   "homeOtherSectionsTitle": "Other Sections",
@@ -1285,6 +1287,25 @@
       }
     }
   },
+  "homeCountdownCompactHoursMinutes": "{hours}h {minutes}m",
+  "@homeCountdownCompactHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCountdownCompactMinutes": "{minutes}m",
+  "@homeCountdownCompactMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "homePrayersRemainingInsight": "{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}",
   "@homePrayersRemainingInsight": {
     "placeholders": {
@@ -1374,13 +1395,10 @@
   "reminderTitle": "Reminder Title",
   "reminderNoteOptional": "Note (Optional)",
   "reminderCategory": "Category",
-  "addCategory": "New Category",
   "newCategory": "New Category",
-  "categoryName": "Category Name",
   "noCategoriesYet": "No categories yet",
   "continueToSchedule": "Continue to Schedule",
   "chooseCategory": "Please select a category",
-  "custom": "Custom",
   "quickPresets": "Quick Presets",
   "morePresets": "More Presets",
   "createManually": "Create Manually",
@@ -1435,5 +1453,42 @@
         "type": "int"
       }
     }
-  }
+  },
+  "prayerWindowTahajjudBest": "Tahajjud (Best Time)",
+  "prayerWindowTahajjudNight": "Tahajjud / Night",
+  "prayerWindowForbiddenSunrise": "Forbidden Sunrise",
+  "prayerWindowIshraq": "Ishraq / Nafl",
+  "prayerWindowChasht": "Chasht / Duha",
+  "prayerWindowForbiddenZawal": "Forbidden Zawal",
+  "prayerWindowForbiddenSunset": "Forbidden Sunset",
+  "prayerForbiddenSunrise": "Sunrise",
+  "prayerForbiddenZawal": "Zawal",
+  "prayerForbiddenSunset": "Sunset",
+  "prayerForbiddenTimesTitle": "FORBIDDEN TIMES",
+  "prayerNow": "NOW",
+  "prayerNextIn": "Next: {prayerName} in",
+  "@prayerNextIn": {
+    "placeholders": {
+      "prayerName": {}
+    }
+  },
+  "homeDefaultDisplayName": "Believer",
+  "homeQuickActionDuaSubtitle": "Daily supplications",
+  "homeQuickActionReflectionSubtitle": "Write thoughts",
+  "homeQuickActionReportsSubtitle": "Weekly & monthly",
+  "homeQuickActionStatsSubtitle": "Track progress",
+  "homeQuickActionRemindersSubtitle": "Never miss habits",
+  "homeQuickActionRoutinesSubtitle": "Plan your day",
+  "homePrayerTimesLocationGPSPrompt": "Please turn on device location (GPS) and retry.",
+  "homePrayerTimesGPSRetry": "Retry GPS",
+  "homePrayerTimesOpenSettings": "Open Settings",
+  "homePrayerTimesPermissionPrompt": "Allow location permission to view dynamic prayer times.",
+  "homePrayerTimesPermissionGrant": "Grant",
+  "homePrayerTimesNoInternetTitle": "No internet connection",
+  "homePrayerTimesNoInternetSubtitle": "Dynamic calculations require an active connection. Check your network.",
+  "homePrayerTimesNoInternetRetry": "Retry Connection",
+  "homePrayerTimesOfflineSaved": "Offline · using saved prayer times",
+  "homePrayerTimesOfflineUnavailable": "Prayer times unavailable offline",
+  "homePrayerTimesOfflineSettingsChangeRequired": "Internet required to update prayer times for this location/method.",
+  "homePrayerTimesUpdateLocation": "Update Location"
 }

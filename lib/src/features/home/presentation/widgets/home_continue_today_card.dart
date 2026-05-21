@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/prayer_name_localizer.dart';
+import '../../../prayer/domain/prayer_window_resolver.dart';
 import '../models/home_dashboard_data.dart';
 import '../providers/home_dashboard_provider.dart';
 
@@ -12,38 +16,31 @@ class HomeContinueTodayCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
 
     final prayer = ref.watch(homePrayerSummaryProvider).asData?.value;
     final prayerHero = ref.watch(homePrayerHeroProvider);
     final amal = ref.watch(homeAmalSummaryProvider).asData?.value;
     final dhikr = ref.watch(homeDhikrSummaryProvider).asData?.value;
     
-    final action = _resolveAction(prayer, prayerHero, amal, dhikr, l10n);
+    final action = _resolveAction(context, prayer, prayerHero, amal, dhikr, l10n);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => context.go(action.route),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
         child: Ink(
           decoration: BoxDecoration(
-            // Warm premium gold/cream gradient
-            gradient: const LinearGradient(
-              colors: [
-                Color(0xFFFFF9EE), // Very light warm cream/orange
-                Color(0xFFFFF2D8), // Soft yellow/orange
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
+            color: tokens.homeContinueCardBackground,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(
-              color: const Color(0xFFEAD4A2), // Soft warm gold border
+              color: tokens.borderColor,
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFC7A25E).withValues(alpha: 0.05),
+                color: tokens.shadowColor.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -56,19 +53,19 @@ class HomeContinueTodayCard extends ConsumerWidget {
               Container(
                 width: 52,
                 height: 52,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFFDF8),
+                decoration: BoxDecoration(
+                  color: tokens.cardBackground,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Color(0x0C000000),
+                      color: tokens.shadowColor.withValues(alpha: 0.05),
                       blurRadius: 4,
-                      offset: Offset(0, 2),
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const PrayerMatIcon(size: 26, color: Color(0xFFC5952B)),
+                child: const PrayerMatIcon(size: 26),
               ),
               const SizedBox(width: 16),
 
@@ -78,10 +75,10 @@ class HomeContinueTodayCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      "CONTINUE TODAY",
+                    Text(
+                      l10n.homeContinueTodayTitle.toUpperCase(),
                       style: TextStyle(
-                        color: Color(0xFFC5952B), // Gold
+                        color: tokens.primaryAccent,
                         fontWeight: FontWeight.w800,
                         fontSize: 10.5,
                         letterSpacing: 0.6,
@@ -90,8 +87,8 @@ class HomeContinueTodayCard extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       action.title,
-                      style: const TextStyle(
-                        color: Color(0xFF2E2D2A),
+                      style: TextStyle(
+                        color: tokens.textPrimary,
                         fontWeight: FontWeight.w800,
                         fontSize: 15.5,
                         letterSpacing: -0.1,
@@ -102,8 +99,8 @@ class HomeContinueTodayCard extends ConsumerWidget {
                     const SizedBox(height: 1),
                     Text(
                       action.subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF8C8A82),
+                      style: TextStyle(
+                        color: tokens.textSecondary,
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
                       ),
@@ -120,20 +117,20 @@ class HomeContinueTodayCard extends ConsumerWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4A325), // Solid Gold Accent
+                  color: tokens.primaryAccent,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFD4A325).withValues(alpha: 0.3),
+                      color: tokens.primaryAccent.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_forward_rounded,
-                  color: Colors.white,
+                  color: tokens.textInverse,
                   size: 20,
                 ),
               ),
@@ -146,15 +143,16 @@ class HomeContinueTodayCard extends ConsumerWidget {
 }
 
 class PrayerMatIcon extends StatelessWidget {
-  const PrayerMatIcon({super.key, this.size = 24, this.color = const Color(0xFFD4A325)});
+  const PrayerMatIcon({super.key, this.size = 24, this.color});
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final finalColor = color ?? context.tokens.primaryAccent;
     return CustomPaint(
       size: Size(size, size),
-      painter: _PrayerMatPainter(color: color),
+      painter: _PrayerMatPainter(color: finalColor),
     );
   }
 }
@@ -218,6 +216,7 @@ class _ContinueAction {
 }
 
 _ContinueAction _resolveAction(
+  BuildContext context,
   HomePrayerSummary? prayer,
   HomePrayerHeroState prayerHero,
   HomeAmalSummary? amal,
@@ -226,7 +225,7 @@ _ContinueAction _resolveAction(
 ) {
   final prayerItem = _nextPrayerCandidate(prayer, prayerHero);
   if (prayerItem != null) {
-    final prayerName = _prayerLabel(prayerItem.name, l10n);
+    final prayerName = PrayerNameLocalizer.localize(context, prayerItem.type.name);
     return _ContinueAction(
       icon: Icons.mosque_outlined,
       title: l10n.homeContinueCompletePrayer(prayerName),
@@ -269,21 +268,40 @@ HomePrayerItem? _nextPrayerCandidate(
   HomePrayerSummary? prayer,
   HomePrayerHeroState prayerHero,
 ) {
-  if (prayer == null || prayer.completed >= prayer.total) return null;
+  if (prayer == null) return null;
 
-  final pending = prayer.prayers.where((item) => item.status == 'pending');
-  if (pending.isEmpty) return null;
+  final currentWindow = prayerHero.currentWindowType;
+  if (currentWindow == null) return null;
 
-  final nextPrayerName = prayerHero.nextPrayerName;
-  if (nextPrayerName != null) {
-    for (final item in pending) {
-      if (item.name.toLowerCase() == nextPrayerName.toLowerCase()) {
-        return item;
-      }
+  final fardType = _fardTypeFromWindowType(currentWindow);
+  if (fardType == null) return null;
+
+  for (final item in prayer.prayers) {
+    final matchesName = item.type == fardType ||
+        (fardType == HomePrayerType.dhuhr && item.type == HomePrayerType.jumuah);
+    if (matchesName && item.status == FardStatus.notMarked) {
+      return item;
     }
   }
 
-  return pending.first;
+  return null;
+}
+
+HomePrayerType? _fardTypeFromWindowType(PrayerWindowType type) {
+  switch (type) {
+    case PrayerWindowType.fajr:
+      return HomePrayerType.fajr;
+    case PrayerWindowType.dhuhr:
+      return HomePrayerType.dhuhr;
+    case PrayerWindowType.asr:
+      return HomePrayerType.asr;
+    case PrayerWindowType.maghrib:
+      return HomePrayerType.maghrib;
+    case PrayerWindowType.isha:
+      return HomePrayerType.isha;
+    default:
+      return null;
+  }
 }
 
 HomeAmalItem? _nextAmalCandidate(HomeAmalSummary? amal) {
@@ -297,14 +315,3 @@ HomeDhikrItem? _nextDhikrCandidate(HomeDhikrSummary? dhikr) {
   }
   return dhikr.topActiveItems.firstOrNull;
 }
-
-String _prayerLabel(String name, AppLocalizations l10n) =>
-    switch (name.toLowerCase()) {
-      'fajr' => l10n.fajr,
-      'dhuhr' => l10n.dhuhr,
-      'asr' => l10n.asr,
-      'maghrib' => l10n.maghrib,
-      'isha' => l10n.isha,
-      'jumuah' => l10n.jumuah,
-      _ => name,
-    };

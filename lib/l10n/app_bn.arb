@@ -237,7 +237,7 @@
   "itemNameRequired": "আইটেমের নাম লিখুন",
   "category": "ক্যাটাগরি",
   "manageCategories": "ক্যাটাগরি পরিচালনা",
-  "addCategory": "ক্যাটাগরি যোগ করুন",
+  "addCategory": "নতুন ক্যাটাগরি",
   "editCategory": "ক্যাটাগরি সম্পাদনা করুন",
   "categoryName": "ক্যাটাগরির নাম",
   "categoryNameRequired": "ক্যাটাগরির নাম লিখুন",
@@ -1167,6 +1167,8 @@
   "@homeTodaysPrayers": {},
   "homeProgressNoTargets": "দৈনিক অগ্রগতি দেখতে নামাজ, আমল বা যিকির সেট করুন।",
   "@homeProgressNoTargets": {},
+  "homeProgressFromYesterday": "গতকাল থেকে",
+  "@homeProgressFromYesterday": {},
   "homePriorityTodayTitle": "আজকের অগ্রাধিকার",
   "@homePriorityTodayTitle": {},
   "homeOtherSectionsTitle": "অন্যান্য বিভাগ",
@@ -1285,6 +1287,25 @@
       }
     }
   },
+  "homeCountdownCompactHoursMinutes": "{hours} ঘণ্টা {minutes} মিনিট",
+  "@homeCountdownCompactHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCountdownCompactMinutes": "{minutes} মিনিট",
+  "@homeCountdownCompactMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "homePrayersRemainingInsight": "{count, plural, one{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।} other{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।}}",
   "@homePrayersRemainingInsight": {
     "placeholders": {
@@ -1374,13 +1395,10 @@
   "reminderTitle": "রিমাইন্ডারের শিরোনাম",
   "reminderNoteOptional": "নোট (ঐচ্ছিক)",
   "reminderCategory": "ক্যাটাগরি",
-  "addCategory": "নতুন ক্যাটাগরি",
   "newCategory": "নতুন ক্যাটাগরি",
-  "categoryName": "ক্যাটাগরির নাম",
   "noCategoriesYet": "এখনো কোনো ক্যাটাগরি নেই",
   "continueToSchedule": "সময় নির্ধারণ করতে এগিয়ে যান",
   "chooseCategory": "অনুগ্রহ করে একটি ক্যাটাগরি নির্বাচন করুন",
-  "custom": "কাস্টম",
   "quickPresets": "সহজ প্রিসেটসমূহ",
   "morePresets": "অন্যান্য প্রিসেট",
   "createManually": "ম্যানুয়ালি তৈরি করুন",
@@ -1435,5 +1453,42 @@
         "type": "int"
       }
     }
-  }
+  },
+  "prayerWindowTahajjudBest": "তাহাজ্জুদ (সেরা সময়)",
+  "prayerWindowTahajjudNight": "তাহাজ্জুদ / রাত",
+  "prayerWindowForbiddenSunrise": "নিষিদ্ধ সূর্যোদয়",
+  "prayerWindowIshraq": "ইশরাক / নফল",
+  "prayerWindowChasht": "চাশত / দুহা",
+  "prayerWindowForbiddenZawal": "নিষিদ্ধ জাওয়াল",
+  "prayerWindowForbiddenSunset": "নিষিদ্ধ সূর্যাস্ত",
+  "prayerForbiddenSunrise": "সূর্যোদয়",
+  "prayerForbiddenZawal": "জাওয়াল",
+  "prayerForbiddenSunset": "সূর্যাস্ত",
+  "prayerForbiddenTimesTitle": "নিষিদ্ধ সময়",
+  "prayerNow": "এখন",
+  "prayerNextIn": "পরবর্তী {prayerName} আর:",
+  "@prayerNextIn": {
+    "placeholders": {
+      "prayerName": {}
+    }
+  },
+  "homeDefaultDisplayName": "মুমিন",
+  "homeQuickActionDuaSubtitle": "দৈনিক দোয়া",
+  "homeQuickActionReflectionSubtitle": "চিন্তাভাবনা লিখুন",
+  "homeQuickActionReportsSubtitle": "সাপ্তাহিক ও মাসিক",
+  "homeQuickActionStatsSubtitle": "অগ্রগতি ট্র্যাকিং",
+  "homeQuickActionRemindersSubtitle": "অভ্যাস মনে রাখুন",
+  "homeQuickActionRoutinesSubtitle": "দিন পরিকল্পনা",
+  "homePrayerTimesLocationGPSPrompt": "অনুগ্রহ করে ডিভাইসের লোকেশন (জিপিএস) চালু করুন এবং আবার চেষ্টা করুন।",
+  "homePrayerTimesGPSRetry": "জিপিএস পুনরায় চেষ্টা করুন",
+  "homePrayerTimesOpenSettings": "সেটিংস খুলুন",
+  "homePrayerTimesPermissionPrompt": "ডাইনামিক নামাজের সময় দেখতে লোকেশন পারমিশন দিন।",
+  "homePrayerTimesPermissionGrant": "অনুমতি দিন",
+  "homePrayerTimesNoInternetTitle": "কোনো ইন্টারনেট সংযোগ নেই",
+  "homePrayerTimesNoInternetSubtitle": "ডাইনামিক হিসাবের জন্য একটি সক্রিয় সংযোগ প্রয়োজন। আপনার নেটওয়ার্ক চেক করুন।",
+  "homePrayerTimesNoInternetRetry": "সংযোগ পুনরায় চেষ্টা করুন",
+  "homePrayerTimesOfflineSaved": "অফলাইন · সংরক্ষিত নামাজের সময় ব্যবহার করা হচ্ছে",
+  "homePrayerTimesOfflineUnavailable": "নামাজের সময় অফলাইনে পাওয়া যাচ্ছে না",
+  "homePrayerTimesOfflineSettingsChangeRequired": "এই অবস্থান/পদ্ধতির নামাজের সময় আপডেট করতে ইন্টারনেট প্রয়োজন।",
+  "homePrayerTimesUpdateLocation": "অবস্থান আপডেট করুন"
 }

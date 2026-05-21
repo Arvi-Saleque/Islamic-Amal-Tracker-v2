@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'prayer_settings_repository.dart';
+import 'prayer_time_cache.dart';
 import 'prayer_time_models.dart';
 
 final prayerTimeServiceProvider = Provider<PrayerTimeService>((ref) {
@@ -20,9 +21,29 @@ final prayerTimesProvider = FutureProvider.family<DailyPrayerTimes?, DateTime>((
     return null;
   }
 
-  return ref
-      .watch(prayerTimeServiceProvider)
-      .fetchPrayerTimes(date: date, settings: settings);
+  final cache = ref.watch(prayerTimeCacheRepositoryProvider);
+
+  // a) Return today’s cached prayer time immediately if available
+  final cached = await cache.getCachedPrayerTime(
+    date: date,
+    settings: settings,
+  );
+  if (cached != null) {
+    return cached;
+  }
+
+  // b) Try to refresh from API if internet is available
+  try {
+    final service = ref.read(prayerTimeServiceProvider);
+    final fetched = await service.fetchPrayerTimes(date: date, settings: settings);
+
+    // c) Save refreshed result to cache
+    await cache.savePrayerTimes([fetched], settings);
+    return fetched;
+  } catch (e) {
+    // d) If no cache and API fails, return proper error state (throw)
+    rethrow;
+  }
 });
 
 class PrayerTimeService {
@@ -61,6 +82,40 @@ class PrayerTimeService {
 
     return parseAladhanTimings(body, date);
   }
+
+  Future<List<DailyPrayerTimes>> fetchMonthPrayerTimes({
+    required int year,
+    required int month,
+    required PrayerTimeSettings settings,
+  }) async {
+    final latitude = settings.latitude;
+    final longitude = settings.longitude;
+    if (latitude == null || longitude == null) {
+      throw const PrayerTimeException('Prayer location is not configured.');
+    }
+
+    final uri = Uri.https('api.aladhan.com', '/v1/calendar', {
+      'latitude': latitude.toStringAsFixed(6),
+      'longitude': longitude.toStringAsFixed(6),
+      'month': month.toString(),
+      'year': year.toString(),
+      'method': '${settings.calculationMethod.apiValue}',
+      'school': '${settings.madhab.apiValue}',
+      'latitudeAdjustmentMethod': '${settings.highLatitudeRule.apiValue}',
+    });
+
+    final request = await _client.getUrl(uri);
+    final response = await request.close();
+    final body = await response.transform(utf8.decoder).join();
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw PrayerTimeException(
+        'Prayer time API failed: ${response.statusCode}',
+      );
+    }
+
+    return parseAladhanCalendar(body);
+  }
 }
 
 DailyPrayerTimes parseAladhanTimings(String body, DateTime fallbackDate) {
@@ -74,13 +129,37 @@ DailyPrayerTimes parseAladhanTimings(String body, DateTime fallbackDate) {
     throw const PrayerTimeException('Prayer time response had no data.');
   }
 
-  final timings = data['timings'];
+  return parseAladhanDayData(data, fallbackDate);
+}
+
+List<DailyPrayerTimes> parseAladhanCalendar(String body) {
+  final decoded = jsonDecode(body);
+  if (decoded is! Map<String, Object?>) {
+    throw const PrayerTimeException('Prayer time response was invalid.');
+  }
+
+  final data = decoded['data'];
+  if (data is! List) {
+    throw const PrayerTimeException('Prayer calendar response had no data list.');
+  }
+
+  final list = <DailyPrayerTimes>[];
+  for (final item in data) {
+    if (item is Map<String, Object?>) {
+      list.add(parseAladhanDayData(item, DateTime.now()));
+    }
+  }
+  return list;
+}
+
+DailyPrayerTimes parseAladhanDayData(Map<String, Object?> dayData, DateTime fallbackDate) {
+  final timings = dayData['timings'];
   if (timings is! Map<String, Object?>) {
     throw const PrayerTimeException('Prayer time response had no timings.');
   }
 
-  final meta = data['meta'];
-  final date = data['date'];
+  final meta = dayData['meta'];
+  final date = dayData['date'];
   final readableDate = date is Map<String, Object?>
       ? date['readable'] as String?
       : null;

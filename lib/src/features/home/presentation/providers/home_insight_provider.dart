@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import 'home_date_provider.dart';
 
 /// Returns one of 7 rotating Islamic motivational quotes,
 /// cycled by today's day-of-month modulo 7.
 final homeInsightProvider = Provider<int>((ref) {
-  return DateTime.now().day % 7;
+  final today = ref.watch(todayDateProvider);
+  return today.day % 7;
 });
 
 String homeInsightText(AppLocalizations l10n, int index) {

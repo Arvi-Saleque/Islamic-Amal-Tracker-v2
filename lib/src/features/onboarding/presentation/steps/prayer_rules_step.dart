@@ -5,6 +5,7 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_settings_saver.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../widgets/onboarding_choice_card.dart';
 
@@ -56,18 +57,21 @@ class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
   }
 
   Future<void> _setMadhab(PrayerMadhab value) async {
+    final prev = _madhab;
     setState(() => _madhab = value);
-    await _saveRules();
+    await _saveRules(prevMadhab: prev);
   }
 
   Future<void> _setMethod(PrayerCalculationMethod value) async {
+    final prev = _method;
     setState(() => _method = value);
-    await _saveRules();
+    await _saveRules(prevMethod: prev);
   }
 
   Future<void> _setHighLatitudeRule(HighLatitudeRule value) async {
+    final prev = _highLatitudeRule;
     setState(() => _highLatitudeRule = value);
-    await _saveRules();
+    await _saveRules(prevHighLatitudeRule: prev);
   }
 
   Future<void> _setJumuahTrackingEnabled(bool enabled) async {
@@ -77,17 +81,40 @@ class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
         .setJumuahTrackingEnabled(enabled);
   }
 
-  Future<void> _saveRules() async {
-    final repository = ref.read(prayerSettingsRepositoryProvider);
-    final currentSettings = await repository.getPrayerTimeSettings();
+  Future<void> _saveRules({
+    PrayerCalculationMethod? prevMethod,
+    PrayerMadhab? prevMadhab,
+    HighLatitudeRule? prevHighLatitudeRule,
+  }) async {
+    try {
+      final repository = ref.read(prayerSettingsRepositoryProvider);
+      final currentSettings = await repository.getPrayerTimeSettings();
 
-    await repository.savePrayerTimeSettings(
-      currentSettings.copyWith(
-        calculationMethod: _method,
-        madhab: _madhab,
-        highLatitudeRule: _highLatitudeRule,
-      ),
-    );
+      await ref.read(prayerSettingsSaverProvider).saveSettings(
+        currentSettings.copyWith(
+          calculationMethod: _method,
+          madhab: _madhab,
+          highLatitudeRule: _highLatitudeRule,
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          if (prevMethod != null) _method = prevMethod;
+          if (prevMadhab != null) _madhab = prevMadhab;
+          if (prevHighLatitudeRule != null) _highLatitudeRule = prevHighLatitudeRule;
+        });
+
+        final message = e.toString();
+        final warningStr = message.contains('Internet required')
+            ? AppLocalizations.of(context).homePrayerTimesOfflineSettingsChangeRequired
+            : AppLocalizations.of(context).locationError;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(warningStr)),
+        );
+      }
+    }
   }
 }
 

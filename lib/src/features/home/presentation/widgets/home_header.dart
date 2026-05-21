@@ -1,86 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../profile/presentation/providers/profile_display_provider.dart';
+import '../../../reminders/presentation/providers/reminders_providers.dart';
 import '../providers/home_date_provider.dart';
 
 class HomeHeader extends ConsumerWidget {
   const HomeHeader({super.key});
 
-  String _translateHijriToArabicEnglish(String arabicHijri) {
-    // Convert Arabic numerals to English digits
-    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    String result = arabicHijri;
-    for (int i = 0; i < 10; i++) {
-      result = result.replaceAll(arabicDigits[i], englishDigits[i]);
-    }
-
-    // Convert Arabic month names to English
-    const arabicMonths = [
-      'محرم',
-      'صفر',
-      'ربيع الأول',
-      'ربيع الآخر',
-      'جمادى الأولى',
-      'جمادى الآخرة',
-      'رجب',
-      'شعبান', // Arabic month name fallback or misspelling checks
-      'شعبان',
-      'رمضان',
-      'শাওয়াল', // Fallbacks if any
-      'شوال',
-      'ذو القعدة',
-      'ذو الحجة',
-    ];
-    const englishMonths = [
-      'Muharram',
-      'Safar',
-      'Rabi\' al-Awwal',
-      'Rabi\' al-Thani',
-      'Jumada al-Awwal',
-      'Jumada al-Thani',
-      'Rajab',
-      'Sha\'ban',
-      'Sha\'ban',
-      'Ramadan',
-      'Shawwal',
-      'Shawwal',
-      'Dhu al-Qa\'dah',
-      'Dhu al-Hijjah',
-    ];
-
-    for (int i = 0; i < arabicMonths.length; i++) {
-      result = result.replaceAll(arabicMonths[i], englishMonths[i]);
-    }
-
-    return result;
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final hour = DateTime.now().hour;
+    final now = ref.watch(minuteTickerProvider);
+    final hour = now.hour;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isBangla = Localizations.localeOf(context).languageCode == 'bn';
+    final l10n = AppLocalizations.of(context);
 
     final dateData = ref.watch(homeDateProvider);
-    final now = DateTime.now();
+    final activeRemindersCount = ref.watch(activeRemindersCountProvider);
 
     final gregorianDate = '${now.day} ${dateData.gregorianMonthName} ${now.year}';
     final banglaDate = dateData.bengaliBanglaFull;
-    final hijriEnglishDate = _translateHijriToArabicEnglish(dateData.hijriFull);
+    final hijriEnglishDate = dateData.hijriEnglishFull;
     final weekdayName = dateData.gregorianDayName;
 
+    final dateString = isBangla
+        ? '${dateData.bengaliFull.split(', ').last} - $banglaDate - ${dateData.hijriFull}'
+        : '$gregorianDate - $banglaDate - $hijriEnglishDate';
+
+    final weekdayString = isBangla ? dateData.banglaWeekday : weekdayName;
+
     final String greetingPrefix = switch (hour) {
-      >= 5 && < 12 => 'Good Morning,',
-      >= 12 && < 17 => 'Good Afternoon,',
-      >= 17 && < 21 => 'Good Evening,',
-      _ => 'Good Night,',
+      >= 5 && < 12 => '${l10n.homeGreetingMorning},',
+      >= 12 && < 17 => '${l10n.homeGreetingAfternoon},',
+      >= 17 && < 21 => '${l10n.homeGreetingEvening},',
+      _ => '${l10n.homeGreetingNight},',
     };
 
-    const String displayName = 'Talha';
-    const String motivationText = 'Start your day with sincerity and peace. 💛';
+    final greetingTitle = l10n.homeGreeting;
+    final displayName = ref.watch(profileDisplayNameProvider) ?? l10n.homeDefaultDisplayName;
+
+    final String motivationText = switch (hour) {
+      >= 5 && < 12 => l10n.homeSubtitleMorning,
+      >= 12 && < 17 => l10n.homeSubtitleAfternoon,
+      >= 17 && < 21 => l10n.homeSubtitleEvening,
+      _ => l10n.homeSubtitleNight,
+    };
 
     return Container(
       height: 240,
@@ -105,15 +74,10 @@ class HomeHeader extends ConsumerWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: isDark
-                      ? [
-                          const Color(0xFF1E1E30),
-                          const Color(0xFF151522),
-                        ]
-                      : [
-                          const Color(0xFFFFFDF9),
-                          const Color(0xFFFFF5E6),
-                        ],
+                  colors: [
+                    tokens.homeHeaderBackground,
+                    tokens.homeHeaderBackground.withValues(alpha: 0.85),
+                  ],
                 ),
               ),
             ),
@@ -133,9 +97,9 @@ class HomeHeader extends ConsumerWidget {
                       end: Alignment.centerRight,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.1),
-                        Colors.black.withValues(alpha: 0.8),
-                        Colors.black,
+                        tokens.homeHeaderBackground.withValues(alpha: 0.1),
+                        tokens.homeHeaderBackground.withValues(alpha: 0.8),
+                        tokens.homeHeaderBackground,
                       ],
                       stops: const [0.0, 0.2, 0.6, 1.0],
                     ).createShader(rect);
@@ -159,9 +123,9 @@ class HomeHeader extends ConsumerWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        const Color(0xFFFFFDF9).withValues(alpha: 0.95),
-                        const Color(0xFFFFFDF9).withValues(alpha: 0.7),
-                        const Color(0xFFFFFDF9).withValues(alpha: 0.0),
+                        tokens.homeHeaderBackground.withValues(alpha: 0.95),
+                        tokens.homeHeaderBackground.withValues(alpha: 0.7),
+                        tokens.homeHeaderBackground.withValues(alpha: 0.0),
                       ],
                       stops: const [0.35, 0.6, 1.0],
                     ),
@@ -185,7 +149,7 @@ class HomeHeader extends ConsumerWidget {
                       const Spacer(),
                       _HeaderIcon(
                         icon: Icons.notifications_none_outlined,
-                        badgeCount: 3,
+                        badgeCount: activeRemindersCount,
                         onTap: () {},
                       ),
                     ],
@@ -193,9 +157,9 @@ class HomeHeader extends ConsumerWidget {
                   const Spacer(),
                   // Greeting & Blessing text
                   Text(
-                    'السلام عليكم',
+                    greetingTitle,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFFE4B007),
+                      color: tokens.primaryAccent,
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
                       height: 1.1,
@@ -232,7 +196,7 @@ class HomeHeader extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '$gregorianDate - $banglaDate - $hijriEnglishDate',
+                    dateString,
                     style: textTheme.bodySmall?.copyWith(
                       color: tokens.textSecondary,
                       fontWeight: FontWeight.w700,
@@ -242,9 +206,9 @@ class HomeHeader extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    weekdayName,
+                    weekdayString,
                     style: textTheme.labelSmall?.copyWith(
-                      color: const Color(0xFFE4B007),
+                      color: tokens.primaryAccent,
                       fontWeight: FontWeight.w800,
                       fontSize: 10.5,
                       letterSpacing: 0.5,
@@ -280,7 +244,7 @@ class _HeaderIcon extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Material(
-          color: isDark ? const Color(0xFF2C2C3E) : Colors.white,
+          color: tokens.elevatedCardBackground,
           shape: const CircleBorder(),
           elevation: isDark ? 0 : 2,
           shadowColor: tokens.shadowColor.withValues(alpha: 0.08),
@@ -305,8 +269,8 @@ class _HeaderIcon extends StatelessWidget {
             right: -2,
             child: Container(
               padding: const EdgeInsets.all(3.5),
-              decoration: const BoxDecoration(
-                color: Color(0xFFE4B007),
+              decoration: BoxDecoration(
+                color: tokens.primaryAccent,
                 shape: BoxShape.circle,
               ),
               constraints: const BoxConstraints(
@@ -316,8 +280,8 @@ class _HeaderIcon extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 '$badgeCount',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: tokens.textInverse,
                   fontSize: 8.5,
                   fontWeight: FontWeight.w800,
                   height: 1.0,

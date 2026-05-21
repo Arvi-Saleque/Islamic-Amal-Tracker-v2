@@ -1,4 +1,6 @@
+import '../../../../core/database/database_enums.dart';
 import '../../../prayer/data/prayer_time_models.dart';
+import '../../../prayer/domain/prayer_window_resolver.dart';
 
 // Data models for the Home (Today) dashboard.
 // These are pure data classes — no Riverpod dependencies.
@@ -10,6 +12,7 @@ class HomeDateData {
     required this.bengaliFull,
     required this.bengaliBanglaFull,
     required this.hijriFull,
+    required this.hijriEnglishFull,
     required this.hijriMonthName,
     required this.isJumuah,
     required this.gregorianDayName,
@@ -30,6 +33,7 @@ class HomeDateData {
   final String bengaliBanglaFull;
 
   final String hijriFull;
+  final String hijriEnglishFull;
   final String hijriMonthName;
   final bool isJumuah;
 
@@ -57,16 +61,17 @@ class HomePrayerSummary {
   double get progress => total == 0 ? 0.0 : completed / total;
 }
 
+enum HomePrayerType { fajr, dhuhr, asr, maghrib, isha, jumuah }
+
 class HomePrayerItem {
   const HomePrayerItem({
-    required this.name,
+    required this.type,
     required this.status,
     required this.isJumuah,
   });
 
-  /// status: 'prayed' | 'missed' | 'pending' | 'kaza' | 'excused'
-  final String name;
-  final String status;
+  final HomePrayerType type;
+  final FardStatus status;
   final bool isJumuah;
 }
 
@@ -81,28 +86,38 @@ enum HomePrayerHeroStatus {
   noInternet,
 }
 
+enum HomePrayerHeroError {
+  locationTimeout,
+  dbError,
+  networkError,
+  settingsChangeRequired,
+  unknown,
+}
+
 class HomePrayerHeroState {
   const HomePrayerHeroState({
     required this.status,
     required this.summary,
-    this.nextPrayerName,
+    this.nextWindowType,
     this.nextPrayerTime,
-    this.currentPrayerName,
+    this.currentWindowType,
     this.currentPrayerRange,
     this.times,
-    this.locationError,
+    this.errorType,
+    this.isOfflineCache = false,
   });
 
   final HomePrayerHeroStatus status;
   final HomePrayerSummary summary;
-  final String? nextPrayerName;
+  final PrayerWindowType? nextWindowType;
   final DateTime? nextPrayerTime;
-  final String? currentPrayerName;
+  final PrayerWindowType? currentWindowType;
   final String? currentPrayerRange;
   final DailyPrayerTimes? times;
-  final String? locationError;
+  final HomePrayerHeroError? errorType;
+  final bool isOfflineCache;
 
-  bool get hasNextPrayer => nextPrayerName != null && nextPrayerTime != null;
+  bool get hasNextPrayer => nextWindowType != null && nextPrayerTime != null;
 }
 
 
@@ -185,42 +200,3 @@ class HomeDhikrSummary {
   bool get allItemsCompleted => totalItems > 0 && completedItems == totalItems;
 }
 
-// ─── Aggregated Home view model ───────────────────────────────────────────────
-
-/// Combines all home dashboard data into a single, typed object so that
-/// widgets and the hero card can watch one provider instead of five.
-class HomeViewModel {
-  const HomeViewModel({
-    required this.dateData,
-    required this.insightText,
-    required this.currentStreak,
-    required this.overallProgress,
-    required this.completedTargets,
-    required this.totalTargets,
-    required this.prayerSummary,
-    required this.amalSummary,
-    required this.dhikrSummary,
-    required this.readingCount,
-    required this.reflectionCount,
-  });
-
-  final HomeDateData dateData;
-  final String insightText;
-  final int currentStreak;
-
-  /// 0.0–1.0, averaged across Prayer / Amal / Dhikr that have targets.
-  final double overallProgress;
-
-  /// Sum of completed prayers + amal items (used for the hero card label).
-  final int completedTargets;
-
-  /// Sum of total prayers + amal items.
-  final int totalTargets;
-
-  final HomePrayerSummary prayerSummary;
-  final HomeAmalSummary amalSummary;
-  final HomeDhikrSummary dhikrSummary;
-
-  final int readingCount;
-  final int reflectionCount;
-}

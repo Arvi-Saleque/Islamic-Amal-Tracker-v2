@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/prayer_location_service.dart';
-import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_settings_saver.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../widgets/onboarding_choice_card.dart';
 import '../widgets/onboarding_primary_button.dart';
@@ -147,8 +147,8 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     try {
       final result = await PrayerLocationService().getCurrentPosition();
       await ref
-          .read(prayerSettingsRepositoryProvider)
-          .savePrayerLocation(
+          .read(prayerSettingsSaverProvider)
+          .saveLocation(
             latitude: result.position.latitude,
             longitude: result.position.longitude,
             locationLabel: result.locationName ?? '',
@@ -163,10 +163,14 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       setState(() {
         _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
+      final message = e.toString();
+      final errorMsg = message.contains('Internet required')
+          ? l10n.homePrayerTimesOfflineSettingsChangeRequired
+          : l10n.onboardingLocationDeniedManual;
       setState(() {
-        _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
+        _status = _LocationStatus.denied(errorMsg);
       });
     } finally {
       if (mounted) {
@@ -185,8 +189,8 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     setState(() => _savingManualLocation = true);
     try {
       await ref
-          .read(prayerSettingsRepositoryProvider)
-          .savePrayerLocation(
+          .read(prayerSettingsSaverProvider)
+          .saveLocation(
             latitude: latitude,
             longitude: longitude,
             locationLabel: _locationController.text.trim(),
@@ -196,6 +200,15 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       widget.onSelected(OnboardingPrayerSetupMode.manualLocation);
       setState(() {
         _status = _LocationStatus.success(l10n.onboardingLocationSuccess);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      final message = e.toString();
+      final errorMsg = message.contains('Internet required')
+          ? l10n.homePrayerTimesOfflineSettingsChangeRequired
+          : l10n.onboardingLocationDeniedManual;
+      setState(() {
+        _status = _LocationStatus.denied(errorMsg);
       });
     } finally {
       if (mounted) {

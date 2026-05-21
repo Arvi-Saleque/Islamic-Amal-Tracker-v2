@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/home_dashboard_provider.dart';
 
 class HomeHeroProgressCard extends ConsumerWidget {
@@ -10,28 +12,43 @@ class HomeHeroProgressCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final overall = ref.watch(homeOverallProgressProvider);
-    final prayerData = ref.watch(homePrayerSummaryProvider).asData?.value;
-    final amalData = ref.watch(homeAmalSummaryProvider).asData?.value;
-    final dhikrData = ref.watch(homeDhikrSummaryProvider).asData?.value;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final overallAsync = ref.watch(homeOverallProgressProvider);
+    final overall = overallAsync.value ?? 0.0;
+    final prayerAsync = ref.watch(homePrayerSummaryProvider);
+    final amalAsync = ref.watch(homeAmalSummaryProvider);
+    final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
+    final prayerData = prayerAsync.asData?.value;
+    final amalData = amalAsync.asData?.value;
+    final dhikrData = dhikrAsync.asData?.value;
+    final yesterdayProgressAsync = ref.watch(yesterdayProgressProvider);
+    final yesterdayProgress = yesterdayProgressAsync.asData?.value ?? 0.0;
 
-    final prayerCompleted = prayerData?.completed ?? 3; // Fallback matches image!
-    final prayerTotal = prayerData?.total ?? 5;
-    final amalCompleted = amalData?.completed ?? 4;     // Fallback matches image!
-    final amalTotal = amalData?.total ?? 7;
-    final dhikrCompleted = dhikrData?.completedItems ?? 2; // Fallback matches image!
-    final dhikrTotal = dhikrData?.totalItems ?? 3;
+    final prayerCompleted = prayerData?.completed ?? 0;
+    final prayerTotal = prayerData?.total ?? 0;
+    final amalCompleted = amalData?.completed ?? 0;
+    final amalTotal = amalData?.total ?? 0;
+    final dhikrCompleted = dhikrData?.completedItems ?? 0;
+    final dhikrTotal = dhikrData?.totalItems ?? 0;
     final stepsCompleted = prayerCompleted + amalCompleted + dhikrCompleted;
 
     // overall progress percent
-    final int overallPercent = (overall * 100).round() > 0 ? (overall * 100).round() : 68; // Fallback matches image!
+    final int overallPercent = (overall * 100).round();
+
+    final double delta = overall - yesterdayProgress;
+    final isUp = delta >= 0;
+    final int deltaPercent = (delta * 100).abs().round();
+    final trendColor = isUp ? tokens.successColor : tokens.warningColor;
+    final trendBgColor = trendColor.withValues(alpha: 0.1);
+    final trendIcon = isUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFCFAF3), // Premium soft card ivory
+        color: tokens.cardBackground, // Premium soft card ivory
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFFE6E3DA), // Soft warm border
+          color: tokens.borderColor, // Soft warm border
           width: 1,
         ),
       ),
@@ -46,10 +63,10 @@ class HomeHeroProgressCard extends ConsumerWidget {
             spacing: 8,
             runSpacing: 6,
             children: [
-              const Text(
-                "Today's Progress",
+              Text(
+                l10n.homeTodayProgressTitle,
                 style: TextStyle(
-                  color: Color(0xFF2E2D2A),
+                  color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
                   fontSize: 16.5,
                   letterSpacing: -0.2,
@@ -59,50 +76,82 @@ class HomeHeroProgressCard extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    "$overallPercent%",
-                    style: const TextStyle(
-                      color: Color(0xFF2E2D2A),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 24,
-                      height: 1.0,
+                  if (overallAsync.isLoading)
+                    Container(
+                      height: 24,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: tokens.dividerColor.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    )
+                  else if (overallAsync.hasError)
+                    Text(
+                      "--",
+                      style: TextStyle(
+                        color: tokens.textMuted,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 24,
+                        height: 1.0,
+                      ),
+                    )
+                  else
+                    Text(
+                      "$overallPercent%",
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 24,
+                        height: 1.0,
+                      ),
                     ),
-                  ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF4E7D59).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.arrow_upward_rounded,
-                          color: Color(0xFF4E7D59), // Soft green trend
-                          size: 13,
-                        ),
-                        SizedBox(width: 1),
-                        Text(
-                          "12% ",
-                          style: TextStyle(
-                            color: Color(0xFF4E7D59), // Soft green trend
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
+                  if (overallAsync.isLoading || yesterdayProgressAsync.isLoading)
+                    Container(
+                      height: 20,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: tokens.dividerColor.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    )
+                  else if (overallAsync.hasError || yesterdayProgressAsync.hasError)
+                    const SizedBox.shrink()
+                  else
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: trendBgColor,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            trendIcon,
+                            color: trendColor, // Soft green or amber trend
+                            size: 13,
                           ),
-                        ),
-                        Text(
-                          "from yesterday",
-                          style: TextStyle(
-                            color: Color(0xFF8C8A82),
-                            fontWeight: FontWeight.w500,
-                            fontSize: 10,
+                          const SizedBox(width: 1),
+                          Text(
+                            "$deltaPercent% ",
+                            style: TextStyle(
+                              color: trendColor, // Soft green or amber trend
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                            ),
                           ),
-                        ),
-                      ],
+                          Text(
+                            l10n.homeProgressFromYesterday,
+                            style: TextStyle(
+                              color: tokens.textMuted,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ],
@@ -115,41 +164,47 @@ class HomeHeroProgressCard extends ConsumerWidget {
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons.mosque_outlined, // Mosque outline
-                  label: "Prayer",
+                  label: l10n.homePrayerTitle,
                   completed: prayerCompleted,
                   total: prayerTotal,
-                  color: const Color(0xFF4E7D59), // Green
-                  backgroundColor: const Color(0xFFE2EBE5),
+                  isLoading: prayerAsync.isLoading,
+                  hasError: prayerAsync.hasError,
+                  color: tokens.prayer, // Green
+                  backgroundColor: tokens.prayer.withValues(alpha: 0.12),
                 ),
               ),
               Container(
                 height: 36,
                 width: 1,
-                color: const Color(0xFFE8E5DC),
+                color: tokens.dividerColor,
               ),
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons.layers_outlined, // Layers represent Amal
-                  label: "Amal",
+                  label: l10n.amal,
                   completed: amalCompleted,
                   total: amalTotal,
-                  color: const Color(0xFFD4A325), // Gold
-                  backgroundColor: const Color(0xFFFAF2DC),
+                  isLoading: amalAsync.isLoading,
+                  hasError: amalAsync.hasError,
+                  color: tokens.amal, // Gold
+                  backgroundColor: tokens.amal.withValues(alpha: 0.12),
                 ),
               ),
               Container(
                 height: 36,
                 width: 1,
-                color: const Color(0xFFE8E5DC),
+                color: tokens.dividerColor,
               ),
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons.track_changes_outlined, // Tasbih beads representation
-                  label: "Dhikr",
+                  label: l10n.dhikr,
                   completed: dhikrCompleted,
                   total: dhikrTotal,
-                  color: const Color(0xFF2E5A44), // Dark Green
-                  backgroundColor: const Color(0xFFDEEBE4),
+                  isLoading: dhikrAsync.isLoading,
+                  hasError: dhikrAsync.hasError,
+                  color: tokens.dhikr, // Dark Green
+                  backgroundColor: tokens.dhikr.withValues(alpha: 0.12),
                 ),
               ),
             ],
@@ -159,7 +214,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
           // Thin divider line
           Container(
             height: 1,
-            color: const Color(0xFFEBE8E0),
+            color: tokens.dividerColor,
           ),
           const SizedBox(height: 12),
 
@@ -167,12 +222,12 @@ class HomeHeroProgressCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const FootstepsIcon(size: 14, color: Color(0xFF8C8A82)),
+              FootstepsIcon(size: 14, color: tokens.textMuted),
               const SizedBox(width: 8),
               Text(
-                "$stepsCompleted steps completed today",
-                style: const TextStyle(
-                  color: Color(0xFF8C8A82),
+                l10n.homeProgressStepsCompleted(stepsCompleted),
+                style: TextStyle(
+                  color: tokens.textMuted,
                   fontWeight: FontWeight.w600,
                   fontSize: 12.5,
                 ),
@@ -193,26 +248,32 @@ class _ProgressRingItem extends StatelessWidget {
     required this.total,
     required this.color,
     required this.backgroundColor,
+    this.isLoading = false,
+    this.hasError = false,
   });
 
   final IconData icon;
   final String label;
   final int completed;
   final int total;
+  final bool isLoading;
+  final bool hasError;
   final Color color;
   final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     final double progress = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
 
-    return Row(
+    return Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         // Ring around the icon background
         SizedBox(
-          width: 44,
-          height: 44,
+          width: 36,
+          height: 36,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -222,19 +283,19 @@ class _ProgressRingItem extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 builder: (context, animValue, _) {
                   return CustomPaint(
-                    size: const Size(44, 44),
+                    size: const Size(36, 36),
                     painter: _RingPainter(
                       progress: animValue,
                       color: color,
-                      trackColor: const Color(0xFFEBE8E0),
+                      trackColor: tokens.dividerColor,
                       strokeWidth: 3.5,
                     ),
                   );
                 },
               ),
               Container(
-                width: 32,
-                height: 32,
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
                   color: backgroundColor,
                   shape: BoxShape.circle,
@@ -242,35 +303,54 @@ class _ProgressRingItem extends StatelessWidget {
                 child: Icon(
                   icon,
                   color: color,
-                  size: 16,
+                  size: 13,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(height: 6),
         // Label & Count Column
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF2E2D2A),
-                fontWeight: FontWeight.w800,
-                fontSize: 13.5,
-              ),
-            ),
-            const SizedBox(height: 1),
-            Text(
-              "$completed / $total",
               style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w800,
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
             ),
+            const SizedBox(height: 2),
+            if (isLoading)
+              SizedBox(
+                width: 10,
+                height: 10,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: color,
+                ),
+              )
+            else if (hasError)
+              Text(
+                "-- / --",
+                style: TextStyle(
+                  color: tokens.textMuted,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11.5,
+                ),
+              )
+            else
+              Text(
+                "$completed / $total",
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11.5,
+                ),
+              ),
           ],
         ),
       ],
@@ -329,15 +409,15 @@ class _RingPainter extends CustomPainter {
 }
 
 class FootstepsIcon extends StatelessWidget {
-  const FootstepsIcon({super.key, this.size = 16, this.color = const Color(0xFF8C8A82)});
+  const FootstepsIcon({super.key, this.size = 16, this.color});
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size(size * 1.1, size * 1.3),
-      painter: _FootprintsPainter(color: color),
+      painter: _FootprintsPainter(color: color ?? context.tokens.textMuted),
     );
   }
 }

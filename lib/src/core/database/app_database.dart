@@ -34,6 +34,7 @@ part 'tables/settings_tables.dart';
     KazaTrackers,
     KazaLogs,
     AppSettings,
+    PrayerTimeCaches,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -42,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,6 +93,13 @@ class AppDatabase extends _$AppDatabase {
           await migrator.addColumn(reminderRules, reminderRules.note);
           await migrator.addColumn(reminderRules, reminderRules.categoryId);
         }
+      }
+      if (from < 12) {
+        await migrator.createTable(prayerTimeCaches);
+      }
+      if (from < 13) {
+        await migrator.drop(prayerTimeCaches);
+        await migrator.createTable(prayerTimeCaches);
       }
     },
   );

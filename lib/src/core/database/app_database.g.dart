@@ -17156,6 +17156,819 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
+class $PrayerTimeCachesTable extends PrayerTimeCaches
+    with TableInfo<$PrayerTimeCachesTable, PrayerTimeCache> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrayerTimeCachesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latitudeMeta = const VerificationMeta(
+    'latitude',
+  );
+  @override
+  late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
+    'latitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _longitudeMeta = const VerificationMeta(
+    'longitude',
+  );
+  @override
+  late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
+    'longitude',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _calculationMethodMeta = const VerificationMeta(
+    'calculationMethod',
+  );
+  @override
+  late final GeneratedColumn<String> calculationMethod =
+      GeneratedColumn<String>(
+        'calculation_method',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _madhabMeta = const VerificationMeta('madhab');
+  @override
+  late final GeneratedColumn<String> madhab = GeneratedColumn<String>(
+    'madhab',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _highLatitudeRuleMeta = const VerificationMeta(
+    'highLatitudeRule',
+  );
+  @override
+  late final GeneratedColumn<String> highLatitudeRule = GeneratedColumn<String>(
+    'high_latitude_rule',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timezoneMeta = const VerificationMeta(
+    'timezone',
+  );
+  @override
+  late final GeneratedColumn<String> timezone = GeneratedColumn<String>(
+    'timezone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _methodNameMeta = const VerificationMeta(
+    'methodName',
+  );
+  @override
+  late final GeneratedColumn<String> methodName = GeneratedColumn<String>(
+    'method_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fajrMeta = const VerificationMeta('fajr');
+  @override
+  late final GeneratedColumn<String> fajr = GeneratedColumn<String>(
+    'fajr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sunriseMeta = const VerificationMeta(
+    'sunrise',
+  );
+  @override
+  late final GeneratedColumn<String> sunrise = GeneratedColumn<String>(
+    'sunrise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dhuhrMeta = const VerificationMeta('dhuhr');
+  @override
+  late final GeneratedColumn<String> dhuhr = GeneratedColumn<String>(
+    'dhuhr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _asrMeta = const VerificationMeta('asr');
+  @override
+  late final GeneratedColumn<String> asr = GeneratedColumn<String>(
+    'asr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _maghribMeta = const VerificationMeta(
+    'maghrib',
+  );
+  @override
+  late final GeneratedColumn<String> maghrib = GeneratedColumn<String>(
+    'maghrib',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ishaMeta = const VerificationMeta('isha');
+  @override
+  late final GeneratedColumn<String> isha = GeneratedColumn<String>(
+    'isha',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    date,
+    latitude,
+    longitude,
+    calculationMethod,
+    madhab,
+    highLatitudeRule,
+    timezone,
+    methodName,
+    fajr,
+    sunrise,
+    dhuhr,
+    asr,
+    maghrib,
+    isha,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'prayer_time_caches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrayerTimeCache> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('latitude')) {
+      context.handle(
+        _latitudeMeta,
+        latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latitudeMeta);
+    }
+    if (data.containsKey('longitude')) {
+      context.handle(
+        _longitudeMeta,
+        longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_longitudeMeta);
+    }
+    if (data.containsKey('calculation_method')) {
+      context.handle(
+        _calculationMethodMeta,
+        calculationMethod.isAcceptableOrUnknown(
+          data['calculation_method']!,
+          _calculationMethodMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_calculationMethodMeta);
+    }
+    if (data.containsKey('madhab')) {
+      context.handle(
+        _madhabMeta,
+        madhab.isAcceptableOrUnknown(data['madhab']!, _madhabMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madhabMeta);
+    }
+    if (data.containsKey('high_latitude_rule')) {
+      context.handle(
+        _highLatitudeRuleMeta,
+        highLatitudeRule.isAcceptableOrUnknown(
+          data['high_latitude_rule']!,
+          _highLatitudeRuleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_highLatitudeRuleMeta);
+    }
+    if (data.containsKey('timezone')) {
+      context.handle(
+        _timezoneMeta,
+        timezone.isAcceptableOrUnknown(data['timezone']!, _timezoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timezoneMeta);
+    }
+    if (data.containsKey('method_name')) {
+      context.handle(
+        _methodNameMeta,
+        methodName.isAcceptableOrUnknown(data['method_name']!, _methodNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_methodNameMeta);
+    }
+    if (data.containsKey('fajr')) {
+      context.handle(
+        _fajrMeta,
+        fajr.isAcceptableOrUnknown(data['fajr']!, _fajrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fajrMeta);
+    }
+    if (data.containsKey('sunrise')) {
+      context.handle(
+        _sunriseMeta,
+        sunrise.isAcceptableOrUnknown(data['sunrise']!, _sunriseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sunriseMeta);
+    }
+    if (data.containsKey('dhuhr')) {
+      context.handle(
+        _dhuhrMeta,
+        dhuhr.isAcceptableOrUnknown(data['dhuhr']!, _dhuhrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dhuhrMeta);
+    }
+    if (data.containsKey('asr')) {
+      context.handle(
+        _asrMeta,
+        asr.isAcceptableOrUnknown(data['asr']!, _asrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_asrMeta);
+    }
+    if (data.containsKey('maghrib')) {
+      context.handle(
+        _maghribMeta,
+        maghrib.isAcceptableOrUnknown(data['maghrib']!, _maghribMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_maghribMeta);
+    }
+    if (data.containsKey('isha')) {
+      context.handle(
+        _ishaMeta,
+        isha.isAcceptableOrUnknown(data['isha']!, _ishaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ishaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    date,
+    latitude,
+    longitude,
+    calculationMethod,
+    madhab,
+    highLatitudeRule,
+  };
+  @override
+  PrayerTimeCache map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrayerTimeCache(
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      latitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}latitude'],
+      )!,
+      longitude: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}longitude'],
+      )!,
+      calculationMethod: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}calculation_method'],
+      )!,
+      madhab: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}madhab'],
+      )!,
+      highLatitudeRule: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}high_latitude_rule'],
+      )!,
+      timezone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone'],
+      )!,
+      methodName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}method_name'],
+      )!,
+      fajr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fajr'],
+      )!,
+      sunrise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sunrise'],
+      )!,
+      dhuhr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dhuhr'],
+      )!,
+      asr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}asr'],
+      )!,
+      maghrib: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}maghrib'],
+      )!,
+      isha: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}isha'],
+      )!,
+    );
+  }
+
+  @override
+  $PrayerTimeCachesTable createAlias(String alias) {
+    return $PrayerTimeCachesTable(attachedDatabase, alias);
+  }
+}
+
+class PrayerTimeCache extends DataClass implements Insertable<PrayerTimeCache> {
+  final DateTime date;
+  final double latitude;
+  final double longitude;
+  final String calculationMethod;
+  final String madhab;
+  final String highLatitudeRule;
+  final String timezone;
+  final String methodName;
+  final String fajr;
+  final String sunrise;
+  final String dhuhr;
+  final String asr;
+  final String maghrib;
+  final String isha;
+  const PrayerTimeCache({
+    required this.date,
+    required this.latitude,
+    required this.longitude,
+    required this.calculationMethod,
+    required this.madhab,
+    required this.highLatitudeRule,
+    required this.timezone,
+    required this.methodName,
+    required this.fajr,
+    required this.sunrise,
+    required this.dhuhr,
+    required this.asr,
+    required this.maghrib,
+    required this.isha,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date'] = Variable<DateTime>(date);
+    map['latitude'] = Variable<double>(latitude);
+    map['longitude'] = Variable<double>(longitude);
+    map['calculation_method'] = Variable<String>(calculationMethod);
+    map['madhab'] = Variable<String>(madhab);
+    map['high_latitude_rule'] = Variable<String>(highLatitudeRule);
+    map['timezone'] = Variable<String>(timezone);
+    map['method_name'] = Variable<String>(methodName);
+    map['fajr'] = Variable<String>(fajr);
+    map['sunrise'] = Variable<String>(sunrise);
+    map['dhuhr'] = Variable<String>(dhuhr);
+    map['asr'] = Variable<String>(asr);
+    map['maghrib'] = Variable<String>(maghrib);
+    map['isha'] = Variable<String>(isha);
+    return map;
+  }
+
+  PrayerTimeCachesCompanion toCompanion(bool nullToAbsent) {
+    return PrayerTimeCachesCompanion(
+      date: Value(date),
+      latitude: Value(latitude),
+      longitude: Value(longitude),
+      calculationMethod: Value(calculationMethod),
+      madhab: Value(madhab),
+      highLatitudeRule: Value(highLatitudeRule),
+      timezone: Value(timezone),
+      methodName: Value(methodName),
+      fajr: Value(fajr),
+      sunrise: Value(sunrise),
+      dhuhr: Value(dhuhr),
+      asr: Value(asr),
+      maghrib: Value(maghrib),
+      isha: Value(isha),
+    );
+  }
+
+  factory PrayerTimeCache.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrayerTimeCache(
+      date: serializer.fromJson<DateTime>(json['date']),
+      latitude: serializer.fromJson<double>(json['latitude']),
+      longitude: serializer.fromJson<double>(json['longitude']),
+      calculationMethod: serializer.fromJson<String>(json['calculationMethod']),
+      madhab: serializer.fromJson<String>(json['madhab']),
+      highLatitudeRule: serializer.fromJson<String>(json['highLatitudeRule']),
+      timezone: serializer.fromJson<String>(json['timezone']),
+      methodName: serializer.fromJson<String>(json['methodName']),
+      fajr: serializer.fromJson<String>(json['fajr']),
+      sunrise: serializer.fromJson<String>(json['sunrise']),
+      dhuhr: serializer.fromJson<String>(json['dhuhr']),
+      asr: serializer.fromJson<String>(json['asr']),
+      maghrib: serializer.fromJson<String>(json['maghrib']),
+      isha: serializer.fromJson<String>(json['isha']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'date': serializer.toJson<DateTime>(date),
+      'latitude': serializer.toJson<double>(latitude),
+      'longitude': serializer.toJson<double>(longitude),
+      'calculationMethod': serializer.toJson<String>(calculationMethod),
+      'madhab': serializer.toJson<String>(madhab),
+      'highLatitudeRule': serializer.toJson<String>(highLatitudeRule),
+      'timezone': serializer.toJson<String>(timezone),
+      'methodName': serializer.toJson<String>(methodName),
+      'fajr': serializer.toJson<String>(fajr),
+      'sunrise': serializer.toJson<String>(sunrise),
+      'dhuhr': serializer.toJson<String>(dhuhr),
+      'asr': serializer.toJson<String>(asr),
+      'maghrib': serializer.toJson<String>(maghrib),
+      'isha': serializer.toJson<String>(isha),
+    };
+  }
+
+  PrayerTimeCache copyWith({
+    DateTime? date,
+    double? latitude,
+    double? longitude,
+    String? calculationMethod,
+    String? madhab,
+    String? highLatitudeRule,
+    String? timezone,
+    String? methodName,
+    String? fajr,
+    String? sunrise,
+    String? dhuhr,
+    String? asr,
+    String? maghrib,
+    String? isha,
+  }) => PrayerTimeCache(
+    date: date ?? this.date,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    calculationMethod: calculationMethod ?? this.calculationMethod,
+    madhab: madhab ?? this.madhab,
+    highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
+    timezone: timezone ?? this.timezone,
+    methodName: methodName ?? this.methodName,
+    fajr: fajr ?? this.fajr,
+    sunrise: sunrise ?? this.sunrise,
+    dhuhr: dhuhr ?? this.dhuhr,
+    asr: asr ?? this.asr,
+    maghrib: maghrib ?? this.maghrib,
+    isha: isha ?? this.isha,
+  );
+  PrayerTimeCache copyWithCompanion(PrayerTimeCachesCompanion data) {
+    return PrayerTimeCache(
+      date: data.date.present ? data.date.value : this.date,
+      latitude: data.latitude.present ? data.latitude.value : this.latitude,
+      longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      calculationMethod: data.calculationMethod.present
+          ? data.calculationMethod.value
+          : this.calculationMethod,
+      madhab: data.madhab.present ? data.madhab.value : this.madhab,
+      highLatitudeRule: data.highLatitudeRule.present
+          ? data.highLatitudeRule.value
+          : this.highLatitudeRule,
+      timezone: data.timezone.present ? data.timezone.value : this.timezone,
+      methodName: data.methodName.present
+          ? data.methodName.value
+          : this.methodName,
+      fajr: data.fajr.present ? data.fajr.value : this.fajr,
+      sunrise: data.sunrise.present ? data.sunrise.value : this.sunrise,
+      dhuhr: data.dhuhr.present ? data.dhuhr.value : this.dhuhr,
+      asr: data.asr.present ? data.asr.value : this.asr,
+      maghrib: data.maghrib.present ? data.maghrib.value : this.maghrib,
+      isha: data.isha.present ? data.isha.value : this.isha,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerTimeCache(')
+          ..write('date: $date, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('calculationMethod: $calculationMethod, ')
+          ..write('madhab: $madhab, ')
+          ..write('highLatitudeRule: $highLatitudeRule, ')
+          ..write('timezone: $timezone, ')
+          ..write('methodName: $methodName, ')
+          ..write('fajr: $fajr, ')
+          ..write('sunrise: $sunrise, ')
+          ..write('dhuhr: $dhuhr, ')
+          ..write('asr: $asr, ')
+          ..write('maghrib: $maghrib, ')
+          ..write('isha: $isha')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    date,
+    latitude,
+    longitude,
+    calculationMethod,
+    madhab,
+    highLatitudeRule,
+    timezone,
+    methodName,
+    fajr,
+    sunrise,
+    dhuhr,
+    asr,
+    maghrib,
+    isha,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrayerTimeCache &&
+          other.date == this.date &&
+          other.latitude == this.latitude &&
+          other.longitude == this.longitude &&
+          other.calculationMethod == this.calculationMethod &&
+          other.madhab == this.madhab &&
+          other.highLatitudeRule == this.highLatitudeRule &&
+          other.timezone == this.timezone &&
+          other.methodName == this.methodName &&
+          other.fajr == this.fajr &&
+          other.sunrise == this.sunrise &&
+          other.dhuhr == this.dhuhr &&
+          other.asr == this.asr &&
+          other.maghrib == this.maghrib &&
+          other.isha == this.isha);
+}
+
+class PrayerTimeCachesCompanion extends UpdateCompanion<PrayerTimeCache> {
+  final Value<DateTime> date;
+  final Value<double> latitude;
+  final Value<double> longitude;
+  final Value<String> calculationMethod;
+  final Value<String> madhab;
+  final Value<String> highLatitudeRule;
+  final Value<String> timezone;
+  final Value<String> methodName;
+  final Value<String> fajr;
+  final Value<String> sunrise;
+  final Value<String> dhuhr;
+  final Value<String> asr;
+  final Value<String> maghrib;
+  final Value<String> isha;
+  final Value<int> rowid;
+  const PrayerTimeCachesCompanion({
+    this.date = const Value.absent(),
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
+    this.calculationMethod = const Value.absent(),
+    this.madhab = const Value.absent(),
+    this.highLatitudeRule = const Value.absent(),
+    this.timezone = const Value.absent(),
+    this.methodName = const Value.absent(),
+    this.fajr = const Value.absent(),
+    this.sunrise = const Value.absent(),
+    this.dhuhr = const Value.absent(),
+    this.asr = const Value.absent(),
+    this.maghrib = const Value.absent(),
+    this.isha = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrayerTimeCachesCompanion.insert({
+    required DateTime date,
+    required double latitude,
+    required double longitude,
+    required String calculationMethod,
+    required String madhab,
+    required String highLatitudeRule,
+    required String timezone,
+    required String methodName,
+    required String fajr,
+    required String sunrise,
+    required String dhuhr,
+    required String asr,
+    required String maghrib,
+    required String isha,
+    this.rowid = const Value.absent(),
+  }) : date = Value(date),
+       latitude = Value(latitude),
+       longitude = Value(longitude),
+       calculationMethod = Value(calculationMethod),
+       madhab = Value(madhab),
+       highLatitudeRule = Value(highLatitudeRule),
+       timezone = Value(timezone),
+       methodName = Value(methodName),
+       fajr = Value(fajr),
+       sunrise = Value(sunrise),
+       dhuhr = Value(dhuhr),
+       asr = Value(asr),
+       maghrib = Value(maghrib),
+       isha = Value(isha);
+  static Insertable<PrayerTimeCache> custom({
+    Expression<DateTime>? date,
+    Expression<double>? latitude,
+    Expression<double>? longitude,
+    Expression<String>? calculationMethod,
+    Expression<String>? madhab,
+    Expression<String>? highLatitudeRule,
+    Expression<String>? timezone,
+    Expression<String>? methodName,
+    Expression<String>? fajr,
+    Expression<String>? sunrise,
+    Expression<String>? dhuhr,
+    Expression<String>? asr,
+    Expression<String>? maghrib,
+    Expression<String>? isha,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (date != null) 'date': date,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
+      if (calculationMethod != null) 'calculation_method': calculationMethod,
+      if (madhab != null) 'madhab': madhab,
+      if (highLatitudeRule != null) 'high_latitude_rule': highLatitudeRule,
+      if (timezone != null) 'timezone': timezone,
+      if (methodName != null) 'method_name': methodName,
+      if (fajr != null) 'fajr': fajr,
+      if (sunrise != null) 'sunrise': sunrise,
+      if (dhuhr != null) 'dhuhr': dhuhr,
+      if (asr != null) 'asr': asr,
+      if (maghrib != null) 'maghrib': maghrib,
+      if (isha != null) 'isha': isha,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrayerTimeCachesCompanion copyWith({
+    Value<DateTime>? date,
+    Value<double>? latitude,
+    Value<double>? longitude,
+    Value<String>? calculationMethod,
+    Value<String>? madhab,
+    Value<String>? highLatitudeRule,
+    Value<String>? timezone,
+    Value<String>? methodName,
+    Value<String>? fajr,
+    Value<String>? sunrise,
+    Value<String>? dhuhr,
+    Value<String>? asr,
+    Value<String>? maghrib,
+    Value<String>? isha,
+    Value<int>? rowid,
+  }) {
+    return PrayerTimeCachesCompanion(
+      date: date ?? this.date,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      calculationMethod: calculationMethod ?? this.calculationMethod,
+      madhab: madhab ?? this.madhab,
+      highLatitudeRule: highLatitudeRule ?? this.highLatitudeRule,
+      timezone: timezone ?? this.timezone,
+      methodName: methodName ?? this.methodName,
+      fajr: fajr ?? this.fajr,
+      sunrise: sunrise ?? this.sunrise,
+      dhuhr: dhuhr ?? this.dhuhr,
+      asr: asr ?? this.asr,
+      maghrib: maghrib ?? this.maghrib,
+      isha: isha ?? this.isha,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (latitude.present) {
+      map['latitude'] = Variable<double>(latitude.value);
+    }
+    if (longitude.present) {
+      map['longitude'] = Variable<double>(longitude.value);
+    }
+    if (calculationMethod.present) {
+      map['calculation_method'] = Variable<String>(calculationMethod.value);
+    }
+    if (madhab.present) {
+      map['madhab'] = Variable<String>(madhab.value);
+    }
+    if (highLatitudeRule.present) {
+      map['high_latitude_rule'] = Variable<String>(highLatitudeRule.value);
+    }
+    if (timezone.present) {
+      map['timezone'] = Variable<String>(timezone.value);
+    }
+    if (methodName.present) {
+      map['method_name'] = Variable<String>(methodName.value);
+    }
+    if (fajr.present) {
+      map['fajr'] = Variable<String>(fajr.value);
+    }
+    if (sunrise.present) {
+      map['sunrise'] = Variable<String>(sunrise.value);
+    }
+    if (dhuhr.present) {
+      map['dhuhr'] = Variable<String>(dhuhr.value);
+    }
+    if (asr.present) {
+      map['asr'] = Variable<String>(asr.value);
+    }
+    if (maghrib.present) {
+      map['maghrib'] = Variable<String>(maghrib.value);
+    }
+    if (isha.present) {
+      map['isha'] = Variable<String>(isha.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrayerTimeCachesCompanion(')
+          ..write('date: $date, ')
+          ..write('latitude: $latitude, ')
+          ..write('longitude: $longitude, ')
+          ..write('calculationMethod: $calculationMethod, ')
+          ..write('madhab: $madhab, ')
+          ..write('highLatitudeRule: $highLatitudeRule, ')
+          ..write('timezone: $timezone, ')
+          ..write('methodName: $methodName, ')
+          ..write('fajr: $fajr, ')
+          ..write('sunrise: $sunrise, ')
+          ..write('dhuhr: $dhuhr, ')
+          ..write('asr: $asr, ')
+          ..write('maghrib: $maghrib, ')
+          ..write('isha: $isha, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -17178,6 +17991,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $KazaTrackersTable kazaTrackers = $KazaTrackersTable(this);
   late final $KazaLogsTable kazaLogs = $KazaLogsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $PrayerTimeCachesTable prayerTimeCaches = $PrayerTimeCachesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -17199,6 +18015,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     kazaTrackers,
     kazaLogs,
     appSettings,
+    prayerTimeCaches,
   ];
 }
 
@@ -26259,6 +27076,389 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$PrayerTimeCachesTableCreateCompanionBuilder =
+    PrayerTimeCachesCompanion Function({
+      required DateTime date,
+      required double latitude,
+      required double longitude,
+      required String calculationMethod,
+      required String madhab,
+      required String highLatitudeRule,
+      required String timezone,
+      required String methodName,
+      required String fajr,
+      required String sunrise,
+      required String dhuhr,
+      required String asr,
+      required String maghrib,
+      required String isha,
+      Value<int> rowid,
+    });
+typedef $$PrayerTimeCachesTableUpdateCompanionBuilder =
+    PrayerTimeCachesCompanion Function({
+      Value<DateTime> date,
+      Value<double> latitude,
+      Value<double> longitude,
+      Value<String> calculationMethod,
+      Value<String> madhab,
+      Value<String> highLatitudeRule,
+      Value<String> timezone,
+      Value<String> methodName,
+      Value<String> fajr,
+      Value<String> sunrise,
+      Value<String> dhuhr,
+      Value<String> asr,
+      Value<String> maghrib,
+      Value<String> isha,
+      Value<int> rowid,
+    });
+
+class $$PrayerTimeCachesTableFilterComposer
+    extends Composer<_$AppDatabase, $PrayerTimeCachesTable> {
+  $$PrayerTimeCachesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get calculationMethod => $composableBuilder(
+    column: $table.calculationMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get madhab => $composableBuilder(
+    column: $table.madhab,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get highLatitudeRule => $composableBuilder(
+    column: $table.highLatitudeRule,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezone => $composableBuilder(
+    column: $table.timezone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get methodName => $composableBuilder(
+    column: $table.methodName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fajr => $composableBuilder(
+    column: $table.fajr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sunrise => $composableBuilder(
+    column: $table.sunrise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dhuhr => $composableBuilder(
+    column: $table.dhuhr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get asr => $composableBuilder(
+    column: $table.asr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get maghrib => $composableBuilder(
+    column: $table.maghrib,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get isha => $composableBuilder(
+    column: $table.isha,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrayerTimeCachesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PrayerTimeCachesTable> {
+  $$PrayerTimeCachesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get latitude => $composableBuilder(
+    column: $table.latitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get longitude => $composableBuilder(
+    column: $table.longitude,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calculationMethod => $composableBuilder(
+    column: $table.calculationMethod,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get madhab => $composableBuilder(
+    column: $table.madhab,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get highLatitudeRule => $composableBuilder(
+    column: $table.highLatitudeRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezone => $composableBuilder(
+    column: $table.timezone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get methodName => $composableBuilder(
+    column: $table.methodName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fajr => $composableBuilder(
+    column: $table.fajr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sunrise => $composableBuilder(
+    column: $table.sunrise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dhuhr => $composableBuilder(
+    column: $table.dhuhr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get asr => $composableBuilder(
+    column: $table.asr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get maghrib => $composableBuilder(
+    column: $table.maghrib,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get isha => $composableBuilder(
+    column: $table.isha,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrayerTimeCachesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PrayerTimeCachesTable> {
+  $$PrayerTimeCachesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<double> get latitude =>
+      $composableBuilder(column: $table.latitude, builder: (column) => column);
+
+  GeneratedColumn<double> get longitude =>
+      $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get calculationMethod => $composableBuilder(
+    column: $table.calculationMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get madhab =>
+      $composableBuilder(column: $table.madhab, builder: (column) => column);
+
+  GeneratedColumn<String> get highLatitudeRule => $composableBuilder(
+    column: $table.highLatitudeRule,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezone =>
+      $composableBuilder(column: $table.timezone, builder: (column) => column);
+
+  GeneratedColumn<String> get methodName => $composableBuilder(
+    column: $table.methodName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fajr =>
+      $composableBuilder(column: $table.fajr, builder: (column) => column);
+
+  GeneratedColumn<String> get sunrise =>
+      $composableBuilder(column: $table.sunrise, builder: (column) => column);
+
+  GeneratedColumn<String> get dhuhr =>
+      $composableBuilder(column: $table.dhuhr, builder: (column) => column);
+
+  GeneratedColumn<String> get asr =>
+      $composableBuilder(column: $table.asr, builder: (column) => column);
+
+  GeneratedColumn<String> get maghrib =>
+      $composableBuilder(column: $table.maghrib, builder: (column) => column);
+
+  GeneratedColumn<String> get isha =>
+      $composableBuilder(column: $table.isha, builder: (column) => column);
+}
+
+class $$PrayerTimeCachesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PrayerTimeCachesTable,
+          PrayerTimeCache,
+          $$PrayerTimeCachesTableFilterComposer,
+          $$PrayerTimeCachesTableOrderingComposer,
+          $$PrayerTimeCachesTableAnnotationComposer,
+          $$PrayerTimeCachesTableCreateCompanionBuilder,
+          $$PrayerTimeCachesTableUpdateCompanionBuilder,
+          (
+            PrayerTimeCache,
+            BaseReferences<
+              _$AppDatabase,
+              $PrayerTimeCachesTable,
+              PrayerTimeCache
+            >,
+          ),
+          PrayerTimeCache,
+          PrefetchHooks Function()
+        > {
+  $$PrayerTimeCachesTableTableManager(
+    _$AppDatabase db,
+    $PrayerTimeCachesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrayerTimeCachesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrayerTimeCachesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrayerTimeCachesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime> date = const Value.absent(),
+                Value<double> latitude = const Value.absent(),
+                Value<double> longitude = const Value.absent(),
+                Value<String> calculationMethod = const Value.absent(),
+                Value<String> madhab = const Value.absent(),
+                Value<String> highLatitudeRule = const Value.absent(),
+                Value<String> timezone = const Value.absent(),
+                Value<String> methodName = const Value.absent(),
+                Value<String> fajr = const Value.absent(),
+                Value<String> sunrise = const Value.absent(),
+                Value<String> dhuhr = const Value.absent(),
+                Value<String> asr = const Value.absent(),
+                Value<String> maghrib = const Value.absent(),
+                Value<String> isha = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerTimeCachesCompanion(
+                date: date,
+                latitude: latitude,
+                longitude: longitude,
+                calculationMethod: calculationMethod,
+                madhab: madhab,
+                highLatitudeRule: highLatitudeRule,
+                timezone: timezone,
+                methodName: methodName,
+                fajr: fajr,
+                sunrise: sunrise,
+                dhuhr: dhuhr,
+                asr: asr,
+                maghrib: maghrib,
+                isha: isha,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required DateTime date,
+                required double latitude,
+                required double longitude,
+                required String calculationMethod,
+                required String madhab,
+                required String highLatitudeRule,
+                required String timezone,
+                required String methodName,
+                required String fajr,
+                required String sunrise,
+                required String dhuhr,
+                required String asr,
+                required String maghrib,
+                required String isha,
+                Value<int> rowid = const Value.absent(),
+              }) => PrayerTimeCachesCompanion.insert(
+                date: date,
+                latitude: latitude,
+                longitude: longitude,
+                calculationMethod: calculationMethod,
+                madhab: madhab,
+                highLatitudeRule: highLatitudeRule,
+                timezone: timezone,
+                methodName: methodName,
+                fajr: fajr,
+                sunrise: sunrise,
+                dhuhr: dhuhr,
+                asr: asr,
+                maghrib: maghrib,
+                isha: isha,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrayerTimeCachesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PrayerTimeCachesTable,
+      PrayerTimeCache,
+      $$PrayerTimeCachesTableFilterComposer,
+      $$PrayerTimeCachesTableOrderingComposer,
+      $$PrayerTimeCachesTableAnnotationComposer,
+      $$PrayerTimeCachesTableCreateCompanionBuilder,
+      $$PrayerTimeCachesTableUpdateCompanionBuilder,
+      (
+        PrayerTimeCache,
+        BaseReferences<_$AppDatabase, $PrayerTimeCachesTable, PrayerTimeCache>,
+      ),
+      PrayerTimeCache,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -26295,4 +27495,6 @@ class $AppDatabaseManager {
       $$KazaLogsTableTableManager(_db, _db.kazaLogs);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$PrayerTimeCachesTableTableManager get prayerTimeCaches =>
+      $$PrayerTimeCachesTableTableManager(_db, _db.prayerTimeCaches);
 }

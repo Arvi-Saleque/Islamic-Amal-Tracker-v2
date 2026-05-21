@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../data/prayer_location_service.dart';
 import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';
+import '../data/prayer_settings_saver.dart';
 import '../../reminders/data/reminder_repository.dart';
 import 'providers/prayer_time_settings_form_controller.dart';
 import 'widgets/prayer_time_settings/prayer_api_preview_section.dart';
@@ -149,8 +150,8 @@ class _PrayerTimeSettingsPanelState
     try {
       final newSettings = _formController.toSettings();
       await ref
-          .read(prayerSettingsRepositoryProvider)
-          .savePrayerTimeSettings(newSettings);
+          .read(prayerSettingsSaverProvider)
+          .saveSettings(newSettings);
 
       // Force-reschedule so that existing prayer-relative notifications
       // are cancelled and rescheduled with the updated prayer times.
@@ -176,6 +177,16 @@ class _PrayerTimeSettingsPanelState
           SnackBar(
             content: Text(AppLocalizations.of(context).prayerTimeSettingsSaved),
           ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        final message = e.toString();
+        final warningStr = message.contains('Internet required')
+            ? AppLocalizations.of(context).homePrayerTimesOfflineSettingsChangeRequired
+            : AppLocalizations.of(context).locationError;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(warningStr)),
         );
       }
     } finally {
