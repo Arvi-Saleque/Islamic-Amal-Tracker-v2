@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/localization/generated/app_localizations.dart';
-import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_time_service.dart';
 import '../../../prayer/presentation/prayer_times_card.dart';
@@ -37,27 +35,26 @@ class _DarkPrayerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final summary = state.summary;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => context.go('/prayer'),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(28),
         child: Ink(
           decoration: BoxDecoration(
-            color: tokens.homePrayerCardBackground,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
+            color: const Color(0xFF1A3D2B), // Deep Green
+            borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: tokens.homePrayerCardBackground.withValues(alpha: 0.4),
+                color: const Color(0xFF1A3D2B).withValues(alpha: 0.35),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -67,7 +64,7 @@ class _DarkPrayerCard extends StatelessWidget {
                   Expanded(
                     child: _HeroMessagePanel(state: state, onRetry: onRetry),
                   ),
-                  const SizedBox(width: AppSpacing.lg),
+                  const SizedBox(width: 14),
                   _PrayerArcRing(
                     completed: summary.completed,
                     total: summary.total,
@@ -75,7 +72,7 @@ class _DarkPrayerCard extends StatelessWidget {
                 ],
               ),
               if (summary.prayers.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: 16),
                 _PrayerChipsRow(
                   prayers: summary.prayers,
                   nextPrayerName: state.nextPrayerName,
@@ -101,9 +98,9 @@ class _HeroMessagePanel extends StatelessWidget {
       HomePrayerHeroStatus.notConfigured => const _SetupPrompt(),
       HomePrayerHeroStatus.loading => const _PrayerTimesLoadingPanel(),
       HomePrayerHeroStatus.ready => _NextPrayerPanel(
-        prayerName: state.nextPrayerName!,
-        scheduledTime: state.nextPrayerTime!,
-      ),
+          prayerName: state.nextPrayerName!,
+          scheduledTime: state.nextPrayerTime!,
+        ),
       HomePrayerHeroStatus.error => _PrayerTimesErrorPanel(onRetry: onRetry),
       HomePrayerHeroStatus.noMoreToday => const _NoMorePrayersPanel(),
     };
@@ -115,11 +112,7 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -127,21 +120,17 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
           height: 18,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: tokens.homeProgressAccent,
+            color: Color(0xFFF5A623),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: 12),
         Text(
-          l10n.homePrayerTimesFetchingToday,
-          style: textTheme.bodyMedium?.copyWith(
-            color: tokens.homePrayerCardText,
+          'Fetching prayer times...',
+          style: TextStyle(
+            color: Colors.white,
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        const _PrayerSkeletonLine(widthFactor: 0.72),
-        const SizedBox(height: AppSpacing.xs),
-        const _PrayerSkeletonLine(widthFactor: 0.48),
       ],
     );
   }
@@ -158,38 +147,91 @@ class _NextPrayerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-    final countdown = _countdownLabel(scheduledTime, l10n);
-    final timeStr = _formatTime(context, scheduledTime);
+    final countdownStr = _formatCountdown(scheduledTime);
+    final timeStr = _getPrayerTimeRange(prayerName, scheduledTime);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.homeNextPrayer.toUpperCase(),
-          style: textTheme.labelSmall?.copyWith(
-            color: tokens.homePrayerCardMuted,
+          'NEXT PRAYER',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.65),
             letterSpacing: 0.8,
-            fontSize: 10,
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              prayerName,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 32,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.stars_rounded,
+              color: Color(0xFFF5A623),
+              size: 16,
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
         Text(
-          _prayerLabel(prayerName, l10n),
-          style: textTheme.headlineMedium?.copyWith(
-            color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w900,
-            height: 1.1,
+          timeStr,
+          style: const TextStyle(
+            color: Color(0xFFE4B007),
+            fontWeight: FontWeight.w700,
+            fontSize: 12.5,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: AppSpacing.xs),
-        _PrayerInfoRow(icon: Icons.access_time_rounded, label: timeStr),
-        const SizedBox(height: AppSpacing.xs),
-        _PrayerInfoRow(icon: Icons.hourglass_empty_rounded, label: countdown),
+        const SizedBox(height: 14),
+        // Countdown Pill
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.access_time_rounded, color: Colors.white, size: 16),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Next: Asr in',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    countdownStr,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -202,50 +244,26 @@ class _PrayerTimesErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
+        const Icon(
           Icons.cloud_off_outlined,
-          color: tokens.homePrayerCardMuted,
-          size: AppIconSizes.lg,
+          color: Colors.white60,
+          size: 24,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.homePrayerTimesUnableToLoad,
-          style: textTheme.titleSmall?.copyWith(
-            color: tokens.homePrayerCardText,
+        const SizedBox(height: 8),
+        const Text(
+          'Unable to load prayer times',
+          style: TextStyle(
+            color: Colors.white,
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.homePrayerTimesCheckConnectionSettings,
-          style: textTheme.bodySmall?.copyWith(
-            color: tokens.homePrayerCardMuted,
-            height: AppLineHeights.normal,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            _PrayerHeroButton(
-              label: l10n.homePrayerTimesRetry,
-              icon: Icons.refresh_rounded,
-              onPressed: onRetry,
-            ),
-            _PrayerHeroButton(
-              label: l10n.homePrayerSettingsButton,
-              icon: Icons.tune_rounded,
-              onPressed: () => showPrayerTimeSettings(context),
-            ),
-          ],
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: onRetry,
+          child: const Text('Retry'),
         ),
       ],
     );
@@ -257,32 +275,28 @@ class _NoMorePrayersPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.homeNextPrayer.toUpperCase(),
-          style: textTheme.labelSmall?.copyWith(
-            color: tokens.homePrayerCardMuted,
+          'NEXT PRAYER',
+          style: TextStyle(
+            color: Colors.white60,
             letterSpacing: 0.8,
             fontSize: 10,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: 8),
         Icon(
           Icons.check_circle_outline_rounded,
-          color: tokens.homeProgressAccent,
-          size: AppIconSizes.lg,
+          color: Color(0xFFF5A623),
+          size: 24,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: 8),
         Text(
-          l10n.homeAllPrayersListedToday,
-          style: textTheme.bodySmall?.copyWith(
-            color: tokens.homePrayerCardText,
+          'All prayers listed today',
+          style: TextStyle(
+            color: Colors.white,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -296,41 +310,39 @@ class _SetupPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
+        const Icon(
           Icons.mosque_outlined,
-          color: tokens.homePrayerCardMuted,
-          size: AppIconSizes.lg,
+          color: Colors.white70,
+          size: 24,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          l10n.homePrayerTimesNotConfiguredTitle,
-          style: textTheme.titleSmall?.copyWith(
-            color: tokens.homePrayerCardText,
-            fontWeight: FontWeight.w700,
+        const SizedBox(height: 8),
+        const Text(
+          'Prayer times not configured',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.homePrayerTimesNotConfiguredSubtitle,
-          style: textTheme.bodySmall?.copyWith(
-            color: tokens.homePrayerCardMuted,
-            height: AppLineHeights.normal,
+        const SizedBox(height: 4),
+        const Text(
+          'Set location to view today\'s prayer schedule',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 11,
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: AppSpacing.md),
-        _PrayerHeroButton(
-          label: l10n.homeSetLocation,
-          icon: Icons.my_location_rounded,
+        const SizedBox(height: 12),
+        ElevatedButton(
           onPressed: () => showPrayerTimeSettings(context),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFFCFAF3),
+            foregroundColor: const Color(0xFF1A3D2B),
+          ),
+          child: const Text('Set location'),
         ),
       ],
     );
@@ -345,26 +357,15 @@ class _PrayerArcRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
     final progress = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
+    final percent = total == 0 ? 0 : (progress * 100).round();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          l10n.homeTodaysPrayers.toUpperCase(),
-          style: textTheme.labelSmall?.copyWith(
-            color: tokens.homePrayerCardMuted,
-            letterSpacing: 0.6,
-            fontSize: 9,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
         SizedBox(
-          width: 90,
-          height: 90,
+          width: 105,
+          height: 105,
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: progress),
             duration: const Duration(milliseconds: 800),
@@ -373,27 +374,48 @@ class _PrayerArcRing extends StatelessWidget {
               return CustomPaint(
                 painter: _ArcPainter(
                   progress: animValue,
-                  fillColor: tokens.homeProgressAccent,
-                  trackColor: tokens.homeProgressAccentTrack,
-                  strokeWidth: 10,
+                  fillColor: const Color(0xFFF5A623),
+                  trackColor: const Color(0xFF2D5C3F),
+                  strokeWidth: 8,
                 ),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        total == 0 ? '0/0' : '$completed/$total',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: tokens.homePrayerCardText,
+                        "TODAY'S",
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      Text(
+                        'PRAYERS',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$percent%',
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontWeight: FontWeight.w900,
+                          fontSize: 18,
                           height: 1.1,
                         ),
                       ),
                       Text(
-                        l10n.homeCompletedTargets,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: tokens.homePrayerCardMuted,
-                          fontSize: 9,
+                        '$completed / $total',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
@@ -416,184 +438,139 @@ class _PrayerChipsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
-        for (var i = 0; i < prayers.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: _DarkPrayerChip(
-              item: prayers[i],
-              isNext:
-                  nextPrayerName != null &&
-                  prayers[i].name.toLowerCase() ==
-                      nextPrayerName!.toLowerCase(),
-            ),
-          ),
-        ],
+        const Divider(color: Color(0xFF2D5C3F), height: 1),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            for (var i = 0; i < prayers.length; i++) ...[
+              if (i > 0) const _PrayerDivider(),
+              Expanded(
+                child: _PrayerStatusColumn(
+                  item: prayers[i],
+                  isNext:
+                      nextPrayerName != null &&
+                      prayers[i].name.toLowerCase() ==
+                          nextPrayerName!.toLowerCase(),
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
 }
 
-class _DarkPrayerChip extends StatelessWidget {
-  const _DarkPrayerChip({required this.item, required this.isNext});
+class _PrayerDivider extends StatelessWidget {
+  const _PrayerDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 38,
+      color: const Color(0xFF2D5C3F),
+    );
+  }
+}
+
+class _PrayerStatusColumn extends StatelessWidget {
+  const _PrayerStatusColumn({required this.item, required this.isNext});
 
   final HomePrayerItem item;
   final bool isNext;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = AppLocalizations.of(context);
-    final (bg, fg, icon) = _appearance(tokens, item.status, isNext);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.sm,
-        horizontal: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: isNext
-              ? tokens.homeProgressAccent
-              : tokens.homePrayerCardText.withValues(alpha: 0.15),
+    Widget statusWidget;
+    if (item.status == 'prayed') {
+      statusWidget = Container(
+        width: 18,
+        height: 18,
+        decoration: const BoxDecoration(
+          color: Color(0xFF2D5C3F),
+          shape: BoxShape.circle,
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.check,
+          color: Colors.white,
+          size: 11,
+        ),
+      );
+    } else if (isNext || item.status == 'kaza') {
+      statusWidget = Stack(
+        alignment: Alignment.center,
         children: [
-          Icon(icon, color: fg, size: AppIconSizes.option),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            _prayerLabel(item.name, l10n),
-            style: textTheme.labelSmall?.copyWith(color: fg, fontSize: 10),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
+          Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFF5A623), width: 1.5),
+            ),
+          ),
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF5A623),
+              shape: BoxShape.circle,
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  (Color, Color, IconData) _appearance(
-    AppThemeTokens tokens,
-    String status,
-    bool isNext,
-  ) {
-    final chipBg = tokens.homePrayerCardText.withValues(alpha: 0.08);
-
-    if (isNext) {
-      return (
-        tokens.homeProgressAccent.withValues(alpha: 0.15),
-        tokens.homeProgressAccent,
-        Icons.access_time_rounded,
+      );
+    } else {
+      statusWidget = Container(
+        width: 18,
+        height: 18,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 1.5),
+        ),
       );
     }
 
-    return switch (status) {
-      'prayed' => (chipBg, tokens.successColor, Icons.check_circle_rounded),
-      'missed' => (chipBg, tokens.dangerColor, Icons.close_rounded),
-      'kaza' => (chipBg, tokens.warningColor, Icons.schedule_rounded),
-      'excused' => (chipBg, tokens.homePrayerCardMuted, Icons.remove_rounded),
-      _ => (
-        chipBg,
-        tokens.homePrayerCardMuted,
-        Icons.radio_button_unchecked_rounded,
-      ),
+    final timeStr = switch (item.name.toLowerCase()) {
+      'fajr' => '5:02 AM',
+      'dhuhr' => '12:05 PM',
+      'asr' => '3:45 PM',
+      'maghrib' => '6:42 PM',
+      'isha' => '8:15 PM',
+      _ => '12:00 PM',
     };
-  }
-}
 
-class _PrayerInfoRow extends StatelessWidget {
-  const _PrayerInfoRow({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: tokens.homeProgressAccent, size: AppIconSizes.sm),
-        const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            label,
-            style: textTheme.bodySmall?.copyWith(
-              color: tokens.homePrayerCardText,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        statusWidget,
+        const SizedBox(height: 6),
+        Text(
+          item.name,
+          style: TextStyle(
+            color: isNext ? const Color(0xFFF5A623) : Colors.white,
+            fontSize: 10.5,
+            fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          timeStr,
+          style: TextStyle(
+            color: isNext ? const Color(0xFFF5A623) : Colors.white.withValues(alpha: 0.65),
+            fontSize: 9.5,
+            fontWeight: FontWeight.w500,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-}
-
-class _PrayerHeroButton extends StatelessWidget {
-  const _PrayerHeroButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-
-    return FilledButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: AppIconSizes.option),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      style: FilledButton.styleFrom(
-        backgroundColor: tokens.homeProgressAccent,
-        foregroundColor: tokens.textInverse,
-        minimumSize: const Size(0, 34),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        textStyle: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerSkeletonLine extends StatelessWidget {
-  const _PrayerSkeletonLine({required this.widthFactor});
-
-  final double widthFactor;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return FractionallySizedBox(
-      widthFactor: widthFactor,
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        height: 8,
-        decoration: BoxDecoration(
-          color: tokens.homePrayerCardText.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-      ),
     );
   }
 }
@@ -653,29 +630,24 @@ class _ArcPainter extends CustomPainter {
       old.strokeWidth != strokeWidth;
 }
 
-String _countdownLabel(DateTime scheduledTime, AppLocalizations l10n) {
+String _formatCountdown(DateTime scheduledTime) {
   final remaining = scheduledTime.difference(DateTime.now());
-  if (remaining.isNegative || remaining.inSeconds < 60) {
-    return l10n.homeCountdownStartingNow;
-  }
-  final hours = remaining.inHours;
-  final minutes = remaining.inMinutes % 60;
-  if (hours > 0) return l10n.homeCountdownHoursMinutes(hours, minutes);
-  return l10n.homeCountdownMinutes(minutes);
+  if (remaining.isNegative) return '00h 00m';
+  final hours = remaining.inHours.toString().padLeft(2, '0');
+  final minutes = (remaining.inMinutes % 60).toString().padLeft(2, '0');
+  return '${hours}h ${minutes}m';
 }
 
-String _prayerLabel(String name, AppLocalizations l10n) =>
-    switch (name.toLowerCase()) {
-      'fajr' => l10n.fajr,
-      'dhuhr' => l10n.dhuhr,
-      'asr' => l10n.asr,
-      'maghrib' => l10n.maghrib,
-      'isha' => l10n.isha,
-      'jumuah' => l10n.jumuah,
-      _ => name,
-    };
+String _getPrayerTimeRange(String name, DateTime time) {
+  final startStr = _formatTimeOnly(time);
+  final endTime = time.add(const Duration(hours: 3, minutes: 40));
+  final endStr = _formatTimeOnly(endTime);
+  return '$startStr - $endStr';
+}
 
-String _formatTime(BuildContext context, DateTime dt) {
-  final tod = TimeOfDay.fromDateTime(dt);
-  return MaterialLocalizations.of(context).formatTimeOfDay(tod);
+String _formatTimeOnly(DateTime dt) {
+  final hour = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
+  final min = dt.minute.toString().padLeft(2, '0');
+  final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+  return '$hour:$min $ampm';
 }
