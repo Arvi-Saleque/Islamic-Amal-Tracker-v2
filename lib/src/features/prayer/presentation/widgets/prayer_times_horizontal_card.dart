@@ -10,6 +10,7 @@ import '../../data/prayer_settings_repository.dart';
 import '../../data/prayer_time_models.dart';
 import '../../domain/prayer_window_resolver.dart';
 import '../prayer_times_card.dart';
+import '../sheets/all_prayer_times_sheet.dart';
 import 'prayer_helpers.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 
@@ -52,8 +53,6 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       (e) => _isHero(e.name, isToday, activeWindow, heroState),
       orElse: () => entries.first,
     );
-
-    final otherEntries = entries.where((e) => e != heroEntry).toList();
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -165,53 +164,71 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
 
           const SizedBox(height: 14),
 
-          // 2. 2x2 Grid for the other 4 prayers
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _GridPrayerCard(
-                      entry: otherEntries[0],
-                      isToday: isToday,
-                      isActive: isToday && _isPrayerActive(otherEntries[0].name, activeWindow),
-                      timeRange: _getPrayerRange(otherEntries[0], times, context),
-                    ),
+          // 2. Premium "See all prayer times" button/panel
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => showAllPrayerTimesSheet(context, date, times),
+              borderRadius: BorderRadius.circular(16),
+              child: Ink(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isDark
+                        ? tokens.borderColor
+                        : const Color(0xFFE4B007).withValues(alpha: 0.15),
+                    width: 1.0,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _GridPrayerCard(
-                      entry: otherEntries[1],
-                      isToday: isToday,
-                      isActive: isToday && _isPrayerActive(otherEntries[1].name, activeWindow),
-                      timeRange: _getPrayerRange(otherEntries[1], times, context),
+                  boxShadow: [
+                    BoxShadow(
+                      color: tokens.shadowColor.withValues(alpha: isDark ? 0.1 : 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? tokens.primaryAccent.withValues(alpha: 0.1)
+                            : const Color(0xFFFFF9E6),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.calendar_today_rounded,
+                        color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        Localizations.localeOf(context).languageCode == 'bn'
+                            ? 'সব নামাজের সময়সূচী দেখুন'
+                            : 'SEE ALL PRAYER TIMES',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: isDark ? tokens.primaryAccent : const Color(0xFF7E6000),
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                      size: 20,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _GridPrayerCard(
-                      entry: otherEntries[2],
-                      isToday: isToday,
-                      isActive: isToday && _isPrayerActive(otherEntries[2].name, activeWindow),
-                      timeRange: _getPrayerRange(otherEntries[2], times, context),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _GridPrayerCard(
-                      entry: otherEntries[3],
-                      isToday: isToday,
-                      isActive: isToday && _isPrayerActive(otherEntries[3].name, activeWindow),
-                      timeRange: _getPrayerRange(otherEntries[3], times, context),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -482,143 +499,6 @@ class _HeroPrayerCard extends StatelessWidget {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  IconData _iconForPrayer(String prayerName) {
-    return switch (prayerName) {
-      'fajr' => Icons.wb_twilight_outlined,
-      'dhuhr' => Icons.light_mode_outlined,
-      'asr' => Icons.wb_sunny_outlined,
-      'maghrib' => Icons.wb_twilight_rounded,
-      'isha' => Icons.nights_stay_outlined,
-      _ => Icons.schedule_rounded,
-    };
-  }
-}
-
-class _GridPrayerCard extends StatelessWidget {
-  const _GridPrayerCard({
-    required this.entry,
-    required this.isToday,
-    required this.isActive,
-    required this.timeRange,
-  });
-
-  final PrayerTimeEntry entry;
-  final bool isToday;
-  final bool isActive;
-  final String timeRange;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final textTheme = Theme.of(context).textTheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final name = prayerNameLabel(l10n, entry.name);
-
-    // Grid card colors
-    final cardBg = isActive
-        ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.1) : const Color(0xFFFFFDF2))
-        : (isDark ? tokens.cardBackgroundSoft : Colors.white);
-
-    final borderColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFFE4B007))
-        : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.7));
-
-    final iconColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
-        : (isDark ? tokens.textSecondary : const Color(0xFF486B5A));
-
-    final textColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
-        : tokens.textPrimary;
-
-    final timeColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
-        : tokens.textSecondary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor, width: isActive ? 1.5 : 1.0),
-        boxShadow: isActive
-            ? [
-                BoxShadow(
-                  color: tokens.primaryAccent.withValues(alpha: isDark ? 0.1 : 0.05),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
-      ),
-      child: Row(
-        children: [
-          // Circular Icon badge
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isActive
-                  ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.12) : const Color(0xFFFFF1CC))
-                  : (isDark ? tokens.cardBackground : const Color(0xFFF4F6F5)),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              _iconForPrayer(entry.name),
-              color: iconColor,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 10),
-
-          // Details Column
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelLarge?.copyWith(
-                    color: textColor,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  timeRange,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: timeColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          if (isActive)
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFC59B27),
-                shape: BoxShape.circle,
-              ),
-            ),
         ],
       ),
     );

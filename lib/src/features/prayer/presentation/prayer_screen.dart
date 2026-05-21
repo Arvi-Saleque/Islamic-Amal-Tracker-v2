@@ -16,7 +16,6 @@ import 'widgets/prayer_date_switcher.dart';
 import 'widgets/prayer_helpers.dart';
 import 'widgets/prayer_dashboard.dart';
 import 'widgets/prayer_screen_header.dart';
-import 'widgets/prayer_timeline_card.dart';
 import 'widgets/prayer_times_horizontal_card.dart';
 
 final prayerScreenBootstrapProvider = FutureProvider.family<void, DateTime>((
@@ -102,10 +101,6 @@ class PrayerScreen extends ConsumerWidget {
                       error: (error, _) => PremiumErrorCard(message: error.toString()),
                       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // C. Timeline Card
-                    PrayerTimelineCard(times: times),
                   ],
                 );
               },

@@ -1,0 +1,421 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../core/utils/app_date_utils.dart';
+import '../../../../core/utils/prayer_name_localizer.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../home/presentation/providers/home_dashboard_provider.dart';
+import '../../../home/presentation/providers/home_date_provider.dart';
+import '../../data/prayer_settings_repository.dart';
+import '../../data/prayer_time_models.dart';
+import '../../data/prayer_time_service.dart';
+import '../../domain/prayer_window_resolver.dart';
+import '../widgets/prayer_helpers.dart';
+
+class AllPrayerTimesSheet extends ConsumerWidget {
+  const AllPrayerTimesSheet({
+    required this.date,
+    required this.times,
+    this.scrollController,
+    super.key,
+  });
+
+  final DateTime date;
+  final DailyPrayerTimes times;
+  final ScrollController? scrollController;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Retrieve active location label from prayerTimeSettingsProvider
+    final settingsAsync = ref.watch(prayerTimeSettingsProvider);
+    final locationLabel = switch (settingsAsync) {
+      AsyncData(:final value) => value.locationLabel?.isNotEmpty == true
+          ? value.locationLabel!
+          : l10n.prayerTimesUnavailable,
+      _ => l10n.prayerTimesUnavailable,
+    };
+
+    // Determine current active fard prayer window if date is today
+    final heroState = ref.watch(homePrayerHeroProvider);
+    final activeWindow = _isToday() ? heroState.currentWindowType : null;
+
+    final tomorrow = times.date.add(const Duration(days: 1));
+    final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
+    final DailyPrayerTimes? tomorrowTimes = tomorrowTimesAsync.value;
+
+    const resolver = PrayerWindowResolver();
+    final windows = resolver.resolveWindows(times, tomorrowTimes);
+
+    // Watch minute ticker for real-time highlighted slots
+    final now = ref.watch(minuteTickerProvider);
+
+    return PremiumBottomSheet(
+      controller: scrollController,
+      title: l10n.prayerTimes,
+      subtitle: locationLabel,
+      children: [
+        // 1. Daily Fard Prayers Title
+        PremiumSectionTitle(
+          label: l10n.fard.toUpperCase(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        // Fard Prayers List
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: times.entries().length,
+          separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
+          itemBuilder: (context, index) {
+            final entry = times.entries()[index];
+            final isActive = _isToday() && _isPrayerActive(entry.name, activeWindow);
+            final timeRange = _getPrayerRange(entry, times, context);
+            final localizedName = prayerNameLabel(l10n, entry.name);
+
+            // Distinctive active style
+            final List<Color> gradientColors = isActive
+                ? (isDark
+                    ? [const Color(0xFF382D15), const Color(0xFF1E180B)]
+                    : [const Color(0xFFFFF9E6), const Color(0xFFF7E9C3)])
+                : (isDark
+                    ? [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft]
+                    : [const Color(0xFFFAF9F6), const Color(0xFFFAF9F6)]);
+
+            final borderColor = isActive
+                ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.6) : const Color(0xFFE4B007))
+                : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.5));
+
+            final textColor = isActive
+                ? (isDark ? tokens.primaryAccent : const Color(0xFF7E6000))
+                : tokens.textPrimary;
+
+            final subtitleColor = isActive
+                ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.7) : const Color(0xFF8F7015))
+                : tokens.textSecondary;
+
+            final iconColor = isActive
+                ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
+                : tokens.textSecondary;
+
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: gradientColors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: borderColor, width: isActive ? 1.5 : 1.0),
+                boxShadow: isActive
+                    ? [
+                        BoxShadow(
+                          color: tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.12) : const Color(0xFFFFF1CC))
+                          : (isDark ? tokens.cardBackground : const Color(0xFFF5F5F3)),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      _iconForPrayer(entry.name),
+                      color: iconColor,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizedName,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: textColor,
+                            fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          timeRange,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: subtitleColor,
+                            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (isActive)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: isDark ? tokens.primaryAccent.withValues(alpha: 0.2) : const Color(0xFFDCA100),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        l10n.activeNow.toUpperCase(),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: isDark ? tokens.primaryAccent : Colors.white,
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+
+        const SizedBox(height: AppSpacing.xl),
+
+        // 2. Full Timeline Section
+        PremiumSectionTitle(
+          label: l10n.prayerForbiddenTimesTitle.toUpperCase(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: windows.length,
+          separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
+          itemBuilder: (context, index) {
+            final w = windows[index];
+            final isCurrent = !now.isBefore(w.startTime) && now.isBefore(w.endTime);
+            final name = PrayerNameLocalizer.localizeWindowType(context, w.type);
+            final localeCode = Localizations.localeOf(context).languageCode;
+            final rangeStr = AppTimeFormatter.formatRange(w.startTime, w.endTime, localeCode);
+
+            Color activeColor = tokens.prayer;
+            IconData icon = Icons.circle_outlined;
+            String typeLabel = '';
+
+            if (w.isForbidden) {
+              activeColor = tokens.dangerColor;
+              icon = Icons.block_flipped;
+              typeLabel = l10n.prayerForbiddenTimesTitle;
+            } else if (!w.isFard) {
+              activeColor = tokens.warningColor;
+              icon = Icons.auto_awesome_rounded;
+              typeLabel = l10n.presetCategoryNaflPrayer;
+            } else {
+              activeColor = tokens.prayer;
+              icon = _iconForFard(w.type);
+              typeLabel = l10n.fard;
+            }
+
+            final isTimelineActive = _isToday() && isCurrent;
+
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: isTimelineActive
+                    ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isTimelineActive
+                      ? activeColor.withValues(alpha: 0.6)
+                      : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.4)),
+                  width: isTimelineActive ? 1.5 : 1.0,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: isTimelineActive
+                          ? activeColor.withValues(alpha: 0.15)
+                          : (isDark ? tokens.cardBackgroundSoft : const Color(0xFFF5F5F3)),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isTimelineActive ? activeColor : tokens.borderColor,
+                        width: 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon,
+                      color: isTimelineActive ? activeColor : tokens.textSecondary,
+                      size: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              name,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: isTimelineActive ? tokens.textPrimary : tokens.textSecondary,
+                                fontWeight: isTimelineActive ? FontWeight.w900 : FontWeight.w600,
+                              ),
+                            ),
+                            if (isTimelineActive) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: activeColor.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  typeLabel.toUpperCase(),
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: activeColor,
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          rangeStr,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: isTimelineActive ? activeColor : tokens.textMuted,
+                            fontWeight: isTimelineActive ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  bool _isToday() {
+    return AppDateUtils.isSameDate(date, DateTime.now());
+  }
+
+  bool _isPrayerActive(String name, PrayerWindowType? activeType) {
+    if (activeType == null) return false;
+    return switch (name) {
+      'fajr' => activeType == PrayerWindowType.fajr,
+      'dhuhr' => activeType == PrayerWindowType.dhuhr,
+      'asr' => activeType == PrayerWindowType.asr,
+      'maghrib' => activeType == PrayerWindowType.maghrib,
+      'isha' => activeType == PrayerWindowType.isha,
+      _ => false,
+    };
+  }
+
+  String _getPrayerRange(PrayerTimeEntry entry, DailyPrayerTimes times, BuildContext context) {
+    final localeCode = Localizations.localeOf(context).languageCode;
+    
+    DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
+    DateTime? end;
+
+    switch (entry.name) {
+      case 'fajr':
+        end = DateTime(2000, 1, 1, times.sunrise.hour, times.sunrise.minute);
+        break;
+      case 'dhuhr':
+        end = DateTime(2000, 1, 1, times.asr.hour, times.asr.minute);
+        break;
+      case 'asr':
+        end = DateTime(2000, 1, 1, times.maghrib.hour, times.maghrib.minute);
+        break;
+      case 'maghrib':
+        end = DateTime(2000, 1, 1, times.isha.hour, times.isha.minute);
+        break;
+      case 'isha':
+        end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
+        break;
+    }
+
+    if (end != null) {
+      return AppTimeFormatter.formatRange(start, end, localeCode);
+    } else {
+      final matLoc = MaterialLocalizations.of(context);
+      return matLoc.formatTimeOfDay(entry.time);
+    }
+  }
+
+  IconData _iconForPrayer(String prayerName) {
+    return switch (prayerName) {
+      'fajr' => Icons.wb_twilight_outlined,
+      'dhuhr' => Icons.light_mode_outlined,
+      'asr' => Icons.wb_sunny_outlined,
+      'maghrib' => Icons.wb_twilight_rounded,
+      'isha' => Icons.nights_stay_outlined,
+      _ => Icons.schedule_rounded,
+    };
+  }
+
+  IconData _iconForFard(PrayerWindowType type) {
+    return switch (type) {
+      PrayerWindowType.fajr => Icons.wb_twilight_rounded,
+      PrayerWindowType.dhuhr => Icons.wb_sunny_outlined,
+      PrayerWindowType.asr => Icons.brightness_6_outlined,
+      PrayerWindowType.maghrib => Icons.nights_stay_outlined,
+      PrayerWindowType.isha => Icons.dark_mode_outlined,
+      _ => Icons.schedule_rounded,
+    };
+  }
+}
+
+void showAllPrayerTimesSheet(
+  BuildContext context,
+  DateTime date,
+  DailyPrayerTimes times,
+) {
+  final tokens = context.tokens;
+
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: tokens.bottomSheetBackground.withValues(alpha: 0),
+    builder: (context) {
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.88,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (context, controller) {
+          return AllPrayerTimesSheet(
+            date: date,
+            times: times,
+            scrollController: controller,
+          );
+        },
+      );
+    },
+  );
+}
