@@ -32,14 +32,13 @@ class MockupSelectablePill<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = value == selectedValue;
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final activeBg = activeColor ?? (isDark ? tokens.primaryAccent : const Color(0xFF1E3A2F));
-    final activeText = Colors.white;
+    final activeBg = activeColor ?? tokens.primaryAccent;
+    final activeText = tokens.textInverse;
 
-    final inactiveBg = isDark ? tokens.cardBackgroundSoft : Colors.white;
-    final inactiveText = isDark ? tokens.textSecondary : const Color(0xFF4A4A4A);
-    final borderColor = isDark ? tokens.borderColor : const Color(0xFFE5E5E5);
+    final inactiveBg = tokens.cardBackgroundSoft;
+    final inactiveText = tokens.textSecondary;
+    final borderColor = tokens.borderColor;
 
     return GestureDetector(
       onTap: onTap,
@@ -104,11 +103,10 @@ class PillsSectionContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final textTheme = Theme.of(context).textTheme;
 
-    final containerBg = isDark ? tokens.cardBackground : Colors.white;
-    final borderColor = isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4);
+    final containerBg = tokens.cardBackgroundSoft;
+    final borderColor = tokens.borderColor.withValues(alpha: 0.3);
 
     return Container(
       width: double.infinity,
@@ -124,12 +122,14 @@ class PillsSectionContainer extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: textTheme.titleSmall?.copyWith(
-                  color: isDark ? tokens.textPrimary : const Color(0xFF1E3A2F),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
+              Expanded(
+                child: Text(
+                  title,
+                  style: textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               ?trailing,
@@ -157,7 +157,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final fardStatus = fardStatusFromValue(log.fardStatus);
     final punctualityStatus = punctualityStatusFromValue(log.punctualityStatus);
@@ -168,11 +167,14 @@ class ExpandedPrayerControls extends ConsumerWidget {
 
     final isFardPrayed = fardStatus == FardStatus.prayed;
 
-    // Harmonious curated color scheme matching the mockup
-    final goldColor = isDark ? tokens.primaryAccent : const Color(0xFFDCA100);
-    final greenColor = isDark ? const Color(0xFF5E8B75) : const Color(0xFF1E3A2F);
-    final redColor = isDark ? tokens.dangerColor : const Color(0xFFD35400);
-    final greyColor = isDark ? tokens.textSecondary : const Color(0xFF7F8C8D);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final useVerticalLayout = screenWidth < 360;
+
+    // Harmonious curated color scheme matching the mockup using theme tokens
+    final goldColor = tokens.primaryAccent;
+    final greenColor = tokens.primaryAccent;
+    final redColor = tokens.dangerColor;
+    final greyColor = tokens.textSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,113 +257,203 @@ class ExpandedPrayerControls extends ConsumerWidget {
 
         // 2. Dual columns for Congregation and Sunnah Before (if sunnah before exists)
         if (isFardPrayed && log.sunnahBeforeRakat > 0) ...[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: PillsSectionContainer(
-                  title: l10n.congregation,
-                  children: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      MockupSelectablePill<JamaatStatus>(
-                        label: l10n.congregation,
-                        value: JamaatStatus.congregation,
-                        selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                            ? JamaatStatus.congregation
-                            : jamaatStatus,
-                        activeColor: greenColor,
-                        onTap: () => _updateFard(
-                          ref,
-                          FardStatus.prayed,
-                          punctuality: punctualityStatus == PunctualityStatus.notApplicable
-                              ? PunctualityStatus.onTime
-                              : punctualityStatus,
-                          jamaat: JamaatStatus.congregation,
+          if (useVerticalLayout) ...[
+            PillsSectionContainer(
+              title: l10n.jamaah,
+              children: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  MockupSelectablePill<JamaatStatus>(
+                    label: l10n.jamaah,
+                    value: JamaatStatus.congregation,
+                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.congregation
+                        : jamaatStatus,
+                    activeColor: greenColor,
+                    onTap: () => _updateFard(
+                      ref,
+                      FardStatus.prayed,
+                      punctuality: punctualityStatus == PunctualityStatus.notApplicable
+                          ? PunctualityStatus.onTime
+                          : punctualityStatus,
+                      jamaat: JamaatStatus.congregation,
+                    ),
+                  ),
+                  MockupSelectablePill<JamaatStatus>(
+                    label: l10n.alone,
+                    value: JamaatStatus.alone,
+                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.alone
+                        : jamaatStatus,
+                    activeColor: greenColor,
+                    onTap: () => _updateFard(
+                      ref,
+                      FardStatus.prayed,
+                      punctuality: punctualityStatus == PunctualityStatus.notApplicable
+                          ? PunctualityStatus.onTime
+                          : punctualityStatus,
+                      jamaat: JamaatStatus.alone,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            PillsSectionContainer(
+              title: l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+              children: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  MockupSelectablePill<SunnahStatus>(
+                    label: l10n.prayed,
+                    value: SunnahStatus.prayed,
+                    selectedValue: sunnahBefore,
+                    activeColor: greenColor,
+                    onTap: () => ref
+                        .read(prayerRepositoryProvider)
+                        .updateSunnahBeforeStatus(
+                          prayerLogId: log.id,
+                          status: SunnahStatus.prayed,
                         ),
-                      ),
-                      MockupSelectablePill<JamaatStatus>(
-                        label: l10n.alone,
-                        value: JamaatStatus.alone,
-                        selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                            ? JamaatStatus.alone
-                            : jamaatStatus,
-                        activeColor: greenColor,
-                        onTap: () => _updateFard(
-                          ref,
-                          FardStatus.prayed,
-                          punctuality: punctualityStatus == PunctualityStatus.notApplicable
-                              ? PunctualityStatus.onTime
-                              : punctualityStatus,
-                          jamaat: JamaatStatus.alone,
+                  ),
+                  MockupSelectablePill<SunnahStatus>(
+                    label: l10n.missed,
+                    value: SunnahStatus.missed,
+                    selectedValue: sunnahBefore,
+                    activeColor: redColor,
+                    onTap: () => ref
+                        .read(prayerRepositoryProvider)
+                        .updateSunnahBeforeStatus(
+                          prayerLogId: log.id,
+                          status: SunnahStatus.missed,
                         ),
-                      ),
-                    ],
+                  ),
+                  MockupSelectablePill<SunnahStatus>(
+                    label: l10n.pending,
+                    value: SunnahStatus.notMarked,
+                    selectedValue: sunnahBefore,
+                    activeColor: goldColor,
+                    onTap: () => ref
+                        .read(prayerRepositoryProvider)
+                        .updateSunnahBeforeStatus(
+                          prayerLogId: log.id,
+                          status: SunnahStatus.notMarked,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: PillsSectionContainer(
+                    title: l10n.jamaah,
+                    children: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        MockupSelectablePill<JamaatStatus>(
+                          label: l10n.jamaah,
+                          value: JamaatStatus.congregation,
+                          selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                              ? JamaatStatus.congregation
+                              : jamaatStatus,
+                          activeColor: greenColor,
+                          onTap: () => _updateFard(
+                            ref,
+                            FardStatus.prayed,
+                            punctuality: punctualityStatus == PunctualityStatus.notApplicable
+                                ? PunctualityStatus.onTime
+                                : punctualityStatus,
+                            jamaat: JamaatStatus.congregation,
+                          ),
+                        ),
+                        MockupSelectablePill<JamaatStatus>(
+                          label: l10n.alone,
+                          value: JamaatStatus.alone,
+                          selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                              ? JamaatStatus.alone
+                              : jamaatStatus,
+                          activeColor: greenColor,
+                          onTap: () => _updateFard(
+                            ref,
+                            FardStatus.prayed,
+                            punctuality: punctualityStatus == PunctualityStatus.notApplicable
+                                ? PunctualityStatus.onTime
+                                : punctualityStatus,
+                            jamaat: JamaatStatus.alone,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: PillsSectionContainer(
-                  title: l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
-                  children: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      MockupSelectablePill<SunnahStatus>(
-                        label: l10n.prayed,
-                        value: SunnahStatus.prayed,
-                        selectedValue: sunnahBefore,
-                        activeColor: greenColor,
-                        onTap: () => ref
-                            .read(prayerRepositoryProvider)
-                            .updateSunnahBeforeStatus(
-                              prayerLogId: log.id,
-                              status: SunnahStatus.prayed,
-                            ),
-                      ),
-                      MockupSelectablePill<SunnahStatus>(
-                        label: l10n.missed,
-                        value: SunnahStatus.missed,
-                        selectedValue: sunnahBefore,
-                        activeColor: redColor,
-                        onTap: () => ref
-                            .read(prayerRepositoryProvider)
-                            .updateSunnahBeforeStatus(
-                              prayerLogId: log.id,
-                              status: SunnahStatus.missed,
-                            ),
-                      ),
-                      MockupSelectablePill<SunnahStatus>(
-                        label: l10n.pending,
-                        value: SunnahStatus.notMarked,
-                        selectedValue: sunnahBefore,
-                        activeColor: goldColor,
-                        onTap: () => ref
-                            .read(prayerRepositoryProvider)
-                            .updateSunnahBeforeStatus(
-                              prayerLogId: log.id,
-                              status: SunnahStatus.notMarked,
-                            ),
-                      ),
-                    ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: PillsSectionContainer(
+                    title: l10n.sunnahBeforeRakat(log.sunnahBeforeRakat),
+                    children: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        MockupSelectablePill<SunnahStatus>(
+                          label: l10n.prayed,
+                          value: SunnahStatus.prayed,
+                          selectedValue: sunnahBefore,
+                          activeColor: greenColor,
+                          onTap: () => ref
+                              .read(prayerRepositoryProvider)
+                              .updateSunnahBeforeStatus(
+                                prayerLogId: log.id,
+                                status: SunnahStatus.prayed,
+                              ),
+                        ),
+                        MockupSelectablePill<SunnahStatus>(
+                          label: l10n.missed,
+                          value: SunnahStatus.missed,
+                          selectedValue: sunnahBefore,
+                          activeColor: redColor,
+                          onTap: () => ref
+                              .read(prayerRepositoryProvider)
+                              .updateSunnahBeforeStatus(
+                                prayerLogId: log.id,
+                                status: SunnahStatus.missed,
+                              ),
+                        ),
+                        MockupSelectablePill<SunnahStatus>(
+                          label: l10n.pending,
+                          value: SunnahStatus.notMarked,
+                          selectedValue: sunnahBefore,
+                          activeColor: goldColor,
+                          onTap: () => ref
+                              .read(prayerRepositoryProvider)
+                              .updateSunnahBeforeStatus(
+                                prayerLogId: log.id,
+                                status: SunnahStatus.notMarked,
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
         ] else ...[
           if (isFardPrayed) ...[
             PillsSectionContainer(
-              title: l10n.congregation,
+              title: l10n.jamaah,
               children: Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
                   MockupSelectablePill<JamaatStatus>(
-                    label: l10n.congregation,
+                    label: l10n.jamaah,
                     value: JamaatStatus.congregation,
                     selectedValue: jamaatStatus == JamaatStatus.notApplicable
                         ? JamaatStatus.congregation
@@ -554,10 +646,10 @@ class ExpandedPrayerControls extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: isDark ? tokens.cardBackground : const Color(0xFFFCFAF5),
+              color: tokens.cardBackgroundSoft,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.5),
+                color: tokens.borderColor.withValues(alpha: 0.5),
                 width: 1.0,
               ),
             ),
