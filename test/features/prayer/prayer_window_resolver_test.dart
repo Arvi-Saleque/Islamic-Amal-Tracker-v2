@@ -24,19 +24,33 @@ void main() {
     });
 
     test('resolveWindows returns exactly the configured windows in correct order', () {
-      final windows = resolver.resolveWindows(mockTimes);
+      final windowsWithoutTomorrow = resolver.resolveWindows(mockTimes);
+      expect(windowsWithoutTomorrow, hasLength(11));
+      expect(windowsWithoutTomorrow[2].type, PrayerWindowType.fajr);
 
-      expect(windows, hasLength(13));
-      expect(windows[2].type, PrayerWindowType.fajr);
-      expect(windows[3].type, PrayerWindowType.forbiddenSunrise);
-      expect(windows[4].type, PrayerWindowType.ishraq);
-      expect(windows[5].type, PrayerWindowType.chasht);
-      expect(windows[6].type, PrayerWindowType.forbiddenZawal);
-      expect(windows[7].type, PrayerWindowType.dhuhr);
-      expect(windows[8].type, PrayerWindowType.asr);
-      expect(windows[9].type, PrayerWindowType.forbiddenSunset);
-      expect(windows[10].type, PrayerWindowType.maghrib);
-      expect(windows[11].type, PrayerWindowType.isha);
+      final tomorrowTimes = DailyPrayerTimes(
+        date: testDate.add(const Duration(days: 1)),
+        fajr: const TimeOfDay(hour: 3, minute: 45),
+        sunrise: const TimeOfDay(hour: 5, minute: 10),
+        dhuhr: const TimeOfDay(hour: 12, minute: 1),
+        asr: const TimeOfDay(hour: 15, minute: 31),
+        maghrib: const TimeOfDay(hour: 18, minute: 46),
+        isha: const TimeOfDay(hour: 20, minute: 5),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Muslim World League',
+      );
+      final windowsWithTomorrow = resolver.resolveWindows(mockTimes, tomorrowTimes);
+      expect(windowsWithTomorrow, hasLength(13));
+      expect(windowsWithTomorrow[2].type, PrayerWindowType.fajr);
+      expect(windowsWithTomorrow[3].type, PrayerWindowType.forbiddenSunrise);
+      expect(windowsWithTomorrow[4].type, PrayerWindowType.ishraq);
+      expect(windowsWithTomorrow[5].type, PrayerWindowType.chasht);
+      expect(windowsWithTomorrow[6].type, PrayerWindowType.forbiddenZawal);
+      expect(windowsWithTomorrow[7].type, PrayerWindowType.dhuhr);
+      expect(windowsWithTomorrow[8].type, PrayerWindowType.asr);
+      expect(windowsWithTomorrow[9].type, PrayerWindowType.forbiddenSunset);
+      expect(windowsWithTomorrow[10].type, PrayerWindowType.maghrib);
+      expect(windowsWithTomorrow[11].type, PrayerWindowType.isha);
     });
 
     test('resolveCurrentWindow correctly resolves Fajr window', () {
@@ -95,11 +109,28 @@ void main() {
       final nextFard3 = resolver.resolveNextFard(mockTimes, timeDuringDhuhr);
       expect(nextFard3!.type, PrayerWindowType.asr);
 
-      // 4. When time is after Isha, next fard is tomorrow's Fajr
+      // 4. When time is after Isha, next fard is tomorrow's Fajr (returns null if tomorrowTimes is omitted, returns Fajr window if tomorrowTimes is provided)
       final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
-      final nextFard4 = resolver.resolveNextFard(mockTimes, timeAfterIsha);
-      expect(nextFard4!.type, PrayerWindowType.fajr);
-      expect(nextFard4.startTime.day, 22); // Next day
+      final nextFardNull = resolver.resolveNextFard(mockTimes, timeAfterIsha);
+      expect(nextFardNull, isNull);
+
+      final tomorrowTimes = DailyPrayerTimes(
+        date: testDate.add(const Duration(days: 1)),
+        fajr: const TimeOfDay(hour: 3, minute: 45),
+        sunrise: const TimeOfDay(hour: 5, minute: 10),
+        dhuhr: const TimeOfDay(hour: 12, minute: 1),
+        asr: const TimeOfDay(hour: 15, minute: 31),
+        maghrib: const TimeOfDay(hour: 18, minute: 46),
+        isha: const TimeOfDay(hour: 20, minute: 5),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Muslim World League',
+      );
+      final nextFardTomorrow = resolver.resolveNextFard(mockTimes, timeAfterIsha, tomorrowTimes);
+      expect(nextFardTomorrow, isNotNull);
+      expect(nextFardTomorrow!.type, PrayerWindowType.fajr);
+      expect(nextFardTomorrow.startTime.day, 22); // Next day
+      expect(nextFardTomorrow.startTime.hour, 3);
+      expect(nextFardTomorrow.startTime.minute, 45);
     });
 
     test('resolveCurrentWindow returns null if time is out of bounds', () {
