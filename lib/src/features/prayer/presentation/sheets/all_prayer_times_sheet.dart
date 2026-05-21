@@ -77,32 +77,34 @@ class AllPrayerTimesSheet extends ConsumerWidget {
           itemBuilder: (context, index) {
             final entry = times.entries()[index];
             final isActive = _isToday() && _isPrayerActive(entry.name, activeWindow);
-            final timeRange = _getPrayerRange(entry, times, context);
+            final timeRange = _getPrayerRange(entry, times, tomorrowTimes, context);
             final localizedName = prayerNameLabel(l10n, entry.name);
 
             // Distinctive active style
             final List<Color> gradientColors = isActive
-                ? (isDark
-                    ? [const Color(0xFF382D15), const Color(0xFF1E180B)]
-                    : [const Color(0xFFFFF9E6), const Color(0xFFF7E9C3)])
-                : (isDark
-                    ? [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft]
-                    : [const Color(0xFFFAF9F6), const Color(0xFFFAF9F6)]);
+                ? [
+                    tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.15),
+                    tokens.primaryAccent.withValues(alpha: isDark ? 0.05 : 0.03),
+                  ]
+                : [
+                    tokens.cardBackgroundSoft,
+                    tokens.cardBackgroundSoft,
+                  ];
 
             final borderColor = isActive
-                ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.6) : const Color(0xFFE4B007))
-                : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.5));
+                ? tokens.primaryAccent.withValues(alpha: 0.6)
+                : tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4);
 
             final textColor = isActive
-                ? (isDark ? tokens.primaryAccent : const Color(0xFF7E6000))
+                ? tokens.primaryAccent
                 : tokens.textPrimary;
 
             final subtitleColor = isActive
-                ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.7) : const Color(0xFF8F7015))
+                ? tokens.primaryAccent.withValues(alpha: 0.7)
                 : tokens.textSecondary;
 
             final iconColor = isActive
-                ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
+                ? tokens.primaryAccent
                 : tokens.textSecondary;
 
             return Container(
@@ -132,8 +134,8 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: isActive
-                          ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.12) : const Color(0xFFFFF1CC))
-                          : (isDark ? tokens.cardBackground : const Color(0xFFF5F5F3)),
+                          ? tokens.primaryAccent.withValues(alpha: 0.12)
+                          : tokens.cardBackground,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -170,13 +172,17 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: isDark ? tokens.primaryAccent.withValues(alpha: 0.2) : const Color(0xFFDCA100),
+                        color: tokens.primaryAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: tokens.primaryAccent.withValues(alpha: 0.4),
+                          width: 1.0,
+                        ),
                       ),
                       child: Text(
                         l10n.activeNow.toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
-                          color: isDark ? tokens.primaryAccent : Colors.white,
+                          color: tokens.primaryAccent,
                           fontSize: 8.5,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
@@ -234,12 +240,12 @@ class AllPrayerTimesSheet extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: isTimelineActive
                     ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
-                    : Colors.transparent,
+                    : (isDark ? tokens.cardBackground : tokens.cardBackgroundSoft),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isTimelineActive
                       ? activeColor.withValues(alpha: 0.6)
-                      : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.4)),
+                      : tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
                   width: isTimelineActive ? 1.5 : 1.0,
                 ),
               ),
@@ -251,7 +257,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: isTimelineActive
                           ? activeColor.withValues(alpha: 0.15)
-                          : (isDark ? tokens.cardBackgroundSoft : const Color(0xFFF5F5F3)),
+                          : tokens.cardBackgroundSoft,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isTimelineActive ? activeColor : tokens.borderColor,
@@ -316,6 +322,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
             );
           },
         ),
+
+        // Generous bottom spacing to prevent bottom bar clipping
+        const SizedBox(height: 48),
       ],
     );
   }
@@ -336,7 +345,12 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     };
   }
 
-  String _getPrayerRange(PrayerTimeEntry entry, DailyPrayerTimes times, BuildContext context) {
+  String _getPrayerRange(
+    PrayerTimeEntry entry,
+    DailyPrayerTimes times,
+    DailyPrayerTimes? tomorrowTimes,
+    BuildContext context,
+  ) {
     final localeCode = Localizations.localeOf(context).languageCode;
     
     DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
@@ -356,7 +370,11 @@ class AllPrayerTimesSheet extends ConsumerWidget {
         end = DateTime(2000, 1, 1, times.isha.hour, times.isha.minute);
         break;
       case 'isha':
-        end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
+        if (tomorrowTimes != null) {
+          end = DateTime(2000, 1, 2, tomorrowTimes.fajr.hour, tomorrowTimes.fajr.minute);
+        } else {
+          end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
+        }
         break;
     }
 

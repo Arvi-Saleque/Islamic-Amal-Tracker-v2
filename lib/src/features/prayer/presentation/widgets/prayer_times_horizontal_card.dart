@@ -4,14 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
-import '../../../home/presentation/models/home_dashboard_data.dart';
-import '../../../home/presentation/providers/home_dashboard_provider.dart';
+import '../../../../core/utils/prayer_name_localizer.dart';
 import '../../data/prayer_settings_repository.dart';
 import '../../data/prayer_time_models.dart';
+import '../../data/prayer_time_service.dart';
 import '../../domain/prayer_window_resolver.dart';
 import '../prayer_times_card.dart';
 import '../sheets/all_prayer_times_sheet.dart';
-import 'prayer_helpers.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 
 class PrayerTimesHorizontalCard extends ConsumerWidget {
@@ -42,22 +41,64 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       _ => l10n.prayerTimesUnavailable,
     };
 
-    // Determine current active fard prayer window if date is today
-    final heroState = ref.watch(homePrayerHeroProvider);
-    final activeWindow = isToday ? heroState.currentWindowType : null;
+    // Watch tomorrow's times for resolving today's Isha/Tahajjud
+    final tomorrow = date.add(const Duration(days: 1));
+    final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
+    final tomorrowTimes = tomorrowTimesAsync.value;
 
-    final entries = times.entries();
+    const resolver = PrayerWindowResolver();
+    final now = DateTime.now();
+    final todayWindows = resolver.resolveWindows(times, tomorrowTimes);
 
-    // Determine the Hero entry
-    final heroEntry = entries.firstWhere(
-      (e) => _isHero(e.name, isToday, activeWindow, heroState),
-      orElse: () => entries.first,
-    );
+    // Identify active or upcoming hero window
+    final PrayerWindow heroWindow;
+    final bool isHeroActive;
+
+    if (isToday) {
+      final activeWindow = resolver.resolveCurrentWindow(times, now, tomorrowTimes);
+      if (activeWindow != null) {
+        heroWindow = activeWindow;
+        isHeroActive = true;
+      } else {
+        final nextFard = resolver.resolveNextFard(times, now, tomorrowTimes);
+        if (nextFard != null) {
+          heroWindow = nextFard;
+          isHeroActive = false;
+        } else {
+          if (tomorrowTimes != null) {
+            final tomorrowWindows = resolver.resolveWindows(tomorrowTimes);
+            heroWindow = tomorrowWindows.firstWhere((w) => w.type == PrayerWindowType.fajr);
+            isHeroActive = false;
+          } else {
+            heroWindow = todayWindows.firstWhere((w) => w.type == PrayerWindowType.fajr);
+            isHeroActive = false;
+          }
+        }
+      }
+    } else {
+      heroWindow = todayWindows.firstWhere(
+        (w) => w.type == PrayerWindowType.fajr,
+        orElse: () => PrayerWindow(
+          type: PrayerWindowType.fajr,
+          startTime: DateTime(date.year, date.month, date.day, times.fajr.hour, times.fajr.minute),
+          endTime: DateTime(date.year, date.month, date.day, times.sunrise.hour, times.sunrise.minute),
+          isForbidden: false,
+          isFard: true,
+        ),
+      );
+      isHeroActive = false;
+    }
+
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final timeRange = AppTimeFormatter.formatRange(heroWindow.startTime, heroWindow.endTime, localeCode);
+    final title = PrayerNameLocalizer.localizeWindowType(context, heroWindow.type);
+    final badgeText = _badgeTextForWindowType(context, heroWindow.type);
+    final iconData = _iconForWindowType(heroWindow.type);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: isDark ? tokens.cardBackground : const Color(0xFFFCFAF5),
+        color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -67,7 +108,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
           ),
         ],
         border: Border.all(
-          color: isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4),
+          color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
           width: 1.0,
         ),
       ),
@@ -96,7 +137,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       children: [
                         Icon(
                           Icons.location_on_outlined,
-                          color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                          color: tokens.primaryAccent,
                           size: 14,
                         ),
                         const SizedBox(width: 4),
@@ -125,7 +166,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                    color: tokens.cardBackgroundSoft,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -135,16 +176,14 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       ),
                     ],
                     border: Border.all(
-                      color: isDark
-                          ? tokens.primaryAccent.withValues(alpha: 0.15)
-                          : const Color(0xFFE4B007).withValues(alpha: 0.15),
+                      color: tokens.primaryAccent.withValues(alpha: 0.15),
                       width: 1.0,
                     ),
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.access_time_outlined,
-                    color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                    color: tokens.primaryAccent,
                     size: 20,
                   ),
                 ),
@@ -156,10 +195,12 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
 
           // 1. Hero Card
           _HeroPrayerCard(
-            entry: heroEntry,
+            title: title,
+            badgeText: badgeText,
             isToday: isToday,
-            isActive: isToday && _isPrayerActive(heroEntry.name, activeWindow),
-            timeRange: _getPrayerRange(heroEntry, times, context),
+            isActive: isHeroActive,
+            timeRange: timeRange,
+            iconData: iconData,
           ),
 
           const SizedBox(height: 14),
@@ -173,12 +214,10 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
               child: Ink(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                  color: tokens.cardBackgroundSoft,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isDark
-                        ? tokens.borderColor
-                        : const Color(0xFFE4B007).withValues(alpha: 0.15),
+                    color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.15),
                     width: 1.0,
                   ),
                   boxShadow: [
@@ -195,14 +234,12 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? tokens.primaryAccent.withValues(alpha: 0.1)
-                            : const Color(0xFFFFF9E6),
+                        color: tokens.primaryAccent.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.calendar_today_rounded,
-                        color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                        color: tokens.primaryAccent,
                         size: 18,
                       ),
                     ),
@@ -213,7 +250,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                             ? 'সব নামাজের সময়সূচী দেখুন'
                             : 'SEE ALL PRAYER TIMES',
                         style: textTheme.labelLarge?.copyWith(
-                          color: isDark ? tokens.primaryAccent : const Color(0xFF7E6000),
+                          color: tokens.primaryAccent,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
                           fontSize: 13,
@@ -222,7 +259,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                     ),
                     Icon(
                       Icons.chevron_right_rounded,
-                      color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                      color: tokens.primaryAccent,
                       size: 20,
                     ),
                   ],
@@ -235,99 +272,70 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     );
   }
 
-  String _getPrayerRange(PrayerTimeEntry entry, DailyPrayerTimes times, BuildContext context) {
-    final localeCode = Localizations.localeOf(context).languageCode;
-    
-    DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
-    DateTime? end;
-
-    switch (entry.name) {
-      case 'fajr':
-        end = DateTime(2000, 1, 1, times.sunrise.hour, times.sunrise.minute);
-        break;
-      case 'dhuhr':
-        end = DateTime(2000, 1, 1, times.asr.hour, times.asr.minute);
-        break;
-      case 'asr':
-        end = DateTime(2000, 1, 1, times.maghrib.hour, times.maghrib.minute);
-        break;
-      case 'maghrib':
-        end = DateTime(2000, 1, 1, times.isha.hour, times.isha.minute);
-        break;
-      case 'isha':
-        end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
-        break;
-    }
-
-    if (end != null) {
-      return AppTimeFormatter.formatRange(start, end, localeCode);
-    } else {
-      final matLoc = MaterialLocalizations.of(context);
-      return matLoc.formatTimeOfDay(entry.time);
+  String _badgeTextForWindowType(BuildContext context, PrayerWindowType type) {
+    final l10n = AppLocalizations.of(context);
+    switch (type) {
+      case PrayerWindowType.fajr:
+      case PrayerWindowType.dhuhr:
+      case PrayerWindowType.asr:
+      case PrayerWindowType.maghrib:
+      case PrayerWindowType.isha:
+        return l10n.fardPrayerTime;
+      case PrayerWindowType.forbiddenSunrise:
+      case PrayerWindowType.forbiddenZawal:
+      case PrayerWindowType.forbiddenSunset:
+        return l10n.forbiddenTime;
+      case PrayerWindowType.ishraq:
+      case PrayerWindowType.chasht:
+        return l10n.naflPrayerTime;
+      case PrayerWindowType.tahajjudNight:
+      case PrayerWindowType.tahajjudBest:
+        return l10n.tahajjudTime;
     }
   }
 
-  bool _isHero(
-    String name,
-    bool isToday,
-    PrayerWindowType? activeWindow,
-    HomePrayerHeroState heroState,
-  ) {
-    if (!isToday) return name == 'fajr'; // Default to Fajr for other dates
-
-    if (activeWindow != null) {
-      final activeName = switch (activeWindow) {
-        PrayerWindowType.fajr => 'fajr',
-        PrayerWindowType.dhuhr => 'dhuhr',
-        PrayerWindowType.asr => 'asr',
-        PrayerWindowType.maghrib => 'maghrib',
-        PrayerWindowType.isha => 'isha',
-        _ => null,
-      };
-      if (activeName != null) return name == activeName;
+  IconData _iconForWindowType(PrayerWindowType type) {
+    switch (type) {
+      case PrayerWindowType.fajr:
+        return Icons.wb_twilight_outlined;
+      case PrayerWindowType.dhuhr:
+        return Icons.light_mode_outlined;
+      case PrayerWindowType.asr:
+        return Icons.wb_sunny_outlined;
+      case PrayerWindowType.maghrib:
+        return Icons.wb_twilight_rounded;
+      case PrayerWindowType.isha:
+        return Icons.nights_stay_outlined;
+      case PrayerWindowType.forbiddenSunrise:
+      case PrayerWindowType.forbiddenZawal:
+      case PrayerWindowType.forbiddenSunset:
+        return Icons.block_flipped;
+      case PrayerWindowType.ishraq:
+      case PrayerWindowType.chasht:
+        return Icons.wb_sunny_rounded;
+      case PrayerWindowType.tahajjudNight:
+      case PrayerWindowType.tahajjudBest:
+        return Icons.bedtime_outlined;
     }
-
-    final nextWindow = heroState.nextWindowType;
-    if (nextWindow != null) {
-      final nextName = switch (nextWindow) {
-        PrayerWindowType.fajr => 'fajr',
-        PrayerWindowType.dhuhr => 'dhuhr',
-        PrayerWindowType.asr => 'asr',
-        PrayerWindowType.maghrib => 'maghrib',
-        PrayerWindowType.isha => 'isha',
-        _ => null,
-      };
-      if (nextName != null) return name == nextName;
-    }
-
-    return name == 'fajr'; // Default
-  }
-
-  bool _isPrayerActive(String name, PrayerWindowType? activeType) {
-    if (activeType == null) return false;
-    return switch (name) {
-      'fajr' => activeType == PrayerWindowType.fajr,
-      'dhuhr' => activeType == PrayerWindowType.dhuhr,
-      'asr' => activeType == PrayerWindowType.asr,
-      'maghrib' => activeType == PrayerWindowType.maghrib,
-      'isha' => activeType == PrayerWindowType.isha,
-      _ => false,
-    };
   }
 }
 
 class _HeroPrayerCard extends StatelessWidget {
   const _HeroPrayerCard({
-    required this.entry,
+    required this.title,
+    required this.badgeText,
     required this.isToday,
     required this.isActive,
     required this.timeRange,
+    required this.iconData,
   });
 
-  final PrayerTimeEntry entry;
+  final String title;
+  final String badgeText;
   final bool isToday;
   final bool isActive;
   final String timeRange;
+  final IconData iconData;
 
   @override
   Widget build(BuildContext context) {
@@ -336,35 +344,35 @@ class _HeroPrayerCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final name = prayerNameLabel(l10n, entry.name);
-
     // Active or fallback colors
     final List<Color> gradientColors = isActive
-        ? (isDark
-            ? [const Color(0xFF382D15), const Color(0xFF1E180B)] // Deep dark gold
-            : [const Color(0xFFFFF9E6), const Color(0xFFF7E9C3)]) // Premium light gold
-        : (isDark
-            ? [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft]
-            : [const Color(0xFFFAF9F6), const Color(0xFFF4F1E9)]);
+        ? [
+            tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.15),
+            tokens.primaryAccent.withValues(alpha: isDark ? 0.05 : 0.03),
+          ]
+        : [
+            tokens.cardBackgroundSoft,
+            tokens.cardBackgroundSoft,
+          ];
 
     final borderColor = isActive
-        ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.6) : const Color(0xFFE4B007))
-        : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA).withValues(alpha: 0.5));
+        ? tokens.primaryAccent.withValues(alpha: 0.6)
+        : tokens.borderColor;
 
     final shadowColor = isActive
-        ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.15) : const Color(0xFFE4B007).withValues(alpha: 0.08))
+        ? tokens.primaryAccent.withValues(alpha: 0.15)
         : Colors.transparent;
 
     final textColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFF7E6000))
+        ? tokens.primaryAccent
         : tokens.textPrimary;
 
     final iconColor = isActive
-        ? (isDark ? tokens.primaryAccent : const Color(0xFFC59B27))
+        ? tokens.primaryAccent
         : tokens.textSecondary;
 
     final subtitleColor = isActive
-        ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.7) : const Color(0xFF8F7015))
+        ? tokens.primaryAccent.withValues(alpha: 0.7)
         : tokens.textSecondary;
 
     return Container(
@@ -410,18 +418,18 @@ class _HeroPrayerCard extends StatelessWidget {
                 height: 60,
                 decoration: BoxDecoration(
                   color: isActive
-                      ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.12) : const Color(0xFFFFF1CC))
-                      : (isDark ? tokens.cardBackground : Colors.white),
+                      ? tokens.primaryAccent.withValues(alpha: 0.12)
+                      : tokens.cardBackground,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isActive
-                        ? (isDark ? tokens.primaryAccent.withValues(alpha: 0.3) : const Color(0xFFFFE599))
-                        : (isDark ? tokens.borderColor : const Color(0xFFE6E3DA)),
+                        ? tokens.primaryAccent.withValues(alpha: 0.3)
+                        : tokens.borderColor,
                     width: 1.0,
                   ),
                 ),
                 child: Icon(
-                  _iconForPrayer(entry.name),
+                  iconData,
                   color: iconColor,
                   size: 30,
                 ),
@@ -434,47 +442,62 @@ class _HeroPrayerCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Small status pill badge
-                    if (isActive && isToday) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: isDark ? tokens.primaryAccent.withValues(alpha: 0.2) : const Color(0xFFDCA100),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          l10n.activeNow.toUpperCase(),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: isDark ? tokens.primaryAccent : Colors.white,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.5,
+                    // Dual badges (Status + category)
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (isToday)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isActive
+                                  ? tokens.primaryAccent.withValues(alpha: 0.15)
+                                  : tokens.cardBackgroundSoft,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isActive
+                                    ? tokens.primaryAccent.withValues(alpha: 0.4)
+                                    : tokens.borderColor,
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              (isActive ? l10n.activeNow : l10n.upcoming).toUpperCase(),
+                              style: textTheme.labelSmall?.copyWith(
+                                color: isActive ? tokens.primaryAccent : tokens.textSecondary,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: tokens.cardBackgroundSoft,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: tokens.borderColor,
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            badgeText.toUpperCase(),
+                            style: textTheme.labelSmall?.copyWith(
+                              color: tokens.textSecondary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                    ] else if (isToday) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: isDark ? tokens.cardBackground : const Color(0xFFECE9E0),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          l10n.upcoming.toUpperCase(),
-                          style: textTheme.labelSmall?.copyWith(
-                            color: tokens.textSecondary,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                    ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
 
                     Text(
-                      name,
+                      title,
                       style: textTheme.headlineMedium?.copyWith(
                         color: textColor,
                         fontWeight: FontWeight.w900,
@@ -502,16 +525,5 @@ class _HeroPrayerCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  IconData _iconForPrayer(String prayerName) {
-    return switch (prayerName) {
-      'fajr' => Icons.wb_twilight_outlined,
-      'dhuhr' => Icons.light_mode_outlined,
-      'asr' => Icons.wb_sunny_outlined,
-      'maghrib' => Icons.wb_twilight_rounded,
-      'isha' => Icons.nights_stay_outlined,
-      _ => Icons.schedule_rounded,
-    };
   }
 }
