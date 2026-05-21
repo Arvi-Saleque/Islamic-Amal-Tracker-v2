@@ -122,6 +122,18 @@ abstract class AppLocalizations {
   /// **'Track your daily salah with consistency'**
   String get prayerHeaderSubtitle;
 
+  /// No description provided for @activeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE NOW'**
+  String get activeNow;
+
+  /// No description provided for @upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'UPCOMING'**
+  String get upcoming;
+
   /// No description provided for @amal.
   ///
   /// In en, this message translates to:

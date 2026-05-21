@@ -22,6 +22,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'ধারাবাহিকতার সাথে আপনার প্রতিদিনের সালাত ট্র্যাক করুন';
 
   @override
+  String get activeNow => 'চলমান ওয়াক্ত';
+
+  @override
+  String get upcoming => 'আসন্ন ওয়াক্ত';
+
+  @override
   String get amal => 'আমল';
 
   @override
