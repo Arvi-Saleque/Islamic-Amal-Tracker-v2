@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../data/prayer_time_models.dart';
 import '../kaza_screen.dart';
 import '../providers/expanded_prayer_log_controller.dart';
 import 'prayer_checklist_title.dart';
@@ -11,9 +12,14 @@ import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
 
 class PrayerDashboard extends ConsumerWidget {
-  const PrayerDashboard({required this.logs, super.key});
+  const PrayerDashboard({
+    required this.logs,
+    required this.times,
+    super.key,
+  });
 
   final List<PrayerLog> logs;
+  final DailyPrayerTimes times;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,12 +48,22 @@ class PrayerDashboard extends ConsumerWidget {
         PrayerChecklistTitle(title: l10n.prayerChecklist),
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
-          PrayerLogCard(
-            log: log,
-            isExpanded: log.id == expandedId,
-            onSelected: () =>
-                ref.read(expandedPrayerLogIdProvider.notifier).select(log.id),
-          ),
+          (() {
+            final timeEntry = times.entries().firstWhere(
+                  (e) => e.name == log.prayerName,
+                  orElse: () => PrayerTimeEntry(
+                    name: log.prayerName,
+                    time: const TimeOfDay(hour: 0, minute: 0),
+                  ),
+                );
+            return PrayerLogCard(
+              log: log,
+              timeOfDay: timeEntry.time,
+              isExpanded: log.id == expandedId,
+              onSelected: () =>
+                  ref.read(expandedPrayerLogIdProvider.notifier).select(log.id),
+            );
+          })(),
           const SizedBox(height: AppSpacing.md),
         ],
       ],

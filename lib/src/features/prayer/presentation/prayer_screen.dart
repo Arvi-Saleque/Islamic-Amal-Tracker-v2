@@ -93,7 +93,10 @@ class PrayerScreen extends ConsumerWidget {
                       data: (_) => logsAsync.when(
                         data: (prayerLogs) {
                           final orderedLogs = sortPrayerLogs(prayerLogs);
-                          return PrayerDashboard(logs: orderedLogs);
+                          return PrayerDashboard(
+                            logs: orderedLogs,
+                            times: times,
+                          );
                         },
                         error: (error, _) => PremiumErrorCard(message: error.toString()),
                         loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
