@@ -853,6 +853,21 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notApplicable => 'প্রযোজ্য নয়';
 
   @override
+  String get jamaah => 'জামাত';
+
+  @override
+  String get fardPrayerTime => 'ফরজ নামাজের ওয়াক্ত';
+
+  @override
+  String get naflPrayerTime => 'নফল নামাজের ওয়াক্ত';
+
+  @override
+  String get forbiddenTime => 'নিষিদ্ধ সময়';
+
+  @override
+  String get tahajjudTime => 'তাহাজ্জুদ সময়';
+
+  @override
   String get prayerSettingsTitle => 'নামাজ সেটিংস';
 
   @override

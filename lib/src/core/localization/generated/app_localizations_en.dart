@@ -850,6 +850,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notApplicable => 'N/A';
 
   @override
+  String get jamaah => 'Jamaah';
+
+  @override
+  String get fardPrayerTime => 'Fard prayer time';
+
+  @override
+  String get naflPrayerTime => 'Nafl prayer time';
+
+  @override
+  String get forbiddenTime => 'Forbidden time';
+
+  @override
+  String get tahajjudTime => 'Tahajjud time';
+
+  @override
   String get prayerSettingsTitle => 'Prayer settings';
 
   @override

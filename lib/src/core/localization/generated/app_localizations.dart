@@ -1590,6 +1590,36 @@ abstract class AppLocalizations {
   /// **'N/A'**
   String get notApplicable;
 
+  /// No description provided for @jamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaah'**
+  String get jamaah;
+
+  /// No description provided for @fardPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard prayer time'**
+  String get fardPrayerTime;
+
+  /// No description provided for @naflPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Nafl prayer time'**
+  String get naflPrayerTime;
+
+  /// No description provided for @forbiddenTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden time'**
+  String get forbiddenTime;
+
+  /// No description provided for @tahajjudTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud time'**
+  String get tahajjudTime;
+
   /// No description provided for @prayerSettingsTitle.
   ///
   /// In en, this message translates to:
