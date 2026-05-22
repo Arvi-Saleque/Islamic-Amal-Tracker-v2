@@ -16,42 +16,7 @@ class DuaOasisHeader extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final currentHour = DateTime.now().hour;
-
-    // Determine the time-of-day phase
-    final TimePhase phase;
-    if (currentHour >= 5 && currentHour < 12) {
-      phase = TimePhase.morning;
-    } else if (currentHour >= 12 && currentHour < 17) {
-      phase = TimePhase.afternoon;
-    } else if (currentHour >= 17 && currentHour < 19) {
-      phase = TimePhase.evening;
-    } else {
-      phase = TimePhase.night;
-    }
-
-    // Configure theme-specific icons and accent colors for the phase
-    final IconData phaseIcon;
-    final Color accentColor;
-
-    switch (phase) {
-      case TimePhase.morning:
-        phaseIcon = Icons.wb_sunny_rounded;
-        accentColor = const Color(0xFFFF9800);
-        break;
-      case TimePhase.afternoon:
-        phaseIcon = Icons.self_improvement_rounded;
-        accentColor = const Color(0xFF009688);
-        break;
-      case TimePhase.evening:
-        phaseIcon = Icons.nights_stay_rounded;
-        accentColor = const Color(0xFF7E57C2);
-        break;
-      case TimePhase.night:
-        phaseIcon = Icons.star_rounded;
-        accentColor = tokens.dua;
-        break;
-    }
+    final accent = tokens.dua;
 
     return Container(
       decoration: BoxDecoration(
@@ -68,7 +33,7 @@ class DuaOasisHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Stack(
           children: [
-            // 1. Light cream/gold gradient background lerped with dynamic accent color
+            // 1. Light cream/gold gradient background lerped with static accent color
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -77,7 +42,7 @@ class DuaOasisHeader extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       tokens.cardBackground,
-                      Color.lerp(tokens.cardBackground, accentColor, 0.06)!,
+                      Color.lerp(tokens.cardBackground, accent, 0.06)!,
                     ],
                   ),
                 ),
@@ -99,8 +64,8 @@ class DuaOasisHeader extends StatelessWidget {
                       end: Alignment.centerRight,
                       colors: [
                         Colors.transparent,
-                        accentColor.withValues(alpha: 0.1),
-                        accentColor,
+                        accent.withValues(alpha: 0.1),
+                        accent,
                       ],
                       stops: const [0.0, 0.4, 1.0],
                     ).createShader(rect);
@@ -123,15 +88,19 @@ class DuaOasisHeader extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  // Dynamic Time of Day Icon on the left
+                  // Book Icon on the left representing Dua/Library
                   Container(
                     width: 60,
                     height: 60,
                     decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.15),
+                      color: accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(phaseIcon, color: accentColor, size: 32),
+                    child: Icon(
+                      Icons.menu_book_rounded,
+                      color: accent,
+                      size: 32,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md + 2),
 
@@ -171,5 +140,3 @@ class DuaOasisHeader extends StatelessWidget {
     );
   }
 }
-
-enum TimePhase { morning, afternoon, evening, night }
