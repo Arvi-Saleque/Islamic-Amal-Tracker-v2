@@ -117,7 +117,6 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                   virtualFilterId: _virtualFilterId,
                   query: _query,
                   onCategoryFilterSelected: (filterId) {
-                    setState(() => _virtualFilterId = null);
                     ref
                         .read(selectedDuaFilterProvider.notifier)
                         .select(filterId);

@@ -42,6 +42,51 @@ class DuaLibraryBody extends ConsumerWidget {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
     final favoriteCount = states.where((state) => state.isFavorite).length;
+
+    // Calculate entries matching the active virtual collection/need + query (before category sub-filtering)
+    final collectionEntries = entries.where((entry) {
+      final categoryName = _findCategory(categories, entry.categoryId)?.name ?? '';
+      
+      if (virtualFilterId != null) {
+        if (virtualFilterId == '__collection_saved__') {
+          if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
+        } else if (virtualFilterId == '__collection_reminders__') {
+          if (!(remindersByDuaId[entry.id]?.isEnabled ?? false)) return false;
+        } else if (virtualFilterId == '__collection_quranic__') {
+          if (!DuaSearchHelper.matchesQuranicCollection(entry, categoryName)) {
+            return false;
+          }
+        } else if (virtualFilterId == '__collection_prophetic__') {
+          if (!DuaSearchHelper.matchesPropheticCollection(entry, categoryName)) {
+            return false;
+          }
+        } else {
+          final matchVirtual = DuaSearchHelper.matchesVirtualFilter(
+            entry: entry,
+            categoryName: categoryName,
+            virtualFilterId: virtualFilterId!,
+          );
+          if (!matchVirtual) return false;
+        }
+      }
+
+      if (query.isNotEmpty) {
+        final matchesQ = DuaSearchHelper.matchesDua(
+          entry: entry,
+          categoryName: categoryName,
+          query: query,
+        );
+        if (!matchesQ) return false;
+      }
+
+      return true;
+    }).toList();
+
+    // Find category IDs that actually have matching Duas under the active collection/query
+    final activeCategoryIds = collectionEntries.map((e) => e.categoryId).toSet();
+    final activeCategories = categories.where((c) => activeCategoryIds.contains(c.id)).toList();
+    final activeFavoriteCount = collectionEntries.where((e) => statesByDuaId[e.id]?.isFavorite ?? false).length;
+
     final filteredEntries = _filteredEntries(
       categories: categories,
       entries: entries,
@@ -69,9 +114,9 @@ class DuaLibraryBody extends ConsumerWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
             child: DuaCategoryFilters(
-              categories: categories,
+              categories: activeCategories,
               selectedFilter: selectedFilter,
-              favoriteCount: favoriteCount,
+              favoriteCount: activeFavoriteCount,
               onSelected: onCategoryFilterSelected,
             ),
           ),
