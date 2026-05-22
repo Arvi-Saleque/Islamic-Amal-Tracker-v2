@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -5,6 +7,10 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/prayer_settings_localizer.dart';
+import '../../data/prayer_location_service.dart';
+import '../../data/prayer_settings_saver.dart';
+import '../../data/prayer_time_service.dart';
 
 int prayerOrder(String prayerName) {
   return switch (prayerName) {
@@ -178,6 +184,11 @@ String? effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
   if (logs.isEmpty) {
     return null;
   }
+  
+  if (selectedLogId == '_closed_') {
+    return '_closed_';
+  }
+
   if (selectedLogId != null && logs.any((log) => log.id == selectedLogId)) {
     return selectedLogId;
   }
@@ -189,4 +200,34 @@ String? effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
             jumuahStatusFromValue(log.jumuahStatus) == JumuahStatus.notMarked),
   );
   return firstPending.isNotEmpty ? firstPending.first.id : logs.first.id;
+}
+
+String getLocalizedError(BuildContext context, Object error) {
+  final l10n = AppLocalizations.of(context);
+  
+  if (error is PrayerSettingsException) {
+    return PrayerSettingsLocalizer.errorLabel(context, error.type);
+  }
+  
+  if (error is PrayerLocationException) {
+    switch (error.error) {
+      case PrayerLocationError.locationServicesDisabled:
+        return l10n.prayerTimesNotConfiguredSubtitle; // or something about GPS disabled
+      case PrayerLocationError.permissionDenied:
+      case PrayerLocationError.permissionDeniedForever:
+        return l10n.prayerTimesErrorGeneric; // fallback
+      case PrayerLocationError.locationTimeout:
+        return l10n.homePrayerTimesNoInternetSubtitle; // fallback for timeout
+    }
+  }
+  
+  if (error is PrayerTimeException) {
+    return l10n.prayerTimesErrorGeneric;
+  }
+  
+  if (error is SocketException) {
+    return l10n.homePrayerTimesNoInternetSubtitle;
+  }
+  
+  return l10n.prayerTimesErrorGeneric;
 }

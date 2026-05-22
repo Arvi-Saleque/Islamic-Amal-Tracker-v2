@@ -8,7 +8,6 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/prayer_repository.dart';
 import 'prayer_helpers.dart';
-import 'prayer_note_card.dart';
 
 class JumuahControls extends ConsumerWidget {
   const JumuahControls({required this.log, super.key});
@@ -53,12 +52,6 @@ class JumuahControls extends ConsumerWidget {
               onTap: () => _updateJumuah(ref, JumuahStatus.notMarked),
             ),
             PremiumSelectablePill(
-              label: l10n.dhuhrPrayedInstead,
-              selected: status == JumuahStatus.prayedDhuhrInstead,
-              accent: tokens.warning,
-              onTap: () => _updateJumuah(ref, JumuahStatus.prayedDhuhrInstead),
-            ),
-            PremiumSelectablePill(
               label: l10n.missed,
               selected: status == JumuahStatus.missed,
               accent: colorScheme.error,
@@ -72,10 +65,6 @@ class JumuahControls extends ConsumerWidget {
             ),
           ],
         ),
-        if (log.note != null && log.note!.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.lg),
-          PrayerNoteCard(log: log),
-        ],
       ],
     );
   }

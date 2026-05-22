@@ -2778,6 +2778,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePrayerTimesNoInternetTitle => 'No internet connection';
 
   @override
+  String get prayerTimesErrorGeneric =>
+      'Could not load prayer times. Please try again.';
+
+  @override
+  String get prayerLocationUpdatedSuccessfully =>
+      'Location updated successfully';
+
+  @override
   String get homePrayerTimesNoInternetSubtitle =>
       'Dynamic calculations require an active connection. Check your network.';
 
@@ -2798,4 +2806,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePrayerTimesUpdateLocation => 'Update Location';
+
+  @override
+  String get prayerSeeAllTimes => 'See all prayer times';
+
+  @override
+  String get prayerSettingsErrorInternetRequired =>
+      'Internet required to update prayer times for this location/method.';
+
+  @override
+  String get prayerSettingsErrorPrefetchFailed =>
+      'Failed to prefetch prayer times. Please check your internet connection.';
+
+  @override
+  String get prayerSettingsErrorUnknown =>
+      'An unknown error occurred while saving settings.';
+
+  @override
+  String get prayerMethodKarachi => 'University of Islamic Sciences, Karachi';
+
+  @override
+  String get prayerMethodIsna => 'Islamic Society of North America';
+
+  @override
+  String get prayerMethodMuslimWorldLeague => 'Muslim World League';
+
+  @override
+  String get prayerMethodUmmAlQura => 'Umm al-Qura, Makkah';
+
+  @override
+  String get prayerMethodEgyptian => 'Egyptian General Authority';
+
+  @override
+  String get prayerMethodGulf => 'Gulf Region';
+
+  @override
+  String get prayerMethodKuwait => 'Kuwait';
+
+  @override
+  String get prayerMethodQatar => 'Qatar';
+
+  @override
+  String get prayerMethodSingapore => 'Singapore';
+
+  @override
+  String get prayerMethodTurkey => 'Diyanet, Turkey';
+
+  @override
+  String get prayerMethodDubai => 'Dubai';
+
+  @override
+  String get prayerMadhabStandard => 'Standard (Shafi, Maliki, Hanbali)';
+
+  @override
+  String get prayerMadhabHanafi => 'Hanafi';
+
+  @override
+  String get prayerRuleMiddleOfNight => 'Middle of the night';
+
+  @override
+  String get prayerRuleOneSeventh => 'One seventh of the night';
+
+  @override
+  String get prayerRuleAngleBased => 'Angle based';
+
+  @override
+  String get prayerOfflineBadge => 'Offline · using saved prayer times';
 }

@@ -2729,6 +2729,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homePrayerTimesNoInternetTitle => 'কোনো ইন্টারনেট সংযোগ নেই';
 
   @override
+  String get prayerTimesErrorGeneric =>
+      'নামাজের সময় লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get prayerLocationUpdatedSuccessfully =>
+      'লোকেশন সফলভাবে আপডেট করা হয়েছে';
+
+  @override
   String get homePrayerTimesNoInternetSubtitle =>
       'ডাইনামিক হিসাবের জন্য একটি সক্রিয় সংযোগ প্রয়োজন। আপনার নেটওয়ার্ক চেক করুন।';
 
@@ -2749,4 +2757,71 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get homePrayerTimesUpdateLocation => 'অবস্থান আপডেট করুন';
+
+  @override
+  String get prayerSeeAllTimes => 'সব নামাজের সময় দেখুন';
+
+  @override
+  String get prayerSettingsErrorInternetRequired =>
+      'এই অবস্থান বা পদ্ধতি আপডেট করতে ইন্টারনেট সংযোগের প্রয়োজন।';
+
+  @override
+  String get prayerSettingsErrorPrefetchFailed =>
+      'নামাজের সময় ডাউনলোডে ব্যর্থ হয়েছে। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।';
+
+  @override
+  String get prayerSettingsErrorUnknown =>
+      'সেটিংস সংরক্ষণ করার সময় একটি অজানা ত্রুটি ঘটেছে।';
+
+  @override
+  String get prayerMethodKarachi => 'করাচি ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস';
+
+  @override
+  String get prayerMethodIsna => 'ইসলামিক সোসাইটি অব নর্থ আমেরিকা (ISNA)';
+
+  @override
+  String get prayerMethodMuslimWorldLeague => 'মুসলিম ওয়ার্ল্ড লীগ';
+
+  @override
+  String get prayerMethodUmmAlQura => 'উম্মুল কুরা, মক্কা';
+
+  @override
+  String get prayerMethodEgyptian => 'মিশরীয় জেনারেল অথরিটি';
+
+  @override
+  String get prayerMethodGulf => 'উপসাগরীয় অঞ্চল (Gulf Region)';
+
+  @override
+  String get prayerMethodKuwait => 'কুয়েত';
+
+  @override
+  String get prayerMethodQatar => 'কাতার';
+
+  @override
+  String get prayerMethodSingapore => 'সিঙ্গাপুর';
+
+  @override
+  String get prayerMethodTurkey => 'দিয়ানেত, তুরস্ক';
+
+  @override
+  String get prayerMethodDubai => 'দুবাই';
+
+  @override
+  String get prayerMadhabStandard => 'সাধারণ (শাফেয়ী, মালিকী, হাম্বলী)';
+
+  @override
+  String get prayerMadhabHanafi => 'হানাফী';
+
+  @override
+  String get prayerRuleMiddleOfNight => 'অর্ধ রাত্রি (Middle of Night)';
+
+  @override
+  String get prayerRuleOneSeventh => 'রাত্রির এক সপ্তমাংশ';
+
+  @override
+  String get prayerRuleAngleBased => 'কোণ ভিত্তিক (Angle based)';
+
+  @override
+  String get prayerOfflineBadge =>
+      'অফলাইন · সংরক্ষিত সময়সূচী ব্যবহার করা হচ্ছে';
 }

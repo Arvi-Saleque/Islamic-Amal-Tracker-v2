@@ -41,11 +41,11 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
     final todayTimes = ref.watch(prayerTimesProvider(todayKey));
 
     final previewTime = todayTimes.whenOrNull(
-      data: (times) => times == null
+      data: (result) => result == null
           ? null
           : _computePreviewTime(
               context,
-              times,
+              result.times,
               anchorPrayer,
               offsetMinutes,
               mode,

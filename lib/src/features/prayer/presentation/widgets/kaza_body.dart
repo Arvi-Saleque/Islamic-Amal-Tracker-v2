@@ -5,6 +5,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'kaza_date_switcher.dart';
 import 'kaza_encouragement_card.dart';
@@ -32,7 +33,8 @@ class KazaBody extends ConsumerWidget {
       0,
       (sum, t) => sum + t.pendingCount,
     );
-    final isToday = AppDateUtils.isSameDate(selectedDate, DateTime.now());
+    final now = ref.watch(minuteTickerProvider);
+    final isToday = AppDateUtils.isSameDate(selectedDate, now);
 
     final logCountByPrayer = {
       for (final log in logs) log.prayerName: log.count,

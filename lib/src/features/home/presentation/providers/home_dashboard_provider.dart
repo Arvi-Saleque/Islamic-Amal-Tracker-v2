@@ -125,9 +125,15 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     }
 
     final tomorrow = today.add(const Duration(days: 1));
-    final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrow)).value;
+    final tomorrowTimesResult = ref.watch(prayerTimesProvider(tomorrow)).value;
 
-    return _calculateDynamicState(times, tomorrowTimes, summary, now, localeCode);
+    return _calculateDynamicState(
+      times.times,
+      tomorrowTimesResult?.times,
+      summary,
+      now,
+      localeCode,
+    );
   }
 
   void forceLocationFetch() {
@@ -156,7 +162,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
         await saver.saveLocation(
           latitude: result.position.latitude,
           longitude: result.position.longitude,
-          locationLabel: result.locationName ?? 'gps_location',
+          locationLabel: result.locationName ?? '',
         );
         _isFetchingLocation = false;
       } catch (e) {

@@ -12,6 +12,7 @@ import '../../domain/prayer_window_resolver.dart';
 import '../prayer_times_card.dart';
 import '../sheets/all_prayer_times_sheet.dart';
 import '../../../../core/utils/app_time_formatter.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 
 class PrayerTimesHorizontalCard extends ConsumerWidget {
   const PrayerTimesHorizontalCard({
@@ -30,24 +31,24 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final isToday = AppDateUtils.isSameDate(date, DateTime.now());
+    final now = ref.watch(minuteTickerProvider);
+    final isToday = AppDateUtils.isSameDate(date, now);
 
     // Retrieve active location label from prayerTimeSettingsProvider
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
     final locationLabel = switch (settingsAsync) {
       AsyncData(:final value) => value.locationLabel?.isNotEmpty == true
           ? value.locationLabel!
-          : l10n.prayerTimesUnavailable,
-      _ => l10n.prayerTimesUnavailable,
+          : l10n.currentLocation,
+      _ => l10n.currentLocation,
     };
 
     // Watch tomorrow's times for resolving today's Isha/Tahajjud
     final tomorrow = date.add(const Duration(days: 1));
     final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
-    final tomorrowTimes = tomorrowTimesAsync.value;
+    final tomorrowTimes = tomorrowTimesAsync.value?.times;
 
     const resolver = PrayerWindowResolver();
-    final now = DateTime.now();
     final todayWindows = resolver.resolveWindows(times, tomorrowTimes);
 
     // Identify active or upcoming hero window
@@ -246,9 +247,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        Localizations.localeOf(context).languageCode == 'bn'
-                            ? 'সব নামাজের সময়সূচী দেখুন'
-                            : 'SEE ALL PRAYER TIMES',
+                        l10n.prayerSeeAllTimes.toUpperCase(),
                         style: textTheme.labelLarge?.copyWith(
                           color: tokens.primaryAccent,
                           fontWeight: FontWeight.w900,

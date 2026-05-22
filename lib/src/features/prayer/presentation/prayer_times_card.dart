@@ -8,6 +8,7 @@ import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
 import 'prayer_time_settings_panel.dart';
+import 'widgets/prayer_helpers.dart';
 
 class PrayerTimesCard extends ConsumerWidget {
   const PrayerTimesCard({required this.date, super.key, this.compact = false});
@@ -25,18 +26,18 @@ class PrayerTimesCard extends ConsumerWidget {
     final tokens = context.tokens;
 
     return times.when(
-      data: (value) {
-        if (value == null) {
+      data: (loadResult) {
+        if (loadResult == null) {
           return _PrayerTimesSetupCard(compact: compact);
         }
 
         return _PrayerTimesContent(
-          times: value,
+          times: loadResult.times,
           compact: compact,
           locationLabel: locationLabel,
         );
       },
-      error: (error, _) => PremiumErrorCard(message: error.toString()),
+      error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
     );
   }

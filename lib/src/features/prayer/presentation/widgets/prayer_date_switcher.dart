@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../providers/selected_prayer_date_controller.dart';
 import 'prayer_helpers.dart';
 
@@ -20,7 +21,8 @@ class PrayerDateSwitcher extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final isToday = AppDateUtils.isSameDate(date, DateTime.now());
+    final now = ref.watch(minuteTickerProvider);
+    final isToday = AppDateUtils.isSameDate(date, now);
     final isBangla = Localizations.localeOf(context).languageCode == 'bn';
 
     // Label: "Today" or the localized weekday name
@@ -39,7 +41,7 @@ class PrayerDateSwitcher extends ConsumerWidget {
         vertical: AppSpacing.lg,
       ),
       decoration: BoxDecoration(
-        color: isDark ? tokens.cardBackground : const Color(0xFFFCFAF5),
+        color: isDark ? tokens.cardBackground : tokens.cardBackgroundSoft,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -49,7 +51,7 @@ class PrayerDateSwitcher extends ConsumerWidget {
           ),
         ],
         border: Border.all(
-          color: isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4),
+          color: isDark ? tokens.borderColor : tokens.mutedAccent.withValues(alpha: 0.4),
           width: 1.0,
         ),
       ),
@@ -112,7 +114,7 @@ class PrayerDateSwitcher extends ConsumerWidget {
                   vertical: AppSpacing.sm + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                  color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
@@ -122,9 +124,7 @@ class PrayerDateSwitcher extends ConsumerWidget {
                     ),
                   ],
                   border: Border.all(
-                    color: isDark
-                        ? tokens.primaryAccent.withValues(alpha: 0.3)
-                        : const Color(0xFFE4B007).withValues(alpha: 0.2),
+                    color: tokens.primaryAccent.withValues(alpha: isDark ? 0.3 : 0.2),
                     width: 1.0,
                   ),
                 ),
@@ -133,14 +133,14 @@ class PrayerDateSwitcher extends ConsumerWidget {
                   children: [
                     Icon(
                       Icons.calendar_month_outlined,
-                      color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                      color: tokens.primaryAccent,
                       size: 16,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       l10n.goToToday,
                       style: textTheme.labelLarge?.copyWith(
-                        color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                        color: tokens.primaryAccent,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -176,7 +176,7 @@ class _ChevronButton extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+          color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
@@ -186,16 +186,14 @@ class _ChevronButton extends StatelessWidget {
             ),
           ],
           border: Border.all(
-            color: isDark
-                ? tokens.primaryAccent.withValues(alpha: 0.15)
-                : const Color(0xFFE4B007).withValues(alpha: 0.15),
+            color: tokens.primaryAccent.withValues(alpha: 0.15),
             width: 1.0,
           ),
         ),
         alignment: Alignment.center,
         child: Icon(
           icon,
-          color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+          color: tokens.primaryAccent,
           size: 22,
         ),
       ),

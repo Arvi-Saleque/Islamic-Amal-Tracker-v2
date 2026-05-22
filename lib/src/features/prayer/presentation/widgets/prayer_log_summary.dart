@@ -76,8 +76,7 @@ class PrayerStatusIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final goldColor = isDark ? tokens.primaryAccent : const Color(0xFFDCA100);
+    final goldColor = tokens.primaryAccent;
 
     const double size = 36.0;
 
@@ -103,29 +102,25 @@ class PrayerStatusIndicator extends StatelessWidget {
     }
 
     if (status == FardStatus.prayed) {
-      // Completed: Beautiful deep green circle with a white checkmark
-      final greenColor =
-          isDark ? const Color(0xFF5E8B75) : const Color(0xFF486B5A);
+      // Completed: Beautiful theme success circle with an inverse checkmark
       return Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: greenColor,
+          color: tokens.successColor,
         ),
         alignment: Alignment.center,
-        child: const Icon(
+        child: Icon(
           Icons.check_rounded,
-          color: Colors.white,
+          color: tokens.textInverse,
           size: 18,
         ),
       );
     }
 
     // Pending/Not Marked: Custom dashed border circular painter
-    final dashedColor = isDark
-        ? tokens.textSecondary.withValues(alpha: 0.5)
-        : const Color(0xFF486B5A).withValues(alpha: 0.5);
+    final dashedColor = tokens.textSecondary.withValues(alpha: 0.5);
     return CustomPaint(
       size: const Size(size, size),
       painter: DashedCirclePainter(
@@ -149,7 +144,7 @@ class PrayerLogSummary extends StatelessWidget {
   });
 
   final PrayerLog log;
-  final TimeOfDay timeOfDay;
+  final TimeOfDay? timeOfDay;
   final bool isExpanded;
   final FardStatus status;
   final VoidCallback onNotePressed;
@@ -159,7 +154,6 @@ class PrayerLogSummary extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final title = log.isJumuah
         ? l10n.jumuah
@@ -169,19 +163,20 @@ class PrayerLogSummary extends StatelessWidget {
         ? l10n.jumuahMode
         : l10n.fardRakat(log.fardRakat);
 
-    final timeString = AppTimeFormatter.formatTimeOfDay(timeOfDay, l10n.localeName);
+    final timeString = timeOfDay != null
+        ? AppTimeFormatter.formatTimeOfDay(timeOfDay!, l10n.localeName)
+        : '--:--';
 
     // Style colors matching the mockup
-    final goldColor = isDark ? tokens.primaryAccent : const Color(0xFFDCA100);
-    final greenColor = isDark ? const Color(0xFF5E8B75) : const Color(0xFF486B5A);
+    final goldColor = tokens.primaryAccent;
 
     final timeColor = isExpanded
         ? goldColor
-        : (status == FardStatus.prayed ? greenColor : (isDark ? tokens.textSecondary : const Color(0xFF486B5A)));
+        : (status == FardStatus.prayed ? tokens.successColor : tokens.textSecondary);
 
     final chevronColor = isExpanded
         ? goldColor
-        : (isDark ? tokens.textSecondary.withValues(alpha: 0.6) : const Color(0xFF8B8B8B));
+        : tokens.textSecondary.withValues(alpha: 0.6);
 
     return Row(
       children: [
@@ -197,9 +192,7 @@ class PrayerLogSummary extends StatelessWidget {
               Text(
                 title,
                 style: textTheme.titleMedium?.copyWith(
-                  color: isExpanded
-                      ? (isDark ? tokens.textPrimary : const Color(0xFF1E3A2F))
-                      : tokens.textPrimary,
+                  color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
                   fontFamily: 'serif',
                   fontSize: 18,

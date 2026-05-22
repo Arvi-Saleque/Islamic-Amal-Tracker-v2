@@ -6,6 +6,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../data/prayer_repository.dart';
+import '../../data/prayer_settings_repository.dart';
 import 'jumuah_controls.dart';
 import 'prayer_helpers.dart';
 import 'prayer_note_card.dart';
@@ -150,10 +151,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (log.isJumuah) {
-      return JumuahControls(log: log);
-    }
-
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
@@ -173,13 +170,85 @@ class ExpandedPrayerControls extends ConsumerWidget {
     final redColor = tokens.dangerColor;
     final greyColor = tokens.textSecondary;
 
+    final isFriday = log.prayerDate.weekday == DateTime.friday;
+    final isDhuhr = log.prayerName == 'dhuhr';
+    final jumuahEnabledAsync = ref.watch(jumuahTrackingEnabledProvider);
+    final jumuahEnabled = jumuahEnabledAsync.value ?? false;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Fard Tracking Section
-        PillsSectionContainer(
-          title: l10n.fard,
-          trailing: GestureDetector(
+        if (isFriday && isDhuhr) ...[
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            decoration: BoxDecoration(
+              color: tokens.cardBackgroundSoft,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: tokens.borderColor.withValues(alpha: 0.3),
+                width: 1.0,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.mosque_rounded,
+                      color: goldColor,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.jumuahMode,
+                          style: textTheme.titleSmall?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.jumuahTracking,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Switch.adaptive(
+                  value: jumuahEnabled,
+                  onChanged: jumuahEnabledAsync.isLoading
+                      ? null
+                      : (enabled) => ref
+                          .read(prayerSettingsRepositoryProvider)
+                          .setJumuahTrackingEnabled(enabled),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (log.isJumuah) ...[
+          JumuahControls(log: log),
+          const SizedBox(height: AppSpacing.md),
+        ] else ...[
+          // 1. Fard Tracking Section
+          PillsSectionContainer(
+            title: l10n.fard,
+            trailing: GestureDetector(
             onTap: () => showPrayerNoteSheet(context, ref, log),
             child: Icon(
               Icons.edit_note_outlined,
@@ -296,6 +365,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+        ],
         ],
 
         // 3. Sunnah Before Segment

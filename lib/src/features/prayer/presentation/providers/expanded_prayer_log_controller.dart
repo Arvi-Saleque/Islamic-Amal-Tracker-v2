@@ -10,6 +10,10 @@ class ExpandedPrayerLogController extends Notifier<String?> {
   String? build() => null;
 
   void select(String prayerLogId) {
-    state = prayerLogId;
+    if (state == prayerLogId) {
+      state = '_closed_';
+    } else {
+      state = prayerLogId;
+    }
   }
 }

@@ -12,7 +12,7 @@ final prayerTimeServiceProvider = Provider<PrayerTimeService>((ref) {
   return PrayerTimeService();
 });
 
-final prayerTimesProvider = FutureProvider.family<DailyPrayerTimes?, DateTime>((
+final prayerTimesProvider = FutureProvider.family<PrayerTimesLoadResult?, DateTime>((
   ref,
   date,
 ) async {
@@ -29,7 +29,21 @@ final prayerTimesProvider = FutureProvider.family<DailyPrayerTimes?, DateTime>((
     settings: settings,
   );
   if (cached != null) {
-    return cached;
+    bool isOffline = false;
+    try {
+      final result = await InternetAddress.lookup('api.aladhan.com');
+      if (result.isEmpty || result[0].rawAddress.isEmpty) {
+        isOffline = true;
+      }
+    } on SocketException catch (_) {
+      isOffline = true;
+    }
+    
+    return PrayerTimesLoadResult(
+      times: cached,
+      source: PrayerTimesSource.cache,
+      isOfflineFallback: isOffline,
+    );
   }
 
   // b) Try to refresh from API if internet is available
@@ -39,7 +53,7 @@ final prayerTimesProvider = FutureProvider.family<DailyPrayerTimes?, DateTime>((
 
     // c) Save refreshed result to cache
     await cache.savePrayerTimes([fetched], settings);
-    return fetched;
+    return PrayerTimesLoadResult(times: fetched, source: PrayerTimesSource.api);
   } catch (e) {
     // d) If no cache and API fails, return proper error state (throw)
     rethrow;

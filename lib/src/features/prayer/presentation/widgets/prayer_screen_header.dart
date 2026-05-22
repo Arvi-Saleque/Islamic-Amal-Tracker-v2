@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../home/presentation/providers/home_dashboard_provider.dart';
-
+import '../providers/prayer_location_controller.dart';
+import 'prayer_helpers.dart';
 class PrayerScreenHeader extends ConsumerWidget {
   const PrayerScreenHeader({
     required this.selectedDate,
@@ -42,15 +42,10 @@ class PrayerScreenHeader extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: isDark
-                        ? [
-                            tokens.cardBackground,
-                            Color.lerp(tokens.cardBackground, tokens.primaryAccent, 0.06)!,
-                          ]
-                        : [
-                            const Color(0xFFFFFDF8),
-                            const Color(0xFFFAF4E2),
-                          ],
+                    colors: [
+                      tokens.cardBackground,
+                      Color.lerp(tokens.cardBackground, tokens.primaryAccent, 0.06)!,
+                    ],
                   ),
                 ),
               ),
@@ -101,9 +96,7 @@ class PrayerScreenHeader extends ConsumerWidget {
                     height: 60,
                     child: CustomPaint(
                       painter: _MosquePainter(
-                        color: isDark
-                            ? tokens.primaryAccent.withValues(alpha: 0.8)
-                            : const Color(0xFFC59B27),
+                        color: tokens.primaryAccent,
                       ),
                     ),
                   ),
@@ -140,8 +133,9 @@ class PrayerScreenHeader extends ConsumerWidget {
 
                   // GPS Refresh circular badge on the right
                   GestureDetector(
-                    onTap: () {
-                      ref.read(homePrayerHeroProvider.notifier).forceLocationFetch();
+                    onTap: () async {
+                      if (ref.read(prayerLocationControllerProvider)) return;
+
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(l10n.homePrayerTimesFetchingToday),
@@ -149,12 +143,33 @@ class PrayerScreenHeader extends ConsumerWidget {
                           backgroundColor: tokens.primaryAccent,
                         ),
                       );
+
+                      try {
+                        await ref.read(prayerLocationControllerProvider.notifier).fetchLocation();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(l10n.prayerLocationUpdatedSuccessfully),
+                              backgroundColor: tokens.successColor,
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(getLocalizedError(context, e)),
+                              backgroundColor: tokens.dangerColor,
+                            ),
+                          );
+                        }
+                      }
                     },
                     child: Container(
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDark ? tokens.cardBackgroundSoft : Colors.white,
+                        color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -171,7 +186,7 @@ class PrayerScreenHeader extends ConsumerWidget {
                       alignment: Alignment.center,
                       child: Icon(
                         Icons.gps_fixed_rounded,
-                        color: isDark ? tokens.primaryAccent : const Color(0xFFC59B27),
+                        color: tokens.primaryAccent,
                         size: 20,
                       ),
                     ),

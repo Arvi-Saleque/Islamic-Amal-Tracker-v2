@@ -4,6 +4,8 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../core/utils/prayer_settings_localizer.dart';
+import 'widgets/prayer_helpers.dart';
 import '../data/prayer_location_service.dart';
 import '../data/prayer_notification_scheduler.dart';
 import '../data/prayer_settings_repository.dart';
@@ -95,7 +97,7 @@ class _PrayerTimeSettingsPanelState
           },
         );
       },
-      error: (error, _) => PrayerSettingsErrorCard(message: error.toString()),
+      error: (error, _) => PrayerSettingsErrorCard(message: getLocalizedError(context, error)),
       loading: () => const PrayerSettingsLoadingCard(),
     );
   }
@@ -181,10 +183,12 @@ class _PrayerTimeSettingsPanelState
       }
     } catch (e) {
       if (mounted) {
-        final message = e.toString();
-        final warningStr = message.contains('Internet required')
-            ? AppLocalizations.of(context).homePrayerTimesOfflineSettingsChangeRequired
-            : AppLocalizations.of(context).locationError;
+        final String warningStr;
+        if (e is PrayerSettingsException) {
+          warningStr = PrayerSettingsLocalizer.errorLabel(context, e.type);
+        } else {
+          warningStr = AppLocalizations.of(context).locationError;
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(warningStr)),
         );

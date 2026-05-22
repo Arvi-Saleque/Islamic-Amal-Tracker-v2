@@ -83,18 +83,18 @@ class PrayerRepository {
                 punctualityStatus: Value(PunctualityStatus.notApplicable.value),
                 jamaatStatus: Value(JamaatStatus.notApplicable.value),
                 sunnahBeforeRakat: Value(
-                  shouldUseJumuah ? 0 : definition.sunnahBeforeRakat,
+                  shouldUseJumuah ? 4 : definition.sunnahBeforeRakat,
                 ),
                 sunnahBeforeStatus: Value(
-                  shouldUseJumuah || definition.sunnahBeforeRakat == 0
+                  (!shouldUseJumuah && definition.sunnahBeforeRakat == 0)
                       ? SunnahStatus.notApplicable.value
                       : SunnahStatus.notMarked.value,
                 ),
                 sunnahAfterRakat: Value(
-                  shouldUseJumuah ? 0 : definition.sunnahAfterRakat,
+                  shouldUseJumuah ? 4 : definition.sunnahAfterRakat,
                 ),
                 sunnahAfterStatus: Value(
-                  shouldUseJumuah || definition.sunnahAfterRakat == 0
+                  (!shouldUseJumuah && definition.sunnahAfterRakat == 0)
                       ? SunnahStatus.notApplicable.value
                       : SunnahStatus.notMarked.value,
                 ),
@@ -123,20 +123,20 @@ class PrayerRepository {
             prayerName: definition.prayerName,
             fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
             sunnahBeforeRakat: Value(
-              shouldUseJumuah ? 0 : definition.sunnahBeforeRakat,
+              shouldUseJumuah ? 4 : definition.sunnahBeforeRakat,
             ),
             sunnahBeforeStatus: Value(
-              !shouldUseJumuah && definition.sunnahBeforeRakat > 0
-                  ? SunnahStatus.notMarked.value
-                  : SunnahStatus.notApplicable.value,
+              (!shouldUseJumuah && definition.sunnahBeforeRakat == 0)
+                  ? SunnahStatus.notApplicable.value
+                  : SunnahStatus.notMarked.value,
             ),
             sunnahAfterRakat: Value(
-              shouldUseJumuah ? 0 : definition.sunnahAfterRakat,
+              shouldUseJumuah ? 4 : definition.sunnahAfterRakat,
             ),
             sunnahAfterStatus: Value(
-              !shouldUseJumuah && definition.sunnahAfterRakat > 0
-                  ? SunnahStatus.notMarked.value
-                  : SunnahStatus.notApplicable.value,
+              (!shouldUseJumuah && definition.sunnahAfterRakat == 0)
+                  ? SunnahStatus.notApplicable.value
+                  : SunnahStatus.notMarked.value,
             ),
             witrRakat: Value(shouldUseJumuah ? 0 : definition.witrRakat),
             witrStatus: Value(

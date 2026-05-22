@@ -49,16 +49,11 @@ class PrayerDashboard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
           (() {
-            final timeEntry = times.entries().firstWhere(
-                  (e) => e.name == log.prayerName,
-                  orElse: () => PrayerTimeEntry(
-                    name: log.prayerName,
-                    time: const TimeOfDay(hour: 0, minute: 0),
-                  ),
-                );
+            final matched = times.entries().where((e) => e.name == log.prayerName);
+            final timeOfDay = matched.isNotEmpty ? matched.first.time : null;
             return PrayerLogCard(
               log: log,
-              timeOfDay: timeEntry.time,
+              timeOfDay: timeOfDay,
               isExpanded: log.id == expandedId,
               onSelected: () =>
                   ref.read(expandedPrayerLogIdProvider.notifier).select(log.id),

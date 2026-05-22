@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_kaza_date_controller.dart';
 import 'kaza_helpers.dart';
@@ -20,7 +21,8 @@ class KazaDateSwitcher extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    final isToday = AppDateUtils.isSameDate(date, DateTime.now());
+    final now = ref.watch(minuteTickerProvider);
+    final isToday = AppDateUtils.isSameDate(date, now);
 
     return kazaPanelCard(
       context,

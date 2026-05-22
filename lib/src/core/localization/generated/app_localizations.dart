@@ -4926,6 +4926,18 @@ abstract class AppLocalizations {
   /// **'No internet connection'**
   String get homePrayerTimesNoInternetTitle;
 
+  /// No description provided for @prayerTimesErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load prayer times. Please try again.'**
+  String get prayerTimesErrorGeneric;
+
+  /// No description provided for @prayerLocationUpdatedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Location updated successfully'**
+  String get prayerLocationUpdatedSuccessfully;
+
   /// No description provided for @homePrayerTimesNoInternetSubtitle.
   ///
   /// In en, this message translates to:
@@ -4961,6 +4973,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update Location'**
   String get homePrayerTimesUpdateLocation;
+
+  /// No description provided for @prayerSeeAllTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'See all prayer times'**
+  String get prayerSeeAllTimes;
+
+  /// No description provided for @prayerSettingsErrorInternetRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet required to update prayer times for this location/method.'**
+  String get prayerSettingsErrorInternetRequired;
+
+  /// No description provided for @prayerSettingsErrorPrefetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to prefetch prayer times. Please check your internet connection.'**
+  String get prayerSettingsErrorPrefetchFailed;
+
+  /// No description provided for @prayerSettingsErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unknown error occurred while saving settings.'**
+  String get prayerSettingsErrorUnknown;
+
+  /// No description provided for @prayerMethodKarachi.
+  ///
+  /// In en, this message translates to:
+  /// **'University of Islamic Sciences, Karachi'**
+  String get prayerMethodKarachi;
+
+  /// No description provided for @prayerMethodIsna.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamic Society of North America'**
+  String get prayerMethodIsna;
+
+  /// No description provided for @prayerMethodMuslimWorldLeague.
+  ///
+  /// In en, this message translates to:
+  /// **'Muslim World League'**
+  String get prayerMethodMuslimWorldLeague;
+
+  /// No description provided for @prayerMethodUmmAlQura.
+  ///
+  /// In en, this message translates to:
+  /// **'Umm al-Qura, Makkah'**
+  String get prayerMethodUmmAlQura;
+
+  /// No description provided for @prayerMethodEgyptian.
+  ///
+  /// In en, this message translates to:
+  /// **'Egyptian General Authority'**
+  String get prayerMethodEgyptian;
+
+  /// No description provided for @prayerMethodGulf.
+  ///
+  /// In en, this message translates to:
+  /// **'Gulf Region'**
+  String get prayerMethodGulf;
+
+  /// No description provided for @prayerMethodKuwait.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuwait'**
+  String get prayerMethodKuwait;
+
+  /// No description provided for @prayerMethodQatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Qatar'**
+  String get prayerMethodQatar;
+
+  /// No description provided for @prayerMethodSingapore.
+  ///
+  /// In en, this message translates to:
+  /// **'Singapore'**
+  String get prayerMethodSingapore;
+
+  /// No description provided for @prayerMethodTurkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Diyanet, Turkey'**
+  String get prayerMethodTurkey;
+
+  /// No description provided for @prayerMethodDubai.
+  ///
+  /// In en, this message translates to:
+  /// **'Dubai'**
+  String get prayerMethodDubai;
+
+  /// No description provided for @prayerMadhabStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (Shafi, Maliki, Hanbali)'**
+  String get prayerMadhabStandard;
+
+  /// No description provided for @prayerMadhabHanafi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hanafi'**
+  String get prayerMadhabHanafi;
+
+  /// No description provided for @prayerRuleMiddleOfNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of the night'**
+  String get prayerRuleMiddleOfNight;
+
+  /// No description provided for @prayerRuleOneSeventh.
+  ///
+  /// In en, this message translates to:
+  /// **'One seventh of the night'**
+  String get prayerRuleOneSeventh;
+
+  /// No description provided for @prayerRuleAngleBased.
+  ///
+  /// In en, this message translates to:
+  /// **'Angle based'**
+  String get prayerRuleAngleBased;
+
+  /// No description provided for @prayerOfflineBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · using saved prayer times'**
+  String get prayerOfflineBadge;
 }
 
 class _AppLocalizationsDelegate

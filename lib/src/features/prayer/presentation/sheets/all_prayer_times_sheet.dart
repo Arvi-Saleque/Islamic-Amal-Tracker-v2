@@ -7,11 +7,10 @@ import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import '../../../home/presentation/providers/home_dashboard_provider.dart';
-import '../../../home/presentation/providers/home_date_provider.dart';
 import '../../data/prayer_settings_repository.dart';
 import '../../data/prayer_time_models.dart';
 import '../../data/prayer_time_service.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../domain/prayer_window_resolver.dart';
 import '../widgets/prayer_helpers.dart';
 
@@ -34,6 +33,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    // Watch minute ticker for real-time highlighted slots
+    final now = ref.watch(minuteTickerProvider);
+
     // Retrieve active location label from prayerTimeSettingsProvider
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
     final locationLabel = switch (settingsAsync) {
@@ -43,19 +45,15 @@ class AllPrayerTimesSheet extends ConsumerWidget {
       _ => l10n.prayerTimesUnavailable,
     };
 
-    // Determine current active fard prayer window if date is today
-    final heroState = ref.watch(homePrayerHeroProvider);
-    final activeWindow = _isToday() ? heroState.currentWindowType : null;
-
-    final tomorrow = times.date.add(const Duration(days: 1));
+    final tomorrow = date.add(const Duration(days: 1));
     final tomorrowTimesAsync = ref.watch(prayerTimesProvider(tomorrow));
-    final DailyPrayerTimes? tomorrowTimes = tomorrowTimesAsync.value;
+    final DailyPrayerTimes? tomorrowTimes = tomorrowTimesAsync.value?.times;
 
     const resolver = PrayerWindowResolver();
     final windows = resolver.resolveWindows(times, tomorrowTimes);
 
-    // Watch minute ticker for real-time highlighted slots
-    final now = ref.watch(minuteTickerProvider);
+    // Determine current active fard prayer window if date is today
+    final activeWindow = _isToday(now) ? resolver.resolveCurrentWindow(times, now, tomorrowTimes)?.type : null;
 
     return PremiumBottomSheet(
       controller: scrollController,
@@ -76,7 +74,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
           separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final entry = times.entries()[index];
-            final isActive = _isToday() && _isPrayerActive(entry.name, activeWindow);
+            final isActive = _isToday(now) && _isPrayerActive(entry.name, activeWindow);
             final timeRange = _getPrayerRange(entry, times, tomorrowTimes, context);
             final localizedName = prayerNameLabel(l10n, entry.name);
 
@@ -233,7 +231,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
               typeLabel = l10n.fard;
             }
 
-            final isTimelineActive = _isToday() && isCurrent;
+            final isTimelineActive = _isToday(now) && isCurrent;
 
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -329,8 +327,8 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     );
   }
 
-  bool _isToday() {
-    return AppDateUtils.isSameDate(date, DateTime.now());
+  bool _isToday(DateTime now) {
+    return AppDateUtils.isSameDate(date, now);
   }
 
   bool _isPrayerActive(String name, PrayerWindowType? activeType) {
@@ -373,7 +371,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
         if (tomorrowTimes != null) {
           end = DateTime(2000, 1, 2, tomorrowTimes.fajr.hour, tomorrowTimes.fajr.minute);
         } else {
-          end = DateTime(2000, 1, 2, times.fajr.hour, times.fajr.minute);
+          final matLoc = MaterialLocalizations.of(context);
+          final formattedStart = matLoc.formatTimeOfDay(entry.time);
+          return '$formattedStart - --:--';
         }
         break;
     }

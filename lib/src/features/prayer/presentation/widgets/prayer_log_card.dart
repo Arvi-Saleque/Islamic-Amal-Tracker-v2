@@ -18,7 +18,7 @@ class PrayerLogCard extends ConsumerWidget {
   });
 
   final PrayerLog log;
-  final TimeOfDay timeOfDay;
+  final TimeOfDay? timeOfDay;
   final bool isExpanded;
   final VoidCallback onSelected;
 
@@ -28,16 +28,14 @@ class PrayerLogCard extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final fardStatus = displayStatusForLog(log);
-    final goldColor = isDark ? tokens.primaryAccent : const Color(0xFFDCA100);
+    final goldColor = tokens.primaryAccent;
 
     // Warm, beautiful color palette matching the mockup
-    final cardBg = isDark
-        ? (isExpanded ? tokens.cardBackgroundSoft : tokens.cardBackground)
-        : (isExpanded ? const Color(0xFFFFFDF8) : const Color(0xFFFCFAF5));
+    final cardBg = isExpanded ? tokens.cardBackgroundSoft : tokens.cardBackground;
 
     final borderColor = isExpanded
         ? goldColor.withValues(alpha: 0.8)
-        : (isDark ? tokens.borderColor : const Color(0xFFF3EAD1).withValues(alpha: 0.4));
+        : (isDark ? tokens.borderColor : tokens.mutedAccent.withValues(alpha: 0.4));
 
     final radius = BorderRadius.circular(24);
 

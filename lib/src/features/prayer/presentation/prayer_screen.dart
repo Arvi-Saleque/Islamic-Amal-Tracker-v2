@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
+import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
 import 'prayer_times_card.dart';
 import 'providers/selected_prayer_date_controller.dart';
@@ -74,23 +75,32 @@ class PrayerScreen extends ConsumerWidget {
 
             // Location exists, now load times for the selected date
             return timesAsync.when(
-              data: (times) {
-                if (times == null) {
+              data: (loadResult) {
+                if (loadResult == null) {
                   // Offline & No cache
                   return const _PrayerScreenOfflineCard();
                 }
+
+                final times = loadResult.times;
+                final isCached = loadResult.source == PrayerTimesSource.cache && loadResult.isOfflineFallback;
 
                 // Ready! Display components
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (isCached) ...[
+                      _buildOfflineBadge(context),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     // Card 3: Horizontal Prayer Times Card
                     PrayerTimesHorizontalCard(date: selectedDate, times: times),
                     const SizedBox(height: AppSpacing.lg),
 
                     // B. Daily Prayer Checklist Tracker
                     bootstrap.when(
+                      skipLoadingOnReload: true,
                       data: (_) => logsAsync.when(
+                        skipLoadingOnReload: true,
                         data: (prayerLogs) {
                           final orderedLogs = sortPrayerLogs(prayerLogs);
                           return PrayerDashboard(
@@ -98,23 +108,62 @@ class PrayerScreen extends ConsumerWidget {
                             times: times,
                           );
                         },
-                        error: (error, _) => PremiumErrorCard(message: error.toString()),
+                        error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
                         loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
                       ),
-                      error: (error, _) => PremiumErrorCard(message: error.toString()),
+                      error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
                       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
                     ),
                   ],
                 );
               },
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
+              error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
               loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
             );
           },
-          error: (error, _) => PremiumErrorCard(message: error.toString()),
+          error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
           loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
         ),
       ],
+    );
+  }
+
+  Widget _buildOfflineBadge(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.warningColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: tokens.warningColor.withValues(alpha: 0.2),
+          width: 1.0,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.wifi_off_rounded,
+            color: tokens.warningColor,
+            size: AppIconSizes.sm,
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            l10n.prayerOfflineBadge,
+            style: textTheme.bodySmall?.copyWith(
+              color: tokens.warningColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

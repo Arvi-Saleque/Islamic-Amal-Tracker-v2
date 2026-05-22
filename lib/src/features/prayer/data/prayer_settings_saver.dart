@@ -6,6 +6,22 @@ import 'prayer_time_cache.dart';
 import 'prayer_time_models.dart';
 import 'prayer_time_service.dart';
 
+enum PrayerSettingsSaveErrorType {
+  internetRequired,
+  prefetchFailed,
+  unknown,
+}
+
+class PrayerSettingsException implements Exception {
+  const PrayerSettingsException(this.type, [this.message]);
+
+  final PrayerSettingsSaveErrorType type;
+  final String? message;
+
+  @override
+  String toString() => message ?? 'PrayerSettingsException: $type';
+}
+
 final prayerSettingsSaverProvider = Provider<PrayerSettingsSaver>((ref) {
   return PrayerSettingsSaver(
     settingsRepository: ref.watch(prayerSettingsRepositoryProvider),
@@ -35,7 +51,8 @@ class PrayerSettingsSaver {
         settings: newSettings,
       );
       if (count == 0) {
-        throw const SocketException(
+        throw const PrayerSettingsException(
+          PrayerSettingsSaveErrorType.internetRequired,
           "Internet required to update prayer times for this location/method.",
         );
       }
@@ -67,7 +84,8 @@ class PrayerSettingsSaver {
         settings: newSettings,
       );
       if (count == 0) {
-        throw const SocketException(
+        throw const PrayerSettingsException(
+          PrayerSettingsSaveErrorType.internetRequired,
           "Internet required to update prayer times for this location/method.",
         );
       }
@@ -124,7 +142,10 @@ class PrayerSettingsSaver {
     if (allFetchedTimes.isNotEmpty) {
       await _cacheRepository.savePrayerTimes(allFetchedTimes, settings);
     } else if (lastError != null) {
-      throw lastError;
+      throw PrayerSettingsException(
+        PrayerSettingsSaveErrorType.prefetchFailed,
+        "Failed to prefetch prayer times: $lastError",
+      );
     }
 
     final hasCoverage = await _cacheRepository.hasContiguousCachedRange(
@@ -134,7 +155,8 @@ class PrayerSettingsSaver {
     );
 
     if (!hasCoverage) {
-      throw lastError ?? const SocketException(
+      throw const PrayerSettingsException(
+        PrayerSettingsSaveErrorType.internetRequired,
         "Internet required to update prayer times for this location/method.",
       );
     }

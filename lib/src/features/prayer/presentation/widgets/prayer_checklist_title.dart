@@ -11,10 +11,9 @@ class PrayerChecklistTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Rich premium gold color for ornaments
-    final goldColor = isDark ? tokens.primaryAccent : const Color(0xFFDCA100);
+    final goldColor = tokens.primaryAccent;
 
     return Column(
       mainAxisSize: MainAxisSize.min,

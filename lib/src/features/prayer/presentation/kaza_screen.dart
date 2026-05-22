@@ -6,6 +6,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../data/kaza_repository.dart';
 import 'providers/selected_kaza_date_controller.dart';
 import 'widgets/kaza_body.dart';
+import 'widgets/prayer_helpers.dart';
 
 class KazaScreen extends ConsumerWidget {
   const KazaScreen({super.key});
@@ -27,11 +28,11 @@ class KazaScreen extends ConsumerWidget {
             ),
             loading: () =>
                 PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-            error: (e, _) => PremiumErrorCard(message: e.toString()),
+            error: (e, _) => PremiumErrorCard(message: getLocalizedError(context, e)),
           ),
           loading: () =>
               PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-          error: (e, _) => PremiumErrorCard(message: e.toString()),
+          error: (e, _) => PremiumErrorCard(message: getLocalizedError(context, e)),
         ),
       ],
     );

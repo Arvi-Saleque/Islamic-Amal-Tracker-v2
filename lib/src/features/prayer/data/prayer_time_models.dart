@@ -139,3 +139,18 @@ class PrayerTimeEntry {
   final String name;
   final TimeOfDay time;
 }
+
+enum PrayerTimesSource { cache, api }
+
+class PrayerTimesLoadResult {
+  const PrayerTimesLoadResult({
+    required this.times,
+    required this.source,
+    this.isOfflineFallback = false,
+  });
+
+  final DailyPrayerTimes times;
+  final PrayerTimesSource source;
+  final bool isOfflineFallback;
+}
+
