@@ -143,6 +143,7 @@ class DuaLibraryBody extends ConsumerWidget {
                     category: _findCategory(categories, entry.categoryId),
                     state: statesByDuaId[entry.id],
                     reminder: remindersByDuaId[entry.id],
+                    searchQuery: query,
                   ),
                 );
               },

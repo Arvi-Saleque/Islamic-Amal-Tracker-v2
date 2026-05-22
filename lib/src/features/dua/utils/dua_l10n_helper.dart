@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Helper to localize specific strings for the Dua Compass Library
 /// without needing to run code generation for every new UI label.
@@ -92,4 +92,35 @@ class DuaL10nHelper {
   static String emptyStateBody(BuildContext context) => _isBn(context)
       ? 'অন্য কোনো শব্দ দিয়ে চেষ্টা করুন (যেমন: সকাল, সন্ধ্যা, বিপদ, ক্ষমা, রিজিক)'
       : 'Try another word like morning, protection, forgiveness, rizq';
+
+  // Emotional Rescue Chips for main search bar
+  static List<(String, String, IconData)> emotionalChips(BuildContext context) {
+    final isBn = _isBn(context);
+    return [
+      (isBn ? 'দুঃখ' : 'Sadness', isBn ? 'dukkho' : 'sadness', Icons.cloud_outlined),
+      (isBn ? 'বিপদ' : 'Danger', isBn ? 'bipod' : 'danger', Icons.offline_bolt_rounded),
+      (isBn ? 'ঋণ' : 'Debt', isBn ? 'reen' : 'debt', Icons.account_balance_wallet_outlined),
+      (isBn ? 'সকাল' : 'Morning', isBn ? 'sokal' : 'morning', Icons.wb_sunny_outlined),
+    ];
+  }
+
+  // Fading search placeholder carousel suggestions
+  static List<String> searchHints(BuildContext context) {
+    final isBn = _isBn(context);
+    return isBn
+        ? [
+            'সকাল ও সন্ধ্যার দোয়া খুঁজুন...',
+            'বিপদ লিখে সুরক্ষার দোয়া খুঁজুন...',
+            'ঋণ লিখে মুক্তির দোয়া খুঁজুন...',
+            'ক্ষমা লিখে তওবার দোয়া খুঁজুন...',
+            'রিজিক ও জীবিকার দোয়া খুঁজুন...',
+          ]
+        : [
+            'Search morning & evening duas...',
+            'Search "bipod" for safety duas...',
+            'Search "reen" for debt relief...',
+            'Search "khoma" for forgiveness...',
+            'Search "rizq" for provision...',
+          ];
+  }
 }

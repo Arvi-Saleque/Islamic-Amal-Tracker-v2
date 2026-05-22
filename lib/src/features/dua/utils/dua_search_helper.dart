@@ -242,6 +242,24 @@ class DuaSearchHelper {
     return text.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
   }
 
+  /// Returns the expanded set of search terms for a given query, including normalized terms and aliases.
+  static Set<String> getSearchTermsForQuery(String query) {
+    final normalizedQuery = normalize(query);
+    if (normalizedQuery.isEmpty) return const {};
+
+    final searchTerms = <String>{normalizedQuery};
+
+    // Expand search terms based on any alias keys found in the normalized query
+    for (final aliasEntry in _aliasMap.entries) {
+      if (normalizedQuery.contains(aliasEntry.key)) {
+        for (final val in aliasEntry.value) {
+          searchTerms.add(normalize(val));
+        }
+      }
+    }
+    return searchTerms;
+  }
+
   /// Evaluates whether a [DuaEntry] and its [categoryName] matches the user's [query],
   /// taking into account normalized fields and Romanized Bangladeshi/English aliases.
   static bool matchesDua({
@@ -253,7 +271,7 @@ class DuaSearchHelper {
     if (normalizedQuery.isEmpty) return true;
 
     // Build the set of search terms we are looking for (starting with the normalized query itself)
-    final searchTerms = <String>{normalizedQuery};
+    final searchTerms = getSearchTermsForQuery(query);
 
     // Expand search terms based on any alias keys found in the normalized query
     for (final aliasEntry in _aliasMap.entries) {

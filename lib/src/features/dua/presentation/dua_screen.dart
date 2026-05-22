@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -10,6 +11,7 @@ import 'widgets/dua_library_body.dart';
 import 'widgets/dua_need_chips.dart';
 import 'widgets/dua_collection_section.dart';
 import 'widgets/dua_search_field.dart';
+import '../utils/dua_l10n_helper.dart';
 import 'widgets/dua_oasis_header.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
@@ -74,7 +76,41 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     subtitle: l10n.duaSubtitle,
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  DuaSearchField(controller: _searchController),
+                   DuaSearchField(controller: _searchController),
+                  if (_query.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      height: 32,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        shrinkWrap: true,
+                        children: [
+                          for (final chip in DuaL10nHelper.emotionalChips(context)) ...[
+                            ActionChip(
+                              avatar: Icon(chip.$3, size: 14, color: tokens.dua),
+                              label: Text(
+                                chip.$1,
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: tokens.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              backgroundColor: tokens.cardBackground,
+                              side: BorderSide(color: tokens.borderColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(tokens.pillRadius),
+                              ),
+                              onPressed: () {
+                                HapticFeedback.lightImpact();
+                                _searchController.text = chip.$2;
+                              },
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                 ],
               ),

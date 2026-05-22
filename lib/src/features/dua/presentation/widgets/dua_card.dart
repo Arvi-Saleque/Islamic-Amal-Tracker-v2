@@ -10,13 +10,21 @@ import '../../data/dua_repository.dart';
 import '../sheets/dua_detail_sheet.dart';
 import '../../utils/dua_l10n_helper.dart';
 import 'dua_category_filters.dart';
+import 'dua_highlight_text.dart';
 
+/// A premium, highly customizable, and reusable Dua Card.
+/// Can be easily instantiated from direct code or backend payloads.
 class DuaCard extends ConsumerWidget {
   const DuaCard({
     required this.entry,
-    required this.category,
-    required this.state,
-    required this.reminder,
+    this.category,
+    this.state,
+    this.reminder,
+    this.searchQuery = '',
+    this.onTap,
+    this.onFavoriteTap,
+    this.onReminderTap,
+    this.onAddToAmalTap,
     super.key,
   });
 
@@ -24,6 +32,15 @@ class DuaCard extends ConsumerWidget {
   final DuaCategory? category;
   final DuaUserState? state;
   final ReminderRule? reminder;
+  
+  /// The search query to highlight inside the card (supports phonetic alias terms)
+  final String searchQuery;
+
+  /// Custom callbacks to override standard actions (useful for backend or custom lists)
+  final VoidCallback? onTap;
+  final VoidCallback? onFavoriteTap;
+  final VoidCallback? onReminderTap;
+  final VoidCallback? onAddToAmalTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,6 +48,7 @@ class DuaCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    
     final isFavorite = state?.isFavorite ?? false;
 
     // Prefer Bangla meaning if available, fallback to English
@@ -39,10 +57,20 @@ class DuaCard extends ConsumerWidget {
         ? entry.banglaMeaning!
         : entry.englishMeaning;
 
+    // Handle default fallbacks if custom callbacks are not provided
+    final handleTap = onTap ?? () => showDuaDetailSheet(context, entry, category, state, reminder);
+    
+    final handleFavoriteTap = onFavoriteTap ?? () {
+      ref.read(duaRepositoryProvider).setFavorite(duaId: entry.id, isFavorite: !isFavorite);
+    };
+
+    final handleReminderTap = onReminderTap ?? () => showDuaReminderSheet(context, entry, reminder);
+
+    final handleAddToAmalTap = onAddToAmalTap ?? () => addDuaToDailyAmal(context, ref, entry);
+
     return PremiumCard(
       accent: tokens.dua,
-      onTap: () =>
-          showDuaDetailSheet(context, entry, category, state, reminder),
+      onTap: handleTap,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,21 +86,20 @@ class DuaCard extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  entry.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(
+                child: DuaHighlightText(
+                  text: entry.title,
+                  searchQuery: searchQuery,
+                  style: textTheme.titleMedium!.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
                 tooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
-                onPressed: () => ref
-                    .read(duaRepositoryProvider)
-                    .setFavorite(duaId: entry.id, isFavorite: !isFavorite),
+                onPressed: handleFavoriteTap,
                 icon: Icon(
                   isFavorite
                       ? Icons.favorite_rounded
@@ -145,14 +172,15 @@ class DuaCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            meaning,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyMedium?.copyWith(
+          DuaHighlightText(
+            text: meaning,
+            searchQuery: searchQuery,
+            style: textTheme.bodyMedium!.copyWith(
               color: colorScheme.onSurfaceVariant,
               height: AppLineHeights.normal,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
 
           const SizedBox(height: AppSpacing.md),
@@ -161,13 +189,7 @@ class DuaCard extends ConsumerWidget {
           Row(
             children: [
               FilledButton.tonalIcon(
-                onPressed: () => showDuaDetailSheet(
-                  context,
-                  entry,
-                  category,
-                  state,
-                  reminder,
-                ),
+                onPressed: handleTap,
                 style: FilledButton.styleFrom(
                   backgroundColor: tokens.dua.withValues(alpha: 0.1),
                   foregroundColor: tokens.dua,
@@ -188,7 +210,7 @@ class DuaCard extends ConsumerWidget {
               const Spacer(),
               IconButton(
                 tooltip: l10n.reminder,
-                onPressed: () => showDuaReminderSheet(context, entry, reminder),
+                onPressed: handleReminderTap,
                 icon: Icon(
                   reminder?.isEnabled ?? false
                       ? Icons.notifications_active_rounded
@@ -199,7 +221,7 @@ class DuaCard extends ConsumerWidget {
               ),
               IconButton(
                 tooltip: l10n.addDuaToDailyAmal,
-                onPressed: () => addDuaToDailyAmal(context, ref, entry),
+                onPressed: handleAddToAmalTap,
                 icon: Icon(
                   Icons.playlist_add_check_rounded,
                   color: colorScheme.onSurfaceVariant,
