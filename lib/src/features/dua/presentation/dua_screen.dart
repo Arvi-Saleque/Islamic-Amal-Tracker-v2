@@ -71,12 +71,9 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DuaOasisHeader(
-                    title: l10n.dua,
-                    subtitle: l10n.duaSubtitle,
-                  ),
+                  DuaOasisHeader(title: l10n.dua, subtitle: l10n.duaSubtitle),
                   const SizedBox(height: AppSpacing.lg),
-                   DuaSearchField(controller: _searchController),
+                  DuaSearchField(controller: _searchController),
                   if (_query.isEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     SizedBox(
@@ -85,20 +82,29 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                         scrollDirection: Axis.horizontal,
                         shrinkWrap: true,
                         children: [
-                          for (final chip in DuaL10nHelper.emotionalChips(context)) ...[
+                          for (final chip in DuaL10nHelper.emotionalChips(
+                            context,
+                          )) ...[
                             ActionChip(
-                              avatar: Icon(chip.$3, size: 14, color: tokens.dua),
+                              avatar: Icon(
+                                chip.$3,
+                                size: 14,
+                                color: tokens.dua,
+                              ),
                               label: Text(
                                 chip.$1,
-                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: tokens.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: tokens.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                               ),
                               backgroundColor: tokens.cardBackground,
                               side: BorderSide(color: tokens.borderColor),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(tokens.pillRadius),
+                                borderRadius: BorderRadius.circular(
+                                  tokens.pillRadius,
+                                ),
                               ),
                               onPressed: () {
                                 HapticFeedback.lightImpact();

@@ -33,7 +33,9 @@ class _DuaSearchFieldState extends State<DuaSearchField> {
   }
 
   void _startPlaceholderCarousel() {
-    _carouselTimer = Timer.periodic(const Duration(milliseconds: 3500), (timer) {
+    _carouselTimer = Timer.periodic(const Duration(milliseconds: 3500), (
+      timer,
+    ) {
       if (mounted) {
         setState(() {
           _currentHintIndex++;
@@ -46,10 +48,10 @@ class _DuaSearchFieldState extends State<DuaSearchField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hints = DuaL10nHelper.searchHints(context);
-    
+
     // Safety check in case hints list is empty
-    final displayHint = hints.isNotEmpty 
-        ? hints[_currentHintIndex % hints.length] 
+    final displayHint = hints.isNotEmpty
+        ? hints[_currentHintIndex % hints.length]
         : l10n.duaSearchHint;
 
     return PremiumSearchField(

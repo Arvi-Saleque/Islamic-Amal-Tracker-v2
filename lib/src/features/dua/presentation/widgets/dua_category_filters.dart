@@ -40,12 +40,14 @@ class DuaCategoryFilters extends StatelessWidget {
         icon: Icons.favorite_rounded,
         isEnabled: favoriteCount > 0,
       ),
-      ...categories.map((c) => (
-            id: c.id as String?,
-            label: c.name,
-            icon: duaIconForKey(c.iconKey),
-            isEnabled: true,
-          )),
+      ...categories.map(
+        (c) => (
+          id: c.id as String?,
+          label: c.name,
+          icon: duaIconForKey(c.iconKey),
+          isEnabled: true,
+        ),
+      ),
     ];
 
     return SizedBox(
@@ -53,13 +55,14 @@ class DuaCategoryFilters extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: AppSpacing.sm),
+        separatorBuilder: (context, index) =>
+            const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final item = items[index];
           if (!item.isEnabled) return const SizedBox.shrink();
 
           final isSelected = selectedFilter == item.id;
-          
+
           final bgColor = isSelected
               ? tokens.duaAccent.withValues(alpha: 0.15)
               : tokens.cardBackground;
@@ -79,8 +82,12 @@ class DuaCategoryFilters extends StatelessWidget {
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(tokens.cardRadius),
                   topRight: Radius.circular(tokens.cardRadius),
-                  bottomLeft: Radius.circular(isSelected ? AppRadius.sm : tokens.cardRadius),
-                  bottomRight: Radius.circular(isSelected ? AppRadius.sm : tokens.cardRadius),
+                  bottomLeft: Radius.circular(
+                    isSelected ? AppRadius.sm : tokens.cardRadius,
+                  ),
+                  bottomRight: Radius.circular(
+                    isSelected ? AppRadius.sm : tokens.cardRadius,
+                  ),
                 ),
                 side: BorderSide(
                   color: borderColor,
@@ -96,27 +103,31 @@ class DuaCategoryFilters extends StatelessWidget {
                   onSelected(item.id);
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        item.icon,
-                        size: 16,
-                        color: iconColor,
-                      ),
+                      Icon(item.icon, size: 16, color: iconColor),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
                         item.label,
                         style: textTheme.labelLarge?.copyWith(
                           color: textColor,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
                         ),
                       ),
-                      if (item.id == favoriteDuaFilterId && favoriteCount > 0) ...[
+                      if (item.id == favoriteDuaFilterId &&
+                          favoriteCount > 0) ...[
                         const SizedBox(width: AppSpacing.xs),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1.5,
+                          ),
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? tokens.dua
@@ -126,7 +137,9 @@ class DuaCategoryFilters extends StatelessWidget {
                           child: Text(
                             '$favoriteCount',
                             style: textTheme.labelSmall?.copyWith(
-                              color: isSelected ? tokens.textInverse : tokens.textPrimary,
+                              color: isSelected
+                                  ? tokens.textInverse
+                                  : tokens.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 9,
                             ),

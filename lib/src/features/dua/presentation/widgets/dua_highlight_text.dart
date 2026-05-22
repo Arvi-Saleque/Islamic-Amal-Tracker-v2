@@ -38,7 +38,7 @@ class DuaHighlightText extends StatelessWidget {
 
     final tokens = context.tokens;
     final baseStyle = style;
-    
+
     // Default highlight style: semi-transparent glowing brand background with bold font
     final defaultHighlight = baseStyle.copyWith(
       backgroundColor: tokens.dua.withValues(alpha: 0.15),
@@ -122,25 +122,26 @@ class DuaHighlightText extends StatelessWidget {
     for (final range in merged) {
       // Add text before highlight
       if (range.start > currentPos) {
-        spans.add(TextSpan(
-          text: text.substring(currentPos, range.start),
-          style: baseStyle,
-        ));
+        spans.add(
+          TextSpan(
+            text: text.substring(currentPos, range.start),
+            style: baseStyle,
+          ),
+        );
       }
       // Add highlighted text
-      spans.add(TextSpan(
-        text: text.substring(range.start, range.end),
-        style: finalHighlightStyle,
-      ));
+      spans.add(
+        TextSpan(
+          text: text.substring(range.start, range.end),
+          style: finalHighlightStyle,
+        ),
+      );
       currentPos = range.end;
     }
 
     // Add remaining text
     if (currentPos < text.length) {
-      spans.add(TextSpan(
-        text: text.substring(currentPos),
-        style: baseStyle,
-      ));
+      spans.add(TextSpan(text: text.substring(currentPos), style: baseStyle));
     }
 
     return RichText(

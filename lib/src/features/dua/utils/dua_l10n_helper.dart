@@ -97,10 +97,26 @@ class DuaL10nHelper {
   static List<(String, String, IconData)> emotionalChips(BuildContext context) {
     final isBn = _isBn(context);
     return [
-      (isBn ? 'দুঃখ' : 'Sadness', isBn ? 'dukkho' : 'sadness', Icons.cloud_outlined),
-      (isBn ? 'বিপদ' : 'Danger', isBn ? 'bipod' : 'danger', Icons.offline_bolt_rounded),
-      (isBn ? 'ঋণ' : 'Debt', isBn ? 'reen' : 'debt', Icons.account_balance_wallet_outlined),
-      (isBn ? 'সকাল' : 'Morning', isBn ? 'sokal' : 'morning', Icons.wb_sunny_outlined),
+      (
+        isBn ? 'দুঃখ' : 'Sadness',
+        isBn ? 'dukkho' : 'sadness',
+        Icons.cloud_outlined,
+      ),
+      (
+        isBn ? 'বিপদ' : 'Danger',
+        isBn ? 'bipod' : 'danger',
+        Icons.offline_bolt_rounded,
+      ),
+      (
+        isBn ? 'ঋণ' : 'Debt',
+        isBn ? 'reen' : 'debt',
+        Icons.account_balance_wallet_outlined,
+      ),
+      (
+        isBn ? 'সকাল' : 'Morning',
+        isBn ? 'sokal' : 'morning',
+        Icons.wb_sunny_outlined,
+      ),
     ];
   }
 

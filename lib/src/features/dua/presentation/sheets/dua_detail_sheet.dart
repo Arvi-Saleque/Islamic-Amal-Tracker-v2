@@ -327,10 +327,16 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     );
   }
 
-  Widget _buildCustomizationBar(AppThemeTokens tokens, ColorScheme colorScheme) {
+  Widget _buildCustomizationBar(
+    AppThemeTokens tokens,
+    ColorScheme colorScheme,
+  ) {
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.md),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 4,
+      ),
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
@@ -375,16 +381,15 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               setState(() => _isIndopak = !_isIndopak);
             },
             icon: Icon(
-              _isIndopak ? Icons.text_fields_rounded : Icons.font_download_rounded,
+              _isIndopak
+                  ? Icons.text_fields_rounded
+                  : Icons.font_download_rounded,
               color: tokens.dua,
               size: 18,
             ),
             label: Text(
               _isIndopak ? 'IndoPak' : 'Uthmani',
-              style: TextStyle(
-                color: tokens.dua,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(color: tokens.dua, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -688,7 +693,10 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
               AppSpacing.lg,
               AppSpacing.lg,
               AppSpacing.lg,
-              widget.recommendedCount > 1 ? 52.0 : AppSpacing.lg, // padding at bottom for Tasbih Counter if active
+              widget.recommendedCount > 1
+                  ? 52.0
+                  : AppSpacing
+                        .lg, // padding at bottom for Tasbih Counter if active
             ),
             decoration: BoxDecoration(
               color: _burstActive
@@ -728,7 +736,9 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                           ClipboardData(text: widget.arabicText),
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(DuaL10nHelper.copied(context))),
+                          SnackBar(
+                            content: Text(DuaL10nHelper.copied(context)),
+                          ),
                         );
                       },
                       icon: Icon(
@@ -761,14 +771,18 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
               child: AnimatedBuilder(
                 animation: _rippleController,
                 builder: (context, child) {
-                  if (!_rippleController.isAnimating) return const SizedBox.shrink();
+                  if (!_rippleController.isAnimating) {
+                    return const SizedBox.shrink();
+                  }
                   return Center(
                     child: FractionallySizedBox(
                       widthFactor: _rippleController.value * 2.5,
                       heightFactor: _rippleController.value * 2.5,
                       child: RippleAnimation(
                         value: _rippleController.value,
-                        color: _burstActive ? const Color(0xFFFFD700) : tokens.dua,
+                        color: _burstActive
+                            ? const Color(0xFFFFD700)
+                            : tokens.dua,
                       ),
                     ),
                   );
@@ -804,16 +818,20 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                 onTap: _onTapCounter,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: _burstActive
-                        ? const Color(0xFFFFD700)
-                        : tokens.dua,
+                    color: _burstActive ? const Color(0xFFFFD700) : tokens.dua,
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color: (_burstActive ? const Color(0xFFFFD700) : tokens.dua)
-                            .withValues(alpha: 0.4),
+                        color:
+                            (_burstActive
+                                    ? const Color(0xFFFFD700)
+                                    : tokens.dua)
+                                .withValues(alpha: 0.4),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -823,7 +841,9 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        _burstActive ? Icons.check_circle_rounded : Icons.fingerprint_rounded,
+                        _burstActive
+                            ? Icons.check_circle_rounded
+                            : Icons.fingerprint_rounded,
                         color: Colors.white,
                         size: 18,
                       ),
@@ -851,11 +871,7 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
 
 /// Helper animation widget drawing expanding rings in the background on tap.
 class RippleAnimation extends StatelessWidget {
-  const RippleAnimation({
-    required this.value,
-    required this.color,
-    super.key,
-  });
+  const RippleAnimation({required this.value, required this.color, super.key});
 
   final double value;
   final Color color;

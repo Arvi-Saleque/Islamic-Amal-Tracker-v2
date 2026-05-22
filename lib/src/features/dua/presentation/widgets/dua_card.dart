@@ -32,7 +32,7 @@ class DuaCard extends ConsumerWidget {
   final DuaCategory? category;
   final DuaUserState? state;
   final ReminderRule? reminder;
-  
+
   /// The search query to highlight inside the card (supports phonetic alias terms)
   final String searchQuery;
 
@@ -48,7 +48,7 @@ class DuaCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    
+
     final isFavorite = state?.isFavorite ?? false;
 
     // Prefer Bangla meaning if available, fallback to English
@@ -58,15 +58,23 @@ class DuaCard extends ConsumerWidget {
         : entry.englishMeaning;
 
     // Handle default fallbacks if custom callbacks are not provided
-    final handleTap = onTap ?? () => showDuaDetailSheet(context, entry, category, state, reminder);
-    
-    final handleFavoriteTap = onFavoriteTap ?? () {
-      ref.read(duaRepositoryProvider).setFavorite(duaId: entry.id, isFavorite: !isFavorite);
-    };
+    final handleTap =
+        onTap ??
+        () => showDuaDetailSheet(context, entry, category, state, reminder);
 
-    final handleReminderTap = onReminderTap ?? () => showDuaReminderSheet(context, entry, reminder);
+    final handleFavoriteTap =
+        onFavoriteTap ??
+        () {
+          ref
+              .read(duaRepositoryProvider)
+              .setFavorite(duaId: entry.id, isFavorite: !isFavorite);
+        };
 
-    final handleAddToAmalTap = onAddToAmalTap ?? () => addDuaToDailyAmal(context, ref, entry);
+    final handleReminderTap =
+        onReminderTap ?? () => showDuaReminderSheet(context, entry, reminder);
+
+    final handleAddToAmalTap =
+        onAddToAmalTap ?? () => addDuaToDailyAmal(context, ref, entry);
 
     return PremiumCard(
       accent: tokens.dua,

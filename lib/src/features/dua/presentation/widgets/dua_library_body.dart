@@ -45,8 +45,9 @@ class DuaLibraryBody extends ConsumerWidget {
 
     // Calculate entries matching the active virtual collection/need + query (before category sub-filtering)
     final collectionEntries = entries.where((entry) {
-      final categoryName = _findCategory(categories, entry.categoryId)?.name ?? '';
-      
+      final categoryName =
+          _findCategory(categories, entry.categoryId)?.name ?? '';
+
       if (virtualFilterId != null) {
         if (virtualFilterId == '__collection_saved__') {
           if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
@@ -57,7 +58,10 @@ class DuaLibraryBody extends ConsumerWidget {
             return false;
           }
         } else if (virtualFilterId == '__collection_prophetic__') {
-          if (!DuaSearchHelper.matchesPropheticCollection(entry, categoryName)) {
+          if (!DuaSearchHelper.matchesPropheticCollection(
+            entry,
+            categoryName,
+          )) {
             return false;
           }
         } else {
@@ -83,9 +87,15 @@ class DuaLibraryBody extends ConsumerWidget {
     }).toList();
 
     // Find category IDs that actually have matching Duas under the active collection/query
-    final activeCategoryIds = collectionEntries.map((e) => e.categoryId).toSet();
-    final activeCategories = categories.where((c) => activeCategoryIds.contains(c.id)).toList();
-    final activeFavoriteCount = collectionEntries.where((e) => statesByDuaId[e.id]?.isFavorite ?? false).length;
+    final activeCategoryIds = collectionEntries
+        .map((e) => e.categoryId)
+        .toSet();
+    final activeCategories = categories
+        .where((c) => activeCategoryIds.contains(c.id))
+        .toList();
+    final activeFavoriteCount = collectionEntries
+        .where((e) => statesByDuaId[e.id]?.isFavorite ?? false)
+        .length;
 
     final filteredEntries = _filteredEntries(
       categories: categories,

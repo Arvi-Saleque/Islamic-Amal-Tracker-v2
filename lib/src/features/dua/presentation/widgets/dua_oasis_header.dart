@@ -94,7 +94,7 @@ class DuaOasisHeader extends StatelessWidget {
               ),
             ),
           ),
-          
+
           // Glassmorphic translucent tint layer
           Positioned.fill(
             child: DecoratedBox(
@@ -153,9 +153,4 @@ class DuaOasisHeader extends StatelessWidget {
   }
 }
 
-enum TimePhase {
-  morning,
-  afternoon,
-  evening,
-  night,
-}
+enum TimePhase { morning, afternoon, evening, night }
