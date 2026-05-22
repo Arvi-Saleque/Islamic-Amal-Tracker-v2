@@ -41,7 +41,9 @@ class HomeHeroProgressCard extends ConsumerWidget {
     final int deltaPercent = (delta * 100).abs().round();
     final trendColor = isUp ? tokens.successColor : tokens.warningColor;
     final trendBgColor = trendColor.withValues(alpha: 0.1);
-    final trendIcon = isUp ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded;
+    final trendIcon = isUp
+        ? Icons.arrow_upward_rounded
+        : Icons.arrow_downward_rounded;
 
     return Container(
       decoration: BoxDecoration(
@@ -106,7 +108,8 @@ class HomeHeroProgressCard extends ConsumerWidget {
                       ),
                     ),
                   const SizedBox(width: 8),
-                  if (overallAsync.isLoading || yesterdayProgressAsync.isLoading)
+                  if (overallAsync.isLoading ||
+                      yesterdayProgressAsync.isLoading)
                     Container(
                       height: 20,
                       width: 50,
@@ -115,11 +118,15 @@ class HomeHeroProgressCard extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                     )
-                  else if (overallAsync.hasError || yesterdayProgressAsync.hasError)
+                  else if (overallAsync.hasError ||
+                      yesterdayProgressAsync.hasError)
                     const SizedBox.shrink()
                   else
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: trendBgColor,
                         borderRadius: BorderRadius.circular(6),
@@ -173,11 +180,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   backgroundColor: tokens.prayer.withValues(alpha: 0.12),
                 ),
               ),
-              Container(
-                height: 36,
-                width: 1,
-                color: tokens.dividerColor,
-              ),
+              Container(height: 36, width: 1, color: tokens.dividerColor),
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons.layers_outlined, // Layers represent Amal
@@ -190,14 +193,11 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   backgroundColor: tokens.amal.withValues(alpha: 0.12),
                 ),
               ),
-              Container(
-                height: 36,
-                width: 1,
-                color: tokens.dividerColor,
-              ),
+              Container(height: 36, width: 1, color: tokens.dividerColor),
               Expanded(
                 child: _ProgressRingItem(
-                  icon: Icons.track_changes_outlined, // Tasbih beads representation
+                  icon: Icons
+                      .track_changes_outlined, // Tasbih beads representation
                   label: l10n.dhikr,
                   completed: dhikrCompleted,
                   total: dhikrTotal,
@@ -210,12 +210,9 @@ class HomeHeroProgressCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 18),
-          
+
           // Thin divider line
-          Container(
-            height: 1,
-            color: tokens.dividerColor,
-          ),
+          Container(height: 1, color: tokens.dividerColor),
           const SizedBox(height: 12),
 
           // Footsteps steps completed
@@ -264,7 +261,9 @@ class _ProgressRingItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final double progress = total == 0 ? 0.0 : (completed / total).clamp(0.0, 1.0);
+    final double progress = total == 0
+        ? 0.0
+        : (completed / total).clamp(0.0, 1.0);
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -300,11 +299,7 @@ class _ProgressRingItem extends StatelessWidget {
                   color: backgroundColor,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 13,
-                ),
+                child: Icon(icon, color: color, size: 13),
               ),
             ],
           ),
@@ -328,10 +323,7 @@ class _ProgressRingItem extends StatelessWidget {
               SizedBox(
                 width: 10,
                 height: 10,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: color,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2, color: color),
               )
             else if (hasError)
               Text(
@@ -482,4 +474,3 @@ class _FootprintsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

@@ -22,8 +22,15 @@ class HomeContinueTodayCard extends ConsumerWidget {
     final prayerHero = ref.watch(homePrayerHeroProvider);
     final amal = ref.watch(homeAmalSummaryProvider).asData?.value;
     final dhikr = ref.watch(homeDhikrSummaryProvider).asData?.value;
-    
-    final action = _resolveAction(context, prayer, prayerHero, amal, dhikr, l10n);
+
+    final action = _resolveAction(
+      context,
+      prayer,
+      prayerHero,
+      amal,
+      dhikr,
+      l10n,
+    );
 
     return Material(
       color: Colors.transparent,
@@ -34,10 +41,7 @@ class HomeContinueTodayCard extends ConsumerWidget {
           decoration: BoxDecoration(
             color: tokens.homeContinueCardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(
-              color: tokens.borderColor,
-              width: 1.2,
-            ),
+            border: Border.all(color: tokens.borderColor, width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: tokens.shadowColor.withValues(alpha: 0.05),
@@ -178,8 +182,14 @@ class _PrayerMatPainter extends CustomPainter {
 
     // Draw main mat rectangle in the center
     final matRect = Rect.fromLTWH(w * 0.18, h * 0.1, w * 0.64, h * 0.8);
-    canvas.drawRRect(RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)), fillPaint);
-    canvas.drawRRect(RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)), paint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)),
+      fillPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)),
+      paint,
+    );
 
     // Draw arch/mihrab inside
     final archPath = Path()
@@ -225,7 +235,10 @@ _ContinueAction _resolveAction(
 ) {
   final prayerItem = _nextPrayerCandidate(prayer, prayerHero);
   if (prayerItem != null) {
-    final prayerName = PrayerNameLocalizer.localize(context, prayerItem.type.name);
+    final prayerName = PrayerNameLocalizer.localize(
+      context,
+      prayerItem.type.name,
+    );
     return _ContinueAction(
       icon: Icons.mosque_outlined,
       title: l10n.homeContinueCompletePrayer(prayerName),
@@ -277,8 +290,10 @@ HomePrayerItem? _nextPrayerCandidate(
   if (fardType == null) return null;
 
   for (final item in prayer.prayers) {
-    final matchesName = item.type == fardType ||
-        (fardType == HomePrayerType.dhuhr && item.type == HomePrayerType.jumuah);
+    final matchesName =
+        item.type == fardType ||
+        (fardType == HomePrayerType.dhuhr &&
+            item.type == HomePrayerType.jumuah);
     if (matchesName && item.status == FardStatus.notMarked) {
       return item;
     }

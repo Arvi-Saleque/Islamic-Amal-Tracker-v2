@@ -49,7 +49,7 @@ class PrayerScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedPrayerDateProvider);
     final bootstrap = ref.watch(prayerScreenBootstrapProvider(selectedDate));
     final logsAsync = ref.watch(prayerScreenLogsProvider(selectedDate));
-    
+
     final tokens = context.tokens;
 
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
@@ -60,7 +60,7 @@ class PrayerScreen extends ConsumerWidget {
         // 1. Header
         PrayerScreenHeader(selectedDate: selectedDate),
         const SizedBox(height: AppSpacing.lg),
-        
+
         // Date Switcher
         PrayerDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
@@ -82,7 +82,9 @@ class PrayerScreen extends ConsumerWidget {
                 }
 
                 final times = loadResult.times;
-                final isCached = loadResult.source == PrayerTimesSource.cache && loadResult.isOfflineFallback;
+                final isCached =
+                    loadResult.source == PrayerTimesSource.cache &&
+                    loadResult.isOfflineFallback;
 
                 // Ready! Display components
                 return Column(
@@ -108,20 +110,28 @@ class PrayerScreen extends ConsumerWidget {
                             times: times,
                           );
                         },
-                        error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
-                        loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+                        error: (error, _) => PremiumErrorCard(
+                          message: getLocalizedError(context, error),
+                        ),
+                        loading: () =>
+                            PremiumLoadingCard(accentColor: tokens.prayer),
                       ),
-                      error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
-                      loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+                      error: (error, _) => PremiumErrorCard(
+                        message: getLocalizedError(context, error),
+                      ),
+                      loading: () =>
+                          PremiumLoadingCard(accentColor: tokens.prayer),
                     ),
                   ],
                 );
               },
-              error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
+              error: (error, _) =>
+                  PremiumErrorCard(message: getLocalizedError(context, error)),
               loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
             );
           },
-          error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
+          error: (error, _) =>
+              PremiumErrorCard(message: getLocalizedError(context, error)),
           loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
         ),
       ],

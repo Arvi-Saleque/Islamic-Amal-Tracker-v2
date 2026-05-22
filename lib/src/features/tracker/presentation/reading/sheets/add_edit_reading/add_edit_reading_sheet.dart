@@ -193,6 +193,7 @@ Future<void> showAddReadingSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) => const AddEditReadingSheet(),
   );
 }

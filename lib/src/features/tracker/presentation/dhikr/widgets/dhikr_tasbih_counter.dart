@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 
+import '../utils/dhikr_l10n_helper.dart';
+
 class DhikrTasbihCounter extends StatefulWidget {
   const DhikrTasbihCounter({
     required this.title,
@@ -54,6 +56,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
   }
 
   void _handleTap() {
+    if (widget.target > 0 && widget.completed >= widget.target) return;
     _pulseController.forward().then((_) => _pulseController.reverse());
     widget.onAdd();
   }
@@ -68,6 +71,14 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
         ? 0.0
         : (widget.completed / widget.target).clamp(0.0, 1.0);
     final primaryColor = isComplete ? tokens.success : tokens.dhikrAccent;
+
+    final localizedTitle = DhikrL10nHelper.localizeItemTitle(
+      context,
+      widget.title,
+    );
+    final localizedSubtitle = widget.subtitle != null
+        ? DhikrL10nHelper.localizeCategoryName(context, widget.subtitle!)
+        : null;
 
     return Column(
       children: [
@@ -96,23 +107,21 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                widget.title,
+                localizedTitle,
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -0.3,
-                  fontFamily: 'HindSiliguri',
                 ),
                 textAlign: TextAlign.center,
               ),
-              if (widget.subtitle != null) ...[
+              if (localizedSubtitle != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  widget.subtitle!,
+                  localizedSubtitle,
                   style: textTheme.labelSmall?.copyWith(
                     color: tokens.textSecondary,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'HindSiliguri',
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -134,79 +143,96 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                 child: child,
               );
             },
-            child: SizedBox(
-              width: 240,
-              height: 240,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Outer ring
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.0, end: progress),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, animValue, _) {
-                      return CustomPaint(
-                        size: const Size(240, 240),
-                        painter: _TasbihRingPainter(
-                          progress: animValue,
-                          fillColor: primaryColor,
-                          trackColor: tokens.cardBackgroundSoft,
-                          strokeWidth: 8,
-                        ),
-                      );
-                    },
-                  ),
-                  // Inner circle
-                  Container(
-                    width: 192,
-                    height: 192,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: tokens.cardBackground,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryColor.withValues(alpha: 0.04),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                      border: Border.all(
-                        color: primaryColor.withValues(alpha: 0.25),
-                        width: 1,
-                      ),
-                    ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth;
+                final diameter = math
+                    .min(240.0, maxWidth * 0.7)
+                    .clamp(160.0, 240.0);
+                final innerDiameter = diameter * (192.0 / 240.0); // 0.8 scaling
+
+                final digits = widget.completed.toString().length;
+                double countFontSize = diameter * (76.0 / 240.0); // 76 for 240
+                if (digits > 4) {
+                  countFontSize = diameter * 0.20; // Scale down for 5+ digits
+                } else if (digits > 3) {
+                  countFontSize = diameter * 0.25; // Scale down for 4 digits
+                }
+
+                return SizedBox(
+                  width: diameter,
+                  height: diameter,
+                  child: Stack(
                     alignment: Alignment.center,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${widget.completed}',
-                          style: textTheme.displayLarge?.copyWith(
-                            color: primaryColor,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 76,
-                            height: 1.0,
-                            letterSpacing: -1.0,
-                            fontFamily: 'HindSiliguri',
+                    children: [
+                      // Outer ring
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.0, end: progress),
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, animValue, _) {
+                          return CustomPaint(
+                            size: Size(diameter, diameter),
+                            painter: _TasbihRingPainter(
+                              progress: animValue,
+                              fillColor: primaryColor,
+                              trackColor: tokens.cardBackgroundSoft,
+                              strokeWidth:
+                                  diameter * (8.0 / 240.0), // 8 for 240
+                            ),
+                          );
+                        },
+                      ),
+                      // Inner circle
+                      Container(
+                        width: innerDiameter,
+                        height: innerDiameter,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tokens.cardBackground,
+                          boxShadow: [
+                            BoxShadow(
+                              color: primaryColor.withValues(alpha: 0.04),
+                              blurRadius: 20,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                          border: Border.all(
+                            color: primaryColor.withValues(alpha: 0.25),
+                            width: 1,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          widget.target == 0
-                              ? l10n.noTarget
-                              : l10n.ofTarget(widget.target),
-                          style: textTheme.titleSmall?.copyWith(
-                            color: tokens.textMuted,
-                            fontWeight: FontWeight.w600,
-                            fontFamily: 'HindSiliguri',
-                          ),
+                        alignment: Alignment.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${widget.completed}',
+                              style: textTheme.displayLarge?.copyWith(
+                                color: primaryColor,
+                                fontWeight: FontWeight.w900,
+                                fontSize: countFontSize,
+                                height: 1.0,
+                                letterSpacing: -1.0,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              widget.target == 0
+                                  ? l10n.noTarget
+                                  : l10n.ofTarget(widget.target),
+                              style: textTheme.titleSmall?.copyWith(
+                                color: tokens.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -225,15 +251,15 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
             const SizedBox(width: AppSpacing.sm),
             _ActionButton(
               label: '+ 1',
-              onTap: widget.onAdd,
-              color: tokens.dhikrAccent,
+              onTap: isComplete ? null : widget.onAdd,
+              color: isComplete ? tokens.textMuted : tokens.dhikrAccent,
               tokens: tokens,
             ),
             const SizedBox(width: AppSpacing.sm),
             _ActionButton(
               label: '+ 10',
-              onTap: widget.onPlusTen,
-              color: tokens.dhikrAccent,
+              onTap: isComplete ? null : widget.onPlusTen,
+              color: isComplete ? tokens.textMuted : tokens.dhikrAccent,
               tokens: tokens,
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -255,14 +281,14 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     this.icon,
     required this.label,
-    required this.onTap,
+    this.onTap,
     required this.color,
     required this.tokens,
   });
 
   final IconData? icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Color color;
   final AppThemeTokens tokens;
 
@@ -293,7 +319,6 @@ class _ActionButton extends StatelessWidget {
                   color: color,
                   fontWeight: FontWeight.w600,
                   fontSize: 15,
-                  fontFamily: 'HindSiliguri',
                   letterSpacing: 0.5,
                 ),
               ),

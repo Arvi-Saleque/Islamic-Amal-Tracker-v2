@@ -181,6 +181,7 @@ Future<void> showAddReflectionSheet(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) => const AddEditReflectionSheet(),
   );
 }

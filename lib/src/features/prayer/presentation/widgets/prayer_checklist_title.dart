@@ -44,11 +44,7 @@ class PrayerChecklistTitle extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         // Book Ornament under the title
-        Icon(
-          Icons.menu_book_outlined,
-          color: goldColor,
-          size: 24,
-        ),
+        Icon(Icons.menu_book_outlined, color: goldColor, size: 24),
       ],
     );
   }
@@ -80,4 +76,3 @@ class PrayerChecklistTitle extends StatelessWidget {
     );
   }
 }
-

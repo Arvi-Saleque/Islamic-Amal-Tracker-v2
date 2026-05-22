@@ -95,7 +95,9 @@ class HomeInsightCard extends ConsumerWidget {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: tokens.primaryAccent.withValues(alpha: 0.12), // Soft gold/cream circle
+                          color: tokens.primaryAccent.withValues(
+                            alpha: 0.12,
+                          ), // Soft gold/cream circle
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,

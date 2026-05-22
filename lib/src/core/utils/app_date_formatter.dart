@@ -47,15 +47,39 @@ class AppDateFormatter {
 
   // ─── Bangla solar (Bangla Saal) calendar ──────────────────────────────────────
   static const _banglaCalMonths = [
-    'বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন',
-    'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র',
+    'বৈশাখ',
+    'জ্যৈষ্ঠ',
+    'আষাঢ়',
+    'শ্রাবণ',
+    'ভাদ্র',
+    'আশ্বিন',
+    'কার্তিক',
+    'অগ্রহায়ণ',
+    'পৌষ',
+    'মাঘ',
+    'ফাল্গুন',
+    'চৈত্র',
   ];
 
   static const _banglaStartGM = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
-  static const _banglaStartGD = [14, 15, 15, 16, 16, 16, 17, 16, 16, 14, 13, 14];
+  static const _banglaStartGD = [
+    14,
+    15,
+    15,
+    16,
+    16,
+    16,
+    17,
+    16,
+    16,
+    14,
+    13,
+    14,
+  ];
 
   static String computeBanglaDate(DateTime g) {
-    final isAfterNewYear = g.month > 4 || (g.month == 4 && g.day >= _banglaStartGD[0]);
+    final isAfterNewYear =
+        g.month > 4 || (g.month == 4 && g.day >= _banglaStartGD[0]);
     final banglaYear = isAfterNewYear ? g.year - 593 : g.year - 594;
 
     int banglaMonth = -1;
@@ -95,12 +119,28 @@ class AppDateFormatter {
 
   // ─── Bangla / Bengali script helpers ──────────────────────────────────────────
   static const banglaGregorianMonths = [
-    'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-    'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
+    'জানুয়ারি',
+    'ফেব্রুয়ারি',
+    'মার্চ',
+    'এপ্রিল',
+    'মে',
+    'জুন',
+    'জুলাই',
+    'আগস্ট',
+    'সেপ্টেম্বর',
+    'অক্টোবর',
+    'নভেম্বর',
+    'ডিসেম্বর',
   ];
 
   static const banglaWeekdays = [
-    'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার', // starts Sunday
+    'রবিবার',
+    'সোমবার',
+    'মঙ্গলবার',
+    'বুধবার',
+    'বৃহস্পতিবার',
+    'শুক্রবার',
+    'শনিবার', // starts Sunday
   ];
 
   static String toBengaliDigits(int number) {
@@ -122,21 +162,40 @@ class AppDateFormatter {
 
   // ─── Hijri month names (Arabic) ───────────────────────────────────────────────
   static const hijriMonthNames = [
-    'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
-    'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة',
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة',
   ];
 
   // ─── Hijri month names (English) ──────────────────────────────────────────────
   static const hijriMonthNamesEnglish = [
-    'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
-    'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha\'ban',
-    'Ramadan', 'Shawwal', 'Dhu al-Qa\'dah', 'Dhu al-Hijjah',
+    'Muharram',
+    'Safar',
+    'Rabi\' al-Awwal',
+    'Rabi\' al-Thani',
+    'Jumada al-Awwal',
+    'Jumada al-Thani',
+    'Rajab',
+    'Sha\'ban',
+    'Ramadan',
+    'Shawwal',
+    'Dhu al-Qa\'dah',
+    'Dhu al-Hijjah',
   ];
-  
+
   static String formatGregorianMonth(DateTime date) {
     return DateFormat('MMMM').format(date);
   }
-  
+
   static String formatGregorianWeekday(DateTime date) {
     return DateFormat('EEEE').format(date);
   }

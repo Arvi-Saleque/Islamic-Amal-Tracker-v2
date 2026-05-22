@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
+import '../../utils/daily_amal_l10n_helper.dart';
 import 'timeline_amal_menu_button.dart';
 import 'timeline_amal_status_badge.dart';
 
@@ -82,7 +83,8 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                 selected: widget.isCompleted,
                 accent: tokens.amal,
                 padding: const EdgeInsets.all(AppSpacing.md),
-                onTap: null, // Tap handled by outer GestureDetector for tactile effect
+                onTap:
+                    null, // Tap handled by outer GestureDetector for tactile effect
                 child: Row(
                   children: [
                     AnimatedRotation(
@@ -118,16 +120,25 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                   : null,
                               decorationColor: tokens.amal,
                             ),
-                            child: Text(widget.item.title),
+                            child: Text(
+                              DailyAmalL10nHelper.localizeItemTitle(
+                                context,
+                                widget.item.title,
+                              ),
+                            ),
                           ),
-                          if ((widget.item.description ?? '').trim().isNotEmpty) ...[
+                          if ((widget.item.description ?? '')
+                              .trim()
+                              .isNotEmpty) ...[
                             const SizedBox(height: AppSpacing.xs),
                             AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
                               style: textTheme.bodySmall!.copyWith(
                                 color: widget.isCompleted
-                                    ? colorScheme.onSurfaceVariant.withValues(alpha: 0.4)
+                                    ? colorScheme.onSurfaceVariant.withValues(
+                                        alpha: 0.4,
+                                      )
                                     : colorScheme.onSurfaceVariant,
                                 height: AppLineHeights.normal,
                               ),
@@ -148,11 +159,17 @@ class _TimelineAmalContentState extends State<TimelineAmalContent> {
                                     curve: Curves.easeInOut,
                                     style: textTheme.bodySmall!.copyWith(
                                       color: widget.isCompleted
-                                          ? colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
+                                          ? colorScheme.onSurfaceVariant
+                                                .withValues(alpha: 0.5)
                                           : colorScheme.onSurfaceVariant,
                                       fontWeight: FontWeight.bold,
                                     ),
-                                    child: Text(widget.category!.name),
+                                    child: Text(
+                                      DailyAmalL10nHelper.localizeCategoryName(
+                                        context,
+                                        widget.category!.name,
+                                      ),
+                                    ),
                                   ),
                                 if (widget.item.reminderEnabled)
                                   AnimatedScale(

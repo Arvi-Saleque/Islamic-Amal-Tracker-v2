@@ -6,6 +6,7 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
+import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_menu.dart';
 
@@ -38,6 +39,14 @@ class DhikrItemCard extends ConsumerWidget {
     final target = dhikrTargetFor(item, log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
 
+    final localizedTitle = DhikrL10nHelper.localizeItemTitle(
+      context,
+      item.title,
+    );
+    final localizedCategory = category != null
+        ? DhikrL10nHelper.localizeCategoryName(context, category!.name)
+        : l10n.dhikr;
+
     return PremiumCard(
       selected: selected,
       accent: tokens.dhikrAccent,
@@ -58,13 +67,12 @@ class DhikrItemCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title,
+                      localizedTitle,
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: selected
                             ? FontWeight.w900
                             : FontWeight.w700,
-                        fontFamily: 'HindSiliguri',
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -74,10 +82,9 @@ class DhikrItemCard extends ConsumerWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          category?.name ?? l10n.dhikr,
+                          localizedCategory,
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
-                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                         if (item.reminderEnabled)
@@ -107,10 +114,9 @@ class DhikrItemCard extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Progress',
+                          l10n.progress,
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textMuted,
-                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                         Text(
@@ -118,7 +124,6 @@ class DhikrItemCard extends ConsumerWidget {
                           style: textTheme.labelSmall?.copyWith(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                       ],

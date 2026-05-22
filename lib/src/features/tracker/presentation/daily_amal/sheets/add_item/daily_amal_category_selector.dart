@@ -5,6 +5,7 @@ import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
+import '../../utils/daily_amal_l10n_helper.dart';
 import '../manage_daily_amal_categories_sheet.dart';
 
 class DailyAmalCategorySelector extends StatelessWidget {
@@ -36,9 +37,13 @@ class DailyAmalCategorySelector extends StatelessWidget {
               value: selectedValue,
               labelText: l10n.category,
               items: [for (final category in categoryList) category.id],
-              itemLabelBuilder: (categoryId) => categoryList
-                  .firstWhere((category) => category.id == categoryId)
-                  .name,
+              itemLabelBuilder: (categoryId) =>
+                  DailyAmalL10nHelper.localizeCategoryName(
+                    context,
+                    categoryList
+                        .firstWhere((category) => category.id == categoryId)
+                        .name,
+                  ),
               onChanged: onChanged,
             ),
             const SizedBox(height: AppSpacing.xs),

@@ -7,7 +7,10 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'widgets/dua_library_body.dart';
+import 'widgets/dua_need_chips.dart';
+import 'widgets/dua_collection_section.dart';
 import 'widgets/dua_search_field.dart';
+import 'widgets/dua_oasis_header.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
@@ -19,6 +22,7 @@ class DuaScreen extends ConsumerStatefulWidget {
 class _DuaScreenState extends ConsumerState<DuaScreen> {
   final _searchController = TextEditingController();
   String _query = '';
+  String? _virtualFilterId;
 
   @override
   void initState() {
@@ -34,6 +38,11 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     super.dispose();
   }
 
+  void _onVirtualFilterSelected(String? id) {
+    ref.read(selectedDuaFilterProvider.notifier).select(null);
+    setState(() => _virtualFilterId = id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(duaCategoriesProvider);
@@ -46,40 +55,122 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
-      children: [
-        PremiumScreenHeader(
-          title: l10n.dua,
-          subtitle: l10n.duaSubtitle,
-          icon: Icons.volunteer_activism_rounded,
-          accent: tokens.duaAccent,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        DuaSearchField(controller: _searchController),
-        const SizedBox(height: AppSpacing.lg),
-        categories.when(
-          data: (categoryList) => entries.when(
-            data: (entryList) => states.when(
-              data: (stateList) => DuaLibraryBody(
-                categories: categoryList,
-                entries: entryList,
-                states: stateList,
-                reminders:
-                    reminders.whenOrNull(data: (value) => value) ??
-                    const <ReminderRule>[],
-                selectedFilter: selectedFilter,
-                query: _query,
-                onClearSearch: _searchController.clear,
+      padding: EdgeInsets.zero, // Padding handled inside slivers
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                tokens.pagePadding,
+                tokens.pagePadding,
+                tokens.pagePadding,
+                0,
               ),
-              error: (error, _) => PremiumErrorCard(message: error.toString()),
-              loading: () => PremiumLoadingCard(accentColor: tokens.dua),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DuaOasisHeader(
+                    title: l10n.dua,
+                    subtitle: l10n.duaSubtitle,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  DuaSearchField(controller: _searchController),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ),
             ),
-            error: (error, _) => PremiumErrorCard(message: error.toString()),
-            loading: () => PremiumLoadingCard(accentColor: tokens.dua),
           ),
-          error: (error, _) => PremiumErrorCard(message: error.toString()),
-          loading: () => PremiumLoadingCard(accentColor: tokens.dua),
-        ),
-      ],
+
+          SliverToBoxAdapter(
+            child: DuaNeedChips(
+              selectedNeedId: _virtualFilterId,
+              onNeedSelected: _onVirtualFilterSelected,
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          SliverToBoxAdapter(
+            child: DuaCollectionSection(
+              selectedCollectionId: _virtualFilterId,
+              onCollectionSelected: _onVirtualFilterSelected,
+              entries: entries.whenOrNull(data: (v) => v) ?? const [],
+              states: states.whenOrNull(data: (v) => v) ?? const [],
+              reminders: reminders.whenOrNull(data: (v) => v) ?? const [],
+              categories: categories.whenOrNull(data: (v) => v) ?? const [],
+            ),
+          ),
+
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+
+          categories.when(
+            data: (categoryList) => entries.when(
+              data: (entryList) => states.when(
+                data: (stateList) => DuaLibraryBody(
+                  categories: categoryList,
+                  entries: entryList,
+                  states: stateList,
+                  reminders:
+                      reminders.whenOrNull(data: (value) => value) ??
+                      const <ReminderRule>[],
+                  selectedFilter: selectedFilter,
+                  virtualFilterId: _virtualFilterId,
+                  query: _query,
+                  onCategoryFilterSelected: (filterId) {
+                    setState(() => _virtualFilterId = null);
+                    ref
+                        .read(selectedDuaFilterProvider.notifier)
+                        .select(filterId);
+                  },
+                  onClearSearch: () {
+                    _searchController.clear();
+                    _onVirtualFilterSelected(null);
+                  },
+                ),
+                error: (error, _) => SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(tokens.pagePadding),
+                    child: PremiumErrorCard(message: error.toString()),
+                  ),
+                ),
+                loading: () => SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(tokens.pagePadding),
+                    child: PremiumLoadingCard(accentColor: tokens.dua),
+                  ),
+                ),
+              ),
+              error: (error, _) => SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(tokens.pagePadding),
+                  child: PremiumErrorCard(message: error.toString()),
+                ),
+              ),
+              loading: () => SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(tokens.pagePadding),
+                  child: PremiumLoadingCard(accentColor: tokens.dua),
+                ),
+              ),
+            ),
+            error: (error, _) => SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(tokens.pagePadding),
+                child: PremiumErrorCard(message: error.toString()),
+              ),
+            ),
+            loading: () => SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(tokens.pagePadding),
+                child: PremiumLoadingCard(accentColor: tokens.dua),
+              ),
+            ),
+          ),
+
+          // Bottom padding
+          const SliverToBoxAdapter(child: SizedBox(height: 96)),
+        ],
+      ),
     );
   }
 }

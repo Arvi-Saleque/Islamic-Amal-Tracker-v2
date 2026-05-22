@@ -12,11 +12,7 @@ import 'prayer_helpers.dart';
 import 'prayer_log_card.dart';
 
 class PrayerDashboard extends ConsumerWidget {
-  const PrayerDashboard({
-    required this.logs,
-    required this.times,
-    super.key,
-  });
+  const PrayerDashboard({required this.logs, required this.times, super.key});
 
   final List<PrayerLog> logs;
   final DailyPrayerTimes times;
@@ -49,7 +45,9 @@ class PrayerDashboard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
           (() {
-            final matched = times.entries().where((e) => e.name == log.prayerName);
+            final matched = times.entries().where(
+              (e) => e.name == log.prayerName,
+            );
             final timeOfDay = matched.isNotEmpty ? matched.first.time : null;
             return PrayerLogCard(
               log: log,
@@ -301,11 +299,7 @@ Widget _buildMiniMetricCard(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          icon,
-          color: accentColor,
-          size: isCompact ? 16 : 20,
-        ),
+        Icon(icon, color: accentColor, size: isCompact ? 16 : 20),
         const SizedBox(height: 6),
         Text(
           value,
@@ -341,9 +335,9 @@ Widget _buildKazaManagerButton(
   required AppLocalizations l10n,
 }) {
   return GestureDetector(
-    onTap: () => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const KazaScreen()),
-    ),
+    onTap: () => Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen())),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(

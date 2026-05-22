@@ -29,8 +29,8 @@ class PrayerDateSwitcher extends ConsumerWidget {
     final String dayLabel = isToday
         ? l10n.today
         : isBangla
-            ? DateFormat.EEEE('bn').format(date)
-            : DateFormat.EEEE('en').format(date);
+        ? DateFormat.EEEE('bn').format(date)
+        : DateFormat.EEEE('en').format(date);
 
     // Sublabel: Long formatted date
     final String fullDateLabel = longPrayerDate(context, date);
@@ -51,7 +51,9 @@ class PrayerDateSwitcher extends ConsumerWidget {
           ),
         ],
         border: Border.all(
-          color: isDark ? tokens.borderColor : tokens.mutedAccent.withValues(alpha: 0.4),
+          color: isDark
+              ? tokens.borderColor
+              : tokens.mutedAccent.withValues(alpha: 0.4),
           width: 1.0,
         ),
       ),
@@ -63,7 +65,8 @@ class PrayerDateSwitcher extends ConsumerWidget {
               // Left Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_left_rounded,
-                onPressed: () => ref.read(selectedPrayerDateProvider.notifier).previousDay(),
+                onPressed: () =>
+                    ref.read(selectedPrayerDateProvider.notifier).previousDay(),
               ),
 
               // Center Date Labels
@@ -97,7 +100,8 @@ class PrayerDateSwitcher extends ConsumerWidget {
               // Right Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_right_rounded,
-                onPressed: () => ref.read(selectedPrayerDateProvider.notifier).nextDay(),
+                onPressed: () =>
+                    ref.read(selectedPrayerDateProvider.notifier).nextDay(),
               ),
             ],
           ),
@@ -107,24 +111,31 @@ class PrayerDateSwitcher extends ConsumerWidget {
 
             // "Go to Today" Pill Button at the bottom center
             GestureDetector(
-              onTap: () => ref.read(selectedPrayerDateProvider.notifier).today(),
+              onTap: () =>
+                  ref.read(selectedPrayerDateProvider.notifier).today(),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md + 4,
                   vertical: AppSpacing.sm + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                  color: isDark
+                      ? tokens.cardBackgroundSoft
+                      : tokens.cardBackground,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                      color: tokens.shadowColor.withValues(
+                        alpha: isDark ? 0.15 : 0.04,
+                      ),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
                   ],
                   border: Border.all(
-                    color: tokens.primaryAccent.withValues(alpha: isDark ? 0.3 : 0.2),
+                    color: tokens.primaryAccent.withValues(
+                      alpha: isDark ? 0.3 : 0.2,
+                    ),
                     width: 1.0,
                   ),
                 ),
@@ -157,10 +168,7 @@ class PrayerDateSwitcher extends ConsumerWidget {
 }
 
 class _ChevronButton extends StatelessWidget {
-  const _ChevronButton({
-    required this.icon,
-    required this.onPressed,
-  });
+  const _ChevronButton({required this.icon, required this.onPressed});
 
   final IconData icon;
   final VoidCallback onPressed;
@@ -191,11 +199,7 @@ class _ChevronButton extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Icon(
-          icon,
-          color: tokens.primaryAccent,
-          size: 22,
-        ),
+        child: Icon(icon, color: tokens.primaryAccent, size: 22),
       ),
     );
   }

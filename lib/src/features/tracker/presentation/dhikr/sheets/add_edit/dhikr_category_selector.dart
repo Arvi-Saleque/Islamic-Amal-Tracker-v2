@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../shared/widgets/premium_widgets.dart';
 import '../../providers/selected_dhikr_date_controller.dart';
+import '../../utils/dhikr_l10n_helper.dart';
 
 class DhikrCategorySelector extends ConsumerWidget {
   const DhikrCategorySelector({
@@ -30,9 +31,12 @@ class DhikrCategorySelector extends ConsumerWidget {
           value: selectedValue,
           labelText: l10n.category,
           items: [for (final category in categoryList) category.id],
-          itemLabelBuilder: (categoryId) => categoryList
-              .firstWhere((category) => category.id == categoryId)
-              .name,
+          itemLabelBuilder: (categoryId) {
+            final category = categoryList.firstWhere(
+              (category) => category.id == categoryId,
+            );
+            return DhikrL10nHelper.localizeCategoryName(context, category.name);
+          },
           onChanged: onChanged,
         );
       },

@@ -34,7 +34,8 @@ class PrayerCalculationMethodSection extends StatelessWidget {
           value: method,
           labelText: l10n.calculationMethod,
           items: PrayerCalculationMethod.values,
-          itemLabelBuilder: (method) => PrayerSettingsLocalizer.methodLabel(context, method),
+          itemLabelBuilder: (method) =>
+              PrayerSettingsLocalizer.methodLabel(context, method),
           onChanged: (value) {
             if (value != null) {
               onMethodChanged(value);
@@ -46,7 +47,8 @@ class PrayerCalculationMethodSection extends StatelessWidget {
           value: madhab,
           labelText: l10n.asrRule,
           items: PrayerMadhab.values,
-          itemLabelBuilder: (madhab) => PrayerSettingsLocalizer.madhabLabel(context, madhab),
+          itemLabelBuilder: (madhab) =>
+              PrayerSettingsLocalizer.madhabLabel(context, madhab),
           onChanged: (value) {
             if (value != null) {
               onMadhabChanged(value);
@@ -58,7 +60,8 @@ class PrayerCalculationMethodSection extends StatelessWidget {
           value: highLatitudeRule,
           labelText: l10n.highLatitudeRule,
           items: HighLatitudeRule.values,
-          itemLabelBuilder: (rule) => PrayerSettingsLocalizer.highLatitudeRuleLabel(context, rule),
+          itemLabelBuilder: (rule) =>
+              PrayerSettingsLocalizer.highLatitudeRuleLabel(context, rule),
           onChanged: (value) {
             if (value != null) {
               onHighLatitudeRuleChanged(value);

@@ -29,8 +29,8 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
     final String dayLabel = isToday
         ? l10n.today
         : isBangla
-            ? DateFormat.EEEE('bn').format(date)
-            : DateFormat.EEEE('en').format(date);
+        ? DateFormat.EEEE('bn').format(date)
+        : DateFormat.EEEE('en').format(date);
 
     // Sublabel: Long formatted date
     final String fullDateLabel = longPrayerDate(context, date);
@@ -51,7 +51,9 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
           ),
         ],
         border: Border.all(
-          color: isDark ? tokens.borderColor : tokens.mutedAccent.withValues(alpha: 0.4),
+          color: isDark
+              ? tokens.borderColor
+              : tokens.mutedAccent.withValues(alpha: 0.4),
           width: 1.0,
         ),
       ),
@@ -63,7 +65,9 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
               // Left Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_left_rounded,
-                onPressed: () => ref.read(selectedDailyAmalDateProvider.notifier).previousDay(),
+                onPressed: () => ref
+                    .read(selectedDailyAmalDateProvider.notifier)
+                    .previousDay(),
               ),
 
               // Center Date Labels
@@ -76,7 +80,6 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
                       style: textTheme.headlineMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'serif',
                         fontSize: 22,
                         height: 1.1,
                       ),
@@ -97,7 +100,8 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
               // Right Chevron Circular Button
               _ChevronButton(
                 icon: Icons.chevron_right_rounded,
-                onPressed: () => ref.read(selectedDailyAmalDateProvider.notifier).nextDay(),
+                onPressed: () =>
+                    ref.read(selectedDailyAmalDateProvider.notifier).nextDay(),
               ),
             ],
           ),
@@ -107,24 +111,31 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
 
             // "Go to Today" Pill Button at the bottom center
             GestureDetector(
-              onTap: () => ref.read(selectedDailyAmalDateProvider.notifier).today(),
+              onTap: () =>
+                  ref.read(selectedDailyAmalDateProvider.notifier).today(),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md + 4,
                   vertical: AppSpacing.sm + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                  color: isDark
+                      ? tokens.cardBackgroundSoft
+                      : tokens.cardBackground,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                      color: tokens.shadowColor.withValues(
+                        alpha: isDark ? 0.15 : 0.04,
+                      ),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
                   ],
                   border: Border.all(
-                    color: tokens.amalAccent.withValues(alpha: isDark ? 0.3 : 0.2),
+                    color: tokens.amalAccent.withValues(
+                      alpha: isDark ? 0.3 : 0.2,
+                    ),
                     width: 1.0,
                   ),
                 ),
@@ -157,10 +168,7 @@ class DailyAmalDateSwitcher extends ConsumerWidget {
 }
 
 class _ChevronButton extends StatelessWidget {
-  const _ChevronButton({
-    required this.icon,
-    required this.onPressed,
-  });
+  const _ChevronButton({required this.icon, required this.onPressed});
 
   final IconData icon;
   final VoidCallback onPressed;
@@ -191,11 +199,7 @@ class _ChevronButton extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Icon(
-          icon,
-          color: tokens.amalAccent,
-          size: 22,
-        ),
+        child: Icon(icon, color: tokens.amalAccent, size: 22),
       ),
     );
   }

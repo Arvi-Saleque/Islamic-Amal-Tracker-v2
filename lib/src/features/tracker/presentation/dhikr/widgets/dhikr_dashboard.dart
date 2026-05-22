@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/localization/generated/app_localizations.dart';
 
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
 import '../providers/selected_dhikr_item_controller.dart';
+import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 import 'dhikr_item_card.dart';
 import 'dhikr_list_title.dart';
@@ -34,6 +36,7 @@ class DhikrDashboard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final selectedItemId = ref.watch(selectedDhikrItemIdProvider);
     final logsByItemId = {for (final log in logs) log.trackerItemId: log};
     final remindersByItemId = {
@@ -72,13 +75,13 @@ class DhikrDashboard extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: PremiumEmptyState(
               icon: Icons.mosque_rounded,
-              title: 'Start your first remembrance',
-              body: 'Add a Dhikr target and begin with a calm heart.',
+              title: l10n.startFirstRemembrance,
+              body: l10n.addDhikrTargetBegin,
               accentColor: tokens.dhikrAccent,
               action: FilledButton.icon(
                 onPressed: onAddPressed,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Add First Dhikr'),
+                label: Text(l10n.addFirstDhikrButton),
               ),
             ),
           )
@@ -102,11 +105,24 @@ class DhikrDashboard extends ConsumerWidget {
 
           if (effectiveItem != null) ...[
             DhikrTasbihCounter(
-              title: effectiveItem.title,
-              subtitle: findDhikrCategory(
-                categories,
-                effectiveItem.categoryId,
-              )?.name,
+              title: DhikrL10nHelper.localizeItemTitle(
+                context,
+                effectiveItem.title,
+              ),
+              subtitle:
+                  findDhikrCategory(
+                        categories,
+                        effectiveItem.categoryId,
+                      )?.name !=
+                      null
+                  ? DhikrL10nHelper.localizeCategoryName(
+                      context,
+                      findDhikrCategory(
+                        categories,
+                        effectiveItem.categoryId,
+                      )!.name,
+                    )
+                  : null,
               completed: logsByItemId[effectiveItem.id]?.completedCount ?? 0,
               target: dhikrTargetFor(
                 effectiveItem,

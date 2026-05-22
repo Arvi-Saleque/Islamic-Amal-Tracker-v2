@@ -37,7 +37,8 @@ class PrayerTimesCard extends ConsumerWidget {
           locationLabel: locationLabel,
         );
       },
-      error: (error, _) => PremiumErrorCard(message: getLocalizedError(context, error)),
+      error: (error, _) =>
+          PremiumErrorCard(message: getLocalizedError(context, error)),
       loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
     );
   }

@@ -38,7 +38,10 @@ class PrayerNameLocalizer {
     }
   }
 
-  static String localizeWindowType(BuildContext context, PrayerWindowType type) {
+  static String localizeWindowType(
+    BuildContext context,
+    PrayerWindowType type,
+  ) {
     final l10n = AppLocalizations.of(context);
 
     switch (type) {
@@ -69,4 +72,3 @@ class PrayerNameLocalizer {
     }
   }
 }
-

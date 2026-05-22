@@ -216,11 +216,7 @@ class _GridItem extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  action.icon,
-                  color: action.iconColor,
-                  size: 13,
-                ),
+                child: Icon(action.icon, color: action.iconColor, size: 13),
               ),
               const SizedBox(width: 5),
 
@@ -263,4 +259,3 @@ class _GridItem extends StatelessWidget {
     );
   }
 }
-

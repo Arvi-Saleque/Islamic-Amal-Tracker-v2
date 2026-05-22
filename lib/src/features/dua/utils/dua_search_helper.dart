@@ -1,0 +1,362 @@
+import '../../../core/database/app_database.dart';
+
+/// Helper class for smart, localized, and alias-expanded search matching
+/// for Duas in the Islamic Amal Tracker v2 application.
+class DuaSearchHelper {
+  DuaSearchHelper._();
+
+  /// Normalized mapping of Bangladeshi/English Romanized alias keywords to target search terms
+  /// in English and Bengali.
+  static const Map<String, List<String>> _aliasMap = {
+    'sokal': ['morning', 'সকাল'],
+    'shokal': ['morning', 'সকাল'],
+    'sondha': ['evening', 'সন্ধ্যা'],
+    'sandha': ['evening', 'সন্ধ্যা'],
+    'bipod': [
+      'danger',
+      'protect',
+      'save',
+      'distress',
+      'protection',
+      'বিপদ',
+      'রক্ষা',
+      'উদ্ধার',
+    ],
+    'dukkho': ['sad', 'grief', 'distress', 'sadness', 'dukkho', 'দুঃখ', 'কষ্ট'],
+    'kanna': [
+      'cry',
+      'crying',
+      'sadness',
+      'grief',
+      'kanna',
+      'কান্না',
+      'চোখের জল',
+    ],
+    'reen': ['debt', 'ঋণ', 'ধার'],
+    'rin': ['debt', 'ঋণ', 'ধার'],
+    'rizq': ['provision', 'sustenance', 'wealth', 'rizq', 'রিজিক', 'জীবিকা'],
+    'riziq': ['provision', 'sustenance', 'wealth', 'rizq', 'রিজিক', 'জীবিকা'],
+    'ma baba': [
+      'parent',
+      'parents',
+      'father',
+      'mother',
+      'মা',
+      'বাবা',
+      'পিতা',
+      'মাতা',
+    ],
+    'baba ma': [
+      'parent',
+      'parents',
+      'father',
+      'mother',
+      'মা',
+      'বাবা',
+      'পিতা',
+      'মাতা',
+    ],
+    'parents': [
+      'parent',
+      'parents',
+      'father',
+      'mother',
+      'parents',
+      'মা',
+      'বাবা',
+      'পিতা',
+      'মাতা',
+    ],
+    'porikkha': ['exam', 'study', 'knowledge', 'পরীক্ষা', 'জ্ঞান', 'পড়ালেখা'],
+    'exam': ['study', 'knowledge', 'exam', 'পরীক্ষা', 'জ্ঞান', 'পড়ালেখা'],
+    'ghum': ['sleep', 'bed', 'sleep', 'ghum', 'ঘুম', 'নিদ্রা'],
+    'nidra': ['sleep', 'bed', 'sleep', 'nidra', 'ঘুম', 'নিদ্রা'],
+    'safar': ['travel', 'journey', 'trip', 'safar', 'সফর', 'ভ্রমণ'],
+    'vromon': ['travel', 'journey', 'trip', 'vromon', 'সফর', 'ভ্রমণ'],
+    'osustho': [
+      'ill',
+      'sick',
+      'shifa',
+      'heal',
+      'disease',
+      'illness',
+      'healing',
+      'অসুখ',
+      'অসুস্থ',
+      'শিফা',
+      'আরোগ্য',
+    ],
+    'shifa': ['shifa', 'heal', 'cure', 'healing', 'শিফা', 'আরোগ্য', 'নিরাময়'],
+    'maf': ['forgive', 'pardon', 'mercy', 'forgiveness', 'maf', 'মাফ', 'ক্ষমা'],
+    'khoma': [
+      'forgive',
+      'pardon',
+      'mercy',
+      'forgiveness',
+      'khoma',
+      'মাফ',
+      'ক্ষমা',
+    ],
+    'tawbah': ['repent', 'repentance', 'tawbah', 'তওবা', 'অনুতাপ'],
+    'dua yunus': ['yunus', 'distress', 'sadness', 'grief', 'ইউনুস', 'বিপদ'],
+    'rabbana': ['rabbana', 'quranic', 'রব্বানা', 'কুরআন'],
+  };
+
+  /// Virtual filter mapping to search terms for the Quick Need Chips and Collection Cards.
+  static const Map<String, List<String>> _virtualFilterTerms = {
+    '__need_protection__': [
+      'protect',
+      'save',
+      'danger',
+      'protection',
+      'bipod',
+      'বিপদ',
+      'রক্ষা',
+      'উদ্ধার',
+    ],
+    '__need_forgiveness__': [
+      'forgive',
+      'pardon',
+      'mercy',
+      'forgiveness',
+      'maf',
+      'khoma',
+      'মাফ',
+      'ক্ষমা',
+      'tawbah',
+    ],
+    '__need_sadness__': [
+      'sad',
+      'grief',
+      'hardship',
+      'debt',
+      'fear',
+      'dukkho',
+      'kanna',
+      'reen',
+      'rin',
+      'sadness',
+      'distress',
+      'crying',
+      'দুঃখ',
+      'কষ্ট',
+      'কান্না',
+    ],
+    '__collection_hard_times__': [
+      'sad',
+      'grief',
+      'hardship',
+      'debt',
+      'fear',
+      'dukkho',
+      'kanna',
+      'reen',
+      'rin',
+      'sadness',
+      'distress',
+      'crying',
+      'দুঃখ',
+      'কষ্ট',
+      'কান্না',
+    ],
+    '__need_rizq__': [
+      'rizq',
+      'provision',
+      'wealth',
+      'sustenance',
+      'জীবিকা',
+      'রিজিক',
+    ],
+    '__need_debt__': ['debt', 'reen', 'rin', 'ঋণ', 'ধার'],
+    '__need_parents__': [
+      'parent',
+      'parents',
+      'father',
+      'mother',
+      'baba',
+      'ma',
+      'parents',
+      'মা',
+      'বাবা',
+      'পিতা',
+      'মাতা',
+    ],
+    '__need_study__': [
+      'knowledge',
+      'study',
+      'exam',
+      'porikkha',
+      'পরীক্ষা',
+      'জ্ঞান',
+      'পড়ালেখা',
+    ],
+    '__need_sleep__': ['sleep', 'bed', 'ghum', 'nidra', 'ঘুম', 'নিদ্রা'],
+    '__need_travel__': [
+      'travel',
+      'journey',
+      'trip',
+      'safar',
+      'vromon',
+      'সফর',
+      'ভ্রমণ',
+    ],
+    '__need_morning__': ['morning', 'sokal', 'shokal', 'সকাল'],
+    '__need_evening__': ['evening', 'sondha', 'sandha', 'সন্ধ্যা'],
+    '__collection_morning_evening__': [
+      'morning',
+      'evening',
+      'sokal',
+      'shokal',
+      'sondha',
+      'sandha',
+      'সকাল',
+      'সন্ধ্যা',
+    ],
+    '__collection_life_moments__': [
+      'sleep',
+      'travel',
+      'study',
+      'family',
+      'marriage',
+      'journey',
+      'knowledge',
+      'parents',
+      'ghum',
+      'safar',
+      'vromon',
+      'porikkha',
+      'ঘুম',
+      'সফর',
+      'ভ্রমণ',
+      'পরীক্ষা',
+      'মা',
+      'বাবা',
+    ],
+  };
+
+  /// Safe normalization of user search queries and Dua database text fields.
+  /// Converts to lowercase, trims whitespace, removes extra consecutive spaces,
+  /// and handles null values gracefully.
+  static String normalize(String? text) {
+    if (text == null) return '';
+    return text.toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  /// Evaluates whether a [DuaEntry] and its [categoryName] matches the user's [query],
+  /// taking into account normalized fields and Romanized Bangladeshi/English aliases.
+  static bool matchesDua({
+    required DuaEntry entry,
+    required String categoryName,
+    required String query,
+  }) {
+    final normalizedQuery = normalize(query);
+    if (normalizedQuery.isEmpty) return true;
+
+    // Build the set of search terms we are looking for (starting with the normalized query itself)
+    final searchTerms = <String>{normalizedQuery};
+
+    // Expand search terms based on any alias keys found in the normalized query
+    for (final aliasEntry in _aliasMap.entries) {
+      if (normalizedQuery.contains(aliasEntry.key)) {
+        for (final val in aliasEntry.value) {
+          searchTerms.add(normalize(val));
+        }
+      }
+    }
+
+    // Prepare fields to search within
+    final fieldsToSearch = [
+      normalize(entry.title),
+      normalize(entry.arabicText),
+      normalize(entry.transliteration),
+      normalize(entry.englishMeaning),
+      normalize(entry.banglaMeaning),
+      normalize(entry.sourceReference),
+      normalize(entry.benefitNote),
+      normalize(categoryName),
+    ];
+
+    // Check if any field contains any of the expanded search terms
+    for (final term in searchTerms) {
+      if (term.isEmpty) continue;
+      for (final field in fieldsToSearch) {
+        if (field.contains(term)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /// Evaluates whether a [DuaEntry] and its [categoryName] matches a specific
+  /// virtual collection/chip filter ID, using the unified alias and keywords logic.
+  static bool matchesVirtualFilter({
+    required DuaEntry entry,
+    required String categoryName,
+    required String virtualFilterId,
+  }) {
+    final terms = _virtualFilterTerms[virtualFilterId];
+    if (terms == null) {
+      return true; // unknown filters match everything by default
+    }
+
+    // Prepare fields to search within
+    final fieldsToSearch = [
+      normalize(entry.title),
+      normalize(entry.arabicText),
+      normalize(entry.transliteration),
+      normalize(entry.englishMeaning),
+      normalize(entry.banglaMeaning),
+      normalize(entry.sourceReference),
+      normalize(entry.benefitNote),
+      normalize(categoryName),
+    ];
+
+    // If any field matches any term defined for this virtual filter, return true
+    for (final rawTerm in terms) {
+      final term = normalize(rawTerm);
+      if (term.isEmpty) continue;
+      for (final field in fieldsToSearch) {
+        if (field.contains(term)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /// Checks if a Dua belongs to the Quranic collection
+  static bool matchesQuranicCollection(DuaEntry entry, String categoryName) {
+    final src = normalize(entry.sourceReference);
+    final cat = normalize(categoryName);
+    return src.contains('quran') ||
+        src.contains('surah') ||
+        cat.contains('quran') ||
+        cat.contains('quranic') ||
+        cat.contains('surah');
+  }
+
+  /// Checks if a Dua belongs to the Prophetic collection
+  static bool matchesPropheticCollection(DuaEntry entry, String categoryName) {
+    final src = normalize(entry.sourceReference);
+    final cat = normalize(categoryName);
+
+    bool hasMatch(String text) {
+      return text.contains('bukhari') ||
+          text.contains('muslim') ||
+          text.contains('tirmidhi') ||
+          text.contains('dawud') ||
+          text.contains('majah') ||
+          text.contains('nasai') ||
+          text.contains('ahmad') ||
+          text.contains('hadith') ||
+          text.contains('sunnah') ||
+          text.contains('prophetic') ||
+          text.contains('prophet');
+    }
+
+    return hasMatch(src) || hasMatch(cat);
+  }
+}

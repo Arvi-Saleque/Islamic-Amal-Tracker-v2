@@ -6,7 +6,9 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import 'prayer_time_models.dart';
 
-final prayerTimeCacheRepositoryProvider = Provider<PrayerTimeCacheRepository>((ref) {
+final prayerTimeCacheRepositoryProvider = Provider<PrayerTimeCacheRepository>((
+  ref,
+) {
   return PrayerTimeCacheRepository(ref.watch(appDatabaseProvider));
 });
 
@@ -31,7 +33,9 @@ class PrayerTimeCacheRepository {
       ..where((t) => t.date.equals(dateOnly))
       ..where((t) => t.latitude.equals(lat))
       ..where((t) => t.longitude.equals(lng))
-      ..where((t) => t.calculationMethod.equals(settings.calculationMethod.name))
+      ..where(
+        (t) => t.calculationMethod.equals(settings.calculationMethod.name),
+      )
       ..where((t) => t.madhab.equals(settings.madhab.name))
       ..where((t) => t.highLatitudeRule.equals(settings.highLatitudeRule.name));
 
@@ -59,7 +63,9 @@ class PrayerTimeCacheRepository {
       ..where((t) => t.date.isBiggerOrEqualValue(dateOnly))
       ..where((t) => t.latitude.equals(lat))
       ..where((t) => t.longitude.equals(lng))
-      ..where((t) => t.calculationMethod.equals(settings.calculationMethod.name))
+      ..where(
+        (t) => t.calculationMethod.equals(settings.calculationMethod.name),
+      )
       ..where((t) => t.madhab.equals(settings.madhab.name))
       ..where((t) => t.highLatitudeRule.equals(settings.highLatitudeRule.name));
 
@@ -91,7 +97,9 @@ class PrayerTimeCacheRepository {
       ..where((t) => t.date.isBetweenValues(dateOnly, endDateOnly))
       ..where((t) => t.latitude.equals(lat))
       ..where((t) => t.longitude.equals(lng))
-      ..where((t) => t.calculationMethod.equals(settings.calculationMethod.name))
+      ..where(
+        (t) => t.calculationMethod.equals(settings.calculationMethod.name),
+      )
       ..where((t) => t.madhab.equals(settings.madhab.name))
       ..where((t) => t.highLatitudeRule.equals(settings.highLatitudeRule.name));
 
@@ -158,9 +166,6 @@ class PrayerTimeCacheRepository {
 
   TimeOfDay _parseTimeStr(String value) {
     final parts = value.split(':');
-    return TimeOfDay(
-      hour: int.parse(parts[0]),
-      minute: int.parse(parts[1]),
-    );
+    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
   }
 }

@@ -36,10 +36,7 @@ class PremiumBottomNavItem extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeInOut,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               decoration: BoxDecoration(
                 color: isSelected ? selectedBg : Colors.transparent,
                 borderRadius: radius,
@@ -60,7 +57,9 @@ class PremiumBottomNavItem extends StatelessWidget {
                     style: TextStyle(
                       color: isSelected ? selectedColor : unselectedColor,
                       fontSize: 10.5,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
                       letterSpacing: -0.1,
                     ),
                   ),

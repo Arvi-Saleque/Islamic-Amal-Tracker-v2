@@ -39,9 +39,10 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     // Retrieve active location label from prayerTimeSettingsProvider
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
     final locationLabel = switch (settingsAsync) {
-      AsyncData(:final value) => value.locationLabel?.isNotEmpty == true
-          ? value.locationLabel!
-          : l10n.prayerTimesUnavailable,
+      AsyncData(:final value) =>
+        value.locationLabel?.isNotEmpty == true
+            ? value.locationLabel!
+            : l10n.prayerTimesUnavailable,
       _ => l10n.prayerTimesUnavailable,
     };
 
@@ -53,7 +54,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     final windows = resolver.resolveWindows(times, tomorrowTimes);
 
     // Determine current active fard prayer window if date is today
-    final activeWindow = _isToday(now) ? resolver.resolveCurrentWindow(times, now, tomorrowTimes)?.type : null;
+    final activeWindow = _isToday(now)
+        ? resolver.resolveCurrentWindow(times, now, tomorrowTimes)?.type
+        : null;
 
     return PremiumBottomSheet(
       controller: scrollController,
@@ -61,9 +64,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
       subtitle: locationLabel,
       children: [
         // 1. Daily Fard Prayers Title
-        PremiumSectionTitle(
-          label: l10n.fard.toUpperCase(),
-        ),
+        PremiumSectionTitle(label: l10n.fard.toUpperCase()),
         const SizedBox(height: AppSpacing.md),
 
         // Fard Prayers List
@@ -71,23 +72,31 @@ class AllPrayerTimesSheet extends ConsumerWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: times.entries().length,
-          separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final entry = times.entries()[index];
-            final isActive = _isToday(now) && _isPrayerActive(entry.name, activeWindow);
-            final timeRange = _getPrayerRange(entry, times, tomorrowTimes, context);
+            final isActive =
+                _isToday(now) && _isPrayerActive(entry.name, activeWindow);
+            final timeRange = _getPrayerRange(
+              entry,
+              times,
+              tomorrowTimes,
+              context,
+            );
             final localizedName = prayerNameLabel(l10n, entry.name);
 
             // Distinctive active style
             final List<Color> gradientColors = isActive
                 ? [
-                    tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.15),
-                    tokens.primaryAccent.withValues(alpha: isDark ? 0.05 : 0.03),
+                    tokens.primaryAccent.withValues(
+                      alpha: isDark ? 0.15 : 0.15,
+                    ),
+                    tokens.primaryAccent.withValues(
+                      alpha: isDark ? 0.05 : 0.03,
+                    ),
                   ]
-                : [
-                    tokens.cardBackgroundSoft,
-                    tokens.cardBackgroundSoft,
-                  ];
+                : [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft];
 
             final borderColor = isActive
                 ? tokens.primaryAccent.withValues(alpha: 0.6)
@@ -114,11 +123,16 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: borderColor, width: isActive ? 1.5 : 1.0),
+                border: Border.all(
+                  color: borderColor,
+                  width: isActive ? 1.5 : 1.0,
+                ),
                 boxShadow: isActive
                     ? [
                         BoxShadow(
-                          color: tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.08),
+                          color: tokens.primaryAccent.withValues(
+                            alpha: isDark ? 0.15 : 0.08,
+                          ),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -152,7 +166,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                           localizedName,
                           style: textTheme.bodyLarge?.copyWith(
                             color: textColor,
-                            fontWeight: isActive ? FontWeight.w900 : FontWeight.w700,
+                            fontWeight: isActive
+                                ? FontWeight.w900
+                                : FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -160,7 +176,9 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                           timeRange,
                           style: textTheme.bodySmall?.copyWith(
                             color: subtitleColor,
-                            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isActive
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
@@ -168,7 +186,10 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                   ),
                   if (isActive)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: tokens.primaryAccent.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
@@ -205,13 +226,22 @@ class AllPrayerTimesSheet extends ConsumerWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: windows.length,
-          separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.sm),
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final w = windows[index];
-            final isCurrent = !now.isBefore(w.startTime) && now.isBefore(w.endTime);
-            final name = PrayerNameLocalizer.localizeWindowType(context, w.type);
+            final isCurrent =
+                !now.isBefore(w.startTime) && now.isBefore(w.endTime);
+            final name = PrayerNameLocalizer.localizeWindowType(
+              context,
+              w.type,
+            );
             final localeCode = Localizations.localeOf(context).languageCode;
-            final rangeStr = AppTimeFormatter.formatRange(w.startTime, w.endTime, localeCode);
+            final rangeStr = AppTimeFormatter.formatRange(
+              w.startTime,
+              w.endTime,
+              localeCode,
+            );
 
             Color activeColor = tokens.prayer;
             IconData icon = Icons.circle_outlined;
@@ -238,12 +268,16 @@ class AllPrayerTimesSheet extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: isTimelineActive
                     ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
-                    : (isDark ? tokens.cardBackground : tokens.cardBackgroundSoft),
+                    : (isDark
+                          ? tokens.cardBackground
+                          : tokens.cardBackgroundSoft),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isTimelineActive
                       ? activeColor.withValues(alpha: 0.6)
-                      : tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.4),
+                      : tokens.borderColor.withValues(
+                          alpha: isDark ? 1.0 : 0.4,
+                        ),
                   width: isTimelineActive ? 1.5 : 1.0,
                 ),
               ),
@@ -258,14 +292,18 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                           : tokens.cardBackgroundSoft,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isTimelineActive ? activeColor : tokens.borderColor,
+                        color: isTimelineActive
+                            ? activeColor
+                            : tokens.borderColor,
                         width: 1.5,
                       ),
                     ),
                     alignment: Alignment.center,
                     child: Icon(
                       icon,
-                      color: isTimelineActive ? activeColor : tokens.textSecondary,
+                      color: isTimelineActive
+                          ? activeColor
+                          : tokens.textSecondary,
                       size: 16,
                     ),
                   ),
@@ -279,14 +317,21 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                             Text(
                               name,
                               style: textTheme.bodyMedium?.copyWith(
-                                color: isTimelineActive ? tokens.textPrimary : tokens.textSecondary,
-                                fontWeight: isTimelineActive ? FontWeight.w900 : FontWeight.w600,
+                                color: isTimelineActive
+                                    ? tokens.textPrimary
+                                    : tokens.textSecondary,
+                                fontWeight: isTimelineActive
+                                    ? FontWeight.w900
+                                    : FontWeight.w600,
                               ),
                             ),
                             if (isTimelineActive) ...[
                               const SizedBox(width: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: activeColor.withValues(alpha: 0.18),
                                   borderRadius: BorderRadius.circular(4),
@@ -308,8 +353,12 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                         Text(
                           rangeStr,
                           style: textTheme.bodySmall?.copyWith(
-                            color: isTimelineActive ? activeColor : tokens.textMuted,
-                            fontWeight: isTimelineActive ? FontWeight.bold : FontWeight.normal,
+                            color: isTimelineActive
+                                ? activeColor
+                                : tokens.textMuted,
+                            fontWeight: isTimelineActive
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
@@ -350,7 +399,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
     BuildContext context,
   ) {
     final localeCode = Localizations.localeOf(context).languageCode;
-    
+
     DateTime start = DateTime(2000, 1, 1, entry.time.hour, entry.time.minute);
     DateTime? end;
 
@@ -369,7 +418,13 @@ class AllPrayerTimesSheet extends ConsumerWidget {
         break;
       case 'isha':
         if (tomorrowTimes != null) {
-          end = DateTime(2000, 1, 2, tomorrowTimes.fajr.hour, tomorrowTimes.fajr.minute);
+          end = DateTime(
+            2000,
+            1,
+            2,
+            tomorrowTimes.fajr.hour,
+            tomorrowTimes.fajr.minute,
+          );
         } else {
           final matLoc = MaterialLocalizations.of(context);
           final formattedStart = matLoc.formatTimeOfDay(entry.time);

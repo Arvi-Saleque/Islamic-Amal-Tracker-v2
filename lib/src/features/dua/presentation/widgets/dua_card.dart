@@ -5,9 +5,10 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import '../../../reminders/presentation/reminder_sheet.dart';
+
 import '../../data/dua_repository.dart';
 import '../sheets/dua_detail_sheet.dart';
+import '../../utils/dua_l10n_helper.dart';
 import 'dua_category_filters.dart';
 
 class DuaCard extends ConsumerWidget {
@@ -32,6 +33,12 @@ class DuaCard extends ConsumerWidget {
     final tokens = context.tokens;
     final isFavorite = state?.isFavorite ?? false;
 
+    // Prefer Bangla meaning if available, fallback to English
+    final meaning =
+        (entry.banglaMeaning != null && entry.banglaMeaning!.isNotEmpty)
+        ? entry.banglaMeaning!
+        : entry.englishMeaning;
+
     return PremiumCard(
       accent: tokens.dua,
       onTap: () =>
@@ -40,74 +47,25 @@ class DuaCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Top row: Small icon/badge, Title, Favorite icon
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               PremiumRoundBadge(
                 icon: duaIconForKey(category?.iconKey ?? 'menu_book'),
                 color: tokens.dua,
+                size: AppIconSizes.md,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      category?.name ?? l10n.dua,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (reminder?.isEnabled ?? false) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.notifications_active_outlined,
-                            size: AppIconSizes.sm,
-                            color: tokens.dua,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              reminderSummary(context, reminder),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: tokens.dua,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.addDuaToDailyAmal,
-                onPressed: () => addDuaToDailyAmal(context, ref, entry),
-                icon: Icon(Icons.playlist_add_check_rounded, color: tokens.dua),
-              ),
-              IconButton(
-                tooltip: l10n.reminder,
-                onPressed: () => showDuaReminderSheet(context, entry, reminder),
-                icon: Icon(
-                  reminder?.isEnabled ?? false
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_none_rounded,
-                  color: tokens.dua,
+                child: Text(
+                  entry.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
               IconButton(
@@ -121,15 +79,66 @@ class DuaCard extends ConsumerWidget {
                       : Icons.favorite_border_rounded,
                   color: tokens.dua,
                 ),
+                visualDensity: VisualDensity.compact,
               ),
             ],
           ),
+
+          const SizedBox(height: AppSpacing.xs),
+
+          // Second row: Source/category badge, optional reminder indicator
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: tokens.dua.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppSpacing.sm),
+                ),
+                child: Text(
+                  category?.name ?? l10n.dua,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: tokens.dua,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text('•', style: TextStyle(color: colorScheme.onSurfaceVariant)),
+              Text(
+                entry.sourceReference,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (reminder?.isEnabled ?? false) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  Icons.notifications_active_rounded,
+                  size: AppIconSizes.xs,
+                  color: tokens.dua,
+                ),
+              ],
+            ],
+          ),
+
           const SizedBox(height: AppSpacing.md),
+
+          // Main preview: Arabic and Meaning
           Text(
             entry.arabicText,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
-            style: textTheme.headlineSmall?.copyWith(
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.titleLarge?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.w700,
               height: AppLineHeights.relaxed,
@@ -137,7 +146,7 @@ class DuaCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            entry.englishMeaning,
+            meaning,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: textTheme.bodyMedium?.copyWith(
@@ -145,19 +154,57 @@ class DuaCard extends ConsumerWidget {
               height: AppLineHeights.normal,
             ),
           ),
+
           const SizedBox(height: AppSpacing.md),
+
+          // Bottom action row: Read, Reminder, Add to Amal
           Row(
             children: [
-              PremiumMetricChip(
-                icon: Icons.verified_outlined,
-                label: l10n.source,
-                value: entry.sourceReference,
-                accent: tokens.dua,
+              FilledButton.tonalIcon(
+                onPressed: () => showDuaDetailSheet(
+                  context,
+                  entry,
+                  category,
+                  state,
+                  reminder,
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: tokens.dua.withValues(alpha: 0.1),
+                  foregroundColor: tokens.dua,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(
+                  Icons.menu_book_rounded,
+                  size: AppIconSizes.sm,
+                ),
+                label: Text(
+                  DuaL10nHelper.read(context),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
               const Spacer(),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colorScheme.onSurfaceVariant,
+              IconButton(
+                tooltip: l10n.reminder,
+                onPressed: () => showDuaReminderSheet(context, entry, reminder),
+                icon: Icon(
+                  reminder?.isEnabled ?? false
+                      ? Icons.notifications_active_rounded
+                      : Icons.notifications_none_rounded,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                tooltip: l10n.addDuaToDailyAmal,
+                onPressed: () => addDuaToDailyAmal(context, ref, entry),
+                icon: Icon(
+                  Icons.playlist_add_check_rounded,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                visualDensity: VisualDensity.compact,
               ),
             ],
           ),

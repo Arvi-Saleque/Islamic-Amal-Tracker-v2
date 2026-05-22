@@ -24,11 +24,10 @@ class DhikrScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       children: [
-        DhikrSanctuaryHeader(
-          onAddPressed: () => _showAddDhikrSheet(context),
-          dateSwitcher: DhikrDateSwitcher(date: selectedDate),
-        ),
-        const SizedBox(height: AppSpacing.xl),
+        DhikrSanctuaryHeader(onAddPressed: () => _showAddDhikrSheet(context)),
+        const SizedBox(height: AppSpacing.lg),
+        DhikrDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
         items.when(
           data: (dhikrItems) => logs.when(
             data: (dhikrLogs) => categories.when(
@@ -61,6 +60,7 @@ class DhikrScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      useRootNavigator: true,
       builder: (context) => const AddEditDhikrSheet(),
     );
   }

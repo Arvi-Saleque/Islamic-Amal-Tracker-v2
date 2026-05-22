@@ -36,6 +36,7 @@ class DailyAmalScreen extends ConsumerWidget {
             return logs.when(
               data: (dailyLogs) => categories.when(
                 data: (dailyCategories) => DailyAmalDashboard(
+                  selectedDate: selectedDate,
                   categories: dailyCategories,
                   items: dailyItems,
                   logs: dailyLogs,
@@ -64,6 +65,7 @@ class DailyAmalScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      useRootNavigator: true,
       builder: (context) => const AddDailyAmalSheet(),
     );
   }

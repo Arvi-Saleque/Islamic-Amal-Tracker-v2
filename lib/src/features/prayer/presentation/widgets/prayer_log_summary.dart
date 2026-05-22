@@ -93,10 +93,7 @@ class PrayerStatusIndicator extends StatelessWidget {
         child: Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: goldColor,
-          ),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: goldColor),
         ),
       );
     }
@@ -111,11 +108,7 @@ class PrayerStatusIndicator extends StatelessWidget {
           color: tokens.successColor,
         ),
         alignment: Alignment.center,
-        child: Icon(
-          Icons.check_rounded,
-          color: tokens.textInverse,
-          size: 18,
-        ),
+        child: Icon(Icons.check_rounded, color: tokens.textInverse, size: 18),
       );
     }
 
@@ -172,7 +165,9 @@ class PrayerLogSummary extends StatelessWidget {
 
     final timeColor = isExpanded
         ? goldColor
-        : (status == FardStatus.prayed ? tokens.successColor : tokens.textSecondary);
+        : (status == FardStatus.prayed
+              ? tokens.successColor
+              : tokens.textSecondary);
 
     final chevronColor = isExpanded
         ? goldColor
@@ -180,10 +175,7 @@ class PrayerLogSummary extends StatelessWidget {
 
     return Row(
       children: [
-        PrayerStatusIndicator(
-          status: status,
-          isExpanded: isExpanded,
-        ),
+        PrayerStatusIndicator(status: status, isExpanded: isExpanded),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(

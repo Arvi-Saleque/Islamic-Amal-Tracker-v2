@@ -4,7 +4,10 @@ import '../../features/prayer/data/prayer_settings_saver.dart';
 import '../localization/generated/app_localizations.dart';
 
 class PrayerSettingsLocalizer {
-  static String methodLabel(BuildContext context, PrayerCalculationMethod method) {
+  static String methodLabel(
+    BuildContext context,
+    PrayerCalculationMethod method,
+  ) {
     final l10n = AppLocalizations.of(context);
     switch (method) {
       case PrayerCalculationMethod.karachi:
@@ -42,7 +45,10 @@ class PrayerSettingsLocalizer {
     }
   }
 
-  static String highLatitudeRuleLabel(BuildContext context, HighLatitudeRule rule) {
+  static String highLatitudeRuleLabel(
+    BuildContext context,
+    HighLatitudeRule rule,
+  ) {
     final l10n = AppLocalizations.of(context);
     switch (rule) {
       case HighLatitudeRule.middleOfNight:
@@ -54,7 +60,10 @@ class PrayerSettingsLocalizer {
     }
   }
 
-  static String errorLabel(BuildContext context, PrayerSettingsSaveErrorType errorType) {
+  static String errorLabel(
+    BuildContext context,
+    PrayerSettingsSaveErrorType errorType,
+  ) {
     final l10n = AppLocalizations.of(context);
     switch (errorType) {
       case PrayerSettingsSaveErrorType.internetRequired:

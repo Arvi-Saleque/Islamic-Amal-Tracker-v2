@@ -11,6 +11,7 @@ import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
 import '../../sheets/presets/daily_amal_preset_sheet.dart';
+import '../../utils/daily_amal_l10n_helper.dart';
 import '../category_filter_chips.dart';
 import '../daily_amal_actions_row.dart';
 import '../no_items_in_category_card.dart';
@@ -19,6 +20,7 @@ import 'daily_amal_progress_summary.dart';
 
 class DailyAmalDashboard extends ConsumerWidget {
   const DailyAmalDashboard({
+    required this.selectedDate,
     required this.categories,
     required this.items,
     required this.logs,
@@ -27,6 +29,7 @@ class DailyAmalDashboard extends ConsumerWidget {
     super.key,
   });
 
+  final DateTime selectedDate;
   final List<TrackerCategory> categories;
   final List<TrackerItem> items;
   final List<DailyAmalLog> logs;
@@ -98,6 +101,7 @@ class DailyAmalDashboard extends ConsumerWidget {
         else
           for (var i = 0; i < visibleItems.length; i++)
             TimelineAmalItem(
+              key: ValueKey(visibleItems[i].id),
               item: visibleItems[i],
               category: _findCategory(categories, visibleItems[i].categoryId),
               isCompleted:
@@ -117,7 +121,7 @@ class DailyAmalDashboard extends ConsumerWidget {
                     .read(trackerRepositoryProvider)
                     .setDailyAmalCompletion(
                       trackerItemId: visibleItems[i].id,
-                      date: DateTime.now(),
+                      date: selectedDate,
                       isCompleted: value,
                     );
               },
@@ -128,7 +132,7 @@ class DailyAmalDashboard extends ConsumerWidget {
           child: PremiumPillButton(
             label: l10n.addNewAmal,
             onPressed: onAddPressed,
-            accentColor: tokens.primaryAccent,
+            accentColor: tokens.amal,
             leadingIcon: Icons.auto_awesome_rounded,
             trailingIcon: Icons.add_rounded,
           ),
@@ -142,6 +146,7 @@ class DailyAmalDashboard extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      useRootNavigator: true,
       builder: (context) => AddDailyAmalSheet(item: item),
     );
   }
@@ -157,7 +162,7 @@ class DailyAmalDashboard extends ConsumerWidget {
       builder: (context) => ReminderSheet(
         targetType: ReminderTargetType.trackerItem,
         targetId: item.id,
-        title: item.title,
+        title: DailyAmalL10nHelper.localizeItemTitle(context, item.title),
         accentColor: context.tokens.amal,
         icon: Icons.notifications_active_outlined,
         reminder: reminder,
@@ -171,10 +176,14 @@ class DailyAmalDashboard extends ConsumerWidget {
     TrackerItem item,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final localizedTitle = DailyAmalL10nHelper.localizeItemTitle(
+      context,
+      item.title,
+    );
     final confirmed = await _showConfirmDialog(
       context: context,
       title: l10n.archiveItemTitle,
-      message: l10n.archiveItemMessage(item.title),
+      message: l10n.archiveItemMessage(localizedTitle),
     );
 
     if (confirmed) {

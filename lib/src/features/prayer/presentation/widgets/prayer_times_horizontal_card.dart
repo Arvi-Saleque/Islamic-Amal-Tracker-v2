@@ -37,9 +37,10 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     // Retrieve active location label from prayerTimeSettingsProvider
     final settingsAsync = ref.watch(prayerTimeSettingsProvider);
     final locationLabel = switch (settingsAsync) {
-      AsyncData(:final value) => value.locationLabel?.isNotEmpty == true
-          ? value.locationLabel!
-          : l10n.currentLocation,
+      AsyncData(:final value) =>
+        value.locationLabel?.isNotEmpty == true
+            ? value.locationLabel!
+            : l10n.currentLocation,
       _ => l10n.currentLocation,
     };
 
@@ -56,7 +57,11 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     final bool isHeroActive;
 
     if (isToday) {
-      final activeWindow = resolver.resolveCurrentWindow(times, now, tomorrowTimes);
+      final activeWindow = resolver.resolveCurrentWindow(
+        times,
+        now,
+        tomorrowTimes,
+      );
       if (activeWindow != null) {
         heroWindow = activeWindow;
         isHeroActive = true;
@@ -68,10 +73,14 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
         } else {
           if (tomorrowTimes != null) {
             final tomorrowWindows = resolver.resolveWindows(tomorrowTimes);
-            heroWindow = tomorrowWindows.firstWhere((w) => w.type == PrayerWindowType.fajr);
+            heroWindow = tomorrowWindows.firstWhere(
+              (w) => w.type == PrayerWindowType.fajr,
+            );
             isHeroActive = false;
           } else {
-            heroWindow = todayWindows.firstWhere((w) => w.type == PrayerWindowType.fajr);
+            heroWindow = todayWindows.firstWhere(
+              (w) => w.type == PrayerWindowType.fajr,
+            );
             isHeroActive = false;
           }
         }
@@ -81,8 +90,20 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
         (w) => w.type == PrayerWindowType.fajr,
         orElse: () => PrayerWindow(
           type: PrayerWindowType.fajr,
-          startTime: DateTime(date.year, date.month, date.day, times.fajr.hour, times.fajr.minute),
-          endTime: DateTime(date.year, date.month, date.day, times.sunrise.hour, times.sunrise.minute),
+          startTime: DateTime(
+            date.year,
+            date.month,
+            date.day,
+            times.fajr.hour,
+            times.fajr.minute,
+          ),
+          endTime: DateTime(
+            date.year,
+            date.month,
+            date.day,
+            times.sunrise.hour,
+            times.sunrise.minute,
+          ),
           isForbidden: false,
           isFard: true,
         ),
@@ -91,8 +112,15 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     }
 
     final localeCode = Localizations.localeOf(context).languageCode;
-    final timeRange = AppTimeFormatter.formatRange(heroWindow.startTime, heroWindow.endTime, localeCode);
-    final title = PrayerNameLocalizer.localizeWindowType(context, heroWindow.type);
+    final timeRange = AppTimeFormatter.formatRange(
+      heroWindow.startTime,
+      heroWindow.endTime,
+      localeCode,
+    );
+    final title = PrayerNameLocalizer.localizeWindowType(
+      context,
+      heroWindow.type,
+    );
     final badgeText = _badgeTextForWindowType(context, heroWindow.type);
     final iconData = _iconForWindowType(heroWindow.type);
 
@@ -171,7 +199,9 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.04),
+                        color: tokens.shadowColor.withValues(
+                          alpha: isDark ? 0.15 : 0.04,
+                        ),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -213,17 +243,24 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
               onTap: () => showAllPrayerTimesSheet(context, date, times),
               borderRadius: BorderRadius.circular(16),
               child: Ink(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: tokens.cardBackgroundSoft,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: tokens.borderColor.withValues(alpha: isDark ? 1.0 : 0.15),
+                    color: tokens.borderColor.withValues(
+                      alpha: isDark ? 1.0 : 0.15,
+                    ),
                     width: 1.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: tokens.shadowColor.withValues(alpha: isDark ? 0.1 : 0.03),
+                      color: tokens.shadowColor.withValues(
+                        alpha: isDark ? 0.1 : 0.03,
+                      ),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -349,10 +386,7 @@ class _HeroPrayerCard extends StatelessWidget {
             tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.15),
             tokens.primaryAccent.withValues(alpha: isDark ? 0.05 : 0.03),
           ]
-        : [
-            tokens.cardBackgroundSoft,
-            tokens.cardBackgroundSoft,
-          ];
+        : [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft];
 
     final borderColor = isActive
         ? tokens.primaryAccent.withValues(alpha: 0.6)
@@ -362,13 +396,9 @@ class _HeroPrayerCard extends StatelessWidget {
         ? tokens.primaryAccent.withValues(alpha: 0.15)
         : Colors.transparent;
 
-    final textColor = isActive
-        ? tokens.primaryAccent
-        : tokens.textPrimary;
+    final textColor = isActive ? tokens.primaryAccent : tokens.textPrimary;
 
-    final iconColor = isActive
-        ? tokens.primaryAccent
-        : tokens.textSecondary;
+    final iconColor = isActive ? tokens.primaryAccent : tokens.textSecondary;
 
     final subtitleColor = isActive
         ? tokens.primaryAccent.withValues(alpha: 0.7)
@@ -427,11 +457,7 @@ class _HeroPrayerCard extends StatelessWidget {
                     width: 1.0,
                   ),
                 ),
-                child: Icon(
-                  iconData,
-                  color: iconColor,
-                  size: 30,
-                ),
+                child: Icon(iconData, color: iconColor, size: 30),
               ),
               const SizedBox(width: 16),
 
@@ -448,7 +474,10 @@ class _HeroPrayerCard extends StatelessWidget {
                       children: [
                         if (isToday)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: isActive
                                   ? tokens.primaryAccent.withValues(alpha: 0.15)
@@ -456,15 +485,20 @@ class _HeroPrayerCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: isActive
-                                    ? tokens.primaryAccent.withValues(alpha: 0.4)
+                                    ? tokens.primaryAccent.withValues(
+                                        alpha: 0.4,
+                                      )
                                     : tokens.borderColor,
                                 width: 1,
                               ),
                             ),
                             child: Text(
-                              (isActive ? l10n.activeNow : l10n.upcoming).toUpperCase(),
+                              (isActive ? l10n.activeNow : l10n.upcoming)
+                                  .toUpperCase(),
                               style: textTheme.labelSmall?.copyWith(
-                                color: isActive ? tokens.primaryAccent : tokens.textSecondary,
+                                color: isActive
+                                    ? tokens.primaryAccent
+                                    : tokens.textSecondary,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 0.5,
@@ -472,7 +506,10 @@ class _HeroPrayerCard extends StatelessWidget {
                             ),
                           ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: tokens.cardBackgroundSoft,
                             borderRadius: BorderRadius.circular(8),

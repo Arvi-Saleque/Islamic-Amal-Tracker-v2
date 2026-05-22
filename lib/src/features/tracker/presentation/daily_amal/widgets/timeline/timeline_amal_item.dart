@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/database/app_database.dart';
-import 'timeline_amal_checkbox.dart';
+import '../../../../../../core/theme/app_theme_tokens.dart';
+import '../../../../../../shared/widgets/premium_widgets.dart';
 import 'timeline_amal_content.dart';
 
 class TimelineAmalItem extends StatefulWidget {
@@ -34,7 +35,8 @@ class TimelineAmalItem extends StatefulWidget {
   State<TimelineAmalItem> createState() => _TimelineAmalItemState();
 }
 
-class _TimelineAmalItemState extends State<TimelineAmalItem> with SingleTickerProviderStateMixin {
+class _TimelineAmalItemState extends State<TimelineAmalItem>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -55,13 +57,11 @@ class _TimelineAmalItemState extends State<TimelineAmalItem> with SingleTickerPr
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0.0, 0.15),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     // Schedule the staggered slide-in
-    Future.delayed(Duration(milliseconds: widget.index * 60), () {
+    final delayIndex = widget.index.clamp(0, 6);
+    Future.delayed(Duration(milliseconds: delayIndex * 60), () {
       if (mounted) {
         _controller.forward();
       }
@@ -76,33 +76,86 @@ class _TimelineAmalItemState extends State<TimelineAmalItem> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final activeColor = tokens.amal;
+    final inactiveColor = tokens.outlineSubtle;
+
+    const double timelineWidth = 36.0;
+    const double timelineCenterX = timelineWidth / 2;
+    const double markerTopOffset = 24.0;
+    const double markerBoxHeight = 48.0;
+    const double markerCenterY = markerTopOffset + markerBoxHeight / 2;
+    const double lineWidth = 2.0;
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TimelineAmalCheckbox(
-                isCompleted: widget.isCompleted,
-                isFirst: widget.isFirst,
-                isLast: widget.isLast,
-                onTap: () => widget.onChanged(!widget.isCompleted),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Top Line
+            Positioned(
+              left: timelineCenterX - (lineWidth / 2),
+              top: 0,
+              height: markerCenterY,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOut,
+                width: lineWidth,
+                color: widget.isFirst
+                    ? Colors.transparent
+                    : (widget.isCompleted ? activeColor : inactiveColor),
               ),
-              TimelineAmalContent(
-                item: widget.item,
-                category: widget.category,
-                isCompleted: widget.isCompleted,
-                icon: dailyAmalIconForKey(widget.item.iconKey),
-                onTap: () => widget.onChanged(!widget.isCompleted),
-                onLongPress: widget.onEdit,
-                onEdit: widget.onEdit,
-                onReminder: widget.onReminder,
-                onRemove: widget.onRemove,
+            ),
+            // Bottom Line
+            Positioned(
+              left: timelineCenterX - (lineWidth / 2),
+              top: markerCenterY,
+              bottom: 0,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeInOut,
+                width: lineWidth,
+                color: widget.isLast
+                    ? Colors.transparent
+                    : (widget.isCompleted ? activeColor : inactiveColor),
               ),
-            ],
-          ),
+            ),
+            // Check Marker
+            Positioned(
+              left: 0,
+              top: markerTopOffset,
+              width: timelineWidth,
+              height: markerBoxHeight,
+              child: Center(
+                child: PremiumTimelineCheck(
+                  isCompleted: widget.isCompleted,
+                  onTap: () => widget.onChanged(!widget.isCompleted),
+                  accent: tokens.amal,
+                ),
+              ),
+            ),
+            // Main Content
+            Padding(
+              padding: const EdgeInsets.only(left: timelineWidth),
+              child: Row(
+                children: [
+                  TimelineAmalContent(
+                    item: widget.item,
+                    category: widget.category,
+                    isCompleted: widget.isCompleted,
+                    icon: dailyAmalIconForKey(widget.item.iconKey),
+                    onTap: () => widget.onChanged(!widget.isCompleted),
+                    onLongPress: widget.onEdit,
+                    onEdit: widget.onEdit,
+                    onReminder: widget.onReminder,
+                    onRemove: widget.onRemove,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

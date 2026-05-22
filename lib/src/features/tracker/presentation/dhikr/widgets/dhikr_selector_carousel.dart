@@ -5,6 +5,7 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_dhikr_item_controller.dart';
+import '../utils/dhikr_l10n_helper.dart';
 import 'dhikr_helpers.dart';
 
 class DhikrSelectorCarousel extends ConsumerWidget {
@@ -151,7 +152,7 @@ class _CarouselCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              item.title,
+              DhikrL10nHelper.localizeItemTitle(context, item.title),
               style: textTheme.labelMedium?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,

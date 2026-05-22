@@ -55,8 +55,8 @@ void main() {
     expect(logs, hasLength(5));
     expect(dhuhr.isJumuah, isTrue);
     expect(dhuhr.fardRakat, 2);
-    expect(dhuhr.sunnahBeforeRakat, 0);
-    expect(dhuhr.sunnahAfterRakat, 0);
+    expect(dhuhr.sunnahBeforeRakat, 4);
+    expect(dhuhr.sunnahAfterRakat, 4);
     expect(dhuhr.jumuahStatus, JumuahStatus.notMarked.value);
   });
 

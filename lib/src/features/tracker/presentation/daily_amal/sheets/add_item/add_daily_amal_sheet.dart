@@ -25,17 +25,21 @@ class _AddDailyAmalSheetState extends ConsumerState<AddDailyAmalSheet> {
   String? _selectedCategoryId;
   RoutineSlot? _selectedRoutineSlot;
   bool _saving = false;
+  bool _isInitialized = false;
 
   bool get _isEditing => widget.item != null;
 
   @override
-  void initState() {
-    super.initState();
-    final item = widget.item;
-    if (item != null) {
-      _titleController.text = item.title;
-      _selectedCategoryId = item.categoryId;
-      _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isInitialized) {
+      final item = widget.item;
+      if (item != null) {
+        _titleController.text = item.title;
+        _selectedCategoryId = item.categoryId;
+        _selectedRoutineSlot = RoutineSlot.fromValue(item.routineSlot);
+      }
+      _isInitialized = true;
     }
   }
 

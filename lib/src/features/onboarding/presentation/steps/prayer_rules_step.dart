@@ -90,29 +90,35 @@ class _PrayerRulesStepState extends ConsumerState<PrayerRulesStep> {
       final repository = ref.read(prayerSettingsRepositoryProvider);
       final currentSettings = await repository.getPrayerTimeSettings();
 
-      await ref.read(prayerSettingsSaverProvider).saveSettings(
-        currentSettings.copyWith(
-          calculationMethod: _method,
-          madhab: _madhab,
-          highLatitudeRule: _highLatitudeRule,
-        ),
-      );
+      await ref
+          .read(prayerSettingsSaverProvider)
+          .saveSettings(
+            currentSettings.copyWith(
+              calculationMethod: _method,
+              madhab: _madhab,
+              highLatitudeRule: _highLatitudeRule,
+            ),
+          );
     } catch (e) {
       if (mounted) {
         setState(() {
           if (prevMethod != null) _method = prevMethod;
           if (prevMadhab != null) _madhab = prevMadhab;
-          if (prevHighLatitudeRule != null) _highLatitudeRule = prevHighLatitudeRule;
+          if (prevHighLatitudeRule != null) {
+            _highLatitudeRule = prevHighLatitudeRule;
+          }
         });
 
         final message = e.toString();
         final warningStr = message.contains('Internet required')
-            ? AppLocalizations.of(context).homePrayerTimesOfflineSettingsChangeRequired
+            ? AppLocalizations.of(
+                context,
+              ).homePrayerTimesOfflineSettingsChangeRequired
             : AppLocalizations.of(context).locationError;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(warningStr)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(warningStr)));
       }
     }
   }

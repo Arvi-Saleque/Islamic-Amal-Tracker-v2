@@ -23,7 +23,8 @@ class HomeHeader extends ConsumerWidget {
     final dateData = ref.watch(homeDateProvider);
     final activeRemindersCount = ref.watch(activeRemindersCountProvider);
 
-    final gregorianDate = '${now.day} ${dateData.gregorianMonthName} ${now.year}';
+    final gregorianDate =
+        '${now.day} ${dateData.gregorianMonthName} ${now.year}';
     final banglaDate = dateData.bengaliBanglaFull;
     final hijriEnglishDate = dateData.hijriEnglishFull;
     final weekdayName = dateData.gregorianDayName;
@@ -42,7 +43,8 @@ class HomeHeader extends ConsumerWidget {
     };
 
     final greetingTitle = l10n.homeGreeting;
-    final displayName = ref.watch(profileDisplayNameProvider) ?? l10n.homeDefaultDisplayName;
+    final displayName =
+        ref.watch(profileDisplayNameProvider) ?? l10n.homeDefaultDisplayName;
 
     final String motivationText = switch (hour) {
       >= 5 && < 12 => l10n.homeSubtitleMorning,
@@ -142,10 +144,7 @@ class HomeHeader extends ConsumerWidget {
                   // Top buttons (Menu and Notification)
                   Row(
                     children: [
-                      _HeaderIcon(
-                        icon: Icons.menu_rounded,
-                        onTap: () {},
-                      ),
+                      _HeaderIcon(icon: Icons.menu_rounded, onTap: () {}),
                       const Spacer(),
                       _HeaderIcon(
                         icon: Icons.notifications_none_outlined,
@@ -225,11 +224,7 @@ class HomeHeader extends ConsumerWidget {
 }
 
 class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon({
-    required this.icon,
-    this.badgeCount,
-    required this.onTap,
-  });
+  const _HeaderIcon({required this.icon, this.badgeCount, required this.onTap});
 
   final IconData icon;
   final int? badgeCount;
@@ -255,11 +250,7 @@ class _HeaderIcon extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              child: Icon(
-                icon,
-                color: tokens.textPrimary,
-                size: 20,
-              ),
+              child: Icon(icon, color: tokens.textPrimary, size: 20),
             ),
           ),
         ),
@@ -273,10 +264,7 @@ class _HeaderIcon extends StatelessWidget {
                 color: tokens.primaryAccent,
                 shape: BoxShape.circle,
               ),
-              constraints: const BoxConstraints(
-                minWidth: 16,
-                minHeight: 16,
-              ),
+              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               alignment: Alignment.center,
               child: Text(
                 '$badgeCount',

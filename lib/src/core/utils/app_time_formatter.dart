@@ -17,13 +17,19 @@ class AppTimeFormatter {
     return '${formatDateTime(start, locale)} - ${formatDateTime(end, locale)}';
   }
 
-  static String formatCountdown(AppLocalizations l10n, DateTime scheduledTime, [DateTime? now]) {
+  static String formatCountdown(
+    AppLocalizations l10n,
+    DateTime scheduledTime, [
+    DateTime? now,
+  ]) {
     final baseNow = now ?? DateTime.now();
     final remaining = scheduledTime.difference(baseNow);
-    if (remaining.isNegative) return l10n.homeCountdownCompactHoursMinutes(0, 0);
+    if (remaining.isNegative) {
+      return l10n.homeCountdownCompactHoursMinutes(0, 0);
+    }
     final hours = remaining.inHours;
     final minutes = remaining.inMinutes % 60;
-    
+
     if (hours > 0) {
       return l10n.homeCountdownCompactHoursMinutes(hours, minutes);
     } else {

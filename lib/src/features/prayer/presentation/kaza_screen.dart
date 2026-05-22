@@ -28,11 +28,13 @@ class KazaScreen extends ConsumerWidget {
             ),
             loading: () =>
                 PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-            error: (e, _) => PremiumErrorCard(message: getLocalizedError(context, e)),
+            error: (e, _) =>
+                PremiumErrorCard(message: getLocalizedError(context, e)),
           ),
           loading: () =>
               PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-          error: (e, _) => PremiumErrorCard(message: getLocalizedError(context, e)),
+          error: (e, _) =>
+              PremiumErrorCard(message: getLocalizedError(context, e)),
         ),
       ],
     );

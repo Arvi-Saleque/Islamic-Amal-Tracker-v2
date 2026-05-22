@@ -30,7 +30,6 @@ class PrayerWindow {
   final DateTime endTime;
   final bool isForbidden;
   final bool isFard;
-
 }
 
 class PrayerWindowResolver {
@@ -41,7 +40,10 @@ class PrayerWindowResolver {
   static const zawalBeforeDhuhr = Duration(minutes: 10);
   static const sunsetForbiddenBeforeMaghrib = Duration(minutes: 15);
 
-  List<PrayerWindow> resolveWindows(DailyPrayerTimes times, [DailyPrayerTimes? tomorrowTimes]) {
+  List<PrayerWindow> resolveWindows(
+    DailyPrayerTimes times, [
+    DailyPrayerTimes? tomorrowTimes,
+  ]) {
     final d = times.date;
 
     DateTime toDateTime(TimeOfDay tod, [DateTime? baseDate]) {
@@ -60,20 +62,30 @@ class PrayerWindowResolver {
     final sunriseForbiddenEnd = sunriseToday.add(sunriseForbiddenDuration);
     final ishraqEnd = sunriseToday.add(ishraqDurationAfterSunrise);
     final zawalStart = dhuhrToday.subtract(zawalBeforeDhuhr);
-    final sunsetForbiddenStart = maghribToday.subtract(sunsetForbiddenBeforeMaghrib);
+    final sunsetForbiddenStart = maghribToday.subtract(
+      sunsetForbiddenBeforeMaghrib,
+    );
 
     final ishaYesterday = ishaToday.subtract(const Duration(days: 1));
     final DateTime? fajrTomorrow;
     if (tomorrowTimes != null) {
       final tD = tomorrowTimes.date;
-      fajrTomorrow = DateTime(tD.year, tD.month, tD.day, tomorrowTimes.fajr.hour, tomorrowTimes.fajr.minute);
+      fajrTomorrow = DateTime(
+        tD.year,
+        tD.month,
+        tD.day,
+        tomorrowTimes.fajr.hour,
+        tomorrowTimes.fajr.minute,
+      );
     } else {
       fajrTomorrow = null;
     }
 
     // Calculate Tahajjud windows (night split in last third)
     final nightYesterdayDuration = fajrToday.difference(ishaYesterday);
-    final lastThirdStartYesterday = fajrToday.subtract(nightYesterdayDuration ~/ 3);
+    final lastThirdStartYesterday = fajrToday.subtract(
+      nightYesterdayDuration ~/ 3,
+    );
 
     final Duration? nightTodayDuration;
     final DateTime? lastThirdStartToday;
@@ -185,7 +197,11 @@ class PrayerWindowResolver {
     ];
   }
 
-  PrayerWindow? resolveCurrentWindow(DailyPrayerTimes times, DateTime now, [DailyPrayerTimes? tomorrowTimes]) {
+  PrayerWindow? resolveCurrentWindow(
+    DailyPrayerTimes times,
+    DateTime now, [
+    DailyPrayerTimes? tomorrowTimes,
+  ]) {
     final windows = resolveWindows(times, tomorrowTimes);
     for (final w in windows) {
       if (!now.isBefore(w.startTime) && now.isBefore(w.endTime)) {
@@ -195,15 +211,26 @@ class PrayerWindowResolver {
     return null;
   }
 
-  ({PrayerWindow sunrise, PrayerWindow zawal, PrayerWindow sunset}) resolveForbiddenWindows(DailyPrayerTimes times) {
+  ({PrayerWindow sunrise, PrayerWindow zawal, PrayerWindow sunset})
+  resolveForbiddenWindows(DailyPrayerTimes times) {
     final windows = resolveWindows(times);
-    final sunrise = windows.firstWhere((w) => w.type == PrayerWindowType.forbiddenSunrise);
-    final zawal = windows.firstWhere((w) => w.type == PrayerWindowType.forbiddenZawal);
-    final sunset = windows.firstWhere((w) => w.type == PrayerWindowType.forbiddenSunset);
+    final sunrise = windows.firstWhere(
+      (w) => w.type == PrayerWindowType.forbiddenSunrise,
+    );
+    final zawal = windows.firstWhere(
+      (w) => w.type == PrayerWindowType.forbiddenZawal,
+    );
+    final sunset = windows.firstWhere(
+      (w) => w.type == PrayerWindowType.forbiddenSunset,
+    );
     return (sunrise: sunrise, zawal: zawal, sunset: sunset);
   }
 
-  PrayerWindow? resolveNextFard(DailyPrayerTimes times, DateTime now, [DailyPrayerTimes? tomorrowTimes]) {
+  PrayerWindow? resolveNextFard(
+    DailyPrayerTimes times,
+    DateTime now, [
+    DailyPrayerTimes? tomorrowTimes,
+  ]) {
     final windows = resolveWindows(times, tomorrowTimes);
     for (final w in windows) {
       if (w.isFard && w.startTime.isAfter(now)) {
@@ -213,9 +240,21 @@ class PrayerWindowResolver {
     // If no more today, next is tomorrow's Fajr
     if (tomorrowTimes != null) {
       final tD = tomorrowTimes.date;
-      final start = DateTime(tD.year, tD.month, tD.day, tomorrowTimes.fajr.hour, tomorrowTimes.fajr.minute);
-      final end = DateTime(tD.year, tD.month, tD.day, tomorrowTimes.sunrise.hour, tomorrowTimes.sunrise.minute);
-      
+      final start = DateTime(
+        tD.year,
+        tD.month,
+        tD.day,
+        tomorrowTimes.fajr.hour,
+        tomorrowTimes.fajr.minute,
+      );
+      final end = DateTime(
+        tD.year,
+        tD.month,
+        tD.day,
+        tomorrowTimes.sunrise.hour,
+        tomorrowTimes.sunrise.minute,
+      );
+
       return PrayerWindow(
         type: PrayerWindowType.fajr,
         startTime: start,
@@ -224,7 +263,7 @@ class PrayerWindowResolver {
         isFard: true,
       );
     }
-    
+
     return null;
   }
 }

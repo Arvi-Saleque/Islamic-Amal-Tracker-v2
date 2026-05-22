@@ -120,7 +120,6 @@ class HomePrayerHeroState {
   bool get hasNextPrayer => nextWindowType != null && nextPrayerTime != null;
 }
 
-
 class HomeAmalSummary {
   const HomeAmalSummary({
     required this.completed,
@@ -199,4 +198,3 @@ class HomeDhikrSummary {
 
   bool get allItemsCompleted => totalItems > 0 && completedItems == totalItems;
 }
-

@@ -10,6 +10,7 @@ import '../../../../routines/presentation/routines_screen.dart';
 import '../../../data/tracker_repository.dart';
 import '../models/dhikr_item_action.dart';
 import '../sheets/add_edit_dhikr_sheet.dart';
+import '../utils/dhikr_l10n_helper.dart';
 
 class DhikrItemMenu extends StatelessWidget {
   const DhikrItemMenu({required this.item, required this.reminder, super.key});
@@ -20,6 +21,10 @@ class DhikrItemMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final localizedTitle = DhikrL10nHelper.localizeItemTitle(
+      context,
+      item.title,
+    );
 
     return PopupMenuButton<DhikrItemAction>(
       tooltip: '',
@@ -30,6 +35,7 @@ class DhikrItemMenu extends StatelessWidget {
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
+              useRootNavigator: true,
               builder: (context) => AddEditDhikrSheet(item: item),
             );
           case DhikrItemAction.reminder:
@@ -39,7 +45,7 @@ class DhikrItemMenu extends StatelessWidget {
               builder: (context) => ReminderSheet(
                 targetType: ReminderTargetType.trackerItem,
                 targetId: item.id,
-                title: item.title,
+                title: localizedTitle,
                 accentColor: context.tokens.dhikr,
                 icon: Icons.notifications_active_outlined,
                 reminder: reminder,
@@ -63,7 +69,7 @@ class DhikrItemMenu extends StatelessWidget {
             final confirmed = await showDhikrConfirmDialog(
               context: context,
               title: l10n.removeDhikrTitle,
-              message: l10n.removeDhikrMessage(item.title),
+              message: l10n.removeDhikrMessage(localizedTitle),
             );
             if (confirmed && context.mounted) {
               await ProviderScope.containerOf(

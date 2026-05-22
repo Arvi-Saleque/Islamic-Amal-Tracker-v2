@@ -6,11 +6,7 @@ import 'prayer_time_cache.dart';
 import 'prayer_time_models.dart';
 import 'prayer_time_service.dart';
 
-enum PrayerSettingsSaveErrorType {
-  internetRequired,
-  prefetchFailed,
-  unknown,
-}
+enum PrayerSettingsSaveErrorType { internetRequired, prefetchFailed, unknown }
 
 class PrayerSettingsException implements Exception {
   const PrayerSettingsException(this.type, [this.message]);
@@ -35,9 +31,9 @@ class PrayerSettingsSaver {
     required PrayerSettingsRepository settingsRepository,
     required PrayerTimeCacheRepository cacheRepository,
     required PrayerTimeService prayerService,
-  })  : _settingsRepository = settingsRepository,
-        _cacheRepository = cacheRepository,
-        _prayerService = prayerService;
+  }) : _settingsRepository = settingsRepository,
+       _cacheRepository = cacheRepository,
+       _prayerService = prayerService;
 
   final PrayerSettingsRepository _settingsRepository;
   final PrayerTimeCacheRepository _cacheRepository;
@@ -104,8 +100,9 @@ class PrayerSettingsSaver {
 
   Future<bool> _checkIsOffline() async {
     try {
-      final result = await InternetAddress.lookup('api.aladhan.com')
-          .timeout(const Duration(seconds: 2));
+      final result = await InternetAddress.lookup(
+        'api.aladhan.com',
+      ).timeout(const Duration(seconds: 2));
       return result.isEmpty || result.first.address.isEmpty;
     } catch (_) {
       return true;

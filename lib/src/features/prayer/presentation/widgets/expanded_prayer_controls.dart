@@ -59,7 +59,7 @@ class MockupSelectablePill<T> extends StatelessWidget {
                     color: activeBg.withValues(alpha: 0.15),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -67,11 +67,7 @@ class MockupSelectablePill<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(
-                icon ?? Icons.check_rounded,
-                color: activeText,
-                size: 13,
-              ),
+              Icon(icon ?? Icons.check_rounded, color: activeText, size: 13),
               const SizedBox(width: 4),
             ],
             Text(
@@ -199,11 +195,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      Icons.mosque_rounded,
-                      color: goldColor,
-                      size: 20,
-                    ),
+                    Icon(Icons.mosque_rounded, color: goldColor, size: 20),
                     const SizedBox(width: AppSpacing.md),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,8 +226,8 @@ class ExpandedPrayerControls extends ConsumerWidget {
                   onChanged: jumuahEnabledAsync.isLoading
                       ? null
                       : (enabled) => ref
-                          .read(prayerSettingsRepositoryProvider)
-                          .setJumuahTrackingEnabled(enabled),
+                            .read(prayerSettingsRepositoryProvider)
+                            .setJumuahTrackingEnabled(enabled),
                 ),
               ],
             ),
@@ -249,123 +241,129 @@ class ExpandedPrayerControls extends ConsumerWidget {
           PillsSectionContainer(
             title: l10n.fard,
             trailing: GestureDetector(
-            onTap: () => showPrayerNoteSheet(context, ref, log),
-            child: Icon(
-              Icons.edit_note_outlined,
-              color: goldColor,
-              size: 22,
+              onTap: () => showPrayerNoteSheet(context, ref, log),
+              child: Icon(Icons.edit_note_outlined, color: goldColor, size: 22),
             ),
-          ),
-          children: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              MockupSelectablePill<FardStatus>(
-                label: l10n.onTime,
-                value: FardStatus.prayed,
-                selectedValue: isFardPrayed && punctualityStatus == PunctualityStatus.onTime ? FardStatus.prayed : FardStatus.notMarked,
-                activeColor: greenColor,
-                onTap: () => _updateFard(
-                  ref,
-                  FardStatus.prayed,
-                  punctuality: PunctualityStatus.onTime,
-                  jamaat: jamaatStatus == JamaatStatus.notApplicable
-                      ? JamaatStatus.congregation
-                      : jamaatStatus,
-                ),
-              ),
-              MockupSelectablePill<FardStatus>(
-                label: l10n.pending,
-                value: FardStatus.notMarked,
-                selectedValue: fardStatus,
-                activeColor: greyColor,
-                onTap: () => _updateFard(ref, FardStatus.notMarked),
-              ),
-              MockupSelectablePill<FardStatus>(
-                label: l10n.late,
-                value: FardStatus.prayed,
-                selectedValue: isFardPrayed && punctualityStatus == PunctualityStatus.lateWithinTime ? FardStatus.prayed : FardStatus.notMarked,
-                activeColor: goldColor,
-                onTap: () => _updateFard(
-                  ref,
-                  FardStatus.prayed,
-                  punctuality: PunctualityStatus.lateWithinTime,
-                  jamaat: jamaatStatus == JamaatStatus.notApplicable
-                      ? JamaatStatus.alone
-                      : jamaatStatus,
-                ),
-              ),
-              MockupSelectablePill<FardStatus>(
-                label: l10n.kaza,
-                value: FardStatus.kaza,
-                selectedValue: fardStatus,
-                activeColor: goldColor,
-                onTap: () => _updateFard(ref, FardStatus.kaza),
-              ),
-              MockupSelectablePill<FardStatus>(
-                label: l10n.missed,
-                value: FardStatus.missed,
-                selectedValue: fardStatus,
-                activeColor: redColor,
-                onTap: () => _updateFard(ref, FardStatus.missed),
-              ),
-              MockupSelectablePill<FardStatus>(
-                label: l10n.excused,
-                value: FardStatus.excused,
-                selectedValue: fardStatus,
-                activeColor: greyColor,
-                onTap: () => _updateFard(ref, FardStatus.excused),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-
-        // 2. Jamaah Segment
-        if (isFardPrayed) ...[
-          PillsSectionContainer(
-            title: l10n.jamaah,
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                MockupSelectablePill<JamaatStatus>(
-                  label: l10n.jamaah,
-                  value: JamaatStatus.congregation,
-                  selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                      ? JamaatStatus.congregation
-                      : jamaatStatus,
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.onTime,
+                  value: FardStatus.prayed,
+                  selectedValue:
+                      isFardPrayed &&
+                          punctualityStatus == PunctualityStatus.onTime
+                      ? FardStatus.prayed
+                      : FardStatus.notMarked,
                   activeColor: greenColor,
                   onTap: () => _updateFard(
                     ref,
                     FardStatus.prayed,
-                    punctuality: punctualityStatus == PunctualityStatus.notApplicable
-                        ? PunctualityStatus.onTime
-                        : punctualityStatus,
-                    jamaat: JamaatStatus.congregation,
+                    punctuality: PunctualityStatus.onTime,
+                    jamaat: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.congregation
+                        : jamaatStatus,
                   ),
                 ),
-                MockupSelectablePill<JamaatStatus>(
-                  label: l10n.alone,
-                  value: JamaatStatus.alone,
-                  selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                      ? JamaatStatus.alone
-                      : jamaatStatus,
-                  activeColor: greenColor,
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.pending,
+                  value: FardStatus.notMarked,
+                  selectedValue: fardStatus,
+                  activeColor: greyColor,
+                  onTap: () => _updateFard(ref, FardStatus.notMarked),
+                ),
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.late,
+                  value: FardStatus.prayed,
+                  selectedValue:
+                      isFardPrayed &&
+                          punctualityStatus == PunctualityStatus.lateWithinTime
+                      ? FardStatus.prayed
+                      : FardStatus.notMarked,
+                  activeColor: goldColor,
                   onTap: () => _updateFard(
                     ref,
                     FardStatus.prayed,
-                    punctuality: punctualityStatus == PunctualityStatus.notApplicable
-                        ? PunctualityStatus.onTime
-                        : punctualityStatus,
-                    jamaat: JamaatStatus.alone,
+                    punctuality: PunctualityStatus.lateWithinTime,
+                    jamaat: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.alone
+                        : jamaatStatus,
                   ),
+                ),
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.kaza,
+                  value: FardStatus.kaza,
+                  selectedValue: fardStatus,
+                  activeColor: goldColor,
+                  onTap: () => _updateFard(ref, FardStatus.kaza),
+                ),
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.missed,
+                  value: FardStatus.missed,
+                  selectedValue: fardStatus,
+                  activeColor: redColor,
+                  onTap: () => _updateFard(ref, FardStatus.missed),
+                ),
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.excused,
+                  value: FardStatus.excused,
+                  selectedValue: fardStatus,
+                  activeColor: greyColor,
+                  onTap: () => _updateFard(ref, FardStatus.excused),
                 ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-        ],
+
+          // 2. Jamaah Segment
+          if (isFardPrayed) ...[
+            PillsSectionContainer(
+              title: l10n.jamaah,
+              children: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  MockupSelectablePill<JamaatStatus>(
+                    label: l10n.jamaah,
+                    value: JamaatStatus.congregation,
+                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.congregation
+                        : jamaatStatus,
+                    activeColor: greenColor,
+                    onTap: () => _updateFard(
+                      ref,
+                      FardStatus.prayed,
+                      punctuality:
+                          punctualityStatus == PunctualityStatus.notApplicable
+                          ? PunctualityStatus.onTime
+                          : punctualityStatus,
+                      jamaat: JamaatStatus.congregation,
+                    ),
+                  ),
+                  MockupSelectablePill<JamaatStatus>(
+                    label: l10n.alone,
+                    value: JamaatStatus.alone,
+                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
+                        ? JamaatStatus.alone
+                        : jamaatStatus,
+                    activeColor: greenColor,
+                    onTap: () => _updateFard(
+                      ref,
+                      FardStatus.prayed,
+                      punctuality:
+                          punctualityStatus == PunctualityStatus.notApplicable
+                          ? PunctualityStatus.onTime
+                          : punctualityStatus,
+                      jamaat: JamaatStatus.alone,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
         ],
 
         // 3. Sunnah Before Segment
@@ -535,11 +533,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.sticky_note_2_outlined,
-                  color: goldColor,
-                  size: 20,
-                ),
+                Icon(Icons.sticky_note_2_outlined, color: goldColor, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -568,11 +562,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: () => showPrayerNoteSheet(context, ref, log),
-                  child: Icon(
-                    Icons.edit_outlined,
-                    color: goldColor,
-                    size: 18,
-                  ),
+                  child: Icon(Icons.edit_outlined, color: goldColor, size: 18),
                 ),
               ],
             ),

@@ -25,9 +25,7 @@ final todayBootstrapProvider = FutureProvider<void>((ref) async {
 final todayPrayerLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref
-      .watch(prayerRepositoryProvider)
-      .watchPrayerLogsForDate(today);
+  return ref.watch(prayerRepositoryProvider).watchPrayerLogsForDate(today);
 });
 
 final dailyAmalCategoriesProvider = StreamProvider((ref) {
@@ -73,9 +71,7 @@ final todayAmalItemsProvider = StreamProvider((ref) {
 final todayAmalLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchDailyAmalLogsForDate(today);
+  return ref.watch(trackerRepositoryProvider).watchDailyAmalLogsForDate(today);
 });
 
 final todayDhikrItemsProvider = StreamProvider((ref) {
@@ -86,24 +82,17 @@ final todayDhikrItemsProvider = StreamProvider((ref) {
 final todayDhikrLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchDhikrLogsForDate(today);
+  return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(today);
 });
 
 final todayReadingLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchReadingLogsForDate(today);
+  return ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(today);
 });
 
 final todayReflectionLogsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
   final today = ref.watch(todayDateProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchGunahLogsForDate(today);
+  return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(today);
 });
-

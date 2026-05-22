@@ -19,28 +19,19 @@ class DhikrTotalSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
 
     final progress = targetCount == 0
         ? 0.0
         : (completedCount / targetCount).clamp(0.0, 1.0);
     final percent = (progress * 100).toInt();
 
-    // Map to old style premium dark/light appearance using IAM tokens
-    final cardColor = isDark
-        ? const Color(0xFF161618)
-        : const Color(0xFFFCFAF5); // Charcoal / Ivory
-    final accentColor = isDark
-        ? const Color(0xFFD4AF37)
-        : const Color(0xFFB8860B); // Gold accents
-    final titleColor = isDark ? Colors.white70 : const Color(0xFF5D4037);
-    final border = isDark
-        ? accentColor.withValues(alpha: 0.15)
-        : accentColor.withValues(alpha: 0.3);
-    final shadowColor = isDark
-        ? Colors.black54
-        : accentColor.withValues(alpha: 0.1);
+    final cardColor = tokens.cardBackground;
+    final accentColor = tokens.dhikrAccent;
+    final titleColor = tokens.textPrimary;
+    final border = tokens.borderColor;
+    final shadowColor = tokens.shadowColor;
 
     return Container(
       width: double.infinity,
@@ -51,7 +42,7 @@ class DhikrTotalSummaryCard extends StatelessWidget {
         border: Border.all(color: border, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: shadowColor,
+            color: shadowColor.withValues(alpha: 0.1),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -82,7 +73,6 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                             color: titleColor,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                       ),
@@ -104,7 +94,6 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                             color: accentColor,
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            fontFamily: 'HindSiliguri',
                           ),
                         ),
                       ),
@@ -124,8 +113,8 @@ class DhikrTotalSummaryCard extends StatelessWidget {
                   width: ringSize,
                   height: ringSize,
                   child: _buildRightSection(
+                    context,
                     accentColor,
-                    isDark,
                     progress,
                     percent,
                     ringSize,
@@ -158,18 +147,18 @@ class DhikrTotalSummaryCard extends StatelessWidget {
               fontWeight: FontWeight.w900,
               height: 1.0,
               letterSpacing: -1.0,
-              fontFamily: 'HindSiliguri',
             ),
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          '${l10n.targetCount}: $targetCount',
+          targetCount == 0
+              ? l10n.noTarget
+              : '${l10n.targetCount}: $targetCount',
           style: TextStyle(
             color: titleColor,
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            fontFamily: 'HindSiliguri',
           ),
         ),
         const SizedBox(height: 18),
@@ -187,15 +176,13 @@ class DhikrTotalSummaryCard extends StatelessWidget {
   }
 
   Widget _buildRightSection(
+    BuildContext context,
     Color accentColor,
-    bool isDark,
     double progress,
     int percent,
     double ringSize,
   ) {
-    final trackColor = isDark
-        ? Colors.white10
-        : Colors.black.withValues(alpha: 0.05);
+    final trackColor = context.tokens.progressTrack;
     return SizedBox(
       width: ringSize,
       height: ringSize,
@@ -221,12 +208,11 @@ class DhikrTotalSummaryCard extends StatelessWidget {
             },
           ),
           Text(
-            '$percent%',
+            targetCount == 0 ? '—' : '$percent%',
             style: TextStyle(
               color: accentColor,
               fontSize: ringSize > 100 ? 20 : 16,
               fontWeight: FontWeight.w800,
-              fontFamily: 'HindSiliguri',
             ),
           ),
         ],

@@ -14,4 +14,6 @@ class MinuteTicker extends Notifier<DateTime> {
   }
 }
 
-final minuteTickerProvider = NotifierProvider<MinuteTicker, DateTime>(MinuteTicker.new);
+final minuteTickerProvider = NotifierProvider<MinuteTicker, DateTime>(
+  MinuteTicker.new,
+);

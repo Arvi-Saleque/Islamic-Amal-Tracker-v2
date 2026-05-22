@@ -633,6 +633,33 @@ class AppLocalizationsBn extends AppLocalizations {
   String get category => 'ক্যাটাগরি';
 
   @override
+  String get categoryMiswak => 'মিসওয়াক';
+
+  @override
+  String get categoryNaflPrayer => 'নফল নামাজ';
+
+  @override
+  String get categoryQuran => 'কুরআন';
+
+  @override
+  String get categoryDua => 'দোয়া';
+
+  @override
+  String get categoryMasnunAmal => 'মাসনুন আমল';
+
+  @override
+  String get categoryCharity => 'দান';
+
+  @override
+  String get categoryParents => 'মা-বাবা';
+
+  @override
+  String get categoryGoodCharacter => 'উত্তম চরিত্র';
+
+  @override
+  String get categoryCustom => 'কাস্টম';
+
+  @override
   String get manageCategories => 'ক্যাটাগরি পরিচালনা';
 
   @override
@@ -757,10 +784,45 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetReadOnePageQuran => 'কুরআনের এক পৃষ্ঠা পড়া';
 
   @override
-  String get presetReviewShortSurah => 'ছোট সূরা রিভিউ';
+  String get presetReviewShortSurah => 'ছোট সূরা রিভিশন দেওয়া';
 
   @override
   String get presetListenQuranRecitation => 'কুরআন তিলাওয়াত শোনা';
+
+  @override
+  String get presetBeginnerDhikr => 'প্রাথমিক যিকির';
+
+  @override
+  String get presetBeginnerDhikrDescription =>
+      'সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার এর জন্য সহজ একটি দৈনিক যিকির কাউন্টার।';
+
+  @override
+  String get presetSubhanAllah => 'সুবহানাল্লাহ';
+
+  @override
+  String get presetAlhamdulillah => 'আলহামদুলিল্লাহ';
+
+  @override
+  String get presetAllahuAkbar => 'আল্লাহু আকবার';
+
+  @override
+  String get presetCategoryPraise => 'প্রশংসা';
+
+  @override
+  String get presetDuroodShareef => 'দরুদ শরীফ';
+
+  @override
+  String get presetAstaghfirullah => 'আস্তাগফিরুল্লাহ';
+
+  @override
+  String get presetCategorySeekingForgiveness => 'ক্ষমা প্রার্থনা';
+
+  @override
+  String get presetMorningEveningDhikr => 'সকাল-সন্ধ্যার যিকির';
+
+  @override
+  String get presetMorningEveningDhikrDescription =>
+      'অপরিহার্য দৈনিক যিকিরসমূহ।';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
@@ -1054,6 +1116,34 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get addFirstDhikr =>
       'টার্গেট সংখ্যাসহ একটি যিকির যোগ করুন, তারপর প্রতিদিন এখান থেকে কাউন্ট করুন।';
+
+  @override
+  String get startFirstRemembrance => 'আপনার প্রথম যিকির শুরু করুন';
+
+  @override
+  String get addDhikrTargetBegin =>
+      'একটি যিকির লক্ষ্য যুক্ত করুন এবং প্রশান্ত হৃদয়ে শুরু করুন।';
+
+  @override
+  String get addFirstDhikrButton => 'প্রথম যিকির যুক্ত করুন';
+
+  @override
+  String get progress => 'অগ্রগতি';
+
+  @override
+  String get dhikrCategoryTasbih => 'তাসবীহ';
+
+  @override
+  String get dhikrCategoryIstighfar => 'ইস্তিগফার';
+
+  @override
+  String get dhikrCategoryDurood => 'দরুদ';
+
+  @override
+  String get dhikrCategoryMorning => 'সকালের যিকির';
+
+  @override
+  String get dhikrCategoryEvening => 'সন্ধ্যার যিকির';
 
   @override
   String get removeDhikrTitle => 'যিকির রিমুভ করবেন?';

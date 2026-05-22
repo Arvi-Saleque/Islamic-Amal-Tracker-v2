@@ -6,6 +6,7 @@ import '../../../../../../core/database/database_enums.dart';
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../data/tracker_repository.dart';
+import '../../utils/daily_amal_l10n_helper.dart';
 import '../../models/daily_amal_preset_item.dart';
 import '../../models/daily_amal_preset_pack.dart';
 import 'daily_amal_preset_pack_card.dart';
@@ -19,6 +20,7 @@ Future<void> showDailyAmalPresetSheet({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) => DailyAmalPresetSheet(
       categories: categories,
       existingItems: existingItems,
@@ -73,30 +75,35 @@ class DailyAmalPresetSheet extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(trackerRepositoryProvider);
-    final categoryIdsByName = {
+    final categoryIdsByKey = {
       for (final category in categories)
-        category.name.toLowerCase(): category.id,
+        DailyAmalL10nHelper.canonicalCategoryKey(category.name): category.id,
     };
-    final existingTitles = {
-      for (final item in existingItems) item.title.trim().toLowerCase(),
+    final existingTitleKeys = {
+      for (final item in existingItems)
+        DailyAmalL10nHelper.canonicalItemTitleKey(item.title),
     };
 
     for (final presetItem in pack.items) {
-      final normalizedTitle = presetItem.title.trim().toLowerCase();
-      if (existingTitles.contains(normalizedTitle)) {
+      final presetItemKey = DailyAmalL10nHelper.canonicalItemTitleKey(
+        presetItem.title,
+      );
+      if (existingTitleKeys.contains(presetItemKey)) {
         continue;
       }
 
-      final normalizedCategory = presetItem.categoryName.toLowerCase();
+      final presetCategoryKey = DailyAmalL10nHelper.canonicalCategoryKey(
+        presetItem.categoryName,
+      );
       final categoryId =
-          categoryIdsByName[normalizedCategory] ??
+          categoryIdsByKey[presetCategoryKey] ??
           await repository.createCategory(
             section: TrackerSection.dailyAmal,
             name: presetItem.categoryName,
             iconKey: presetItem.iconKey,
             colorToken: 'amal',
           );
-      categoryIdsByName[normalizedCategory] = categoryId;
+      categoryIdsByKey[presetCategoryKey] = categoryId;
 
       await repository.createTrackerItem(
         section: TrackerSection.dailyAmal,
@@ -106,7 +113,7 @@ class DailyAmalPresetSheet extends ConsumerWidget {
         iconKey: presetItem.iconKey,
         colorToken: 'amal',
       );
-      existingTitles.add(normalizedTitle);
+      existingTitleKeys.add(presetItemKey);
     }
 
     if (context.mounted) {

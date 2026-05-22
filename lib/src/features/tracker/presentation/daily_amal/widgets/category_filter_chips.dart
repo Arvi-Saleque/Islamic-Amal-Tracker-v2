@@ -4,6 +4,7 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../utils/daily_amal_l10n_helper.dart';
 import 'timeline_amal_item.dart';
 
 class CategoryFilterChips extends StatelessWidget {
@@ -37,7 +38,12 @@ class CategoryFilterChips extends StatelessWidget {
               : selectedCategoryId == category!.id;
 
           return PremiumCategoryChip(
-            label: isAll ? l10n.all : category!.name,
+            label: isAll
+                ? l10n.all
+                : DailyAmalL10nHelper.localizeCategoryName(
+                    context,
+                    category!.name,
+                  ),
             icon: isAll
                 ? Icons.grid_view_rounded
                 : dailyAmalIconForKey(category!.iconKey),

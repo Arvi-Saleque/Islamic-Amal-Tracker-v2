@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/premium_widgets.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import 'dua_card.dart';
 import 'dua_category_filters.dart';
 import 'dua_summary_card.dart';
+import 'dua_empty_state.dart';
+import '../../utils/dua_search_helper.dart';
 
 class DuaLibraryBody extends ConsumerWidget {
   const DuaLibraryBody({
@@ -17,7 +17,9 @@ class DuaLibraryBody extends ConsumerWidget {
     required this.states,
     required this.reminders,
     required this.selectedFilter,
+    required this.virtualFilterId,
     required this.query,
+    required this.onCategoryFilterSelected,
     required this.onClearSearch,
     super.key,
   });
@@ -27,91 +29,139 @@ class DuaLibraryBody extends ConsumerWidget {
   final List<DuaUserState> states;
   final List<ReminderRule> reminders;
   final String? selectedFilter;
+  final String? virtualFilterId;
   final String query;
+  final ValueChanged<String?> onCategoryFilterSelected;
   final VoidCallback onClearSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
     final statesByDuaId = {for (final state in states) state.duaId: state};
     final remindersByDuaId = {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
     final favoriteCount = states.where((state) => state.isFavorite).length;
     final filteredEntries = _filteredEntries(
+      categories: categories,
       entries: entries,
       statesByDuaId: statesByDuaId,
+      remindersByDuaId: remindersByDuaId,
       selectedFilter: selectedFilter,
+      virtualFilterId: virtualFilterId,
       query: query,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DuaSummaryCard(
-          totalCount: entries.length,
-          favoriteCount: favoriteCount,
-          visibleCount: filteredEntries.length,
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+            child: DuaSummaryCard(
+              totalCount: entries.length,
+              favoriteCount: favoriteCount,
+              visibleCount: filteredEntries.length,
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        DuaCategoryFilters(
-          categories: categories,
-          selectedFilter: selectedFilter,
-          favoriteCount: favoriteCount,
-          onSelected: (filterId) =>
-              ref.read(selectedDuaFilterProvider.notifier).select(filterId),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+            child: DuaCategoryFilters(
+              categories: categories,
+              selectedFilter: selectedFilter,
+              favoriteCount: favoriteCount,
+              onSelected: onCategoryFilterSelected,
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
         if (filteredEntries.isEmpty)
-          PremiumEmptyState(
-            icon: Icons.search_off_rounded,
-            title: AppLocalizations.of(context).noDuasFound,
-            body: '',
-            accentColor: context.tokens.dua,
-            action: OutlinedButton.icon(
-              onPressed: onClearSearch,
-              icon: const Icon(Icons.close_rounded),
-              label: Text(AppLocalizations.of(context).clearSearch),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+              child: DuaEmptyState(onClearSearch: onClearSearch),
             ),
           )
         else
-          for (final entry in filteredEntries) ...[
-            DuaCard(
-              entry: entry,
-              category: _findCategory(categories, entry.categoryId),
-              state: statesByDuaId[entry.id],
-              reminder: remindersByDuaId[entry.id],
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+            sliver: SliverList.builder(
+              itemCount: filteredEntries.length,
+              itemBuilder: (context, index) {
+                final entry = filteredEntries[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: DuaCard(
+                    entry: entry,
+                    category: _findCategory(categories, entry.categoryId),
+                    state: statesByDuaId[entry.id],
+                    reminder: remindersByDuaId[entry.id],
+                  ),
+                );
+              },
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          ),
       ],
     );
   }
 }
 
 List<DuaEntry> _filteredEntries({
+  required List<DuaCategory> categories,
   required List<DuaEntry> entries,
   required Map<String, DuaUserState> statesByDuaId,
+  required Map<String, ReminderRule> remindersByDuaId,
   required String? selectedFilter,
+  required String? virtualFilterId,
   required String query,
 }) {
   return entries.where((entry) {
-    if (selectedFilter == favoriteDuaFilterId) {
-      final isFavorite = statesByDuaId[entry.id]?.isFavorite ?? false;
-      if (!isFavorite) {
-        return false;
+    if (selectedFilter != null) {
+      if (selectedFilter == favoriteDuaFilterId) {
+        if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
+      } else {
+        if (entry.categoryId != selectedFilter) return false;
       }
-    } else if (selectedFilter != null && entry.categoryId != selectedFilter) {
-      return false;
     }
 
-    if (query.isEmpty) {
-      return true;
+    final categoryName =
+        _findCategory(categories, entry.categoryId)?.name ?? '';
+
+    if (virtualFilterId != null) {
+      if (virtualFilterId == '__collection_saved__') {
+        if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
+      } else if (virtualFilterId == '__collection_reminders__') {
+        if (!(remindersByDuaId[entry.id]?.isEnabled ?? false)) return false;
+      } else if (virtualFilterId == '__collection_quranic__') {
+        if (!DuaSearchHelper.matchesQuranicCollection(entry, categoryName)) {
+          return false;
+        }
+      } else if (virtualFilterId == '__collection_prophetic__') {
+        if (!DuaSearchHelper.matchesPropheticCollection(entry, categoryName)) {
+          return false;
+        }
+      } else {
+        final matchVirtual = DuaSearchHelper.matchesVirtualFilter(
+          entry: entry,
+          categoryName: categoryName,
+          virtualFilterId: virtualFilterId,
+        );
+        if (!matchVirtual) return false;
+      }
     }
 
-    return entry.title.toLowerCase().contains(query) ||
-        entry.englishMeaning.toLowerCase().contains(query) ||
-        (entry.transliteration?.toLowerCase().contains(query) ?? false) ||
-        entry.sourceReference.toLowerCase().contains(query);
+    if (query.isNotEmpty) {
+      final matchesQ = DuaSearchHelper.matchesDua(
+        entry: entry,
+        categoryName: categoryName,
+        query: query,
+      );
+      if (!matchesQ) return false;
+    }
+
+    return true;
   }).toList();
 }
 

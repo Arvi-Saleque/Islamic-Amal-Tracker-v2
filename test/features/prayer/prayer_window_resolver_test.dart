@@ -12,46 +12,52 @@ void main() {
     setUp(() {
       mockTimes = DailyPrayerTimes(
         date: testDate,
-        fajr: const TimeOfDay(hour: 4, minute: 0),     // 04:00 AM
-        sunrise: const TimeOfDay(hour: 5, minute: 15),  // 05:15 AM
-        dhuhr: const TimeOfDay(hour: 12, minute: 0),    // 12:00 PM
-        asr: const TimeOfDay(hour: 15, minute: 30),     // 03:30 PM
+        fajr: const TimeOfDay(hour: 4, minute: 0), // 04:00 AM
+        sunrise: const TimeOfDay(hour: 5, minute: 15), // 05:15 AM
+        dhuhr: const TimeOfDay(hour: 12, minute: 0), // 12:00 PM
+        asr: const TimeOfDay(hour: 15, minute: 30), // 03:30 PM
         maghrib: const TimeOfDay(hour: 18, minute: 45), // 06:45 PM
-        isha: const TimeOfDay(hour: 20, minute: 0),     // 08:00 PM
+        isha: const TimeOfDay(hour: 20, minute: 0), // 08:00 PM
         timezone: 'Asia/Dhaka',
         methodName: 'Muslim World League',
       );
     });
 
-    test('resolveWindows returns exactly the configured windows in correct order', () {
-      final windowsWithoutTomorrow = resolver.resolveWindows(mockTimes);
-      expect(windowsWithoutTomorrow, hasLength(11));
-      expect(windowsWithoutTomorrow[2].type, PrayerWindowType.fajr);
+    test(
+      'resolveWindows returns exactly the configured windows in correct order',
+      () {
+        final windowsWithoutTomorrow = resolver.resolveWindows(mockTimes);
+        expect(windowsWithoutTomorrow, hasLength(11));
+        expect(windowsWithoutTomorrow[2].type, PrayerWindowType.fajr);
 
-      final tomorrowTimes = DailyPrayerTimes(
-        date: testDate.add(const Duration(days: 1)),
-        fajr: const TimeOfDay(hour: 3, minute: 45),
-        sunrise: const TimeOfDay(hour: 5, minute: 10),
-        dhuhr: const TimeOfDay(hour: 12, minute: 1),
-        asr: const TimeOfDay(hour: 15, minute: 31),
-        maghrib: const TimeOfDay(hour: 18, minute: 46),
-        isha: const TimeOfDay(hour: 20, minute: 5),
-        timezone: 'Asia/Dhaka',
-        methodName: 'Muslim World League',
-      );
-      final windowsWithTomorrow = resolver.resolveWindows(mockTimes, tomorrowTimes);
-      expect(windowsWithTomorrow, hasLength(13));
-      expect(windowsWithTomorrow[2].type, PrayerWindowType.fajr);
-      expect(windowsWithTomorrow[3].type, PrayerWindowType.forbiddenSunrise);
-      expect(windowsWithTomorrow[4].type, PrayerWindowType.ishraq);
-      expect(windowsWithTomorrow[5].type, PrayerWindowType.chasht);
-      expect(windowsWithTomorrow[6].type, PrayerWindowType.forbiddenZawal);
-      expect(windowsWithTomorrow[7].type, PrayerWindowType.dhuhr);
-      expect(windowsWithTomorrow[8].type, PrayerWindowType.asr);
-      expect(windowsWithTomorrow[9].type, PrayerWindowType.forbiddenSunset);
-      expect(windowsWithTomorrow[10].type, PrayerWindowType.maghrib);
-      expect(windowsWithTomorrow[11].type, PrayerWindowType.isha);
-    });
+        final tomorrowTimes = DailyPrayerTimes(
+          date: testDate.add(const Duration(days: 1)),
+          fajr: const TimeOfDay(hour: 3, minute: 45),
+          sunrise: const TimeOfDay(hour: 5, minute: 10),
+          dhuhr: const TimeOfDay(hour: 12, minute: 1),
+          asr: const TimeOfDay(hour: 15, minute: 31),
+          maghrib: const TimeOfDay(hour: 18, minute: 46),
+          isha: const TimeOfDay(hour: 20, minute: 5),
+          timezone: 'Asia/Dhaka',
+          methodName: 'Muslim World League',
+        );
+        final windowsWithTomorrow = resolver.resolveWindows(
+          mockTimes,
+          tomorrowTimes,
+        );
+        expect(windowsWithTomorrow, hasLength(13));
+        expect(windowsWithTomorrow[2].type, PrayerWindowType.fajr);
+        expect(windowsWithTomorrow[3].type, PrayerWindowType.forbiddenSunrise);
+        expect(windowsWithTomorrow[4].type, PrayerWindowType.ishraq);
+        expect(windowsWithTomorrow[5].type, PrayerWindowType.chasht);
+        expect(windowsWithTomorrow[6].type, PrayerWindowType.forbiddenZawal);
+        expect(windowsWithTomorrow[7].type, PrayerWindowType.dhuhr);
+        expect(windowsWithTomorrow[8].type, PrayerWindowType.asr);
+        expect(windowsWithTomorrow[9].type, PrayerWindowType.forbiddenSunset);
+        expect(windowsWithTomorrow[10].type, PrayerWindowType.maghrib);
+        expect(windowsWithTomorrow[11].type, PrayerWindowType.isha);
+      },
+    );
 
     test('resolveCurrentWindow correctly resolves Fajr window', () {
       final timeDuringFajr = DateTime(2026, 5, 21, 4, 30);
@@ -63,19 +69,40 @@ void main() {
       expect(current.isForbidden, isFalse);
     });
 
-    test('resolveCurrentWindow correctly resolves Forbidden Sunrise window', () {
-      final timeDuringSunrise = DateTime(2026, 5, 21, 5, 20); // sunrise is 5:15, window goes to 5:30
-      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringSunrise);
+    test(
+      'resolveCurrentWindow correctly resolves Forbidden Sunrise window',
+      () {
+        final timeDuringSunrise = DateTime(
+          2026,
+          5,
+          21,
+          5,
+          20,
+        ); // sunrise is 5:15, window goes to 5:30
+        final current = resolver.resolveCurrentWindow(
+          mockTimes,
+          timeDuringSunrise,
+        );
 
-      expect(current, isNotNull);
-      expect(current!.type, PrayerWindowType.forbiddenSunrise);
-      expect(current.isFard, isFalse);
-      expect(current.isForbidden, isTrue);
-    });
+        expect(current, isNotNull);
+        expect(current!.type, PrayerWindowType.forbiddenSunrise);
+        expect(current.isFard, isFalse);
+        expect(current.isForbidden, isTrue);
+      },
+    );
 
     test('resolveCurrentWindow correctly resolves Ishraq window', () {
-      final timeDuringIshraq = DateTime(2026, 5, 21, 5, 40); // sunrise 5:15, forbidden end 5:30, ishraq end 6:00
-      final current = resolver.resolveCurrentWindow(mockTimes, timeDuringIshraq);
+      final timeDuringIshraq = DateTime(
+        2026,
+        5,
+        21,
+        5,
+        40,
+      ); // sunrise 5:15, forbidden end 5:30, ishraq end 6:00
+      final current = resolver.resolveCurrentWindow(
+        mockTimes,
+        timeDuringIshraq,
+      );
 
       expect(current, isNotNull);
       expect(current!.type, PrayerWindowType.ishraq);
@@ -125,7 +152,11 @@ void main() {
         timezone: 'Asia/Dhaka',
         methodName: 'Muslim World League',
       );
-      final nextFardTomorrow = resolver.resolveNextFard(mockTimes, timeAfterIsha, tomorrowTimes);
+      final nextFardTomorrow = resolver.resolveNextFard(
+        mockTimes,
+        timeAfterIsha,
+        tomorrowTimes,
+      );
       expect(nextFardTomorrow, isNotNull);
       expect(nextFardTomorrow!.type, PrayerWindowType.fajr);
       expect(nextFardTomorrow.startTime.day, 22); // Next day
@@ -139,38 +170,55 @@ void main() {
       expect(current, isNull);
     });
 
-    test('resolveForbiddenWindows returns correct forbidden windows in record', () {
-      final (:sunrise, :zawal, :sunset) = resolver.resolveForbiddenWindows(mockTimes);
-      expect(sunrise.type, PrayerWindowType.forbiddenSunrise);
-      expect(zawal.type, PrayerWindowType.forbiddenZawal);
-      expect(sunset.type, PrayerWindowType.forbiddenSunset);
-    });
+    test(
+      'resolveForbiddenWindows returns correct forbidden windows in record',
+      () {
+        final (:sunrise, :zawal, :sunset) = resolver.resolveForbiddenWindows(
+          mockTimes,
+        );
+        expect(sunrise.type, PrayerWindowType.forbiddenSunrise);
+        expect(zawal.type, PrayerWindowType.forbiddenZawal);
+        expect(sunset.type, PrayerWindowType.forbiddenSunset);
+      },
+    );
 
-    test('resolveNextFard and Tahajjud resolves using actual tomorrowTimes if provided', () {
-      final tomorrowTimes = DailyPrayerTimes(
-        date: testDate.add(const Duration(days: 1)),
-        fajr: const TimeOfDay(hour: 3, minute: 45),     // 03:45 AM tomorrow (different from today's 04:00 AM)
-        sunrise: const TimeOfDay(hour: 5, minute: 10),  // 05:10 AM tomorrow
-        dhuhr: const TimeOfDay(hour: 12, minute: 1),
-        asr: const TimeOfDay(hour: 15, minute: 31),
-        maghrib: const TimeOfDay(hour: 18, minute: 46),
-        isha: const TimeOfDay(hour: 20, minute: 5),
-        timezone: 'Asia/Dhaka',
-        methodName: 'Muslim World League',
-      );
+    test(
+      'resolveNextFard and Tahajjud resolves using actual tomorrowTimes if provided',
+      () {
+        final tomorrowTimes = DailyPrayerTimes(
+          date: testDate.add(const Duration(days: 1)),
+          fajr: const TimeOfDay(
+            hour: 3,
+            minute: 45,
+          ), // 03:45 AM tomorrow (different from today's 04:00 AM)
+          sunrise: const TimeOfDay(hour: 5, minute: 10), // 05:10 AM tomorrow
+          dhuhr: const TimeOfDay(hour: 12, minute: 1),
+          asr: const TimeOfDay(hour: 15, minute: 31),
+          maghrib: const TimeOfDay(hour: 18, minute: 46),
+          isha: const TimeOfDay(hour: 20, minute: 5),
+          timezone: 'Asia/Dhaka',
+          methodName: 'Muslim World League',
+        );
 
-      // 1. After Isha, next fard should be tomorrow's Fajr at 03:45 AM
-      final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
-      final nextFard = resolver.resolveNextFard(mockTimes, timeAfterIsha, tomorrowTimes);
-      expect(nextFard, isNotNull);
-      expect(nextFard!.type, PrayerWindowType.fajr);
-      expect(nextFard.startTime, DateTime(2026, 5, 22, 3, 45));
-      expect(nextFard.endTime, DateTime(2026, 5, 22, 5, 10));
+        // 1. After Isha, next fard should be tomorrow's Fajr at 03:45 AM
+        final timeAfterIsha = DateTime(2026, 5, 21, 21, 0);
+        final nextFard = resolver.resolveNextFard(
+          mockTimes,
+          timeAfterIsha,
+          tomorrowTimes,
+        );
+        expect(nextFard, isNotNull);
+        expect(nextFard!.type, PrayerWindowType.fajr);
+        expect(nextFard.startTime, DateTime(2026, 5, 22, 3, 45));
+        expect(nextFard.endTime, DateTime(2026, 5, 22, 5, 10));
 
-      // 2. Tahajjud window (after Isha today) should calculate its end time based on tomorrow's Fajr
-      final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
-      final tahajjudBestToday = windows.lastWhere((w) => w.type == PrayerWindowType.tahajjudBest);
-      expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
-    });
+        // 2. Tahajjud window (after Isha today) should calculate its end time based on tomorrow's Fajr
+        final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
+        final tahajjudBestToday = windows.lastWhere(
+          (w) => w.type == PrayerWindowType.tahajjudBest,
+        );
+        expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
+      },
+    );
   });
 }

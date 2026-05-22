@@ -22,9 +22,7 @@ final dailyAmalItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
 final dailyAmalLogsProvider = StreamProvider<List<DailyAmalLog>>((ref) {
   ref.watch(dailyAmalBootstrapProvider);
   final date = ref.watch(selectedDailyAmalDateProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchDailyAmalLogsForDate(date);
+  return ref.watch(trackerRepositoryProvider).watchDailyAmalLogsForDate(date);
 });
 
 final dailyAmalScreenCategoriesProvider = StreamProvider<List<TrackerCategory>>(

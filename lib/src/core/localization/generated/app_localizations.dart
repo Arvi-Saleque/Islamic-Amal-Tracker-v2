@@ -1188,6 +1188,60 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get category;
 
+  /// No description provided for @categoryMiswak.
+  ///
+  /// In en, this message translates to:
+  /// **'Miswak'**
+  String get categoryMiswak;
+
+  /// No description provided for @categoryNaflPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Nafl Prayer'**
+  String get categoryNaflPrayer;
+
+  /// No description provided for @categoryQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran'**
+  String get categoryQuran;
+
+  /// No description provided for @categoryDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get categoryDua;
+
+  /// No description provided for @categoryMasnunAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Masnun Amal'**
+  String get categoryMasnunAmal;
+
+  /// No description provided for @categoryCharity.
+  ///
+  /// In en, this message translates to:
+  /// **'Charity'**
+  String get categoryCharity;
+
+  /// No description provided for @categoryParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents'**
+  String get categoryParents;
+
+  /// No description provided for @categoryGoodCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Character'**
+  String get categoryGoodCharacter;
+
+  /// No description provided for @categoryCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get categoryCustom;
+
   /// No description provided for @manageCategories.
   ///
   /// In en, this message translates to:
@@ -1433,6 +1487,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen to Quran recitation'**
   String get presetListenQuranRecitation;
+
+  /// No description provided for @presetBeginnerDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner Dhikr'**
+  String get presetBeginnerDhikr;
+
+  /// No description provided for @presetBeginnerDhikrDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple daily dhikr counter for SubhanAllah, Alhamdulillah, Allahu Akbar.'**
+  String get presetBeginnerDhikrDescription;
+
+  /// No description provided for @presetSubhanAllah.
+  ///
+  /// In en, this message translates to:
+  /// **'SubhanAllah'**
+  String get presetSubhanAllah;
+
+  /// No description provided for @presetAlhamdulillah.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah'**
+  String get presetAlhamdulillah;
+
+  /// No description provided for @presetAllahuAkbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Allahu Akbar'**
+  String get presetAllahuAkbar;
+
+  /// No description provided for @presetCategoryPraise.
+  ///
+  /// In en, this message translates to:
+  /// **'Praise'**
+  String get presetCategoryPraise;
+
+  /// No description provided for @presetDuroodShareef.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood Shareef'**
+  String get presetDuroodShareef;
+
+  /// No description provided for @presetAstaghfirullah.
+  ///
+  /// In en, this message translates to:
+  /// **'Astaghfirullah'**
+  String get presetAstaghfirullah;
+
+  /// No description provided for @presetCategorySeekingForgiveness.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeking Forgiveness'**
+  String get presetCategorySeekingForgiveness;
+
+  /// No description provided for @presetMorningEveningDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning & Evening Dhikr'**
+  String get presetMorningEveningDhikr;
+
+  /// No description provided for @presetMorningEveningDhikrDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential daily remembrance.'**
+  String get presetMorningEveningDhikrDescription;
 
   /// No description provided for @categoryProgressValue.
   ///
@@ -1973,6 +2093,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a dhikr with a target count, then count it from here every day.'**
   String get addFirstDhikr;
+
+  /// No description provided for @startFirstRemembrance.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your first remembrance'**
+  String get startFirstRemembrance;
+
+  /// No description provided for @addDhikrTargetBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Dhikr target and begin with a calm heart.'**
+  String get addDhikrTargetBegin;
+
+  /// No description provided for @addFirstDhikrButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add First Dhikr'**
+  String get addFirstDhikrButton;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progress;
+
+  /// No description provided for @dhikrCategoryTasbih.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih'**
+  String get dhikrCategoryTasbih;
+
+  /// No description provided for @dhikrCategoryIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Istighfar'**
+  String get dhikrCategoryIstighfar;
+
+  /// No description provided for @dhikrCategoryDurood.
+  ///
+  /// In en, this message translates to:
+  /// **'Durood'**
+  String get dhikrCategoryDurood;
+
+  /// No description provided for @dhikrCategoryMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Dhikr'**
+  String get dhikrCategoryMorning;
+
+  /// No description provided for @dhikrCategoryEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Dhikr'**
+  String get dhikrCategoryEvening;
 
   /// No description provided for @removeDhikrTitle.
   ///

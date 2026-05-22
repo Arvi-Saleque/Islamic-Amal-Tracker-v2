@@ -5,11 +5,9 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/prayer_location_controller.dart';
 import 'prayer_helpers.dart';
+
 class PrayerScreenHeader extends ConsumerWidget {
-  const PrayerScreenHeader({
-    required this.selectedDate,
-    super.key,
-  });
+  const PrayerScreenHeader({required this.selectedDate, super.key});
 
   final DateTime selectedDate;
 
@@ -44,7 +42,11 @@ class PrayerScreenHeader extends ConsumerWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       tokens.cardBackground,
-                      Color.lerp(tokens.cardBackground, tokens.primaryAccent, 0.06)!,
+                      Color.lerp(
+                        tokens.cardBackground,
+                        tokens.primaryAccent,
+                        0.06,
+                      )!,
                     ],
                   ),
                 ),
@@ -95,9 +97,7 @@ class PrayerScreenHeader extends ConsumerWidget {
                     width: 60,
                     height: 60,
                     child: CustomPaint(
-                      painter: _MosquePainter(
-                        color: tokens.primaryAccent,
-                      ),
+                      painter: _MosquePainter(color: tokens.primaryAccent),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md + 2),
@@ -145,11 +145,15 @@ class PrayerScreenHeader extends ConsumerWidget {
                       );
 
                       try {
-                        await ref.read(prayerLocationControllerProvider.notifier).fetchLocation();
+                        await ref
+                            .read(prayerLocationControllerProvider.notifier)
+                            .fetchLocation();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(l10n.prayerLocationUpdatedSuccessfully),
+                              content: Text(
+                                l10n.prayerLocationUpdatedSuccessfully,
+                              ),
                               backgroundColor: tokens.successColor,
                             ),
                           );
@@ -169,11 +173,15 @@ class PrayerScreenHeader extends ConsumerWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                        color: isDark
+                            ? tokens.cardBackgroundSoft
+                            : tokens.cardBackground,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.06),
+                            color: tokens.shadowColor.withValues(
+                              alpha: isDark ? 0.15 : 0.06,
+                            ),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -239,14 +247,20 @@ class _MosquePainter extends CustomPainter {
 
     domePath.moveTo(centerX - domeWidth * 0.5, domeBottomY);
     domePath.cubicTo(
-      centerX - domeWidth * 0.62, domeBottomY - domeHeight * 0.4,
-      centerX - domeWidth * 0.3, domeBottomY - domeHeight * 0.95,
-      centerX, domeTopY,
+      centerX - domeWidth * 0.62,
+      domeBottomY - domeHeight * 0.4,
+      centerX - domeWidth * 0.3,
+      domeBottomY - domeHeight * 0.95,
+      centerX,
+      domeTopY,
     );
     domePath.cubicTo(
-      centerX + domeWidth * 0.3, domeBottomY - domeHeight * 0.95,
-      centerX + domeWidth * 0.62, domeBottomY - domeHeight * 0.4,
-      centerX + domeWidth * 0.5, domeBottomY,
+      centerX + domeWidth * 0.3,
+      domeBottomY - domeHeight * 0.95,
+      centerX + domeWidth * 0.62,
+      domeBottomY - domeHeight * 0.4,
+      centerX + domeWidth * 0.5,
+      domeBottomY,
     );
     domePath.close();
     canvas.drawPath(domePath, paint);
@@ -256,8 +270,18 @@ class _MosquePainter extends CustomPainter {
     final moonR = h * 0.04;
     final moonPath = Path();
     moonPath.moveTo(centerX, moonCenterY - moonR);
-    moonPath.quadraticBezierTo(centerX - moonR * 1.5, moonCenterY, centerX, moonCenterY + moonR);
-    moonPath.quadraticBezierTo(centerX - moonR * 0.6, moonCenterY, centerX, moonCenterY - moonR);
+    moonPath.quadraticBezierTo(
+      centerX - moonR * 1.5,
+      moonCenterY,
+      centerX,
+      moonCenterY + moonR,
+    );
+    moonPath.quadraticBezierTo(
+      centerX - moonR * 0.6,
+      moonCenterY,
+      centerX,
+      moonCenterY - moonR,
+    );
     canvas.drawPath(moonPath, paint);
 
     // Star above crescent
@@ -288,14 +312,20 @@ class _MosquePainter extends CustomPainter {
       final mdTop = mdBot - h * 0.08;
       minDomePath.moveTo(x - minW * 0.5, mdBot);
       minDomePath.cubicTo(
-        x - minW * 0.6, mdBot - h * 0.04,
-        x - minW * 0.3, mdTop,
-        x, mdTop,
+        x - minW * 0.6,
+        mdBot - h * 0.04,
+        x - minW * 0.3,
+        mdTop,
+        x,
+        mdTop,
       );
       minDomePath.cubicTo(
-        x + minW * 0.3, mdTop,
-        x + minW * 0.6, mdBot - h * 0.04,
-        x + minW * 0.5, mdBot,
+        x + minW * 0.3,
+        mdTop,
+        x + minW * 0.6,
+        mdBot - h * 0.04,
+        x + minW * 0.5,
+        mdBot,
       );
       minDomePath.close();
       canvas.drawPath(minDomePath, paint);
@@ -332,22 +362,30 @@ class _MosquePainter extends CustomPainter {
     final bookPath = Path();
     bookPath.moveTo(centerX, bookCenterY + bookH * 0.05);
     bookPath.quadraticBezierTo(
-      centerX - bookW * 0.22, bookCenterY - bookH * 0.25,
-      centerX - bookW * 0.45, bookCenterY - bookH * 0.05,
+      centerX - bookW * 0.22,
+      bookCenterY - bookH * 0.25,
+      centerX - bookW * 0.45,
+      bookCenterY - bookH * 0.05,
     );
     bookPath.lineTo(centerX - bookW * 0.45, bookCenterY + bookH * 0.15);
     bookPath.quadraticBezierTo(
-      centerX - bookW * 0.22, bookCenterY - bookH * 0.05,
-      centerX, bookCenterY + bookH * 0.25,
+      centerX - bookW * 0.22,
+      bookCenterY - bookH * 0.05,
+      centerX,
+      bookCenterY + bookH * 0.25,
     );
     bookPath.quadraticBezierTo(
-      centerX + bookW * 0.22, bookCenterY - bookH * 0.05,
-      centerX + bookW * 0.45, bookCenterY + bookH * 0.15,
+      centerX + bookW * 0.22,
+      bookCenterY - bookH * 0.05,
+      centerX + bookW * 0.45,
+      bookCenterY + bookH * 0.15,
     );
     bookPath.lineTo(centerX + bookW * 0.45, bookCenterY - bookH * 0.05);
     bookPath.quadraticBezierTo(
-      centerX + bookW * 0.22, bookCenterY - bookH * 0.25,
-      centerX, bookCenterY + bookH * 0.05,
+      centerX + bookW * 0.22,
+      bookCenterY - bookH * 0.25,
+      centerX,
+      bookCenterY + bookH * 0.05,
     );
     bookPath.close();
     canvas.drawPath(bookPath, paint);

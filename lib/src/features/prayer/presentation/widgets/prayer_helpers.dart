@@ -184,7 +184,7 @@ String? effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
   if (logs.isEmpty) {
     return null;
   }
-  
+
   if (selectedLogId == '_closed_') {
     return '_closed_';
   }
@@ -204,15 +204,16 @@ String? effectiveExpandedId(List<PrayerLog> logs, String? selectedLogId) {
 
 String getLocalizedError(BuildContext context, Object error) {
   final l10n = AppLocalizations.of(context);
-  
+
   if (error is PrayerSettingsException) {
     return PrayerSettingsLocalizer.errorLabel(context, error.type);
   }
-  
+
   if (error is PrayerLocationException) {
     switch (error.error) {
       case PrayerLocationError.locationServicesDisabled:
-        return l10n.prayerTimesNotConfiguredSubtitle; // or something about GPS disabled
+        return l10n
+            .prayerTimesNotConfiguredSubtitle; // or something about GPS disabled
       case PrayerLocationError.permissionDenied:
       case PrayerLocationError.permissionDeniedForever:
         return l10n.prayerTimesErrorGeneric; // fallback
@@ -220,14 +221,14 @@ String getLocalizedError(BuildContext context, Object error) {
         return l10n.homePrayerTimesNoInternetSubtitle; // fallback for timeout
     }
   }
-  
+
   if (error is PrayerTimeException) {
     return l10n.prayerTimesErrorGeneric;
   }
-  
+
   if (error is SocketException) {
     return l10n.homePrayerTimesNoInternetSubtitle;
   }
-  
+
   return l10n.prayerTimesErrorGeneric;
 }

@@ -97,7 +97,8 @@ class _PrayerTimeSettingsPanelState
           },
         );
       },
-      error: (error, _) => PrayerSettingsErrorCard(message: getLocalizedError(context, error)),
+      error: (error, _) =>
+          PrayerSettingsErrorCard(message: getLocalizedError(context, error)),
       loading: () => const PrayerSettingsLoadingCard(),
     );
   }
@@ -151,9 +152,7 @@ class _PrayerTimeSettingsPanelState
 
     try {
       final newSettings = _formController.toSettings();
-      await ref
-          .read(prayerSettingsSaverProvider)
-          .saveSettings(newSettings);
+      await ref.read(prayerSettingsSaverProvider).saveSettings(newSettings);
 
       // Force-reschedule so that existing prayer-relative notifications
       // are cancelled and rescheduled with the updated prayer times.
@@ -189,9 +188,9 @@ class _PrayerTimeSettingsPanelState
         } else {
           warningStr = AppLocalizations.of(context).locationError;
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(warningStr)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(warningStr)));
       }
     } finally {
       if (mounted) {

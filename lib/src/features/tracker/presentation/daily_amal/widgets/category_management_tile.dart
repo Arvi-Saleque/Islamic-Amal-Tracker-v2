@@ -6,6 +6,7 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../data/tracker_repository.dart';
+import '../utils/daily_amal_l10n_helper.dart';
 import '../models/daily_amal_item_action.dart';
 import '../sheets/add_edit_daily_amal_category_sheet.dart';
 import 'timeline_amal_item.dart';
@@ -26,7 +27,7 @@ class CategoryManagementTile extends ConsumerWidget {
         accent: tokens.amal,
         size: AppIconSizes.badge,
       ),
-      title: category.name,
+      title: DailyAmalL10nHelper.localizeCategoryName(context, category.name),
       subtitle: category.isDefault ? l10n.defaultCategory : null,
       accent: tokens.amal,
       trailing: PopupMenuButton<DailyAmalItemAction>(
@@ -38,6 +39,7 @@ class CategoryManagementTile extends ConsumerWidget {
                 context: context,
                 isScrollControlled: true,
                 useSafeArea: true,
+                useRootNavigator: true,
                 builder: (context) =>
                     AddEditDailyAmalCategorySheet(category: category),
               );
@@ -45,7 +47,12 @@ class CategoryManagementTile extends ConsumerWidget {
               final confirmed = await _showConfirmDialog(
                 context: context,
                 title: l10n.archiveCategoryTitle,
-                message: l10n.archiveCategoryMessage(category.name),
+                message: l10n.archiveCategoryMessage(
+                  DailyAmalL10nHelper.localizeCategoryName(
+                    context,
+                    category.name,
+                  ),
+                ),
               );
               if (confirmed) {
                 await ref

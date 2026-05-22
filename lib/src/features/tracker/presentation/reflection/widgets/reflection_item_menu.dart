@@ -34,6 +34,7 @@ class ReflectionItemMenu extends StatelessWidget {
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
+              useRootNavigator: true,
               builder: (context) => AddEditReflectionSheet(item: item),
             );
           case ReflectionItemAction.reminder:

@@ -42,7 +42,11 @@ class DailyAmalScreenHeader extends ConsumerWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       tokens.cardBackground,
-                      Color.lerp(tokens.cardBackground, tokens.amalAccent, 0.06)!,
+                      Color.lerp(
+                        tokens.cardBackground,
+                        tokens.amalAccent,
+                        0.06,
+                      )!,
                     ],
                   ),
                 ),
@@ -114,7 +118,6 @@ class DailyAmalScreenHeader extends ConsumerWidget {
                           style: textTheme.headlineMedium?.copyWith(
                             color: tokens.textPrimary,
                             fontWeight: FontWeight.w900,
-                            fontFamily: 'serif',
                             fontSize: 26,
                             height: 1.1,
                           ),
@@ -140,11 +143,15 @@ class DailyAmalScreenHeader extends ConsumerWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDark ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                        color: isDark
+                            ? tokens.cardBackgroundSoft
+                            : tokens.cardBackground,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: tokens.shadowColor.withValues(alpha: isDark ? 0.15 : 0.06),
+                            color: tokens.shadowColor.withValues(
+                              alpha: isDark ? 0.15 : 0.06,
+                            ),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -185,6 +192,7 @@ class DailyAmalScreenHeader extends ConsumerWidget {
     final selection = await showModalBottomSheet<DailyAmalHeaderAction>(
       context: context,
       showDragHandle: true,
+      useRootNavigator: true,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

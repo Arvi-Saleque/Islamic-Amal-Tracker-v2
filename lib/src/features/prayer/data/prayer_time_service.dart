@@ -12,53 +12,57 @@ final prayerTimeServiceProvider = Provider<PrayerTimeService>((ref) {
   return PrayerTimeService();
 });
 
-final prayerTimesProvider = FutureProvider.family<PrayerTimesLoadResult?, DateTime>((
-  ref,
-  date,
-) async {
-  final settings = await ref.watch(prayerTimeSettingsProvider.future);
-  if (!settings.hasLocation) {
-    return null;
-  }
-
-  final cache = ref.watch(prayerTimeCacheRepositoryProvider);
-
-  // a) Return today’s cached prayer time immediately if available
-  final cached = await cache.getCachedPrayerTime(
-    date: date,
-    settings: settings,
-  );
-  if (cached != null) {
-    bool isOffline = false;
-    try {
-      final result = await InternetAddress.lookup('api.aladhan.com');
-      if (result.isEmpty || result[0].rawAddress.isEmpty) {
-        isOffline = true;
+final prayerTimesProvider =
+    FutureProvider.family<PrayerTimesLoadResult?, DateTime>((ref, date) async {
+      final settings = await ref.watch(prayerTimeSettingsProvider.future);
+      if (!settings.hasLocation) {
+        return null;
       }
-    } on SocketException catch (_) {
-      isOffline = true;
-    }
-    
-    return PrayerTimesLoadResult(
-      times: cached,
-      source: PrayerTimesSource.cache,
-      isOfflineFallback: isOffline,
-    );
-  }
 
-  // b) Try to refresh from API if internet is available
-  try {
-    final service = ref.read(prayerTimeServiceProvider);
-    final fetched = await service.fetchPrayerTimes(date: date, settings: settings);
+      final cache = ref.watch(prayerTimeCacheRepositoryProvider);
 
-    // c) Save refreshed result to cache
-    await cache.savePrayerTimes([fetched], settings);
-    return PrayerTimesLoadResult(times: fetched, source: PrayerTimesSource.api);
-  } catch (e) {
-    // d) If no cache and API fails, return proper error state (throw)
-    rethrow;
-  }
-});
+      // a) Return today’s cached prayer time immediately if available
+      final cached = await cache.getCachedPrayerTime(
+        date: date,
+        settings: settings,
+      );
+      if (cached != null) {
+        bool isOffline = false;
+        try {
+          final result = await InternetAddress.lookup('api.aladhan.com');
+          if (result.isEmpty || result[0].rawAddress.isEmpty) {
+            isOffline = true;
+          }
+        } on SocketException catch (_) {
+          isOffline = true;
+        }
+
+        return PrayerTimesLoadResult(
+          times: cached,
+          source: PrayerTimesSource.cache,
+          isOfflineFallback: isOffline,
+        );
+      }
+
+      // b) Try to refresh from API if internet is available
+      try {
+        final service = ref.read(prayerTimeServiceProvider);
+        final fetched = await service.fetchPrayerTimes(
+          date: date,
+          settings: settings,
+        );
+
+        // c) Save refreshed result to cache
+        await cache.savePrayerTimes([fetched], settings);
+        return PrayerTimesLoadResult(
+          times: fetched,
+          source: PrayerTimesSource.api,
+        );
+      } catch (e) {
+        // d) If no cache and API fails, return proper error state (throw)
+        rethrow;
+      }
+    });
 
 class PrayerTimeService {
   PrayerTimeService({HttpClient? client}) : _client = client ?? HttpClient();
@@ -154,7 +158,9 @@ List<DailyPrayerTimes> parseAladhanCalendar(String body) {
 
   final data = decoded['data'];
   if (data is! List) {
-    throw const PrayerTimeException('Prayer calendar response had no data list.');
+    throw const PrayerTimeException(
+      'Prayer calendar response had no data list.',
+    );
   }
 
   final list = <DailyPrayerTimes>[];
@@ -166,7 +172,10 @@ List<DailyPrayerTimes> parseAladhanCalendar(String body) {
   return list;
 }
 
-DailyPrayerTimes parseAladhanDayData(Map<String, Object?> dayData, DateTime fallbackDate) {
+DailyPrayerTimes parseAladhanDayData(
+  Map<String, Object?> dayData,
+  DateTime fallbackDate,
+) {
   final timings = dayData['timings'];
   if (timings is! Map<String, Object?>) {
     throw const PrayerTimeException('Prayer time response had no timings.');

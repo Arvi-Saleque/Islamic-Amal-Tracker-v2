@@ -34,6 +34,7 @@ class ReadingItemMenu extends StatelessWidget {
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
+              useRootNavigator: true,
               builder: (context) => AddEditReadingSheet(item: item),
             );
           case ReadingItemAction.reminder:

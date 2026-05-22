@@ -630,6 +630,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'Category';
 
   @override
+  String get categoryMiswak => 'Miswak';
+
+  @override
+  String get categoryNaflPrayer => 'Nafl Prayer';
+
+  @override
+  String get categoryQuran => 'Quran';
+
+  @override
+  String get categoryDua => 'Dua';
+
+  @override
+  String get categoryMasnunAmal => 'Masnun Amal';
+
+  @override
+  String get categoryCharity => 'Charity';
+
+  @override
+  String get categoryParents => 'Parents';
+
+  @override
+  String get categoryGoodCharacter => 'Good Character';
+
+  @override
+  String get categoryCustom => 'Custom';
+
+  @override
   String get manageCategories => 'Manage categories';
 
   @override
@@ -758,6 +785,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get presetListenQuranRecitation => 'Listen to Quran recitation';
+
+  @override
+  String get presetBeginnerDhikr => 'Beginner Dhikr';
+
+  @override
+  String get presetBeginnerDhikrDescription =>
+      'A simple daily dhikr counter for SubhanAllah, Alhamdulillah, Allahu Akbar.';
+
+  @override
+  String get presetSubhanAllah => 'SubhanAllah';
+
+  @override
+  String get presetAlhamdulillah => 'Alhamdulillah';
+
+  @override
+  String get presetAllahuAkbar => 'Allahu Akbar';
+
+  @override
+  String get presetCategoryPraise => 'Praise';
+
+  @override
+  String get presetDuroodShareef => 'Durood Shareef';
+
+  @override
+  String get presetAstaghfirullah => 'Astaghfirullah';
+
+  @override
+  String get presetCategorySeekingForgiveness => 'Seeking Forgiveness';
+
+  @override
+  String get presetMorningEveningDhikr => 'Morning & Evening Dhikr';
+
+  @override
+  String get presetMorningEveningDhikrDescription =>
+      'Essential daily remembrance.';
 
   @override
   String categoryProgressValue(int completed, int total, int percent) {
@@ -1052,6 +1114,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addFirstDhikr =>
       'Add a dhikr with a target count, then count it from here every day.';
+
+  @override
+  String get startFirstRemembrance => 'Start your first remembrance';
+
+  @override
+  String get addDhikrTargetBegin =>
+      'Add a Dhikr target and begin with a calm heart.';
+
+  @override
+  String get addFirstDhikrButton => 'Add First Dhikr';
+
+  @override
+  String get progress => 'Progress';
+
+  @override
+  String get dhikrCategoryTasbih => 'Tasbih';
+
+  @override
+  String get dhikrCategoryIstighfar => 'Istighfar';
+
+  @override
+  String get dhikrCategoryDurood => 'Durood';
+
+  @override
+  String get dhikrCategoryMorning => 'Morning Dhikr';
+
+  @override
+  String get dhikrCategoryEvening => 'Evening Dhikr';
 
   @override
   String get removeDhikrTitle => 'Remove dhikr?';

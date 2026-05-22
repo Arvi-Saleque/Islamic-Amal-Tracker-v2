@@ -153,4 +153,3 @@ class PrayerTimesLoadResult {
   final PrayerTimesSource source;
   final bool isOfflineFallback;
 }
-

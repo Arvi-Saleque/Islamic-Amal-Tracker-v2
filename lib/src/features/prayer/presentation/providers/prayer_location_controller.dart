@@ -7,8 +7,8 @@ import 'selected_prayer_date_controller.dart';
 
 final prayerLocationControllerProvider =
     NotifierProvider<PrayerLocationController, bool>(
-  PrayerLocationController.new,
-);
+      PrayerLocationController.new,
+    );
 
 class PrayerLocationController extends Notifier<bool> {
   @override

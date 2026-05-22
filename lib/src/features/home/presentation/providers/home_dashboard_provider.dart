@@ -1,5 +1,3 @@
-
-
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,7 +19,6 @@ import '../models/home_dashboard_data.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import 'home_date_provider.dart';
 
-
 import '../../../prayer/data/prayer_location_service.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
@@ -40,8 +37,8 @@ final hasAnyCachedTimesProvider = FutureProvider<bool>((ref) {
 
 final homePrayerHeroProvider =
     NotifierProvider<HomePrayerHeroNotifier, HomePrayerHeroState>(() {
-  return HomePrayerHeroNotifier();
-});
+      return HomePrayerHeroNotifier();
+    });
 
 class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   bool _isFetchingLocation = false;
@@ -212,8 +209,9 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
 
   Future<bool> _checkIsOffline() async {
     try {
-      final result = await InternetAddress.lookup('api.aladhan.com')
-          .timeout(const Duration(seconds: 2));
+      final result = await InternetAddress.lookup(
+        'api.aladhan.com',
+      ).timeout(const Duration(seconds: 2));
       return result.isEmpty || result.first.address.isEmpty;
     } catch (_) {
       return true;
@@ -263,7 +261,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
 
         final cache = ref.read(prayerTimeCacheRepositoryProvider);
         final today = ref.read(todayDateProvider);
-        
+
         final count = await cache.getFutureCachedDaysCount(
           fromDate: today.add(const Duration(days: 1)),
           settings: settings,
@@ -286,7 +284,7 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   ) async {
     final service = ref.read(prayerTimeServiceProvider);
     final cache = ref.read(prayerTimeCacheRepositoryProvider);
-    
+
     final monthsToFetch = <(int year, int month)>[];
     for (int i = 0; i <= 45; i++) {
       final day = baseDate.add(Duration(days: i));
@@ -323,8 +321,12 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     String? localeCode,
   ) {
     const resolver = PrayerWindowResolver();
-    
-    final currentWindow = resolver.resolveCurrentWindow(times, now, tomorrowTimes);
+
+    final currentWindow = resolver.resolveCurrentWindow(
+      times,
+      now,
+      tomorrowTimes,
+    );
     final nextFardWindow = resolver.resolveNextFard(times, now, tomorrowTimes);
 
     _checkOfflineState();
@@ -352,15 +354,20 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
   }
 }
 
-
 HomePrayerType? _mapToHomePrayerType(String name) {
   switch (name.toLowerCase()) {
-    case 'fajr': return HomePrayerType.fajr;
-    case 'dhuhr': return HomePrayerType.dhuhr;
-    case 'asr': return HomePrayerType.asr;
-    case 'maghrib': return HomePrayerType.maghrib;
-    case 'isha': return HomePrayerType.isha;
-    default: return null;
+    case 'fajr':
+      return HomePrayerType.fajr;
+    case 'dhuhr':
+      return HomePrayerType.dhuhr;
+    case 'asr':
+      return HomePrayerType.asr;
+    case 'maghrib':
+      return HomePrayerType.maghrib;
+    case 'isha':
+      return HomePrayerType.isha;
+    default:
+      return null;
   }
 }
 
@@ -370,7 +377,9 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
   var completed = 0;
 
   for (final log in sorted) {
-    final type = log.isJumuah ? HomePrayerType.jumuah : _mapToHomePrayerType(log.prayerName);
+    final type = log.isJumuah
+        ? HomePrayerType.jumuah
+        : _mapToHomePrayerType(log.prayerName);
     if (type == null) {
       continue;
     }
@@ -378,11 +387,9 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
     if (isPrayerCompleted(log)) {
       completed++;
     }
-    prayers.add(HomePrayerItem(
-      type: type,
-      status: status,
-      isJumuah: log.isJumuah,
-    ));
+    prayers.add(
+      HomePrayerItem(type: type, status: status, isJumuah: log.isJumuah),
+    );
   }
 
   return HomePrayerSummary(
@@ -391,8 +398,6 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
     prayers: prayers,
   );
 }
-
-
 
 // ─── Amal summary ─────────────────────────────────────────────────────────────
 
@@ -579,7 +584,6 @@ final homeOverallProgressProvider = Provider<AsyncValue<double>>((ref) {
   return (completed, total);
 }
 
-
 // ─── Streak (consecutive active days) ────────────────────────────────────────
 
 /// Returns the current streak count (consecutive days with any activity).
@@ -603,7 +607,9 @@ final yesterdayProgressProvider = FutureProvider<double>((ref) async {
   await ref.watch(statsSnapshotBackfillProvider.future);
   final repo = ref.watch(calendarStatsRepositoryProvider);
   final today = ref.watch(todayDateProvider);
-  final yesterday = AppDateUtils.dateOnly(today.subtract(const Duration(days: 1)));
+  final yesterday = AppDateUtils.dateOnly(
+    today.subtract(const Duration(days: 1)),
+  );
   try {
     final summary = await repo.loadDaySummary(yesterday);
     return summary.overallProgress;

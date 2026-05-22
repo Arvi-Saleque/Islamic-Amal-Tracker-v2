@@ -31,11 +31,15 @@ class PrayerLogCard extends ConsumerWidget {
     final goldColor = tokens.primaryAccent;
 
     // Warm, beautiful color palette matching the mockup
-    final cardBg = isExpanded ? tokens.cardBackgroundSoft : tokens.cardBackground;
+    final cardBg = isExpanded
+        ? tokens.cardBackgroundSoft
+        : tokens.cardBackground;
 
     final borderColor = isExpanded
         ? goldColor.withValues(alpha: 0.8)
-        : (isDark ? tokens.borderColor : tokens.mutedAccent.withValues(alpha: 0.4));
+        : (isDark
+              ? tokens.borderColor
+              : tokens.mutedAccent.withValues(alpha: 0.4));
 
     final radius = BorderRadius.circular(24);
 
@@ -55,7 +59,9 @@ class PrayerLogCard extends ConsumerWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.03),
+                color: tokens.shadowColor.withValues(
+                  alpha: isDark ? 0.2 : 0.03,
+                ),
                 blurRadius: isExpanded ? 20 : 12,
                 offset: Offset(0, isExpanded ? 10 : 6),
               ),
@@ -78,7 +84,8 @@ class PrayerLogCard extends ConsumerWidget {
                         timeOfDay: timeOfDay,
                         isExpanded: isExpanded,
                         status: fardStatus,
-                        onNotePressed: () => showPrayerNoteSheet(context, ref, log),
+                        onNotePressed: () =>
+                            showPrayerNoteSheet(context, ref, log),
                       ),
                       if (isExpanded) ...[
                         const SizedBox(height: AppSpacing.lg),

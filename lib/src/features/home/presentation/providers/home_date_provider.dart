@@ -6,7 +6,6 @@ import '../../../../shared/providers/minute_ticker_provider.dart';
 export '../../../../shared/providers/minute_ticker_provider.dart';
 import '../models/home_dashboard_data.dart';
 
-
 final todayDateProvider = Provider<DateTime>((ref) {
   final now = ref.watch(minuteTickerProvider);
   return AppDateUtils.dateOnly(now);

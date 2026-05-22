@@ -82,12 +82,11 @@ class PrayerTimeCaches extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {
-        date,
-        latitude,
-        longitude,
-        calculationMethod,
-        madhab,
-        highLatitudeRule,
-      };
+    date,
+    latitude,
+    longitude,
+    calculationMethod,
+    madhab,
+    highLatitudeRule,
+  };
 }
-

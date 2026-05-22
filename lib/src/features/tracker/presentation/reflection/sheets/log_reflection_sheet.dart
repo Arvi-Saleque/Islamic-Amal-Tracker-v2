@@ -160,6 +160,7 @@ Future<void> showReflectionLogSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    useRootNavigator: true,
     builder: (context) => LogReflectionSheet(date: date, item: item, log: log),
   );
 }
