@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
-import 'models/daily_amal_header_action.dart';
 import 'providers/selected_daily_amal_category_controller.dart';
 import 'sheets/add_daily_amal_sheet.dart';
-import 'sheets/daily_amal_preset_sheet.dart';
-import 'sheets/manage_daily_amal_categories_sheet.dart';
 import 'widgets/daily_amal_dashboard.dart';
+
+import 'providers/selected_daily_amal_date_controller.dart';
+import 'widgets/daily_amal_screen_header.dart';
+import 'widgets/daily_amal_date_switcher.dart';
 
 class DailyAmalScreen extends ConsumerWidget {
   const DailyAmalScreen({super.key});
@@ -21,31 +21,15 @@ class DailyAmalScreen extends ConsumerWidget {
     final logs = ref.watch(dailyAmalLogsProvider);
     final categories = ref.watch(dailyAmalScreenCategoriesProvider);
     final reminders = ref.watch(dailyAmalReminderRulesProvider);
+    final selectedDate = ref.watch(selectedDailyAmalDateProvider);
 
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final canPop = Navigator.of(context).canPop();
 
     return PremiumPageScaffold(
       children: [
-        PremiumScreenHeader(
-          title: l10n.amal,
-          subtitle: l10n.amalSubtitle,
-          icon: Icons.checklist_rounded,
-          accent: tokens.amalAccent,
-          leading: canPop
-              ? PremiumSquareIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                )
-              : null,
-          trailing: PremiumSquareIconButton(
-            icon: Icons.tune_rounded,
-            tooltip: l10n.manageCategories,
-            onPressed: () => _showHeaderMenu(context, ref),
-          ),
-        ),
+        const DailyAmalScreenHeader(),
+        const SizedBox(height: AppSpacing.lg),
+        DailyAmalDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),
         items.when(
           data: (dailyItems) {
@@ -82,55 +66,5 @@ class DailyAmalScreen extends ConsumerWidget {
       useSafeArea: true,
       builder: (context) => const AddDailyAmalSheet(),
     );
-  }
-
-  Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final categories =
-        ref
-            .read(dailyAmalScreenCategoriesProvider)
-            .whenOrNull(data: (value) => value) ??
-        const <TrackerCategory>[];
-    final items =
-        ref.read(dailyAmalItemsProvider).whenOrNull(data: (value) => value) ??
-        const <TrackerItem>[];
-
-    final selection = await showModalBottomSheet<DailyAmalHeaderAction>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.auto_awesome_rounded),
-              title: Text(l10n.addFromPresets),
-              onTap: () =>
-                  Navigator.of(context).pop(DailyAmalHeaderAction.presets),
-            ),
-            ListTile(
-              leading: const Icon(Icons.tune_rounded),
-              title: Text(l10n.manageCategories),
-              onTap: () => Navigator.of(
-                context,
-              ).pop(DailyAmalHeaderAction.manageCategories),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selection == null || !context.mounted) return;
-
-    switch (selection) {
-      case DailyAmalHeaderAction.presets:
-        await showDailyAmalPresetSheet(
-          context: context,
-          categories: categories,
-          existingItems: items,
-        );
-      case DailyAmalHeaderAction.manageCategories:
-        await showManageDailyAmalCategoriesSheet(context);
-    }
   }
 }

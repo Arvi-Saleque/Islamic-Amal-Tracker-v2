@@ -104,6 +104,7 @@ class DailyAmalDashboard extends ConsumerWidget {
                   logsByItemId[visibleItems[i].id]?.isCompleted ?? false,
               isFirst: i == 0,
               isLast: i == visibleItems.length - 1,
+              index: i,
               onEdit: () => _showEditItemSheet(context, visibleItems[i]),
               onReminder: () => _showReminderSheet(
                 context,

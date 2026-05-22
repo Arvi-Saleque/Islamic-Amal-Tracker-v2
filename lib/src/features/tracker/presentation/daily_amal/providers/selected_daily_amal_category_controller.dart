@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'selected_daily_amal_date_controller.dart';
+
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/database/database_provider.dart';
@@ -19,9 +21,10 @@ final dailyAmalItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
 
 final dailyAmalLogsProvider = StreamProvider<List<DailyAmalLog>>((ref) {
   ref.watch(dailyAmalBootstrapProvider);
+  final date = ref.watch(selectedDailyAmalDateProvider);
   return ref
       .watch(trackerRepositoryProvider)
-      .watchDailyAmalLogsForDate(DateTime.now());
+      .watchDailyAmalLogsForDate(date);
 });
 
 final dailyAmalScreenCategoriesProvider = StreamProvider<List<TrackerCategory>>(

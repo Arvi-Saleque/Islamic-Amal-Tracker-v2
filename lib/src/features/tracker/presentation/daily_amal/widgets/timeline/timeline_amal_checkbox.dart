@@ -20,17 +20,21 @@ class TimelineAmalCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final activeColor = tokens.amal;
+    final inactiveColor = tokens.outlineSubtle;
 
     return SizedBox(
       width: 36,
       child: Column(
         children: [
           Expanded(
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
               width: 2,
               color: isFirst
                   ? tokens.cardBackground.withValues(alpha: 0)
-                  : tokens.outlineSubtle,
+                  : (isCompleted ? activeColor : inactiveColor),
             ),
           ),
           PremiumTimelineCheck(
@@ -39,11 +43,13 @@ class TimelineAmalCheckbox extends StatelessWidget {
             accent: tokens.amal,
           ),
           Expanded(
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
               width: 2,
               color: isLast
                   ? tokens.cardBackground.withValues(alpha: 0)
-                  : tokens.outlineSubtle,
+                  : (isCompleted ? activeColor : inactiveColor),
             ),
           ),
         ],

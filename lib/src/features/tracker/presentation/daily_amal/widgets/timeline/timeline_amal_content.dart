@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../../core/database/app_database.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
@@ -6,7 +7,7 @@ import '../../../../../../shared/widgets/premium_widgets.dart';
 import 'timeline_amal_menu_button.dart';
 import 'timeline_amal_status_badge.dart';
 
-class TimelineAmalContent extends StatelessWidget {
+class TimelineAmalContent extends StatefulWidget {
   const TimelineAmalContent({
     required this.item,
     required this.category,
@@ -31,6 +32,13 @@ class TimelineAmalContent extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  State<TimelineAmalContent> createState() => _TimelineAmalContentState();
+}
+
+class _TimelineAmalContentState extends State<TimelineAmalContent> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -39,82 +47,142 @@ class TimelineAmalContent extends StatelessWidget {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: PremiumCard(
-          selected: isCompleted,
-          accent: tokens.amal,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Row(
-            children: [
-              PremiumRoundIconBadge(
-                icon: icon,
-                accent: tokens.amal,
-                size: AppIconSizes.badge,
+        child: GestureDetector(
+          onTapDown: (_) => setState(() => _isPressed = true),
+          onTapUp: (_) => setState(() => _isPressed = false),
+          onTapCancel: () => setState(() => _isPressed = false),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            widget.onTap();
+          },
+          onLongPress: () {
+            HapticFeedback.mediumImpact();
+            widget.onLongPress();
+          },
+          child: AnimatedScale(
+            scale: _isPressed ? 0.96 : 1.0,
+            duration: const Duration(milliseconds: 150),
+            curve: Curves.easeOutCubic,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeInOut,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                boxShadow: widget.isCompleted
+                    ? [
+                        BoxShadow(
+                          color: tokens.amal.withValues(alpha: 0.12),
+                          blurRadius: 16,
+                          offset: const Offset(0, 8),
+                        ),
+                      ]
+                    : [],
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              child: PremiumCard(
+                selected: widget.isCompleted,
+                accent: tokens.amal,
+                padding: const EdgeInsets.all(AppSpacing.md),
+                onTap: null, // Tap handled by outer GestureDetector for tactile effect
+                child: Row(
                   children: [
-                    Text(
-                      item.title,
-                      style: textTheme.titleMedium?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w800,
-                        decoration: isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
-                        decorationColor: tokens.amal,
-                      ),
-                    ),
-                    if ((item.description ?? '').trim().isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        item.description!.trim(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          height: AppLineHeights.normal,
+                    AnimatedRotation(
+                      turns: widget.isCompleted ? 0.04 : 0.0,
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.elasticOut,
+                      child: AnimatedScale(
+                        scale: widget.isCompleted ? 1.06 : 1.0,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutBack,
+                        child: PremiumRoundIconBadge(
+                          icon: widget.icon,
+                          accent: tokens.amal,
+                          size: AppIconSizes.badge,
                         ),
                       ),
-                    ],
-                    if ((category?.name ?? '').isNotEmpty ||
-                        item.reminderEnabled) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if ((category?.name ?? '').isNotEmpty)
-                            Text(
-                              category!.name,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            style: textTheme.titleMedium!.copyWith(
+                              color: widget.isCompleted
+                                  ? colorScheme.onSurface.withValues(alpha: 0.5)
+                                  : colorScheme.onSurface,
+                              fontWeight: FontWeight.w900,
+                              decoration: widget.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              decorationColor: tokens.amal,
+                            ),
+                            child: Text(widget.item.title),
+                          ),
+                          if ((widget.item.description ?? '').trim().isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            AnimatedDefaultTextStyle(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                              style: textTheme.bodySmall!.copyWith(
+                                color: widget.isCompleted
+                                    ? colorScheme.onSurfaceVariant.withValues(alpha: 0.4)
+                                    : colorScheme.onSurfaceVariant,
+                                height: AppLineHeights.normal,
                               ),
+                              child: Text(widget.item.description!.trim()),
                             ),
-                          if (item.reminderEnabled)
-                            Icon(
-                              Icons.notifications_active_outlined,
-                              size: AppIconSizes.sm,
-                              color: tokens.amal,
+                          ],
+                          if ((widget.category?.name ?? '').isNotEmpty ||
+                              widget.item.reminderEnabled) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if ((widget.category?.name ?? '').isNotEmpty)
+                                  AnimatedDefaultTextStyle(
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeInOut,
+                                    style: textTheme.bodySmall!.copyWith(
+                                      color: widget.isCompleted
+                                          ? colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
+                                          : colorScheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    child: Text(widget.category!.name),
+                                  ),
+                                if (widget.item.reminderEnabled)
+                                  AnimatedScale(
+                                    scale: widget.isCompleted ? 0.95 : 1.0,
+                                    duration: const Duration(milliseconds: 300),
+                                    child: Icon(
+                                      Icons.notifications_active_outlined,
+                                      size: AppIconSizes.sm,
+                                      color: widget.isCompleted
+                                          ? tokens.amal.withValues(alpha: 0.5)
+                                          : tokens.amal,
+                                    ),
+                                  ),
+                              ],
                             ),
+                          ],
                         ],
                       ),
-                    ],
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    TimelineAmalStatusBadge(isCompleted: widget.isCompleted),
+                    TimelineAmalMenuButton(
+                      onEdit: widget.onEdit,
+                      onReminder: widget.onReminder,
+                      onRemove: widget.onRemove,
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              TimelineAmalStatusBadge(isCompleted: isCompleted),
-              TimelineAmalMenuButton(
-                onEdit: onEdit,
-                onReminder: onReminder,
-                onRemove: onRemove,
-              ),
-            ],
+            ),
           ),
         ),
       ),
