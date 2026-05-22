@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../shared/widgets/indicators/premium_round_icon_badge.dart';
 
 class DuaOasisHeader extends StatelessWidget {
   const DuaOasisHeader({
@@ -31,37 +30,24 @@ class DuaOasisHeader extends StatelessWidget {
       phase = TimePhase.night;
     }
 
-    // Configure theme-specific gradients and icons for the phase
-    final List<Color> gradientColors;
+    // Configure theme-specific icons and accent colors for the phase
     final IconData phaseIcon;
     final Color accentColor;
 
     switch (phase) {
       case TimePhase.morning:
-        gradientColors = isDark
-            ? [const Color(0xFF6B431D), const Color(0xFF3B2D54)]
-            : [const Color(0xFFFFE0B2), const Color(0xFFF8BBD0)];
         phaseIcon = Icons.wb_sunny_rounded;
         accentColor = const Color(0xFFFF9800);
         break;
       case TimePhase.afternoon:
-        gradientColors = isDark
-            ? [const Color(0xFF0F5A53), const Color(0xFF08332E)]
-            : [const Color(0xFFE0F2F1), const Color(0xFFB2DFDB)];
         phaseIcon = Icons.self_improvement_rounded;
         accentColor = const Color(0xFF009688);
         break;
       case TimePhase.evening:
-        gradientColors = isDark
-            ? [const Color(0xFF4A148C), const Color(0xFF1A0033)]
-            : [const Color(0xFFE8EAF6), const Color(0xFFF8BBD0)];
         phaseIcon = Icons.nights_stay_rounded;
         accentColor = const Color(0xFF7E57C2);
         break;
       case TimePhase.night:
-        gradientColors = isDark
-            ? [const Color(0xFF090D1A), const Color(0xFF1A233D)]
-            : [const Color(0xFFECEFF1), const Color(0xFFCFD8DC)];
         phaseIcon = Icons.star_rounded;
         accentColor = tokens.dua;
         break;
@@ -69,85 +55,118 @@ class DuaOasisHeader extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.panelRadius),
-        border: Border.all(color: tokens.borderColor),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: 0.05),
+            color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          // Background Gradient representing time of day
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: gradientColors,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
-
-          // Glassmorphic translucent tint layer
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.2)
-                    : Colors.white.withValues(alpha: 0.4),
-              ),
-            ),
-          ),
-
-          // Main Header Layout Content
-          Padding(
-            padding: EdgeInsets.all(tokens.cardPadding),
-            child: Row(
-              children: [
-                PremiumRoundIconBadge(
-                  icon: phaseIcon,
-                  accent: accentColor,
-                  size: tokens.iconBadgeSize,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.headlineSmall?.copyWith(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: tokens.textSecondary,
-                          height: 1.3,
-                        ),
-                      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            // 1. Light cream/gold gradient background lerped with dynamic accent color
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      tokens.cardBackground,
+                      Color.lerp(tokens.cardBackground, accentColor, 0.06)!,
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ],
+
+            // 2. Subtle Islamic geometric background pattern overlay
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: 180,
+              child: Opacity(
+                opacity: isDark ? 0.08 : 0.15,
+                child: ShaderMask(
+                  shaderCallback: (rect) {
+                    return LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        Colors.transparent,
+                        accentColor.withValues(alpha: 0.1),
+                        accentColor,
+                      ],
+                      stops: const [0.0, 0.4, 1.0],
+                    ).createShader(rect);
+                  },
+                  blendMode: BlendMode.dstIn,
+                  child: Image.asset(
+                    'assets/images/home/cover.webp',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                  ),
+                ),
+              ),
+            ),
+
+            // 3. Main Row Content matching layout of other screen headers
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.lg + 2,
+              ),
+              child: Row(
+                children: [
+                  // Dynamic Time of Day Icon on the left
+                  Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(phaseIcon, color: accentColor, size: 32),
+                  ),
+                  const SizedBox(width: AppSpacing.md + 2),
+
+                  // Text content in the center
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 26,
+                            height: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          subtitle,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
