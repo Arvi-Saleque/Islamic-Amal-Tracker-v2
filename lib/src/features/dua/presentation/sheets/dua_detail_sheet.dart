@@ -14,6 +14,15 @@ import '../../utils/dua_l10n_helper.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import '../widgets/dua_category_filters.dart'; // for duaIconForKey
 
+/// Maps specific seeded Duas to recommended repetition counts.
+int getRecommendedCount(String duaId) {
+  if (duaId == 'dua_la_ilaha_illa_anta') return 7;
+  if (duaId == 'dua_rabbi_zidni_ilma') return 3;
+  if (duaId == 'dua_rabbana_atina') return 3;
+  if (duaId == 'dua_rabbana_zalamna') return 3;
+  return 1; // Default count is 1
+}
+
 class DuaDetailSheet extends ConsumerStatefulWidget {
   const DuaDetailSheet({
     required this.entry,
@@ -35,6 +44,10 @@ class DuaDetailSheet extends ConsumerStatefulWidget {
 class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   late final TextEditingController _noteController;
   bool _savingNote = false;
+
+  // Customization Sanctuary states
+  double _arabicFontSize = 26.0;
+  bool _isIndopak = false;
 
   @override
   void initState() {
@@ -110,6 +123,8 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
         widget.entry.benefitNote!.isNotEmpty;
     final hasSource = widget.entry.sourceReference.isNotEmpty;
 
+    final recommendedCount = getRecommendedCount(widget.entry.id);
+
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.92,
@@ -141,11 +156,22 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 2. Arabic reading card
-                  _buildArabicCard(context, textTheme, tokens),
-                  const SizedBox(height: AppSpacing.xl),
+                  // 2. Focus Sanctuary Arabic Reading Card
+                  FocusSanctuaryCard(
+                    arabicText: widget.entry.arabicText,
+                    fontSize: _arabicFontSize,
+                    isIndopak: _isIndopak,
+                    recommendedCount: recommendedCount,
+                    onCompleted: () {
+                      addDuaToDailyAmal(context, ref, widget.entry);
+                    },
+                  ),
 
-                  // 3. Meaning section
+                  // 3. Sliding Customization Bar
+                  _buildCustomizationBar(tokens, colorScheme),
+                  const SizedBox(height: AppSpacing.lg),
+
+                  // 4. Meaning section
                   if (hasBangla) ...[
                     _buildSectionTitle(l10n.banglaMeaning, textTheme, tokens),
                     const SizedBox(height: AppSpacing.sm),
@@ -171,7 +197,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     const SizedBox(height: AppSpacing.xl),
                   ],
 
-                  // 4. Pronunciation/transliteration
+                  // 5. Pronunciation/transliteration
                   if (hasTransliteration) ...[
                     _buildSectionTitle(l10n.transliteration, textTheme, tokens),
                     const SizedBox(height: AppSpacing.sm),
@@ -186,7 +212,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     const SizedBox(height: AppSpacing.xl),
                   ],
 
-                  // 5. Source section
+                  // 6. Source section
                   if (hasSource) ...[
                     _buildSectionTitle(l10n.source, textTheme, tokens),
                     const SizedBox(height: AppSpacing.sm),
@@ -199,17 +225,17 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     const SizedBox(height: AppSpacing.xl),
                   ],
 
-                  // 6. Benefit/when-to-read section
+                  // 7. Benefit/when-to-read section
                   if (hasBenefit) ...[
                     _buildSectionTitle(l10n.note, textTheme, tokens),
                     const SizedBox(height: AppSpacing.sm),
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: tokens.primaryAccent.withValues(alpha: 0.1),
+                        color: tokens.primaryAccent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(AppSpacing.md),
                         border: Border.all(
-                          color: tokens.primaryAccent.withValues(alpha: 0.2),
+                          color: tokens.primaryAccent.withValues(alpha: 0.15),
                         ),
                       ),
                       child: Row(
@@ -239,7 +265,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   const Divider(),
                   const SizedBox(height: AppSpacing.lg),
 
-                  // 7. Action dock
+                  // 8. Action dock
                   _buildActionDock(
                     context,
                     isFavorite,
@@ -250,7 +276,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
 
                   const SizedBox(height: AppSpacing.xl),
 
-                  // 8. Personal note editor
+                  // 9. Personal note editor
                   _buildSectionTitle(l10n.personalNote, textTheme, tokens),
                   const SizedBox(height: AppSpacing.sm),
                   PremiumTextField(
@@ -297,6 +323,71 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
         color: tokens.dua,
         fontWeight: FontWeight.w900,
         letterSpacing: 0.5,
+      ),
+    );
+  }
+
+  Widget _buildCustomizationBar(AppThemeTokens tokens, ColorScheme colorScheme) {
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.borderColor),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline_rounded),
+                onPressed: () {
+                  if (_arabicFontSize > 18) {
+                    setState(() => _arabicFontSize -= 2);
+                  }
+                },
+                color: tokens.dua,
+                tooltip: 'Decrease font size',
+              ),
+              Text(
+                '${_arabicFontSize.toInt()}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline_rounded),
+                onPressed: () {
+                  if (_arabicFontSize < 40) {
+                    setState(() => _arabicFontSize += 2);
+                  }
+                },
+                color: tokens.dua,
+                tooltip: 'Increase font size',
+              ),
+            ],
+          ),
+          TextButton.icon(
+            onPressed: () {
+              setState(() => _isIndopak = !_isIndopak);
+            },
+            icon: Icon(
+              _isIndopak ? Icons.text_fields_rounded : Icons.font_download_rounded,
+              color: tokens.dua,
+              size: 18,
+            ),
+            label: Text(
+              _isIndopak ? 'IndoPak' : 'Uthmani',
+              style: TextStyle(
+                color: tokens.dua,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -406,60 +497,6 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     );
   }
 
-  Widget _buildArabicCard(
-    BuildContext context,
-    TextTheme textTheme,
-    AppThemeTokens tokens,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: tokens.dua.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        border: Border.all(color: tokens.dua.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const SizedBox.shrink(),
-              IconButton(
-                onPressed: () {
-                  Clipboard.setData(
-                    ClipboardData(text: widget.entry.arabicText),
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(DuaL10nHelper.copied(context))),
-                  );
-                },
-                icon: Icon(
-                  Icons.copy_rounded,
-                  size: AppIconSizes.sm,
-                  color: tokens.dua,
-                ),
-                visualDensity: VisualDensity.compact,
-                tooltip: DuaL10nHelper.copyArabic(context),
-              ),
-            ],
-          ),
-          Text(
-            widget.entry.arabicText,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.rtl,
-            style: textTheme.headlineMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-              height: 1.8,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildActionDock(
     BuildContext context,
     bool isFavorite,
@@ -548,6 +585,295 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// An immersive Focus Sanctuary Card displaying the Arabic scripture.
+/// Includes support for dynamic haptic repeat counts (Tasbih counter) and tap ripple waves.
+class FocusSanctuaryCard extends StatefulWidget {
+  const FocusSanctuaryCard({
+    required this.arabicText,
+    required this.fontSize,
+    required this.isIndopak,
+    required this.recommendedCount,
+    required this.onCompleted,
+    super.key,
+  });
+
+  final String arabicText;
+  final double fontSize;
+  final bool isIndopak;
+  final int recommendedCount;
+  final VoidCallback onCompleted;
+
+  @override
+  State<FocusSanctuaryCard> createState() => _FocusSanctuaryCardState();
+}
+
+class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _rippleController;
+  int _tapCount = 0;
+  bool _burstActive = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _rippleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
+  }
+
+  @override
+  void dispose() {
+    _rippleController.dispose();
+    super.dispose();
+  }
+
+  void _onTapCounter() {
+    if (_burstActive) return;
+
+    HapticFeedback.mediumImpact();
+    _rippleController.forward(from: 0.0);
+
+    setState(() {
+      _tapCount++;
+    });
+
+    if (_tapCount >= widget.recommendedCount) {
+      // Completed!
+      setState(() {
+        _burstActive = true;
+      });
+      HapticFeedback.heavyImpact();
+      widget.onCompleted();
+
+      // Reset count after a short delay to let user see success state
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          setState(() {
+            _tapCount = 0;
+            _burstActive = false;
+          });
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // emulates Indopak bold style vs elegant Uthmani style fallback
+    final baseArabicStyle = TextStyle(
+      fontSize: widget.fontSize,
+      fontWeight: widget.isIndopak ? FontWeight.w900 : FontWeight.w700,
+      height: widget.isIndopak ? 2.1 : 1.7,
+      fontFamily: widget.isIndopak ? 'HindSiliguri' : null,
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // 1. Premium Sanctuary background with radial glow
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              widget.recommendedCount > 1 ? 52.0 : AppSpacing.lg, // padding at bottom for Tasbih Counter if active
+            ),
+            decoration: BoxDecoration(
+              color: _burstActive
+                  ? const Color(0xFFFFD700).withValues(alpha: 0.08)
+                  : tokens.dua.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(tokens.cardRadius),
+              border: Border.all(
+                color: _burstActive
+                    ? const Color(0xFFFFD700).withValues(alpha: 0.5)
+                    : tokens.dua.withValues(alpha: 0.15),
+                width: _burstActive ? 2.0 : 1.0,
+              ),
+              gradient: RadialGradient(
+                colors: _burstActive
+                    ? [
+                        const Color(0xFFFFD700).withValues(alpha: 0.18),
+                        const Color(0xFFFFD700).withValues(alpha: 0.02),
+                      ]
+                    : [
+                        tokens.dua.withValues(alpha: 0.10),
+                        tokens.dua.withValues(alpha: 0.01),
+                      ],
+                center: Alignment.center,
+                radius: 1.3,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox.shrink(),
+                    IconButton(
+                      onPressed: () {
+                        Clipboard.setData(
+                          ClipboardData(text: widget.arabicText),
+                        );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(DuaL10nHelper.copied(context))),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.copy_rounded,
+                        size: AppIconSizes.sm,
+                        color: tokens.dua,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: DuaL10nHelper.copyArabic(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  style: baseArabicStyle.copyWith(color: colorScheme.onSurface),
+                  child: Text(
+                    widget.arabicText,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 2. Tap Ripple overlay
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _rippleController,
+                builder: (context, child) {
+                  if (!_rippleController.isAnimating) return const SizedBox.shrink();
+                  return Center(
+                    child: FractionallySizedBox(
+                      widthFactor: _rippleController.value * 2.5,
+                      heightFactor: _rippleController.value * 2.5,
+                      child: RippleAnimation(
+                        value: _rippleController.value,
+                        color: _burstActive ? const Color(0xFFFFD700) : tokens.dua,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          // 3. Golden burst shine overlay upon completion
+          if (_burstActive)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFD700).withValues(alpha: 0.12),
+                        blurRadius: 30,
+                        spreadRadius: 10,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // 4. Ripple Tasbih Counter Orb floating at bottom center
+          if (widget.recommendedCount > 1)
+            Positioned(
+              bottom: 12,
+              child: GestureDetector(
+                onTap: _onTapCounter,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _burstActive
+                        ? const Color(0xFFFFD700)
+                        : tokens.dua,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (_burstActive ? const Color(0xFFFFD700) : tokens.dua)
+                            .withValues(alpha: 0.4),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _burstActive ? Icons.check_circle_rounded : Icons.fingerprint_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _burstActive
+                            ? 'Complete!'
+                            : '$_tapCount / ${widget.recommendedCount}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Helper animation widget drawing expanding rings in the background on tap.
+class RippleAnimation extends StatelessWidget {
+  const RippleAnimation({
+    required this.value,
+    required this.color,
+    super.key,
+  });
+
+  final double value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: (1.0 - value).clamp(0.0, 1.0),
+      child: Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: color.withValues(alpha: 0.35),
+            width: 2.0 + (value * 8.0),
+          ),
+          color: color.withValues(alpha: 0.05 + (0.15 * (1.0 - value))),
+        ),
+      ),
     );
   }
 }
