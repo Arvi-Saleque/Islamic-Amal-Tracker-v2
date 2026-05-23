@@ -139,4 +139,50 @@ class DuaL10nHelper {
             'Search "rizq" for provision...',
           ];
   }
+
+  // Sanitized UI Strings
+  static String decreaseFontSize(BuildContext context) =>
+      _isBn(context) ? 'ফন্টের আকার কমান' : 'Decrease font size';
+
+  static String increaseFontSize(BuildContext context) =>
+      _isBn(context) ? 'ফন্টের আকার বাড়ান' : 'Increase font size';
+
+  static String complete(BuildContext context) =>
+      _isBn(context) ? 'সম্পন্ন!' : 'Complete!';
+
+  static String indoPak(BuildContext context) =>
+      _isBn(context) ? 'ইন্দোপাক' : 'IndoPak';
+
+  static String uthmani(BuildContext context) =>
+      _isBn(context) ? 'উসমানী' : 'Uthmani';
+
+  static String libraryTitle(BuildContext context) => _isBn(context)
+      ? 'ইসলামিক দুআ লাইব্রেরি'
+      : 'Islamic Supplications Library';
+
+  static String librarySubtitle(BuildContext context) => _isBn(context)
+      ? 'পড়তে ও আমল করতে নিচের যেকোনো একটি বিষয় বেছে নিন:'
+      : 'Select a collection below to start reading and acting:';
+
+  static String categoryNameById(
+    BuildContext context,
+    String categoryId,
+    String fallbackName,
+  ) {
+    final isBn = _isBn(context);
+    switch (categoryId) {
+      case 'dua_category_quranic':
+        return isBn ? 'কুরআনিক দুআ' : 'Quranic Duas';
+      case 'dua_category_forgiveness':
+        return isBn ? 'ক্ষমা' : 'Forgiveness';
+      case 'dua_category_knowledge':
+        return isBn ? 'জ্ঞান' : 'Knowledge';
+      case 'dua_category_akhirah':
+        return isBn ? 'আখিরাত' : 'Akhirah';
+      case 'dua_category_morning_evening':
+        return isBn ? 'সকাল-সন্ধ্যা' : 'Morning & Evening';
+      default:
+        return fallbackName;
+    }
+  }
 }

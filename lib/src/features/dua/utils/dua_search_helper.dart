@@ -212,6 +212,13 @@ class DuaSearchHelper {
       'সকাল',
       'সন্ধ্যা',
     ],
+    '__collection_ahmadullah__': [
+      'ahmadullah',
+      'ahmad',
+      'আহমাদুল্লাহ',
+      'শায়খ',
+      'shaykh',
+    ],
     '__collection_life_moments__': [
       'sleep',
       'travel',
@@ -231,6 +238,23 @@ class DuaSearchHelper {
       'পরীক্ষা',
       'মা',
       'বাবা',
+    ],
+    '__collection_other_authors__': [
+      'hisnul muslim',
+      'hisn al-muslim',
+      'hisnul',
+      'hisn',
+      'حصন المسلم',
+      'imam nawawi',
+      'nawawi',
+      'al-adhkar',
+      'riyadus saliheen',
+      'رياض الصالحين',
+      'নববী',
+      'ইমাম নববী',
+      'হিসনুল মুসলিম',
+      'হিসনুল',
+      'other authors',
     ],
   };
 
@@ -307,13 +331,25 @@ class DuaSearchHelper {
     return false;
   }
 
-  /// Evaluates whether a [DuaEntry] and its [categoryName] matches a specific
-  /// virtual collection/chip filter ID, using the unified alias and keywords logic.
   static bool matchesVirtualFilter({
     required DuaEntry entry,
     required String categoryName,
     required String virtualFilterId,
   }) {
+    if (virtualFilterId == '__collection_ahmadullah__') {
+      final normalizedSource = normalize(entry.sourceReference);
+      final normalizedTitle = normalize(entry.title);
+      return entry.id.startsWith('dua_ahmadullah_') ||
+          normalizedSource.contains('shaykh ahmadullah') ||
+          normalizedSource.contains('আহমাদুল্লাহ') ||
+          normalizedTitle.contains('ahmadullah');
+    }
+
+    if (virtualFilterId == '__collection_quranic_prophetic__') {
+      return matchesQuranicCollection(entry, categoryName) ||
+          matchesPropheticCollection(entry, categoryName);
+    }
+
     final terms = _virtualFilterTerms[virtualFilterId];
     if (terms == null) {
       return true; // unknown filters match everything by default
@@ -351,15 +387,26 @@ class DuaSearchHelper {
     final cat = normalize(categoryName);
     return src.contains('quran') ||
         src.contains('surah') ||
+        src.contains('কুরআন') ||
+        src.contains('কুরআনিক') ||
+        src.contains('সূরা') ||
         cat.contains('quran') ||
         cat.contains('quranic') ||
-        cat.contains('surah');
+        cat.contains('surah') ||
+        cat.contains('কুরআন') ||
+        cat.contains('কুরআনিক') ||
+        cat.contains('সূরা');
   }
 
   /// Checks if a Dua belongs to the Prophetic collection
   static bool matchesPropheticCollection(DuaEntry entry, String categoryName) {
     final src = normalize(entry.sourceReference);
     final cat = normalize(categoryName);
+
+    bool hasAhmadHadithSource(String text) {
+      return text.contains('musnad ahmad') ||
+          RegExp(r'(?:^|[\s,])ahmad\s*:').hasMatch(text);
+    }
 
     bool hasMatch(String text) {
       return text.contains('bukhari') ||
@@ -368,11 +415,15 @@ class DuaSearchHelper {
           text.contains('dawud') ||
           text.contains('majah') ||
           text.contains('nasai') ||
-          text.contains('ahmad') ||
+          hasAhmadHadithSource(text) ||
           text.contains('hadith') ||
           text.contains('sunnah') ||
           text.contains('prophetic') ||
-          text.contains('prophet');
+          text.contains('prophet') ||
+          text.contains('হাদিস') ||
+          text.contains('সুন্নাহ') ||
+          text.contains('নবী') ||
+          text.contains('রাসূল');
     }
 
     return hasMatch(src) || hasMatch(cat);

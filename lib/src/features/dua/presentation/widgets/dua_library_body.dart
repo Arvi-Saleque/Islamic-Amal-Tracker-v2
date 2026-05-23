@@ -5,10 +5,9 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../providers/selected_dua_filter_controller.dart';
 import 'dua_card.dart';
-import 'dua_category_filters.dart';
-import 'dua_summary_card.dart';
 import 'dua_empty_state.dart';
 import '../../utils/dua_search_helper.dart';
+import '../../utils/dua_l10n_helper.dart';
 
 class DuaLibraryBody extends ConsumerWidget {
   const DuaLibraryBody({
@@ -41,9 +40,8 @@ class DuaLibraryBody extends ConsumerWidget {
     final remindersByDuaId = {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
-    final favoriteCount = states.where((state) => state.isFavorite).length;
 
-    // Calculate entries matching the active virtual collection/need + query (before category sub-filtering)
+    // Find meaningful subcategories in the active collection/query context
     final collectionEntries = entries.where((entry) {
       final categoryName =
           _findCategory(categories, entry.categoryId)?.name ?? '';
@@ -86,52 +84,117 @@ class DuaLibraryBody extends ConsumerWidget {
       return true;
     }).toList();
 
-    // Find category IDs that actually have matching Duas under the active collection/query
-    final activeCategoryIds = collectionEntries
+    final presentCategoryIds = collectionEntries
         .map((e) => e.categoryId)
         .toSet();
-    final activeCategories = categories
-        .where((c) => activeCategoryIds.contains(c.id))
+    final meaningfulCategories = categories
+        .where((c) => presentCategoryIds.contains(c.id))
         .toList();
-    final activeFavoriteCount = collectionEntries
-        .where((e) => statesByDuaId[e.id]?.isFavorite ?? false)
-        .length;
 
-    final filteredEntries = _filteredEntries(
-      categories: categories,
-      entries: entries,
-      statesByDuaId: statesByDuaId,
-      remindersByDuaId: remindersByDuaId,
-      selectedFilter: selectedFilter,
-      virtualFilterId: virtualFilterId,
-      query: query,
-    );
+    final filteredEntries = collectionEntries.where((entry) {
+      if (selectedFilter != null) {
+        if (selectedFilter == favoriteDuaFilterId) {
+          if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
+        } else {
+          if (entry.categoryId != selectedFilter) return false;
+        }
+      }
+      return true;
+    }).toList();
 
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-            child: DuaSummaryCard(
-              totalCount: entries.length,
-              favoriteCount: favoriteCount,
-              visibleCount: filteredEntries.length,
+        if (meaningfulCategories.length > 1)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                bottom: AppSpacing.md,
+                top: AppSpacing.xs,
+              ),
+              child: SizedBox(
+                height: 38,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                  children: [
+                    ChoiceChip(
+                      label: Text(
+                        Localizations.localeOf(context).languageCode == 'bn'
+                            ? 'সব'
+                            : 'All',
+                      ),
+                      selected: selectedFilter == null,
+                      onSelected: (selected) {
+                        if (selected) {
+                          onCategoryFilterSelected(null);
+                        }
+                      },
+                      selectedColor: tokens.dua.withValues(alpha: 0.15),
+                      checkmarkColor: tokens.dua,
+                      labelStyle: TextStyle(
+                        color: selectedFilter == null
+                            ? tokens.dua
+                            : tokens.textSecondary,
+                        fontWeight: selectedFilter == null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        fontSize: 12.0,
+                      ),
+                      backgroundColor: tokens.cardBackground,
+                      side: BorderSide(
+                        color: selectedFilter == null
+                            ? tokens.dua
+                            : tokens.borderColor,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    for (final cat in meaningfulCategories) ...[
+                      ChoiceChip(
+                        label: Text(
+                          DuaL10nHelper.categoryNameById(
+                            context,
+                            cat.id,
+                            cat.name,
+                          ),
+                        ),
+                        selected: selectedFilter == cat.id,
+                        onSelected: (selected) {
+                          onCategoryFilterSelected(selected ? cat.id : null);
+                        },
+                        selectedColor: tokens.dua.withValues(alpha: 0.15),
+                        checkmarkColor: tokens.dua,
+                        labelStyle: TextStyle(
+                          color: selectedFilter == cat.id
+                              ? tokens.dua
+                              : tokens.textSecondary,
+                          fontWeight: selectedFilter == cat.id
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          fontSize: 12.0,
+                        ),
+                        backgroundColor: tokens.cardBackground,
+                        side: BorderSide(
+                          color: selectedFilter == cat.id
+                              ? tokens.dua
+                              : tokens.borderColor,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            tokens.pillRadius,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-            child: DuaCategoryFilters(
-              categories: activeCategories,
-              selectedFilter: selectedFilter,
-              favoriteCount: activeFavoriteCount,
-              onSelected: onCategoryFilterSelected,
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
         if (filteredEntries.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -162,63 +225,6 @@ class DuaLibraryBody extends ConsumerWidget {
       ],
     );
   }
-}
-
-List<DuaEntry> _filteredEntries({
-  required List<DuaCategory> categories,
-  required List<DuaEntry> entries,
-  required Map<String, DuaUserState> statesByDuaId,
-  required Map<String, ReminderRule> remindersByDuaId,
-  required String? selectedFilter,
-  required String? virtualFilterId,
-  required String query,
-}) {
-  return entries.where((entry) {
-    if (selectedFilter != null) {
-      if (selectedFilter == favoriteDuaFilterId) {
-        if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
-      } else {
-        if (entry.categoryId != selectedFilter) return false;
-      }
-    }
-
-    final categoryName =
-        _findCategory(categories, entry.categoryId)?.name ?? '';
-
-    if (virtualFilterId != null) {
-      if (virtualFilterId == '__collection_saved__') {
-        if (!(statesByDuaId[entry.id]?.isFavorite ?? false)) return false;
-      } else if (virtualFilterId == '__collection_reminders__') {
-        if (!(remindersByDuaId[entry.id]?.isEnabled ?? false)) return false;
-      } else if (virtualFilterId == '__collection_quranic__') {
-        if (!DuaSearchHelper.matchesQuranicCollection(entry, categoryName)) {
-          return false;
-        }
-      } else if (virtualFilterId == '__collection_prophetic__') {
-        if (!DuaSearchHelper.matchesPropheticCollection(entry, categoryName)) {
-          return false;
-        }
-      } else {
-        final matchVirtual = DuaSearchHelper.matchesVirtualFilter(
-          entry: entry,
-          categoryName: categoryName,
-          virtualFilterId: virtualFilterId,
-        );
-        if (!matchVirtual) return false;
-      }
-    }
-
-    if (query.isNotEmpty) {
-      final matchesQ = DuaSearchHelper.matchesDua(
-        entry: entry,
-        categoryName: categoryName,
-        query: query,
-      );
-      if (!matchesQ) return false;
-    }
-
-    return true;
-  }).toList();
 }
 
 DuaCategory? _findCategory(List<DuaCategory> categories, String categoryId) {

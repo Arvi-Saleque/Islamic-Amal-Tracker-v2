@@ -12,7 +12,7 @@ import '../../../tracker/data/tracker_repository.dart';
 import '../../data/dua_repository.dart';
 import '../../utils/dua_l10n_helper.dart';
 import '../providers/selected_dua_filter_controller.dart';
-import '../widgets/dua_category_filters.dart'; // for duaIconForKey
+import '../../utils/dua_icon_helper.dart'; // for duaIconForKey
 
 /// Maps specific seeded Duas to recommended repetition counts.
 int getRecommendedCount(String duaId) {
@@ -163,7 +163,12 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     isIndopak: _isIndopak,
                     recommendedCount: recommendedCount,
                     onCompleted: () {
-                      addDuaToDailyAmal(context, ref, widget.entry);
+                      addDuaToDailyAmal(
+                        context,
+                        ref,
+                        widget.entry,
+                        markCompleted: true,
+                      );
                     },
                   ),
 
@@ -355,7 +360,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   }
                 },
                 color: tokens.dua,
-                tooltip: 'Decrease font size',
+                tooltip: DuaL10nHelper.decreaseFontSize(context),
               ),
               Text(
                 '${_arabicFontSize.toInt()}',
@@ -372,7 +377,7 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                   }
                 },
                 color: tokens.dua,
-                tooltip: 'Increase font size',
+                tooltip: DuaL10nHelper.increaseFontSize(context),
               ),
             ],
           ),
@@ -388,7 +393,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               size: 18,
             ),
             label: Text(
-              _isIndopak ? 'IndoPak' : 'Uthmani',
+              _isIndopak
+                  ? DuaL10nHelper.indoPak(context)
+                  : DuaL10nHelper.uthmani(context),
               style: TextStyle(color: tokens.dua, fontWeight: FontWeight.w700),
             ),
           ),
@@ -455,7 +462,13 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      widget.category?.name ?? l10n.dua,
+                      widget.category != null
+                          ? DuaL10nHelper.categoryNameById(
+                              context,
+                              widget.category!.id,
+                              widget.category!.name,
+                            )
+                          : l10n.dua,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
@@ -671,13 +684,14 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
+    final goldColor = tokens.warning;
+    final onPrimary = colorScheme.onPrimary;
 
     // emulates Indopak bold style vs elegant Uthmani style fallback
     final baseArabicStyle = TextStyle(
       fontSize: widget.fontSize,
       fontWeight: widget.isIndopak ? FontWeight.w900 : FontWeight.w700,
       height: widget.isIndopak ? 2.1 : 1.7,
-      fontFamily: widget.isIndopak ? 'HindSiliguri' : null,
     );
 
     return ClipRRect(
@@ -700,20 +714,20 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
             ),
             decoration: BoxDecoration(
               color: _burstActive
-                  ? const Color(0xFFFFD700).withValues(alpha: 0.08)
+                  ? goldColor.withValues(alpha: 0.08)
                   : tokens.dua.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(tokens.cardRadius),
               border: Border.all(
                 color: _burstActive
-                    ? const Color(0xFFFFD700).withValues(alpha: 0.5)
+                    ? goldColor.withValues(alpha: 0.5)
                     : tokens.dua.withValues(alpha: 0.15),
                 width: _burstActive ? 2.0 : 1.0,
               ),
               gradient: RadialGradient(
                 colors: _burstActive
                     ? [
-                        const Color(0xFFFFD700).withValues(alpha: 0.18),
-                        const Color(0xFFFFD700).withValues(alpha: 0.02),
+                        goldColor.withValues(alpha: 0.18),
+                        goldColor.withValues(alpha: 0.02),
                       ]
                     : [
                         tokens.dua.withValues(alpha: 0.10),
@@ -780,9 +794,7 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                       heightFactor: _rippleController.value * 2.5,
                       child: RippleAnimation(
                         value: _rippleController.value,
-                        color: _burstActive
-                            ? const Color(0xFFFFD700)
-                            : tokens.dua,
+                        color: _burstActive ? goldColor : tokens.dua,
                       ),
                     ),
                   );
@@ -800,7 +812,7 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                     color: Colors.transparent,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFD700).withValues(alpha: 0.12),
+                        color: goldColor.withValues(alpha: 0.12),
                         blurRadius: 30,
                         spreadRadius: 10,
                       ),
@@ -823,15 +835,12 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: _burstActive ? const Color(0xFFFFD700) : tokens.dua,
+                    color: _burstActive ? goldColor : tokens.dua,
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color:
-                            (_burstActive
-                                    ? const Color(0xFFFFD700)
-                                    : tokens.dua)
-                                .withValues(alpha: 0.4),
+                        color: (_burstActive ? goldColor : tokens.dua)
+                            .withValues(alpha: 0.4),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -844,16 +853,16 @@ class _FocusSanctuaryCardState extends State<FocusSanctuaryCard>
                         _burstActive
                             ? Icons.check_circle_rounded
                             : Icons.fingerprint_rounded,
-                        color: Colors.white,
+                        color: onPrimary,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         _burstActive
-                            ? 'Complete!'
+                            ? DuaL10nHelper.complete(context)
                             : '$_tapCount / ${widget.recommendedCount}',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: onPrimary,
                           fontWeight: FontWeight.w900,
                           fontSize: 14,
                         ),
@@ -936,13 +945,21 @@ Future<void> showDuaReminderSheet(
 Future<void> addDuaToDailyAmal(
   BuildContext context,
   WidgetRef ref,
-  DuaEntry entry,
-) async {
+  DuaEntry entry, {
+  bool markCompleted = false,
+}) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  final result = await ref
-      .read(trackerRepositoryProvider)
-      .addDuaToDailyAmal(entry);
+  final trackerRepo = ref.read(trackerRepositoryProvider);
+  final result = await trackerRepo.addDuaToDailyAmal(entry);
+
+  if (markCompleted) {
+    await trackerRepo.setDailyAmalCompletion(
+      trackerItemId: result.trackerItemId,
+      date: DateTime.now(),
+      isCompleted: true,
+    );
+  }
 
   if (!context.mounted) {
     return;

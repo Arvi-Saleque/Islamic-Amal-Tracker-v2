@@ -9,7 +9,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/dua_repository.dart';
 import '../sheets/dua_detail_sheet.dart';
 import '../../utils/dua_l10n_helper.dart';
-import 'dua_category_filters.dart';
+import '../../utils/dua_icon_helper.dart';
 import 'dua_highlight_text.dart';
 
 /// A premium, highly customizable, and reusable Dua Card.
@@ -137,7 +137,13 @@ class DuaCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(AppSpacing.sm),
                 ),
                 child: Text(
-                  category?.name ?? l10n.dua,
+                  category != null
+                      ? DuaL10nHelper.categoryNameById(
+                          context,
+                          category!.id,
+                          category!.name,
+                        )
+                      : l10n.dua,
                   style: textTheme.bodySmall?.copyWith(
                     color: tokens.dua,
                     fontWeight: FontWeight.w700,
