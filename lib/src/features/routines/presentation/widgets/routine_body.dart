@@ -80,12 +80,39 @@ class _RoutineSlotSection extends ConsumerWidget {
               for (var i = 0; i < items.length; i++) ...[
                 _RoutineItemTile(
                   item: items[i],
-                  onRemove: () => ref
-                      .read(trackerRepositoryProvider)
-                      .updateTrackerItemRoutineSlot(
-                        trackerItemId: items[i].id,
-                        slot: null,
+                  onRemove: () async {
+                    final itemId = items[i].id;
+                    final oldSlot = slot;
+
+                    await ref
+                        .read(trackerRepositoryProvider)
+                        .updateTrackerItemRoutineSlot(
+                          trackerItemId: itemId,
+                          slot: null,
+                        );
+
+                    if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.routineSlotRemoved),
+                        behavior: SnackBarBehavior.floating,
+                        action: SnackBarAction(
+                          label: l10n.cancel,
+                          textColor: tokens.primaryAccent,
+                          onPressed: () {
+                            ref
+                                .read(trackerRepositoryProvider)
+                                .updateTrackerItemRoutineSlot(
+                                  trackerItemId: itemId,
+                                  slot: oldSlot,
+                                );
+                          },
+                        ),
                       ),
+                    );
+                  },
                 ),
                 if (i < items.length - 1)
                   Divider(
@@ -158,7 +185,7 @@ class _RoutineItemTile extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
               size: AppIconSizes.md,
             ),
-            tooltip: l10n.routineSlotRemoved,
+            tooltip: l10n.removeFromRoutine,
             onPressed: onRemove,
           ),
         ],
@@ -167,23 +194,41 @@ class _RoutineItemTile extends StatelessWidget {
   }
 
   Color _sectionColor(AppThemeTokens tokens, String section) {
-    return switch (section) {
-      'daily_amal' => tokens.amalAccent,
-      'dhikr' => tokens.dhikrAccent,
-      'reading' => tokens.readingAccent,
-      'gunah' => tokens.reflectionAccent,
-      _ => tokens.amalAccent,
-    };
+    switch (section.toLowerCase().trim()) {
+      case 'daily_amal':
+      case 'dailyamal':
+      case 'amal':
+        return tokens.amal;
+      case 'dhikr':
+        return tokens.dhikr;
+      case 'reading':
+        return tokens.readingAccent;
+      case 'gunah':
+      case 'reflection':
+        return tokens.reflectionAccent;
+      case 'dua':
+        return tokens.dua;
+      default:
+        return tokens.primaryAccent;
+    }
   }
 
   String _sectionLabel(AppLocalizations l10n, String section) {
-    return switch (section) {
-      'daily_amal' => l10n.amal,
-      'dhikr' => l10n.dhikr,
-      'reading' => l10n.reading,
-      'gunah' => l10n.reflection,
-      _ => section,
-    };
+    switch (section.toLowerCase().trim()) {
+      case 'daily_amal':
+      case 'dailyamal':
+      case 'amal':
+        return l10n.amal;
+      case 'dhikr':
+        return l10n.dhikr;
+      case 'reading':
+        return l10n.reading;
+      case 'gunah':
+      case 'reflection':
+        return l10n.reflection;
+      default:
+        return section;
+    }
   }
 
   IconData _iconForKey(String key) {

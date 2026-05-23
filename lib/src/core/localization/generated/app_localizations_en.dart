@@ -1749,14 +1749,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routines => 'Routines';
 
   @override
-  String get routinesSubtitle => 'Organize your amal by time of day.';
+  String get routinesSubtitle =>
+      'Organize your amal, dhikr, reading, and reflection by time of day.';
 
   @override
   String get noRoutinesYet => 'No items in any routine';
 
   @override
   String get noRoutinesDescription =>
-      'Open any amal, dhikr, or reading item and assign it to a routine slot.';
+      'Open any amal, dhikr, reading, or reflection item and assign it to a routine slot.';
 
   @override
   String get routineSlotLabel => 'Routine slot';
@@ -1792,6 +1793,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineSlotRemoved => 'Removed from routine';
+
+  @override
+  String get removeFromRoutine => 'Remove from routine';
 
   @override
   String get more => 'More';

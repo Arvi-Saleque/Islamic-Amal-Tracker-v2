@@ -1755,14 +1755,15 @@ class AppLocalizationsBn extends AppLocalizations {
   String get routines => 'রুটিন';
 
   @override
-  String get routinesSubtitle => 'দিনের সময় অনুযায়ী আমল সাজান।';
+  String get routinesSubtitle =>
+      'দিনের সময় অনুযায়ী আমল, যিকর, পাঠ ও আত্মপর্যালোচনা সাজান।';
 
   @override
   String get noRoutinesYet => 'কোনো রুটিনে আইটেম নেই';
 
   @override
   String get noRoutinesDescription =>
-      'যেকোনো আমল, যিকর বা পাঠে গিয়ে একটি রুটিন স্লট বরাদ্দ করুন।';
+      'যেকোনো আমল, যিকর, পাঠ বা আত্মপর্যালোচনা আইটেম খুলে রুটিন স্লটে যুক্ত করুন।';
 
   @override
   String get routineSlotLabel => 'রুটিন স্লট';
@@ -1798,6 +1799,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineSlotRemoved => 'রুটিন থেকে সরানো হয়েছে';
+
+  @override
+  String get removeFromRoutine => 'রুটিন থেকে সরান';
 
   @override
   String get more => 'আরও';

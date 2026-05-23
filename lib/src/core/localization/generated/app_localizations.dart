@@ -3285,7 +3285,7 @@ abstract class AppLocalizations {
   /// No description provided for @routinesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Organize your amal by time of day.'**
+  /// **'Organize your amal, dhikr, reading, and reflection by time of day.'**
   String get routinesSubtitle;
 
   /// No description provided for @noRoutinesYet.
@@ -3297,7 +3297,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRoutinesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Open any amal, dhikr, or reading item and assign it to a routine slot.'**
+  /// **'Open any amal, dhikr, reading, or reflection item and assign it to a routine slot.'**
   String get noRoutinesDescription;
 
   /// No description provided for @routineSlotLabel.
@@ -3365,6 +3365,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed from routine'**
   String get routineSlotRemoved;
+
+  /// No description provided for @removeFromRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from routine'**
+  String get removeFromRoutine;
 
   /// No description provided for @more.
   ///
