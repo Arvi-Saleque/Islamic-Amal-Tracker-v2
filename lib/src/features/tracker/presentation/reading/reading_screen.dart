@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/app_database.dart';
-import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../../../../core/database/app_database.dart';
 import 'providers/selected_reading_date_controller.dart';
 import 'sheets/add_edit_reading_sheet.dart';
 import 'widgets/reading_dashboard.dart';
 import 'widgets/reading_date_switcher.dart';
+import 'widgets/reading_sanctuary_header.dart';
 
 class ReadingScreen extends ConsumerWidget {
   const ReadingScreen({super.key});
@@ -21,23 +21,11 @@ class ReadingScreen extends ConsumerWidget {
     final categories = ref.watch(readingCategoriesProvider);
     final reminders = ref.watch(readingReminderRulesProvider);
 
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
       children: [
-        PremiumScreenHeader(
-          title: l10n.reading,
-          subtitle: l10n.readingSubtitle,
-          icon: Icons.menu_book_rounded,
-          accent: tokens.readingAccent,
-          trailing: PremiumSquareIconButton(
-            icon: Icons.add_rounded,
-            tooltip: l10n.addReading,
-            color: tokens.readingAccent,
-            onPressed: () => showAddReadingSheet(context),
-          ),
-        ),
+        ReadingSanctuaryHeader(onAddPressed: () => showAddReadingSheet(context)),
         const SizedBox(height: AppSpacing.lg),
         ReadingDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),

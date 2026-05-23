@@ -18,6 +18,8 @@ class ReadingProgressFields extends StatelessWidget {
     required this.onUnitChanged,
     required this.onReadingTypeChanged,
     required this.completedValidator,
+    this.targetValidator,
+    this.targetHintText,
     super.key,
   });
 
@@ -31,6 +33,8 @@ class ReadingProgressFields extends StatelessWidget {
   final ValueChanged<ReadingUnit?> onUnitChanged;
   final ValueChanged<ReadingType?> onReadingTypeChanged;
   final FormFieldValidator<String> completedValidator;
+  final FormFieldValidator<String>? targetValidator;
+  final String? targetHintText;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +59,9 @@ class ReadingProgressFields extends StatelessWidget {
               child: PremiumNumberField(
                 controller: targetController,
                 labelText: l10n.targetValue,
+                hintText: targetHintText,
                 allowDecimal: true,
+                validator: targetValidator,
               ),
             ),
           ],

@@ -16,6 +16,17 @@ class ReadingTargetFields extends StatelessWidget {
       controller: targetController,
       labelText: l10n.targetValue,
       allowDecimal: true,
+      validator: (value) {
+        final val = value?.trim();
+        if (val == null || val.isEmpty) {
+          return null;
+        }
+        final parsed = double.tryParse(val);
+        if (parsed == null || parsed < 0) {
+          return l10n.targetValueInvalid;
+        }
+        return null;
+      },
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,12 +19,14 @@ class LogReadingSheet extends ConsumerStatefulWidget {
     required this.date,
     required this.item,
     required this.log,
+    required this.category,
     super.key,
   });
 
   final DateTime date;
   final TrackerItem item;
   final ReadingLog? log;
+  final TrackerCategory? category;
 
   @override
   ConsumerState<LogReadingSheet> createState() => _LogReadingSheetState();
@@ -45,20 +49,36 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
   void initState() {
     super.initState();
     final log = widget.log;
-    _readingType = readingTypeFromValue(log?.readingType);
+    Map<String, dynamic> metadata = {};
+    if (widget.item.metadataJson != null &&
+        widget.item.metadataJson!.isNotEmpty) {
+      try {
+        metadata =
+            jsonDecode(widget.item.metadataJson!) as Map<String, dynamic>;
+      } catch (_) {}
+    }
+
+    _readingType = inferReadingTypeForItem(
+      item: widget.item,
+      category: widget.category,
+      log: log,
+    );
+
     _unit = readingUnitFromValue(log?.unit ?? widget.item.unit);
     _completedController.text = numberText(log?.completedValue ?? 0);
-    final target = log?.targetValue ?? widget.item.targetValue;
-    if (target != null) {
-      _targetController.text = numberText(target);
+    final customTarget = log?.targetValue;
+    if (customTarget != null) {
+      _targetController.text = numberText(customTarget);
     }
-    _sourceController.text = log?.sourceName ?? '';
-    _startController.text = log?.startReference ?? '';
+    _sourceController.text =
+        log?.sourceName ?? (metadata['sourceName'] as String? ?? '');
+    _startController.text =
+        log?.startReference ?? (metadata['startReference'] as String? ?? '');
     _endController.text = log?.endReference ?? '';
     if (log?.durationMinutes != null) {
       _durationController.text = log!.durationMinutes.toString();
     }
-    _noteController.text = log?.note ?? '';
+    _noteController.text = log?.note ?? (metadata['note'] as String? ?? '');
   }
 
   @override
@@ -77,6 +97,13 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
+
+    final targetHintText = widget.item.targetValue != null
+        ? l10n.defaultTargetWithUnit(
+            numberText(widget.item.targetValue!),
+            _unit.label(l10n),
+          )
+        : null;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomPadding),
@@ -112,6 +139,8 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
                   if (value != null) setState(() => _readingType = value);
                 },
                 completedValidator: _requiredNumberValidator(context),
+                targetValidator: _optionalNumberValidator(context),
+                targetHintText: targetHintText,
               ),
               const SizedBox(height: AppSpacing.md),
               ReadingDurationField(durationController: _durationController),
@@ -142,6 +171,22 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
     };
   }
 
+  FormFieldValidator<String> _optionalNumberValidator(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return (value) {
+      final val = value?.trim();
+      if (val == null || val.isEmpty) {
+        return null;
+      }
+      final parsed = double.tryParse(val);
+      if (parsed == null || parsed < 0) {
+        return l10n.targetValueInvalid;
+      }
+      return null;
+    };
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -151,6 +196,7 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
 
     final targetText = _targetController.text.trim();
     final durationText = _durationController.text.trim();
+    final clearTargetValue = targetText.isEmpty;
 
     await ref
         .read(trackerRepositoryProvider)
@@ -159,7 +205,8 @@ class _LogReadingSheetState extends ConsumerState<LogReadingSheet> {
           date: widget.date,
           readingType: _readingType,
           completedValue: double.parse(_completedController.text.trim()),
-          targetValue: targetText.isEmpty ? null : double.tryParse(targetText),
+          targetValue: clearTargetValue ? null : double.tryParse(targetText),
+          clearTargetValue: clearTargetValue,
           unit: _unit,
           sourceName: _sourceController.text,
           startReference: _startController.text,
@@ -181,12 +228,14 @@ Future<void> showReadingLogSheet(
   DateTime date,
   TrackerItem item,
   ReadingLog? log,
+  TrackerCategory? category,
 ) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (context) => LogReadingSheet(date: date, item: item, log: log),
+    builder: (context) =>
+        LogReadingSheet(date: date, item: item, log: log, category: category),
   );
 }

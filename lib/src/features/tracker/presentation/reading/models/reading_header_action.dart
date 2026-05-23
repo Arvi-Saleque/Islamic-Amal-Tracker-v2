@@ -1,0 +1,1 @@
+enum ReadingHeaderAction { addCustom, presets }

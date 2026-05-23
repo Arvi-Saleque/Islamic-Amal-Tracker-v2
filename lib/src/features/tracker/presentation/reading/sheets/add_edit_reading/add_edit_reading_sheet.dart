@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +12,7 @@ import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_reading_date_controller.dart';
 import '../../widgets/reading_helpers.dart';
 import 'reading_sheet_actions.dart';
+import 'reading_source_field.dart';
 import 'reading_target_fields.dart';
 import 'reading_title_field.dart';
 import 'reading_type_selector.dart';
@@ -28,7 +31,11 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _targetController = TextEditingController();
+  final _sourceController = TextEditingController();
+  final _startController = TextEditingController();
+  final _noteController = TextEditingController();
   String? _selectedCategoryId;
+  ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
   bool _saving = false;
 
@@ -45,6 +52,21 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
       if (item.targetValue != null) {
         _targetController.text = numberText(item.targetValue!);
       }
+      Map<String, dynamic> metadata = {};
+      if (item.metadataJson != null && item.metadataJson!.isNotEmpty) {
+        try {
+          metadata = jsonDecode(item.metadataJson!) as Map<String, dynamic>;
+          _sourceController.text = metadata['sourceName'] as String? ?? '';
+          _startController.text = metadata['startReference'] as String? ?? '';
+          _noteController.text = metadata['note'] as String? ?? '';
+        } catch (_) {}
+      }
+
+      if (metadata['readingType'] != null) {
+        _readingType = readingTypeFromValue(metadata['readingType'] as String?);
+      } else {
+        _readingType = inferReadingTypeForItem(item: item);
+      }
     }
   }
 
@@ -52,6 +74,9 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   void dispose() {
     _titleController.dispose();
     _targetController.dispose();
+    _sourceController.dispose();
+    _startController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -90,13 +115,47 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
               const SizedBox(height: AppSpacing.md),
               ReadingTargetFields(targetController: _targetController),
               const SizedBox(height: AppSpacing.md),
-              ReadingTypeSelector(
-                unit: _unit,
-                onUnitChanged: (value) {
-                  if (value != null) setState(() => _unit = value);
-                },
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ReadingTypeSelector(
+                      readingType: _readingType,
+                      onTypeChanged: (value) {
+                        if (value != null) setState(() => _readingType = value);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: ReadingUnitSelector(
+                      unit: _unit,
+                      onUnitChanged: (value) {
+                        if (value != null) setState(() => _unit = value);
+                      },
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
+              ReadingSourceField(sourceController: _sourceController),
+              const SizedBox(height: AppSpacing.md),
+              PremiumTextField(
+                controller: _startController,
+                labelText: l10n.startReference,
+                hintText: l10n.startReferenceHint,
+                prefixIcon: Icons.bookmark_border_rounded,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PremiumTextField(
+                controller: _noteController,
+                labelText: l10n.optionalNote,
+                prefixIcon: Icons.notes_rounded,
+                textInputAction: TextInputAction.done,
+                maxLines: 2,
+              ),
+              const SizedBox(height: AppSpacing.lg),
               categories.when(
                 data: (categoryList) {
                   final selectedValue =
@@ -159,6 +218,25 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final targetText = _targetController.text.trim();
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
 
+    final Map<String, dynamic> metadataMap = {
+      'readingType': _readingType.value,
+    };
+    final sourceName = _sourceController.text.trim();
+    final startRef = _startController.text.trim();
+    final note = _noteController.text.trim();
+
+    if (sourceName.isNotEmpty) {
+      metadataMap['sourceName'] = sourceName;
+    }
+    if (startRef.isNotEmpty) {
+      metadataMap['startReference'] = startRef;
+    }
+    if (note.isNotEmpty) {
+      metadataMap['note'] = note;
+    }
+
+    final metadataJson = jsonEncode(metadataMap);
+
     if (item == null) {
       await repository.createTrackerItem(
         section: TrackerSection.reading,
@@ -168,7 +246,8 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         targetValue: target,
         unit: _unit.value,
         iconKey: 'menu_book',
-        colorToken: 'dua',
+        colorToken: 'reading',
+        metadataJson: metadataJson,
       );
     } else {
       await repository.updateTrackerItem(
@@ -178,7 +257,8 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
         targetValue: target,
         unit: _unit.value,
         iconKey: item.iconKey,
-        colorToken: item.colorToken,
+        colorToken: 'reading',
+        metadataJson: metadataJson,
       );
     }
 
