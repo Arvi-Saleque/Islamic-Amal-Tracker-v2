@@ -219,6 +219,8 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       case 'gunah':
       case 'warning':
         return reflectionAccent;
+      case 'reports':
+        return reportsAccent;
       case 'reminder':
         return settingsAccent;
       case 'routine':

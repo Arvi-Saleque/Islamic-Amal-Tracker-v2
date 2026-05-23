@@ -52,14 +52,14 @@ class ReportsDashboard extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         ReportMetricCard(
           icon: Icons.auto_stories_rounded,
-          color: tokens.dua,
+          color: tokens.readingAccent,
           title: l10n.reading,
           metric: summary.daily.reading,
         ),
         const SizedBox(height: AppSpacing.md),
         ReportMetricCard(
           icon: Icons.shield_outlined,
-          color: tokens.warning,
+          color: tokens.reflectionAccent,
           title: l10n.reflection,
           metric: summary.daily.reflection,
         ),
@@ -75,7 +75,7 @@ class ReportsDashboard extends StatelessWidget {
         ReportPeriodCard(
           title: l10n.thisMonth,
           report: summary.month,
-          color: tokens.dua,
+          color: tokens.reportsAccent,
         ),
         const SizedBox(height: AppSpacing.md),
         ReportStreakCard(streak: summary.streak),
