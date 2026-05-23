@@ -26,7 +26,10 @@ class ReportPeriodCard extends StatelessWidget {
 
     return PremiumCard(
       accent: color,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,46 +38,46 @@ class ReportPeriodCard extends StatelessWidget {
               PremiumRoundBadge(
                 icon: Icons.calendar_month_rounded,
                 color: color,
+                size: 32,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: textTheme.titleSmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.activeDays}: ${report.activeDays}/${report.totalDays}  ·  ${l10n.bestStretch}: ${l10n.daysCount(report.bestStretch)}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 '$percent%',
-                style: textTheme.titleLarge?.copyWith(
+                style: textTheme.titleMedium?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          PremiumProgressBar(progress: report.ratio, color: color, height: 8),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              PremiumMetricChip(
-                icon: Icons.check_circle_outline_rounded,
-                accent: color,
-                label: l10n.activeDays,
-                value: '${report.activeDays}/${report.totalDays}',
-              ),
-              PremiumMetricChip(
-                icon: Icons.timeline_rounded,
-                accent: color,
-                label: l10n.bestStretch,
-                value: l10n.daysCount(report.bestStretch),
-              ),
-            ],
+          const SizedBox(height: AppSpacing.sm),
+          PremiumProgressBar(
+            progress: report.ratio,
+            color: color,
+            height: 4,
           ),
         ],
       ),

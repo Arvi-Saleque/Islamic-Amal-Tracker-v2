@@ -1618,5 +1618,31 @@
   "quickReportSubtitle": "A fast summary of today’s progress, consistency, and comeback streaks.",
   "viewDetailsStats": "View Details Stats",
   "quickReportTodaySnapshot": "Today's Snapshot",
-  "quickReportConsistency": "Consistency"
+  "quickReportConsistency": "Consistency",
+  "todaySnapshot": "Today's Snapshot",
+  "sectionProgress": "Section Progress",
+  "monthToDate": "Month to Date",
+  "weekToDate": "Week to Date",
+  "supportiveCountLabel": "{completed} / {total} supportive",
+  "@supportiveCountLabel": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "readingPlansCountLabel": "{completed} / {total} plans",
+  "@readingPlansCountLabel": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

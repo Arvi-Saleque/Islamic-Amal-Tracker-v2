@@ -11,6 +11,7 @@ class ReportMetricCard extends StatelessWidget {
     required this.color,
     required this.title,
     required this.metric,
+    this.customLabel,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class ReportMetricCard extends StatelessWidget {
   final Color color;
   final String title;
   final ProgressMetric metric;
+  final String? customLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -26,52 +28,61 @@ class ReportMetricCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final percent = (metric.ratio * 100).round();
 
+    final labelText = metric.total == 0
+        ? l10n.noReportTarget
+        : (customLabel ??
+            l10n.reportMetricValue(
+              _numberText(metric.completed),
+              _numberText(metric.total),
+            ));
+
     return PremiumCard(
       accent: color,
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundBadge(icon: icon, color: color),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  metric.total == 0
-                      ? l10n.noReportTarget
-                      : l10n.reportMetricValue(
-                          _numberText(metric.completed),
-                          _numberText(metric.total),
-                        ),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                PremiumProgressBar(
-                  progress: metric.ratio,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              PremiumRoundBadge(
+                icon: icon,
+                color: color,
+                size: 32, // More compact badge for grid
+              ),
+              Text(
+                '$percent%',
+                style: textTheme.titleMedium?.copyWith(
                   color: color,
-                  height: 6,
+                  fontWeight: FontWeight.w900,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            '$percent%',
-            style: textTheme.titleLarge?.copyWith(
-              color: color,
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.titleSmall?.copyWith(
+              color: colorScheme.onSurface,
               fontWeight: FontWeight.w900,
             ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            labelText,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          PremiumProgressBar(
+            progress: metric.ratio,
+            color: color,
+            height: 4, // Slimmer progress bar for compact look
           ),
         ],
       ),

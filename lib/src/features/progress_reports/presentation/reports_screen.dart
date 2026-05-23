@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:go_router/go_router.dart';
-
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -28,17 +26,6 @@ class ReportsScreen extends ConsumerWidget {
           accent: tokens.reportsAccent,
         ),
         const SizedBox(height: AppSpacing.md),
-        FilledButton.tonalIcon(
-          onPressed: () => context.go('/stats'),
-          icon: const Icon(Icons.analytics_rounded, size: 18),
-          label: Text(l10n.viewDetailsStats),
-          style: FilledButton.styleFrom(
-            backgroundColor: tokens.reportsAccent.withValues(alpha: 0.12),
-            foregroundColor: tokens.reportsAccent,
-            minimumSize: const Size.fromHeight(48),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
         summary.when(
           data: (report) => ReportsDashboard(summary: report),
           error: (error, _) => PremiumErrorCard(message: error.toString()),

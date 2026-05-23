@@ -19,12 +19,16 @@ class ReportStreakCard extends StatelessWidget {
 
     return PremiumCard(
       accent: tokens.amal,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
           PremiumRoundBadge(
             icon: Icons.local_fire_department_rounded,
             color: tokens.amal,
+            size: 32,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -33,24 +37,26 @@ class ReportStreakCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.comebackStreak,
-                  style: textTheme.titleMedium?.copyWith(
+                  style: textTheme.titleSmall?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 2),
                 Text(
                   l10n.bestStretchValue(streak.bestDays),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
+                    fontSize: 11,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.daysCount(streak.currentDays),
-            style: textTheme.titleLarge?.copyWith(
+            style: textTheme.titleMedium?.copyWith(
               color: tokens.amal,
               fontWeight: FontWeight.w900,
             ),

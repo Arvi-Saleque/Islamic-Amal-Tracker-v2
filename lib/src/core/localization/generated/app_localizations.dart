@@ -5561,6 +5561,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Consistency'**
   String get quickReportConsistency;
+
+  /// No description provided for @todaySnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Snapshot'**
+  String get todaySnapshot;
+
+  /// No description provided for @sectionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Section Progress'**
+  String get sectionProgress;
+
+  /// No description provided for @monthToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Month to Date'**
+  String get monthToDate;
+
+  /// No description provided for @weekToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Week to Date'**
+  String get weekToDate;
+
+  /// No description provided for @supportiveCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} / {total} supportive'**
+  String supportiveCountLabel(String completed, String total);
+
+  /// No description provided for @readingPlansCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} / {total} plans'**
+  String readingPlansCountLabel(String completed, String total);
 }
 
 class _AppLocalizationsDelegate

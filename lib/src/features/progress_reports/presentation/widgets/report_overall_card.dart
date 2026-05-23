@@ -29,27 +29,34 @@ class ReportOverallCard extends StatelessWidget {
       child: Stack(
         children: [
           PositionedDirectional(
-            top: -24,
-            end: -12,
+            top: -16,
+            end: -16,
             child: Icon(
               Icons.auto_graph_rounded,
-              color: tokens.reportsAccent.withValues(alpha: 0.06),
+              color: tokens.reportsAccent.withValues(alpha: 0.08),
               size: AppIconSizes.display,
             ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Top Category Tag
+              Text(
+                l10n.todaySnapshot.toUpperCase(),
+                style: textTheme.labelMedium?.copyWith(
+                  color: tokens.reportsAccent,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  PremiumRoundBadge(
-                    icon: Icons.favorite_rounded,
-                    color: tokens.reportsAccent,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
-                      l10n.mercyProgress,
+                      dateText,
                       style: textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.w900,
@@ -58,32 +65,52 @@ class ReportOverallCard extends StatelessWidget {
                   ),
                   Text(
                     '$percent%',
-                    style: textTheme.headlineSmall?.copyWith(
+                    style: textTheme.displaySmall?.copyWith(
                       color: tokens.reportsAccent,
                       fontWeight: FontWeight.w900,
+                      height: 1.0,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                dateText,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
               PremiumProgressBar(
                 progress: summary.daily.overallProgress,
                 color: tokens.reportsAccent,
+                height: 8,
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.reportsMercyNote,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.4,
+              const SizedBox(height: AppSpacing.lg),
+              // Mercy Note
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: colorScheme.onSurface.withValues(alpha: 0.03),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(
+                    color: colorScheme.onSurface.withValues(alpha: 0.06),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: tokens.reportsAccent.withValues(alpha: 0.8),
+                      size: AppIconSizes.sm,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        l10n.reportsMercyNote,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.45,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

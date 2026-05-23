@@ -3071,4 +3071,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quickReportConsistency => 'ধারাবাহিকতা';
+
+  @override
+  String get todaySnapshot => 'আজকের স্ন্যাপশট';
+
+  @override
+  String get sectionProgress => 'সেকশন অগ্রগতি';
+
+  @override
+  String get monthToDate => 'মাসিক অগ্রগতি';
+
+  @override
+  String get weekToDate => 'সাপ্তাহিক অগ্রগতি';
+
+  @override
+  String supportiveCountLabel(String completed, String total) {
+    return '$completed / $totalটি সহায়ক';
+  }
+
+  @override
+  String readingPlansCountLabel(String completed, String total) {
+    return '$completed / $totalটি পরিকল্পনা';
+  }
 }

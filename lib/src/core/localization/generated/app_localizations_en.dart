@@ -3115,4 +3115,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickReportConsistency => 'Consistency';
+
+  @override
+  String get todaySnapshot => 'Today\'s Snapshot';
+
+  @override
+  String get sectionProgress => 'Section Progress';
+
+  @override
+  String get monthToDate => 'Month to Date';
+
+  @override
+  String get weekToDate => 'Week to Date';
+
+  @override
+  String supportiveCountLabel(String completed, String total) {
+    return '$completed / $total supportive';
+  }
+
+  @override
+  String readingPlansCountLabel(String completed, String total) {
+    return '$completed / $total plans';
+  }
 }
