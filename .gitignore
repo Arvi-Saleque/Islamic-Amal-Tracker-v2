@@ -104,6 +104,8 @@ reports/
 # Temporary folders
 tmp/
 temp/
+scratch/
+temp_repo/
 
 # Local planning notes not intended for repository history
 gpt1.md
