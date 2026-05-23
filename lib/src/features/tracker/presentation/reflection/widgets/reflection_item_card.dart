@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../../../../core/database/app_database.dart';
+import '../../../../../core/database/database_enums.dart';
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
+import '../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../sheets/log_reflection_sheet.dart';
+import '../utils/reflection_note_helper.dart';
 import 'reflection_item_menu.dart';
 import 'status_pill.dart';
 
@@ -24,74 +29,176 @@ class ReflectionItemCard extends StatelessWidget {
   final TrackerCategory? category;
   final ReminderRule? reminder;
 
+  Map<String, dynamic> _decodeMetadata(String? raw) {
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+    return {};
+  }
+
+  String _reflectionModeLabel(AppLocalizations l10n, ReflectionMode mode) {
+    return switch (mode) {
+      ReflectionMode.selfControl => l10n.reflectionModeSelfControl,
+      ReflectionMode.habitResistance => l10n.reflectionModeHabitResistance,
+      ReflectionMode.repentance => l10n.reflectionModeRepentance,
+      ReflectionMode.gratitude => l10n.reflectionModeGratitude,
+      ReflectionMode.dailyReview => l10n.reflectionModeDailyReview,
+      ReflectionMode.custom => l10n.reflectionModeCustom,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
+    
     final status = reflectionStatusFromValue(log?.status);
+    final parsedSlot = RoutineSlot.fromValue(item.routineSlot);
+    final meta = _decodeMetadata(item.metadataJson);
+    final modeRaw = meta['reflectionMode'] as String?;
+    final mode = modeRaw != null ? ReflectionMode.fromValue(modeRaw) : null;
+    
+    final hasPrivateNote = ReflectionNoteHelper.extractDisplayNote(log?.note) != null;
 
     return PremiumCard(
       onTap: () => showReflectionLogSheet(context, date, item, log),
       padding: const EdgeInsets.all(AppSpacing.md),
       glow: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PremiumRoundBadge(
-            icon: Icons.shield_outlined,
-            color: tokens.reflectionAccent,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          // Top row: icon + title + menu
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: tokens.reflectionAccent.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.psychology_alt_rounded,
+                  color: tokens.reflectionAccent,
+                  size: 16,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
                   item.title,
                   style: textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      category?.name ?? l10n.reflection,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (item.reminderEnabled)
-                      Icon(
-                        Icons.notifications_active_outlined,
-                        size: AppIconSizes.sm,
-                        color: tokens.reflectionAccent,
-                      ),
-                  ],
+              ),
+              if (hasPrivateNote) ...[
+                Icon(
+                  Icons.lock_rounded,
+                  size: 14,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
                 ),
-                if (log?.note != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    log!.note!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                const SizedBox(width: AppSpacing.xs),
               ],
+              ReflectionItemMenu(item: item, reminder: reminder),
+            ],
+          ),
+          
+          const SizedBox(height: AppSpacing.sm),
+          
+          // Middle row: chips for category/mode/routine/reminder
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _Chip(
+                label: category?.name ?? l10n.reflection,
+                color: colorScheme.onSurfaceVariant,
+                icon: Icons.folder_outlined,
+              ),
+              if (mode != null)
+                _Chip(
+                  label: _reflectionModeLabel(l10n, mode),
+                  color: colorScheme.secondary,
+                  icon: Icons.adjust_rounded,
+                ),
+              if (parsedSlot != null)
+                _Chip(
+                  label: routineSlotLabel(l10n, parsedSlot),
+                  color: tokens.reflectionAccent,
+                  icon: routineSlotIcon(parsedSlot),
+                ),
+              if (item.reminderEnabled)
+                Icon(
+                  Icons.notifications_active_outlined,
+                  size: AppIconSizes.sm,
+                  color: tokens.reflectionAccent,
+                ),
+            ],
+          ),
+          
+          const SizedBox(height: AppSpacing.md),
+          
+          // Bottom row: status + action button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              StatusPill(status: status),
+              FilledButton.tonal(
+                onPressed: () => showReflectionLogSheet(context, date, item, log),
+                style: FilledButton.styleFrom(
+                  backgroundColor: tokens.reflectionAccent.withValues(alpha: 0.12),
+                  foregroundColor: tokens.reflectionAccent,
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                ),
+                child: Text(
+                  status == GunahStatus.notMarked ? l10n.logReflection : l10n.updateProgress,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.color, required this.icon});
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.bold,
+              fontSize: 9,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          StatusPill(status: status),
-          ReflectionItemMenu(item: item, reminder: reminder),
         ],
       ),
     );
