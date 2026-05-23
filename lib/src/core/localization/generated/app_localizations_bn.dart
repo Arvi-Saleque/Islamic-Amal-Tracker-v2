@@ -1479,6 +1479,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get supportiveReflectionToday => 'আজকের সহায়ক রিফ্লেকশন';
 
   @override
+  String supportiveReflectionCount(int value, int total) {
+    return 'আজ $value/$totalটি সহায়ক রিফ্লেকশন';
+  }
+
+  @override
   String get reflectionList => 'রিফ্লেকশন তালিকা';
 
   @override
@@ -1487,6 +1492,9 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get addFirstReflection =>
       'নিজের উন্নতির একটি ব্যক্তিগত ক্ষেত্র যোগ করুন এবং রহমত-কেন্দ্রিক নোট রাখুন।';
+
+  @override
+  String get moreOptions => 'আরও অপশন';
 
   @override
   String get logReflection => 'রিফ্লেকশন লগ করুন';

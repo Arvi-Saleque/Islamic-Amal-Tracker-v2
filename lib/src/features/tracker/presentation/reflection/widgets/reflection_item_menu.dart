@@ -26,7 +26,7 @@ class ReflectionItemMenu extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return PopupMenuButton<ReflectionItemAction>(
-      tooltip: '',
+      tooltip: l10n.moreOptions,
       onSelected: (action) async {
         switch (action) {
           case ReflectionItemAction.edit:

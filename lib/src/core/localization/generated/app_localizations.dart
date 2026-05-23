@@ -2784,6 +2784,12 @@ abstract class AppLocalizations {
   /// **'Supportive reflections today'**
   String get supportiveReflectionToday;
 
+  /// No description provided for @supportiveReflectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}/{total} supportive reflections today'**
+  String supportiveReflectionCount(int value, int total);
+
   /// No description provided for @reflectionList.
   ///
   /// In en, this message translates to:
@@ -2801,6 +2807,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a private growth area and track it with mercy-focused notes.'**
   String get addFirstReflection;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
 
   /// No description provided for @logReflection.
   ///

@@ -1473,6 +1473,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportiveReflectionToday => 'Supportive reflections today';
 
   @override
+  String supportiveReflectionCount(int value, int total) {
+    return '$value/$total supportive reflections today';
+  }
+
+  @override
   String get reflectionList => 'Reflection list';
 
   @override
@@ -1481,6 +1486,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get addFirstReflection =>
       'Add a private growth area and track it with mercy-focused notes.';
+
+  @override
+  String get moreOptions => 'More options';
 
   @override
   String get logReflection => 'Log reflection';

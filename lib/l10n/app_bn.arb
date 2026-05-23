@@ -605,9 +605,21 @@
   "statusRequired": "স্ট্যাটাস দেওয়া আবশ্যক",
   "reflectionProgress": "রিফ্লেকশন অগ্রগতি",
   "supportiveReflectionToday": "আজকের সহায়ক রিফ্লেকশন",
+  "supportiveReflectionCount": "আজ {value}/{total}টি সহায়ক রিফ্লেকশন",
+  "@supportiveReflectionCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "reflectionList": "রিফ্লেকশন তালিকা",
   "noReflectionItems": "এখনো কোনো রিফ্লেকশন আইটেম নেই",
   "addFirstReflection": "নিজের উন্নতির একটি ব্যক্তিগত ক্ষেত্র যোগ করুন এবং রহমত-কেন্দ্রিক নোট রাখুন।",
+  "moreOptions": "আরও অপশন",
   "logReflection": "রিফ্লেকশন লগ করুন",
   "privateReflectionHint": "এটি ব্যক্তিগত লোকাল-ফার্স্ট রিফ্লেকশন ডেটা। নোটকে বাস্তবসম্মত এবং রহমত-কেন্দ্রিক রাখুন।",
   "reflectionStatus": "রিফ্লেকশন স্ট্যাটাস",

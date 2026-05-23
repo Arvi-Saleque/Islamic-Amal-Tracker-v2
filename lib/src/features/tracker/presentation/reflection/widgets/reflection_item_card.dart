@@ -62,7 +62,7 @@ class ReflectionItemCard extends StatelessWidget {
     final modeRaw = meta['reflectionMode'] as String?;
     final mode = modeRaw != null ? ReflectionMode.fromValue(modeRaw) : null;
     
-    final hasPrivateNote = ReflectionNoteHelper.extractDisplayNote(log?.note) != null;
+    final hasPrivateNote = ReflectionNoteHelper.hasAnySavedReflectionDetail(log?.note);
 
     return PremiumCard(
       onTap: () => showReflectionLogSheet(context, date, item, log),
@@ -97,10 +97,27 @@ class ReflectionItemCard extends StatelessWidget {
                 ),
               ),
               if (hasPrivateNote) ...[
-                Icon(
-                  Icons.lock_rounded,
-                  size: 14,
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.lock_rounded, size: 10, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7)),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.privateNoteSaved,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
               ],

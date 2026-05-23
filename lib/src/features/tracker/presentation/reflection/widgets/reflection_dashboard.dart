@@ -169,7 +169,7 @@ Widget _buildReflectionFocusCard(
         ),
         const SizedBox(height: 2),
         Text(
-          '$supportiveCount / $totalItems ${l10n.completedValue.toLowerCase()}',
+          l10n.supportiveReflectionCount(supportiveCount, totalItems),
           style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.md),

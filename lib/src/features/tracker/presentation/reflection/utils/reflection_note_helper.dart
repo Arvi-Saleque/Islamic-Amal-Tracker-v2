@@ -55,4 +55,17 @@ class ReflectionNoteHelper {
     }
     return null;
   }
+
+  /// Checks if there are any non-empty guided reflection details (trigger, response, repentance, nextPlan, privateNote).
+  static bool hasAnySavedReflectionDetail(String? rawNote) {
+    final parsed = parseNote(rawNote);
+    final keysToCheck = ['trigger', 'response', 'repentance', 'nextPlan', 'privateNote'];
+    for (final key in keysToCheck) {
+      final value = parsed[key] as String?;
+      if (value != null && value.trim().isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

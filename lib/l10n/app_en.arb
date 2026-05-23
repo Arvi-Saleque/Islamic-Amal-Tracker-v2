@@ -605,9 +605,21 @@
   "statusRequired": "Status is required",
   "reflectionProgress": "Reflection progress",
   "supportiveReflectionToday": "Supportive reflections today",
+  "supportiveReflectionCount": "{value}/{total} supportive reflections today",
+  "@supportiveReflectionCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "reflectionList": "Reflection list",
   "noReflectionItems": "No reflection items yet",
   "addFirstReflection": "Add a private growth area and track it with mercy-focused notes.",
+  "moreOptions": "More options",
   "logReflection": "Log reflection",
   "privateReflectionHint": "This is private local-first reflection data. Keep notes practical and mercy-focused.",
   "reflectionStatus": "Reflection status",
