@@ -75,10 +75,15 @@ class StreakReport {
 }
 
 class ProgressMetric {
-  const ProgressMetric({required this.completed, required this.total});
+  const ProgressMetric({
+    required this.completed,
+    required this.total,
+    this.ratioOverride,
+  });
 
   final double completed;
   final double total;
+  final double? ratioOverride;
 
-  double get ratio => total <= 0 ? 0 : (completed / total).clamp(0, 1);
+  double get ratio => ratioOverride ?? (total <= 0 ? 0 : (completed / total).clamp(0, 1));
 }

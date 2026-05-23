@@ -9,6 +9,13 @@ mixin _DailyReportMixin on _ReportsRepositoryBase, _QueryHelpersMixin {
     final readingLogs = await _readingLogsForRange(date, date);
     final reflectionLogs = await _reflectionLogsForRange(date, date);
 
+    final activeItemIds = activeItems.map((i) => i.id).toSet();
+
+    final filteredDailyAmalLogs = dailyAmalLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
+    final filteredDhikrLogs = dhikrLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
+    final filteredReadingLogs = readingLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
+    final filteredReflectionLogs = reflectionLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
+
     final dailyAmalItems = activeItems
         .where((item) => item.section == TrackerSection.dailyAmal.value)
         .toList(growable: false);
@@ -26,25 +33,27 @@ mixin _DailyReportMixin on _ReportsRepositoryBase, _QueryHelpersMixin {
       date: date,
       prayer: _prayerProgress(prayerLogs),
       dailyAmal: _booleanProgress(
-        completed: dailyAmalLogs.where((log) => log.isCompleted).length,
+        completed: filteredDailyAmalLogs
+            .where((log) => log.isCompleted)
+            .map((log) => log.trackerItemId)
+            .toSet()
+            .length,
         total: dailyAmalItems.length,
       ),
       dhikr: _numericProgress(
-        completed: dhikrLogs.fold<double>(
+        completed: filteredDhikrLogs.fold<double>(
           0,
           (sum, log) => sum + log.completedCount,
         ),
-        target: _dhikrTarget(dhikrItems, dhikrLogs),
+        target: _dhikrTarget(dhikrItems, filteredDhikrLogs),
       ),
-      reading: _numericProgress(
-        completed: readingLogs.fold<double>(
-          0,
-          (sum, log) => sum + log.completedValue,
-        ),
-        target: _readingTarget(readingItems, readingLogs),
-      ),
+      reading: _readingProgress(readingItems, filteredReadingLogs),
       reflection: _booleanProgress(
-        completed: reflectionLogs.where(_isSupportiveReflection).length,
+        completed: filteredReflectionLogs
+            .where(_isSupportiveReflection)
+            .map((log) => log.trackerItemId)
+            .toSet()
+            .length,
         total: reflectionItems.length,
       ),
     );

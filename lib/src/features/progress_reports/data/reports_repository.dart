@@ -36,7 +36,7 @@ class ReportsRepository extends _ReportsRepositoryBase
     final today = AppDateUtils.dateOnly(anchorDate);
     final weekStart = today.subtract(Duration(days: today.weekday - 1));
     final monthStart = DateTime(today.year, today.month);
-    final monthEnd = DateTime(today.year, today.month + 1, 0);
+    final monthEnd = today;
 
     final daily = await _loadDay(today);
     final week = await _loadPeriod(weekStart, today);
