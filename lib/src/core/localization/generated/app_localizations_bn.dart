@@ -3055,4 +3055,20 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get prayerOfflineBadge =>
       'অফলাইন · সংরক্ষিত সময়সূচী ব্যবহার করা হচ্ছে';
+
+  @override
+  String get quickReport => 'দ্রুত রিপোর্ট';
+
+  @override
+  String get quickReportSubtitle =>
+      'আজকের অগ্রগতি, ধারাবাহিকতা ও কামব্যাক স্ট্রিকের দ্রুত সারাংশ।';
+
+  @override
+  String get viewDetailsStats => 'বিস্তারিত স্ট্যাটস দেখুন';
+
+  @override
+  String get quickReportTodaySnapshot => 'আজকের স্ন্যাপশট';
+
+  @override
+  String get quickReportConsistency => 'ধারাবাহিকতা';
 }

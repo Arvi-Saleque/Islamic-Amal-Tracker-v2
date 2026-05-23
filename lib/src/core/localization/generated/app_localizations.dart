@@ -5531,6 +5531,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline · using saved prayer times'**
   String get prayerOfflineBadge;
+
+  /// No description provided for @quickReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Report'**
+  String get quickReport;
+
+  /// No description provided for @quickReportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A fast summary of today’s progress, consistency, and comeback streaks.'**
+  String get quickReportSubtitle;
+
+  /// No description provided for @viewDetailsStats.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details Stats'**
+  String get viewDetailsStats;
+
+  /// No description provided for @quickReportTodaySnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Snapshot'**
+  String get quickReportTodaySnapshot;
+
+  /// No description provided for @quickReportConsistency.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency'**
+  String get quickReportConsistency;
 }
 
 class _AppLocalizationsDelegate

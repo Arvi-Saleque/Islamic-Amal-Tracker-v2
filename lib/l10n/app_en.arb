@@ -1613,5 +1613,10 @@
   "prayerRuleMiddleOfNight": "Middle of the night",
   "prayerRuleOneSeventh": "One seventh of the night",
   "prayerRuleAngleBased": "Angle based",
-  "prayerOfflineBadge": "Offline · using saved prayer times"
+  "prayerOfflineBadge": "Offline · using saved prayer times",
+  "quickReport": "Quick Report",
+  "quickReportSubtitle": "A fast summary of today’s progress, consistency, and comeback streaks.",
+  "viewDetailsStats": "View Details Stats",
+  "quickReportTodaySnapshot": "Today's Snapshot",
+  "quickReportConsistency": "Consistency"
 }

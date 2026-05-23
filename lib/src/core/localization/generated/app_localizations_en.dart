@@ -3099,4 +3099,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerOfflineBadge => 'Offline · using saved prayer times';
+
+  @override
+  String get quickReport => 'Quick Report';
+
+  @override
+  String get quickReportSubtitle =>
+      'A fast summary of today’s progress, consistency, and comeback streaks.';
+
+  @override
+  String get viewDetailsStats => 'View Details Stats';
+
+  @override
+  String get quickReportTodaySnapshot => 'Today\'s Snapshot';
+
+  @override
+  String get quickReportConsistency => 'Consistency';
 }

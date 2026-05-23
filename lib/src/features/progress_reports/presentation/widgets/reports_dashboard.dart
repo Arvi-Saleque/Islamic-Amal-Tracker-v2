@@ -27,7 +27,7 @@ class ReportsDashboard extends StatelessWidget {
       children: [
         ReportOverallCard(summary: summary, dateText: dateText),
         const SizedBox(height: AppSpacing.xl),
-        _SectionTitle(title: l10n.todaysProgress),
+        _SectionTitle(title: l10n.quickReportTodaySnapshot),
         const SizedBox(height: AppSpacing.md),
         ReportMetricCard(
           icon: Icons.mosque_outlined,
@@ -64,7 +64,7 @@ class ReportsDashboard extends StatelessWidget {
           metric: summary.daily.reflection,
         ),
         const SizedBox(height: AppSpacing.xl),
-        _SectionTitle(title: l10n.consistency),
+        _SectionTitle(title: l10n.quickReportConsistency),
         const SizedBox(height: AppSpacing.md),
         ReportPeriodCard(
           title: l10n.thisWeek,
