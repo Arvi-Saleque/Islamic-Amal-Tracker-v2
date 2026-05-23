@@ -64,20 +64,28 @@ class _DayStripBar extends StatelessWidget {
         day.date.day == now.day;
   }
 
+  bool get _isFuture {
+    final today = AppDateUtils.dateOnly(DateTime.now());
+    return day.date.isAfter(today);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final accent = _dayAccent(tokens, day);
     final isToday = _isToday;
+    final isFuture = _isFuture;
+    final accent = _dayAccent(tokens, day);
 
     Color dotColor = Colors.transparent;
-    if (day.isPerfectDay) {
-      dotColor = tokens.warningColor;
-    } else if (day.hasAnyActivity) {
-      dotColor = tokens.successColor;
-    } else if (day.hasAnyRecord) {
-      dotColor = tokens.textMuted;
+    if (!isFuture) {
+      if (day.isPerfectDay) {
+        dotColor = tokens.warningColor;
+      } else if (day.hasAnyActivity) {
+        dotColor = tokens.successColor;
+      } else if (day.hasAnyRecord) {
+        dotColor = tokens.textMuted;
+      }
     }
 
     return AnimatedContainer(
@@ -100,7 +108,9 @@ class _DayStripBar extends StatelessWidget {
           Text(
             dayLetter,
             style: textTheme.labelSmall?.copyWith(
-              color: isToday ? tokens.reportsAccent : tokens.textMuted,
+              color: isToday
+                  ? tokens.reportsAccent
+                  : (isFuture ? tokens.textMuted.withValues(alpha: 0.5) : tokens.textMuted),
               fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
             ),
           ),
@@ -115,24 +125,27 @@ class _DayStripBar extends StatelessWidget {
                   widthFactor: 0.55,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: tokens.progressTrack,
+                      color: isFuture
+                          ? tokens.progressTrack.withValues(alpha: 0.5)
+                          : tokens.progressTrack,
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                 ),
-                FractionallySizedBox(
-                  heightFactor: day.overallProgress.clamp(0.06, 1.0),
-                  widthFactor: 0.55,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: accent.withValues(
-                        alpha: day.hasAnyRecord ? 0.8 : 0.2,
+                if (!isFuture)
+                  FractionallySizedBox(
+                    heightFactor: day.overallProgress.clamp(0.06, 1.0),
+                    widthFactor: 0.55,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: accent.withValues(
+                          alpha: day.hasAnyRecord ? 0.8 : 0.2,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
-                ),
-                if (day.isPerfectDay)
+                if (!isFuture && day.isPerfectDay)
                   Positioned(
                     top: 0,
                     child: Container(
@@ -157,7 +170,9 @@ class _DayStripBar extends StatelessWidget {
           Text(
             day.date.day.toString(),
             style: textTheme.labelSmall?.copyWith(
-              color: isToday ? tokens.textPrimary : tokens.textSecondary,
+              color: isToday
+                  ? tokens.textPrimary
+                  : (isFuture ? tokens.textSecondary.withValues(alpha: 0.4) : tokens.textSecondary),
               fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
             ),
           ),

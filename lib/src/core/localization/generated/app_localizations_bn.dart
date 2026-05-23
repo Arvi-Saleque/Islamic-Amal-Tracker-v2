@@ -2039,6 +2039,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে';
 
   @override
+  String get statsEmptyStateMessage =>
+      'আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি সালাত, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।';
+
+  @override
   String statsHeaderSubtitle(String date) {
     return 'আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · $date';
   }
@@ -3250,4 +3254,52 @@ class AppLocalizationsBn extends AppLocalizations {
   String readingPlansCountLabel(String completed, String total) {
     return '$completed / $totalটি রিডিং প্ল্যান';
   }
+
+  @override
+  String get statsPeriodYesterday => 'গতকাল';
+
+  @override
+  String get statsPeriodPreviousWeek => 'গত সপ্তাহ';
+
+  @override
+  String get statsPeriodPreviousMonth => 'গত মাস';
+
+  @override
+  String statsCompareImprovement(String percent, String period) {
+    return '$period-এর তুলনায় $percent% অগ্রগতি বৃদ্ধি পেয়েছে';
+  }
+
+  @override
+  String statsCompareDecline(String percent, String period) {
+    return '$period-এর তুলনায় $percent% অগ্রগতি হ্রাস পেয়েছে';
+  }
+
+  @override
+  String statsCompareEqual(String period) {
+    return '$period-এর সমান অগ্রগতি';
+  }
+
+  @override
+  String get statsHighlightBestDay => 'সেরা দিন';
+
+  @override
+  String get statsHighlightWeakestDay => 'অগ্রগতির সুযোগ';
+
+  @override
+  String get statsWeeklyHighsLows => 'সাপ্তাহিক হাইলাইটস';
+
+  @override
+  String get statsAccordionPrayer => 'নামাজের বিস্তারিত';
+
+  @override
+  String get statsAccordionAmal => 'আমলের বিস্তারিত';
+
+  @override
+  String get statsAccordionDhikr => 'যিকির ও ইস্তিগফার';
+
+  @override
+  String get statsAccordionReading => 'পড়ার অগ্রগতি';
+
+  @override
+  String get statsAccordionReflection => 'প্রতিফলন ও লগ';
 }

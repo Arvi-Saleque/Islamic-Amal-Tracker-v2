@@ -2032,6 +2032,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your calendar will grow as you track your daily amal';
 
   @override
+  String get statsEmptyStateMessage =>
+      'Your progress will appear after you start tracking Prayer, Amal, Dhikr, Reading, or Reflection.';
+
+  @override
   String statsHeaderSubtitle(String date) {
     return 'Track your prayer, amal, dhikr, reading and reflection journey · $date';
   }
@@ -3292,4 +3296,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String readingPlansCountLabel(String completed, String total) {
     return '$completed / $total plans';
   }
+
+  @override
+  String get statsPeriodYesterday => 'yesterday';
+
+  @override
+  String get statsPeriodPreviousWeek => 'last week';
+
+  @override
+  String get statsPeriodPreviousMonth => 'last month';
+
+  @override
+  String statsCompareImprovement(String percent, String period) {
+    return '$percent% increase compared to $period';
+  }
+
+  @override
+  String statsCompareDecline(String percent, String period) {
+    return '$percent% decrease compared to $period';
+  }
+
+  @override
+  String statsCompareEqual(String period) {
+    return 'Same progress as $period';
+  }
+
+  @override
+  String get statsHighlightBestDay => 'Best Day';
+
+  @override
+  String get statsHighlightWeakestDay => 'Needs Focus';
+
+  @override
+  String get statsWeeklyHighsLows => 'Weekly Highlights';
+
+  @override
+  String get statsAccordionPrayer => 'Prayer Details';
+
+  @override
+  String get statsAccordionAmal => 'Amal Details';
+
+  @override
+  String get statsAccordionDhikr => 'Dhikr & Istighfar';
+
+  @override
+  String get statsAccordionReading => 'Reading Progress';
+
+  @override
+  String get statsAccordionReflection => 'Reflection & Logs';
 }

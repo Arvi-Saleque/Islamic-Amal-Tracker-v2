@@ -11,12 +11,9 @@ DayOverallSummary _buildOverallSummary({
   final prayerCompleted = prayers.where(_isPrayerCompleted).length;
   final amalCompleted = amals.where((record) => record.isCompleted).length;
   final dhikrCompleted = dhikrs.where((record) => record.isCompleted).length;
-  final readingCompleted = readings
-      .where((record) => record.isCompleted)
-      .length;
-  final reflectionPositive = reflections
-      .where((record) => record.isPositive)
-      .length;
+  final readingCompleted = readings.where((record) => record.isCompleted).length;
+  final reflectionPositive = reflections.where((record) => record.isPositive).length;
+
   final completed =
       prayerCompleted +
       amalCompleted +
@@ -29,6 +26,48 @@ DayOverallSummary _buildOverallSummary({
       dhikrs.length +
       readings.length +
       reflections.length;
+
+  // Module-balanced overall progress
+  final double? prayerProgress = prayers.isEmpty
+      ? null
+      : (prayerCompleted / prayers.length).clamp(0.0, 1.0);
+  final double? amalProgress = amals.isEmpty
+      ? null
+      : (amalCompleted / amals.length).clamp(0.0, 1.0);
+
+  final dhikrCompletedTotal = dhikrs.fold<int>(0, (sum, record) => sum + record.completedCount);
+  final dhikrTargetTotal = dhikrs.fold<int>(0, (sum, record) => sum + (record.targetCount ?? 0));
+  final double? dhikrProgress = dhikrs.isEmpty
+      ? null
+      : (dhikrTargetTotal > 0
+          ? (dhikrCompletedTotal / dhikrTargetTotal).clamp(0.0, 1.0)
+          : (dhikrCompleted / dhikrs.length).clamp(0.0, 1.0));
+
+
+  double readingTotalProgress = 0.0;
+  for (final record in readings) {
+    readingTotalProgress += record.progress;
+  }
+  final double? readingProgress = readings.isEmpty
+      ? null
+      : (readingTotalProgress / readings.length).clamp(0.0, 1.0);
+
+  final double? reflectionProgress = reflections.isEmpty
+      ? null
+      : (reflectionPositive / reflections.length).clamp(0.0, 1.0);
+
+  final activeProgresses = <double>[
+    ...?prayerProgress == null ? null : [prayerProgress],
+    ...?amalProgress == null ? null : [amalProgress],
+    ...?dhikrProgress == null ? null : [dhikrProgress],
+    ...?readingProgress == null ? null : [readingProgress],
+    ...?reflectionProgress == null ? null : [reflectionProgress],
+  ];
+
+  final progress = activeProgresses.isEmpty
+      ? 0.0
+      : activeProgresses.reduce((sum, p) => sum + p) / activeProgresses.length;
+
   final partial =
       amals.where((record) => record.isPartial).length +
       dhikrs.where((record) => record.isPartial).length +
@@ -46,7 +85,6 @@ DayOverallSummary _buildOverallSummary({
       reflections
           .where((record) => record.status == GunahStatus.notMarked.value)
           .length;
-  final progress = target <= 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
 
   return DayOverallSummary(
     overallProgress: progress,

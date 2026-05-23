@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/utils/app_date_utils.dart';
 import 'day_detail_repository.dart';
 import 'stats_models.dart';
@@ -94,6 +95,7 @@ class CalendarStatsRepository {
     final readings = report.readings;
     final reflections = report.reflections;
     final kazaLogs = report.kazaLogs;
+
     final dhikrCompletedTotal = dhikrs.fold<int>(
       0,
       (sum, record) => sum + record.completedCount,
@@ -111,6 +113,21 @@ class CalendarStatsRepository {
       (sum, record) => sum + (record.targetValue ?? 0),
     );
 
+    final reflectionPositiveCount = reflections.where((record) => record.isPositive).length;
+    final reflectionTotalCount = reflections.length;
+    final kazaCompletedCount = kazaLogs.fold<int>(
+      0,
+      (sum, record) => sum + record.completedCount,
+    );
+
+    final readingCompletedPlanCount = readings.where((record) => record.isCompleted).length;
+    final readingTotalPlanCount = readings.length;
+    double readingTotalProgress = 0.0;
+    for (final record in readings) {
+      readingTotalProgress += record.progress;
+    }
+    final readingAverageProgress = readings.isEmpty ? 0.0 : readingTotalProgress / readings.length;
+
     return CalendarDaySummary(
       date: report.date,
       overallProgress: report.summary.overallProgress,
@@ -127,14 +144,12 @@ class CalendarStatsRepository {
       dhikrTargetTotal: dhikrTargetTotal,
       readingCompletedTotal: readingCompletedTotal,
       readingTargetTotal: readingTargetTotal,
-      reflectionPositiveCount: reflections
-          .where((record) => record.isPositive)
-          .length,
-      reflectionTotalCount: reflections.length,
-      kazaCompletedCount: kazaLogs.fold<int>(
-        0,
-        (sum, record) => sum + record.completedCount,
-      ),
+      readingCompletedPlanCount: readingCompletedPlanCount,
+      readingTotalPlanCount: readingTotalPlanCount,
+      readingAverageProgress: readingAverageProgress,
+      reflectionPositiveCount: reflectionPositiveCount,
+      reflectionTotalCount: reflectionTotalCount,
+      kazaCompletedCount: kazaCompletedCount,
       hasAnyActivity:
           report.summary.completedCount > 0 ||
           report.summary.partialCount > 0 ||
@@ -165,13 +180,13 @@ class CalendarStatsRepository {
 
 bool _isPrayerRecordCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
-    return record.jumuahStatus == 'prayed_jumuah' ||
-        record.jumuahStatus == 'prayed_dhuhr_instead' ||
-        record.jumuahStatus == 'excused';
+    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        record.jumuahStatus == JumuahStatus.excused.value;
   }
-  return record.fardStatus == 'prayed' ||
-      record.fardStatus == 'kaza' ||
-      record.fardStatus == 'excused';
+  return record.fardStatus == FardStatus.prayed.value ||
+      record.fardStatus == FardStatus.kaza.value ||
+      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _hasAnyRecord({

@@ -15,6 +15,9 @@ class CalendarDaySummary {
     required this.dhikrTargetTotal,
     required this.readingCompletedTotal,
     required this.readingTargetTotal,
+    required this.readingCompletedPlanCount,
+    required this.readingTotalPlanCount,
+    required this.readingAverageProgress,
     required this.reflectionPositiveCount,
     required this.reflectionTotalCount,
     required this.kazaCompletedCount,
@@ -38,6 +41,9 @@ class CalendarDaySummary {
   final int dhikrTargetTotal;
   final double readingCompletedTotal;
   final double readingTargetTotal;
+  final int readingCompletedPlanCount;
+  final int readingTotalPlanCount;
+  final double readingAverageProgress;
   final int reflectionPositiveCount;
   final int reflectionTotalCount;
   final int kazaCompletedCount;
@@ -314,6 +320,7 @@ class PeriodStatsReport {
     required this.currentStreak,
     required this.bestStreak,
     required this.sectionProgress,
+    required this.hasMeaningfulStatsData,
   });
 
   final DateTime startDate;
@@ -329,6 +336,7 @@ class PeriodStatsReport {
   final int currentStreak;
   final int bestStreak;
   final Map<String, double> sectionProgress;
+  final bool hasMeaningfulStatsData;
 
   int get progressPercent => (overallProgress * 100).round();
   bool get isEmptyDay => activeDays == 0;

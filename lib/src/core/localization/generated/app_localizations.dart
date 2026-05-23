@@ -3804,6 +3804,12 @@ abstract class AppLocalizations {
   /// **'Your calendar will grow as you track your daily amal'**
   String get statsCalendarGrowthHint;
 
+  /// No description provided for @statsEmptyStateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress will appear after you start tracking Prayer, Amal, Dhikr, Reading, or Reflection.'**
+  String get statsEmptyStateMessage;
+
   /// No description provided for @statsHeaderSubtitle.
   ///
   /// In en, this message translates to:
@@ -5873,6 +5879,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{completed} / {total} plans'**
   String readingPlansCountLabel(String completed, String total);
+
+  /// No description provided for @statsPeriodYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get statsPeriodYesterday;
+
+  /// No description provided for @statsPeriodPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'last week'**
+  String get statsPeriodPreviousWeek;
+
+  /// No description provided for @statsPeriodPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'last month'**
+  String get statsPeriodPreviousMonth;
+
+  /// No description provided for @statsCompareImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% increase compared to {period}'**
+  String statsCompareImprovement(String percent, String period);
+
+  /// No description provided for @statsCompareDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% decrease compared to {period}'**
+  String statsCompareDecline(String percent, String period);
+
+  /// No description provided for @statsCompareEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Same progress as {period}'**
+  String statsCompareEqual(String period);
+
+  /// No description provided for @statsHighlightBestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Day'**
+  String get statsHighlightBestDay;
+
+  /// No description provided for @statsHighlightWeakestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Focus'**
+  String get statsHighlightWeakestDay;
+
+  /// No description provided for @statsWeeklyHighsLows.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Highlights'**
+  String get statsWeeklyHighsLows;
+
+  /// No description provided for @statsAccordionPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Details'**
+  String get statsAccordionPrayer;
+
+  /// No description provided for @statsAccordionAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Amal Details'**
+  String get statsAccordionAmal;
+
+  /// No description provided for @statsAccordionDhikr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr & Istighfar'**
+  String get statsAccordionDhikr;
+
+  /// No description provided for @statsAccordionReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Progress'**
+  String get statsAccordionReading;
+
+  /// No description provided for @statsAccordionReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection & Logs'**
+  String get statsAccordionReflection;
 }
 
 class _AppLocalizationsDelegate

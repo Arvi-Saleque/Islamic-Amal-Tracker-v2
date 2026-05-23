@@ -96,3 +96,76 @@ class StatsInlineError extends StatelessWidget {
     );
   }
 }
+
+class StatsEmptyState extends StatelessWidget {
+  const StatsEmptyState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xl,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: tokens.cardBackground.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: tokens.dividerColor),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.05),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: tokens.reportsAccent.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.insights_rounded,
+                    color: tokens.reportsAccent,
+                    size: 32,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  l10n.statsEmpty,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.statsEmptyStateMessage,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

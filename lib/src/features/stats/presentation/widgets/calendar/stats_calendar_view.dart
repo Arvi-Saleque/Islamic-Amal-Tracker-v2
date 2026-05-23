@@ -11,7 +11,7 @@ class StatsCalendarView extends StatelessWidget {
 
   final DateTime visibleMonth;
   final DateTime selectedDate;
-  final AsyncValue<List<CalendarDaySummary>> days;
+  final List<CalendarDaySummary> days;
   final ValueChanged<DateTime> onSelected;
 
   @override
@@ -24,15 +24,11 @@ class StatsCalendarView extends StatelessWidget {
         children: [
           const StatsCalendarLegend(),
           const SizedBox(height: AppSpacing.md),
-          days.when(
-            loading: () => const StatsInlineLoading(),
-            error: (error, _) => StatsInlineError(message: error.toString()),
-            data: (summaries) => StatsCalendarGrid(
-              visibleMonth: visibleMonth,
-              selectedDate: selectedDate,
-              days: summaries,
-              onSelected: onSelected,
-            ),
+          StatsCalendarGrid(
+            visibleMonth: visibleMonth,
+            selectedDate: selectedDate,
+            days: days,
+            onSelected: onSelected,
           ),
         ],
       ),

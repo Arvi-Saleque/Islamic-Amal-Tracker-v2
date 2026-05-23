@@ -901,6 +901,8 @@
   "@statsNoRecordsForDay": {},
   "statsCalendarGrowthHint": "Your calendar will grow as you track your daily amal",
   "@statsCalendarGrowthHint": {},
+  "statsEmptyStateMessage": "Your progress will appear after you start tracking Prayer, Amal, Dhikr, Reading, or Reflection.",
+  "@statsEmptyStateMessage": {},
   "statsHeaderSubtitle": "Track your prayer, amal, dhikr, reading and reflection journey · {date}",
   "@statsHeaderSubtitle": {
     "placeholders": {
@@ -1717,5 +1719,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "statsPeriodYesterday": "yesterday",
+  "@statsPeriodYesterday": {},
+  "statsPeriodPreviousWeek": "last week",
+  "@statsPeriodPreviousWeek": {},
+  "statsPeriodPreviousMonth": "last month",
+  "@statsPeriodPreviousMonth": {},
+  "statsCompareImprovement": "{percent}% increase compared to {period}",
+  "@statsCompareImprovement": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCompareDecline": "{percent}% decrease compared to {period}",
+  "@statsCompareDecline": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsCompareEqual": "Same progress as {period}",
+  "@statsCompareEqual": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsHighlightBestDay": "Best Day",
+  "@statsHighlightBestDay": {},
+  "statsHighlightWeakestDay": "Needs Focus",
+  "@statsHighlightWeakestDay": {},
+  "statsWeeklyHighsLows": "Weekly Highlights",
+  "@statsWeeklyHighsLows": {},
+  "statsAccordionPrayer": "Prayer Details",
+  "@statsAccordionPrayer": {},
+  "statsAccordionAmal": "Amal Details",
+  "@statsAccordionAmal": {},
+  "statsAccordionDhikr": "Dhikr & Istighfar",
+  "@statsAccordionDhikr": {},
+  "statsAccordionReading": "Reading Progress",
+  "@statsAccordionReading": {},
+  "statsAccordionReflection": "Reflection & Logs",
+  "@statsAccordionReflection": {}
 }

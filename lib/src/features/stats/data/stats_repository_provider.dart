@@ -4,7 +4,6 @@ import '../../../core/database/database_provider.dart';
 import 'calendar_stats_repository.dart';
 import 'day_detail_repository.dart';
 import 'period_stats_repository.dart';
-import 'stats_repository.dart';
 import 'stats_snapshot_backfill_service.dart';
 
 final dayDetailRepositoryProvider = Provider<DayDetailRepository>((ref) {
@@ -15,12 +14,6 @@ final calendarStatsRepositoryProvider = Provider<CalendarStatsRepository>((
   ref,
 ) {
   return CalendarStatsRepository(ref.watch(appDatabaseProvider));
-});
-
-final statsRepositoryProvider = Provider<StatsRepository>((ref) {
-  return StatsRepository(
-    calendarStatsRepository: ref.watch(calendarStatsRepositoryProvider),
-  );
 });
 
 final periodStatsRepositoryProvider = Provider<PeriodStatsRepository>((ref) {

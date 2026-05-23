@@ -25,7 +25,7 @@ class StatsCalendarDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final primaryColor = Theme.of(context).primaryColor;
+    final primaryColor = tokens.reportsAccent;
     final isToday = _isToday(summary.date);
 
     // Determine colors based on progress intensity

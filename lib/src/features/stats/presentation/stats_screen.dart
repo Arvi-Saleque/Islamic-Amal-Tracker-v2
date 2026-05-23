@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
@@ -36,6 +37,8 @@ part 'widgets/day_detail/day_reading_record_card.dart';
 part 'widgets/day_detail/day_record_progress_bar.dart';
 part 'widgets/day_detail/day_record_status_badge.dart';
 part 'widgets/day_detail/day_reflection_record_card.dart';
+part 'widgets/day_detail/period_comparison_card.dart';
+part 'widgets/charts/weekly_highlights_card.dart';
 part 'widgets/stats_date_navigator.dart';
 part 'widgets/stats_empty_state.dart';
 part 'widgets/stats_hero_summary_card.dart';
@@ -57,14 +60,12 @@ class StatsScreen extends ConsumerWidget {
     final mode = ref.watch(selectedStatsModeProvider);
     final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
-    final visibleMonth = DateTime(normalizedDate.year, normalizedDate.month);
     final today = AppDateUtils.dateOnly(DateTime.now());
     final periodStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(mode: mode, anchor: normalizedDate),
       ),
     );
-    final dayDetail = ref.watch(statsDayDetailProvider(normalizedDate));
 
     void selectDate(DateTime date) {
       ref.read(selectedStatsDateProvider.notifier).select(date);
@@ -108,6 +109,8 @@ class StatsScreen extends ConsumerWidget {
           error: (error, _) => PremiumErrorCard(message: error.toString()),
           data: (report) {
             final sectionStats = statsSectionStats(context, report.days);
+            final isEmptyPeriod = !report.hasMeaningfulStatsData && mode != StatsViewMode.calendar;
+
             return Column(
               children: [
                 StatsDateNavigator(
@@ -117,28 +120,25 @@ class StatsScreen extends ConsumerWidget {
                   onNext: () => shiftDate(1),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                StatsHeroSummaryCard(report: report, mode: mode),
-                const SizedBox(height: AppSpacing.lg),
-                StatsQuickMetricStrip(stats: sectionStats),
-                const SizedBox(height: AppSpacing.lg),
-                StatsMainContent(
-                  mode: mode,
-                  report: report,
-                  sectionStats: sectionStats,
-                  visibleMonth: visibleMonth,
-                  selectedDate: normalizedDate,
-                  calendarDays: ref.watch(
-                    statsCalendarMonthProvider(visibleMonth),
+                if (isEmptyPeriod) ...[
+                  const StatsEmptyState(),
+                  const SizedBox(height: AppSpacing.lg),
+                ] else ...[
+                  StatsHeroSummaryCard(report: report, mode: mode),
+                  const SizedBox(height: AppSpacing.lg),
+                  StatsMainContent(
+                    mode: mode,
+                    report: report,
+                    anchor: normalizedDate,
+                    onSelectedDate: selectDate,
                   ),
-                  dayDetail: dayDetail,
-                  onSelectedDate: selectDate,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                StatsInsightCard(
-                  message: _simpleInsight(mode, report, sectionStats, l10n),
-                  icon: Icons.lightbulb_outline_rounded,
-                  accent: tokens.reportsAccent,
-                ),
+                  const SizedBox(height: AppSpacing.lg),
+                  StatsInsightCard(
+                    message: _simpleInsight(mode, report, sectionStats, l10n),
+                    icon: Icons.lightbulb_outline_rounded,
+                    accent: tokens.reportsAccent,
+                  ),
+                ],
               ],
             );
           },
@@ -148,61 +148,172 @@ class StatsScreen extends ConsumerWidget {
   }
 }
 
+class StatsTodayContent extends ConsumerWidget {
+  const StatsTodayContent({required this.report, required this.anchor, super.key});
+  final PeriodStatsReport report;
+  final DateTime anchor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final sectionStats = statsSectionStats(context, report.days);
+    final yesterdayStats = ref.watch(
+      statsPeriodProvider(
+        StatsPeriodRequest(
+          mode: StatsViewMode.today,
+          anchor: anchor.subtract(const Duration(days: 1)),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        yesterdayStats.when(
+          data: (prevReport) => PeriodComparisonCard(
+            currentProgress: report.overallProgress,
+            previousProgress: prevReport.overallProgress,
+            periodName: l10n.statsPeriodYesterday,
+          ),
+          loading: () => const SizedBox.shrink(),
+          error: (_, _) => const SizedBox.shrink(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        StatsQuickMetricStrip(stats: sectionStats),
+      ],
+    );
+  }
+}
+
+class StatsWeekContent extends ConsumerWidget {
+  const StatsWeekContent({required this.report, required this.anchor, super.key});
+  final PeriodStatsReport report;
+  final DateTime anchor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final sectionStats = statsSectionStats(context, report.days);
+    final previousWeekStats = ref.watch(
+      statsPeriodProvider(
+        StatsPeriodRequest(
+          mode: StatsViewMode.week,
+          anchor: anchor.subtract(const Duration(days: 7)),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        previousWeekStats.when(
+          data: (prevReport) => PeriodComparisonCard(
+            currentProgress: report.overallProgress,
+            previousProgress: prevReport.overallProgress,
+            periodName: l10n.statsPeriodPreviousWeek,
+          ),
+          loading: () => const SizedBox.shrink(),
+          error: (_, _) => const SizedBox.shrink(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        WeeklyProgressStrip(days: report.days),
+        const SizedBox(height: AppSpacing.md),
+        WeeklyHighlightsCard(days: report.days),
+        const SizedBox(height: AppSpacing.md),
+        StatsQuickMetricStrip(stats: sectionStats),
+      ],
+    );
+  }
+}
+
+class StatsMonthContent extends ConsumerWidget {
+  const StatsMonthContent({required this.report, required this.anchor, super.key});
+  final PeriodStatsReport report;
+  final DateTime anchor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final sectionStats = statsSectionStats(context, report.days);
+    final previousMonthStats = ref.watch(
+      statsPeriodProvider(
+        StatsPeriodRequest(
+          mode: StatsViewMode.month,
+          anchor: DateTime(anchor.year, anchor.month - 1),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        previousMonthStats.when(
+          data: (prevReport) => PeriodComparisonCard(
+            currentProgress: report.overallProgress,
+            previousProgress: prevReport.overallProgress,
+            periodName: l10n.statsPeriodPreviousMonth,
+          ),
+          loading: () => const SizedBox.shrink(),
+          error: (_, _) => const SizedBox.shrink(),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        MonthlyActivityStrip(days: report.days),
+        const SizedBox(height: AppSpacing.md),
+        SectionProgressBreakdown(stats: sectionStats),
+      ],
+    );
+  }
+}
+
+class StatsCalendarContent extends StatelessWidget {
+  const StatsCalendarContent({
+    required this.report,
+    required this.anchor,
+    required this.onSelectedDate,
+    super.key,
+  });
+  final PeriodStatsReport report;
+  final DateTime anchor;
+  final ValueChanged<DateTime> onSelectedDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final visibleMonth = DateTime(anchor.year, anchor.month);
+
+    return StatsCalendarView(
+      visibleMonth: visibleMonth,
+      selectedDate: anchor,
+      days: report.days,
+      onSelected: (date) {
+        onSelectedDate(date);
+        _showDayDetailModal(context, date);
+      },
+    );
+  }
+}
+
 class StatsMainContent extends StatelessWidget {
   const StatsMainContent({
     required this.mode,
     required this.report,
-    required this.sectionStats,
-    required this.visibleMonth,
-    required this.selectedDate,
-    required this.calendarDays,
-    required this.dayDetail,
+    required this.anchor,
     required this.onSelectedDate,
     super.key,
   });
 
   final StatsViewMode mode;
   final PeriodStatsReport report;
-  final List<StatsSectionStat> sectionStats;
-  final DateTime visibleMonth;
-  final DateTime selectedDate;
-  final AsyncValue<List<CalendarDaySummary>> calendarDays;
-  final AsyncValue<DayDetailReport> dayDetail;
+  final DateTime anchor;
   final ValueChanged<DateTime> onSelectedDate;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
     return switch (mode) {
-      StatsViewMode.today => dayDetail.when(
-        loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
-        error: (error, _) => PremiumErrorCard(message: error.toString()),
-        data: (report) => DayDetailContent(report: report),
-      ),
-      StatsViewMode.week => Column(
-        children: [
-          WeeklyProgressStrip(days: report.days),
-          const SizedBox(height: AppSpacing.lg),
-          SectionProgressBreakdown(stats: sectionStats),
-        ],
-      ),
-      StatsViewMode.month => Column(
-        children: [
-          MonthlyActivityStrip(days: report.days),
-          const SizedBox(height: AppSpacing.lg),
-          SectionProgressBreakdown(stats: sectionStats),
-        ],
-      ),
-      StatsViewMode.calendar => StatsCalendarView(
-        visibleMonth: visibleMonth,
-        selectedDate: selectedDate,
-        days: calendarDays,
-        onSelected: (date) {
-          onSelectedDate(date);
-          _showDayDetailModal(context, date);
-        },
-      ),
+      StatsViewMode.today => StatsTodayContent(report: report, anchor: anchor),
+      StatsViewMode.week => StatsWeekContent(report: report, anchor: anchor),
+      StatsViewMode.month => StatsMonthContent(report: report, anchor: anchor),
+      StatsViewMode.calendar => StatsCalendarContent(
+          report: report,
+          anchor: anchor,
+          onSelectedDate: onSelectedDate,
+        ),
     };
   }
 }
@@ -470,19 +581,19 @@ bool _isSameDay(DateTime first, DateTime second) {
 
 bool _isPrayerCompleted(DayPrayerRecord record) {
   if (record.isJumuah) {
-    return record.jumuahStatus == 'prayed_jumuah' ||
-        record.jumuahStatus == 'prayed_dhuhr_instead' ||
-        record.jumuahStatus == 'excused';
+    return record.jumuahStatus == JumuahStatus.prayedJumuah.value ||
+        record.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        record.jumuahStatus == JumuahStatus.excused.value;
   }
-  return record.fardStatus == 'prayed' ||
-      record.fardStatus == 'kaza' ||
-      record.fardStatus == 'excused';
+  return record.fardStatus == FardStatus.prayed.value ||
+      record.fardStatus == FardStatus.kaza.value ||
+      record.fardStatus == FardStatus.excused.value;
 }
 
 bool _isPrayerMissed(DayPrayerRecord record) {
   return record.isJumuah
-      ? record.jumuahStatus == 'missed'
-      : record.fardStatus == 'missed';
+      ? record.jumuahStatus == JumuahStatus.missed.value
+      : record.fardStatus == FardStatus.missed.value;
 }
 
 DayRecordStatus _progressStatus({

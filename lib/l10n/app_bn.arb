@@ -884,6 +884,8 @@
   "@statsNoRecordsForDay": {},
   "statsCalendarGrowthHint": "আপনার দৈনন্দিন আমল ট্র্যাক করার সাথে সাথে ক্যালেন্ডার বাড়তে থাকবে",
   "@statsCalendarGrowthHint": {},
+  "statsEmptyStateMessage": "আপনার অগ্রগতি এখানে প্রদর্শিত হবে যখন আপনি সালাত, আমল, জিকির, রিডিং বা রিফ্লেকশন ট্র্যাক করা শুরু করবেন।",
+  "@statsEmptyStateMessage": {},
   "statsHeaderSubtitle": "আপনার নামাজ, আমল, যিকর, পাঠ ও প্রতিফলনের যাত্রা ট্র্যাক করুন · {date}",
   "@statsHeaderSubtitle": {
     "placeholders": {
@@ -1738,5 +1740,19 @@
   "homePrayerTimesOfflineSaved": "অফলাইন · সংরক্ষিত নামাজের সময় ব্যবহার করা হচ্ছে",
   "homePrayerTimesOfflineUnavailable": "নামাজের সময় অফলাইনে পাওয়া যাচ্ছে না",
   "homePrayerTimesOfflineSettingsChangeRequired": "এই অবস্থান/পদ্ধতির নামাজের সময় আপডেট করতে ইন্টারনেট প্রয়োজন।",
-  "homePrayerTimesUpdateLocation": "অবস্থান আপডেট করুন"
+  "homePrayerTimesUpdateLocation": "অবস্থান আপডেট করুন",
+  "statsPeriodYesterday": "গতকাল",
+  "statsPeriodPreviousWeek": "গত সপ্তাহ",
+  "statsPeriodPreviousMonth": "গত মাস",
+  "statsCompareImprovement": "{period}-এর তুলনায় {percent}% অগ্রগতি বৃদ্ধি পেয়েছে",
+  "statsCompareDecline": "{period}-এর তুলনায় {percent}% অগ্রগতি হ্রাস পেয়েছে",
+  "statsCompareEqual": "{period}-এর সমান অগ্রগতি",
+  "statsHighlightBestDay": "সেরা দিন",
+  "statsHighlightWeakestDay": "অগ্রগতির সুযোগ",
+  "statsWeeklyHighsLows": "সাপ্তাহিক হাইলাইটস",
+  "statsAccordionPrayer": "নামাজের বিস্তারিত",
+  "statsAccordionAmal": "আমলের বিস্তারিত",
+  "statsAccordionDhikr": "যিকির ও ইস্তিগফার",
+  "statsAccordionReading": "পড়ার অগ্রগতি",
+  "statsAccordionReflection": "প্রতিফলন ও লগ"
 }

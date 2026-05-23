@@ -55,14 +55,19 @@ List<StatsSectionStat> statsSectionStats(
     0,
     (sum, day) => sum + day.dhikrTargetTotal,
   );
-  final readingCompleted = days.fold<double>(
+  final readingCompletedPlans = days.fold<int>(
     0,
-    (sum, day) => sum + day.readingCompletedTotal,
+    (sum, day) => sum + day.readingCompletedPlanCount,
   );
-  final readingTarget = days.fold<double>(
+  final readingTotalPlans = days.fold<int>(
     0,
-    (sum, day) => sum + day.readingTargetTotal,
+    (sum, day) => sum + day.readingTotalPlanCount,
   );
+  final readingDays = days.where((day) => day.readingTotalPlanCount > 0).toList();
+  final readingProgress = readingDays.isEmpty
+      ? 0.0
+      : readingDays.fold<double>(0.0, (sum, day) => sum + day.readingAverageProgress) / readingDays.length;
+
   final reflectionPositive = days.fold<int>(
     0,
     (sum, day) => sum + day.reflectionPositiveCount,
@@ -97,9 +102,9 @@ List<StatsSectionStat> statsSectionStats(
     ),
     StatsSectionStat(
       type: StatsSectionType.reading,
-      completedLabel: _compactNumber(readingCompleted),
-      targetLabel: _compactNumber(readingTarget),
-      progress: _ratio(readingCompleted, readingTarget),
+      completedLabel: readingCompletedPlans.toString(),
+      targetLabel: readingTotalPlans.toString(),
+      progress: readingProgress,
     ),
     StatsSectionStat(
       type: StatsSectionType.reflection,

@@ -4,24 +4,33 @@ Future<List<DayPrayerRecord>> _loadPrayerRecords(
   AppDatabase database,
   DateTime day,
 ) async {
-  final definitions = await (database.select(
-    database.prayerDefinitions,
-  )..where((definition) => definition.isActive.equals(true))).get();
-  final displayKeyByName = {
-    for (final definition in definitions)
-      definition.prayerName: definition.displayNameKey,
-  };
-  final logs =
-      await (database.select(database.prayerLogs)
-            ..where((log) => log.prayerDate.equals(day))
-            ..orderBy([(log) => OrderingTerm.asc(log.prayerName)]))
-          .get();
+  final definitions = await (database.select(database.prayerDefinitions)
+        ..where((definition) => definition.isActive.equals(true))
+        ..orderBy([(definition) => OrderingTerm.asc(definition.displayOrder)]))
+      .get();
 
-  return [
-    for (final log in logs)
-      DayPrayerRecord(
+  final jumuahSetting = await (database.select(database.appSettings)
+        ..where((setting) => setting.key.equals('prayer.jumuah_tracking_enabled')))
+      .getSingleOrNull();
+  final jumuahTrackingEnabled = jumuahSetting?.value == 'true';
+
+  final logs = await (database.select(database.prayerLogs)
+        ..where((log) => log.prayerDate.equals(day)))
+      .get();
+  final logByName = {for (final log in logs) log.prayerName: log};
+
+  final records = <DayPrayerRecord>[];
+  for (final definition in definitions) {
+    final name = definition.prayerName;
+    final log = logByName[name];
+    final shouldUseJumuah = jumuahTrackingEnabled &&
+        day.weekday == DateTime.friday &&
+        name == 'dhuhr';
+
+    if (log != null) {
+      records.add(DayPrayerRecord(
         prayerName: log.prayerName,
-        displayNameKey: displayKeyByName[log.prayerName] ?? log.prayerName,
+        displayNameKey: definition.displayNameKey,
         fardStatus: log.fardStatus,
         punctualityStatus: log.punctualityStatus,
         jamaatStatus: log.jamaatStatus,
@@ -33,6 +42,35 @@ Future<List<DayPrayerRecord>> _loadPrayerRecords(
         note: log.note,
         loggedAt: log.loggedAt,
         completedAt: log.completedAt,
-      ),
-  ];
+      ));
+    } else {
+      final sunnahBefore = (!shouldUseJumuah && definition.sunnahBeforeRakat == 0)
+          ? SunnahStatus.notApplicable.value
+          : SunnahStatus.notMarked.value;
+      final sunnahAfter = (!shouldUseJumuah && definition.sunnahAfterRakat == 0)
+          ? SunnahStatus.notApplicable.value
+          : SunnahStatus.notMarked.value;
+      final witr = (!shouldUseJumuah && definition.hasWitr)
+          ? WitrStatus.notMarked.value
+          : WitrStatus.notApplicable.value;
+
+      records.add(DayPrayerRecord(
+        prayerName: name,
+        displayNameKey: definition.displayNameKey,
+        fardStatus: FardStatus.notMarked.value,
+        punctualityStatus: PunctualityStatus.notApplicable.value,
+        jamaatStatus: JamaatStatus.notApplicable.value,
+        sunnahBeforeStatus: sunnahBefore,
+        sunnahAfterStatus: sunnahAfter,
+        witrStatus: witr,
+        isJumuah: shouldUseJumuah,
+        jumuahStatus: JumuahStatus.notMarked.value,
+        note: null,
+        loggedAt: null,
+        completedAt: null,
+      ));
+    }
+  }
+
+  return records;
 }

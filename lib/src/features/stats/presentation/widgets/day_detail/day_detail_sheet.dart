@@ -18,16 +18,17 @@ class DayDetailContent extends StatelessWidget {
         DayDetailSummaryCard(report: report),
         const SizedBox(height: AppSpacing.lg),
         DayDetailSection(
-          title: StatsSectionType.prayer.label(l10n),
+          title: l10n.statsAccordionPrayer,
           icon: StatsSectionType.prayer.icon,
           accent: tokens.prayerAccent,
+          initiallyExpanded: true,
           children: [
             for (final record in report.prayers)
               DayPrayerRecordCard(record: record),
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.dailyAmal.label(l10n),
+          title: l10n.statsAccordionAmal,
           icon: StatsSectionType.dailyAmal.icon,
           accent: tokens.amalAccent,
           children: [
@@ -36,7 +37,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.dhikr.label(l10n),
+          title: l10n.statsAccordionDhikr,
           icon: StatsSectionType.dhikr.icon,
           accent: tokens.dhikrAccent,
           children: [
@@ -45,7 +46,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.reading.label(l10n),
+          title: l10n.statsAccordionReading,
           icon: StatsSectionType.reading.icon,
           accent: tokens.readingAccent,
           children: [
@@ -54,7 +55,7 @@ class DayDetailContent extends StatelessWidget {
           ],
         ),
         DayDetailSection(
-          title: StatsSectionType.reflection.label(l10n),
+          title: l10n.statsAccordionReflection,
           icon: StatsSectionType.reflection.icon,
           accent: tokens.reflectionAccent,
           privacyNote: l10n.statsPrivateReflectionHidden,
