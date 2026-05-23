@@ -203,3 +203,25 @@ enum RoutineSlot {
     return null;
   }
 }
+
+enum ReflectionMode {
+  selfControl('self_control'),
+  habitResistance('habit_resistance'),
+  repentance('repentance'),
+  gratitude('gratitude'),
+  dailyReview('daily_review'),
+  custom('custom');
+
+  const ReflectionMode(this.value);
+
+  final String value;
+
+  static ReflectionMode fromValue(String? value) {
+    if (value == null) return ReflectionMode.selfControl;
+    for (final mode in ReflectionMode.values) {
+      if (mode.value == value) return mode;
+    }
+    return ReflectionMode.selfControl;
+  }
+}
+

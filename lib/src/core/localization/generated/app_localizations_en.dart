@@ -140,8 +140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get duaSubtitle => 'Browse curated duas and attach them to routines.';
 
   @override
-  String get reflectionSubtitle =>
-      'Privately track growth, resistance, repentance, and notes.';
+  String get reflectionSubtitle => 'Private self-review and daily improvement';
 
   @override
   String get reportsSubtitle =>
@@ -724,6 +723,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetAdded => 'Preset added to your checklist';
 
   @override
+  String get presetBasicReading => 'Basic Reading Routine';
+
+  @override
+  String get presetBasicReadingDescription =>
+      'Establish a daily habit of 10 min Quran, 1-2 Hadith, and 10 min Tafsir.';
+
+  @override
+  String get presetDailyQuran10Min => 'Quran 10 minutes';
+
+  @override
+  String get presetHadith1_2 => 'Hadith 1-2';
+
+  @override
+  String get presetTafsir10Min => 'Tafsir 10 minutes';
+
+  @override
+  String get reflectionStatusRequired => 'Choose a reflection status';
+
+  @override
+  String get privateNoteSaved => 'Private note saved';
+
+  @override
   String get presetBeginnerDailyAmal => 'Beginner Daily Amal';
 
   @override
@@ -1227,6 +1248,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingProgress => 'Reading progress';
 
   @override
+  String get readingHeaderSubtitle =>
+      'Track your Quran, hadith, tafsir, and Islamic book progress.';
+
+  @override
+  String get readingFocusSubtitle => 'Knowledge is light.';
+
+  @override
+  String get plansCompleted => 'Plans Completed';
+
+  @override
+  String get dailyReadingFocus => 'Daily Reading Focus';
+
+  @override
   String get totalReadingToday => 'Total reading today';
 
   @override
@@ -1247,6 +1281,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completedValueRequired => 'Enter a valid completed value';
+
+  @override
+  String get targetValueInvalid => 'Enter a valid target value';
 
   @override
   String get targetValue => 'Target';
@@ -1285,6 +1322,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String removeReadingMessage(String readingName) {
     return 'Remove $readingName from your reading list? Old history will stay safe.';
   }
+
+  @override
+  String defaultTargetWithUnit(String value, String unit) {
+    return 'Default target: $value $unit';
+  }
+
+  @override
+  String get optionalNote => 'Note (Optional)';
+
+  @override
+  String get sourceNameHint => 'e.g., Al Quran, Tafsir Ibn Kathir';
+
+  @override
+  String get startReferenceHint => 'e.g., Surah Al-Baqarah 1, Page 35';
 
   @override
   String get pages => 'Pages';
@@ -1336,6 +1387,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reflectionNameRequired => 'Enter a reflection item name';
+
+  @override
+  String get reflectionMode => 'Reflection mode';
+
+  @override
+  String get reflectionModeSelfControl => 'Self-control';
+
+  @override
+  String get reflectionModeHabitResistance => 'Habit resistance';
+
+  @override
+  String get reflectionModeRepentance => 'Repentance';
+
+  @override
+  String get reflectionModeGratitude => 'Gratitude';
+
+  @override
+  String get reflectionModeDailyReview => 'Daily review';
+
+  @override
+  String get reflectionModeCustom => 'Custom';
+
+  @override
+  String get reflectionIntention => 'Intention';
+
+  @override
+  String get reflectionIntentionHint => 'e.g., Control anger before speaking';
+
+  @override
+  String get defaultReflectionPrompt => 'Default reflection prompt';
+
+  @override
+  String get defaultReflectionPromptHint => 'e.g., What triggered me today?';
+
+  @override
+  String get reflectionRoutineSlot => 'Routine slot';
+
+  @override
+  String get reflectionSetupHint => 'Use item menu to add a reminder';
+
+  @override
+  String get privateByDefault => 'Private by default';
+
+  @override
+  String get reflectionEmptySubtitle =>
+      'Start your journey of self-improvement and daily reflection.';
+
+  @override
+  String get reflectionTrigger => 'What triggered it?';
+
+  @override
+  String get reflectionTriggerHint => 'e.g., Boredom, stress, argument';
+
+  @override
+  String get reflectionResponse => 'How did you respond?';
+
+  @override
+  String get reflectionResponseHint => 'e.g., Felt urge but walked away';
+
+  @override
+  String get reflectionRepentance => 'Repentance or dua';
+
+  @override
+  String get reflectionRepentanceHint =>
+      'e.g., Astaghfirullah, seeking strength';
+
+  @override
+  String get reflectionNextPlan => 'Plan for next time';
+
+  @override
+  String get reflectionNextPlanHint =>
+      'e.g., Put phone away when feeling stressed';
+
+  @override
+  String get additionalPrivateNote => 'Additional private note';
+
+  @override
+  String get statusRequired => 'Status is required';
 
   @override
   String get reflectionProgress => 'Reflection progress';

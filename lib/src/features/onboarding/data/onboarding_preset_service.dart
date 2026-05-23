@@ -138,11 +138,25 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         targetValue: 1,
       ),
       _PresetTrackerItem.reading(
-        key: 'balanced_quran_reading',
-        title: 'Quran reading',
+        key: 'balanced_quran_10_min',
+        title: 'Quran 10 minutes',
         categoryName: 'Quran',
-        targetValue: 1,
-        unit: 'pages',
+        targetValue: 10,
+        unit: 'minutes',
+      ),
+      _PresetTrackerItem.reading(
+        key: 'balanced_hadith_1_2',
+        title: 'Hadith 1-2',
+        categoryName: 'Hadith',
+        targetValue: 2,
+        unit: 'hadith_count',
+      ),
+      _PresetTrackerItem.reading(
+        key: 'balanced_tafsir_10_min',
+        title: 'Tafsir 10 minutes',
+        categoryName: 'Tafsir',
+        targetValue: 10,
+        unit: 'minutes',
       ),
       _PresetTrackerItem.dhikr(
         key: 'balanced_istighfar',
@@ -214,11 +228,25 @@ List<_PresetTrackerItem> _presetItems(OnboardingStarterPreset preset) {
         targetValue: 100,
       ),
       _PresetTrackerItem.reading(
-        key: 'dhikr_quran_reading',
-        title: 'Quran reading',
+        key: 'dhikr_quran_10_min',
+        title: 'Quran 10 minutes',
         categoryName: 'Quran',
-        targetValue: 1,
-        unit: 'pages',
+        targetValue: 10,
+        unit: 'minutes',
+      ),
+      _PresetTrackerItem.reading(
+        key: 'dhikr_quran_hadith_1_2',
+        title: 'Hadith 1-2',
+        categoryName: 'Hadith',
+        targetValue: 2,
+        unit: 'hadith_count',
+      ),
+      _PresetTrackerItem.reading(
+        key: 'dhikr_quran_tafsir_10_min',
+        title: 'Tafsir 10 minutes',
+        categoryName: 'Tafsir',
+        targetValue: 10,
+        unit: 'minutes',
       ),
     ],
     OnboardingStarterPreset.studentBusy => const [
@@ -322,7 +350,7 @@ class _PresetTrackerItem {
          targetValue: targetValue,
          unit: unit,
          iconKey: 'menu_book',
-         colorToken: 'dua',
+         colorToken: 'reading',
          categoryIconKey: 'menu_book',
        );
 
@@ -337,7 +365,7 @@ class _PresetTrackerItem {
          title: title,
          trackerType: TrackerType.reflection,
          iconKey: 'lock',
-         colorToken: 'warning',
+         colorToken: 'reflection',
          categoryIconKey: 'lock',
        );
 

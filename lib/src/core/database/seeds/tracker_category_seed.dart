@@ -53,7 +53,7 @@ extension AppDatabaseTrackerCategorySeed on AppDatabase {
             'Custom',
           ],
           iconKey: 'menu_book',
-          colorToken: 'dua',
+          colorToken: 'reading',
           now: now,
         ),
         ..._categorySet(
@@ -68,7 +68,7 @@ extension AppDatabaseTrackerCategorySeed on AppDatabase {
             'Custom',
           ],
           iconKey: 'lock',
-          colorToken: 'warning',
+          colorToken: 'reflection',
           now: now,
         ),
       ]);

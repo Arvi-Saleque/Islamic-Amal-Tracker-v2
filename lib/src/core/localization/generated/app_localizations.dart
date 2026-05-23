@@ -321,7 +321,7 @@ abstract class AppLocalizations {
   /// No description provided for @reflectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Privately track growth, resistance, repentance, and notes.'**
+  /// **'Private self-review and daily improvement'**
   String get reflectionSubtitle;
 
   /// No description provided for @reportsSubtitle.
@@ -1368,6 +1368,48 @@ abstract class AppLocalizations {
   /// **'Preset added to your checklist'**
   String get presetAdded;
 
+  /// No description provided for @presetBasicReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Reading Routine'**
+  String get presetBasicReading;
+
+  /// No description provided for @presetBasicReadingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Establish a daily habit of 10 min Quran, 1-2 Hadith, and 10 min Tafsir.'**
+  String get presetBasicReadingDescription;
+
+  /// No description provided for @presetDailyQuran10Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran 10 minutes'**
+  String get presetDailyQuran10Min;
+
+  /// No description provided for @presetHadith1_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith 1-2'**
+  String get presetHadith1_2;
+
+  /// No description provided for @presetTafsir10Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir 10 minutes'**
+  String get presetTafsir10Min;
+
+  /// No description provided for @reflectionStatusRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reflection status'**
+  String get reflectionStatusRequired;
+
+  /// No description provided for @privateNoteSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Private note saved'**
+  String get privateNoteSaved;
+
   /// No description provided for @presetBeginnerDailyAmal.
   ///
   /// In en, this message translates to:
@@ -2310,6 +2352,30 @@ abstract class AppLocalizations {
   /// **'Reading progress'**
   String get readingProgress;
 
+  /// No description provided for @readingHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your Quran, hadith, tafsir, and Islamic book progress.'**
+  String get readingHeaderSubtitle;
+
+  /// No description provided for @readingFocusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge is light.'**
+  String get readingFocusSubtitle;
+
+  /// No description provided for @plansCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans Completed'**
+  String get plansCompleted;
+
+  /// No description provided for @dailyReadingFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reading Focus'**
+  String get dailyReadingFocus;
+
   /// No description provided for @totalReadingToday.
   ///
   /// In en, this message translates to:
@@ -2351,6 +2417,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid completed value'**
   String get completedValueRequired;
+
+  /// No description provided for @targetValueInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid target value'**
+  String get targetValueInvalid;
 
   /// No description provided for @targetValue.
   ///
@@ -2423,6 +2495,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {readingName} from your reading list? Old history will stay safe.'**
   String removeReadingMessage(String readingName);
+
+  /// No description provided for @defaultTargetWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Default target: {value} {unit}'**
+  String defaultTargetWithUnit(String value, String unit);
+
+  /// No description provided for @optionalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (Optional)'**
+  String get optionalNote;
+
+  /// No description provided for @sourceNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Al Quran, Tafsir Ibn Kathir'**
+  String get sourceNameHint;
+
+  /// No description provided for @startReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Surah Al-Baqarah 1, Page 35'**
+  String get startReferenceHint;
 
   /// No description provided for @pages.
   ///
@@ -2525,6 +2621,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a reflection item name'**
   String get reflectionNameRequired;
+
+  /// No description provided for @reflectionMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection mode'**
+  String get reflectionMode;
+
+  /// No description provided for @reflectionModeSelfControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-control'**
+  String get reflectionModeSelfControl;
+
+  /// No description provided for @reflectionModeHabitResistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit resistance'**
+  String get reflectionModeHabitResistance;
+
+  /// No description provided for @reflectionModeRepentance.
+  ///
+  /// In en, this message translates to:
+  /// **'Repentance'**
+  String get reflectionModeRepentance;
+
+  /// No description provided for @reflectionModeGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude'**
+  String get reflectionModeGratitude;
+
+  /// No description provided for @reflectionModeDailyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily review'**
+  String get reflectionModeDailyReview;
+
+  /// No description provided for @reflectionModeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get reflectionModeCustom;
+
+  /// No description provided for @reflectionIntention.
+  ///
+  /// In en, this message translates to:
+  /// **'Intention'**
+  String get reflectionIntention;
+
+  /// No description provided for @reflectionIntentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Control anger before speaking'**
+  String get reflectionIntentionHint;
+
+  /// No description provided for @defaultReflectionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Default reflection prompt'**
+  String get defaultReflectionPrompt;
+
+  /// No description provided for @defaultReflectionPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., What triggered me today?'**
+  String get defaultReflectionPromptHint;
+
+  /// No description provided for @reflectionRoutineSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine slot'**
+  String get reflectionRoutineSlot;
+
+  /// No description provided for @reflectionSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use item menu to add a reminder'**
+  String get reflectionSetupHint;
+
+  /// No description provided for @privateByDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default'**
+  String get privateByDefault;
+
+  /// No description provided for @reflectionEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your journey of self-improvement and daily reflection.'**
+  String get reflectionEmptySubtitle;
+
+  /// No description provided for @reflectionTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'What triggered it?'**
+  String get reflectionTrigger;
+
+  /// No description provided for @reflectionTriggerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Boredom, stress, argument'**
+  String get reflectionTriggerHint;
+
+  /// No description provided for @reflectionResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you respond?'**
+  String get reflectionResponse;
+
+  /// No description provided for @reflectionResponseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Felt urge but walked away'**
+  String get reflectionResponseHint;
+
+  /// No description provided for @reflectionRepentance.
+  ///
+  /// In en, this message translates to:
+  /// **'Repentance or dua'**
+  String get reflectionRepentance;
+
+  /// No description provided for @reflectionRepentanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Astaghfirullah, seeking strength'**
+  String get reflectionRepentanceHint;
+
+  /// No description provided for @reflectionNextPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for next time'**
+  String get reflectionNextPlan;
+
+  /// No description provided for @reflectionNextPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Put phone away when feeling stressed'**
+  String get reflectionNextPlanHint;
+
+  /// No description provided for @additionalPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional private note'**
+  String get additionalPrivateNote;
+
+  /// No description provided for @statusRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Status is required'**
+  String get statusRequired;
 
   /// No description provided for @reflectionProgress.
   ///

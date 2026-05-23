@@ -76,8 +76,8 @@ void main() {
       (entry) => entry.id == 'dua_rabbana_atina',
     );
 
-    expect(categories, hasLength(4));
-    expect(entries, hasLength(6));
+    expect(categories, hasLength(5));
+    expect(entries, hasLength(31));
     expect(rabbanaAtina.sourceReference, 'Quran 2:201');
     expect(rabbanaAtina.arabicText, contains('رَبَّنَا'));
   });

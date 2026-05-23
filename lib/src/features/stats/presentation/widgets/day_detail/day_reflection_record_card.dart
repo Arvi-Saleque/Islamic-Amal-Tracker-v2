@@ -57,11 +57,18 @@ class DayReflectionRecordCard extends StatelessWidget {
                 ],
               ),
             ),
-          if (record.note != null && record.note!.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _NoteRow(note: record.note!, accent: accent),
-            ),
+          Builder(
+            builder: (context) {
+              final displayNote = ReflectionNoteHelper.extractDisplayNote(record.note);
+              if (displayNote != null && displayNote.isNotEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: _NoteRow(note: displayNote, accent: accent),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
         ],
         if (record.isPrivate && logged)
           Padding(

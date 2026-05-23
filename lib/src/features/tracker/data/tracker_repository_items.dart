@@ -75,6 +75,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     String? unit,
     required String iconKey,
     required String colorToken,
+    String? metadataJson,
   }) async {
     await (_database.update(
       _database.trackerItems,
@@ -87,6 +88,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         unit: Value(unit),
         iconKey: Value(iconKey),
         colorToken: Value(colorToken),
+        metadataJson: Value(metadataJson),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(DateTime.now()),
       ),
@@ -101,6 +103,20 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         isArchived: const Value(true),
         deletedAt: Value(DateTime.now()),
         syncStatus: Value(SyncStatus.pendingDelete.value),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+  Future<void> updateRoutineSlot(
+    String trackerItemId,
+    String? routineSlot,
+  ) async {
+    await (_database.update(
+      _database.trackerItems,
+    )..where((item) => item.id.equals(trackerItemId))).write(
+      TrackerItemsCompanion(
+        routineSlot: Value(routineSlot),
+        syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(DateTime.now()),
       ),
     );

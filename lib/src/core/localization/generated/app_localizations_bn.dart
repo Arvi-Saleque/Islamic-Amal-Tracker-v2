@@ -141,7 +141,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reflectionSubtitle =>
-      'নিজের উন্নতি, সংযম, তাওবা এবং নোট ব্যক্তিগতভাবে রাখুন।';
+      'ব্যক্তিগত আত্মশুদ্ধি এবং দৈনন্দিন মূল্যায়ন।';
 
   @override
   String get reportsSubtitle =>
@@ -727,6 +727,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get presetAdded => 'প্রিসেট আপনার চেকলিস্টে যোগ হয়েছে';
 
   @override
+  String get presetBasicReading => 'বেসিক রিডিং রুটিন';
+
+  @override
+  String get presetBasicReadingDescription =>
+      '১০ মিনিট কুরআন, ১-২টি হাদিস ও ১০ মিনিট তাফসিরের দৈনিক অভ্যাস গড়ে তুলুন।';
+
+  @override
+  String get presetDailyQuran10Min => '১০ মিনিট কুরআন';
+
+  @override
+  String get presetHadith1_2 => '১-২টি হাদিস';
+
+  @override
+  String get presetTafsir10Min => '১০ মিনিট তাফসির';
+
+  @override
+  String get reflectionStatusRequired =>
+      'একটি রিফ্লেকশন স্ট্যাটাস নির্বাচন করুন';
+
+  @override
+  String get privateNoteSaved => 'ব্যক্তিগত নোট সংরক্ষিত';
+
+  @override
   String get presetBeginnerDailyAmal => 'শুরুর দৈনিক আমল';
 
   @override
@@ -1223,10 +1246,23 @@ class AppLocalizationsBn extends AppLocalizations {
   String get readingPlanName => 'পড়ার পরিকল্পনার নাম';
 
   @override
-  String get readingPlanNameRequired => 'পড়ার পরিকল্পনার নাম লিখুন';
+  String get readingPlanNameRequired => 'একটি পাঠ্য পরিকল্পনার নাম লিখুন';
 
   @override
-  String get readingProgress => 'পড়ার অগ্রগতি';
+  String get readingProgress => 'পাঠের অগ্রগতি';
+
+  @override
+  String get readingHeaderSubtitle =>
+      'আপনার কুরআন, হাদিস, তাফসীর এবং ইসলামিক বই পড়ার অগ্রগতি ট্র্যাক করুন।';
+
+  @override
+  String get readingFocusSubtitle => 'জ্ঞানই আলো।';
+
+  @override
+  String get plansCompleted => 'পরিকল্পনা সম্পন্ন';
+
+  @override
+  String get dailyReadingFocus => 'দৈনিক পাঠের ফোকাস';
 
   @override
   String get totalReadingToday => 'আজকের মোট পড়া';
@@ -1249,6 +1285,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get completedValueRequired => 'সঠিক সম্পন্ন ভ্যালু লিখুন';
+
+  @override
+  String get targetValueInvalid => 'সঠিক টার্গেট ভ্যালু লিখুন';
 
   @override
   String get targetValue => 'টার্গেট';
@@ -1287,6 +1326,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String removeReadingMessage(String readingName) {
     return '$readingName পড়ার তালিকা থেকে রিমুভ করবেন? পুরোনো হিস্ট্রি নিরাপদ থাকবে।';
   }
+
+  @override
+  String defaultTargetWithUnit(String value, String unit) {
+    return 'ডিফল্ট টার্গেট: $value $unit';
+  }
+
+  @override
+  String get optionalNote => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get sourceNameHint => 'যেমন: আল কুরআন, তাফসীর ইবনে কাসীর';
+
+  @override
+  String get startReferenceHint => 'যেমন: সূরা আল-বাকারাহ ১, পৃষ্ঠা ৩৫';
 
   @override
   String get pages => 'পৃষ্ঠা';
@@ -1338,6 +1391,86 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reflectionNameRequired => 'রিফ্লেকশন আইটেমের নাম লিখুন';
+
+  @override
+  String get reflectionMode => 'রিফ্লেকশনের ধরন';
+
+  @override
+  String get reflectionModeSelfControl => 'আত্মনিয়ন্ত্রণ';
+
+  @override
+  String get reflectionModeHabitResistance => 'অভ্যাস প্রতিরোধ';
+
+  @override
+  String get reflectionModeRepentance => 'তাওবা';
+
+  @override
+  String get reflectionModeGratitude => 'কৃতজ্ঞতা';
+
+  @override
+  String get reflectionModeDailyReview => 'দৈনন্দিন মূল্যায়ন';
+
+  @override
+  String get reflectionModeCustom => 'কাস্টম';
+
+  @override
+  String get reflectionIntention => 'নিয়ত';
+
+  @override
+  String get reflectionIntentionHint => 'যেমন: কথা বলার আগে রাগ নিয়ন্ত্রণ করা';
+
+  @override
+  String get defaultReflectionPrompt => 'ডিফল্ট রিফ্লেকশন প্রশ্ন';
+
+  @override
+  String get defaultReflectionPromptHint =>
+      'যেমন: আজকে কী আমাকে উদ্বিগ্ন করেছে?';
+
+  @override
+  String get reflectionRoutineSlot => 'রুটিন স্লট';
+
+  @override
+  String get reflectionSetupHint =>
+      'রিমাইন্ডার যোগ করতে আইটেম মেনু ব্যবহার করুন';
+
+  @override
+  String get privateByDefault => 'ডিফল্টরূপে ব্যক্তিগত';
+
+  @override
+  String get reflectionEmptySubtitle =>
+      'আপনার আত্মশুদ্ধি এবং দৈনন্দিন মূল্যায়নের যাত্রা শুরু করুন।';
+
+  @override
+  String get reflectionTrigger => 'কী কারণে এমন হলো?';
+
+  @override
+  String get reflectionTriggerHint => 'যেমন: একঘেয়েমি, চাপ, রাগ';
+
+  @override
+  String get reflectionResponse => 'আপনি কীভাবে প্রতিক্রিয়া দেখিয়েছেন?';
+
+  @override
+  String get reflectionResponseHint =>
+      'যেমন: খারাপ লাগছিল কিন্তু নিজেকে সামলে নিয়েছি';
+
+  @override
+  String get reflectionRepentance => 'তাওবা বা দোয়া';
+
+  @override
+  String get reflectionRepentanceHint =>
+      'যেমন: আস্তাগফিরুল্লাহ, শক্তি প্রার্থনা';
+
+  @override
+  String get reflectionNextPlan => 'পরেরবারের পরিকল্পনা';
+
+  @override
+  String get reflectionNextPlanHint => 'যেমন: চাপের সময় ফোন দূরে রাখব';
+
+  @override
+  String get additionalPrivateNote => 'অতিরিক্ত ব্যক্তিগত নোট';
+
+  @override
+  String get statusRequired => 'স্ট্যাটাস দেওয়া আবশ্যক';
 
   @override
   String get reflectionProgress => 'রিফ্লেকশন অগ্রগতি';
