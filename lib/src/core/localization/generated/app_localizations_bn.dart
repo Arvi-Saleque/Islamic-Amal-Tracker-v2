@@ -3067,30 +3067,30 @@ class AppLocalizationsBn extends AppLocalizations {
   String get viewDetailsStats => 'বিস্তারিত স্ট্যাটস দেখুন';
 
   @override
-  String get quickReportTodaySnapshot => 'আজকের স্ন্যাপশট';
+  String get quickReportTodaySnapshot => 'আজকের সারাংশ';
 
   @override
   String get quickReportConsistency => 'ধারাবাহিকতা';
 
   @override
-  String get todaySnapshot => 'আজকের স্ন্যাপশট';
+  String get todaySnapshot => 'আজকের সারাংশ';
 
   @override
-  String get sectionProgress => 'সেকশন অগ্রগতি';
+  String get sectionProgress => 'বিভাগের অগ্রগতি';
 
   @override
-  String get monthToDate => 'মাসিক অগ্রগতি';
+  String get monthToDate => 'এই মাসে এখন পর্যন্ত';
 
   @override
-  String get weekToDate => 'সাপ্তাহিক অগ্রগতি';
+  String get weekToDate => 'এই সপ্তাহে এখন পর্যন্ত';
 
   @override
   String supportiveCountLabel(String completed, String total) {
-    return '$completed / $totalটি সহায়ক';
+    return '$completed / $totalটি সহায়ক রিফ্লেকশন';
   }
 
   @override
   String readingPlansCountLabel(String completed, String total) {
-    return '$completed / $totalটি পরিকল্পনা';
+    return '$completed / $totalটি রিডিং প্ল্যান';
   }
 }

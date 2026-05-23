@@ -1035,19 +1035,19 @@
   "@quickReportSubtitle": {},
   "viewDetailsStats": "বিস্তারিত স্ট্যাটস দেখুন",
   "@viewDetailsStats": {},
-  "quickReportTodaySnapshot": "আজকের স্ন্যাপশট",
+  "quickReportTodaySnapshot": "আজকের সারাংশ",
   "@quickReportTodaySnapshot": {},
   "quickReportConsistency": "ধারাবাহিকতা",
   "@quickReportConsistency": {},
-  "todaySnapshot": "আজকের স্ন্যাপশট",
+  "todaySnapshot": "আজকের সারাংশ",
   "@todaySnapshot": {},
-  "sectionProgress": "সেকশন অগ্রগতি",
+  "sectionProgress": "বিভাগের অগ্রগতি",
   "@sectionProgress": {},
-  "monthToDate": "মাসিক অগ্রগতি",
+  "monthToDate": "এই মাসে এখন পর্যন্ত",
   "@monthToDate": {},
-  "weekToDate": "সাপ্তাহিক অগ্রগতি",
+  "weekToDate": "এই সপ্তাহে এখন পর্যন্ত",
   "@weekToDate": {},
-  "supportiveCountLabel": "{completed} / {total}টি সহায়ক",
+  "supportiveCountLabel": "{completed} / {total}টি সহায়ক রিফ্লেকশন",
   "@supportiveCountLabel": {
     "placeholders": {
       "completed": {
@@ -1058,7 +1058,7 @@
       }
     }
   },
-  "readingPlansCountLabel": "{completed} / {total}টি পরিকল্পনা",
+  "readingPlansCountLabel": "{completed} / {total}টি রিডিং প্ল্যান",
   "@readingPlansCountLabel": {
     "placeholders": {
       "completed": {
