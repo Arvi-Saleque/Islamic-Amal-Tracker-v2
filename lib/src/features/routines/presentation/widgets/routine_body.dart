@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,34 +8,196 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../tracker/data/tracker_repository.dart';
+import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
+import '../../../tracker/presentation/reading/sheets/log_reading/log_reading_sheet.dart';
+import '../../../tracker/presentation/reflection/sheets/log_reflection_sheet.dart';
+import '../models/routine_item_progress.dart';
 import 'routine_helpers.dart';
 
 class RoutineBody extends StatelessWidget {
-  const RoutineBody({required this.grouped, super.key});
+  const RoutineBody({required this.summaryMap, super.key});
 
-  final Map<RoutineSlot, List<TrackerItem>> grouped;
+  final Map<RoutineSlot, RoutineSlotSummary> summaryMap;
 
   @override
   Widget build(BuildContext context) {
-    final slots = RoutineSlot.values.where((s) => grouped.containsKey(s));
-
+    final slots = RoutineSlot.values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final slot in slots) ...[
-          _RoutineSlotSection(slot: slot, items: grouped[slot]!),
-          const SizedBox(height: AppSpacing.xl),
+        for (var i = 0; i < slots.length; i++) ...[
+          if (summaryMap.containsKey(slots[i]) &&
+              summaryMap[slots[i]]!.items.isNotEmpty)
+            _RoutineSlotSection(
+              summary: summaryMap[slots[i]]!,
+              isLast: i == slots.length - 1,
+            )
+          else
+            _EmptyRoutineSlotSection(
+              slot: slots[i],
+              isLast: i == slots.length - 1,
+            ),
+          if (i < slots.length - 1) const SizedBox(height: AppSpacing.md),
         ],
       ],
     );
   }
 }
 
-class _RoutineSlotSection extends ConsumerWidget {
-  const _RoutineSlotSection({required this.slot, required this.items});
+class _EmptyRoutineSlotSection extends StatelessWidget {
+  const _EmptyRoutineSlotSection({required this.slot, required this.isLast});
 
   final RoutineSlot slot;
-  final List<TrackerItem> items;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Timeline indicator
+          Column(
+            children: [
+              PremiumRoundIconBadge(
+                icon: routineSlotIcon(slot),
+                accent: tokens.primaryAccent.withValues(alpha: 0.35),
+                size: 38,
+                iconSize: 18,
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      width: 2,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            tokens.borderColor.withValues(alpha: 0.3),
+                            tokens.borderColor.withValues(alpha: 0.05),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        routineSlotLabel(l10n, slot),
+                        style: textTheme.titleSmall?.copyWith(
+                          color: colorScheme.onSurface.withValues(alpha: 0.55),
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.onSurface.withValues(alpha: 0.03),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text(
+                        '0',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.4,
+                          ),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    border: Border.all(
+                      color: tokens.borderColor.withValues(alpha: 0.3),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.add_circle_outline_rounded,
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.35,
+                        ),
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.noItemsInRoutineSlot,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.7,
+                                ),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.assignRoutineSlotHint,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant.withValues(
+                                  alpha: 0.5,
+                                ),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoutineSlotSection extends ConsumerWidget {
+  const _RoutineSlotSection({required this.summary, required this.isLast});
+
+  final RoutineSlotSummary summary;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,154 +206,683 @@ class _RoutineSlotSection extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            PremiumRoundIconBadge(
-              icon: routineSlotIcon(slot),
-              accent: tokens.amal,
-              size: AppIconSizes.badge,
-              iconSize: AppIconSizes.md,
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                routineSlotLabel(l10n, slot),
-                style: textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            Text(
-              '${items.length}',
-              style: textTheme.labelMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        PremiumCard(
-          padding: EdgeInsets.zero,
-          child: Column(
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Timeline indicator
+          Column(
             children: [
-              for (var i = 0; i < items.length; i++) ...[
-                _RoutineItemTile(
-                  item: items[i],
-                  onRemove: () async {
-                    final itemId = items[i].id;
-                    final oldSlot = slot;
-
-                    await ref
-                        .read(trackerRepositoryProvider)
-                        .updateTrackerItemRoutineSlot(
-                          trackerItemId: itemId,
-                          slot: null,
-                        );
-
-                    if (!context.mounted) return;
-
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.routineSlotRemoved),
-                        behavior: SnackBarBehavior.floating,
-                        action: SnackBarAction(
-                          label: l10n.cancel,
-                          textColor: tokens.primaryAccent,
-                          onPressed: () {
-                            ref
-                                .read(trackerRepositoryProvider)
-                                .updateTrackerItemRoutineSlot(
-                                  trackerItemId: itemId,
-                                  slot: oldSlot,
-                                );
-                          },
+              PremiumRoundIconBadge(
+                icon: routineSlotIcon(summary.slot),
+                accent: tokens.primaryAccent,
+                size: 38,
+                iconSize: 18,
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      width: 2,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            tokens.primaryAccent.withValues(alpha: 0.4),
+                            tokens.borderColor.withValues(alpha: 0.05),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
-                if (i < items.length - 1)
-                  Divider(
-                    height: 1,
-                    indent: AppSpacing.lg + AppIconSizes.badge + AppSpacing.md,
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+                    ),
                   ),
-              ],
+                )
+              else
+                const SizedBox(height: AppSpacing.md),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RoutineItemTile extends StatelessWidget {
-  const _RoutineItemTile({required this.item, required this.onRemove});
-
-  final TrackerItem item;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colorScheme = Theme.of(context).colorScheme;
-    final tokens = context.tokens;
-    final l10n = AppLocalizations.of(context);
-
-    final sectionColor = _sectionColor(tokens, item.section);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: Row(
-        children: [
-          PremiumRoundIconBadge(
-            icon: _iconForKey(item.iconKey),
-            accent: sectionColor,
-            size: AppIconSizes.badge,
-            iconSize: AppIconSizes.md,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  item.title,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        routineSlotLabel(l10n, summary.slot),
+                        style: textTheme.titleSmall?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.1,
+                        ),
+                      ),
+                    ),
+                    // Progress chip (X/Y done)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.primaryAccent.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: Border.all(
+                          color: tokens.primaryAccent.withValues(alpha: 0.18),
+                        ),
+                      ),
+                      child: Text(
+                        l10n.routineSlotDoneCount(
+                          summary.completedCount.toString(),
+                          summary.totalCount.toString(),
+                        ),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.primaryAccent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _sectionLabel(l10n, item.section),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                const SizedBox(height: 4),
+                // Compact progress bar
+                PremiumProgressBar(
+                  progress: summary.progress,
+                  color: tokens.primaryAccent,
+                  height: 4,
                 ),
+                const SizedBox(height: AppSpacing.md),
+                // Item cards
+                Column(
+                  children: [
+                    for (var i = 0; i < summary.items.length; i++) ...[
+                      _RoutineItemCard(
+                        progressData: summary.items[i],
+                        onRemove: () async {
+                          final itemId = summary.items[i].item.id;
+                          final oldSlot = summary.slot;
+
+                          await ref
+                              .read(trackerRepositoryProvider)
+                              .updateTrackerItemRoutineSlot(
+                                trackerItemId: itemId,
+                                slot: null,
+                              );
+
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).clearSnackBars();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(l10n.routineSlotRemoved),
+                              behavior: SnackBarBehavior.floating,
+                              action: SnackBarAction(
+                                label: l10n.undo,
+                                textColor: tokens.primaryAccent,
+                                onPressed: () {
+                                  ref
+                                      .read(trackerRepositoryProvider)
+                                      .updateTrackerItemRoutineSlot(
+                                        trackerItemId: itemId,
+                                        slot: oldSlot,
+                                      );
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (i < summary.items.length - 1)
+                        const SizedBox(height: AppSpacing.sm),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.remove_circle_outline_rounded,
-              color: colorScheme.onSurfaceVariant,
-              size: AppIconSizes.md,
-            ),
-            tooltip: l10n.removeFromRoutine,
-            onPressed: onRemove,
           ),
         ],
       ),
     );
+  }
+}
+
+class _RoutineItemCard extends ConsumerWidget {
+  const _RoutineItemCard({required this.progressData, required this.onRemove});
+
+  final RoutineItemProgress progressData;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    final item = progressData.item;
+    final sectionColor = _sectionColor(tokens, item.section);
+    final isDone = progressData.isComplete;
+    final categoryChip = _buildCategoryChip(
+      context,
+      item,
+      tokens,
+      l10n,
+      Theme.of(context),
+    );
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(
+          color: isDone
+              ? sectionColor.withValues(alpha: 0.22)
+              : tokens.borderColor,
+          width: 1,
+        ),
+        boxShadow: isDone
+            ? null
+            : [
+                BoxShadow(
+                  color: tokens.shadowColor.withValues(alpha: 0.02),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: sectionColor, width: 4)),
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm + 4,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Section icon badge
+              PremiumRoundIconBadge(
+                icon: _iconForKey(item.iconKey),
+                accent: sectionColor,
+                size: 36,
+                iconSize: 18,
+              ),
+              const SizedBox(width: AppSpacing.md),
+
+              // Item details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            item.title,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: isDone
+                                  ? colorScheme.onSurfaceVariant.withValues(
+                                      alpha: 0.65,
+                                    )
+                                  : colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                              decoration: isDone
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ),
+                        if (item.reminderEnabled) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            Icons.notifications_active_outlined,
+                            color: tokens.primaryAccent.withValues(alpha: 0.7),
+                            size: 14,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    // Chips/Metadata row
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: 4,
+                      alignment: WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _buildSectionChip(
+                          context,
+                          item.section,
+                          tokens,
+                          l10n,
+                          Theme.of(context),
+                        ),
+                        ?categoryChip,
+
+                        // Status text
+                        Text(
+                          '•  ${_statusText(context, progressData, l10n)}',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: isDone
+                                ? tokens.successColor
+                                : tokens.textSecondary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+
+              // Compact action button
+              _buildActionButton(context, ref, tokens, colorScheme, textTheme),
+              const SizedBox(width: 4),
+
+              // Overflow / remove menu
+              PopupMenuButton<String>(
+                tooltip: l10n.moreOptions,
+                icon: Icon(
+                  Icons.more_vert_rounded,
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                  size: 20,
+                ),
+                padding: EdgeInsets.zero,
+                onSelected: (value) {
+                  if (value == 'remove') {
+                    onRemove();
+                  }
+                },
+                itemBuilder: (ctx) => [
+                  PopupMenuItem(
+                    value: 'remove',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.remove_circle_outline_rounded,
+                          color: colorScheme.error,
+                          size: 18,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          l10n.removeFromRoutine,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(
+    BuildContext context,
+    WidgetRef ref,
+    AppThemeTokens tokens,
+    ColorScheme colorScheme,
+    TextTheme textTheme,
+  ) {
+    final item = progressData.item;
+    final section = item.section.toLowerCase().trim();
+    final isDone = progressData.isComplete;
+    final sectionColor = _sectionColor(tokens, item.section);
+    final l10n = AppLocalizations.of(context);
+
+    if (section == 'daily_amal' ||
+        section == 'amal' ||
+        section == 'dailyamal') {
+      return IconButton(
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.zero,
+        icon: Icon(
+          isDone
+              ? Icons.check_circle_rounded
+              : Icons.radio_button_unchecked_rounded,
+          color: isDone
+              ? sectionColor
+              : colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+          size: 24,
+        ),
+        onPressed: () async {
+          await ref
+              .read(trackerRepositoryProvider)
+              .setDailyAmalCompletion(
+                trackerItemId: item.id,
+                date: DateTime.now(),
+                isCompleted: !isDone,
+              );
+        },
+      );
+    }
+
+    if (section == 'dhikr') {
+      return InkWell(
+        onTap: () async {
+          await ref
+              .read(trackerRepositoryProvider)
+              .addDhikrCount(
+                trackerItemId: item.id,
+                date: DateTime.now(),
+                amount: 1,
+                targetCount: progressData.targetCount?.toInt(),
+              );
+        },
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 4,
+          ),
+          decoration: BoxDecoration(
+            color: sectionColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, color: sectionColor, size: 14),
+              Text(
+                l10n.routineActionCount,
+                style: textTheme.labelSmall?.copyWith(
+                  color: sectionColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (section == 'reading') {
+      return InkWell(
+        onTap: () => showReadingLogSheet(
+          context,
+          DateTime.now(),
+          item,
+          progressData.readingLog,
+          null,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 4,
+          ),
+          decoration: BoxDecoration(
+            color: sectionColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.edit_note_rounded, color: sectionColor, size: 14),
+              const SizedBox(width: 4),
+              Text(
+                l10n.routineActionUpdate,
+                style: textTheme.labelSmall?.copyWith(
+                  color: sectionColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (section == 'reflection' || section == 'gunah') {
+      return InkWell(
+        onTap: () => showReflectionLogSheet(
+          context,
+          DateTime.now(),
+          item,
+          progressData.gunahLog,
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 4,
+          ),
+          decoration: BoxDecoration(
+            color: sectionColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.rate_review_rounded, color: sectionColor, size: 14),
+              const SizedBox(width: 4),
+              Text(
+                l10n.routineActionLog,
+                style: textTheme.labelSmall?.copyWith(
+                  color: sectionColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Default or other complex types: show progress ring/indicator
+    if (isDone) {
+      return Icon(Icons.check_circle_rounded, color: sectionColor, size: 24);
+    } else if (progressData.progress > 0) {
+      return SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(
+          value: progressData.progress,
+          strokeWidth: 3,
+          color: sectionColor,
+          backgroundColor: sectionColor.withValues(alpha: 0.15),
+        ),
+      );
+    } else {
+      return Icon(
+        Icons.radio_button_unchecked_rounded,
+        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.35),
+        size: 24,
+      );
+    }
+  }
+
+  String _statusText(
+    BuildContext context,
+    RoutineItemProgress progressData,
+    AppLocalizations l10n,
+  ) {
+    final item = progressData.item;
+    final section = item.section.toLowerCase().trim();
+
+    if (section == 'dhikr') {
+      final comp = progressData.completedCount?.toInt() ?? 0;
+      final target = progressData.targetCount?.toInt() ?? 0;
+      if (target > 0) {
+        return '$comp/$target';
+      }
+      return progressData.isComplete
+          ? l10n.routineItemDone
+          : l10n.routineItemPending;
+    }
+
+    if (section == 'reading') {
+      final comp = progressData.completedCount ?? 0.0;
+      final target = progressData.targetCount ?? 0.0;
+      final rawUnit = progressData.unit;
+      final unitLabel = rawUnit != null
+          ? readingUnitFromValue(rawUnit).label(l10n)
+          : l10n.pages;
+      if (target > 0) {
+        return '${numberText(comp)}/${numberText(target)} $unitLabel';
+      }
+      return progressData.isComplete
+          ? l10n.routineItemDone
+          : l10n.routineItemPending;
+    }
+
+    if (section == 'reflection' || section == 'gunah') {
+      final statusVal = progressData.reflectionStatus;
+      if (statusVal == null) {
+        return l10n.routineItemPending;
+      }
+      final status = GunahStatus.values.firstWhere(
+        (s) => s.value == statusVal,
+        orElse: () => GunahStatus.notMarked,
+      );
+      return switch (status) {
+        GunahStatus.cleanDay => l10n.cleanDay,
+        GunahStatus.resisted => l10n.resisted,
+        GunahStatus.struggled => l10n.struggled,
+        GunahStatus.repented => l10n.repented,
+        GunahStatus.needsReflection => l10n.needsReflection,
+        GunahStatus.notMarked => l10n.routineItemPending,
+      };
+    }
+
+    return progressData.isComplete
+        ? l10n.routineItemDone
+        : l10n.routineItemPending;
+  }
+
+  Widget _buildSectionChip(
+    BuildContext context,
+    String section,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    final color = _sectionColor(tokens, section);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 0.5),
+      ),
+      child: Text(
+        _sectionLabel(l10n, section),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 10,
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildCategoryChip(
+    BuildContext context,
+    TrackerItem item,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    final section = item.section.toLowerCase().trim();
+    if (section == 'reading') {
+      final type = inferReadingTypeForItem(item: item);
+      return Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: tokens.textMuted.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: tokens.borderColor.withValues(alpha: 0.3),
+            width: 0.5,
+          ),
+        ),
+        child: Text(
+          type.label(l10n),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: tokens.textSecondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 10,
+          ),
+        ),
+      );
+    }
+
+    if (section == 'reflection' || section == 'gunah') {
+      Map<String, dynamic> metadata = {};
+      if (item.metadataJson != null && item.metadataJson!.isNotEmpty) {
+        try {
+          metadata = jsonDecode(item.metadataJson!) as Map<String, dynamic>;
+        } catch (_) {}
+      }
+      final modeStr =
+          (metadata['reflectionMode'] ?? metadata['mode']) as String?;
+      if (modeStr != null) {
+        final mode = _parseReflectionMode(modeStr);
+        final localizedMode = _modeLabel(l10n, mode);
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 2,
+          ),
+          decoration: BoxDecoration(
+            color: tokens.textMuted.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: tokens.borderColor.withValues(alpha: 0.3),
+              width: 0.5,
+            ),
+          ),
+          child: Text(
+            localizedMode,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w600,
+              fontSize: 10,
+            ),
+          ),
+        );
+      }
+    }
+    return null;
+  }
+
+  ReflectionMode _parseReflectionMode(String? modeStr) {
+    return ReflectionMode.fromValue(modeStr);
+  }
+
+  String _modeLabel(AppLocalizations l10n, ReflectionMode mode) {
+    return switch (mode) {
+      ReflectionMode.selfControl => l10n.reflectionModeSelfControl,
+      ReflectionMode.habitResistance => l10n.reflectionModeHabitResistance,
+      ReflectionMode.repentance => l10n.reflectionModeRepentance,
+      ReflectionMode.gratitude => l10n.reflectionModeGratitude,
+      ReflectionMode.dailyReview => l10n.reflectionModeDailyReview,
+      ReflectionMode.custom => l10n.reflectionModeCustom,
+    };
   }
 
   Color _sectionColor(AppThemeTokens tokens, String section) {

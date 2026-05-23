@@ -62,34 +62,52 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
                 color: colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                PremiumCategoryChip(
-                  label: l10n.routineSlotNone,
-                  icon: Icons.block_rounded,
-                  selected: _selected == null,
-                  accent: colorScheme.onSurfaceVariant,
-                  onSelected: (_) => setState(() => _selected = null),
-                ),
-                for (final slot in RoutineSlot.values)
-                  PremiumCategoryChip(
-                    label: routineSlotLabel(l10n, slot),
-                    icon: routineSlotIcon(slot),
-                    selected: _selected == slot,
-                    accent: tokens.amal,
-                    onSelected: (_) => setState(() => _selected = slot),
-                  ),
-              ],
+            const SizedBox(height: 4),
+            Text(
+              l10n.assignRoutineSlotHint,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
+
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _SlotSelectionTile(
+                      label: l10n.routineSlotNone,
+                      icon: Icons.block_rounded,
+                      selected: _selected == null,
+                      accent: tokens.primaryAccent,
+                      onTap: () => setState(() => _selected = null),
+                    ),
+                    for (final slot in RoutineSlot.values) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _SlotSelectionTile(
+                        label: routineSlotLabel(l10n, slot),
+                        icon: routineSlotIcon(slot),
+                        selected: _selected == slot,
+                        accent: tokens.primaryAccent,
+                        onTap: () => setState(() => _selected = slot),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                      ),
+                    ),
                     child: Text(l10n.cancel),
                   ),
                 ),
@@ -101,12 +119,99 @@ class _RoutineSlotPickerDialogState extends State<_RoutineSlotPickerDialog> {
                         context,
                       ).pop(RoutineSlotPickResult(_selected));
                     },
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                      ),
+                      backgroundColor: tokens.primaryAccent,
+                      foregroundColor: colorScheme.onPrimary,
+                    ),
                     child: Text(l10n.save),
                   ),
                 ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SlotSelectionTile extends StatelessWidget {
+  const _SlotSelectionTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: selected
+                ? accent.withValues(alpha: 0.06)
+                : tokens.cardBackground,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(
+              color: selected ? accent : tokens.borderColor,
+              width: selected ? 1.5 : 1.0,
+            ),
+          ),
+          child: Row(
+            children: [
+              PremiumRoundIconBadge(
+                icon: icon,
+                accent: selected ? accent : tokens.textMuted,
+                size: 34,
+                iconSize: 16,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: selected
+                        ? colorScheme.onSurface
+                        : tokens.textSecondary,
+                    fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (selected)
+                Icon(Icons.check_circle_rounded, color: accent, size: 22)
+              else
+                Icon(
+                  Icons.radio_button_unchecked_rounded,
+                  color: tokens.borderColor,
+                  size: 22,
+                ),
+            ],
+          ),
         ),
       ),
     );

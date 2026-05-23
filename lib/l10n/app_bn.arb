@@ -779,6 +779,31 @@
   },
   "routineSlotRemoved": "রুটিন থেকে সরানো হয়েছে",
   "removeFromRoutine": "রুটিন থেকে সরান",
+  "noItemsInRoutineSlot": "এই স্লটে এখনো কোনো আইটেম নেই",
+  "assignRoutineSlotHint": "আমল, যিকর, পাঠ বা আত্মপর্যালোচনা থেকে আইটেম যুক্ত করুন",
+  "todaysRoutine": "আজকের রুটিন",
+  "routineFocusSubtitle": "ছোট কিন্তু ধারাবাহিক পদক্ষেপেই দিনটি সুন্দর গড়ে ওঠে।",
+  "routineCompletedCount": "{completed}/{total} সম্পন্ন",
+  "routineSlotDoneCount": "{completed}/{total} সম্পন্ন",
+  "@routineSlotDoneCount": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "routineTimeline": "রুটিন টাইমলাইন",
+  "routineItemPending": "বাকি",
+  "routineItemDone": "সম্পন্ন",
+  "routineSlotProgress": "{percent}% সম্পন্ন",
+  "routineProgress": "রুটিন অগ্রগতি",
+  "undo": "পূর্বাবস্থায় ফিরান",
+  "routineActionUpdate": "আপডেট",
+  "routineActionLog": "লগ",
+  "routineActionCount": "+১",
   "more": "আরও",
   "moreSections": "অন্যান্য সেকশন",
   "moreSectionsSubtitle": "ট্র্যাকারের অন্যান্য অংশে দ্রুত যান।",

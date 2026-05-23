@@ -1798,6 +1798,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeFromRoutine => 'Remove from routine';
 
   @override
+  String get noItemsInRoutineSlot => 'No items in this slot yet';
+
+  @override
+  String get assignRoutineSlotHint =>
+      'Assign items from Amal, Dhikr, Reading, or Reflection';
+
+  @override
+  String get todaysRoutine => 'Today\'s Routine';
+
+  @override
+  String get routineFocusSubtitle => 'Small consistent steps build the day.';
+
+  @override
+  String routineCompletedCount(String completed, String total) {
+    return '$completed/$total completed';
+  }
+
+  @override
+  String routineSlotDoneCount(String completed, String total) {
+    return '$completed/$total done';
+  }
+
+  @override
+  String get routineTimeline => 'Routine Timeline';
+
+  @override
+  String get routineItemPending => 'Pending';
+
+  @override
+  String get routineItemDone => 'Done';
+
+  @override
+  String routineSlotProgress(String percent) {
+    return '$percent% done';
+  }
+
+  @override
+  String get routineProgress => 'Routine progress';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get routineActionUpdate => 'Update';
+
+  @override
+  String get routineActionLog => 'Log';
+
+  @override
+  String get routineActionCount => '+1';
+
+  @override
   String get more => 'More';
 
   @override

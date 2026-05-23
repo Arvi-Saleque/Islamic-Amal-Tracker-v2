@@ -779,6 +779,48 @@
   },
   "routineSlotRemoved": "Removed from routine",
   "removeFromRoutine": "Remove from routine",
+  "noItemsInRoutineSlot": "No items in this slot yet",
+  "assignRoutineSlotHint": "Assign items from Amal, Dhikr, Reading, or Reflection",
+  "todaysRoutine": "Today's Routine",
+  "routineFocusSubtitle": "Small consistent steps build the day.",
+  "routineCompletedCount": "{completed}/{total} completed",
+  "@routineCompletedCount": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "routineSlotDoneCount": "{completed}/{total} done",
+  "@routineSlotDoneCount": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "routineTimeline": "Routine Timeline",
+  "routineItemPending": "Pending",
+  "routineItemDone": "Done",
+  "routineSlotProgress": "{percent}% done",
+  "@routineSlotProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "routineProgress": "Routine progress",
+  "undo": "Undo",
+  "routineActionUpdate": "Update",
+  "routineActionLog": "Log",
+  "routineActionCount": "+1",
   "more": "More",
   "moreSections": "More sections",
   "moreSectionsSubtitle": "Quickly jump to other parts of your tracker.",

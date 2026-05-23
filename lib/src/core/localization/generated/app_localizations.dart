@@ -3372,6 +3372,96 @@ abstract class AppLocalizations {
   /// **'Remove from routine'**
   String get removeFromRoutine;
 
+  /// No description provided for @noItemsInRoutineSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this slot yet'**
+  String get noItemsInRoutineSlot;
+
+  /// No description provided for @assignRoutineSlotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign items from Amal, Dhikr, Reading, or Reflection'**
+  String get assignRoutineSlotHint;
+
+  /// No description provided for @todaysRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Routine'**
+  String get todaysRoutine;
+
+  /// No description provided for @routineFocusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Small consistent steps build the day.'**
+  String get routineFocusSubtitle;
+
+  /// No description provided for @routineCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} completed'**
+  String routineCompletedCount(String completed, String total);
+
+  /// No description provided for @routineSlotDoneCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed}/{total} done'**
+  String routineSlotDoneCount(String completed, String total);
+
+  /// No description provided for @routineTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine Timeline'**
+  String get routineTimeline;
+
+  /// No description provided for @routineItemPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get routineItemPending;
+
+  /// No description provided for @routineItemDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get routineItemDone;
+
+  /// No description provided for @routineSlotProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% done'**
+  String routineSlotProgress(String percent);
+
+  /// No description provided for @routineProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine progress'**
+  String get routineProgress;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @routineActionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get routineActionUpdate;
+
+  /// No description provided for @routineActionLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get routineActionLog;
+
+  /// No description provided for @routineActionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'+1'**
+  String get routineActionCount;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:

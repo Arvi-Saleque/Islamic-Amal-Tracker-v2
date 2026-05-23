@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import 'providers/routine_items_provider.dart';
+import 'providers/routine_progress_provider.dart';
 import 'widgets/routine_body.dart';
 
 export 'models/routine_slot_pick_result.dart';
@@ -16,7 +16,7 @@ class RoutinesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final routineItems = ref.watch(routineItemsProvider);
+    final routineProgress = ref.watch(routineProgressProvider);
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
@@ -26,25 +26,154 @@ class RoutinesScreen extends ConsumerWidget {
           title: l10n.routines,
           subtitle: l10n.routinesSubtitle,
           icon: Icons.view_timeline_outlined,
-          accent: tokens.amal,
+          accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.lg),
-        routineItems.when(
-          data: (grouped) {
-            if (grouped.isEmpty) {
-              return PremiumEmptyState(
-                icon: Icons.view_timeline_outlined,
-                title: l10n.noRoutinesYet,
-                body: l10n.noRoutinesDescription,
-                accentColor: tokens.amal,
-              );
+        routineProgress.when(
+          data: (summaryMap) {
+            int totalItems = 0;
+            int totalCompleted = 0;
+            for (final summary in summaryMap.values) {
+              totalItems += summary.totalCount;
+              totalCompleted += summary.completedCount;
             }
-            return RoutineBody(grouped: grouped);
+            final overallProgress = totalItems > 0
+                ? (totalCompleted / totalItems)
+                : 0.0;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (totalItems == 0) ...[
+                  PremiumEmptyState(
+                    icon: Icons.view_timeline_outlined,
+                    title: l10n.noRoutinesYet,
+                    body: l10n.noRoutinesDescription,
+                    accentColor: tokens.primaryAccent,
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                ] else ...[
+                  _RoutineSummaryCard(
+                    completed: totalCompleted,
+                    total: totalItems,
+                    progress: overallProgress,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                ],
+                RoutineBody(summaryMap: summaryMap),
+              ],
+            );
           },
-          loading: () => PremiumLoadingCard(accentColor: tokens.amal),
+          loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
           error: (e, _) => PremiumErrorCard(message: e.toString()),
         ),
       ],
+    );
+  }
+}
+
+class _RoutineSummaryCard extends StatelessWidget {
+  const _RoutineSummaryCard({
+    required this.completed,
+    required this.total,
+    required this.progress,
+  });
+
+  final int completed;
+  final int total;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final tokens = context.tokens;
+
+    final percent = (progress * 100).round();
+
+    return PremiumCard(
+      accent: tokens.primaryAccent,
+      glow: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: -16,
+            end: -16,
+            child: Icon(
+              Icons.schedule_rounded,
+              color: tokens.primaryAccent.withValues(alpha: 0.08),
+              size: AppIconSizes.display,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.todaysRoutine.toUpperCase(),
+                style: textTheme.labelMedium?.copyWith(
+                  color: tokens.primaryAccent,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.routineCompletedCount(
+                        completed.toString(),
+                        total.toString(),
+                      ),
+                      style: textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '$percent%',
+                    style: textTheme.displaySmall?.copyWith(
+                      color: tokens.primaryAccent,
+                      fontWeight: FontWeight.w900,
+                      height: 1.0,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              PremiumProgressBar(
+                progress: progress,
+                color: tokens.primaryAccent,
+                height: 8,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Icon(
+                    Icons.star_outline_rounded,
+                    color: tokens.primaryAccent.withValues(alpha: 0.8),
+                    size: AppIconSizes.sm,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.routineFocusSubtitle,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

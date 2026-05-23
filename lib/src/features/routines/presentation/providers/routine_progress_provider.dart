@@ -1,0 +1,211 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/database/app_database.dart';
+import '../../../../core/database/database_enums.dart';
+import '../../../../core/utils/app_date_utils.dart';
+import '../../../tracker/data/tracker_repository.dart';
+import '../../../tracker/presentation/reading/widgets/reading_helpers.dart';
+import '../models/routine_item_progress.dart';
+import 'routine_items_provider.dart';
+
+final _dailyAmalLogsTodayProvider =
+    StreamProvider.autoDispose<List<DailyAmalLog>>((ref) {
+      final date = AppDateUtils.dateOnly(DateTime.now());
+      return ref
+          .watch(trackerRepositoryProvider)
+          .watchDailyAmalLogsForDate(date);
+    });
+
+final _dhikrLogsTodayProvider = StreamProvider.autoDispose<List<DhikrLog>>((
+  ref,
+) {
+  final date = AppDateUtils.dateOnly(DateTime.now());
+  return ref.watch(trackerRepositoryProvider).watchDhikrLogsForDate(date);
+});
+
+final _readingLogsTodayProvider = StreamProvider.autoDispose<List<ReadingLog>>((
+  ref,
+) {
+  final date = AppDateUtils.dateOnly(DateTime.now());
+  return ref.watch(trackerRepositoryProvider).watchReadingLogsForDate(date);
+});
+
+final _gunahLogsTodayProvider = StreamProvider.autoDispose<List<GunahLog>>((
+  ref,
+) {
+  final date = AppDateUtils.dateOnly(DateTime.now());
+  return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(date);
+});
+
+final routineProgressProvider =
+    Provider.autoDispose<AsyncValue<Map<RoutineSlot, RoutineSlotSummary>>>((
+      ref,
+    ) {
+      final routineItemsAsync = ref.watch(routineItemsProvider);
+      final dailyAmalAsync = ref.watch(_dailyAmalLogsTodayProvider);
+      final dhikrAsync = ref.watch(_dhikrLogsTodayProvider);
+      final readingAsync = ref.watch(_readingLogsTodayProvider);
+      final gunahAsync = ref.watch(_gunahLogsTodayProvider);
+
+      if (routineItemsAsync.isLoading ||
+          dailyAmalAsync.isLoading ||
+          dhikrAsync.isLoading ||
+          readingAsync.isLoading ||
+          gunahAsync.isLoading) {
+        // If we have previous data, we can keep showing it while loading
+        if (routineItemsAsync.hasValue &&
+            dailyAmalAsync.hasValue &&
+            dhikrAsync.hasValue &&
+            readingAsync.hasValue &&
+            gunahAsync.hasValue) {
+          // Continue below to return data
+        } else {
+          return const AsyncLoading();
+        }
+      }
+
+      if (routineItemsAsync.hasError) {
+        return AsyncError(
+          routineItemsAsync.error!,
+          routineItemsAsync.stackTrace!,
+        );
+      }
+      if (dailyAmalAsync.hasError) {
+        return AsyncError(dailyAmalAsync.error!, dailyAmalAsync.stackTrace!);
+      }
+      if (dhikrAsync.hasError) {
+        return AsyncError(dhikrAsync.error!, dhikrAsync.stackTrace!);
+      }
+      if (readingAsync.hasError) {
+        return AsyncError(readingAsync.error!, readingAsync.stackTrace!);
+      }
+      if (gunahAsync.hasError) {
+        return AsyncError(gunahAsync.error!, gunahAsync.stackTrace!);
+      }
+
+      final routineItems = routineItemsAsync.value ?? {};
+      final dailyAmalLogs = dailyAmalAsync.value ?? [];
+      final dhikrLogs = dhikrAsync.value ?? [];
+      final readingLogs = readingAsync.value ?? [];
+      final gunahLogs = gunahAsync.value ?? [];
+
+      final summaryMap = <RoutineSlot, RoutineSlotSummary>{};
+
+      for (final slot in routineItems.keys) {
+        final items = routineItems[slot]!;
+        final progressItems = <RoutineItemProgress>[];
+        int completedCount = 0;
+
+        for (final item in items) {
+          double progress = 0.0;
+          bool isComplete = false;
+
+          double? compCount;
+          double? tgtCount;
+          String? itemUnit;
+          String? reflStatus;
+          ReadingLog? rLog;
+          GunahLog? gLog;
+
+          final secStr = item.section.toLowerCase().trim();
+          final section = secStr == 'reflection'
+              ? TrackerSection.gunah
+              : TrackerSection.values.firstWhere(
+                  (s) => s.value == item.section,
+                  orElse: () => TrackerSection.dailyAmal,
+                );
+
+          switch (section) {
+            case TrackerSection.dailyAmal:
+              final log = dailyAmalLogs
+                  .where((l) => l.trackerItemId == item.id)
+                  .firstOrNull;
+              if (log != null && log.isCompleted) {
+                progress = 1.0;
+                isComplete = true;
+              }
+              break;
+            case TrackerSection.dhikr:
+              final log = dhikrLogs
+                  .where((l) => l.trackerItemId == item.id)
+                  .firstOrNull;
+              final completed = log?.completedCount ?? 0;
+              final target = log?.targetCount ?? item.targetValue?.toInt() ?? 0;
+
+              compCount = completed.toDouble();
+              tgtCount = target.toDouble();
+
+              if (target > 0) {
+                progress = (completed / target).clamp(0.0, 1.0);
+              } else if (completed > 0) {
+                progress = 1.0;
+              }
+              isComplete = progress >= 1.0;
+              break;
+            case TrackerSection.reading:
+              final log = readingLogs
+                  .where((l) => l.trackerItemId == item.id)
+                  .firstOrNull;
+              rLog = log;
+              progress = readingProgressFor(item, log);
+              isComplete = progress >= 1.0;
+
+              compCount = log?.completedValue ?? 0.0;
+              tgtCount = log?.targetValue ?? item.targetValue ?? 0.0;
+              itemUnit = log?.unit ?? item.unit;
+              break;
+            case TrackerSection.gunah:
+              final log = gunahLogs
+                  .where((l) => l.trackerItemId == item.id)
+                  .firstOrNull;
+              gLog = log;
+              if (log != null) {
+                reflStatus = log.status;
+                final status = GunahStatus.values.firstWhere(
+                  (s) => s.value == log.status,
+                  orElse: () => GunahStatus.notMarked,
+                );
+                if (status == GunahStatus.cleanDay ||
+                    status == GunahStatus.resisted ||
+                    status == GunahStatus.repented) {
+                  progress = 1.0;
+                  isComplete = true;
+                }
+              }
+              break;
+          }
+
+          if (isComplete) {
+            completedCount++;
+          }
+
+          progressItems.add(
+            RoutineItemProgress(
+              item: item,
+              progress: progress,
+              isComplete: isComplete,
+              completedCount: compCount,
+              targetCount: tgtCount,
+              unit: itemUnit,
+              reflectionStatus: reflStatus,
+              readingLog: rLog,
+              gunahLog: gLog,
+            ),
+          );
+        }
+
+        final slotProgress = items.isNotEmpty
+            ? completedCount / items.length
+            : 0.0;
+
+        summaryMap[slot] = RoutineSlotSummary(
+          slot: slot,
+          items: progressItems,
+          completedCount: completedCount,
+          totalCount: items.length,
+          progress: slotProgress,
+        );
+      }
+
+      return AsyncData(summaryMap);
+    });

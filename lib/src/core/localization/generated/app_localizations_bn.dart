@@ -1804,6 +1804,59 @@ class AppLocalizationsBn extends AppLocalizations {
   String get removeFromRoutine => 'রুটিন থেকে সরান';
 
   @override
+  String get noItemsInRoutineSlot => 'এই স্লটে এখনো কোনো আইটেম নেই';
+
+  @override
+  String get assignRoutineSlotHint =>
+      'আমল, যিকর, পাঠ বা আত্মপর্যালোচনা থেকে আইটেম যুক্ত করুন';
+
+  @override
+  String get todaysRoutine => 'আজকের রুটিন';
+
+  @override
+  String get routineFocusSubtitle =>
+      'ছোট কিন্তু ধারাবাহিক পদক্ষেপেই দিনটি সুন্দর গড়ে ওঠে।';
+
+  @override
+  String routineCompletedCount(String completed, String total) {
+    return '$completed/$total সম্পন্ন';
+  }
+
+  @override
+  String routineSlotDoneCount(String completed, String total) {
+    return '$completed/$total সম্পন্ন';
+  }
+
+  @override
+  String get routineTimeline => 'রুটিন টাইমলাইন';
+
+  @override
+  String get routineItemPending => 'বাকি';
+
+  @override
+  String get routineItemDone => 'সম্পন্ন';
+
+  @override
+  String routineSlotProgress(String percent) {
+    return '$percent% সম্পন্ন';
+  }
+
+  @override
+  String get routineProgress => 'রুটিন অগ্রগতি';
+
+  @override
+  String get undo => 'পূর্বাবস্থায় ফিরান';
+
+  @override
+  String get routineActionUpdate => 'আপডেট';
+
+  @override
+  String get routineActionLog => 'লগ';
+
+  @override
+  String get routineActionCount => '+১';
+
+  @override
   String get more => 'আরও';
 
   @override
