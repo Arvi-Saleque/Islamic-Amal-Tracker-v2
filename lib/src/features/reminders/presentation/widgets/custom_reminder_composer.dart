@@ -31,16 +31,7 @@ class _CustomReminderComposerState
     super.dispose();
   }
 
-  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
@@ -72,7 +63,7 @@ class _CustomReminderComposerState
     );
 
     final tokens = context.tokens;
-    final accentColor = _getColorFromToken(tokens, selectedCategory.colorToken);
+    final accentColor = tokens.trackerAccentForToken(selectedCategory.colorToken);
     final iconData = _getIconFromKey(selectedCategory.iconKey);
 
     Navigator.of(context).pop(
@@ -187,8 +178,7 @@ class _CustomReminderComposerState
                               : null;
 
                           final previewColor = activeCategory != null
-                              ? _getColorFromToken(
-                                  tokens,
+                              ? tokens.trackerAccentForToken(
                                   activeCategory.colorToken,
                                 )
                               : tokens.settingsAccent;
@@ -360,8 +350,7 @@ class _CustomReminderComposerState
                             runSpacing: AppSpacing.sm,
                             children: categories.map((cat) {
                               final isSelected = cat.id == _selectedCategoryId;
-                              final catColor = _getColorFromToken(
-                                tokens,
+                              final catColor = tokens.trackerAccentForToken(
                                 cat.colorToken,
                               );
                               final catIcon = _getIconFromKey(cat.iconKey);
@@ -509,16 +498,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
     super.dispose();
   }
 
-  Color _getColorFromToken(AppThemeTokens tokens, String colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   Future<void> _onSave() async {
     if (!_formKey.currentState!.validate()) return;
@@ -577,8 +557,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    _getColorFromToken(
-                      tokens,
+                    tokens.trackerAccentForToken(
                       _selectedColorToken,
                     ).withValues(alpha: 0.12),
                     tokens.headerBackground,
@@ -592,7 +571,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                 children: [
                   PremiumRoundIconBadge(
                     icon: Icons.category_rounded,
-                    accent: _getColorFromToken(tokens, _selectedColorToken),
+                    accent: tokens.trackerAccentForToken(_selectedColorToken),
                     size: 36,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -651,8 +630,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                         scrollDirection: Axis.horizontal,
                         children: _availableIcons.map((iconTuple) {
                           final isSelected = iconTuple.$3 == _selectedIconKey;
-                          final accent = _getColorFromToken(
-                            tokens,
+                          final accent = tokens.trackerAccentForToken(
                             _selectedColorToken,
                           );
                           return Padding(
@@ -706,7 +684,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                     Row(
                       children: _availableTokens.map((tokenTuple) {
                         final isSelected = tokenTuple.$2 == _selectedColorToken;
-                        final color = _getColorFromToken(tokens, tokenTuple.$2);
+                        final color = tokens.trackerAccentForToken(tokenTuple.$2);
                         return Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.sm),
                           child: InkWell(
@@ -757,8 +735,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                         const SizedBox(width: AppSpacing.sm),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _getColorFromToken(
-                              tokens,
+                            backgroundColor: tokens.trackerAccentForToken(
                               _selectedColorToken,
                             ),
                             foregroundColor: Colors.white,

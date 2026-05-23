@@ -195,16 +195,7 @@ class _ChooseReminderTargetSheetState
     );
   }
 
-  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
@@ -356,7 +347,7 @@ class _ChooseReminderTargetSheetState
       final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
       final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
       final tokens = context.tokens;
-      final accent = _getColorFromToken(tokens, preset.colorToken);
+      final accent = tokens.trackerAccentForToken(preset.colorToken);
       final icon = _getIconFromKey(preset.iconKey);
 
       Navigator.of(context).pop(
@@ -478,7 +469,7 @@ class _ChooseReminderTargetSheetState
               }
 
               final preset = quickPresets[index];
-              final accent = _getColorFromToken(tokens, preset.colorToken);
+              final accent = tokens.trackerAccentForToken(preset.colorToken);
               final icon = _getIconFromKey(preset.iconKey);
               final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
               final scheduleText = _getScheduleSummary(context, l10n, preset);

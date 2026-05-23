@@ -85,16 +85,7 @@ class _PresetCard extends StatelessWidget {
   final ReminderPreset preset;
   final VoidCallback onTap;
 
-  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
@@ -143,7 +134,7 @@ class _PresetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final accent = _getColorFromToken(tokens, preset.colorToken);
+    final accent = tokens.trackerAccentForToken(preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
     final title = _getLocalizedTitle(l10n, preset.titleKey);
     final scheduleHint = _getScheduleHint(context, l10n);

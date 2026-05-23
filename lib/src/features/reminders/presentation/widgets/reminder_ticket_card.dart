@@ -44,7 +44,7 @@ class ReminderTicketCard extends StatelessWidget {
       ReminderTargetType.prayer => tokens.prayer,
       ReminderTargetType.custom =>
         category != null
-            ? colorFromToken(tokens, category.colorToken)
+            ? tokens.trackerAccentForToken(category.colorToken)
             : tokens.settingsAccent,
     };
 

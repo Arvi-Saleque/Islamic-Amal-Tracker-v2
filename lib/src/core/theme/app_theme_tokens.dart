@@ -202,6 +202,34 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   Color get selectedNavForeground => selectedNavColor;
   Color get unselectedNavForeground => unselectedNavColor;
 
+  Color trackerAccentForToken(String? token) {
+    if (token == null) return settingsAccent;
+    switch (token.toLowerCase().trim()) {
+      case 'prayer':
+        return prayerAccent;
+      case 'amal':
+        return amalAccent;
+      case 'dhikr':
+        return dhikrAccent;
+      case 'dua':
+        return duaAccent;
+      case 'reading':
+        return readingAccent;
+      case 'reflection':
+      case 'gunah':
+      case 'warning':
+        return reflectionAccent;
+      case 'reminder':
+        return settingsAccent;
+      case 'routine':
+        return settingsAccent;
+      case 'settings':
+        return settingsAccent;
+      default:
+        return settingsAccent;
+    }
+  }
+
   @override
   AppThemeTokens copyWith({
     double? pagePadding,

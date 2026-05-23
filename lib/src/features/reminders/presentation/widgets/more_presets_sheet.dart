@@ -18,16 +18,7 @@ import 'reminder_schedule_helpers.dart';
 class MorePresetsSheet extends ConsumerWidget {
   const MorePresetsSheet({super.key});
 
-  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
@@ -252,7 +243,7 @@ class MorePresetsSheet extends ConsumerWidget {
     AppLocalizations l10n,
     AppThemeTokens tokens,
   ) {
-    final accent = _getColorFromToken(tokens, preset.colorToken);
+    final accent = tokens.trackerAccentForToken(preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
     final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
     final subtitle = _getLocalizedPresetSubtitle(l10n, preset.subtitleKey);
@@ -376,7 +367,7 @@ class MorePresetsSheet extends ConsumerWidget {
       final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
       final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
       final tokens = context.tokens;
-      final accent = _getColorFromToken(tokens, preset.colorToken);
+      final accent = tokens.trackerAccentForToken(preset.colorToken);
       final icon = _getIconFromKey(preset.iconKey);
 
       // Return ChooseReminderTargetResult to trigger parent opening sheet

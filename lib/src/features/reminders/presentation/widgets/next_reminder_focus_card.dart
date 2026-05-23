@@ -23,7 +23,7 @@ class NextReminderFocusCard extends ConsumerWidget {
       ReminderTargetType.prayer => tokens.prayer,
       ReminderTargetType.custom =>
         category != null
-            ? colorFromToken(tokens, category.colorToken)
+            ? tokens.trackerAccentForToken(category.colorToken)
             : tokens.settingsAccent,
     };
   }
@@ -350,16 +350,7 @@ class _TimelineStrip extends StatelessWidget {
   }
 }
 
-Color colorFromToken(AppThemeTokens tokens, String? colorToken) {
-  return switch (colorToken) {
-    'settings' => tokens.settingsAccent,
-    'prayer' => tokens.prayer,
-    'amal' => tokens.amal,
-    'dua' => tokens.dua,
-    'reading' => tokens.primaryAccent,
-    _ => tokens.settingsAccent,
-  };
-}
+
 
 IconData iconFromKey(String? iconKey) {
   return switch (iconKey) {

@@ -13,16 +13,7 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
 
   final ReminderPreset preset;
 
-  Color _getColorFromToken(AppThemeTokens tokens, String? colorToken) {
-    return switch (colorToken) {
-      'settings' => tokens.settingsAccent,
-      'prayer' => tokens.prayer,
-      'amal' => tokens.amal,
-      'dua' => tokens.dua,
-      'reading' => tokens.primaryAccent,
-      _ => tokens.settingsAccent,
-    };
-  }
+
 
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
@@ -92,7 +83,7 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
 
-    final accent = _getColorFromToken(tokens, preset.colorToken);
+    final accent = tokens.trackerAccentForToken(preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
     final title = _getLocalizedPresetTitle(l10n);
     final note = _getLocalizedPresetNote(l10n);

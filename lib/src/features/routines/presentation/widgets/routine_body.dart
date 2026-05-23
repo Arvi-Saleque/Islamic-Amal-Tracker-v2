@@ -168,11 +168,11 @@ class _RoutineItemTile extends StatelessWidget {
 
   Color _sectionColor(AppThemeTokens tokens, String section) {
     return switch (section) {
-      'daily_amal' => tokens.amal,
-      'dhikr' => tokens.dhikr,
-      'reading' => tokens.dua,
-      'gunah' => tokens.warning,
-      _ => tokens.amal,
+      'daily_amal' => tokens.amalAccent,
+      'dhikr' => tokens.dhikrAccent,
+      'reading' => tokens.readingAccent,
+      'gunah' => tokens.reflectionAccent,
+      _ => tokens.amalAccent,
     };
   }
 
