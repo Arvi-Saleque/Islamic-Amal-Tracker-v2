@@ -333,7 +333,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage language, theme, privacy, reminders, and sync.'**
+  /// **'Manage language, theme, prayer settings, reminders, and privacy.'**
   String get settingsSubtitle;
 
   /// No description provided for @onboardingWelcomeTitle.
@@ -3461,6 +3461,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+1'**
   String get routineActionCount;
+
+  /// No description provided for @settingsAppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearanceTitle;
+
+  /// No description provided for @settingsAppearanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize your visual preference.'**
+  String get settingsAppearanceDescription;
+
+  /// No description provided for @settingsThemeLightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IAM Light'**
+  String get settingsThemeLightTitle;
+
+  /// No description provided for @settingsThemeLightDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean, light design with warm accents.'**
+  String get settingsThemeLightDescription;
+
+  /// No description provided for @settingsThemeDarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'IAM Dark'**
+  String get settingsThemeDarkTitle;
+
+  /// No description provided for @settingsThemeDarkDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium, distraction-free dark experience.'**
+  String get settingsThemeDarkDescription;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your preferred application language.'**
+  String get settingsLanguageDescription;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageSystemDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow device settings.'**
+  String get settingsLanguageSystemDescription;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsLanguageEnglishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard English layout.'**
+  String get settingsLanguageEnglishDescription;
+
+  /// No description provided for @settingsLanguageBangla.
+  ///
+  /// In en, this message translates to:
+  /// **'Bangla'**
+  String get settingsLanguageBangla;
+
+  /// No description provided for @settingsLanguageBanglaDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'বাংলা ভাষায় ট্র্যাক করুন।'**
+  String get settingsLanguageBanglaDescription;
+
+  /// No description provided for @settingsPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time settings'**
+  String get settingsPrayerTitle;
+
+  /// No description provided for @settingsPrayerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your location and calculation parameters.'**
+  String get settingsPrayerDescription;
+
+  /// No description provided for @settingsPrayerManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get settingsPrayerManage;
+
+  /// No description provided for @settingsPrayerLocationNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not set'**
+  String get settingsPrayerLocationNotSet;
+
+  /// No description provided for @settingsRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsRemindersTitle;
+
+  /// No description provided for @settingsRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage prayer, amal, dhikr, dua, and custom reminders.'**
+  String get settingsRemindersDescription;
+
+  /// No description provided for @settingsRemindersManageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage reminders'**
+  String get settingsRemindersManageTitle;
+
+  /// No description provided for @settingsPrivacyDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Data'**
+  String get settingsPrivacyDataTitle;
+
+  /// No description provided for @settingsPrivacyDataDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn how your private information is handled.'**
+  String get settingsPrivacyDataDescription;
+
+  /// No description provided for @settingsLocalFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-first data storage'**
+  String get settingsLocalFirstTitle;
+
+  /// No description provided for @settingsLocalFirstDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal tracking data and reflection logs stay on this device. Prayer time setup may use your location only for calculation and scheduling.'**
+  String get settingsLocalFirstDescription;
+
+  /// No description provided for @settingsDangerZoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger Zone'**
+  String get settingsDangerZoneTitle;
+
+  /// No description provided for @settingsResetOnboardingConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Onboarding?'**
+  String get settingsResetOnboardingConfirmTitle;
+
+  /// No description provided for @settingsResetOnboardingConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will show the first-time setup flow again. Your existing logs and items will be preserved, but you will go through onboarding again.'**
+  String get settingsResetOnboardingConfirmMessage;
+
+  /// No description provided for @settingsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get settingsCancel;
+
+  /// No description provided for @settingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsReset;
 
   /// No description provided for @more.
   ///

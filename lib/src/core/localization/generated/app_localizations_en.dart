@@ -148,7 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSubtitle =>
-      'Manage language, theme, privacy, reminders, and sync.';
+      'Manage language, theme, prayer settings, reminders, and privacy.';
 
   @override
   String get onboardingWelcomeTitle => 'Begin with clarity';
@@ -1848,6 +1848,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineActionCount => '+1';
+
+  @override
+  String get settingsAppearanceTitle => 'Appearance';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'Customize your visual preference.';
+
+  @override
+  String get settingsThemeLightTitle => 'IAM Light';
+
+  @override
+  String get settingsThemeLightDescription =>
+      'Clean, light design with warm accents.';
+
+  @override
+  String get settingsThemeDarkTitle => 'IAM Dark';
+
+  @override
+  String get settingsThemeDarkDescription =>
+      'Premium, distraction-free dark experience.';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageDescription =>
+      'Select your preferred application language.';
+
+  @override
+  String get settingsLanguageSystem => 'System Default';
+
+  @override
+  String get settingsLanguageSystemDescription => 'Follow device settings.';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsLanguageEnglishDescription => 'Standard English layout.';
+
+  @override
+  String get settingsLanguageBangla => 'Bangla';
+
+  @override
+  String get settingsLanguageBanglaDescription => 'বাংলা ভাষায় ট্র্যাক করুন।';
+
+  @override
+  String get settingsPrayerTitle => 'Prayer time settings';
+
+  @override
+  String get settingsPrayerDescription =>
+      'Manage your location and calculation parameters.';
+
+  @override
+  String get settingsPrayerManage => 'Manage';
+
+  @override
+  String get settingsPrayerLocationNotSet => 'Location not set';
+
+  @override
+  String get settingsRemindersTitle => 'Reminders';
+
+  @override
+  String get settingsRemindersDescription =>
+      'Manage prayer, amal, dhikr, dua, and custom reminders.';
+
+  @override
+  String get settingsRemindersManageTitle => 'Manage reminders';
+
+  @override
+  String get settingsPrivacyDataTitle => 'Privacy & Data';
+
+  @override
+  String get settingsPrivacyDataDescription =>
+      'Learn how your private information is handled.';
+
+  @override
+  String get settingsLocalFirstTitle => 'Local-first data storage';
+
+  @override
+  String get settingsLocalFirstDescription =>
+      'Your personal tracking data and reflection logs stay on this device. Prayer time setup may use your location only for calculation and scheduling.';
+
+  @override
+  String get settingsDangerZoneTitle => 'Danger Zone';
+
+  @override
+  String get settingsResetOnboardingConfirmTitle => 'Reset Onboarding?';
+
+  @override
+  String get settingsResetOnboardingConfirmMessage =>
+      'This will show the first-time setup flow again. Your existing logs and items will be preserved, but you will go through onboarding again.';
+
+  @override
+  String get settingsCancel => 'Cancel';
+
+  @override
+  String get settingsReset => 'Reset';
 
   @override
   String get more => 'More';

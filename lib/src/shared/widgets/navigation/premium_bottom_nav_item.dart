@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme_tokens.dart';
+
 class PremiumBottomNavItem extends StatelessWidget {
   const PremiumBottomNavItem({
     required this.icon,
@@ -18,10 +20,10 @@ class PremiumBottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Exact reference mockup colors for premium daily dashboard bottom nav:
-    const selectedColor = Color(0xFFC5952B); // Gold Accent
-    const selectedBg = Color(0xFFFFF7E6); // Light soft gold selection backdrop
-    const unselectedColor = Color(0xFF8C8A82); // Muted brown-grey
+    final tokens = context.tokens;
+    final selectedColor = tokens.selectedNavColor;
+    final selectedBg = tokens.selectedNavBackground;
+    final unselectedColor = tokens.unselectedNavColor;
 
     final radius = BorderRadius.circular(18);
 

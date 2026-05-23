@@ -149,7 +149,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsSubtitle =>
-      'ভাষা, থিম, প্রাইভেসি, রিমাইন্ডার এবং সিঙ্ক পরিচালনা করুন।';
+      'ভাষা, থিম, নামাজের সময় নির্ধারণ, রিমাইন্ডার এবং গোপনীয়তা পরিচালনা করুন।';
 
   @override
   String get onboardingWelcomeTitle => 'স্বচ্ছভাবে শুরু করুন';
@@ -1855,6 +1855,106 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineActionCount => '+১';
+
+  @override
+  String get settingsAppearanceTitle => 'চেহারা ও থিম';
+
+  @override
+  String get settingsAppearanceDescription =>
+      'আপনার ভিজ্যুয়াল পছন্দ কাস্টমাইজ করুন।';
+
+  @override
+  String get settingsThemeLightTitle => 'আইএএম লাইট';
+
+  @override
+  String get settingsThemeLightDescription =>
+      'উষ্ণ অ্যাকসেন্ট সহ পরিষ্কার, হালকা ডিজাইন।';
+
+  @override
+  String get settingsThemeDarkTitle => 'আইএএম ডার্ক';
+
+  @override
+  String get settingsThemeDarkDescription =>
+      'প্রিমিয়াম, বিভ্রান্তিমুক্ত ডার্ক অভিজ্ঞতা।';
+
+  @override
+  String get settingsLanguageTitle => 'ভাষা';
+
+  @override
+  String get settingsLanguageDescription =>
+      'আপনার পছন্দের অ্যাপ্লিকেশন ভাষা নির্বাচন করুন।';
+
+  @override
+  String get settingsLanguageSystem => 'সিস্টেম ডিফল্ট';
+
+  @override
+  String get settingsLanguageSystemDescription => 'ডিভাইসের ভাষা অনুসরণ করুন।';
+
+  @override
+  String get settingsLanguageEnglish => 'ইংরেজি';
+
+  @override
+  String get settingsLanguageEnglishDescription =>
+      'স্ট্যান্ডার্ড ইংরেজি লেআউট।';
+
+  @override
+  String get settingsLanguageBangla => 'বাংলা';
+
+  @override
+  String get settingsLanguageBanglaDescription => 'বাংলা ভাষায় ট্র্যাক করুন।';
+
+  @override
+  String get settingsPrayerTitle => 'নামাজের সময় নির্ধারণ';
+
+  @override
+  String get settingsPrayerDescription =>
+      'আপনার অবস্থান এবং সময় হিসাব পদ্ধতি পরিচালনা করুন।';
+
+  @override
+  String get settingsPrayerManage => 'পরিচালনা করুন';
+
+  @override
+  String get settingsPrayerLocationNotSet => 'অবস্থান নির্ধারিত নেই';
+
+  @override
+  String get settingsRemindersTitle => 'রিমাইন্ডার';
+
+  @override
+  String get settingsRemindersDescription =>
+      'নামাজ, আমল, যিকর, দোয়া এবং কাস্টম রিমাইন্ডার পরিচালনা করুন।';
+
+  @override
+  String get settingsRemindersManageTitle => 'রিমাইন্ডার পরিচালনা করুন';
+
+  @override
+  String get settingsPrivacyDataTitle => 'গোপনীয়তা ও ডেটা';
+
+  @override
+  String get settingsPrivacyDataDescription =>
+      'আপনার ব্যক্তিগত ডেটা কীভাবে সুরক্ষিত থাকে তা জানুন।';
+
+  @override
+  String get settingsLocalFirstTitle => 'লোকাল-ফার্স্ট ডেটা স্টোরেজ';
+
+  @override
+  String get settingsLocalFirstDescription =>
+      'আপনাদের ব্যক্তিগত ট্র্যাকিং ডেটা এবং প্রতিফলন লগ এই ডিভাইসেই থাকবে। নামাজের সময় সেটআপ করার জন্য আপনাদের অবস্থান শুধুমাত্র গণনা এবং সময় নির্ধারণের ক্ষেত্রে ব্যবহার করা হতে পারে।';
+
+  @override
+  String get settingsDangerZoneTitle => 'ডেঞ্জার জোন';
+
+  @override
+  String get settingsResetOnboardingConfirmTitle => 'অনবোর্ডিং রিসেট করবেন?';
+
+  @override
+  String get settingsResetOnboardingConfirmMessage =>
+      'এটি আপনাকে প্রথমবার সেটআপের প্রবাহ পুনরায় দেখাবে। আপনার বিদ্যমান লগ এবং ট্র্যাকার সংরক্ষিত থাকবে, তবে অনবোর্ডিং আবার সম্পন্ন করতে হবে।';
+
+  @override
+  String get settingsCancel => 'বাতিল';
+
+  @override
+  String get settingsReset => 'রিসেট';
 
   @override
   String get more => 'আরও';

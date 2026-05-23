@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
+import 'widgets/appearance_settings_card.dart';
+import 'widgets/danger_zone_card.dart';
+import 'widgets/language_settings_card.dart';
+import 'widgets/notification_settings_card.dart';
+import 'widgets/prayer_settings_summary_card.dart';
+import 'widgets/privacy_data_card.dart';
+import 'widgets/settings_header_card.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return PremiumPageScaffold(
+      children: [
+        SettingsHeaderCard(
+          title: l10n.settings,
+          subtitle: l10n.settingsSubtitle,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const AppearanceSettingsCard(),
+        const SizedBox(height: AppSpacing.md),
+        const LanguageSettingsCard(),
+        const SizedBox(height: AppSpacing.md),
+        const PrayerSettingsSummaryCard(),
+        const SizedBox(height: AppSpacing.md),
+        const NotificationSettingsCard(),
+        const SizedBox(height: AppSpacing.md),
+        const PrivacyDataCard(),
+        const SizedBox(height: AppSpacing.md),
+        const DangerZoneCard(),
+        const SizedBox(height: AppSpacing.xxl),
+      ],
+    );
+  }
+}
