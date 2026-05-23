@@ -36,6 +36,9 @@ mixin _StreakReportMixin
     final readingLogs = await _readingLogsForRange(start, end);
     final reflectionLogs = await _reflectionLogsForRange(start, end);
 
+    final activeItems = await _activeTrackerItems();
+    final activeItemIds = activeItems.map((item) => item.id).toSet();
+
     activityDays.addAll(
       prayerLogs
           .where(_isPrayerActivity)
@@ -43,22 +46,22 @@ mixin _StreakReportMixin
     );
     activityDays.addAll(
       dailyAmalLogs
-          .where((log) => log.isCompleted)
+          .where((log) => activeItemIds.contains(log.trackerItemId) && log.isCompleted)
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       dhikrLogs
-          .where((log) => log.completedCount > 0)
+          .where((log) => activeItemIds.contains(log.trackerItemId) && log.completedCount > 0)
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       readingLogs
-          .where((log) => log.completedValue > 0)
+          .where((log) => activeItemIds.contains(log.trackerItemId) && log.completedValue > 0)
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       reflectionLogs
-          .where(_isSupportiveReflection)
+          .where((log) => activeItemIds.contains(log.trackerItemId) && _isSupportiveReflection(log))
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
 

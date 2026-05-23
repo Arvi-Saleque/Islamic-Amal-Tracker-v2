@@ -20,28 +20,31 @@ mixin _PeriodReportMixin on _ReportsRepositoryBase, _QueryHelpersMixin {
     final readingLogs = await _readingLogsForRange(start, end);
     final reflectionLogs = await _reflectionLogsForRange(start, end);
 
+    final activeItems = await _activeTrackerItems();
+    final activeItemIds = activeItems.map((item) => item.id).toSet();
+
     for (final log in prayerLogs) {
       if (_isPrayerActivity(log)) {
         activityDays.add(AppDateUtils.dateOnly(log.prayerDate));
       }
     }
     for (final log in dailyAmalLogs) {
-      if (log.isCompleted) {
+      if (activeItemIds.contains(log.trackerItemId) && log.isCompleted) {
         activityDays.add(AppDateUtils.dateOnly(log.logDate));
       }
     }
     for (final log in dhikrLogs) {
-      if (log.completedCount > 0) {
+      if (activeItemIds.contains(log.trackerItemId) && log.completedCount > 0) {
         activityDays.add(AppDateUtils.dateOnly(log.logDate));
       }
     }
     for (final log in readingLogs) {
-      if (log.completedValue > 0) {
+      if (activeItemIds.contains(log.trackerItemId) && log.completedValue > 0) {
         activityDays.add(AppDateUtils.dateOnly(log.logDate));
       }
     }
     for (final log in reflectionLogs) {
-      if (_isSupportiveReflection(log)) {
+      if (activeItemIds.contains(log.trackerItemId) && _isSupportiveReflection(log)) {
         activityDays.add(AppDateUtils.dateOnly(log.logDate));
       }
     }

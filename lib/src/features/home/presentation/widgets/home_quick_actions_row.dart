@@ -31,8 +31,8 @@ class HomeQuickActionsRow extends StatelessWidget {
       ),
       _QuickGridAction(
         icon: Icons.description_outlined, // Report sheet
-        label: l10n.homeReportsTitle,
-        subtitle: l10n.homeQuickActionReportsSubtitle,
+        label: l10n.quickReport,
+        subtitle: l10n.quickReportSubtitle,
         route: '/reports',
         badgeColor: tokens.reportsAccent.withValues(alpha: 0.12),
         iconColor: tokens.reportsAccent,
