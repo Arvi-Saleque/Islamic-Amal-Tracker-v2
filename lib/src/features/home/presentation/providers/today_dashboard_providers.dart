@@ -96,3 +96,17 @@ final todayReflectionLogsProvider = StreamProvider((ref) {
   final today = ref.watch(todayDateProvider);
   return ref.watch(trackerRepositoryProvider).watchGunahLogsForDate(today);
 });
+
+final todayReadingItemsProvider = StreamProvider((ref) {
+  ref.watch(todayBootstrapProvider);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.reading);
+});
+
+final todayReflectionItemsProvider = StreamProvider((ref) {
+  ref.watch(todayBootstrapProvider);
+  return ref
+      .watch(trackerRepositoryProvider)
+      .watchItems(TrackerSection.gunah);
+});
