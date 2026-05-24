@@ -1,8 +1,15 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:drift/drift.dart' as drift;
@@ -16,6 +23,7 @@ import 'reminder_repository.dart';
 final reminderNotificationServiceProvider =
     Provider<ReminderNotificationService>((ref) {
       return ReminderNotificationService(
+        plugin: ReminderNotificationService.sharedPlugin,
         database: ref.watch(appDatabaseProvider),
       );
     });
@@ -28,29 +36,115 @@ final coreRemindersVerificationProvider = FutureProvider.autoDispose<void>((
   await service.verifyCoreReminders(db);
 });
 
-class ReminderNotificationService {
+const _dismissActionId = 'dismiss';
+const _snoozeActionId = 'snooze';
+const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
+
+@pragma('vm:entry-point')
+void reminderNotificationBackgroundResponse(NotificationResponse response) {
+  unawaited(_handleBackgroundNotificationResponse(response));
+}
+
+Future<void> _handleBackgroundNotificationResponse(
+  NotificationResponse response,
+) async {
+  final request = _NotificationActionRequest.fromResponse(response);
+  if (request == null || !request.isAlarmAction) return;
+
+  try {
+    DartPluginRegistrant.ensureInitialized();
+    WidgetsFlutterBinding.ensureInitialized();
+    final db = AppDatabase();
+    try {
+      final service = ReminderNotificationService(
+        plugin: ReminderNotificationService.sharedPlugin,
+        database: db,
+      );
+      await service.initialize();
+      await service._handlePendingAction(request);
+    } finally {
+      await db.close();
+    }
+  } catch (_) {
+    await _deferNotificationAction(request);
+  }
+}
+
+Future<File> _pendingNotificationActionStore() async {
+  final dir = await getApplicationSupportDirectory();
+  return File(p.join(dir.path, _pendingNotificationActionFile));
+}
+
+Future<void> _deferNotificationAction(
+  _NotificationActionRequest request,
+) async {
+  try {
+    final file = await _pendingNotificationActionStore();
+    if (!await file.parent.exists()) {
+      await file.parent.create(recursive: true);
+    }
+    await file.writeAsString(
+      '${jsonEncode(request.toJson())}\n',
+      mode: FileMode.append,
+      flush: true,
+    );
+  } catch (_) {
+    // Background callbacks must never crash the app if persistence is unavailable.
+  }
+}
+
+class ReminderNotificationService with WidgetsBindingObserver {
   ReminderNotificationService({
     FlutterLocalNotificationsPlugin? plugin,
     AppDatabase? database,
-  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin(),
+  }) : _plugin = plugin ?? sharedPlugin,
        _database = database;
+
+  static final FlutterLocalNotificationsPlugin sharedPlugin =
+      FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   final AppDatabase? _database;
   bool _initialized = false;
 
+  FlutterLocalNotificationsPlugin get plugin => _plugin;
+
+  static const MethodChannel _nativeAlarmChannel = MethodChannel(
+    'iam/native_alarm',
+  );
+
   static final ValueNotifier<String?> activeAlarmRuleIdNotifier =
       ValueNotifier<String?>(null);
 
-  static const String channelSoft = 'iam_soft_reminders';
-  static const String channelGentle = 'iam_gentle_beep';
-  static const String channelAlarm = 'iam_alarm_critical';
-  static const String channelPrayerAlerts = 'iam_prayer_alerts';
-  static const String channelAzkar = 'iam_azkar';
-  static const String channelJamaah = 'iam_jamaah';
+  static const String channelSoft = 'iam_soft_reminders_v3';
+  static const String channelGentle = 'iam_gentle_beep_v3';
+  static const String channelAlarm = 'iam_alarm_critical_v3';
+  static const String channelPrayerAlerts = 'iam_prayer_alerts_v3';
+  static const String channelAzkar = 'iam_azkar_v3';
+  static const String channelJamaah = 'iam_jamaah_v3';
 
   Future<void> initialize() async {
     if (_initialized) return;
+    WidgetsBinding.instance.addObserver(this);
+
+    _nativeAlarmChannel.setMethodCallHandler((call) async {
+      if (call.method == 'alarmTriggered') {
+        final activeId = call.arguments as String?;
+        if (activeId != null && activeId.isNotEmpty) {
+          var baseRuleId = activeId;
+          if (activeId.contains('_')) {
+            final parts = activeId.split('_');
+            final lastPart = parts.last;
+            if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
+              baseRuleId = parts.sublist(0, parts.length - 1).join('_');
+            }
+          }
+          activeAlarmRuleIdNotifier.value = baseRuleId;
+        }
+      } else if (call.method == 'alarmStopped') {
+        activeAlarmRuleIdNotifier.value = null;
+      }
+    });
 
     tz_data.initializeTimeZones();
     try {
@@ -65,70 +159,17 @@ class ReminderNotificationService {
     );
     await _plugin.initialize(
       settings: const InitializationSettings(android: androidSettings),
-      onDidReceiveNotificationResponse: (NotificationResponse response) async {
-        final payload = response.payload;
-        if (payload != null && payload.startsWith('reminder:')) {
-          final parts = payload.split(':');
-          if (parts.length >= 2) {
-            final ruleId = parts[1];
-            if (response.actionId == 'dismiss') {
-              activeAlarmRuleIdNotifier.value = null;
-              final db = _database;
-              if (db != null) {
-                final rule = await (db.select(
-                  db.reminderRules,
-                )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
-                if (rule != null) {
-                  await dismissReminder(rule);
-                }
-              }
-            } else if (response.actionId == 'snooze') {
-              activeAlarmRuleIdNotifier.value = null;
-              final db = _database;
-              if (db != null) {
-                final rule = await (db.select(
-                  db.reminderRules,
-                )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
-                if (rule != null) {
-                  await snoozeReminder(rule);
-                }
-              }
-            } else {
-              final db = _database;
-              if (db != null) {
-                final rule = await (db.select(
-                  db.reminderRules,
-                )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
-                if (rule != null &&
-                    rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-                  activeAlarmRuleIdNotifier.value = ruleId;
-                }
-              }
-            }
-          }
-        }
-      },
+      onDidReceiveNotificationResponse: handleNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          reminderNotificationBackgroundResponse,
     );
 
     try {
       final launchDetails = await _plugin.getNotificationAppLaunchDetails();
       if (launchDetails != null && launchDetails.didNotificationLaunchApp) {
-        final payload = launchDetails.notificationResponse?.payload;
-        if (payload != null && payload.startsWith('reminder:')) {
-          final parts = payload.split(':');
-          if (parts.length >= 2) {
-            final ruleId = parts[1];
-            final db = _database;
-            if (db != null) {
-              final rule = await (db.select(
-                db.reminderRules,
-              )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
-              if (rule != null &&
-                  rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-                activeAlarmRuleIdNotifier.value = ruleId;
-              }
-            }
-          }
+        final response = launchDetails.notificationResponse;
+        if (response != null) {
+          await handleNotificationResponse(response);
         }
       }
     } catch (_) {}
@@ -138,6 +179,8 @@ class ReminderNotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >();
     if (androidPlugin != null) {
+      // Android channel names/descriptions are mostly fixed after the first
+      // creation on a device, so these intentionally remain stable.
       await androidPlugin.createNotificationChannel(
         const AndroidNotificationChannel(
           channelSoft,
@@ -156,6 +199,7 @@ class ReminderNotificationService {
           description: 'Standard gentle notification alerts',
           importance: Importance.high,
           playSound: true,
+          sound: RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
@@ -167,6 +211,7 @@ class ReminderNotificationService {
           description: 'Alerts when it is time for prayer',
           importance: Importance.high,
           playSound: true,
+          sound: RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
@@ -178,6 +223,7 @@ class ReminderNotificationService {
           description: 'Loud alarms that demand attention',
           importance: Importance.max,
           playSound: true,
+          sound: RawResourceAndroidNotificationSound('alarm'),
           enableVibration: true,
         ),
       );
@@ -189,6 +235,7 @@ class ReminderNotificationService {
           description: 'Reminders for morning and evening azkar/dhikr',
           importance: Importance.high,
           playSound: true,
+          sound: RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
@@ -200,12 +247,127 @@ class ReminderNotificationService {
           description: 'Alerts for jamaah congregation prayer times',
           importance: Importance.high,
           playSound: true,
+          sound: RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
     }
 
+    try {
+      await syncPendingNativeActions();
+    } catch (_) {}
+    try {
+      await checkActiveNativeAlarm();
+    } catch (_) {}
+
     _initialized = true;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkActiveNativeAlarm();
+      syncPendingNativeActions();
+    }
+  }
+
+  Future<void> checkActiveNativeAlarm() async {
+    try {
+      final bool isRunning =
+          await _nativeAlarmChannel.invokeMethod<bool>(
+            'isNativeAlarmRunning',
+          ) ??
+          false;
+      if (isRunning) {
+        final activeId = await _nativeAlarmChannel.invokeMethod<String?>(
+          'getActiveAlarmRuleId',
+        );
+        if (activeId != null && activeId.isNotEmpty) {
+          var baseRuleId = activeId;
+          if (activeId.contains('_')) {
+            final parts = activeId.split('_');
+            final lastPart = parts.last;
+            if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
+              baseRuleId = parts.sublist(0, parts.length - 1).join('_');
+            }
+          }
+          activeAlarmRuleIdNotifier.value = baseRuleId;
+        }
+      } else {
+        activeAlarmRuleIdNotifier.value = null;
+      }
+    } catch (e) {
+      debugPrint('Error checking active native alarm: $e');
+    }
+  }
+
+  Future<void> handleNotificationResponse(NotificationResponse response) async {
+    final request = _NotificationActionRequest.fromResponse(response);
+    if (request == null) return;
+
+    if (request.isAlarmAction) {
+      activeAlarmRuleIdNotifier.value = null;
+      if (_database == null) {
+        await _deferNotificationAction(request);
+      } else {
+        await _handlePendingAction(request);
+      }
+      return;
+    }
+
+    final rule = await _ruleForId(request.ruleId);
+    if (rule != null && rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      activeAlarmRuleIdNotifier.value = request.ruleId;
+    }
+  }
+
+  Future<bool> _handlePendingAction(_NotificationActionRequest request) async {
+    final rule = await _ruleForId(request.ruleId);
+    if (rule == null || rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      return false;
+    }
+
+    switch (request.actionId) {
+      case _dismissActionId:
+        await dismissReminder(rule);
+        return true;
+      case _snoozeActionId:
+        await snoozeReminder(rule);
+        return true;
+    }
+    return false;
+  }
+
+  Future<void> processPendingNotificationResponses() async {
+    final db = _database;
+    if (db == null) return;
+
+    final file = await _pendingNotificationActionStore();
+    if (!await file.exists()) return;
+
+    final lines = await file.readAsLines();
+    await file.delete();
+
+    for (final line in lines) {
+      try {
+        final decoded = jsonDecode(line);
+        if (decoded is! Map<String, Object?>) continue;
+        final request = _NotificationActionRequest.fromJson(decoded);
+        if (request != null) {
+          await _handlePendingAction(request);
+        }
+      } catch (_) {
+        // Ignore malformed deferred actions.
+      }
+    }
+  }
+
+  Future<ReminderRule?> _ruleForId(String ruleId) async {
+    final db = _database;
+    if (db == null) return null;
+    return (db.select(
+      db.reminderRules,
+    )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
   }
 
   Future<bool> requestExactAlarmPermission() async {
@@ -215,6 +377,16 @@ class ReminderNotificationService {
           AndroidFlutterLocalNotificationsPlugin
         >();
     final granted = await androidPlugin?.requestExactAlarmsPermission();
+    return granted ?? true;
+  }
+
+  Future<bool> requestFullScreenIntentPermission() async {
+    await initialize();
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final granted = await androidPlugin?.requestFullScreenIntentPermission();
     return granted ?? true;
   }
 
@@ -293,6 +465,10 @@ class ReminderNotificationService {
     return channelGentle;
   }
 
+  static String payloadFor(ReminderRule rule) {
+    return 'reminder:${rule.id}:${rule.targetType}:${rule.targetId}';
+  }
+
   AndroidNotificationDetails detailsForMode({
     required String deliveryMode,
     required String targetType,
@@ -300,6 +476,7 @@ class ReminderNotificationService {
     required String? scheduleType,
     required String? categoryId,
     required AppLocalizations l10n,
+    bool exactAlarmAllowed = true,
   }) {
     final channelId = getChannelId(
       deliveryMode: deliveryMode,
@@ -328,17 +505,19 @@ class ReminderNotificationService {
     final actions = deliveryMode == DeliveryMode.strongAlarm.value
         ? [
             AndroidNotificationAction(
-              'dismiss',
+              _dismissActionId,
               l10n.dismissAction,
-              showsUserInterface: true,
+              showsUserInterface: false,
             ),
             AndroidNotificationAction(
-              'snooze',
+              _snoozeActionId,
               l10n.snoozeAction,
-              showsUserInterface: true,
+              showsUserInterface: false,
             ),
           ]
         : null;
+
+    final isAlarm = deliveryMode == DeliveryMode.strongAlarm.value;
 
     return AndroidNotificationDetails(
       channelId,
@@ -348,11 +527,12 @@ class ReminderNotificationService {
       priority: priority,
       playSound: playSound,
       enableVibration: enableVibration,
-      fullScreenIntent: deliveryMode == DeliveryMode.strongAlarm.value,
+      fullScreenIntent: isAlarm && exactAlarmAllowed,
       vibrationPattern: deliveryMode == DeliveryMode.silentNotification.value
           ? Int64List(0)
           : null,
       actions: actions,
+      category: isAlarm ? AndroidNotificationCategory.alarm : null,
     );
   }
 
@@ -395,6 +575,32 @@ class ReminderNotificationService {
         (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! % 60 : 0);
 
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      DateTime? soonestDate;
+      if (days.isEmpty) {
+        soonestDate = _nextTime(hour, minute);
+      } else {
+        for (final weekday in days) {
+          final nextDate = _nextWeekdayTime(weekday, hour, minute);
+          if (soonestDate == null || nextDate.isBefore(soonestDate)) {
+            soonestDate = nextDate;
+          }
+        }
+      }
+      if (soonestDate != null) {
+        final resolved = await resolveTitleAndBody(rule);
+        await _nativeAlarmChannel.invokeMethod('scheduleStrongAlarm', {
+          'ruleId': rule.id,
+          'title': resolved.$1,
+          'body': resolved.$2,
+          'triggerAtMillis': soonestDate.millisecondsSinceEpoch,
+          'payload': payloadFor(rule),
+        });
+      }
+      return;
+    }
+
     if (days.isEmpty) {
       await _scheduleDaily(rule, hour, minute);
       return;
@@ -407,6 +613,11 @@ class ReminderNotificationService {
 
   Future<void> cancelReminder(ReminderRule rule) async {
     await initialize();
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
+        'ruleId': rule.id,
+      });
+    }
     final baseId = _notificationIdFor(rule.id);
     await _plugin.cancel(id: baseId);
     await _plugin.cancel(id: baseId + 999); // Cancel snooze
@@ -438,6 +649,17 @@ class ReminderNotificationService {
 
   Future<void> dismissReminder(ReminderRule rule) async {
     await initialize();
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
+        'ruleId': rule.id,
+      });
+      final isPrayer =
+          rule.scheduleType != ReminderScheduleType.fixedTime.value;
+      if (!isPrayer) {
+        await scheduleReminder(rule);
+      }
+      return;
+    }
     final isPrayer = rule.scheduleType != ReminderScheduleType.fixedTime.value;
     if (isPrayer) {
       final dateStr = _prayerNotifDateStr(DateTime.now());
@@ -461,6 +683,21 @@ class ReminderNotificationService {
 
   Future<void> snoozeReminder(ReminderRule rule) async {
     await initialize();
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      int minutes = 5;
+      if (rule.snoozePolicy == 'ten_minutes') {
+        minutes = 10;
+      }
+      final resolved = await resolveTitleAndBody(rule);
+      await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
+        'ruleId': rule.id,
+        'title': resolved.$1,
+        'body': resolved.$2,
+        'snoozeMinutes': minutes,
+        'payload': payloadFor(rule),
+      });
+      return;
+    }
     int minutes = 5; // Default 5 minutes
     if (rule.snoozePolicy == 'ten_minutes') {
       minutes = 10;
@@ -469,6 +706,34 @@ class ReminderNotificationService {
     }
     final snoozeTime = DateTime.now().add(Duration(minutes: minutes));
     await scheduleSnooze(rule, snoozeTime);
+  }
+
+  Future<void> syncPendingNativeActions() async {
+    try {
+      final String pending =
+          await _nativeAlarmChannel.invokeMethod('getPendingActions') ?? '';
+      if (pending.isNotEmpty) {
+        final entries = pending.split(';');
+        for (final entry in entries) {
+          if (entry.isEmpty) continue;
+          final parts = entry.split(':');
+          if (parts.length == 2) {
+            final ruleId = parts[0];
+            final action = parts[1];
+            final rule = await _ruleForId(ruleId);
+            if (rule != null) {
+              if (action == 'DISMISS') {
+                await dismissReminder(rule);
+              } else if (action == 'SNOOZE') {
+                await snoozeReminder(rule);
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error syncing native actions: $e');
+    }
   }
 
   Future<void> scheduleSnooze(ReminderRule rule, DateTime time) async {
@@ -498,11 +763,12 @@ class ReminderNotificationService {
           scheduleType: rule.scheduleType,
           categoryId: rule.categoryId,
           l10n: l10n,
+          exactAlarmAllowed: hasExact,
         ),
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dateAndTime,
-      payload: _payloadFor(rule),
+      payload: payloadFor(rule),
     );
   }
 
@@ -530,11 +796,12 @@ class ReminderNotificationService {
           scheduleType: rule.scheduleType,
           categoryId: rule.categoryId,
           l10n: l10n,
+          exactAlarmAllowed: hasExact,
         ),
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.time,
-      payload: _payloadFor(rule),
+      payload: payloadFor(rule),
     );
   }
 
@@ -567,11 +834,12 @@ class ReminderNotificationService {
           scheduleType: rule.scheduleType,
           categoryId: rule.categoryId,
           l10n: l10n,
+          exactAlarmAllowed: hasExact,
         ),
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      payload: _payloadFor(rule),
+      payload: payloadFor(rule),
     );
   }
 
@@ -733,25 +1001,47 @@ class ReminderNotificationService {
           continue;
         }
 
-        // 2. Conflict handling for target duplicate entries with mismatched primary keys.
-        // A conflict occurs when a row exists with the correct targetType + targetId but a different ID.
-        // To resolve this in SQLite/Drift under the UNIQUE index constraint:
-        // - We run this within a single database.transaction() to ensure atomicity.
-        // - We extract and copy 100% of the user's customizations (custom times, note, category, tone, etc.) and the original createdAt timestamp.
-        // - We delete the duplicate row to clear the unique target index constraint.
-        // - In the same atomic transaction, we immediately insert/update the primary core ID row using the copied properties.
-        // Thus, NO user customization, notes, or history are silently lost.
+        // If an older row already owns the required target, convert it in
+        // place when possible. When both rows exist, move the non-core
+        // duplicate to a safe target id so the unique target index remains
+        // valid without silently deleting the user's reminder.
         DateTime resolvedCreatedAt = now;
-        final ReminderRule existing;
+        ReminderRule existing;
 
         if (existingByTarget != null) {
-          existing = existingByTarget;
-          resolvedCreatedAt = existingByTarget.createdAt;
-
-          await (database.delete(
-            database.reminderRules,
-          )..where((r) => r.id.equals(existingByTarget.id))).go();
-          changed = true;
+          if (existingById == null) {
+            await (database.update(
+              database.reminderRules,
+            )..where((r) => r.id.equals(existingByTarget.id))).write(
+              ReminderRulesCompanion(
+                id: drift.Value(C.id),
+                updatedAt: drift.Value(now),
+              ),
+            );
+            existing = existingByTarget.copyWith(id: C.id);
+            resolvedCreatedAt = existingByTarget.createdAt;
+            changed = true;
+          } else {
+            final migratedTargetId = await _safeMigratedTargetId(
+              database,
+              existingByTarget.targetType,
+              existingByTarget.targetId,
+            );
+            await (database.update(
+              database.reminderRules,
+            )..where((r) => r.id.equals(existingByTarget.id))).write(
+              ReminderRulesCompanion(
+                targetId: drift.Value(migratedTargetId),
+                isCore: const drift.Value(false),
+                canDisable: const drift.Value(true),
+                syncStatus: drift.Value(SyncStatus.pendingUpdate.value),
+                updatedAt: drift.Value(now),
+              ),
+            );
+            existing = existingById;
+            resolvedCreatedAt = existingById.createdAt;
+            changed = true;
+          }
         } else {
           existing = existingById!;
           resolvedCreatedAt = existingById.createdAt;
@@ -979,8 +1269,63 @@ int _notificationIdFor(String id) {
   return hash == 0 ? 1 : hash;
 }
 
-String _payloadFor(ReminderRule rule) {
-  return 'reminder:${rule.id}:${rule.targetType}:${rule.targetId}';
+class _NotificationActionRequest {
+  const _NotificationActionRequest({
+    required this.ruleId,
+    required this.actionId,
+    required this.payload,
+    required this.createdAt,
+  });
+
+  final String ruleId;
+  final String actionId;
+  final String payload;
+  final DateTime createdAt;
+
+  bool get isAlarmAction =>
+      actionId == _dismissActionId || actionId == _snoozeActionId;
+
+  static _NotificationActionRequest? fromResponse(
+    NotificationResponse response,
+  ) {
+    final payload = response.payload;
+    if (payload == null || !payload.startsWith('reminder:')) return null;
+    final parts = payload.split(':');
+    if (parts.length < 2 || parts[1].isEmpty) return null;
+    return _NotificationActionRequest(
+      ruleId: parts[1],
+      actionId: response.actionId ?? '',
+      payload: payload,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  static _NotificationActionRequest? fromJson(Map<String, Object?> json) {
+    final ruleId = json['ruleId'];
+    final actionId = json['actionId'];
+    final payload = json['payload'];
+    final createdAt = DateTime.tryParse('${json['createdAt']}');
+    if (ruleId is! String ||
+        ruleId.isEmpty ||
+        actionId is! String ||
+        payload is! String ||
+        createdAt == null) {
+      return null;
+    }
+    return _NotificationActionRequest(
+      ruleId: ruleId,
+      actionId: actionId,
+      payload: payload,
+      createdAt: createdAt,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'ruleId': ruleId,
+    'actionId': actionId,
+    'payload': payload,
+    'createdAt': createdAt.toIso8601String(),
+  };
 }
 
 class _CoreDef {
@@ -1024,4 +1369,24 @@ bool _isValidScheduleType(String? type) {
       type == 'before_prayer_end' ||
       type == 'before_jamaah' ||
       type == 'after_jamaah';
+}
+
+Future<String> _safeMigratedTargetId(
+  AppDatabase database,
+  String targetType,
+  String targetId,
+) async {
+  final timestamp = DateTime.now().millisecondsSinceEpoch;
+  for (var i = 0; i < 100; i++) {
+    final candidate = '${targetId}_migrated_$timestamp${i == 0 ? '' : '_$i'}';
+    final existing =
+        await (database.select(database.reminderRules)..where(
+              (r) =>
+                  r.targetType.equals(targetType) &
+                  r.targetId.equals(candidate),
+            ))
+            .getSingleOrNull();
+    if (existing == null) return candidate;
+  }
+  return '${targetId}_migrated_${DateTime.now().microsecondsSinceEpoch}';
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/reminder_notification_service.dart';
@@ -58,7 +59,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   late String _currentTimeStr;
   late Timer _clockTimer;
   late AudioPlayer _audioPlayer;
-  bool _audioStarted = false;
+  ProviderSubscription<AsyncValue<List<ReminderRule>>>? _rulesSubscription;
+  bool _alarmEffectsStarted = false;
 
   @override
   void initState() {
@@ -71,15 +73,6 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       duration: const Duration(seconds: 2),
     )..repeat();
 
-    // Trigger strong periodic vibration every 1.5 seconds while ringing
-    _vibrationTimer = Timer.periodic(const Duration(milliseconds: 1500), (
-      timer,
-    ) {
-      HapticFeedback.vibrate();
-    });
-    // Vibrate immediately on start
-    HapticFeedback.vibrate();
-
     // Real-time clock update
     _currentTimeStr = _formatTime(DateTime.now());
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -90,14 +83,67 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
         });
       }
     });
+
+    _rulesSubscription = ref.listenManual<AsyncValue<List<ReminderRule>>>(
+      allRemindersProvider,
+      (_, next) => _handleRulesChanged(next),
+      fireImmediately: true,
+    );
+  }
+
+  void _handleRulesChanged(AsyncValue<List<ReminderRule>> rulesAsync) {
+    final rules = rulesAsync.asData?.value ?? const <ReminderRule>[];
+    var baseRuleId = widget.ruleId;
+    if (widget.ruleId.contains('_')) {
+      final parts = widget.ruleId.split('_');
+      final lastPart = parts.last;
+      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
+        baseRuleId = parts.sublist(0, parts.length - 1).join('_');
+      }
+    }
+
+    ReminderRule? rule;
+    for (final r in rules) {
+      if (r.id == baseRuleId) {
+        rule = r;
+        break;
+      }
+    }
+
+    if (rule?.deliveryMode == DeliveryMode.strongAlarm.value) {
+      _startAlarmEffects();
+    }
+  }
+
+  void _startAlarmEffects() {
+    if (_alarmEffectsStarted) return;
+    _alarmEffectsStarted = true;
+
+    _vibrationTimer = Timer.periodic(const Duration(milliseconds: 1500), (_) {
+      HapticFeedback.vibrate();
+    });
+    HapticFeedback.vibrate();
+    unawaited(_playAlarm());
   }
 
   Future<void> _playAlarm() async {
     try {
+      final isNativeRunning =
+          await const MethodChannel(
+            'iam/native_alarm',
+          ).invokeMethod<bool>('isNativeAlarmRunning') ??
+          false;
+      if (isNativeRunning) {
+        debugPrint(
+          'Native alarm is already running, skipping fallback audio player.',
+        );
+        return;
+      }
+      debugPrint('Native alarm not active, playing fallback audio player.');
       await _audioPlayer.setReleaseMode(ReleaseMode.loop);
       await _audioPlayer.play(AssetSource('sounds/alarm.wav'));
     } catch (e, stack) {
-      debugPrint('Error playing alarm: $e\n$stack');
+      debugPrint('Error playing fallback alarm: $e\n$stack');
     }
   }
 
@@ -108,8 +154,19 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     return '$hour:$minute $period';
   }
 
+  Future<void> _stopAlarmEffects() async {
+    _vibrationTimer?.cancel();
+    _vibrationTimer = null;
+    try {
+      await _audioPlayer.stop();
+    } catch (e, stack) {
+      debugPrint('Error stopping alarm audio: $e\n$stack');
+    }
+  }
+
   @override
   void dispose() {
+    _rulesSubscription?.close();
     _pulseController.dispose();
     _vibrationTimer?.cancel();
     _clockTimer.cancel();
@@ -119,12 +176,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _dismiss(ReminderRule? rule) async {
-    _vibrationTimer?.cancel();
-    try {
-      await _audioPlayer.stop();
-    } catch (e, stack) {
-      debugPrint('Error stopping alarm audio: $e\n$stack');
-    }
+    await _stopAlarmEffects();
     if (rule != null) {
       final service = ref.read(reminderNotificationServiceProvider);
       await service.dismissReminder(rule);
@@ -133,12 +185,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   }
 
   Future<void> _snooze(ReminderRule? rule) async {
-    _vibrationTimer?.cancel();
-    try {
-      await _audioPlayer.stop();
-    } catch (e, stack) {
-      debugPrint('Error stopping alarm audio: $e\n$stack');
-    }
+    await _stopAlarmEffects();
     if (rule != null) {
       final service = ref.read(reminderNotificationServiceProvider);
       await service.snoozeReminder(rule);
@@ -154,17 +201,21 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final rulesAsync = ref.watch(allRemindersProvider);
     final rules = rulesAsync.value ?? [];
 
-    ReminderRule? rule;
-    for (final r in rules) {
-      if (r.id == widget.ruleId) {
-        rule = r;
-        break;
+    var baseRuleId = widget.ruleId;
+    if (widget.ruleId.contains('_')) {
+      final parts = widget.ruleId.split('_');
+      final lastPart = parts.last;
+      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
+        baseRuleId = parts.sublist(0, parts.length - 1).join('_');
       }
     }
 
-    if (rule != null && rule.deliveryMode == 'strong_alarm' && !_audioStarted) {
-      _audioStarted = true;
-      _playAlarm();
+    ReminderRule? rule;
+    for (final r in rules) {
+      if (r.id == baseRuleId) {
+        rule = r;
+        break;
+      }
     }
 
     final displayTitle = rule != null

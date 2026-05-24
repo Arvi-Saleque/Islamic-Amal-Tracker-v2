@@ -33,6 +33,7 @@ class ReminderSheetSubmitController {
 
     if (form.deliveryMode == DeliveryMode.strongAlarm) {
       await service.requestExactAlarmPermission();
+      await service.requestFullScreenIntentPermission();
       _ref.invalidate(exactAlarmPermissionProvider);
     }
 

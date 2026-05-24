@@ -482,6 +482,8 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   // 1. verify core reminders
   final db = ref.read(appDatabaseProvider);
   final service = ref.read(reminderNotificationServiceProvider);
+  await service.initialize();
+  await service.processPendingNotificationResponses();
   final didChange = await service.verifyCoreReminders(db);
 
   // 2. load active reminders

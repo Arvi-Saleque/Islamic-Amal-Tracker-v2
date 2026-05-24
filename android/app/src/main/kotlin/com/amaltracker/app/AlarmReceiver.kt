@@ -1,0 +1,42 @@
+package com.amaltracker.app
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.PowerManager
+import android.util.Log
+
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Log.d("AlarmReceiver", "AlarmReceiver triggered!")
+        val ruleId = intent.getStringExtra("ruleId") ?: ""
+        val title = intent.getStringExtra("title") ?: "Reminder"
+        val body = intent.getStringExtra("body") ?: ""
+        val payload = intent.getStringExtra("payload") ?: ""
+
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wakeLock = pm?.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            "IAM:AlarmWakeLock"
+        )
+        wakeLock?.acquire(10000L) // 10 seconds
+
+        val serviceIntent = Intent(context, AlarmForegroundService::class.java).apply {
+            putExtra("ruleId", ruleId)
+            putExtra("title", title)
+            putExtra("body", body)
+            putExtra("payload", payload)
+        }
+
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(serviceIntent)
+            } else {
+                context.startService(serviceIntent)
+            }
+        } catch (e: Exception) {
+            Log.e("AlarmReceiver", "Failed to start AlarmForegroundService", e)
+        }
+    }
+}

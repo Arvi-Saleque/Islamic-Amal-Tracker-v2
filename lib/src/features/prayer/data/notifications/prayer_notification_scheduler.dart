@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -27,6 +28,7 @@ final prayerNotificationSchedulerProvider =
       return PrayerNotificationScheduler(
         database: ref.read(appDatabaseProvider),
         prayerTimeService: ref.read(prayerTimeServiceProvider),
+        notificationService: ref.read(reminderNotificationServiceProvider),
       );
     });
 
@@ -58,19 +60,22 @@ final prayerWindowScheduleProvider = FutureProvider.autoDispose<void>((
 class PrayerNotificationScheduler {
   PrayerNotificationScheduler({
     required AppDatabase database,
+    required ReminderNotificationService notificationService,
     PrayerTimeService? prayerTimeService,
-    FlutterLocalNotificationsPlugin? plugin,
   }) : _database = database,
        _service = prayerTimeService ?? PrayerTimeService(),
-       _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+       _notificationService = notificationService,
+       _plugin = notificationService.plugin;
 
   final AppDatabase _database;
   final PrayerTimeService _service;
+  final ReminderNotificationService _notificationService;
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
+    await _notificationService.initialize();
     tz_data.initializeTimeZones();
     try {
       final timezone = await FlutterTimezone.getLocalTimezone();

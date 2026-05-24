@@ -61,6 +61,14 @@ Future<void> _cancelWindow(
     await plugin.cancel(id: _dhikrNotificationId('evening', dateStr));
 
     for (final rule in rules) {
+      if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+        try {
+          const channel = MethodChannel('iam/native_alarm');
+          await channel.invokeMethod('cancelStrongAlarm', {
+            'ruleId': '${rule.id}_$dateStr',
+          });
+        } catch (_) {}
+      }
       await plugin.cancel(
         id: prayerRelativeRuleNotificationId(rule.id, dateStr),
       );
@@ -91,12 +99,10 @@ Future<AppLocalizations> _loadL10n(AppDatabase db) async {
 }
 
 Future<(String, String)> _resolveTitleAndBody(
-  AppDatabase db,
+  PrayerNotificationScheduler scheduler,
   ReminderRule rule,
-  AppLocalizations l10n,
 ) async {
-  final service = ReminderNotificationService(database: db);
-  return await service.resolveTitleAndBody(rule);
+  return await scheduler._notificationService.resolveTitleAndBody(rule);
 }
 
 Future<void> _scheduleDayRule(
@@ -156,19 +162,36 @@ Future<void> _scheduleDayRule(
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
   final l10n = await _loadL10n(scheduler._database);
-  final resolved = await _resolveTitleAndBody(scheduler._database, rule, l10n);
+  final resolved = await _resolveTitleAndBody(scheduler, rule);
   final titleText = resolved.$1;
   final bodyText = resolved.$2;
 
-  final service = ReminderNotificationService(database: scheduler._database);
-  final details = service.detailsForMode(
+  final details = scheduler._notificationService.detailsForMode(
     deliveryMode: rule.deliveryMode,
     targetType: rule.targetType,
     targetId: rule.targetId,
     scheduleType: rule.scheduleType,
     categoryId: rule.categoryId,
     l10n: l10n,
+    exactAlarmAllowed: hasExact,
   );
+
+  if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    try {
+      const channel = MethodChannel('iam/native_alarm');
+      final dateStr = prayerNotifDateStr(date);
+      await channel.invokeMethod('scheduleStrongAlarm', {
+        'ruleId': '${rule.id}_$dateStr',
+        'title': titleText,
+        'body': bodyText,
+        'triggerAtMillis': notifyTime.millisecondsSinceEpoch,
+        'payload': ReminderNotificationService.payloadFor(rule),
+      });
+    } catch (e) {
+      debugPrint('Error scheduling native strong alarm: $e');
+    }
+    return;
+  }
 
   await scheduler._plugin.zonedSchedule(
     id: prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date)),
@@ -177,6 +200,6 @@ Future<void> _scheduleDayRule(
     scheduledDate: notifyTime,
     notificationDetails: NotificationDetails(android: details),
     androidScheduleMode: mode,
-    payload: 'reminder:${rule.id}:${rule.targetType}:${rule.targetId}',
+    payload: ReminderNotificationService.payloadFor(rule),
   );
 }
