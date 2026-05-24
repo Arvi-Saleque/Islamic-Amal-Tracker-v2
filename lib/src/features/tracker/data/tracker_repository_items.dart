@@ -107,6 +107,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
       ),
     );
   }
+
   Future<void> updateRoutineSlot(
     String trackerItemId,
     String? routineSlot,

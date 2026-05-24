@@ -31,10 +31,10 @@ class ReportMetricCard extends StatelessWidget {
     final labelText = metric.total == 0
         ? l10n.noReportTarget
         : (customLabel ??
-            l10n.reportMetricValue(
-              _numberText(metric.completed),
-              _numberText(metric.total),
-            ));
+              l10n.reportMetricValue(
+                _numberText(metric.completed),
+                _numberText(metric.total),
+              ));
 
     return PremiumCard(
       accent: color,

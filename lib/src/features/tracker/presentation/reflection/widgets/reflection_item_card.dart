@@ -33,7 +33,9 @@ class ReflectionItemCard extends StatelessWidget {
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) return Map<String, dynamic>.from(decoded);
+      if (decoded is Map<String, dynamic>) {
+        return Map<String, dynamic>.from(decoded);
+      }
     } catch (_) {}
     return {};
   }
@@ -55,14 +57,16 @@ class ReflectionItemCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    
+
     final status = reflectionStatusFromValue(log?.status);
     final parsedSlot = RoutineSlot.fromValue(item.routineSlot);
     final meta = _decodeMetadata(item.metadataJson);
     final modeRaw = meta['reflectionMode'] as String?;
     final mode = modeRaw != null ? ReflectionMode.fromValue(modeRaw) : null;
-    
-    final hasPrivateNote = ReflectionNoteHelper.hasAnySavedReflectionDetail(log?.note);
+
+    final hasPrivateNote = ReflectionNoteHelper.hasAnySavedReflectionDetail(
+      log?.note,
+    );
 
     return PremiumCard(
       onTap: () => showReflectionLogSheet(context, date, item, log),
@@ -98,7 +102,10 @@ class ReflectionItemCard extends StatelessWidget {
               ),
               if (hasPrivateNote) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(4),
@@ -106,12 +113,20 @@ class ReflectionItemCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lock_rounded, size: 10, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7)),
+                      Icon(
+                        Icons.lock_rounded,
+                        size: 10,
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         l10n.privateNoteSaved,
                         style: textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.8,
+                          ),
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                         ),
@@ -124,9 +139,9 @@ class ReflectionItemCard extends StatelessWidget {
               ReflectionItemMenu(item: item, reminder: reminder),
             ],
           ),
-          
+
           const SizedBox(height: AppSpacing.sm),
-          
+
           // Middle row: chips for category/mode/routine/reminder
           Wrap(
             spacing: AppSpacing.sm,
@@ -158,25 +173,35 @@ class ReflectionItemCard extends StatelessWidget {
                 ),
             ],
           ),
-          
+
           const SizedBox(height: AppSpacing.md),
-          
+
           // Bottom row: status + action button
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               StatusPill(status: status),
               FilledButton.tonal(
-                onPressed: () => showReflectionLogSheet(context, date, item, log),
+                onPressed: () =>
+                    showReflectionLogSheet(context, date, item, log),
                 style: FilledButton.styleFrom(
-                  backgroundColor: tokens.reflectionAccent.withValues(alpha: 0.12),
+                  backgroundColor: tokens.reflectionAccent.withValues(
+                    alpha: 0.12,
+                  ),
                   foregroundColor: tokens.reflectionAccent,
                   minimumSize: const Size(0, 36),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                 ),
                 child: Text(
-                  status == GunahStatus.notMarked ? l10n.logReflection : l10n.updateProgress,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  status == GunahStatus.notMarked
+                      ? l10n.logReflection
+                      : l10n.updateProgress,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],

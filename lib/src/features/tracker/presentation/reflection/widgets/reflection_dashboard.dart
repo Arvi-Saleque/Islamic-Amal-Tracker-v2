@@ -140,10 +140,14 @@ Widget _buildReflectionFocusCard(
       children: [
         Row(
           children: [
-            Icon(Icons.lock_outline_rounded, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7), size: 14),
+            Icon(
+              Icons.lock_outline_rounded,
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+              size: 14,
+            ),
             const SizedBox(width: 4),
             Text(
-              l10n.privateByDefault, 
+              l10n.privateByDefault,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                 fontWeight: FontWeight.w600,
@@ -170,7 +174,9 @@ Widget _buildReflectionFocusCard(
         const SizedBox(height: 2),
         Text(
           l10n.supportiveReflectionCount(supportiveCount, totalItems),
-          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         ClipRRect(
@@ -188,10 +194,17 @@ Widget _buildReflectionFocusCard(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              if (cleanCount > 0) _MiniStat(count: cleanCount, status: GunahStatus.cleanDay),
-              if (resistedCount > 0) _MiniStat(count: resistedCount, status: GunahStatus.resisted),
-              if (repentedCount > 0) _MiniStat(count: repentedCount, status: GunahStatus.repented),
-              if (needsReflectionCount > 0) _MiniStat(count: needsReflectionCount, status: GunahStatus.needsReflection),
+              if (cleanCount > 0)
+                _MiniStat(count: cleanCount, status: GunahStatus.cleanDay),
+              if (resistedCount > 0)
+                _MiniStat(count: resistedCount, status: GunahStatus.resisted),
+              if (repentedCount > 0)
+                _MiniStat(count: repentedCount, status: GunahStatus.repented),
+              if (needsReflectionCount > 0)
+                _MiniStat(
+                  count: needsReflectionCount,
+                  status: GunahStatus.needsReflection,
+                ),
             ],
           ),
         ],
@@ -210,7 +223,7 @@ class _MiniStat extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final tokens = context.tokens;
-    
+
     Color color;
     switch (status) {
       case GunahStatus.cleanDay:

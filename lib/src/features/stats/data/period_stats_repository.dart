@@ -36,8 +36,15 @@ class PeriodStatsRepository {
 
   Future<PeriodStatsReport> loadCalendar(DateTime anchorDate) async {
     final range = _calendarGridRange(anchorDate);
-    final days = await _calendarStatsRepository.loadRange(range.start, range.end);
-    return _buildPeriodReport(startDate: range.start, endDate: range.end, days: days);
+    final days = await _calendarStatsRepository.loadRange(
+      range.start,
+      range.end,
+    );
+    return _buildPeriodReport(
+      startDate: range.start,
+      endDate: range.end,
+      days: days,
+    );
   }
 
   Stream<PeriodStatsReport> watchDaily(DateTime date) {
@@ -63,8 +70,14 @@ class PeriodStatsRepository {
 
   Stream<PeriodStatsReport> watchCalendar(DateTime anchorDate) {
     final range = _calendarGridRange(anchorDate);
-    return _calendarStatsRepository.watchRange(range.start, range.end).map((days) {
-      return _buildPeriodReport(startDate: range.start, endDate: range.end, days: days);
+    return _calendarStatsRepository.watchRange(range.start, range.end).map((
+      days,
+    ) {
+      return _buildPeriodReport(
+        startDate: range.start,
+        endDate: range.end,
+        days: days,
+      );
     });
   }
 
@@ -109,7 +122,10 @@ DateTime _analyticsLimitDate(DateTime endDate) {
   return endDate.isBefore(today) ? endDate : today;
 }
 
-List<CalendarDaySummary> _analyticsDays(List<CalendarDaySummary> days, DateTime endDate) {
+List<CalendarDaySummary> _analyticsDays(
+  List<CalendarDaySummary> days,
+  DateTime endDate,
+) {
   final limit = _analyticsLimitDate(endDate);
   return days.where((day) => !day.date.isAfter(limit)).toList();
 }
@@ -126,10 +142,14 @@ PeriodStatsReport _buildPeriodReport({
 
   final analysisDays = _analyticsDays(sortedDays, endDate);
 
-  final hasMeaningfulStatsData = analysisDays.any((day) => day.hasAnyRecord || day.hasAnyActivity);
+  final hasMeaningfulStatsData = analysisDays.any(
+    (day) => day.hasAnyRecord || day.hasAnyActivity,
+  );
 
   final totalDays = sortedDays.length;
-  final activeDays = hasMeaningfulStatsData ? analysisDays.where((day) => day.hasAnyActivity).length : 0;
+  final activeDays = hasMeaningfulStatsData
+      ? analysisDays.where((day) => day.hasAnyActivity).length
+      : 0;
   final completedCount = hasMeaningfulStatsData
       ? analysisDays.fold<int>(0, (sum, day) => sum + day.completedCount)
       : 0;
@@ -147,16 +167,22 @@ PeriodStatsReport _buildPeriodReport({
     startDate: AppDateUtils.dateOnly(startDate),
     endDate: AppDateUtils.dateOnly(endDate),
     days: sortedDays,
-    overallProgress: hasMeaningfulStatsData ? _averageProgress(analysisDays, endDate) : 0.0,
+    overallProgress: hasMeaningfulStatsData
+        ? _averageProgress(analysisDays, endDate)
+        : 0.0,
     activeDays: activeDays,
     totalDays: totalDays,
     completedCount: completedCount,
     targetCount: targetCount,
     partialCount: partialCount,
     missedCount: missedCount,
-    currentStreak: hasMeaningfulStatsData ? _currentStreak(analysisDays, endDate) : 0,
+    currentStreak: hasMeaningfulStatsData
+        ? _currentStreak(analysisDays, endDate)
+        : 0,
     bestStreak: hasMeaningfulStatsData ? _bestStreak(analysisDays) : 0,
-    sectionProgress: hasMeaningfulStatsData ? _sectionProgress(analysisDays) : const {},
+    sectionProgress: hasMeaningfulStatsData
+        ? _sectionProgress(analysisDays)
+        : const {},
     hasMeaningfulStatsData: hasMeaningfulStatsData,
   );
 }
@@ -197,7 +223,8 @@ int _currentStreak(List<CalendarDaySummary> days, DateTime endDate) {
   var streak = 0;
   var checkIndex = startIndex;
 
-  if (sorted[checkIndex].date == today && sorted[checkIndex].overallProgress < 0.60) {
+  if (sorted[checkIndex].date == today &&
+      sorted[checkIndex].overallProgress < 0.60) {
     checkIndex--;
   }
 
@@ -248,10 +275,16 @@ Map<String, double> _sectionProgress(List<CalendarDaySummary> days) {
     0,
     (sum, day) => sum + day.dhikrTargetTotal,
   );
-  final readingDays = days.where((day) => day.readingTotalPlanCount > 0).toList();
+  final readingDays = days
+      .where((day) => day.readingTotalPlanCount > 0)
+      .toList();
   final readingProgress = readingDays.isEmpty
       ? 0.0
-      : readingDays.fold<double>(0.0, (sum, day) => sum + day.readingAverageProgress) / readingDays.length;
+      : readingDays.fold<double>(
+              0.0,
+              (sum, day) => sum + day.readingAverageProgress,
+            ) /
+            readingDays.length;
 
   final reflectionPositive = days.fold<int>(
     0,
@@ -291,13 +324,17 @@ CalendarDaySummary _calendarDaySummaryFromReport(DayDetailReport report) {
     0,
     (sum, record) => sum + (record.targetCount ?? 0),
   );
-  final readingCompletedPlanCount = readings.where((record) => record.isCompleted).length;
+  final readingCompletedPlanCount = readings
+      .where((record) => record.isCompleted)
+      .length;
   final readingTotalPlanCount = readings.length;
   double readingTotalProgress = 0.0;
   for (final record in readings) {
     readingTotalProgress += record.progress;
   }
-  final readingAverageProgress = readings.isEmpty ? 0.0 : readingTotalProgress / readings.length;
+  final readingAverageProgress = readings.isEmpty
+      ? 0.0
+      : readingTotalProgress / readings.length;
   final readingCompletedTotal = readings.fold<double>(
     0,
     (sum, record) => sum + record.completedValue,

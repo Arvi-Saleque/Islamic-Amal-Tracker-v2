@@ -59,7 +59,9 @@ class SettingsActionTile extends StatelessWidget {
                     Text(
                       subtitle,
                       style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.65,
+                        ),
                         height: AppLineHeights.normal,
                       ),
                     ),

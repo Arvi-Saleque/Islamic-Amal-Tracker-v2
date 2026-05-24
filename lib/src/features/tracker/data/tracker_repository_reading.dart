@@ -34,7 +34,9 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
             ))
             .getSingleOrNull();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
-    final effectiveTargetValue = clearTargetValue ? snapshot.targetValue : (targetValue ?? snapshot.targetValue);
+    final effectiveTargetValue = clearTargetValue
+        ? snapshot.targetValue
+        : (targetValue ?? snapshot.targetValue);
 
     if (existing == null) {
       await _database

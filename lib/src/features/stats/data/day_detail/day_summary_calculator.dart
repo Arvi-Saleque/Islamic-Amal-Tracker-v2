@@ -11,8 +11,12 @@ DayOverallSummary _buildOverallSummary({
   final prayerCompleted = prayers.where(_isPrayerCompleted).length;
   final amalCompleted = amals.where((record) => record.isCompleted).length;
   final dhikrCompleted = dhikrs.where((record) => record.isCompleted).length;
-  final readingCompleted = readings.where((record) => record.isCompleted).length;
-  final reflectionPositive = reflections.where((record) => record.isPositive).length;
+  final readingCompleted = readings
+      .where((record) => record.isCompleted)
+      .length;
+  final reflectionPositive = reflections
+      .where((record) => record.isPositive)
+      .length;
 
   final completed =
       prayerCompleted +
@@ -35,14 +39,19 @@ DayOverallSummary _buildOverallSummary({
       ? null
       : (amalCompleted / amals.length).clamp(0.0, 1.0);
 
-  final dhikrCompletedTotal = dhikrs.fold<int>(0, (sum, record) => sum + record.completedCount);
-  final dhikrTargetTotal = dhikrs.fold<int>(0, (sum, record) => sum + (record.targetCount ?? 0));
+  final dhikrCompletedTotal = dhikrs.fold<int>(
+    0,
+    (sum, record) => sum + record.completedCount,
+  );
+  final dhikrTargetTotal = dhikrs.fold<int>(
+    0,
+    (sum, record) => sum + (record.targetCount ?? 0),
+  );
   final double? dhikrProgress = dhikrs.isEmpty
       ? null
       : (dhikrTargetTotal > 0
-          ? (dhikrCompletedTotal / dhikrTargetTotal).clamp(0.0, 1.0)
-          : (dhikrCompleted / dhikrs.length).clamp(0.0, 1.0));
-
+            ? (dhikrCompletedTotal / dhikrTargetTotal).clamp(0.0, 1.0)
+            : (dhikrCompleted / dhikrs.length).clamp(0.0, 1.0));
 
   double readingTotalProgress = 0.0;
   for (final record in readings) {

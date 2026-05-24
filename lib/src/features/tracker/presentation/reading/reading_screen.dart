@@ -25,7 +25,9 @@ class ReadingScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       children: [
-        ReadingSanctuaryHeader(onAddPressed: () => showAddReadingSheet(context)),
+        ReadingSanctuaryHeader(
+          onAddPressed: () => showAddReadingSheet(context),
+        ),
         const SizedBox(height: AppSpacing.lg),
         ReadingDateSwitcher(date: selectedDate),
         const SizedBox(height: AppSpacing.lg),

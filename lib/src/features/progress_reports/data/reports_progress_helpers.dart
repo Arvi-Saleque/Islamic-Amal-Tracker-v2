@@ -31,7 +31,10 @@ ProgressMetric _numericProgress({
   );
 }
 
-ProgressMetric _readingProgress(List<TrackerItem> items, List<ReadingLog> logs) {
+ProgressMetric _readingProgress(
+  List<TrackerItem> items,
+  List<ReadingLog> logs,
+) {
   if (items.isEmpty) return _numericProgress(completed: 0, target: 0);
 
   final logByItemId = {for (final log in logs) log.trackerItemId: log};
@@ -82,7 +85,6 @@ double _dhikrTarget(List<TrackerItem> items, List<DhikrLog> logs) {
     return sum + (item.targetValue ?? 0);
   });
 }
-
 
 bool _isPrayerActivity(PrayerLog log) {
   if (log.isJumuah) {

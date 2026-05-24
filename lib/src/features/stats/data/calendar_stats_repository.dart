@@ -113,20 +113,26 @@ class CalendarStatsRepository {
       (sum, record) => sum + (record.targetValue ?? 0),
     );
 
-    final reflectionPositiveCount = reflections.where((record) => record.isPositive).length;
+    final reflectionPositiveCount = reflections
+        .where((record) => record.isPositive)
+        .length;
     final reflectionTotalCount = reflections.length;
     final kazaCompletedCount = kazaLogs.fold<int>(
       0,
       (sum, record) => sum + record.completedCount,
     );
 
-    final readingCompletedPlanCount = readings.where((record) => record.isCompleted).length;
+    final readingCompletedPlanCount = readings
+        .where((record) => record.isCompleted)
+        .length;
     final readingTotalPlanCount = readings.length;
     double readingTotalProgress = 0.0;
     for (final record in readings) {
       readingTotalProgress += record.progress;
     }
-    final readingAverageProgress = readings.isEmpty ? 0.0 : readingTotalProgress / readings.length;
+    final readingAverageProgress = readings.isEmpty
+        ? 0.0
+        : readingTotalProgress / readings.length;
 
     return CalendarDaySummary(
       date: report.date,

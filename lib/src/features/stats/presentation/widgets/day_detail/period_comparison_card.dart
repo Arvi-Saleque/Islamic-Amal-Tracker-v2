@@ -28,7 +28,10 @@ class PeriodComparisonCard extends StatelessWidget {
     if (diff > 0.005) {
       color = tokens.successColor;
       icon = Icons.trending_up_rounded;
-      message = l10n.statsCompareImprovement(diffPercent.toString(), periodName);
+      message = l10n.statsCompareImprovement(
+        diffPercent.toString(),
+        periodName,
+      );
     } else if (diff < -0.005) {
       color = tokens.warningColor;
       icon = Icons.trending_down_rounded;

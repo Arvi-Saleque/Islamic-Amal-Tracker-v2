@@ -59,7 +59,9 @@ class DayReflectionRecordCard extends StatelessWidget {
             ),
           Builder(
             builder: (context) {
-              final displayNote = ReflectionNoteHelper.extractDisplayNote(record.note);
+              final displayNote = ReflectionNoteHelper.extractDisplayNote(
+                record.note,
+              );
               if (displayNote != null && displayNote.isNotEmpty) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),

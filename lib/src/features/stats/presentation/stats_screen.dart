@@ -109,7 +109,9 @@ class StatsScreen extends ConsumerWidget {
           error: (error, _) => PremiumErrorCard(message: error.toString()),
           data: (report) {
             final sectionStats = statsSectionStats(context, report.days);
-            final isEmptyPeriod = !report.hasMeaningfulStatsData && mode != StatsViewMode.calendar;
+            final isEmptyPeriod =
+                !report.hasMeaningfulStatsData &&
+                mode != StatsViewMode.calendar;
 
             return Column(
               children: [
@@ -149,7 +151,11 @@ class StatsScreen extends ConsumerWidget {
 }
 
 class StatsTodayContent extends ConsumerWidget {
-  const StatsTodayContent({required this.report, required this.anchor, super.key});
+  const StatsTodayContent({
+    required this.report,
+    required this.anchor,
+    super.key,
+  });
   final PeriodStatsReport report;
   final DateTime anchor;
 
@@ -185,7 +191,11 @@ class StatsTodayContent extends ConsumerWidget {
 }
 
 class StatsWeekContent extends ConsumerWidget {
-  const StatsWeekContent({required this.report, required this.anchor, super.key});
+  const StatsWeekContent({
+    required this.report,
+    required this.anchor,
+    super.key,
+  });
   final PeriodStatsReport report;
   final DateTime anchor;
 
@@ -225,7 +235,11 @@ class StatsWeekContent extends ConsumerWidget {
 }
 
 class StatsMonthContent extends ConsumerWidget {
-  const StatsMonthContent({required this.report, required this.anchor, super.key});
+  const StatsMonthContent({
+    required this.report,
+    required this.anchor,
+    super.key,
+  });
   final PeriodStatsReport report;
   final DateTime anchor;
 
@@ -310,10 +324,10 @@ class StatsMainContent extends StatelessWidget {
       StatsViewMode.week => StatsWeekContent(report: report, anchor: anchor),
       StatsViewMode.month => StatsMonthContent(report: report, anchor: anchor),
       StatsViewMode.calendar => StatsCalendarContent(
-          report: report,
-          anchor: anchor,
-          onSelectedDate: onSelectedDate,
-        ),
+        report: report,
+        anchor: anchor,
+        onSelectedDate: onSelectedDate,
+      ),
     };
   }
 }

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
 import 'widgets/danger_zone_card.dart';
+import 'widgets/debug_data_card.dart';
 import 'widgets/language_settings_card.dart';
 import 'widgets/notification_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
@@ -34,6 +35,8 @@ class SettingsScreen extends StatelessWidget {
         const NotificationSettingsCard(),
         const SizedBox(height: AppSpacing.md),
         const PrivacyDataCard(),
+        const SizedBox(height: AppSpacing.md),
+        const DebugDataCard(),
         const SizedBox(height: AppSpacing.md),
         const DangerZoneCard(),
         const SizedBox(height: AppSpacing.xxl),

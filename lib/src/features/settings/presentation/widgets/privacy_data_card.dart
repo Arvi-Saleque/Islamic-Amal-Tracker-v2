@@ -29,11 +29,7 @@ class PrivacyDataCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.lock_rounded,
-              color: tokens.successColor,
-              size: 20,
-            ),
+            Icon(Icons.lock_rounded, color: tokens.successColor, size: 20),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -50,7 +46,9 @@ class PrivacyDataCard extends StatelessWidget {
                   Text(
                     l10n.settingsLocalFirstDescription,
                     style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.8,
+                      ),
                       height: AppLineHeights.normal,
                     ),
                   ),

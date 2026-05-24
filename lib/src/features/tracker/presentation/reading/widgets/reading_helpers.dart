@@ -64,25 +64,38 @@ ReadingType inferReadingTypeForItem({
   final name = (category?.name ?? '').toLowerCase();
   final title = item.title.toLowerCase();
 
-  if (name.contains('quran') || name.contains('কুরআন') ||
-      title.contains('quran') || title.contains('কুরআন')) {
+  if (name.contains('quran') ||
+      name.contains('কুরআন') ||
+      title.contains('quran') ||
+      title.contains('কুরআন')) {
     return ReadingType.quran;
   }
-  if (name.contains('hadith') || name.contains('হাদিস') ||
-      title.contains('hadith') || title.contains('হাদিস') ||
-      title.contains('bukhari') || title.contains('muslim')) {
+  if (name.contains('hadith') ||
+      name.contains('হাদিস') ||
+      title.contains('hadith') ||
+      title.contains('হাদিস') ||
+      title.contains('bukhari') ||
+      title.contains('muslim')) {
     return ReadingType.hadith;
   }
-  if (name.contains('tafsir') || name.contains('তাফসির') ||
-      title.contains('tafsir') || title.contains('তাফসির')) {
+  if (name.contains('tafsir') ||
+      name.contains('তাফসির') ||
+      title.contains('tafsir') ||
+      title.contains('তাফসির')) {
     return ReadingType.tafsir;
   }
-  if (name.contains('seerah') || name.contains('সিরাহ') ||
-      title.contains('seerah') || title.contains('সিরাহ')) {
+  if (name.contains('seerah') ||
+      name.contains('সিরাহ') ||
+      title.contains('seerah') ||
+      title.contains('সিরাহ')) {
     return ReadingType.seerah;
   }
-  if (name.contains('islamic book') || name.contains('book') || name.contains('বই') ||
-      title.contains('islamic book') || title.contains('book') || title.contains('বই')) {
+  if (name.contains('islamic book') ||
+      name.contains('book') ||
+      name.contains('বই') ||
+      title.contains('islamic book') ||
+      title.contains('book') ||
+      title.contains('বই')) {
     return ReadingType.islamicBook;
   }
 

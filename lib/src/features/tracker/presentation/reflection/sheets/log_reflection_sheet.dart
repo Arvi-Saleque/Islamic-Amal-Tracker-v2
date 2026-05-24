@@ -28,7 +28,7 @@ class LogReflectionSheet extends ConsumerStatefulWidget {
 
 class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
   final _resistanceController = TextEditingController();
-  
+
   final _triggerController = TextEditingController();
   final _responseController = TextEditingController();
   final _repentanceController = TextEditingController();
@@ -46,7 +46,7 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
     if (log?.resistanceCount != null) {
       _resistanceController.text = log!.resistanceCount.toString();
     }
-    
+
     final parsedNote = ReflectionNoteHelper.parseNote(log?.note);
     _triggerController.text = (parsedNote['trigger'] as String?) ?? '';
     _responseController.text = (parsedNote['response'] as String?) ?? '';
@@ -106,16 +106,15 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
                     children: [
                       Text(
                         l10n.logReflection,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w900),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       Text(
                         widget.item.title,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -156,7 +155,11 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
             // ── 3. Guided reflection prompts ─────────────────────────────
             Row(
               children: [
-                Icon(Icons.psychology_alt_rounded, color: tokens.reflectionAccent, size: 16),
+                Icon(
+                  Icons.psychology_alt_rounded,
+                  color: tokens.reflectionAccent,
+                  size: 16,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Divider(
@@ -166,7 +169,7 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            
+
             PremiumTextField(
               controller: _triggerController,
               textInputAction: TextInputAction.next,
@@ -258,7 +261,7 @@ class _LogReflectionSheetState extends ConsumerState<LogReflectionSheet> {
     setState(() => _saving = true);
 
     final resistanceText = _resistanceController.text.trim();
-    
+
     final encodedNote = ReflectionNoteHelper.encodeNote(
       trigger: _triggerController.text,
       response: _responseController.text,

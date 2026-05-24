@@ -11,10 +11,18 @@ mixin _DailyReportMixin on _ReportsRepositoryBase, _QueryHelpersMixin {
 
     final activeItemIds = activeItems.map((i) => i.id).toSet();
 
-    final filteredDailyAmalLogs = dailyAmalLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
-    final filteredDhikrLogs = dhikrLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
-    final filteredReadingLogs = readingLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
-    final filteredReflectionLogs = reflectionLogs.where((log) => activeItemIds.contains(log.trackerItemId)).toList(growable: false);
+    final filteredDailyAmalLogs = dailyAmalLogs
+        .where((log) => activeItemIds.contains(log.trackerItemId))
+        .toList(growable: false);
+    final filteredDhikrLogs = dhikrLogs
+        .where((log) => activeItemIds.contains(log.trackerItemId))
+        .toList(growable: false);
+    final filteredReadingLogs = readingLogs
+        .where((log) => activeItemIds.contains(log.trackerItemId))
+        .toList(growable: false);
+    final filteredReflectionLogs = reflectionLogs
+        .where((log) => activeItemIds.contains(log.trackerItemId))
+        .toList(growable: false);
 
     final dailyAmalItems = activeItems
         .where((item) => item.section == TrackerSection.dailyAmal.value)

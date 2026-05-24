@@ -110,7 +110,9 @@ class _DayStripBar extends StatelessWidget {
             style: textTheme.labelSmall?.copyWith(
               color: isToday
                   ? tokens.reportsAccent
-                  : (isFuture ? tokens.textMuted.withValues(alpha: 0.5) : tokens.textMuted),
+                  : (isFuture
+                        ? tokens.textMuted.withValues(alpha: 0.5)
+                        : tokens.textMuted),
               fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
             ),
           ),
@@ -172,7 +174,9 @@ class _DayStripBar extends StatelessWidget {
             style: textTheme.labelSmall?.copyWith(
               color: isToday
                   ? tokens.textPrimary
-                  : (isFuture ? tokens.textSecondary.withValues(alpha: 0.4) : tokens.textSecondary),
+                  : (isFuture
+                        ? tokens.textSecondary.withValues(alpha: 0.4)
+                        : tokens.textSecondary),
               fontWeight: isToday ? FontWeight.w900 : FontWeight.w700,
             ),
           ),

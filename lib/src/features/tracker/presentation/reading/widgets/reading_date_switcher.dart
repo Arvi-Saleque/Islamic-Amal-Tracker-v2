@@ -67,8 +67,9 @@ class ReadingDateSwitcher extends ConsumerWidget {
               _ChevronButton(
                 icon: Icons.chevron_left_rounded,
                 accent: accent,
-                onPressed: () =>
-                    ref.read(selectedReadingDateProvider.notifier).previousDay(),
+                onPressed: () => ref
+                    .read(selectedReadingDateProvider.notifier)
+                    .previousDay(),
               ),
 
               // Center Date Labels
@@ -113,7 +114,8 @@ class ReadingDateSwitcher extends ConsumerWidget {
 
             // "Go to Today" Pill Button at the bottom center
             GestureDetector(
-              onTap: () => ref.read(selectedReadingDateProvider.notifier).today(),
+              onTap: () =>
+                  ref.read(selectedReadingDateProvider.notifier).today(),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md + 4,

@@ -18,14 +18,24 @@ class WeeklyHighlightsCard extends StatelessWidget {
     final activeDays = days.where((d) => d.hasAnyActivity).toList();
 
     // Find best day
-    final bestDay = activeDays.reduce((a, b) => a.overallProgress >= b.overallProgress ? a : b);
+    final bestDay = activeDays.reduce(
+      (a, b) => a.overallProgress >= b.overallProgress ? a : b,
+    );
 
     // Find weakest day (only if it has less than 60% progress)
-    final weakestDay = days.reduce((a, b) => a.overallProgress <= b.overallProgress ? a : b);
+    final weakestDay = days.reduce(
+      (a, b) => a.overallProgress <= b.overallProgress ? a : b,
+    );
     final showWeakest = weakestDay.overallProgress < 0.6;
 
-    final bestDayName = intl.DateFormat('EEEE', l10n.localeName).format(bestDay.date);
-    final weakestDayName = intl.DateFormat('EEEE', l10n.localeName).format(weakestDay.date);
+    final bestDayName = intl.DateFormat(
+      'EEEE',
+      l10n.localeName,
+    ).format(bestDay.date);
+    final weakestDayName = intl.DateFormat(
+      'EEEE',
+      l10n.localeName,
+    ).format(weakestDay.date);
 
     return PremiumCard(
       accent: tokens.reportsAccent,

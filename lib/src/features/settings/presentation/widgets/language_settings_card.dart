@@ -33,7 +33,9 @@ class LanguageSettingsCard extends ConsumerWidget {
             description: l10n.settingsLanguageEnglishDescription,
             selected: currentLocale?.languageCode == 'en',
             onTap: () {
-              ref.read(localeControllerProvider.notifier).setLocale(const Locale('en'));
+              ref
+                  .read(localeControllerProvider.notifier)
+                  .setLocale(const Locale('en'));
             },
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -42,7 +44,9 @@ class LanguageSettingsCard extends ConsumerWidget {
             description: l10n.settingsLanguageBanglaDescription,
             selected: currentLocale?.languageCode == 'bn',
             onTap: () {
-              ref.read(localeControllerProvider.notifier).setLocale(const Locale('bn'));
+              ref
+                  .read(localeControllerProvider.notifier)
+                  .setLocale(const Locale('bn'));
             },
           ),
         ],
@@ -87,9 +91,7 @@ class _LanguageOptionTile extends StatelessWidget {
                 : tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(
-              color: selected
-                  ? tokens.primaryAccent
-                  : tokens.borderColor,
+              color: selected ? tokens.primaryAccent : tokens.borderColor,
               width: selected ? 1.5 : 1.0,
             ),
           ),
@@ -102,7 +104,9 @@ class _LanguageOptionTile extends StatelessWidget {
                     Text(
                       title,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: selected ? colorScheme.onSurface : tokens.textPrimary,
+                        color: selected
+                            ? colorScheme.onSurface
+                            : tokens.textPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -110,7 +114,9 @@ class _LanguageOptionTile extends StatelessWidget {
                     Text(
                       description,
                       style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.65,
+                        ),
                         height: AppLineHeights.normal,
                       ),
                     ),

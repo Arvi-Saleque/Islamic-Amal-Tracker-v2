@@ -93,16 +93,12 @@ class _ActivityDot extends StatelessWidget {
     final alpha = isFuture
         ? 0.08
         : (summary.hasAnyRecord
-            ? (0.3 + summary.overallProgress * 0.6).clamp(0.3, 0.92)
-            : 0.14);
+              ? (0.3 + summary.overallProgress * 0.6).clamp(0.3, 0.92)
+              : 0.14);
     final size = isFuture
         ? 9.0
-        : (summary.isPerfectDay
-            ? 14.0
-            : (summary.hasAnyRecord ? 12.0 : 9.0));
-    final dotColor = isFuture
-        ? tokens.progressTrack
-        : accent;
+        : (summary.isPerfectDay ? 14.0 : (summary.hasAnyRecord ? 12.0 : 9.0));
+    final dotColor = isFuture ? tokens.progressTrack : accent;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
@@ -114,11 +110,11 @@ class _ActivityDot extends StatelessWidget {
         border: isToday
             ? Border.all(color: tokens.reportsAccent, width: 1.5)
             : (!isFuture && summary.isPerfectDay
-                ? Border.all(
-                    color: tokens.warningColor.withValues(alpha: 0.7),
-                    width: 1.0,
-                  )
-                : null),
+                  ? Border.all(
+                      color: tokens.warningColor.withValues(alpha: 0.7),
+                      width: 1.0,
+                    )
+                  : null),
         boxShadow: isToday
             ? [
                 BoxShadow(

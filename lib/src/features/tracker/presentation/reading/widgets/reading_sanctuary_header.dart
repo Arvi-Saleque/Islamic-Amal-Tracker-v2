@@ -175,7 +175,9 @@ class ReadingSanctuaryHeader extends ConsumerWidget {
   Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final categories =
-        ref.read(readingCategoriesProvider).whenOrNull(data: (value) => value) ??
+        ref
+            .read(readingCategoriesProvider)
+            .whenOrNull(data: (value) => value) ??
         const [];
     final items =
         ref.read(readingItemsProvider).whenOrNull(data: (value) => value) ??
@@ -198,7 +200,8 @@ class ReadingSanctuaryHeader extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.auto_awesome_rounded),
               title: Text(l10n.addFromPresets),
-              onTap: () => Navigator.of(context).pop(ReadingHeaderAction.presets),
+              onTap: () =>
+                  Navigator.of(context).pop(ReadingHeaderAction.presets),
             ),
           ],
         ),

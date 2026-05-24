@@ -40,7 +40,11 @@ class ReadingItemCard extends ConsumerWidget {
     final progress = readingProgressFor(item, log);
     final unit = readingUnitFromValue(log?.unit ?? item.unit);
 
-    final readingType = inferReadingTypeForItem(item: item, category: category, log: log);
+    final readingType = inferReadingTypeForItem(
+      item: item,
+      category: category,
+      log: log,
+    );
     final parsedSlot = RoutineSlot.fromValue(item.routineSlot);
 
     String? sourceName = log?.sourceName;
@@ -88,12 +92,17 @@ class ReadingItemCard extends ConsumerWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: tokens.readingAccent.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                             border: Border.all(
-                              color: tokens.readingAccent.withValues(alpha: 0.2),
+                              color: tokens.readingAccent.withValues(
+                                alpha: 0.2,
+                              ),
                               width: 1,
                             ),
                           ),
@@ -125,12 +134,21 @@ class ReadingItemCard extends ConsumerWidget {
                           ),
                         if (parsedSlot != null)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: tokens.readingAccent.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(AppRadius.pill),
+                              color: tokens.readingAccent.withValues(
+                                alpha: 0.08,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
                               border: Border.all(
-                                color: tokens.readingAccent.withValues(alpha: 0.15),
+                                color: tokens.readingAccent.withValues(
+                                  alpha: 0.15,
+                                ),
                                 width: 1,
                               ),
                             ),

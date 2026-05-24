@@ -50,7 +50,9 @@ Map<String, dynamic> _decodeMetadata(String? raw) {
   if (raw == null || raw.isEmpty) return {};
   try {
     final decoded = jsonDecode(raw);
-    if (decoded is Map<String, dynamic>) return Map<String, dynamic>.from(decoded);
+    if (decoded is Map<String, dynamic>) {
+      return Map<String, dynamic>.from(decoded);
+    }
   } catch (_) {}
   return {};
 }
@@ -330,8 +332,7 @@ class _AddEditReflectionSheetState
                 color: isSelected
                     ? tokens.reflectionAccent
                     : tokens.textSecondary,
-                fontWeight:
-                    isSelected ? FontWeight.bold : FontWeight.normal,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 fontSize: 12,
               ),
               side: BorderSide(
@@ -359,9 +360,9 @@ class _AddEditReflectionSheetState
     if (!_formKey.currentState!.validate()) return;
 
     final categories =
-        ref.read(reflectionCategoriesProvider).whenOrNull(
-          data: (cats) => cats,
-        ) ??
+        ref
+            .read(reflectionCategoriesProvider)
+            .whenOrNull(data: (cats) => cats) ??
         [];
     final categoryId =
         _selectedCategoryId ??
@@ -375,8 +376,9 @@ class _AddEditReflectionSheetState
     final item = widget.item;
 
     // Build metadata — start from existing metadata to preserve unknown keys
-    final existingMeta =
-        item != null ? _decodeMetadata(item.metadataJson) : <String, dynamic>{};
+    final existingMeta = item != null
+        ? _decodeMetadata(item.metadataJson)
+        : <String, dynamic>{};
 
     existingMeta['reflectionMode'] = _selectedMode.value;
 
@@ -445,10 +447,7 @@ Future<void> showAddReflectionSheet(BuildContext context) {
   );
 }
 
-Future<void> showEditReflectionSheet(
-  BuildContext context,
-  TrackerItem item,
-) {
+Future<void> showEditReflectionSheet(BuildContext context, TrackerItem item) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

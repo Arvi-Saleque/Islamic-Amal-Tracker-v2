@@ -74,11 +74,7 @@ class ReportPeriodCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          PremiumProgressBar(
-            progress: report.ratio,
-            color: color,
-            height: 4,
-          ),
+          PremiumProgressBar(progress: report.ratio, color: color, height: 4),
         ],
       ),
     );

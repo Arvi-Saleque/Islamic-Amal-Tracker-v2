@@ -44,7 +44,8 @@ mixin _PeriodReportMixin on _ReportsRepositoryBase, _QueryHelpersMixin {
       }
     }
     for (final log in reflectionLogs) {
-      if (activeItemIds.contains(log.trackerItemId) && _isSupportiveReflection(log)) {
+      if (activeItemIds.contains(log.trackerItemId) &&
+          _isSupportiveReflection(log)) {
         activityDays.add(AppDateUtils.dateOnly(log.logDate));
       }
     }

@@ -85,5 +85,6 @@ class ProgressMetric {
   final double total;
   final double? ratioOverride;
 
-  double get ratio => ratioOverride ?? (total <= 0 ? 0 : (completed / total).clamp(0, 1));
+  double get ratio =>
+      ratioOverride ?? (total <= 0 ? 0 : (completed / total).clamp(0, 1));
 }

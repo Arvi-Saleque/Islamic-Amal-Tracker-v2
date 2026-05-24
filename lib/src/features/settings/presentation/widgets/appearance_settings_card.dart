@@ -108,9 +108,7 @@ class _ThemeOptionCard extends StatelessWidget {
                 : tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(
-              color: selected
-                  ? tokens.primaryAccent
-                  : tokens.borderColor,
+              color: selected ? tokens.primaryAccent : tokens.borderColor,
               width: selected ? 1.5 : 1.0,
             ),
           ),
@@ -137,7 +135,9 @@ class _ThemeOptionCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: selected ? colorScheme.onSurface : tokens.textPrimary,
+                        color: selected
+                            ? colorScheme.onSurface
+                            : tokens.textPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

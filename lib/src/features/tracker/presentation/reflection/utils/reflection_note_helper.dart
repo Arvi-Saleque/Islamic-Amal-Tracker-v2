@@ -29,11 +29,21 @@ class ReflectionNoteHelper {
     String? privateNote,
   }) {
     final map = <String, dynamic>{};
-    if (trigger != null && trigger.trim().isNotEmpty) map['trigger'] = trigger.trim();
-    if (response != null && response.trim().isNotEmpty) map['response'] = response.trim();
-    if (repentance != null && repentance.trim().isNotEmpty) map['repentance'] = repentance.trim();
-    if (nextPlan != null && nextPlan.trim().isNotEmpty) map['nextPlan'] = nextPlan.trim();
-    if (privateNote != null && privateNote.trim().isNotEmpty) map['privateNote'] = privateNote.trim();
+    if (trigger != null && trigger.trim().isNotEmpty) {
+      map['trigger'] = trigger.trim();
+    }
+    if (response != null && response.trim().isNotEmpty) {
+      map['response'] = response.trim();
+    }
+    if (repentance != null && repentance.trim().isNotEmpty) {
+      map['repentance'] = repentance.trim();
+    }
+    if (nextPlan != null && nextPlan.trim().isNotEmpty) {
+      map['nextPlan'] = nextPlan.trim();
+    }
+    if (privateNote != null && privateNote.trim().isNotEmpty) {
+      map['privateNote'] = privateNote.trim();
+    }
 
     if (map.isEmpty) return null;
 
@@ -59,7 +69,13 @@ class ReflectionNoteHelper {
   /// Checks if there are any non-empty guided reflection details (trigger, response, repentance, nextPlan, privateNote).
   static bool hasAnySavedReflectionDetail(String? rawNote) {
     final parsed = parseNote(rawNote);
-    final keysToCheck = ['trigger', 'response', 'repentance', 'nextPlan', 'privateNote'];
+    final keysToCheck = [
+      'trigger',
+      'response',
+      'repentance',
+      'nextPlan',
+      'privateNote',
+    ];
     for (final key in keysToCheck) {
       final value = parsed[key] as String?;
       if (value != null && value.trim().isNotEmpty) {

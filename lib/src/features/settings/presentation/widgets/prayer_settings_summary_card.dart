@@ -47,7 +47,9 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                       icon: Icons.location_on_rounded,
                       label: l10n.prayerLocationLabel,
                       value: locationName,
-                      valueColor: hasLocation ? tokens.successColor : colorScheme.error,
+                      valueColor: hasLocation
+                          ? tokens.successColor
+                          : colorScheme.error,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     _SummaryRow(

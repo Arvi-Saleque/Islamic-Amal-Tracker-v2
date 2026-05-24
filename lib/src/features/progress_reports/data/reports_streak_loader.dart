@@ -46,22 +46,37 @@ mixin _StreakReportMixin
     );
     activityDays.addAll(
       dailyAmalLogs
-          .where((log) => activeItemIds.contains(log.trackerItemId) && log.isCompleted)
+          .where(
+            (log) =>
+                activeItemIds.contains(log.trackerItemId) && log.isCompleted,
+          )
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       dhikrLogs
-          .where((log) => activeItemIds.contains(log.trackerItemId) && log.completedCount > 0)
+          .where(
+            (log) =>
+                activeItemIds.contains(log.trackerItemId) &&
+                log.completedCount > 0,
+          )
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       readingLogs
-          .where((log) => activeItemIds.contains(log.trackerItemId) && log.completedValue > 0)
+          .where(
+            (log) =>
+                activeItemIds.contains(log.trackerItemId) &&
+                log.completedValue > 0,
+          )
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
     activityDays.addAll(
       reflectionLogs
-          .where((log) => activeItemIds.contains(log.trackerItemId) && _isSupportiveReflection(log))
+          .where(
+            (log) =>
+                activeItemIds.contains(log.trackerItemId) &&
+                _isSupportiveReflection(log),
+          )
           .map((log) => AppDateUtils.dateOnly(log.logDate)),
     );
 
