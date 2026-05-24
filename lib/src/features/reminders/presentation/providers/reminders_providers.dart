@@ -1,4 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_time_cache.dart';
+import '../../../prayer/data/prayer_time_models.dart';
+import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
@@ -6,6 +12,9 @@ import '../../../../core/database/database_provider.dart';
 import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
 import '../../data/reminder_category_repository.dart';
+import '../../data/reminder_presets.dart';
+import '../../../prayer/data/jamaah_settings_repository.dart';
+import '../../data/smart_reminder_engine.dart';
 
 final activeTrackerItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
   final db = ref.watch(appDatabaseProvider);
@@ -46,6 +55,37 @@ class NotificationPermissionNotifier extends Notifier<bool> {
   }
 }
 
+final exactAlarmPermissionProvider =
+    NotifierProvider<ExactAlarmPermissionNotifier, bool>(
+      ExactAlarmPermissionNotifier.new,
+    );
+
+class ExactAlarmPermissionNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    Future.microtask(_init);
+    return true;
+  }
+
+  Future<void> _init() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    state = await service.checkExactAlarmPermission();
+  }
+
+  Future<void> requestPermission() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    state = await service.requestExactAlarmPermission();
+
+    // Trigger window scheduling update
+    ref.invalidate(prayerWindowScheduleProvider);
+
+    // Also trigger fixed time reschedule
+    final serviceNotification = ref.read(reminderNotificationServiceProvider);
+    final allRules = ref.read(allRemindersProvider).asData?.value ?? [];
+    await serviceNotification.rescheduleAllActiveReminders(allRules);
+  }
+}
+
 final activeRemindersCountProvider = Provider<int>((ref) {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
   return rules.where((r) => r.isEnabled).length;
@@ -54,39 +94,50 @@ final activeRemindersCountProvider = Provider<int>((ref) {
 final todayRemindersCountProvider = Provider<int>((ref) {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
   final today = DateTime.now().weekday;
-  return rules
-      .where(
-        (r) =>
-            r.isEnabled &&
-            (r.daysOfWeek == null ||
-                r.daysOfWeek!.isEmpty ||
-                decodeReminderDaysOfWeek(r.daysOfWeek).contains(today)),
-      )
-      .length;
+  return rules.where((r) {
+    if (!r.isEnabled || r.deletedAt != null) return false;
+    final daysStr = r.repeatDays ?? r.daysOfWeek;
+    final days = decodeReminderDaysOfWeek(daysStr);
+    return days.isEmpty || days.contains(today);
+  }).length;
 });
 
 final prayerLinkedRemindersCountProvider = Provider<int>((ref) {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
-  return rules
-      .where(
-        (r) =>
-            r.isEnabled &&
-            (r.scheduleType == ReminderScheduleType.beforePrayer.value ||
-                r.scheduleType == ReminderScheduleType.afterPrayer.value),
-      )
-      .length;
+  return rules.where((r) {
+    if (!r.isEnabled || r.deletedAt != null) return false;
+    final st = r.scheduleType;
+    return st == ReminderScheduleType.beforePrayer.value ||
+        st == ReminderScheduleType.afterPrayer.value ||
+        st == ReminderScheduleType.beforePrayerStart.value ||
+        st == ReminderScheduleType.afterPrayerStart.value ||
+        st == ReminderScheduleType.beforePrayerEnd.value ||
+        st == ReminderScheduleType.beforeJamaah.value ||
+        st == ReminderScheduleType.afterJamaah.value ||
+        st == 'before_prayer' ||
+        st == 'after_prayer' ||
+        st == 'before_prayer_start' ||
+        st == 'after_prayer_start' ||
+        st == 'before_prayer_end' ||
+        st == 'before_jamaah' ||
+        st == 'after_jamaah' ||
+        r.targetType == ReminderTargetType.prayer.value;
+  }).length;
 });
 
 final customRemindersCountProvider = Provider<int>((ref) {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
   return rules
       .where(
-        (r) => r.isEnabled && r.targetType == ReminderTargetType.custom.value,
+        (r) =>
+            r.isEnabled &&
+            r.deletedAt == null &&
+            r.targetType == ReminderTargetType.custom.value,
       )
       .length;
 });
 
-enum RemindersFilter { all, tracker, prayer, dua, custom, today }
+enum RemindersFilter { all, core, prayer, azkar, amal, dua, custom, alarm }
 
 final remindersFilterProvider =
     NotifierProvider<RemindersFilterNotifier, RemindersFilter>(
@@ -117,47 +168,342 @@ final reminderCategoriesBootstrapProvider = FutureProvider<void>((ref) async {
 final filteredRemindersProvider = Provider<List<ReminderRule>>((ref) {
   final all = ref.watch(allRemindersProvider).asData?.value ?? [];
   final filter = ref.watch(remindersFilterProvider);
-  final today = DateTime.now().weekday;
 
   return all.where((rule) {
-    if (!rule.isEnabled) return false;
+    if (!rule.isEnabled || rule.deletedAt != null) return false;
 
     switch (filter) {
       case RemindersFilter.all:
         return true;
-      case RemindersFilter.tracker:
-        return rule.targetType == ReminderTargetType.trackerItem.value;
+      case RemindersFilter.core:
+        return rule.isCore;
       case RemindersFilter.prayer:
-        return rule.targetType == ReminderTargetType.prayer.value;
+        return rule.targetType == ReminderTargetType.prayer.value ||
+            rule.scheduleType == ReminderScheduleType.beforePrayer.value ||
+            rule.scheduleType == ReminderScheduleType.afterPrayer.value ||
+            rule.scheduleType == ReminderScheduleType.beforePrayerStart.value ||
+            rule.scheduleType == ReminderScheduleType.afterPrayerStart.value ||
+            rule.scheduleType == ReminderScheduleType.beforePrayerEnd.value ||
+            rule.scheduleType == ReminderScheduleType.beforeJamaah.value ||
+            rule.scheduleType == ReminderScheduleType.afterJamaah.value;
+      case RemindersFilter.azkar:
+        final title = rule.title.toLowerCase();
+        final titleKey = rule.titleKey ?? '';
+        return titleKey == 'morningAzkarReminder' ||
+            titleKey == 'eveningAzkarReminder' ||
+            titleKey == 'core_reminder_morning_azkar' ||
+            titleKey == 'core_reminder_evening_azkar' ||
+            title.contains('azkar') ||
+            title.contains('dhikr') ||
+            title.contains('জিকর') ||
+            title.contains('আজকার');
+      case RemindersFilter.amal:
+        return rule.targetType == ReminderTargetType.trackerItem.value;
       case RemindersFilter.dua:
-        return rule.targetType == ReminderTargetType.duaEntry.value;
+        return rule.targetType == ReminderTargetType.duaEntry.value ||
+            rule.title.toLowerCase().contains('dua') ||
+            rule.title.contains('দোয়া') ||
+            rule.title.contains('দুয়া');
       case RemindersFilter.custom:
         return rule.targetType == ReminderTargetType.custom.value;
-      case RemindersFilter.today:
-        return rule.daysOfWeek == null ||
-            rule.daysOfWeek!.isEmpty ||
-            decodeReminderDaysOfWeek(rule.daysOfWeek).contains(today);
+      case RemindersFilter.alarm:
+        return rule.deliveryMode == DeliveryMode.strongAlarm.value;
     }
   }).toList();
 });
 
-final nextReminderProvider = Provider<ReminderRule?>((ref) {
+final suggestionPresetsProvider = Provider<List<ReminderPreset>>((ref) {
+  final allRules = ref.watch(allRemindersProvider).asData?.value ?? [];
+  return reminderPresets.where((preset) {
+    final alreadyExists = allRules.any(
+      (rule) =>
+          rule.isEnabled &&
+          rule.deletedAt == null &&
+          (rule.targetId == preset.id || rule.titleKey == preset.titleKey),
+    );
+    return !alreadyExists;
+  }).toList();
+});
+
+final smartSuggestionsProvider =
+    FutureProvider.family<List<SmartSuggestion>, BuildContext>((
+      ref,
+      context,
+    ) async {
+      final engine = ref.watch(smartReminderEngineProvider);
+      ref.watch(allRemindersProvider); // Re-run when rules change
+      return engine.evaluateSuggestions(context);
+    });
+
+class ReminderOccurrence {
+  const ReminderOccurrence({required this.rule, required this.scheduledTime});
+  final ReminderRule rule;
+  final DateTime scheduledTime;
+}
+
+final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
-  final activeRules = rules.where((r) => r.isEnabled).toList();
-  if (activeRules.isEmpty) return null;
-  // A robust "next reminder" would need full timezone and prayer time parsing.
-  // For the UI placeholder, we just take the first active one, prioritizing those for today.
-  final today = DateTime.now().weekday;
-  final todayRules = activeRules
-      .where(
-        (r) =>
-            r.daysOfWeek == null ||
-            r.daysOfWeek!.isEmpty ||
-            decodeReminderDaysOfWeek(r.daysOfWeek).contains(today),
-      )
+  final activeRules = rules
+      .where((r) => r.isEnabled && r.deletedAt == null)
       .toList();
-  if (todayRules.isNotEmpty) {
-    return todayRules.first;
+  if (activeRules.isEmpty) return null;
+
+  final settings = await ref.watch(prayerTimeSettingsProvider.future);
+  final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
+  final now = DateTime.now();
+  final todayOnly = DateTime(now.year, now.month, now.day);
+  final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+
+  DailyPrayerTimes? todayTimes;
+  DailyPrayerTimes? tomorrowTimes;
+  JamaahSettings? jamaah;
+
+  if (settings.hasLocation) {
+    todayTimes = await cacheRepo.getCachedPrayerTime(
+      date: todayOnly,
+      settings: settings,
+    );
+    tomorrowTimes = await cacheRepo.getCachedPrayerTime(
+      date: tomorrowOnly,
+      settings: settings,
+    );
   }
-  return activeRules.first;
+
+  final hasJamaahRules = activeRules.any((r) {
+    final st = r.scheduleType;
+    return st == 'before_jamaah' ||
+        st == 'after_jamaah' ||
+        st == ReminderScheduleType.beforeJamaah.value ||
+        st == ReminderScheduleType.afterJamaah.value;
+  });
+
+  if (hasJamaahRules) {
+    jamaah = await ref.watch(jamaahSettingsProvider.future);
+  }
+
+  ReminderOccurrence? nextOccurence;
+
+  for (final rule in activeRules) {
+    final nextTime = calculateNextOccurrence(
+      rule: rule,
+      now: now,
+      hasLocation: settings.hasLocation,
+      todayTimes: todayTimes,
+      tomorrowTimes: tomorrowTimes,
+      jamaahSettings: jamaah,
+    );
+
+    if (nextTime != null) {
+      if (nextOccurence == null ||
+          nextTime.isBefore(nextOccurence.scheduledTime)) {
+        nextOccurence = ReminderOccurrence(rule: rule, scheduledTime: nextTime);
+      }
+    }
+  }
+
+  return nextOccurence;
+});
+
+final ruleNextOccurrenceProvider =
+    FutureProvider.family<DateTime?, ReminderRule>((ref, rule) async {
+      final settings = await ref.watch(prayerTimeSettingsProvider.future);
+      final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
+      final now = DateTime.now();
+      final todayOnly = DateTime(now.year, now.month, now.day);
+      final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+
+      DailyPrayerTimes? todayTimes;
+      DailyPrayerTimes? tomorrowTimes;
+      JamaahSettings? jamaah;
+
+      if (settings.hasLocation) {
+        todayTimes = await cacheRepo.getCachedPrayerTime(
+          date: todayOnly,
+          settings: settings,
+        );
+        tomorrowTimes = await cacheRepo.getCachedPrayerTime(
+          date: tomorrowOnly,
+          settings: settings,
+        );
+      }
+
+      final st = rule.scheduleType;
+      final isJamaah =
+          st == 'before_jamaah' ||
+          st == 'after_jamaah' ||
+          st == ReminderScheduleType.beforeJamaah.value ||
+          st == ReminderScheduleType.afterJamaah.value;
+
+      if (isJamaah) {
+        jamaah = await ref.watch(jamaahSettingsProvider.future);
+      }
+
+      return calculateNextOccurrence(
+        rule: rule,
+        now: now,
+        hasLocation: settings.hasLocation,
+        todayTimes: todayTimes,
+        tomorrowTimes: tomorrowTimes,
+        jamaahSettings: jamaah,
+      );
+    });
+
+DateTime? calculateNextOccurrence({
+  required ReminderRule rule,
+  required DateTime now,
+  required bool hasLocation,
+  required DailyPrayerTimes? todayTimes,
+  required DailyPrayerTimes? tomorrowTimes,
+  required JamaahSettings? jamaahSettings,
+}) {
+  // Handle fixed-time first
+  final isFixedTime =
+      rule.scheduleType == ReminderScheduleType.fixedTime.value ||
+      rule.scheduleType == 'fixed_time';
+  if (isFixedTime) {
+    int? hr = rule.hour;
+    int? min = rule.minute;
+    if (hr == null && rule.fixedTimeMinutes != null) {
+      hr = rule.fixedTimeMinutes! ~/ 60;
+      min = rule.fixedTimeMinutes! % 60;
+    }
+    if (hr == null || min == null) return null;
+
+    final daysStr = rule.repeatDays ?? rule.daysOfWeek;
+    final days = decodeReminderDaysOfWeek(daysStr);
+    var candidate = DateTime(now.year, now.month, now.day, hr, min);
+    if (days.isEmpty) {
+      if (!candidate.isAfter(now)) {
+        candidate = candidate.add(const Duration(days: 1));
+      }
+      return candidate;
+    } else {
+      for (var i = 0; i <= 7; i++) {
+        final testDate = candidate.add(Duration(days: i));
+        if (days.contains(testDate.weekday) && testDate.isAfter(now)) {
+          return testDate;
+        }
+      }
+    }
+    return null;
+  }
+
+  // Handle prayer or jamaah relative
+  if (!hasLocation) return null;
+
+  final anchor = rule.prayerName ?? rule.anchorPrayer;
+  if (anchor == null) return null;
+
+  final offset = rule.offsetMinutes ?? rule.anchorOffset ?? 0;
+  final scheduleType = rule.scheduleType;
+
+  final isBefore =
+      scheduleType == 'before_prayer_start' ||
+      scheduleType == 'before_prayer_end' ||
+      scheduleType == 'before_jamaah' ||
+      scheduleType == 'before_prayer' ||
+      scheduleType == ReminderScheduleType.beforePrayer.value ||
+      scheduleType == ReminderScheduleType.beforePrayerStart.value ||
+      scheduleType == ReminderScheduleType.beforePrayerEnd.value ||
+      scheduleType == ReminderScheduleType.beforeJamaah.value;
+
+  final isJamaah =
+      scheduleType == 'before_jamaah' ||
+      scheduleType == 'after_jamaah' ||
+      scheduleType == ReminderScheduleType.beforeJamaah.value ||
+      scheduleType == ReminderScheduleType.afterJamaah.value;
+
+  final isPrayerEnd =
+      scheduleType == 'before_prayer_end' ||
+      scheduleType == ReminderScheduleType.beforePrayerEnd.value;
+
+  DateTime? evaluateForDate(DailyPrayerTimes? times, DateTime date) {
+    if (times == null) return null;
+    TimeOfDay? baseTime;
+
+    if (isJamaah) {
+      if (jamaahSettings == null) return null;
+      baseTime = jamaahSettings.getEffectiveTime(date, anchor);
+    } else if (isPrayerEnd) {
+      baseTime = switch (anchor) {
+        'fajr' => times.sunrise,
+        'dhuhr' => times.asr,
+        'asr' => times.maghrib,
+        'maghrib' => times.isha,
+        'isha' => tomorrowTimes?.fajr ?? times.fajr,
+        _ => null,
+      };
+    } else {
+      switch (anchor) {
+        case 'fajr':
+          baseTime = times.fajr;
+          break;
+        case 'sunrise':
+          baseTime = times.sunrise;
+          break;
+        case 'dhuhr':
+          baseTime = times.dhuhr;
+          break;
+        case 'asr':
+          baseTime = times.asr;
+          break;
+        case 'maghrib':
+          baseTime = times.maghrib;
+          break;
+        case 'isha':
+          baseTime = times.isha;
+          break;
+      }
+    }
+
+    if (baseTime == null) return null;
+    final delta = isBefore ? -offset : offset;
+    return DateTime(
+      date.year,
+      date.month,
+      date.day,
+      baseTime.hour,
+      baseTime.minute,
+    ).add(Duration(minutes: delta));
+  }
+
+  final todayOnly = DateTime(now.year, now.month, now.day);
+  final tomorrowOnly = todayOnly.add(const Duration(days: 1));
+
+  final todayCandidate = evaluateForDate(todayTimes, todayOnly);
+  if (todayCandidate != null && todayCandidate.isAfter(now)) {
+    return todayCandidate;
+  }
+
+  return evaluateForDate(tomorrowTimes, tomorrowOnly);
+}
+
+final reminderStartupProvider = FutureProvider<void>((ref) async {
+  // 1. verify core reminders
+  final db = ref.read(appDatabaseProvider);
+  final service = ref.read(reminderNotificationServiceProvider);
+  final didChange = await service.verifyCoreReminders(db);
+
+  // 2. load active reminders
+  final rules = await ref
+      .read(reminderRepositoryProvider)
+      .watchEnabledRules()
+      .first;
+
+  // 3. schedule fixed-time reminders
+  await service.rescheduleAllActiveReminders(rules);
+
+  // 4. trigger/reschedule prayer-linked reminder window if prayer settings have location
+  final settings = await ref.watch(prayerTimeSettingsProvider.future);
+  if (settings.hasLocation) {
+    final scheduler = ref.read(prayerNotificationSchedulerProvider);
+    final prayerRelativeRules = await ref
+        .read(reminderRepositoryProvider)
+        .getPrayerRelativeRules();
+    await scheduler.scheduleIfNeeded(
+      settings: settings,
+      prayerRelativeRules: prayerRelativeRules,
+      force: didChange,
+    );
+  }
 });

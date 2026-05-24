@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../../../../core/database/database_enums.dart';
 import 'reminder_mode.dart';
 
 class ReminderFormState {
@@ -10,6 +10,9 @@ class ReminderFormState {
     required this.anchorPrayer,
     required this.offsetMinutes,
     required this.saving,
+    required this.deliveryMode,
+    required this.snoozePolicy,
+    required this.vibrationEnabled,
   });
 
   final TimeOfDay selectedTime;
@@ -18,6 +21,9 @@ class ReminderFormState {
   final String anchorPrayer;
   final int offsetMinutes;
   final bool saving;
+  final DeliveryMode deliveryMode;
+  final SnoozePolicy snoozePolicy;
+  final bool vibrationEnabled;
 
   ReminderFormState copyWith({
     TimeOfDay? selectedTime,
@@ -26,6 +32,9 @@ class ReminderFormState {
     String? anchorPrayer,
     int? offsetMinutes,
     bool? saving,
+    DeliveryMode? deliveryMode,
+    SnoozePolicy? snoozePolicy,
+    bool? vibrationEnabled,
   }) {
     return ReminderFormState(
       selectedTime: selectedTime ?? this.selectedTime,
@@ -34,6 +43,9 @@ class ReminderFormState {
       anchorPrayer: anchorPrayer ?? this.anchorPrayer,
       offsetMinutes: offsetMinutes ?? this.offsetMinutes,
       saving: saving ?? this.saving,
+      deliveryMode: deliveryMode ?? this.deliveryMode,
+      snoozePolicy: snoozePolicy ?? this.snoozePolicy,
+      vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
     );
   }
 }

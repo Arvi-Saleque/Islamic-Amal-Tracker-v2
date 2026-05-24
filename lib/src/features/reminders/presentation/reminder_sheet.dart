@@ -8,6 +8,8 @@ import '../../../core/theme/app_theme_tokens.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
+import 'providers/reminders_providers.dart';
+import 'widgets/reminder_permission_banner.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 import 'widgets/reminder_sheet_sections.dart';
 
@@ -53,12 +55,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final ReminderFormController _formController;
 
   bool get _hasEnabledReminder => widget.reminder?.isEnabled ?? false;
+  bool get _isCore => widget.reminder?.isCore ?? false;
 
   @override
   void initState() {
     super.initState();
     _formController = ReminderFormController(
       reminder: widget.reminder,
+      targetId: widget.targetId,
       initialScheduleType: widget.initialScheduleType,
       initialHour: widget.initialHour,
       initialMinute: widget.initialMinute,
@@ -77,6 +81,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final hasExactAlarm = ref.watch(exactAlarmPermissionProvider);
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -138,14 +144,129 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                             onAnchorChanged: _formController.setAnchorPrayer,
                             onOffsetChanged: _formController.setOffsetMinutes,
                           ),
+                        const SizedBox(height: AppSpacing.lg),
+                        // Delivery Mode Selector
+                        Text(
+                          l10n.deliveryMode,
+                          style: TextStyle(
+                            color: tokens.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildDeliveryChip(
+                                label: l10n.silentLabel,
+                                icon: Icons.notifications_off_rounded,
+                                selected:
+                                    form.deliveryMode ==
+                                    DeliveryMode.silentNotification,
+                                activeColor: tokens.primaryAccent,
+                                onTap: () => _formController.setDeliveryMode(
+                                  DeliveryMode.silentNotification,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: _buildDeliveryChip(
+                                label: l10n.beepLabel,
+                                icon: Icons.notifications_active_rounded,
+                                selected:
+                                    form.deliveryMode ==
+                                    DeliveryMode.gentleBeep,
+                                activeColor: tokens.primaryAccent,
+                                onTap: () => _formController.setDeliveryMode(
+                                  DeliveryMode.gentleBeep,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: _buildDeliveryChip(
+                                label: l10n.alarmLabel,
+                                icon: Icons.alarm_rounded,
+                                selected:
+                                    form.deliveryMode ==
+                                    DeliveryMode.strongAlarm,
+                                activeColor: tokens.dangerColor,
+                                onTap: () => _formController.setDeliveryMode(
+                                  DeliveryMode.strongAlarm,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Align(
+                            key: ValueKey<DeliveryMode>(form.deliveryMode),
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  form.deliveryMode ==
+                                          DeliveryMode.silentNotification
+                                      ? Icons.notifications_off_rounded
+                                      : (form.deliveryMode ==
+                                                DeliveryMode.gentleBeep
+                                            ? Icons.notifications_active_rounded
+                                            : Icons.alarm_rounded),
+                                  size: 14,
+                                  color:
+                                      form.deliveryMode ==
+                                          DeliveryMode.strongAlarm
+                                      ? tokens.dangerColor
+                                      : tokens.primaryAccent,
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                Expanded(
+                                  child: Text(
+                                    switch (form.deliveryMode) {
+                                      DeliveryMode.silentNotification =>
+                                        l10n.silentDesc,
+                                      DeliveryMode.gentleBeep => l10n.beepDesc,
+                                      DeliveryMode.strongAlarm =>
+                                        l10n.alarmDesc,
+                                    },
+                                    style: TextStyle(
+                                      color: tokens.textSecondary,
+                                      fontSize: 12,
+                                      height: 1.3,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.md),
+                        if (form.deliveryMode == DeliveryMode.strongAlarm &&
+                            !hasExactAlarm) ...[
+                          ReminderPermissionBanner(
+                            title: l10n.exactAlarmPermissionTitle,
+                            subtitle: l10n.exactAlarmPermissionSubtitle,
+                            icon: Icons.alarm_off_rounded,
+                            accent: tokens.warningColor,
+                            onTap: () => ref
+                                .read(exactAlarmPermissionProvider.notifier)
+                                .requestPermission(),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                       ],
                     ),
                   ),
                 ),
                 ReminderActionButtons(
                   saving: form.saving,
-                  hasEnabledReminder: _hasEnabledReminder,
+                  hasEnabledReminder: _hasEnabledReminder && !_isCore,
                   onSave: _saveReminder,
                   onDelete: _disableReminder,
                 ),
@@ -206,6 +327,60 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
     );
     Navigator.of(context).pop();
+  }
+
+  Widget _buildDeliveryChip({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required Color activeColor,
+    required VoidCallback onTap,
+  }) {
+    final tokens = context.tokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          decoration: BoxDecoration(
+            color: selected
+                ? activeColor.withValues(alpha: isDark ? 0.15 : 0.08)
+                : tokens.cardBackgroundSoft,
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            border: Border.all(
+              color: selected
+                  ? activeColor
+                  : tokens.borderColor.withValues(alpha: 0.18),
+              width: 1.5,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? activeColor : tokens.textMuted,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected ? tokens.textPrimary : tokens.textSecondary,
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

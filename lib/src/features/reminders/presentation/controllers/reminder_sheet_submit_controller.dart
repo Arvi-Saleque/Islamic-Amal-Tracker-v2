@@ -8,6 +8,7 @@ import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
 import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
+import '../providers/reminders_providers.dart';
 
 enum ReminderSubmitResult { saved, permissionDenied }
 
@@ -30,6 +31,11 @@ class ReminderSheetSubmitController {
       return ReminderSubmitResult.permissionDenied;
     }
 
+    if (form.deliveryMode == DeliveryMode.strongAlarm) {
+      await service.requestExactAlarmPermission();
+      _ref.invalidate(exactAlarmPermissionProvider);
+    }
+
     if (form.mode == ReminderMode.fixedTime) {
       final rule = await _ref
           .read(reminderRepositoryProvider)
@@ -42,12 +48,21 @@ class ReminderSheetSubmitController {
             daysOfWeek: form.selectedDays.toList(growable: false),
             note: note,
             categoryId: categoryId,
+            deliveryMode: form.deliveryMode,
+            snoozePolicy: form.snoozePolicy,
+            vibrationEnabled: form.vibrationEnabled,
           );
       await service.scheduleReminder(rule);
     } else {
-      final scheduleType = form.mode == ReminderMode.beforePrayer
-          ? ReminderScheduleType.beforePrayer
-          : ReminderScheduleType.afterPrayer;
+      final scheduleType = switch (form.mode) {
+        ReminderMode.beforePrayerStart =>
+          ReminderScheduleType.beforePrayerStart,
+        ReminderMode.afterPrayerStart => ReminderScheduleType.afterPrayerStart,
+        ReminderMode.beforePrayerEnd => ReminderScheduleType.beforePrayerEnd,
+        ReminderMode.beforeJamaah => ReminderScheduleType.beforeJamaah,
+        ReminderMode.afterJamaah => ReminderScheduleType.afterJamaah,
+        _ => ReminderScheduleType.fixedTime,
+      };
 
       final rule = await _ref
           .read(reminderRepositoryProvider)
@@ -60,6 +75,9 @@ class ReminderSheetSubmitController {
             anchorOffset: form.offsetMinutes,
             note: note,
             categoryId: categoryId,
+            deliveryMode: form.deliveryMode,
+            snoozePolicy: form.snoozePolicy,
+            vibrationEnabled: form.vibrationEnabled,
           );
 
       try {
@@ -87,8 +105,16 @@ class ReminderSheetSubmitController {
         .disableReminderForTarget(targetType: targetType, targetId: targetId);
 
     final st = reminder.scheduleType;
-    if (st == ReminderScheduleType.beforePrayer.value ||
-        st == ReminderScheduleType.afterPrayer.value) {
+    final isRelative =
+        st == ReminderScheduleType.beforePrayer.value ||
+        st == ReminderScheduleType.afterPrayer.value ||
+        st == ReminderScheduleType.beforePrayerStart.value ||
+        st == ReminderScheduleType.afterPrayerStart.value ||
+        st == ReminderScheduleType.beforePrayerEnd.value ||
+        st == ReminderScheduleType.beforeJamaah.value ||
+        st == ReminderScheduleType.afterJamaah.value;
+
+    if (isRelative) {
       await _ref
           .read(prayerNotificationSchedulerProvider)
           .cancelPrayerRelativeRuleForDays(reminder.id);

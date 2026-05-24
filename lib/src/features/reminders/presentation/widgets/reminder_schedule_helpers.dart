@@ -16,16 +16,15 @@ String formatPresetScheduleSummary(
   int? defaultMinute,
 }) {
   final l10n = AppLocalizations.of(context);
-  final isBn = l10n.localeName.startsWith('bn');
   final offset = offsetMinutes ?? 0;
 
   if (scheduleType == ReminderScheduleType.beforePrayer) {
     final prayer = reminderPrayerChipLabel(context, prayerAnchor ?? 'fajr');
-    return isBn ? '$offset মি. $prayer-এর আগে' : '$offset min before $prayer';
+    return l10n.minutesBeforeLabel(offset.toString(), l10n.beforeWord, prayer);
   }
   if (scheduleType == ReminderScheduleType.afterPrayer) {
     final prayer = reminderPrayerChipLabel(context, prayerAnchor ?? 'fajr');
-    return isBn ? '$offset মি. $prayer-এর পর' : '$offset min after $prayer';
+    return l10n.minutesAfterLabel(offset.toString(), l10n.afterWord, prayer);
   }
   final hour = defaultHour ?? 9;
   final minute = defaultMinute ?? 0;
@@ -46,38 +45,78 @@ String formatPresetScheduleSummaryFromPreset(
   );
 }
 
+List<int> getRuleDaysOfWeek(ReminderRule rule) {
+  final daysStr = rule.repeatDays ?? rule.daysOfWeek;
+  return decodeReminderDaysOfWeek(daysStr);
+}
+
 bool isReminderScheduledForToday(ReminderRule rule) {
   final today = DateTime.now().weekday;
-  return rule.daysOfWeek == null ||
-      rule.daysOfWeek!.isEmpty ||
-      decodeReminderDaysOfWeek(rule.daysOfWeek).contains(today);
+  final days = getRuleDaysOfWeek(rule);
+  return days.isEmpty || days.contains(today);
 }
 
 String formatReminderScheduleTime(BuildContext context, ReminderRule rule) {
   final l10n = AppLocalizations.of(context);
-  final isBn = l10n.localeName.startsWith('bn');
+  final type = rule.scheduleType;
 
-  if (rule.scheduleType == ReminderScheduleType.beforePrayer.value) {
-    if (rule.anchorPrayer == null) return '';
-    final prayer = reminderPrayerChipLabel(context, rule.anchorPrayer!);
-    final offset = rule.anchorOffset ?? 0;
-    return isBn ? '$offset মি. $prayer-এর আগে' : '$offset min before $prayer';
+  final isBefore =
+      type == ReminderScheduleType.beforePrayer.value ||
+      type == ReminderScheduleType.beforePrayerStart.value ||
+      type == ReminderScheduleType.beforePrayerEnd.value ||
+      type == ReminderScheduleType.beforeJamaah.value ||
+      type == 'before_prayer' ||
+      type == 'before_prayer_start' ||
+      type == 'before_prayer_end' ||
+      type == 'before_jamaah';
+
+  final isAfter =
+      type == ReminderScheduleType.afterPrayer.value ||
+      type == ReminderScheduleType.afterPrayerStart.value ||
+      type == ReminderScheduleType.afterJamaah.value ||
+      type == 'after_prayer' ||
+      type == 'after_prayer_start' ||
+      type == 'after_jamaah';
+
+  final anchor = rule.anchorPrayer ?? rule.prayerName;
+  final offset = rule.anchorOffset ?? rule.offsetMinutes ?? 0;
+
+  if (isBefore || isAfter) {
+    if (anchor == null) return '';
+    final prayer = reminderPrayerChipLabel(context, anchor);
+    final scheduleLabel = switch (type) {
+      'before_prayer' ||
+      'before_prayer_start' ||
+      'beforePrayer' ||
+      'beforePrayerStart' => l10n.beforeStartLabel,
+      'after_prayer' ||
+      'after_prayer_start' ||
+      'afterPrayer' ||
+      'afterPrayerStart' => l10n.afterStartLabel,
+      'before_prayer_end' || 'beforePrayerEnd' => l10n.beforeEndLabel,
+      'before_jamaah' || 'beforeJamaah' => l10n.beforeJamaahLabel,
+      'after_jamaah' || 'afterJamaah' => l10n.afterJamaahLabel,
+      _ => isBefore ? l10n.beforeWord : l10n.afterWord,
+    };
+    return isBefore
+        ? l10n.minutesBeforeLabel(offset.toString(), scheduleLabel, prayer)
+        : l10n.minutesAfterLabel(offset.toString(), scheduleLabel, prayer);
   }
 
-  if (rule.scheduleType == ReminderScheduleType.afterPrayer.value) {
-    if (rule.anchorPrayer == null) return '';
-    final prayer = reminderPrayerChipLabel(context, rule.anchorPrayer!);
-    final offset = rule.anchorOffset ?? 0;
-    return isBn ? '$offset মি. $prayer-এর পর' : '$offset min after $prayer';
+  // Fixed time
+  int? hr = rule.hour;
+  int? min = rule.minute;
+  if (hr == null && rule.fixedTimeMinutes != null) {
+    hr = rule.fixedTimeMinutes! ~/ 60;
+    min = rule.fixedTimeMinutes! % 60;
   }
-
-  if (rule.hour == null || rule.minute == null) return '';
-  return TimeOfDay(hour: rule.hour!, minute: rule.minute!).format(context);
+  if (hr == null || min == null) return '';
+  return TimeOfDay(hour: hr, minute: min).format(context);
 }
 
 String formatReminderRepeatSummary(BuildContext context, ReminderRule rule) {
   final l10n = AppLocalizations.of(context);
-  final days = decodeReminderDaysOfWeek(rule.daysOfWeek);
+  final days = getRuleDaysOfWeek(rule);
   if (days.isEmpty || days.length == 7) {
     return l10n.everyDay;
   }
@@ -107,8 +146,24 @@ String formatReminderFullScheduleSummary(
   BuildContext context,
   ReminderRule rule,
 ) {
-  if (rule.scheduleType == ReminderScheduleType.beforePrayer.value ||
-      rule.scheduleType == ReminderScheduleType.afterPrayer.value) {
+  final type = rule.scheduleType;
+  final isRelative =
+      type == ReminderScheduleType.beforePrayer.value ||
+      type == ReminderScheduleType.afterPrayer.value ||
+      type == ReminderScheduleType.beforePrayerStart.value ||
+      type == ReminderScheduleType.afterPrayerStart.value ||
+      type == ReminderScheduleType.beforePrayerEnd.value ||
+      type == ReminderScheduleType.beforeJamaah.value ||
+      type == ReminderScheduleType.afterJamaah.value ||
+      type == 'before_prayer' ||
+      type == 'after_prayer' ||
+      type == 'before_prayer_start' ||
+      type == 'after_prayer_start' ||
+      type == 'before_prayer_end' ||
+      type == 'before_jamaah' ||
+      type == 'after_jamaah';
+
+  if (isRelative) {
     return formatReminderScheduleTime(context, rule);
   }
   return formatReminderFixedScheduleSummary(context, rule);
@@ -122,11 +177,98 @@ ReminderTargetType reminderTargetTypeFor(ReminderRule rule) {
 }
 
 bool isPrayerLinkedReminder(ReminderRule rule) {
-  return rule.scheduleType == ReminderScheduleType.beforePrayer.value ||
-      rule.scheduleType == ReminderScheduleType.afterPrayer.value ||
+  final type = rule.scheduleType;
+  return type == ReminderScheduleType.beforePrayer.value ||
+      type == ReminderScheduleType.afterPrayer.value ||
+      type == ReminderScheduleType.beforePrayerStart.value ||
+      type == ReminderScheduleType.afterPrayerStart.value ||
+      type == ReminderScheduleType.beforePrayerEnd.value ||
+      type == ReminderScheduleType.beforeJamaah.value ||
+      type == ReminderScheduleType.afterJamaah.value ||
+      type == 'before_prayer' ||
+      type == 'after_prayer' ||
+      type == 'before_prayer_start' ||
+      type == 'after_prayer_start' ||
+      type == 'before_prayer_end' ||
+      type == 'before_jamaah' ||
+      type == 'after_jamaah' ||
       rule.targetType == ReminderTargetType.prayer.value;
 }
 
 bool isCustomOrPersonalReminder(ReminderRule rule) {
   return rule.targetType == ReminderTargetType.custom.value;
+}
+
+String getLocalizedCoreReminderTitle(
+  BuildContext context,
+  String? titleKey,
+  String fallbackTitle,
+) {
+  return getLocalizedReminderTitle(context, titleKey, fallbackTitle);
+}
+
+String getLocalizedReminderTitle(
+  BuildContext context,
+  String? titleKey,
+  String fallbackTitle,
+) {
+  final l10n = AppLocalizations.of(context);
+  if (titleKey == null) return fallbackTitle;
+  return switch (titleKey) {
+    'core_reminder_fajr' || 'corePrayerFajr' => l10n.core_reminder_fajr,
+    'core_reminder_dhuhr' || 'corePrayerDhuhr' => l10n.core_reminder_dhuhr,
+    'core_reminder_asr' || 'corePrayerAsr' => l10n.core_reminder_asr,
+    'core_reminder_maghrib' ||
+    'corePrayerMaghrib' => l10n.core_reminder_maghrib,
+    'core_reminder_isha' || 'corePrayerIsha' => l10n.core_reminder_isha,
+    'core_reminder_morning_azkar' ||
+    'coreAzkarMorning' => l10n.core_reminder_morning_azkar,
+    'core_reminder_evening_azkar' ||
+    'coreAzkarEvening' => l10n.core_reminder_evening_azkar,
+    'core_reminder_night_amal' ||
+    'coreNightAmal' => l10n.core_reminder_night_amal,
+    'tahajjudWakeupPreset' => l10n.tahajjudWakeupPreset,
+    'suhurReminderPreset' => l10n.suhurReminderPreset,
+    'surahKahfFridayPreset' => l10n.surahKahfFridayPreset,
+    'jumuahPrepPreset' => l10n.jumuahPrepPreset,
+    'sleepReminderFajrPreset' => l10n.sleepReminderFajrPreset,
+    'streakProtectionPreset' => l10n.streakProtectionPreset,
+    _ => fallbackTitle,
+  };
+}
+
+String? getLocalizedReminderNote(
+  BuildContext context,
+  String? noteKey,
+  String? fallbackNote,
+) {
+  final l10n = AppLocalizations.of(context);
+  if (noteKey == null) return fallbackNote;
+  return switch (noteKey) {
+    'tahajjudWakeupPresetNote' => l10n.tahajjudWakeupPresetNote,
+    'suhurReminderPresetNote' => l10n.suhurReminderPresetNote,
+    'surahKahfFridayPresetNote' => l10n.surahKahfFridayPresetNote,
+    'jumuahPrepPresetNote' => l10n.jumuahPrepPresetNote,
+    'sleepReminderFajrPresetNote' => l10n.sleepReminderFajrPresetNote,
+    'streakProtectionPresetNote' => l10n.streakProtectionPresetNote,
+    _ => fallbackNote,
+  };
+}
+
+String getLocalizedReminderSubtitle(
+  BuildContext context,
+  String? subtitleKey,
+  String fallbackSubtitle,
+) {
+  final l10n = AppLocalizations.of(context);
+  if (subtitleKey == null) return fallbackSubtitle;
+  return switch (subtitleKey) {
+    'tahajjudWakeupPresetSubtitle' => l10n.tahajjudWakeupPresetSubtitle,
+    'suhurReminderPresetSubtitle' => l10n.suhurReminderPresetSubtitle,
+    'surahKahfFridayPresetSubtitle' => l10n.surahKahfFridayPresetSubtitle,
+    'jumuahPrepPresetSubtitle' => l10n.jumuahPrepPresetSubtitle,
+    'sleepReminderFajrPresetSubtitle' => l10n.sleepReminderFajrPresetSubtitle,
+    'streakProtectionPresetSubtitle' => l10n.streakProtectionPresetSubtitle,
+    _ => fallbackSubtitle,
+  };
 }

@@ -47,6 +47,9 @@ extension PrayerNotificationSchedulerRescheduleExtension
     if (!settings.hasLocation) return;
     await _ensureInitialized();
 
+    final jamaahRepo = JamaahSettingsRepository(database: _database);
+    final jamaahSettings = await jamaahRepo.getJamaahSettings();
+
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
       final date = _dateOnly(today.add(Duration(days: i)));
@@ -55,7 +58,23 @@ extension PrayerNotificationSchedulerRescheduleExtension
           date: date,
           settings: settings,
         );
-        await _scheduleDayRule(_plugin, rule, times, date);
+
+        DailyPrayerTimes? tomorrowTimes;
+        try {
+          tomorrowTimes = await _service.fetchPrayerTimes(
+            date: date.add(const Duration(days: 1)),
+            settings: settings,
+          );
+        } catch (_) {}
+
+        await _scheduleDayRule(
+          this,
+          rule,
+          times,
+          tomorrowTimes,
+          jamaahSettings,
+          date,
+        );
       } catch (_) {
         // Best-effort
       }
@@ -74,6 +93,83 @@ extension PrayerNotificationSchedulerRescheduleExtension
       await _plugin.cancel(
         id: prayerRelativeRuleNotificationId(ruleId, dateStr),
       );
+    }
+  }
+
+  /// Reschedules all prayer-linked reminders.
+  Future<void> rescheduleAllPrayerLinked({
+    required PrayerTimeSettings settings,
+    required List<ReminderRule> prayerRelativeRules,
+  }) async {
+    await scheduleIfNeeded(
+      settings: settings,
+      prayerRelativeRules: prayerRelativeRules,
+      force: true,
+    );
+  }
+
+  /// Reschedules only reminders linked to the affected prayer whose Jama'ah settings changed.
+  Future<void> rescheduleJamaahRemindersForPrayer({
+    required String prayer,
+    required PrayerTimeSettings settings,
+    required JamaahSettings jamaahSettings,
+    required List<ReminderRule> prayerRelativeRules,
+  }) async {
+    await _ensureInitialized();
+    final today = _dateOnly(DateTime.now());
+
+    // Find rules affected by this specific prayer and Jama'ah scheduling type
+    final affectedRules = prayerRelativeRules.where((rule) {
+      final anchor = rule.prayerName ?? rule.anchorPrayer;
+      final scheduleType = rule.scheduleType;
+      return anchor == prayer &&
+          (scheduleType == ReminderScheduleType.beforeJamaah.value ||
+              scheduleType == ReminderScheduleType.afterJamaah.value);
+    }).toList();
+
+    if (affectedRules.isEmpty) return;
+
+    // 1. Cancel only these specific rules over the 7 days window
+    for (var i = 0; i < _kWindowDays; i++) {
+      final date = today.add(Duration(days: i));
+      final dateStr = prayerNotifDateStr(date);
+      for (final rule in affectedRules) {
+        await _plugin.cancel(
+          id: prayerRelativeRuleNotificationId(rule.id, dateStr),
+        );
+      }
+    }
+
+    // 2. Reschedule only these specific rules over the 7 days window
+    for (var i = 0; i < _kWindowDays; i++) {
+      final date = today.add(Duration(days: i));
+      try {
+        final times = await _service.fetchPrayerTimes(
+          date: date,
+          settings: settings,
+        );
+
+        DailyPrayerTimes? tomorrowTimes;
+        try {
+          tomorrowTimes = await _service.fetchPrayerTimes(
+            date: date.add(const Duration(days: 1)),
+            settings: settings,
+          );
+        } catch (_) {}
+
+        for (final rule in affectedRules) {
+          await _scheduleDayRule(
+            this,
+            rule,
+            times,
+            tomorrowTimes,
+            jamaahSettings,
+            date,
+          );
+        }
+      } catch (_) {
+        // Best-effort
+      }
     }
   }
 }

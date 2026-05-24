@@ -85,8 +85,6 @@ class _PresetCard extends StatelessWidget {
   final ReminderPreset preset;
   final VoidCallback onTap;
 
-
-
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
       'mosque_rounded' => Icons.mosque_rounded,
@@ -102,20 +100,8 @@ class _PresetCard extends StatelessWidget {
     };
   }
 
-  String _getLocalizedTitle(AppLocalizations l10n, String titleKey) {
-    return switch (titleKey) {
-      'tahajjudReminder' => l10n.tahajjudReminder,
-      'suhurReminder' => l10n.suhurReminder,
-      'chashtDuhaReminder' => l10n.chashtDuhaReminder,
-      'morningAzkarReminder' => l10n.morningAzkarReminder,
-      'eveningAzkarReminder' => l10n.eveningAzkarReminder,
-      'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
-      'dailyQuranReminder' => l10n.dailyQuranReminder,
-      'istighfarReminder' => l10n.istighfarReminder,
-      'salawatReminder' => l10n.salawatReminder,
-      'sadaqahReminder' => l10n.sadaqahReminder,
-      _ => titleKey,
-    };
+  String _getLocalizedTitle(BuildContext context, String titleKey) {
+    return getLocalizedReminderTitle(context, titleKey, titleKey);
   }
 
   String _getScheduleHint(BuildContext context, AppLocalizations l10n) {
@@ -136,7 +122,7 @@ class _PresetCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final accent = tokens.trackerAccentForToken(preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
-    final title = _getLocalizedTitle(l10n, preset.titleKey);
+    final title = _getLocalizedTitle(context, preset.titleKey);
     final scheduleHint = _getScheduleHint(context, l10n);
     final categoryLabel = _getLocalizedCategory(l10n, preset.categoryName);
 

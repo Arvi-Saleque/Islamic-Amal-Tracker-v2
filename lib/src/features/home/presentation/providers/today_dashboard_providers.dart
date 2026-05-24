@@ -106,7 +106,5 @@ final todayReadingItemsProvider = StreamProvider((ref) {
 
 final todayReflectionItemsProvider = StreamProvider((ref) {
   ref.watch(todayBootstrapProvider);
-  return ref
-      .watch(trackerRepositoryProvider)
-      .watchItems(TrackerSection.gunah);
+  return ref.watch(trackerRepositoryProvider).watchItems(TrackerSection.gunah);
 });

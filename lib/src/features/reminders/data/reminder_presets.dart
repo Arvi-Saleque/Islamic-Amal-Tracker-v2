@@ -1,4 +1,5 @@
 import '../../../core/database/database_enums.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 
 class ReminderPreset {
   final String id;
@@ -34,125 +35,134 @@ class ReminderPreset {
 
 const List<ReminderPreset> reminderPresets = [
   ReminderPreset(
-    id: 'tahajjud',
-    titleKey: 'tahajjudReminder',
-    subtitleKey: 'tahajjudReminderSubtitle',
-    defaultNoteKey: 'tahajjudReminderNote',
+    id: 'tahajjud_wakeup',
+    titleKey: 'tahajjudWakeupPreset',
+    subtitleKey: 'tahajjudWakeupPresetSubtitle',
+    defaultNoteKey: 'tahajjudWakeupPresetNote',
     categoryName: 'Worship',
     iconKey: 'mosque_rounded',
-    colorToken: 'prayer',
-    scheduleType: ReminderScheduleType.beforePrayer,
-    prayerAnchor: 'fajr',
-    offsetMinutes: 60,
-  ),
-  ReminderPreset(
-    id: 'suhur',
-    titleKey: 'suhurReminder',
-    subtitleKey: 'suhurReminderSubtitle',
-    defaultNoteKey: 'suhurReminderNote',
-    categoryName: 'Worship',
-    iconKey: 'restaurant_rounded',
     colorToken: 'prayer',
     scheduleType: ReminderScheduleType.beforePrayer,
     prayerAnchor: 'fajr',
     offsetMinutes: 45,
   ),
   ReminderPreset(
-    id: 'chasht_duha',
-    titleKey: 'chashtDuhaReminder',
-    subtitleKey: 'chashtDuhaReminderSubtitle',
-    defaultNoteKey: 'chashtDuhaReminderNote',
+    id: 'suhur_reminder',
+    titleKey: 'suhurReminderPreset',
+    subtitleKey: 'suhurReminderPresetSubtitle',
+    defaultNoteKey: 'suhurReminderPresetNote',
     categoryName: 'Worship',
-    iconKey: 'wb_sunny_rounded',
-    colorToken: 'amal',
-    scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 8,
-    defaultMinute: 30,
-  ),
-  ReminderPreset(
-    id: 'morning_azkar',
-    titleKey: 'morningAzkarReminder',
-    subtitleKey: 'morningAzkarReminderSubtitle',
-    defaultNoteKey: 'morningAzkarReminderNote',
-    categoryName: 'Worship',
-    iconKey: 'brightness_5_rounded',
-    colorToken: 'amal',
-    scheduleType: ReminderScheduleType.afterPrayer,
+    iconKey: 'restaurant_rounded',
+    colorToken: 'prayer',
+    scheduleType: ReminderScheduleType.beforePrayer,
     prayerAnchor: 'fajr',
-    offsetMinutes: 15,
+    offsetMinutes: 60,
   ),
   ReminderPreset(
-    id: 'evening_azkar',
-    titleKey: 'eveningAzkarReminder',
-    subtitleKey: 'eveningAzkarReminderSubtitle',
-    defaultNoteKey: 'eveningAzkarReminderNote',
-    categoryName: 'Worship',
-    iconKey: 'nights_stay_rounded',
-    colorToken: 'amal',
-    scheduleType: ReminderScheduleType.afterPrayer,
-    prayerAnchor: 'asr',
-    offsetMinutes: 15,
-  ),
-  ReminderPreset(
-    id: 'friday_surah_kahf',
-    titleKey: 'fridaySurahKahfReminder',
-    subtitleKey: 'fridaySurahKahfReminderSubtitle',
-    defaultNoteKey: 'fridaySurahKahfReminderNote',
+    id: 'surah_kahf_friday',
+    titleKey: 'surahKahfFridayPreset',
+    subtitleKey: 'surahKahfFridayPresetSubtitle',
+    defaultNoteKey: 'surahKahfFridayPresetNote',
     categoryName: 'Worship',
     iconKey: 'menu_book_rounded',
     colorToken: 'reading',
     scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 9,
-    defaultMinute: 0,
+    defaultHour: 7,
+    defaultMinute: 30,
     weekdays: [5], // Friday
   ),
   ReminderPreset(
-    id: 'daily_quran',
-    titleKey: 'dailyQuranReminder',
-    subtitleKey: 'dailyQuranReminderSubtitle',
-    defaultNoteKey: 'dailyQuranReminderNote',
+    id: 'jumuah_prep_preset',
+    titleKey: 'jumuahPrepPreset',
+    subtitleKey: 'jumuahPrepPresetSubtitle',
+    defaultNoteKey: 'jumuahPrepPresetNote',
     categoryName: 'Worship',
-    iconKey: 'auto_stories_rounded',
-    colorToken: 'reading',
+    iconKey: 'mosque_rounded',
+    colorToken: 'prayer',
     scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 21,
-    defaultMinute: 0,
+    defaultHour: 11,
+    defaultMinute: 30,
+    weekdays: [5], // Friday
   ),
   ReminderPreset(
-    id: 'istighfar',
-    titleKey: 'istighfarReminder',
-    subtitleKey: 'istighfarReminderSubtitle',
-    defaultNoteKey: 'istighfarReminderNote',
-    categoryName: 'Worship',
-    iconKey: 'favorite_rounded',
-    colorToken: 'dua',
+    id: 'sleep_reminder_fajr',
+    titleKey: 'sleepReminderFajrPreset',
+    subtitleKey: 'sleepReminderFajrPresetSubtitle',
+    defaultNoteKey: 'sleepReminderFajrPresetNote',
+    categoryName: 'Personal',
+    iconKey: 'nights_stay_rounded',
+    colorToken: 'settings',
     scheduleType: ReminderScheduleType.fixedTime,
     defaultHour: 22,
     defaultMinute: 0,
   ),
   ReminderPreset(
-    id: 'salawat',
-    titleKey: 'salawatReminder',
-    subtitleKey: 'salawatReminderSubtitle',
-    defaultNoteKey: 'salawatReminderNote',
-    categoryName: 'Worship',
+    id: 'streak_protection',
+    titleKey: 'streakProtectionPreset',
+    subtitleKey: 'streakProtectionPresetSubtitle',
+    defaultNoteKey: 'streakProtectionPresetNote',
+    categoryName: 'Personal',
     iconKey: 'volunteer_activism_rounded',
-    colorToken: 'dua',
+    colorToken: 'amal',
     scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 18,
-    defaultMinute: 0,
-  ),
-  ReminderPreset(
-    id: 'sadaqah',
-    titleKey: 'sadaqahReminder',
-    subtitleKey: 'sadaqahReminderSubtitle',
-    defaultNoteKey: 'sadaqahReminderNote',
-    categoryName: 'Worship',
-    iconKey: 'volunteer_activism_rounded',
-    colorToken: 'settings',
-    scheduleType: ReminderScheduleType.fixedTime,
-    defaultHour: 10,
-    defaultMinute: 0,
-    weekdays: [5], // Friday
+    defaultHour: 21,
+    defaultMinute: 30,
   ),
 ];
+
+String resolvePresetTitle(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'tahajjudWakeupPreset':
+      return l10n.tahajjudWakeupPreset;
+    case 'suhurReminderPreset':
+      return l10n.suhurReminderPreset;
+    case 'surahKahfFridayPreset':
+      return l10n.surahKahfFridayPreset;
+    case 'jumuahPrepPreset':
+      return l10n.jumuahPrepPreset;
+    case 'sleepReminderFajrPreset':
+      return l10n.sleepReminderFajrPreset;
+    case 'streakProtectionPreset':
+      return l10n.streakProtectionPreset;
+    default:
+      return key;
+  }
+}
+
+String resolvePresetSubtitle(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'tahajjudWakeupPresetSubtitle':
+      return l10n.tahajjudWakeupPresetSubtitle;
+    case 'suhurReminderPresetSubtitle':
+      return l10n.suhurReminderPresetSubtitle;
+    case 'surahKahfFridayPresetSubtitle':
+      return l10n.surahKahfFridayPresetSubtitle;
+    case 'jumuahPrepPresetSubtitle':
+      return l10n.jumuahPrepPresetSubtitle;
+    case 'sleepReminderFajrPresetSubtitle':
+      return l10n.sleepReminderFajrPresetSubtitle;
+    case 'streakProtectionPresetSubtitle':
+      return l10n.streakProtectionPresetSubtitle;
+    default:
+      return key;
+  }
+}
+
+String resolvePresetNote(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'tahajjudWakeupPresetNote':
+      return l10n.tahajjudWakeupPresetNote;
+    case 'suhurReminderPresetNote':
+      return l10n.suhurReminderPresetNote;
+    case 'surahKahfFridayPresetNote':
+      return l10n.surahKahfFridayPresetNote;
+    case 'jumuahPrepPresetNote':
+      return l10n.jumuahPrepPresetNote;
+    case 'sleepReminderFajrPresetNote':
+      return l10n.sleepReminderFajrPresetNote;
+    case 'streakProtectionPresetNote':
+      return l10n.streakProtectionPresetNote;
+    default:
+      return key;
+  }
+}

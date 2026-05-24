@@ -13,8 +13,6 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
 
   final ReminderPreset preset;
 
-
-
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
       'mosque_rounded' => Icons.mosque_rounded,
@@ -45,36 +43,17 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
         .join(', ');
   }
 
-  String _getLocalizedPresetTitle(AppLocalizations l10n) {
-    return switch (preset.titleKey) {
-      'tahajjudReminder' => l10n.tahajjudReminder,
-      'suhurReminder' => l10n.suhurReminder,
-      'chashtDuhaReminder' => l10n.chashtDuhaReminder,
-      'morningAzkarReminder' => l10n.morningAzkarReminder,
-      'eveningAzkarReminder' => l10n.eveningAzkarReminder,
-      'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
-      'dailyQuranReminder' => l10n.dailyQuranReminder,
-      'istighfarReminder' => l10n.istighfarReminder,
-      'salawatReminder' => l10n.salawatReminder,
-      'sadaqahReminder' => l10n.sadaqahReminder,
-      _ => preset.titleKey,
-    };
+  String _getLocalizedPresetTitle(BuildContext context) {
+    return getLocalizedReminderTitle(context, preset.titleKey, preset.titleKey);
   }
 
-  String _getLocalizedPresetNote(AppLocalizations l10n) {
-    return switch (preset.defaultNoteKey) {
-      'tahajjudReminderNote' => l10n.tahajjudReminderNote,
-      'suhurReminderNote' => l10n.suhurReminderNote,
-      'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
-      'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
-      'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
-      'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
-      'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
-      'istighfarReminderNote' => l10n.istighfarReminderNote,
-      'salawatReminderNote' => l10n.salawatReminderNote,
-      'sadaqahReminderNote' => l10n.sadaqahReminderNote,
-      _ => preset.defaultNoteKey,
-    };
+  String _getLocalizedPresetNote(BuildContext context) {
+    return getLocalizedReminderNote(
+          context,
+          preset.defaultNoteKey,
+          preset.defaultNoteKey,
+        ) ??
+        '';
   }
 
   @override
@@ -85,8 +64,8 @@ class PresetReminderPreviewSheet extends ConsumerWidget {
 
     final accent = tokens.trackerAccentForToken(preset.colorToken);
     final icon = _getIconFromKey(preset.iconKey);
-    final title = _getLocalizedPresetTitle(l10n);
-    final note = _getLocalizedPresetNote(l10n);
+    final title = _getLocalizedPresetTitle(context);
+    final note = _getLocalizedPresetNote(context);
     final categoryLabel = getLocalizedCategoryName(
       context,
       preset.categoryName,

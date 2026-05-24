@@ -6,16 +6,18 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../controllers/reminder_form_controller.dart';
 import '../providers/reminders_providers.dart';
 import 'reminder_schedule_helpers.dart';
 import 'reminders_list.dart';
 
 class NextReminderFocusCard extends ConsumerWidget {
-  const NextReminderFocusCard({required this.reminder, super.key});
+  const NextReminderFocusCard({required this.occurrence, super.key});
 
-  final ReminderRule reminder;
+  final ReminderOccurrence occurrence;
 
   Color _accentForRule(AppThemeTokens tokens, ReminderCategory? category) {
+    final reminder = occurrence.rule;
     final targetType = reminderTargetTypeFor(reminder);
     return switch (targetType) {
       ReminderTargetType.trackerItem => tokens.amal,
@@ -29,6 +31,7 @@ class NextReminderFocusCard extends ConsumerWidget {
   }
 
   IconData _iconForRule(ReminderCategory? category) {
+    final reminder = occurrence.rule;
     final targetType = reminderTargetTypeFor(reminder);
     return switch (targetType) {
       ReminderTargetType.trackerItem => Icons.checklist_rounded,
@@ -46,6 +49,7 @@ class NextReminderFocusCard extends ConsumerWidget {
     ReminderCategory? category,
     AppLocalizations l10n,
   ) {
+    final reminder = occurrence.rule;
     final targetType = reminderTargetTypeFor(reminder);
     if (targetType == ReminderTargetType.trackerItem) return l10n.typeTracker;
     if (targetType == ReminderTargetType.duaEntry) return l10n.typeDua;
@@ -62,6 +66,8 @@ class NextReminderFocusCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
 
+    final reminder = occurrence.rule;
+
     final categories =
         ref.watch(reminderCategoriesProvider).asData?.value ?? [];
     final category = reminder.categoryId != null
@@ -73,14 +79,37 @@ class NextReminderFocusCard extends ConsumerWidget {
 
     final accent = _accentForRule(tokens, category);
     final icon = _iconForRule(category);
-    final scheduleTime = formatReminderScheduleTime(context, reminder);
+    final exactTimeStr = TimeOfDay.fromDateTime(
+      occurrence.scheduledTime,
+    ).format(context);
+    final now = DateTime.now();
+    final isToday =
+        occurrence.scheduledTime.day == now.day &&
+        occurrence.scheduledTime.month == now.month &&
+        occurrence.scheduledTime.year == now.year;
+    final isTomorrow =
+        occurrence.scheduledTime.day == now.add(const Duration(days: 1)).day &&
+        occurrence.scheduledTime.month ==
+            now.add(const Duration(days: 1)).month &&
+        occurrence.scheduledTime.year == now.add(const Duration(days: 1)).year;
+    final dayStr = isToday
+        ? l10n.scheduledToday
+        : reminderWeekdayLabel(context, occurrence.scheduledTime.weekday);
+    final scheduleTime = isTomorrow
+        ? l10n.tomorrowAtTime(exactTimeStr)
+        : l10n.scheduledAtTime(dayStr, exactTimeStr);
+
     final repeatSummary = formatReminderRepeatSummary(context, reminder);
     final scheduleSummary = formatReminderFullScheduleSummary(
       context,
       reminder,
     );
     final categoryLabel = _categoryLabel(context, category, l10n);
-    final noteText = reminder.note;
+    final noteText = getLocalizedReminderNote(
+      context,
+      reminder.descriptionKey,
+      reminder.note,
+    );
     final showNote = noteText != null && noteText.trim().isNotEmpty;
 
     return PremiumNoorCard(
@@ -135,7 +164,11 @@ class NextReminderFocusCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      reminder.title,
+                      getLocalizedReminderTitle(
+                        context,
+                        reminder.titleKey,
+                        reminder.title,
+                      ),
                       style: textTheme.titleMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.bold,
@@ -349,8 +382,6 @@ class _TimelineStrip extends StatelessWidget {
     );
   }
 }
-
-
 
 IconData iconFromKey(String? iconKey) {
   return switch (iconKey) {

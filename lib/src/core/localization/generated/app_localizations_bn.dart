@@ -672,7 +672,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get categoryName => 'ক্যাটাগরির নাম';
 
   @override
-  String get categoryNameRequired => 'ক্যাটাগরির নাম লিখুন';
+  String get categoryNameRequired => 'ক্যাটাগরির নাম আবশ্যক';
 
   @override
   String get defaultCategory => 'ডিফল্ট ক্যাটাগরি';
@@ -1540,6 +1540,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminder => 'রিমাইন্ডার';
+
+  @override
+  String get snoozeFiveMins => 'স্নুজ (৫ মিনিট)';
+
+  @override
+  String get snoozeTenMins => 'স্নুজ (১০ মিনিট)';
+
+  @override
+  String get dismissAlarm => 'অ্যালার্ম বন্ধ করুন';
+
+  @override
+  String get snoozeAction => 'স্নুজ';
+
+  @override
+  String get dismissAction => 'বন্ধ করুন';
 
   @override
   String get addReminder => 'রিমাইন্ডার যোগ করুন';
@@ -3063,6 +3078,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerForbiddenSunrise => 'সূর্যোদয়';
 
   @override
+  String get sunrise => 'সূর্যোদয়';
+
+  @override
+  String get sunset => 'সূর্যাস্ত';
+
+  @override
   String get prayerForbiddenZawal => 'জাওয়াল';
 
   @override
@@ -3302,4 +3323,418 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get statsAccordionReflection => 'প্রতিফলন ও লগ';
+
+  @override
+  String get exactAlarmPermissionTitle => 'নির্ভুল অ্যালার্ম বন্ধ আছে';
+
+  @override
+  String get exactAlarmPermissionSubtitle =>
+      'নামাজ ও আজকারের সঠিক সময়ে অ্যালার্ম পেতে সেটিংসে নির্ভুল অ্যালার্মের অনুমতি দিন।';
+
+  @override
+  String get exactAlarmPermissionGrant => 'নির্ভুল অ্যালার্ম চালু করুন';
+
+  @override
+  String get core_reminder_fajr => 'ফজর নামাজ';
+
+  @override
+  String get core_reminder_dhuhr => 'যোহর নামাজ';
+
+  @override
+  String get core_reminder_asr => 'আসর নামাজ';
+
+  @override
+  String get core_reminder_maghrib => 'মাগরিব নামাজ';
+
+  @override
+  String get core_reminder_isha => 'এশা নামাজ';
+
+  @override
+  String get core_reminder_morning_azkar => 'সকালের আজকার';
+
+  @override
+  String get core_reminder_evening_azkar => 'সন্ধ্যার জিকর';
+
+  @override
+  String get core_reminder_night_amal => 'রাতের আমল';
+
+  @override
+  String get jumuahPrepReminder => 'জুমু‘আর প্রস্তুতি';
+
+  @override
+  String get jumuahPrepReminderSubtitle => 'জুমু‘আর নামাজের প্রস্তুতি';
+
+  @override
+  String get jumuahPrepReminderNote =>
+      'গোসল করুন, পরিষ্কার পোশাক পরুন, আতর লাগান এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।';
+
+  @override
+  String get sleepReminder => 'ঘুমানোর প্রস্তুতি';
+
+  @override
+  String get sleepReminderSubtitle => 'শান্তিপূর্ণ ঘুমের প্রস্তুতি';
+
+  @override
+  String get sleepReminderNote =>
+      'সূরা আল-মুলক তিলাওয়াত করুন, অজু করুন এবং ঘুমের সুন্নাতগুলো পালন করুন।';
+
+  @override
+  String get streakRescueReminder => 'স্ট্রিক রক্ষা করুন';
+
+  @override
+  String get streakRescueReminderSubtitle =>
+      'প্রতিদিনের ট্র্যাকিং স্ট্রিক সচল রাখুন';
+
+  @override
+  String get streakRescueReminderNote =>
+      'আজকের নামাজ ও আমলগুলো রেকর্ড করে আপনার ধারাবাহিকতা বজায় রাখুন।';
+
+  @override
+  String get coreFilter => 'কোর';
+
+  @override
+  String get azkarFilter => 'আজকার';
+
+  @override
+  String get alarmFilter => 'অ্যালার্ম';
+
+  @override
+  String get coreReminders => 'কোর রিমাইন্ডার';
+
+  @override
+  String get coreBadge => 'কোর';
+
+  @override
+  String get jamaahReminders => 'জামাত রিমাইন্ডার';
+
+  @override
+  String get beforeJamaahOffset => 'রিমাইন্ডার অফসেট';
+
+  @override
+  String get deliveryMode => 'অ্যালার্টের ধরণ';
+
+  @override
+  String get todayOverride => 'আজকের পরিবর্তন';
+
+  @override
+  String get none => 'নেই';
+
+  @override
+  String get tahajjudWakeupPreset => 'তাহাজ্জুদ জাগরণ';
+
+  @override
+  String get tahajjudWakeupPresetSubtitle =>
+      'রাতের শেষ ভাগের নামাজের রিমাইন্ডার';
+
+  @override
+  String get tahajjudWakeupPresetNote =>
+      'ধীরে উঠুন, অজু করুন এবং ফজরের আগে তাহাজ্জুদের নামাজ আদায় করুন।';
+
+  @override
+  String get suhurReminderPreset => 'সেহরি রিমাইন্ডার';
+
+  @override
+  String get suhurReminderPresetSubtitle => 'সেহরি খাওয়ার রিমাইন্ডার';
+
+  @override
+  String get suhurReminderPresetNote =>
+      'বরকতময় সেহরি খেয়ে রোযার প্রস্তুতি নিন।';
+
+  @override
+  String get surahKahfFridayPreset => 'শুক্রবার সূরা আল-কাহফ';
+
+  @override
+  String get surahKahfFridayPresetSubtitle => 'শুক্রবারের তিলাওয়াত';
+
+  @override
+  String get surahKahfFridayPresetNote =>
+      'দুই জুমু‘আর মধ্যবর্তী সময়কে আলোকিত করতে জুমু‘আহ-তে সূরা আল-কাহফ তিলাওয়াত করুন।';
+
+  @override
+  String get jumuahPrepPreset => 'জুমু‘আর প্রস্তুতি';
+
+  @override
+  String get jumuahPrepPresetSubtitle => 'শুক্রবার জুমু‘আর নামাজের প্রস্তুতি';
+
+  @override
+  String get jumuahPrepPresetNote =>
+      'গোসল করুন, পরিষ্কার পোশাক পরিধান করুন এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।';
+
+  @override
+  String get sleepReminderFajrPreset => 'ফজরের জন্য ঘুম';
+
+  @override
+  String get sleepReminderFajrPresetSubtitle => 'ফজরে সহজে উঠতে আগে ঘুমান';
+
+  @override
+  String get sleepReminderFajrPresetNote =>
+      'ফজরের নামাজে সহজে জাগ্রত হতে এখন বিশ্রামের প্রস্তুতি নিন।';
+
+  @override
+  String get streakProtectionPreset => 'স্ট্রিক সুরক্ষা';
+
+  @override
+  String get streakProtectionPresetSubtitle => 'রাতের উদ্ধারকারী রিমাইন্ডার';
+
+  @override
+  String get streakProtectionPresetNote =>
+      'ঘুমানোর আগে আজকের নামাজ এবং আমলগুলো রেকর্ড করেছেন কিনা তা নিশ্চিত করুন।';
+
+  @override
+  String get accept => 'গ্রহণ করুন';
+
+  @override
+  String get dismiss => 'বাতিল করুন';
+
+  @override
+  String get remindLater => 'পরে মনে করান';
+
+  @override
+  String get suggestionMissedFajrTitle => 'ফজরের ধারাবাহিকতা রক্ষা করবেন?';
+
+  @override
+  String get suggestionMissedFajrDesc =>
+      'আপনি এই সপ্তাহে ৩ বার ফজর মিস করেছেন বা দেরি করেছেন। একটি ঘুম-পূর্ব সুন্নাহ রিমাইন্ডার আপনাকে ফজরে সহজে উঠতে সাহায্য করতে পারে।';
+
+  @override
+  String get suggestionLateCompletionTitle =>
+      'রিমাইন্ডারের সময় পরিবর্তন করবেন?';
+
+  @override
+  String get suggestionLateCompletionDesc =>
+      'আপনি সাধারণত এই অভ্যাসটি নির্ধারিত সময়ের পরে সম্পন্ন করেন। এটিকে আপনার বাস্তব দৈনন্দিন রীতির সাথে মিলাতে সময় পরিবর্তন করবেন?';
+
+  @override
+  String get suggestionBundlingTitle => 'নোটিফিকেশনের চাপ কমাবেন?';
+
+  @override
+  String get suggestionBundlingDesc =>
+      'আপনার ৩টি বা তার বেশি রিমাইন্ডার খুব কাছাকাছি সময়ে নির্ধারিত আছে। এগুলোকে একটি একক সময়ে একত্রিত করবেন?';
+
+  @override
+  String get suggestionLowProgressTitle => 'স্ট্রিক বজায় রাখবেন?';
+
+  @override
+  String get suggestionLowProgressDesc =>
+      'আজকে আপনার আমলের অগ্রগতি বেশ কম। স্ট্রিকটি সচল রাখতে একটি রাতের উদ্ধারকারী রিমাইন্ডার চালু করবেন?';
+
+  @override
+  String get suggestionFridayTitle => 'জুমু‘আর বরকতময় রুটিন';
+
+  @override
+  String get suggestionFridayDesc =>
+      'জুমু‘আহ এসে গেছে। আপনার রুটিনে সূরা আল-কাহফ এবং জুমু‘আর প্রস্তুতি রিমাইন্ডারগুলো যুক্ত করবেন?';
+
+  @override
+  String get suggestionRamadanTitle => 'রমাদান বরকত হাব';
+
+  @override
+  String get suggestionRamadanDesc =>
+      'রমাদান মোবারক! এই পবিত্র মাসে সঠিক সেহরি এলার্ট এবং ইফতারের সুন্নাহ রিমাইন্ডারগুলো সক্রিয় করবেন?';
+
+  @override
+  String get jamaahReminderHubTitle => 'জামাত রিমাইন্ডার হাব';
+
+  @override
+  String get jamaahReminderHubSubtitle =>
+      'জামাতের নামাজের জন্য ম্যানুয়াল সময় এবং অ্যালার্ম সেট আপ করুন।';
+
+  @override
+  String get regularJamaahTime => 'জামাতের নিয়মিত সময়';
+
+  @override
+  String get jamaahLabel => 'জামাত:';
+
+  @override
+  String get todayJamaahLabel => 'আজকের জামাত:';
+
+  @override
+  String get notSet => 'সেট নেই';
+
+  @override
+  String get minuteShort => 'মি.';
+
+  @override
+  String minutesBefore(int n) {
+    return '$n মি. আগে';
+  }
+
+  @override
+  String get silentNotification => 'নীরব নোটিফিকেশন';
+
+  @override
+  String get gentleBeep => 'মৃদু আওয়াজ';
+
+  @override
+  String get strongAlarm => 'তীব্র অ্যালার্ম';
+
+  @override
+  String jamaahReminderTitle(String prayerName) {
+    return '$prayerName জামাত';
+  }
+
+  @override
+  String get beforePrayerStart => 'নামাজের ওয়াক্ত শুরুর আগে';
+
+  @override
+  String get afterPrayerStart => 'নামাজের ওয়াক্ত শুরুর পরে';
+
+  @override
+  String get beforePrayerEnd => 'নামাজের ওয়াক্ত শেষের আগে';
+
+  @override
+  String get beforeJamaah => 'জামাতের আগে';
+
+  @override
+  String get afterJamaah => 'জামাতের পরে';
+
+  @override
+  String get silentLabel => 'নীরব';
+
+  @override
+  String get beepLabel => 'মৃদু';
+
+  @override
+  String get alarmLabel => 'অ্যালার্ম';
+
+  @override
+  String get silentDesc => 'শুধুমাত্র নোটিফিকেশন দেখাবে।';
+
+  @override
+  String get beepDesc => 'ছোট শব্দ এবং ভাইব্রেশন।';
+
+  @override
+  String get alarmDesc =>
+      'অনুমতি সাপেক্ষে অ্যালার্ম স্ক্রীন সহ শক্তিশালী অ্যালার্ট।';
+
+  @override
+  String get noorReminderHubTitle => 'নূর রিমাইন্ডার হাব';
+
+  @override
+  String get noorReminderHubSubtitle =>
+      'ব্যক্তিগতকৃত অ্যালার্মের সাথে আপনার দৈনন্দিন ইবাদত বজায় রাখুন';
+
+  @override
+  String get jamaahTimeNotConfigured =>
+      'এই রিমাইন্ডারটি প্রিভিউ করতে প্রথমে জামাতের নিয়মিত সময় সেট করুন।';
+
+  @override
+  String get alarmsPrecise => 'অ্যালার্ম নির্ভুল';
+
+  @override
+  String get alarmsInexact => 'অ্যালার্ম নির্ভুল নয়';
+
+  @override
+  String nextAtTime(String time) {
+    return 'পরবর্তী $time টায়';
+  }
+
+  @override
+  String tomorrowAtTime(String time) {
+    return 'আগামীকাল $time টায়';
+  }
+
+  @override
+  String get notScheduled => 'নির্ধারিত নয়';
+
+  @override
+  String get smartSuggestionsTitle => 'স্মার্ট পরামর্শ';
+
+  @override
+  String get suggestionDismissed => 'পরামর্শটি বাতিল করা হয়েছে';
+
+  @override
+  String get suggestionRemindLater => '২৪ ঘণ্টার জন্য স্থগিত করা হয়েছে';
+
+  @override
+  String get suggestionApplied => 'প্রিসেট সফলভাবে সক্রিয় করা হয়েছে';
+
+  @override
+  String get beforeStartLabel => 'শুরুর আগে';
+
+  @override
+  String get afterStartLabel => 'শুরুর পরে';
+
+  @override
+  String get beforeEndLabel => 'শেষের আগে';
+
+  @override
+  String get beforeJamaahLabel => 'জামাতের আগে';
+
+  @override
+  String get afterJamaahLabel => 'জামাতের পরে';
+
+  @override
+  String get reminderTitleHint => 'রিমাইন্ডারের শিরোনাম লিখুন';
+
+  @override
+  String get reminderTitleRequired => 'রিমাইন্ডারের শিরোনাম আবশ্যক';
+
+  @override
+  String get reminderNoteHint => 'বিস্তারিত বা নোট লিখুন';
+
+  @override
+  String get categoryNameHint => 'ক্যাটাগরির নাম লিখুন';
+
+  @override
+  String lateCompletionSuggestionDescription(String time) {
+    return 'আপনি সাধারণত এই রিমাইন্ডারটি দেরিতে সম্পন্ন করেন। এটিকে $time-এ নিয়ে গেলে সুবিধা হতে পারে।';
+  }
+
+  @override
+  String bundlingSuggestionDescription(String time) {
+    return 'আপনার খুব কাছাকাছি সময়ে ৩টি বা তার বেশি নোটিফিকেশন আছে। এগুলোকে $time-এ একত্রিত করবেন?';
+  }
+
+  @override
+  String get categoryExists =>
+      'এই নামের একটি ক্যাটাগরি ইতিমধ্যে বিদ্যমান রয়েছে।';
+
+  @override
+  String get selectIcon => 'আইকন নির্বাচন করুন';
+
+  @override
+  String get selectColorAccent => 'কালার অ্যাকসেন্ট নির্বাচন করুন';
+
+  @override
+  String get beforeWord => 'আগে';
+
+  @override
+  String get afterWord => 'পর';
+
+  @override
+  String minutesBeforeLabel(String offset, String label, String prayer) {
+    return '$offset মি. $prayer-এর $label';
+  }
+
+  @override
+  String minutesAfterLabel(String offset, String label, String prayer) {
+    return '$offset মি. $prayer-এর $label';
+  }
+
+  @override
+  String scheduledAtTime(String day, String time) {
+    return '$day • $time';
+  }
+
+  @override
+  String get shortMon => 'সোম';
+
+  @override
+  String get shortTue => 'মঙ্গল';
+
+  @override
+  String get shortWed => 'বুধ';
+
+  @override
+  String get shortThu => 'বৃহঃ';
+
+  @override
+  String get shortFri => 'শুক্র';
+
+  @override
+  String get shortSat => 'শনি';
+
+  @override
+  String get shortSun => 'রবি';
 }

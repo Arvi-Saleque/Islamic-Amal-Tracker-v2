@@ -11,6 +11,9 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     ReminderTone tone = ReminderTone.gentle,
     String? note,
     String? categoryId,
+    DeliveryMode? deliveryMode,
+    SnoozePolicy? snoozePolicy,
+    bool? vibrationEnabled,
   }) async {
     final now = DateTime.now();
     final existing = await getRuleForTarget(
@@ -33,9 +36,20 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
                 scheduleType: Value(scheduleType.value),
                 anchorPrayer: Value(anchorPrayer),
                 anchorOffset: Value(anchorOffset),
+                prayerName: Value(anchorPrayer),
+                offsetMinutes: Value(anchorOffset),
                 tone: Value(tone.value),
                 note: Value(note),
                 categoryId: Value(categoryId),
+                deliveryMode: deliveryMode != null
+                    ? Value(deliveryMode.value)
+                    : Value(DeliveryMode.gentleBeep.value),
+                snoozePolicy: snoozePolicy != null
+                    ? Value(snoozePolicy.value)
+                    : const Value.absent(),
+                vibrationEnabled: vibrationEnabled != null
+                    ? Value(vibrationEnabled)
+                    : const Value.absent(),
                 syncStatus: Value(SyncStatus.pendingCreate.value),
                 createdAt: now,
                 updatedAt: now,
@@ -58,12 +72,25 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             hour: const Value(null),
             minute: const Value(null),
             daysOfWeek: const Value(null),
+            fixedTimeMinutes: const Value(null),
+            repeatDays: const Value(null),
             anchorPrayer: Value(anchorPrayer),
             anchorOffset: Value(anchorOffset),
+            prayerName: Value(anchorPrayer),
+            offsetMinutes: Value(anchorOffset),
             tone: Value(tone.value),
             note: Value(note),
             categoryId: Value(categoryId),
             isEnabled: const Value(true),
+            deliveryMode: deliveryMode != null
+                ? Value(deliveryMode.value)
+                : const Value.absent(),
+            snoozePolicy: snoozePolicy != null
+                ? Value(snoozePolicy.value)
+                : const Value.absent(),
+            vibrationEnabled: vibrationEnabled != null
+                ? Value(vibrationEnabled)
+                : const Value.absent(),
             syncStatus: Value(SyncStatus.pendingUpdate.value),
             updatedAt: Value(now),
             deletedAt: const Value(null),

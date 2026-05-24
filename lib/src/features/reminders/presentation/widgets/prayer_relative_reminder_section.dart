@@ -6,6 +6,7 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
+import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_mode.dart';
 import 'reminder_prayer_offset_controls.dart';
@@ -40,19 +41,35 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
     final todayKey = DateTime(today.year, today.month, today.day);
     final todayTimes = ref.watch(prayerTimesProvider(todayKey));
 
+    final tomorrow = today.add(const Duration(days: 1));
+    final tomorrowKey = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+    final tomorrowTimes = ref.watch(prayerTimesProvider(tomorrowKey));
+
+    final jamaahSettingsAsync = ref.watch(jamaahSettingsProvider);
+
     final previewTime = todayTimes.whenOrNull(
       data: (result) => result == null
           ? null
           : _computePreviewTime(
               context,
               result.times,
+              tomorrowTimes.value?.times,
               anchorPrayer,
               offsetMinutes,
               mode,
+              jamaahSettingsAsync.value,
             ),
     );
     final timesLoaded = todayTimes.hasValue;
     final noLocation = timesLoaded && todayTimes.value == null;
+
+    final isJamaahMode =
+        mode == ReminderMode.beforeJamaah || mode == ReminderMode.afterJamaah;
+    final jamaahTimeMissing =
+        isJamaahMode &&
+        (jamaahSettingsAsync.value == null ||
+            jamaahSettingsAsync.value!.getEffectiveTime(today, anchorPrayer) ==
+                null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +118,14 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
+        ] else if (jamaahTimeMissing) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.jamaahTimeNotConfigured,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ],
     );
@@ -110,24 +135,50 @@ class PrayerRelativeReminderSection extends ConsumerWidget {
 String? _computePreviewTime(
   BuildContext context,
   DailyPrayerTimes times,
+  DailyPrayerTimes? tomorrowTimes,
   String anchorPrayer,
   int offsetMinutes,
   ReminderMode mode,
+  JamaahSettings? jamaahSettings,
 ) {
-  final prayerTime = switch (anchorPrayer) {
-    'fajr' => times.fajr,
-    'dhuhr' => times.dhuhr,
-    'asr' => times.asr,
-    'maghrib' => times.maghrib,
-    'isha' => times.isha,
-    _ => null,
-  };
-  if (prayerTime == null) return null;
+  TimeOfDay? baseTime;
 
-  final delta = mode == ReminderMode.beforePrayer
-      ? -offsetMinutes
-      : offsetMinutes;
-  int totalMinutes = prayerTime.hour * 60 + prayerTime.minute + delta;
+  final isJamaah =
+      mode == ReminderMode.beforeJamaah || mode == ReminderMode.afterJamaah;
+
+  if (isJamaah) {
+    if (jamaahSettings == null) return null;
+    baseTime = jamaahSettings.getEffectiveTime(DateTime.now(), anchorPrayer);
+  } else if (mode == ReminderMode.beforePrayerEnd) {
+    baseTime = switch (anchorPrayer) {
+      'fajr' => times.sunrise,
+      'dhuhr' => times.asr,
+      'asr' => times.maghrib,
+      'maghrib' => times.isha,
+      'isha' => tomorrowTimes?.fajr ?? times.fajr,
+      _ => null,
+    };
+  } else {
+    baseTime = switch (anchorPrayer) {
+      'fajr' => times.fajr,
+      'sunrise' => times.sunrise,
+      'dhuhr' => times.dhuhr,
+      'asr' => times.asr,
+      'maghrib' => times.maghrib,
+      'isha' => times.isha,
+      _ => null,
+    };
+  }
+
+  if (baseTime == null) return null;
+
+  final isBefore =
+      mode == ReminderMode.beforePrayerStart ||
+      mode == ReminderMode.beforePrayerEnd ||
+      mode == ReminderMode.beforeJamaah;
+
+  final delta = isBefore ? -offsetMinutes : offsetMinutes;
+  int totalMinutes = baseTime.hour * 60 + baseTime.minute + delta;
   totalMinutes = ((totalMinutes % 1440) + 1440) % 1440;
   final tod = TimeOfDay(hour: totalMinutes ~/ 60, minute: totalMinutes % 60);
   return tod.format(context);

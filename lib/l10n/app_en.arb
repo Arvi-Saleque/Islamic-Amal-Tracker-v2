@@ -641,6 +641,11 @@
   "repented": "Repented",
   "needsReflection": "Needs reflection",
   "reminder": "Reminder",
+  "snoozeFiveMins": "Snooze (5 mins)",
+  "snoozeTenMins": "Snooze (10 mins)",
+  "dismissAlarm": "Dismiss Alarm",
+  "snoozeAction": "Snooze",
+  "dismissAction": "Dismiss",
   "addReminder": "Add reminder",
   "editReminder": "Edit reminder",
   "removeReminder": "Remove reminder",
@@ -1637,6 +1642,8 @@
   "prayerWindowForbiddenZawal": "Forbidden Zawal",
   "prayerWindowForbiddenSunset": "Forbidden Sunset",
   "prayerForbiddenSunrise": "Sunrise",
+  "sunrise": "Sunrise",
+  "sunset": "Sunset",
   "prayerForbiddenZawal": "Zawal",
   "prayerForbiddenSunset": "Sunset",
   "prayerForbiddenTimesTitle": "FORBIDDEN TIMES",
@@ -1771,5 +1778,208 @@
   "statsAccordionReading": "Reading Progress",
   "@statsAccordionReading": {},
   "statsAccordionReflection": "Reflection & Logs",
-  "@statsAccordionReflection": {}
+  "@statsAccordionReflection": {},
+  "exactAlarmPermissionTitle": "Precise Alarms Disabled",
+  "exactAlarmPermissionSubtitle": "For perfectly timed prayer and azkar alerts, please allow exact alarms in settings.",
+  "exactAlarmPermissionGrant": "Allow Precise Alarms",
+  "core_reminder_fajr": "Fajr Prayer",
+  "core_reminder_dhuhr": "Dhuhr Prayer",
+  "core_reminder_asr": "Asr Prayer",
+  "core_reminder_maghrib": "Maghrib Prayer",
+  "core_reminder_isha": "Isha Prayer",
+  "core_reminder_morning_azkar": "Morning Azkar",
+  "core_reminder_evening_azkar": "Evening Dhikr",
+  "core_reminder_night_amal": "Night Amal",
+  "jumuahPrepReminder": "Jumu'ah Preparation",
+  "jumuahPrepReminderSubtitle": "Prepare for Friday prayer",
+  "jumuahPrepReminderNote": "Perform ghusl, wear clean clothes, apply attar, and walk early to the mosque.",
+  "sleepReminder": "Sleep Wind-down",
+  "sleepReminderSubtitle": "Prepare for restful sleep",
+  "sleepReminderNote": "Recite Surah Al-Mulk, make wudu, and follow the sleep sunnahs.",
+  "streakRescueReminder": "Streak Rescue",
+  "streakRescueReminderSubtitle": "Rescue your daily tracking streak",
+  "streakRescueReminderNote": "Log today's salah and routines to keep your comeback streak alive.",
+  "coreFilter": "Core",
+  "azkarFilter": "Azkar",
+  "alarmFilter": "Alarms",
+  "coreReminders": "Core Reminders",
+  "coreBadge": "Core",
+  "jamaahReminders": "Jama‘ah Reminders",
+  "beforeJamaahOffset": "Reminder offset",
+  "deliveryMode": "Alert style",
+  "todayOverride": "Today's Override",
+  "none": "None",
+  "tahajjudWakeupPreset": "Tahajjud Wake-up",
+  "tahajjudWakeupPresetSubtitle": "End of night wake-up call",
+  "tahajjudWakeupPresetNote": "Wake up gently, make wudu, and pray Tahajjud before Fajr.",
+  "suhurReminderPreset": "Suhur Reminder",
+  "suhurReminderPresetSubtitle": "Pre-dawn meal wake-up",
+  "suhurReminderPresetNote": "Eat Suhur to prepare for the fast with blessings.",
+  "surahKahfFridayPreset": "Surah Al-Kahf Friday",
+  "surahKahfFridayPresetSubtitle": "Friday recitation",
+  "surahKahfFridayPresetNote": "Read Surah Al-Kahf to illuminate your week from one Friday to the next.",
+  "jumuahPrepPreset": "Jumu'ah Prep",
+  "jumuahPrepPresetSubtitle": "Friday congregational prayer prep",
+  "jumuahPrepPresetNote": "Perform ghusl, wear clean clothes, and head early to the mosque.",
+  "sleepReminderFajrPreset": "Sleep for Fajr",
+  "sleepReminderFajrPresetSubtitle": "Wind down early for Fajr",
+  "sleepReminderFajrPresetNote": "Wind down now to wake up easily for Fajr prayer.",
+  "streakProtectionPreset": "Streak Protection",
+  "streakProtectionPresetSubtitle": "Night rescue checklist reminder",
+  "streakProtectionPresetNote": "Make sure to record today's salah and habits before sleeping.",
+  "accept": "Accept",
+  "dismiss": "Dismiss",
+  "remindLater": "Remind Later",
+  "suggestionMissedFajrTitle": "Restore Fajr Consistency?",
+  "suggestionMissedFajrDesc": "You missed or delayed Fajr 3 times this week. Setting a sleep wind-down reminder can help you wake up early.",
+  "suggestionLateCompletionTitle": "Optimize Reminder Time?",
+  "suggestionLateCompletionDesc": "You usually complete this habit later than scheduled. Move it to match your actual daily rhythm?",
+  "suggestionBundlingTitle": "Reduce Notification Fatigue?",
+  "suggestionBundlingDesc": "You have 3+ reminders scheduled close to each other. Group them together into a single slot for a calmer routine?",
+  "suggestionLowProgressTitle": "Protect Your Streak?",
+  "suggestionLowProgressDesc": "Your daily progress is lower than usual tonight. Let's set a night rescue reminder to save today's habits.",
+  "suggestionFridayTitle": "Blessed Friday Routine",
+  "suggestionFridayDesc": "Friday is here. Enable the Surah Al-Kahf and Jumu‘ah preparation reminders for your blessed routine?",
+  "suggestionRamadanTitle": "Ramadan Blessings Hub",
+  "suggestionRamadanDesc": "Ramadan Mubarak! Enable precise pre-dawn Suhur alerts and Iftar reflection reminders for this holy month?",
+  "jamaahReminderHubTitle": "Jama‘ah Reminders",
+  "jamaahReminderHubSubtitle": "Configure manual congregation times and custom alerts for jama‘ah.",
+  "regularJamaahTime": "Regular Jama‘ah Time",
+  "jamaahLabel": "Jama‘ah:",
+  "todayJamaahLabel": "Today:",
+  "notSet": "Not set",
+  "minuteShort": "min",
+  "minutesBefore": "{n} min before",
+  "@minutesBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "silentNotification": "Silent notification",
+  "gentleBeep": "Gentle beep",
+  "strongAlarm": "Strong alarm",
+  "jamaahReminderTitle": "{prayerName} Jama‘ah",
+  "@jamaahReminderTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "beforePrayerStart": "Before prayer start",
+  "afterPrayerStart": "After prayer start",
+  "beforePrayerEnd": "Before prayer end",
+  "beforeJamaah": "Before Jama‘ah",
+  "afterJamaah": "After Jama‘ah",
+  "silentLabel": "Silent",
+  "beepLabel": "Beep",
+  "alarmLabel": "Alarm",
+  "silentDesc": "Shows notification only.",
+  "beepDesc": "Short sound and vibration.",
+  "alarmDesc": "Stronger alert with alarm screen when permission allows.",
+  "noorReminderHubTitle": "Noor Reminder Hub",
+  "noorReminderHubSubtitle": "Sustain your daily worship with personalized alerts",
+  "jamaahTimeNotConfigured": "Configure regular Jama‘ah time first to preview this reminder.",
+  "alarmsPrecise": "Alarms Precise",
+  "alarmsInexact": "Alarms Inexact",
+  "nextAtTime": "Next at {time}",
+  "@nextAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAtTime": "Tomorrow at {time}",
+  "@tomorrowAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notScheduled": "Not scheduled",
+  "smartSuggestionsTitle": "Smart Suggestions",
+  "suggestionDismissed": "Suggestion dismissed",
+  "suggestionRemindLater": "Snoozed for 24h",
+  "suggestionApplied": "Preset enabled successfully",
+  "beforeStartLabel": "Before start",
+  "afterStartLabel": "After start",
+  "beforeEndLabel": "Before end",
+  "beforeJamaahLabel": "Before Jama‘ah",
+  "afterJamaahLabel": "After Jama‘ah",
+  "reminderTitleHint": "Enter reminder title",
+  "reminderTitleRequired": "Reminder title is required",
+  "reminderNoteHint": "Enter details or notes",
+  "categoryNameHint": "Enter category name",
+  "categoryNameRequired": "Category name is required",
+  "lateCompletionSuggestionDescription": "You usually complete this reminder late. Move scheduled time to {time} to match your natural routine?",
+  "@lateCompletionSuggestionDescription": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bundlingSuggestionDescription": "You have multiple reminders scheduled close to each other. Group them at {time} for a calmer flow?",
+  "@bundlingSuggestionDescription": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryExists": "A category with this name already exists.",
+  "selectIcon": "Select Icon",
+  "selectColorAccent": "Select Color Accent",
+  "beforeWord": "before",
+  "afterWord": "after",
+  "minutesBeforeLabel": "{offset} min {label} {prayer}",
+  "@minutesBeforeLabel": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAfterLabel": "{offset} min {label} {prayer}",
+  "@minutesAfterLabel": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledAtTime": "{day} at {time}",
+  "@scheduledAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortMon": "Mon",
+  "shortTue": "Tue",
+  "shortWed": "Wed",
+  "shortThu": "Thu",
+  "shortFri": "Fri",
+  "shortSat": "Sat",
+  "shortSun": "Sun"
 }

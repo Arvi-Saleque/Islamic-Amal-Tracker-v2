@@ -190,7 +190,9 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             ...reminderPresets.take(4).map((preset) {
-              final presetAccent = tokens.trackerAccentForToken(preset.colorToken);
+              final presetAccent = tokens.trackerAccentForToken(
+                preset.colorToken,
+              );
               final icon = _iconFromKey(preset.iconKey);
               final title = _getLocalizedTitle(l10n, preset.titleKey);
               final hint = formatPresetScheduleSummaryFromPreset(
@@ -263,8 +265,6 @@ class ReminderLaunchpadEmptyState extends StatelessWidget {
       ),
     );
   }
-
-
 
   IconData _iconFromKey(String? iconKey) {
     return switch (iconKey) {

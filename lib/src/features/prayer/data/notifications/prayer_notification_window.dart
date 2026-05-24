@@ -8,6 +8,9 @@ Future<void> _scheduleWindow(
   required DateTime from,
   required List<ReminderRule> prayerRelativeRules,
 }) async {
+  final jamaahRepo = JamaahSettingsRepository(database: scheduler._database);
+  final jamaahSettings = await jamaahRepo.getJamaahSettings();
+
   for (var i = 0; i < _kWindowDays; i++) {
     final date = from.add(Duration(days: i));
     try {
@@ -15,9 +18,25 @@ Future<void> _scheduleWindow(
         date: date,
         settings: settings,
       );
-      await _scheduleDayDefault(scheduler._plugin, times, date);
+
+      // Best effort tomorrow times for before_prayer_end calculation
+      DailyPrayerTimes? tomorrowTimes;
+      try {
+        tomorrowTimes = await scheduler._service.fetchPrayerTimes(
+          date: date.add(const Duration(days: 1)),
+          settings: settings,
+        );
+      } catch (_) {}
+
       for (final rule in prayerRelativeRules) {
-        await _scheduleDayRule(scheduler._plugin, rule, times, date);
+        await _scheduleDayRule(
+          scheduler,
+          rule,
+          times,
+          tomorrowTimes,
+          jamaahSettings,
+          date,
+        );
       }
     } catch (_) {
       // Best-effort — continue even if one day fails
@@ -33,11 +52,14 @@ Future<void> _cancelWindow(
   for (var i = 0; i < _kWindowDays; i++) {
     final date = windowStart.add(Duration(days: i));
     final dateStr = prayerNotifDateStr(date);
+
+    // Legacy default notification cancellation (for users upgrading to smart reminders)
     for (final prayer in _defaultPrayerOffsets.keys) {
       await plugin.cancel(id: _defaultPrayerNotificationId(prayer, dateStr));
     }
     await plugin.cancel(id: _dhikrNotificationId('morning', dateStr));
     await plugin.cancel(id: _dhikrNotificationId('evening', dateStr));
+
     for (final rule in rules) {
       await plugin.cancel(
         id: prayerRelativeRuleNotificationId(rule.id, dateStr),
@@ -46,146 +68,115 @@ Future<void> _cancelWindow(
   }
 }
 
-Future<void> _scheduleDayDefault(
+Future<bool> _checkExactAlarmPermission(
   FlutterLocalNotificationsPlugin plugin,
-  DailyPrayerTimes times,
-  DateTime date,
 ) async {
-  final dateStr = prayerNotifDateStr(date);
-  final now = tz.TZDateTime.now(tz.local);
-
-  for (final entry in _defaultPrayerOffsets.entries) {
-    final prayer = entry.key;
-    final offsetMin = entry.value;
-    final prayerTime = _prayerTimeForName(prayer, times)!;
-    final notifyTime = _tzDateTimeForDay(
-      date,
-      prayerTime.hour,
-      prayerTime.minute,
-      offsetMinutes: offsetMin,
-    );
-    if (!notifyTime.isAfter(now)) continue;
-
-    final label = prayerLabel(prayer);
-    await plugin.zonedSchedule(
-      id: _defaultPrayerNotificationId(prayer, dateStr),
-      title: label,
-      body: offsetMin > 0 ? '$offsetMin min since $label' : '$label time',
-      scheduledDate: notifyTime,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _prayerChannelId,
-          _prayerChannelName,
-          channelDescription: _prayerChannelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: 'prayer:$prayer:$dateStr',
-    );
+  final androidPlugin = plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+  if (androidPlugin != null) {
+    final enabled = await androidPlugin.canScheduleExactNotifications();
+    return enabled ?? false;
   }
+  return true;
+}
 
-  // Morning dhikr (Fajr + 30 min)
-  final morningTime = _tzDateTimeForDay(
-    date,
-    times.fajr.hour,
-    times.fajr.minute,
-    offsetMinutes: 30,
-  );
-  if (morningTime.isAfter(now)) {
-    await plugin.zonedSchedule(
-      id: _dhikrNotificationId('morning', dateStr),
-      title: 'Morning dhikr',
-      body: 'Time for your morning azkar',
-      scheduledDate: morningTime,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _dhikrChannelId,
-          _dhikrChannelName,
-          channelDescription: _dhikrChannelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: 'dhikr:morning:$dateStr',
-    );
-  }
+Future<AppLocalizations> _loadL10n(AppDatabase db) async {
+  final setting = await (db.select(
+    db.appSettings,
+  )..where((s) => s.key.equals('app.locale'))).getSingleOrNull();
+  final langCode = setting?.value ?? 'bn';
+  return await AppLocalizations.delegate.load(Locale(langCode));
+}
 
-  // Evening dhikr (Maghrib + 30 min)
-  final eveningTime = _tzDateTimeForDay(
-    date,
-    times.maghrib.hour,
-    times.maghrib.minute,
-    offsetMinutes: 30,
-  );
-  if (eveningTime.isAfter(now)) {
-    await plugin.zonedSchedule(
-      id: _dhikrNotificationId('evening', dateStr),
-      title: 'Evening dhikr',
-      body: 'Time for your evening azkar',
-      scheduledDate: eveningTime,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _dhikrChannelId,
-          _dhikrChannelName,
-          channelDescription: _dhikrChannelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: 'dhikr:evening:$dateStr',
-    );
-  }
+Future<(String, String)> _resolveTitleAndBody(
+  AppDatabase db,
+  ReminderRule rule,
+  AppLocalizations l10n,
+) async {
+  final service = ReminderNotificationService(database: db);
+  return await service.resolveTitleAndBody(rule);
 }
 
 Future<void> _scheduleDayRule(
-  FlutterLocalNotificationsPlugin plugin,
+  PrayerNotificationScheduler scheduler,
   ReminderRule rule,
   DailyPrayerTimes times,
+  DailyPrayerTimes? tomorrowTimes,
+  JamaahSettings jamaahSettings,
   DateTime date,
 ) async {
-  final anchor = rule.anchorPrayer;
-  final offset = rule.anchorOffset;
+  final anchor = rule.prayerName ?? rule.anchorPrayer;
+  final offset = rule.offsetMinutes ?? rule.anchorOffset;
   if (anchor == null || offset == null || !rule.isEnabled) return;
-
-  final prayerTime = _prayerTimeForName(anchor, times);
-  if (prayerTime == null) return;
 
   final scheduleType = ReminderScheduleType.values.firstWhere(
     (t) => t.value == rule.scheduleType,
     orElse: () => ReminderScheduleType.afterPrayer,
   );
 
-  final minutesDelta = scheduleType == ReminderScheduleType.beforePrayer
-      ? -offset
-      : offset;
+  TimeOfDay? anchorTime;
+  if (scheduleType == ReminderScheduleType.beforeJamaah ||
+      scheduleType == ReminderScheduleType.afterJamaah ||
+      rule.scheduleType == 'before_jamaah' ||
+      rule.scheduleType == 'after_jamaah') {
+    anchorTime = _jamaahTimeForName(anchor, date, jamaahSettings);
+  } else if (scheduleType == ReminderScheduleType.beforePrayerEnd ||
+      rule.scheduleType == 'before_prayer_end') {
+    anchorTime = _prayerEndTimeForName(anchor, times, tomorrowTimes);
+  } else {
+    anchorTime = _prayerTimeForName(anchor, times);
+  }
+
+  if (anchorTime == null) return;
+
+  final minutesDelta = switch (scheduleType) {
+    ReminderScheduleType.beforePrayer => -offset,
+    ReminderScheduleType.beforePrayerStart => -offset,
+    ReminderScheduleType.beforePrayerEnd => -offset,
+    ReminderScheduleType.beforeJamaah => -offset,
+    ReminderScheduleType.afterPrayer => offset,
+    ReminderScheduleType.afterPrayerStart => offset,
+    ReminderScheduleType.afterJamaah => offset,
+    _ => offset, // Fallback
+  };
 
   final notifyTime = _tzDateTimeForDay(
     date,
-    prayerTime.hour,
-    prayerTime.minute,
+    anchorTime.hour,
+    anchorTime.minute,
     offsetMinutes: minutesDelta,
   );
   if (!notifyTime.isAfter(tz.TZDateTime.now(tz.local))) return;
 
-  await plugin.zonedSchedule(
+  final hasExact = await _checkExactAlarmPermission(scheduler._plugin);
+  final mode = hasExact
+      ? AndroidScheduleMode.exactAllowWhileIdle
+      : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  final l10n = await _loadL10n(scheduler._database);
+  final resolved = await _resolveTitleAndBody(scheduler._database, rule, l10n);
+  final titleText = resolved.$1;
+  final bodyText = resolved.$2;
+
+  final service = ReminderNotificationService(database: scheduler._database);
+  final details = service.detailsForMode(
+    deliveryMode: rule.deliveryMode,
+    targetType: rule.targetType,
+    targetId: rule.targetId,
+    scheduleType: rule.scheduleType,
+    categoryId: rule.categoryId,
+    l10n: l10n,
+  );
+
+  await scheduler._plugin.zonedSchedule(
     id: prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date)),
-    title: 'Reminder',
-    body: rule.title,
+    title: titleText,
+    body: bodyText,
     scheduledDate: notifyTime,
-    notificationDetails: const NotificationDetails(
-      android: AndroidNotificationDetails(
-        _prayerChannelId,
-        _prayerChannelName,
-        channelDescription: _prayerChannelDesc,
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
-    ),
-    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+    notificationDetails: NotificationDetails(android: details),
+    androidScheduleMode: mode,
     payload: 'reminder:${rule.id}:${rule.targetType}:${rule.targetId}',
   );
 }

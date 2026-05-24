@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
+import '../providers/reminders_providers.dart';
 import 'reminder_schedule_helpers.dart';
 
 class ReminderHeroPanel extends StatelessWidget {
@@ -11,6 +11,7 @@ class ReminderHeroPanel extends StatelessWidget {
     required this.activeCount,
     required this.todayCount,
     required this.notificationsEnabled,
+    required this.hasExactAlarm,
     required this.onNewReminder,
     required this.onQuickPresets,
     this.nextReminder,
@@ -20,7 +21,8 @@ class ReminderHeroPanel extends StatelessWidget {
   final int activeCount;
   final int todayCount;
   final bool notificationsEnabled;
-  final ReminderRule? nextReminder;
+  final bool hasExactAlarm;
+  final ReminderOccurrence? nextReminder;
   final VoidCallback onNewReminder;
   final VoidCallback onQuickPresets;
 
@@ -100,6 +102,17 @@ class ReminderHeroPanel extends StatelessWidget {
                               ? tokens.successColor
                               : tokens.dangerColor,
                         ),
+                        _StatusPill(
+                          icon: hasExactAlarm
+                              ? Icons.alarm_on_rounded
+                              : Icons.alarm_off_rounded,
+                          label: hasExactAlarm
+                              ? l10n.alarmsPrecise
+                              : l10n.alarmsInexact,
+                          accent: hasExactAlarm
+                              ? tokens.successColor
+                              : tokens.warningColor,
+                        ),
                       ],
                     ),
                   ],
@@ -129,7 +142,7 @@ class ReminderHeroPanel extends StatelessWidget {
           ),
           if (nextReminder != null) ...[
             const SizedBox(height: AppSpacing.lg),
-            _NextMiniPreview(reminder: nextReminder!, accent: accent),
+            _NextMiniPreview(occurrence: nextReminder!, accent: accent),
           ],
           const SizedBox(height: AppSpacing.xl),
           Row(
@@ -221,16 +234,20 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _NextMiniPreview extends StatelessWidget {
-  const _NextMiniPreview({required this.reminder, required this.accent});
+  const _NextMiniPreview({required this.occurrence, required this.accent});
 
-  final ReminderRule reminder;
+  final ReminderOccurrence occurrence;
   final Color accent;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final schedule = formatReminderFullScheduleSummary(context, reminder);
+    final reminder = occurrence.rule;
+    final exactTimeStr = TimeOfDay.fromDateTime(
+      occurrence.scheduledTime,
+    ).format(context);
+    final schedule = l10n.nextAtTime(exactTimeStr);
 
     return Container(
       width: double.infinity,
@@ -295,7 +312,11 @@ class _NextMiniPreview extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          reminder.title,
+                          getLocalizedReminderTitle(
+                            context,
+                            reminder.titleKey,
+                            reminder.title,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

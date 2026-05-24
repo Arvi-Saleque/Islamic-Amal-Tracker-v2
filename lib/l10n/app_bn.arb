@@ -641,6 +641,11 @@
   "repented": "তাওবা করেছেন",
   "needsReflection": "ভাবনার প্রয়োজন",
   "reminder": "রিমাইন্ডার",
+  "snoozeFiveMins": "স্নুজ (৫ মিনিট)",
+  "snoozeTenMins": "স্নুজ (১০ মিনিট)",
+  "dismissAlarm": "অ্যালার্ম বন্ধ করুন",
+  "snoozeAction": "স্নুজ",
+  "dismissAction": "বন্ধ করুন",
   "addReminder": "রিমাইন্ডার যোগ করুন",
   "editReminder": "রিমাইন্ডার সম্পাদনা করুন",
   "removeReminder": "রিমাইন্ডার সরান",
@@ -1710,6 +1715,8 @@
   "prayerWindowForbiddenZawal": "নিষিদ্ধ জাওয়াল",
   "prayerWindowForbiddenSunset": "নিষিদ্ধ সূর্যাস্ত",
   "prayerForbiddenSunrise": "সূর্যোদয়",
+  "sunrise": "সূর্যোদয়",
+  "sunset": "সূর্যাস্ত",
   "prayerForbiddenZawal": "জাওয়াল",
   "prayerForbiddenSunset": "সূর্যাস্ত",
   "prayerForbiddenTimesTitle": "নিষিদ্ধ সময়",
@@ -1754,5 +1761,208 @@
   "statsAccordionAmal": "আমলের বিস্তারিত",
   "statsAccordionDhikr": "যিকির ও ইস্তিগফার",
   "statsAccordionReading": "পড়ার অগ্রগতি",
-  "statsAccordionReflection": "প্রতিফলন ও লগ"
+  "statsAccordionReflection": "প্রতিফলন ও লগ",
+  "exactAlarmPermissionTitle": "নির্ভুল অ্যালার্ম বন্ধ আছে",
+  "exactAlarmPermissionSubtitle": "নামাজ ও আজকারের সঠিক সময়ে অ্যালার্ম পেতে সেটিংসে নির্ভুল অ্যালার্মের অনুমতি দিন।",
+  "exactAlarmPermissionGrant": "নির্ভুল অ্যালার্ম চালু করুন",
+  "core_reminder_fajr": "ফজর নামাজ",
+  "core_reminder_dhuhr": "যোহর নামাজ",
+  "core_reminder_asr": "আসর নামাজ",
+  "core_reminder_maghrib": "মাগরিব নামাজ",
+  "core_reminder_isha": "এশা নামাজ",
+  "core_reminder_morning_azkar": "সকালের আজকার",
+  "core_reminder_evening_azkar": "সন্ধ্যার জিকর",
+  "core_reminder_night_amal": "রাতের আমল",
+  "jumuahPrepReminder": "জুমু‘আর প্রস্তুতি",
+  "jumuahPrepReminderSubtitle": "জুমু‘আর নামাজের প্রস্তুতি",
+  "jumuahPrepReminderNote": "গোসল করুন, পরিষ্কার পোশাক পরুন, আতর লাগান এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।",
+  "sleepReminder": "ঘুমানোর প্রস্তুতি",
+  "sleepReminderSubtitle": "শান্তিপূর্ণ ঘুমের প্রস্তুতি",
+  "sleepReminderNote": "সূরা আল-মুলক তিলাওয়াত করুন, অজু করুন এবং ঘুমের সুন্নাতগুলো পালন করুন।",
+  "streakRescueReminder": "স্ট্রিক রক্ষা করুন",
+  "streakRescueReminderSubtitle": "প্রতিদিনের ট্র্যাকিং স্ট্রিক সচল রাখুন",
+  "streakRescueReminderNote": "আজকের নামাজ ও আমলগুলো রেকর্ড করে আপনার ধারাবাহিকতা বজায় রাখুন।",
+  "coreFilter": "কোর",
+  "azkarFilter": "আজকার",
+  "alarmFilter": "অ্যালার্ম",
+  "coreReminders": "কোর রিমাইন্ডার",
+  "coreBadge": "কোর",
+  "jamaahReminders": "জামাত রিমাইন্ডার",
+  "beforeJamaahOffset": "রিমাইন্ডার অফসেট",
+  "deliveryMode": "অ্যালার্টের ধরণ",
+  "todayOverride": "আজকের পরিবর্তন",
+  "none": "নেই",
+  "tahajjudWakeupPreset": "তাহাজ্জুদ জাগরণ",
+  "tahajjudWakeupPresetSubtitle": "রাতের শেষ ভাগের নামাজের রিমাইন্ডার",
+  "tahajjudWakeupPresetNote": "ধীরে উঠুন, অজু করুন এবং ফজরের আগে তাহাজ্জুদের নামাজ আদায় করুন।",
+  "suhurReminderPreset": "সেহরি রিমাইন্ডার",
+  "suhurReminderPresetSubtitle": "সেহরি খাওয়ার রিমাইন্ডার",
+  "suhurReminderPresetNote": "বরকতময় সেহরি খেয়ে রোযার প্রস্তুতি নিন।",
+  "surahKahfFridayPreset": "শুক্রবার সূরা আল-কাহফ",
+  "surahKahfFridayPresetSubtitle": "শুক্রবারের তিলাওয়াত",
+  "surahKahfFridayPresetNote": "দুই জুমু‘আর মধ্যবর্তী সময়কে আলোকিত করতে জুমু‘আহ-তে সূরা আল-কাহফ তিলাওয়াত করুন।",
+  "jumuahPrepPreset": "জুমু‘আর প্রস্তুতি",
+  "jumuahPrepPresetSubtitle": "শুক্রবার জুমু‘আর নামাজের প্রস্তুতি",
+  "jumuahPrepPresetNote": "গোসল করুন, পরিষ্কার পোশাক পরিধান করুন এবং আগেভাগে মসজিদের উদ্দেশ্যে রওনা হোন।",
+  "sleepReminderFajrPreset": "ফজরের জন্য ঘুম",
+  "sleepReminderFajrPresetSubtitle": "ফজরে সহজে উঠতে আগে ঘুমান",
+  "sleepReminderFajrPresetNote": "ফজরের নামাজে সহজে জাগ্রত হতে এখন বিশ্রামের প্রস্তুতি নিন।",
+  "streakProtectionPreset": "স্ট্রিক সুরক্ষা",
+  "streakProtectionPresetSubtitle": "রাতের উদ্ধারকারী রিমাইন্ডার",
+  "streakProtectionPresetNote": "ঘুমানোর আগে আজকের নামাজ এবং আমলগুলো রেকর্ড করেছেন কিনা তা নিশ্চিত করুন।",
+  "accept": "গ্রহণ করুন",
+  "dismiss": "বাতিল করুন",
+  "remindLater": "পরে মনে করান",
+  "suggestionMissedFajrTitle": "ফজরের ধারাবাহিকতা রক্ষা করবেন?",
+  "suggestionMissedFajrDesc": "আপনি এই সপ্তাহে ৩ বার ফজর মিস করেছেন বা দেরি করেছেন। একটি ঘুম-পূর্ব সুন্নাহ রিমাইন্ডার আপনাকে ফজরে সহজে উঠতে সাহায্য করতে পারে।",
+  "suggestionLateCompletionTitle": "রিমাইন্ডারের সময় পরিবর্তন করবেন?",
+  "suggestionLateCompletionDesc": "আপনি সাধারণত এই অভ্যাসটি নির্ধারিত সময়ের পরে সম্পন্ন করেন। এটিকে আপনার বাস্তব দৈনন্দিন রীতির সাথে মিলাতে সময় পরিবর্তন করবেন?",
+  "suggestionBundlingTitle": "নোটিফিকেশনের চাপ কমাবেন?",
+  "suggestionBundlingDesc": "আপনার ৩টি বা তার বেশি রিমাইন্ডার খুব কাছাকাছি সময়ে নির্ধারিত আছে। এগুলোকে একটি একক সময়ে একত্রিত করবেন?",
+  "suggestionLowProgressTitle": "স্ট্রিক বজায় রাখবেন?",
+  "suggestionLowProgressDesc": "আজকে আপনার আমলের অগ্রগতি বেশ কম। স্ট্রিকটি সচল রাখতে একটি রাতের উদ্ধারকারী রিমাইন্ডার চালু করবেন?",
+  "suggestionFridayTitle": "জুমু‘আর বরকতময় রুটিন",
+  "suggestionFridayDesc": "জুমু‘আহ এসে গেছে। আপনার রুটিনে সূরা আল-কাহফ এবং জুমু‘আর প্রস্তুতি রিমাইন্ডারগুলো যুক্ত করবেন?",
+  "suggestionRamadanTitle": "রমাদান বরকত হাব",
+  "suggestionRamadanDesc": "রমাদান মোবারক! এই পবিত্র মাসে সঠিক সেহরি এলার্ট এবং ইফতারের সুন্নাহ রিমাইন্ডারগুলো সক্রিয় করবেন?",
+  "jamaahReminderHubTitle": "জামাত রিমাইন্ডার হাব",
+  "jamaahReminderHubSubtitle": "জামাতের নামাজের জন্য ম্যানুয়াল সময় এবং অ্যালার্ম সেট আপ করুন।",
+  "regularJamaahTime": "জামাতের নিয়মিত সময়",
+  "jamaahLabel": "জামাত:",
+  "todayJamaahLabel": "আজকের জামাত:",
+  "notSet": "সেট নেই",
+  "minuteShort": "মি.",
+  "minutesBefore": "{n} মি. আগে",
+  "@minutesBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "silentNotification": "নীরব নোটিফিকেশন",
+  "gentleBeep": "মৃদু আওয়াজ",
+  "strongAlarm": "তীব্র অ্যালার্ম",
+  "jamaahReminderTitle": "{prayerName} জামাত",
+  "@jamaahReminderTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "beforePrayerStart": "নামাজের ওয়াক্ত শুরুর আগে",
+  "afterPrayerStart": "নামাজের ওয়াক্ত শুরুর পরে",
+  "beforePrayerEnd": "নামাজের ওয়াক্ত শেষের আগে",
+  "beforeJamaah": "জামাতের আগে",
+  "afterJamaah": "জামাতের পরে",
+  "silentLabel": "নীরব",
+  "beepLabel": "মৃদু",
+  "alarmLabel": "অ্যালার্ম",
+  "silentDesc": "শুধুমাত্র নোটিফিকেশন দেখাবে।",
+  "beepDesc": "ছোট শব্দ এবং ভাইব্রেশন।",
+  "alarmDesc": "অনুমতি সাপেক্ষে অ্যালার্ম স্ক্রীন সহ শক্তিশালী অ্যালার্ট।",
+  "noorReminderHubTitle": "নূর রিমাইন্ডার হাব",
+  "noorReminderHubSubtitle": "ব্যক্তিগতকৃত অ্যালার্মের সাথে আপনার দৈনন্দিন ইবাদত বজায় রাখুন",
+  "jamaahTimeNotConfigured": "এই রিমাইন্ডারটি প্রিভিউ করতে প্রথমে জামাতের নিয়মিত সময় সেট করুন।",
+  "alarmsPrecise": "অ্যালার্ম নির্ভুল",
+  "alarmsInexact": "অ্যালার্ম নির্ভুল নয়",
+  "nextAtTime": "পরবর্তী {time} টায়",
+  "@nextAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAtTime": "আগামীকাল {time} টায়",
+  "@tomorrowAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notScheduled": "নির্ধারিত নয়",
+  "smartSuggestionsTitle": "স্মার্ট পরামর্শ",
+  "suggestionDismissed": "পরামর্শটি বাতিল করা হয়েছে",
+  "suggestionRemindLater": "২৪ ঘণ্টার জন্য স্থগিত করা হয়েছে",
+  "suggestionApplied": "প্রিসেট সফলভাবে সক্রিয় করা হয়েছে",
+  "beforeStartLabel": "শুরুর আগে",
+  "afterStartLabel": "শুরুর পরে",
+  "beforeEndLabel": "শেষের আগে",
+  "beforeJamaahLabel": "জামাতের আগে",
+  "afterJamaahLabel": "জামাতের পরে",
+  "reminderTitleHint": "রিমাইন্ডারের শিরোনাম লিখুন",
+  "reminderTitleRequired": "রিমাইন্ডারের শিরোনাম আবশ্যক",
+  "reminderNoteHint": "বিস্তারিত বা নোট লিখুন",
+  "categoryNameHint": "ক্যাটাগরির নাম লিখুন",
+  "categoryNameRequired": "ক্যাটাগরির নাম আবশ্যক",
+  "lateCompletionSuggestionDescription": "আপনি সাধারণত এই রিমাইন্ডারটি দেরিতে সম্পন্ন করেন। এটিকে {time}-এ নিয়ে গেলে সুবিধা হতে পারে।",
+  "@lateCompletionSuggestionDescription": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bundlingSuggestionDescription": "আপনার খুব কাছাকাছি সময়ে ৩টি বা তার বেশি নোটিফিকেশন আছে। এগুলোকে {time}-এ একত্রিত করবেন?",
+  "@bundlingSuggestionDescription": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryExists": "এই নামের একটি ক্যাটাগরি ইতিমধ্যে বিদ্যমান রয়েছে।",
+  "selectIcon": "আইকন নির্বাচন করুন",
+  "selectColorAccent": "কালার অ্যাকসেন্ট নির্বাচন করুন",
+  "beforeWord": "আগে",
+  "afterWord": "পর",
+  "minutesBeforeLabel": "{offset} মি. {prayer}-এর {label}",
+  "@minutesBeforeLabel": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesAfterLabel": "{offset} মি. {prayer}-এর {label}",
+  "@minutesAfterLabel": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledAtTime": "{day} • {time}",
+  "@scheduledAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shortMon": "সোম",
+  "shortTue": "মঙ্গল",
+  "shortWed": "বুধ",
+  "shortThu": "বৃহঃ",
+  "shortFri": "শুক্র",
+  "shortSat": "শনি",
+  "shortSun": "রবি"
 }

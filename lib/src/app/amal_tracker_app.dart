@@ -7,7 +7,8 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
-import '../features/prayer/data/prayer_notification_scheduler.dart';
+import '../features/reminders/presentation/alarm_ring_screen.dart';
+import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/stats/data/stats_repository_provider.dart';
 import 'app_router.dart';
 
@@ -20,9 +21,8 @@ class AmalTrackerApp extends ConsumerWidget {
     final selectedLocale = ref.watch(localeControllerProvider);
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
 
-    // Trigger rolling-window prayer notification scheduling on app start.
-    // Uses watch so it re-runs if prayer settings change during the session.
-    ref.watch(prayerWindowScheduleProvider);
+    // Trigger rolling-window prayer notification scheduling and core reminders verification on app start.
+    ref.watch(reminderStartupProvider);
     ref.watch(statsSnapshotBackfillProvider);
 
     return onboardingCompleted.when(
@@ -37,6 +37,15 @@ class AmalTrackerApp extends ConsumerWidget {
           locale: selectedLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) {
+            final tokens = Theme.of(context).extension<AppThemeTokens>()!;
+            return Stack(
+              children: [
+                child ?? const SizedBox.shrink(),
+                ActiveAlarmOverlayWatcher(accentColor: tokens.primaryAccent),
+              ],
+            );
+          },
         );
       },
       error: (error, _) => MaterialApp(

@@ -5,30 +5,52 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../data/reminder_repository.dart';
 import '../providers/reminders_providers.dart';
 
 class ReminderFilterRail extends ConsumerWidget {
   const ReminderFilterRail({super.key});
 
   int _countForFilter(List<ReminderRule> rules, RemindersFilter filter) {
-    final today = DateTime.now().weekday;
     return rules.where((rule) {
+      if (!rule.isEnabled || rule.deletedAt != null) return false;
       switch (filter) {
         case RemindersFilter.all:
           return true;
-        case RemindersFilter.tracker:
-          return rule.targetType == ReminderTargetType.trackerItem.value;
+        case RemindersFilter.core:
+          return rule.isCore;
         case RemindersFilter.prayer:
-          return rule.targetType == ReminderTargetType.prayer.value;
+          return rule.targetType == ReminderTargetType.prayer.value ||
+              rule.scheduleType == ReminderScheduleType.beforePrayer.value ||
+              rule.scheduleType == ReminderScheduleType.afterPrayer.value ||
+              rule.scheduleType ==
+                  ReminderScheduleType.beforePrayerStart.value ||
+              rule.scheduleType ==
+                  ReminderScheduleType.afterPrayerStart.value ||
+              rule.scheduleType == ReminderScheduleType.beforePrayerEnd.value ||
+              rule.scheduleType == ReminderScheduleType.beforeJamaah.value ||
+              rule.scheduleType == ReminderScheduleType.afterJamaah.value;
+        case RemindersFilter.azkar:
+          final title = rule.title.toLowerCase();
+          final titleKey = rule.titleKey ?? '';
+          return titleKey == 'morningAzkarReminder' ||
+              titleKey == 'eveningAzkarReminder' ||
+              titleKey == 'core_reminder_morning_azkar' ||
+              titleKey == 'core_reminder_evening_azkar' ||
+              title.contains('azkar') ||
+              title.contains('dhikr') ||
+              title.contains('জিকর') ||
+              title.contains('আজকার');
+        case RemindersFilter.amal:
+          return rule.targetType == ReminderTargetType.trackerItem.value;
         case RemindersFilter.dua:
-          return rule.targetType == ReminderTargetType.duaEntry.value;
+          return rule.targetType == ReminderTargetType.duaEntry.value ||
+              rule.title.toLowerCase().contains('dua') ||
+              rule.title.contains('দোয়া') ||
+              rule.title.contains('দুয়া');
         case RemindersFilter.custom:
           return rule.targetType == ReminderTargetType.custom.value;
-        case RemindersFilter.today:
-          return rule.daysOfWeek == null ||
-              rule.daysOfWeek!.isEmpty ||
-              decodeReminderDaysOfWeek(rule.daysOfWeek).contains(today);
+        case RemindersFilter.alarm:
+          return rule.deliveryMode == DeliveryMode.strongAlarm.value;
       }
     }).length;
   }
@@ -48,14 +70,26 @@ class ReminderFilterRail extends ConsumerWidget {
         icon: Icons.all_inclusive_rounded,
       ),
       (
+        label: l10n.coreFilter,
+        filter: RemindersFilter.core,
+        accent: tokens.primaryAccent,
+        icon: Icons.verified_user_rounded,
+      ),
+      (
         label: l10n.prayerFilter,
         filter: RemindersFilter.prayer,
         accent: tokens.prayer,
         icon: Icons.mosque_rounded,
       ),
       (
+        label: l10n.azkarFilter,
+        filter: RemindersFilter.azkar,
+        accent: tokens.amal,
+        icon: Icons.brightness_5_rounded,
+      ),
+      (
         label: l10n.trackerFilter,
-        filter: RemindersFilter.tracker,
+        filter: RemindersFilter.amal,
         accent: tokens.amal,
         icon: Icons.checklist_rounded,
       ),
@@ -72,10 +106,10 @@ class ReminderFilterRail extends ConsumerWidget {
         icon: Icons.label_rounded,
       ),
       (
-        label: l10n.todayFilter,
-        filter: RemindersFilter.today,
-        accent: tokens.settingsAccent,
-        icon: Icons.today_rounded,
+        label: l10n.alarmFilter,
+        filter: RemindersFilter.alarm,
+        accent: tokens.dangerColor,
+        icon: Icons.alarm_rounded,
       ),
     ];
 

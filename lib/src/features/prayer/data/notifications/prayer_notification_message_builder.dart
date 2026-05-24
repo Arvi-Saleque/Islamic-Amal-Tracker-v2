@@ -8,10 +8,3 @@ const _defaultPrayerOffsets = {
   'maghrib': 10,
   'isha': 30,
 };
-
-const _prayerChannelId = 'prayer_times';
-const _prayerChannelName = 'Prayer times';
-const _prayerChannelDesc = 'Notifications at or near prayer times.';
-const _dhikrChannelId = 'dhikr_times';
-const _dhikrChannelName = 'Dhikr reminders';
-const _dhikrChannelDesc = 'Morning and evening dhikr reminders.';

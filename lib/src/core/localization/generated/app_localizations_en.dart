@@ -668,7 +668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryName => 'Category Name';
 
   @override
-  String get categoryNameRequired => 'Enter a category name';
+  String get categoryNameRequired => 'Category name is required';
 
   @override
   String get defaultCategory => 'Default category';
@@ -1534,6 +1534,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminder => 'Reminder';
+
+  @override
+  String get snoozeFiveMins => 'Snooze (5 mins)';
+
+  @override
+  String get snoozeTenMins => 'Snooze (10 mins)';
+
+  @override
+  String get dismissAlarm => 'Dismiss Alarm';
+
+  @override
+  String get snoozeAction => 'Snooze';
+
+  @override
+  String get dismissAction => 'Dismiss';
 
   @override
   String get addReminder => 'Add reminder';
@@ -3106,6 +3121,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerForbiddenSunrise => 'Sunrise';
 
   @override
+  String get sunrise => 'Sunrise';
+
+  @override
+  String get sunset => 'Sunset';
+
+  @override
   String get prayerForbiddenZawal => 'Zawal';
 
   @override
@@ -3344,4 +3365,416 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsAccordionReflection => 'Reflection & Logs';
+
+  @override
+  String get exactAlarmPermissionTitle => 'Precise Alarms Disabled';
+
+  @override
+  String get exactAlarmPermissionSubtitle =>
+      'For perfectly timed prayer and azkar alerts, please allow exact alarms in settings.';
+
+  @override
+  String get exactAlarmPermissionGrant => 'Allow Precise Alarms';
+
+  @override
+  String get core_reminder_fajr => 'Fajr Prayer';
+
+  @override
+  String get core_reminder_dhuhr => 'Dhuhr Prayer';
+
+  @override
+  String get core_reminder_asr => 'Asr Prayer';
+
+  @override
+  String get core_reminder_maghrib => 'Maghrib Prayer';
+
+  @override
+  String get core_reminder_isha => 'Isha Prayer';
+
+  @override
+  String get core_reminder_morning_azkar => 'Morning Azkar';
+
+  @override
+  String get core_reminder_evening_azkar => 'Evening Dhikr';
+
+  @override
+  String get core_reminder_night_amal => 'Night Amal';
+
+  @override
+  String get jumuahPrepReminder => 'Jumu\'ah Preparation';
+
+  @override
+  String get jumuahPrepReminderSubtitle => 'Prepare for Friday prayer';
+
+  @override
+  String get jumuahPrepReminderNote =>
+      'Perform ghusl, wear clean clothes, apply attar, and walk early to the mosque.';
+
+  @override
+  String get sleepReminder => 'Sleep Wind-down';
+
+  @override
+  String get sleepReminderSubtitle => 'Prepare for restful sleep';
+
+  @override
+  String get sleepReminderNote =>
+      'Recite Surah Al-Mulk, make wudu, and follow the sleep sunnahs.';
+
+  @override
+  String get streakRescueReminder => 'Streak Rescue';
+
+  @override
+  String get streakRescueReminderSubtitle =>
+      'Rescue your daily tracking streak';
+
+  @override
+  String get streakRescueReminderNote =>
+      'Log today\'s salah and routines to keep your comeback streak alive.';
+
+  @override
+  String get coreFilter => 'Core';
+
+  @override
+  String get azkarFilter => 'Azkar';
+
+  @override
+  String get alarmFilter => 'Alarms';
+
+  @override
+  String get coreReminders => 'Core Reminders';
+
+  @override
+  String get coreBadge => 'Core';
+
+  @override
+  String get jamaahReminders => 'Jama‘ah Reminders';
+
+  @override
+  String get beforeJamaahOffset => 'Reminder offset';
+
+  @override
+  String get deliveryMode => 'Alert style';
+
+  @override
+  String get todayOverride => 'Today\'s Override';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get tahajjudWakeupPreset => 'Tahajjud Wake-up';
+
+  @override
+  String get tahajjudWakeupPresetSubtitle => 'End of night wake-up call';
+
+  @override
+  String get tahajjudWakeupPresetNote =>
+      'Wake up gently, make wudu, and pray Tahajjud before Fajr.';
+
+  @override
+  String get suhurReminderPreset => 'Suhur Reminder';
+
+  @override
+  String get suhurReminderPresetSubtitle => 'Pre-dawn meal wake-up';
+
+  @override
+  String get suhurReminderPresetNote =>
+      'Eat Suhur to prepare for the fast with blessings.';
+
+  @override
+  String get surahKahfFridayPreset => 'Surah Al-Kahf Friday';
+
+  @override
+  String get surahKahfFridayPresetSubtitle => 'Friday recitation';
+
+  @override
+  String get surahKahfFridayPresetNote =>
+      'Read Surah Al-Kahf to illuminate your week from one Friday to the next.';
+
+  @override
+  String get jumuahPrepPreset => 'Jumu\'ah Prep';
+
+  @override
+  String get jumuahPrepPresetSubtitle => 'Friday congregational prayer prep';
+
+  @override
+  String get jumuahPrepPresetNote =>
+      'Perform ghusl, wear clean clothes, and head early to the mosque.';
+
+  @override
+  String get sleepReminderFajrPreset => 'Sleep for Fajr';
+
+  @override
+  String get sleepReminderFajrPresetSubtitle => 'Wind down early for Fajr';
+
+  @override
+  String get sleepReminderFajrPresetNote =>
+      'Wind down now to wake up easily for Fajr prayer.';
+
+  @override
+  String get streakProtectionPreset => 'Streak Protection';
+
+  @override
+  String get streakProtectionPresetSubtitle =>
+      'Night rescue checklist reminder';
+
+  @override
+  String get streakProtectionPresetNote =>
+      'Make sure to record today\'s salah and habits before sleeping.';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get remindLater => 'Remind Later';
+
+  @override
+  String get suggestionMissedFajrTitle => 'Restore Fajr Consistency?';
+
+  @override
+  String get suggestionMissedFajrDesc =>
+      'You missed or delayed Fajr 3 times this week. Setting a sleep wind-down reminder can help you wake up early.';
+
+  @override
+  String get suggestionLateCompletionTitle => 'Optimize Reminder Time?';
+
+  @override
+  String get suggestionLateCompletionDesc =>
+      'You usually complete this habit later than scheduled. Move it to match your actual daily rhythm?';
+
+  @override
+  String get suggestionBundlingTitle => 'Reduce Notification Fatigue?';
+
+  @override
+  String get suggestionBundlingDesc =>
+      'You have 3+ reminders scheduled close to each other. Group them together into a single slot for a calmer routine?';
+
+  @override
+  String get suggestionLowProgressTitle => 'Protect Your Streak?';
+
+  @override
+  String get suggestionLowProgressDesc =>
+      'Your daily progress is lower than usual tonight. Let\'s set a night rescue reminder to save today\'s habits.';
+
+  @override
+  String get suggestionFridayTitle => 'Blessed Friday Routine';
+
+  @override
+  String get suggestionFridayDesc =>
+      'Friday is here. Enable the Surah Al-Kahf and Jumu‘ah preparation reminders for your blessed routine?';
+
+  @override
+  String get suggestionRamadanTitle => 'Ramadan Blessings Hub';
+
+  @override
+  String get suggestionRamadanDesc =>
+      'Ramadan Mubarak! Enable precise pre-dawn Suhur alerts and Iftar reflection reminders for this holy month?';
+
+  @override
+  String get jamaahReminderHubTitle => 'Jama‘ah Reminders';
+
+  @override
+  String get jamaahReminderHubSubtitle =>
+      'Configure manual congregation times and custom alerts for jama‘ah.';
+
+  @override
+  String get regularJamaahTime => 'Regular Jama‘ah Time';
+
+  @override
+  String get jamaahLabel => 'Jama‘ah:';
+
+  @override
+  String get todayJamaahLabel => 'Today:';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String get minuteShort => 'min';
+
+  @override
+  String minutesBefore(int n) {
+    return '$n min before';
+  }
+
+  @override
+  String get silentNotification => 'Silent notification';
+
+  @override
+  String get gentleBeep => 'Gentle beep';
+
+  @override
+  String get strongAlarm => 'Strong alarm';
+
+  @override
+  String jamaahReminderTitle(String prayerName) {
+    return '$prayerName Jama‘ah';
+  }
+
+  @override
+  String get beforePrayerStart => 'Before prayer start';
+
+  @override
+  String get afterPrayerStart => 'After prayer start';
+
+  @override
+  String get beforePrayerEnd => 'Before prayer end';
+
+  @override
+  String get beforeJamaah => 'Before Jama‘ah';
+
+  @override
+  String get afterJamaah => 'After Jama‘ah';
+
+  @override
+  String get silentLabel => 'Silent';
+
+  @override
+  String get beepLabel => 'Beep';
+
+  @override
+  String get alarmLabel => 'Alarm';
+
+  @override
+  String get silentDesc => 'Shows notification only.';
+
+  @override
+  String get beepDesc => 'Short sound and vibration.';
+
+  @override
+  String get alarmDesc =>
+      'Stronger alert with alarm screen when permission allows.';
+
+  @override
+  String get noorReminderHubTitle => 'Noor Reminder Hub';
+
+  @override
+  String get noorReminderHubSubtitle =>
+      'Sustain your daily worship with personalized alerts';
+
+  @override
+  String get jamaahTimeNotConfigured =>
+      'Configure regular Jama‘ah time first to preview this reminder.';
+
+  @override
+  String get alarmsPrecise => 'Alarms Precise';
+
+  @override
+  String get alarmsInexact => 'Alarms Inexact';
+
+  @override
+  String nextAtTime(String time) {
+    return 'Next at $time';
+  }
+
+  @override
+  String tomorrowAtTime(String time) {
+    return 'Tomorrow at $time';
+  }
+
+  @override
+  String get notScheduled => 'Not scheduled';
+
+  @override
+  String get smartSuggestionsTitle => 'Smart Suggestions';
+
+  @override
+  String get suggestionDismissed => 'Suggestion dismissed';
+
+  @override
+  String get suggestionRemindLater => 'Snoozed for 24h';
+
+  @override
+  String get suggestionApplied => 'Preset enabled successfully';
+
+  @override
+  String get beforeStartLabel => 'Before start';
+
+  @override
+  String get afterStartLabel => 'After start';
+
+  @override
+  String get beforeEndLabel => 'Before end';
+
+  @override
+  String get beforeJamaahLabel => 'Before Jama‘ah';
+
+  @override
+  String get afterJamaahLabel => 'After Jama‘ah';
+
+  @override
+  String get reminderTitleHint => 'Enter reminder title';
+
+  @override
+  String get reminderTitleRequired => 'Reminder title is required';
+
+  @override
+  String get reminderNoteHint => 'Enter details or notes';
+
+  @override
+  String get categoryNameHint => 'Enter category name';
+
+  @override
+  String lateCompletionSuggestionDescription(String time) {
+    return 'You usually complete this reminder late. Move scheduled time to $time to match your natural routine?';
+  }
+
+  @override
+  String bundlingSuggestionDescription(String time) {
+    return 'You have multiple reminders scheduled close to each other. Group them at $time for a calmer flow?';
+  }
+
+  @override
+  String get categoryExists => 'A category with this name already exists.';
+
+  @override
+  String get selectIcon => 'Select Icon';
+
+  @override
+  String get selectColorAccent => 'Select Color Accent';
+
+  @override
+  String get beforeWord => 'before';
+
+  @override
+  String get afterWord => 'after';
+
+  @override
+  String minutesBeforeLabel(String offset, String label, String prayer) {
+    return '$offset min $label $prayer';
+  }
+
+  @override
+  String minutesAfterLabel(String offset, String label, String prayer) {
+    return '$offset min $label $prayer';
+  }
+
+  @override
+  String scheduledAtTime(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get shortMon => 'Mon';
+
+  @override
+  String get shortTue => 'Tue';
+
+  @override
+  String get shortWed => 'Wed';
+
+  @override
+  String get shortThu => 'Thu';
+
+  @override
+  String get shortFri => 'Fri';
+
+  @override
+  String get shortSat => 'Sat';
+
+  @override
+  String get shortSun => 'Sun';
 }

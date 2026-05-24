@@ -22,11 +22,35 @@ class ReminderTicketCard extends StatelessWidget {
   ReminderTargetType get _targetType => reminderTargetTypeFor(rule);
 
   String _scheduleTypeLabel(AppLocalizations l10n) {
-    if (rule.scheduleType == ReminderScheduleType.beforePrayer.value) {
+    final st = rule.scheduleType;
+    if (st == 'fixed_time' || st == ReminderScheduleType.fixedTime.value) {
+      return l10n.fixedTime;
+    }
+    if (st == 'before_prayer' ||
+        st == ReminderScheduleType.beforePrayer.value) {
       return l10n.beforePrayer;
     }
-    if (rule.scheduleType == ReminderScheduleType.afterPrayer.value) {
+    if (st == 'after_prayer' || st == ReminderScheduleType.afterPrayer.value) {
       return l10n.afterPrayer;
+    }
+    if (st == 'before_prayer_start' ||
+        st == ReminderScheduleType.beforePrayerStart.value) {
+      return l10n.beforePrayerStart;
+    }
+    if (st == 'after_prayer_start' ||
+        st == ReminderScheduleType.afterPrayerStart.value) {
+      return l10n.afterPrayerStart;
+    }
+    if (st == 'before_prayer_end' ||
+        st == ReminderScheduleType.beforePrayerEnd.value) {
+      return l10n.beforePrayerEnd;
+    }
+    if (st == 'before_jamaah' ||
+        st == ReminderScheduleType.beforeJamaah.value) {
+      return l10n.beforeJamaah;
+    }
+    if (st == 'after_jamaah' || st == ReminderScheduleType.afterJamaah.value) {
+      return l10n.afterJamaah;
     }
     return l10n.fixedTime;
   }
@@ -70,9 +94,13 @@ class ReminderTicketCard extends StatelessWidget {
 
     final scheduleLabel = _scheduleTypeLabel(l10n);
     final timeText = formatReminderFullScheduleSummary(context, rule);
-    final days = decodeReminderDaysOfWeek(rule.daysOfWeek);
+    final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
     final isEveryDay = days.isEmpty || days.length == 7;
-    final noteText = rule.note;
+    final noteText = getLocalizedReminderNote(
+      context,
+      rule.descriptionKey,
+      rule.note,
+    );
     final showNote = noteText != null && noteText.trim().isNotEmpty;
 
     return PremiumNoorCard(
@@ -101,7 +129,11 @@ class ReminderTicketCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              rule.title,
+                              getLocalizedCoreReminderTitle(
+                                context,
+                                rule.titleKey,
+                                rule.title,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.titleMedium?.copyWith(
@@ -131,6 +163,11 @@ class ReminderTicketCard extends StatelessWidget {
                                   label: scheduleLabel,
                                   color: tokens.settingsAccent,
                                 ),
+                                if (rule.isCore)
+                                  _buildChip(
+                                    label: l10n.coreBadge,
+                                    color: tokens.dangerColor,
+                                  ),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
@@ -204,21 +241,22 @@ class ReminderTicketCard extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   onPressed: () => _openSheet(context, category, accent, icon),
                 ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    return IconButton(
-                      icon: Icon(
-                        Icons.delete_outline_rounded,
-                        color: tokens.dangerColor.withValues(alpha: 0.8),
-                        size: 20,
-                      ),
-                      tooltip: l10n.delete,
-                      constraints: const BoxConstraints(),
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      onPressed: () => _confirmDelete(context, ref, l10n),
-                    );
-                  },
-                ),
+                if (!rule.isCore)
+                  Consumer(
+                    builder: (context, ref, _) {
+                      return IconButton(
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: tokens.dangerColor.withValues(alpha: 0.8),
+                          size: 20,
+                        ),
+                        tooltip: l10n.delete,
+                        constraints: const BoxConstraints(),
+                        padding: const EdgeInsets.all(AppSpacing.xs),
+                        onPressed: () => _confirmDelete(context, ref, l10n),
+                      );
+                    },
+                  ),
               ],
             ),
           ),

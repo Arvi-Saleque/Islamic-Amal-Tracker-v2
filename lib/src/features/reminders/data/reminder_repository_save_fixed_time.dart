@@ -11,6 +11,9 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     ReminderTone tone = ReminderTone.gentle,
     String? note,
     String? categoryId,
+    DeliveryMode? deliveryMode,
+    SnoozePolicy? snoozePolicy,
+    bool? vibrationEnabled,
   }) async {
     _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
 
@@ -36,9 +39,21 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 hour: Value(hour),
                 minute: Value(minute),
                 daysOfWeek: Value(daysValue),
+                fixedTimeMinutes: Value(hour * 60 + minute),
+                repeatDays: Value(daysValue),
+                scheduleType: Value(ReminderScheduleType.fixedTime.value),
                 tone: Value(tone.value),
                 note: Value(note),
                 categoryId: Value(categoryId),
+                deliveryMode: deliveryMode != null
+                    ? Value(deliveryMode.value)
+                    : const Value.absent(),
+                snoozePolicy: snoozePolicy != null
+                    ? Value(snoozePolicy.value)
+                    : const Value.absent(),
+                vibrationEnabled: vibrationEnabled != null
+                    ? Value(vibrationEnabled)
+                    : const Value.absent(),
                 syncStatus: Value(SyncStatus.pendingCreate.value),
                 createdAt: now,
                 updatedAt: now,
@@ -67,10 +82,21 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
           hour: Value(hour),
           minute: Value(minute),
           daysOfWeek: Value(daysValue),
+          fixedTimeMinutes: Value(hour * 60 + minute),
+          repeatDays: Value(daysValue),
           tone: Value(tone.value),
           note: Value(note),
           categoryId: Value(categoryId),
           isEnabled: const Value(true),
+          deliveryMode: deliveryMode != null
+              ? Value(deliveryMode.value)
+              : const Value.absent(),
+          snoozePolicy: snoozePolicy != null
+              ? Value(snoozePolicy.value)
+              : const Value.absent(),
+          vibrationEnabled: vibrationEnabled != null
+              ? Value(vibrationEnabled)
+              : const Value.absent(),
           syncStatus: Value(SyncStatus.pendingUpdate.value),
           updatedAt: Value(now),
           deletedAt: const Value(null),

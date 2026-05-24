@@ -31,8 +31,6 @@ class _CustomReminderComposerState
     super.dispose();
   }
 
-
-
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
       'person_rounded' => Icons.person_rounded,
@@ -63,7 +61,9 @@ class _CustomReminderComposerState
     );
 
     final tokens = context.tokens;
-    final accentColor = tokens.trackerAccentForToken(selectedCategory.colorToken);
+    final accentColor = tokens.trackerAccentForToken(
+      selectedCategory.colorToken,
+    );
     final iconData = _getIconFromKey(selectedCategory.iconKey);
 
     Navigator.of(context).pop(
@@ -271,10 +271,10 @@ class _CustomReminderComposerState
                       const SizedBox(height: AppSpacing.xs),
                       PremiumTextField(
                         controller: _titleController,
-                        hintText: 'e.g. Wake up for Tahajjud',
+                        hintText: l10n.reminderTitleHint,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter a reminder title';
+                            return l10n.reminderTitleRequired;
                           }
                           return null;
                         },
@@ -293,7 +293,7 @@ class _CustomReminderComposerState
                       const SizedBox(height: AppSpacing.xs),
                       PremiumTextField(
                         controller: _noteController,
-                        hintText: 'Add an optional description or note...',
+                        hintText: l10n.reminderNoteHint,
                         maxLines: 2,
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -498,8 +498,6 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
     super.dispose();
   }
 
-
-
   Future<void> _onSave() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -516,7 +514,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('A category with this name already exists.'),
+          content: Text(AppLocalizations.of(context).categoryExists),
           backgroundColor: context.tokens.dangerColor,
         ),
       );
@@ -557,9 +555,9 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    tokens.trackerAccentForToken(
-                      _selectedColorToken,
-                    ).withValues(alpha: 0.12),
+                    tokens
+                        .trackerAccentForToken(_selectedColorToken)
+                        .withValues(alpha: 0.12),
                     tokens.headerBackground,
                   ],
                 ),
@@ -605,10 +603,10 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                     const SizedBox(height: AppSpacing.xs),
                     PremiumTextField(
                       controller: _nameController,
-                      hintText: 'e.g. Health',
+                      hintText: l10n.categoryNameHint,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Category name is required';
+                          return l10n.categoryNameRequired;
                         }
                         return null;
                       },
@@ -617,7 +615,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
 
                     // Icon Grid Select
                     Text(
-                      'Select Icon',
+                      l10n.selectIcon,
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
                         fontWeight: FontWeight.bold,
@@ -674,7 +672,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
 
                     // Color Selection
                     Text(
-                      'Select Color Accent',
+                      l10n.selectColorAccent,
                       style: textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
                         fontWeight: FontWeight.bold,
@@ -684,7 +682,9 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                     Row(
                       children: _availableTokens.map((tokenTuple) {
                         final isSelected = tokenTuple.$2 == _selectedColorToken;
-                        final color = tokens.trackerAccentForToken(tokenTuple.$2);
+                        final color = tokens.trackerAccentForToken(
+                          tokenTuple.$2,
+                        );
                         return Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.sm),
                           child: InkWell(

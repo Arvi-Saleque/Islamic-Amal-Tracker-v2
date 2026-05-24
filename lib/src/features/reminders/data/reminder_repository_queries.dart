@@ -47,7 +47,16 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
         (rule) =>
             rule.isEnabled.equals(true) &
             rule.deletedAt.isNull() &
-            rule.anchorPrayer.isNotNull(),
+            (rule.anchorPrayer.isNotNull() | rule.prayerName.isNotNull()) &
+            rule.scheduleType.isIn(const [
+              'before_prayer',
+              'after_prayer',
+              'before_prayer_start',
+              'after_prayer_start',
+              'before_prayer_end',
+              'before_jamaah',
+              'after_jamaah',
+            ]),
       );
     return query.get();
   }

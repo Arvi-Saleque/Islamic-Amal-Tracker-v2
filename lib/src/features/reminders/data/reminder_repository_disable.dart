@@ -13,6 +13,9 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
 
     await _database.transaction(() async {
       if (existing != null) {
+        if (existing.isCore || !existing.canDisable) {
+          return; // Block disabling core reminders
+        }
         await (_database.update(
           _database.reminderRules,
         )..where((rule) => rule.id.equals(existing.id))).write(

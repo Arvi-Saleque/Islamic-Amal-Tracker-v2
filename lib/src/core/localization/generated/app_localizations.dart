@@ -1269,7 +1269,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter a category name'**
+  /// **'Category name is required'**
   String get categoryNameRequired;
 
   /// No description provided for @defaultCategory.
@@ -2897,6 +2897,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminder'**
   String get reminder;
+
+  /// No description provided for @snoozeFiveMins.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze (5 mins)'**
+  String get snoozeFiveMins;
+
+  /// No description provided for @snoozeTenMins.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze (10 mins)'**
+  String get snoozeTenMins;
+
+  /// No description provided for @dismissAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss Alarm'**
+  String get dismissAlarm;
+
+  /// No description provided for @snoozeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get snoozeAction;
+
+  /// No description provided for @dismissAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissAction;
 
   /// No description provided for @addReminder.
   ///
@@ -5532,6 +5562,18 @@ abstract class AppLocalizations {
   /// **'Sunrise'**
   String get prayerForbiddenSunrise;
 
+  /// No description provided for @sunrise.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunrise'**
+  String get sunrise;
+
+  /// No description provided for @sunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get sunset;
+
   /// No description provided for @prayerForbiddenZawal.
   ///
   /// In en, this message translates to:
@@ -5963,6 +6005,750 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reflection & Logs'**
   String get statsAccordionReflection;
+
+  /// No description provided for @exactAlarmPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise Alarms Disabled'**
+  String get exactAlarmPermissionTitle;
+
+  /// No description provided for @exactAlarmPermissionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For perfectly timed prayer and azkar alerts, please allow exact alarms in settings.'**
+  String get exactAlarmPermissionSubtitle;
+
+  /// No description provided for @exactAlarmPermissionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Precise Alarms'**
+  String get exactAlarmPermissionGrant;
+
+  /// No description provided for @core_reminder_fajr.
+  ///
+  /// In en, this message translates to:
+  /// **'Fajr Prayer'**
+  String get core_reminder_fajr;
+
+  /// No description provided for @core_reminder_dhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhuhr Prayer'**
+  String get core_reminder_dhuhr;
+
+  /// No description provided for @core_reminder_asr.
+  ///
+  /// In en, this message translates to:
+  /// **'Asr Prayer'**
+  String get core_reminder_asr;
+
+  /// No description provided for @core_reminder_maghrib.
+  ///
+  /// In en, this message translates to:
+  /// **'Maghrib Prayer'**
+  String get core_reminder_maghrib;
+
+  /// No description provided for @core_reminder_isha.
+  ///
+  /// In en, this message translates to:
+  /// **'Isha Prayer'**
+  String get core_reminder_isha;
+
+  /// No description provided for @core_reminder_morning_azkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning Azkar'**
+  String get core_reminder_morning_azkar;
+
+  /// No description provided for @core_reminder_evening_azkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening Dhikr'**
+  String get core_reminder_evening_azkar;
+
+  /// No description provided for @core_reminder_night_amal.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Amal'**
+  String get core_reminder_night_amal;
+
+  /// No description provided for @jumuahPrepReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah Preparation'**
+  String get jumuahPrepReminder;
+
+  /// No description provided for @jumuahPrepReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for Friday prayer'**
+  String get jumuahPrepReminderSubtitle;
+
+  /// No description provided for @jumuahPrepReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform ghusl, wear clean clothes, apply attar, and walk early to the mosque.'**
+  String get jumuahPrepReminderNote;
+
+  /// No description provided for @sleepReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep Wind-down'**
+  String get sleepReminder;
+
+  /// No description provided for @sleepReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare for restful sleep'**
+  String get sleepReminderSubtitle;
+
+  /// No description provided for @sleepReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Recite Surah Al-Mulk, make wudu, and follow the sleep sunnahs.'**
+  String get sleepReminderNote;
+
+  /// No description provided for @streakRescueReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Rescue'**
+  String get streakRescueReminder;
+
+  /// No description provided for @streakRescueReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescue your daily tracking streak'**
+  String get streakRescueReminderSubtitle;
+
+  /// No description provided for @streakRescueReminderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Log today\'s salah and routines to keep your comeback streak alive.'**
+  String get streakRescueReminderNote;
+
+  /// No description provided for @coreFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get coreFilter;
+
+  /// No description provided for @azkarFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar'**
+  String get azkarFilter;
+
+  /// No description provided for @alarmFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms'**
+  String get alarmFilter;
+
+  /// No description provided for @coreReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Reminders'**
+  String get coreReminders;
+
+  /// No description provided for @coreBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get coreBadge;
+
+  /// No description provided for @jamaahReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama‘ah Reminders'**
+  String get jamaahReminders;
+
+  /// No description provided for @beforeJamaahOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder offset'**
+  String get beforeJamaahOffset;
+
+  /// No description provided for @deliveryMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert style'**
+  String get deliveryMode;
+
+  /// No description provided for @todayOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Override'**
+  String get todayOverride;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
+
+  /// No description provided for @tahajjudWakeupPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Tahajjud Wake-up'**
+  String get tahajjudWakeupPreset;
+
+  /// No description provided for @tahajjudWakeupPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End of night wake-up call'**
+  String get tahajjudWakeupPresetSubtitle;
+
+  /// No description provided for @tahajjudWakeupPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake up gently, make wudu, and pray Tahajjud before Fajr.'**
+  String get tahajjudWakeupPresetNote;
+
+  /// No description provided for @suhurReminderPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Suhur Reminder'**
+  String get suhurReminderPreset;
+
+  /// No description provided for @suhurReminderPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-dawn meal wake-up'**
+  String get suhurReminderPresetSubtitle;
+
+  /// No description provided for @suhurReminderPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat Suhur to prepare for the fast with blessings.'**
+  String get suhurReminderPresetNote;
+
+  /// No description provided for @surahKahfFridayPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah Al-Kahf Friday'**
+  String get surahKahfFridayPreset;
+
+  /// No description provided for @surahKahfFridayPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday recitation'**
+  String get surahKahfFridayPresetSubtitle;
+
+  /// No description provided for @surahKahfFridayPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Surah Al-Kahf to illuminate your week from one Friday to the next.'**
+  String get surahKahfFridayPresetNote;
+
+  /// No description provided for @jumuahPrepPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah Prep'**
+  String get jumuahPrepPreset;
+
+  /// No description provided for @jumuahPrepPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday congregational prayer prep'**
+  String get jumuahPrepPresetSubtitle;
+
+  /// No description provided for @jumuahPrepPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform ghusl, wear clean clothes, and head early to the mosque.'**
+  String get jumuahPrepPresetNote;
+
+  /// No description provided for @sleepReminderFajrPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep for Fajr'**
+  String get sleepReminderFajrPreset;
+
+  /// No description provided for @sleepReminderFajrPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind down early for Fajr'**
+  String get sleepReminderFajrPresetSubtitle;
+
+  /// No description provided for @sleepReminderFajrPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wind down now to wake up easily for Fajr prayer.'**
+  String get sleepReminderFajrPresetNote;
+
+  /// No description provided for @streakProtectionPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak Protection'**
+  String get streakProtectionPreset;
+
+  /// No description provided for @streakProtectionPresetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night rescue checklist reminder'**
+  String get streakProtectionPresetSubtitle;
+
+  /// No description provided for @streakProtectionPresetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure to record today\'s salah and habits before sleeping.'**
+  String get streakProtectionPresetNote;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @remindLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind Later'**
+  String get remindLater;
+
+  /// No description provided for @suggestionMissedFajrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Fajr Consistency?'**
+  String get suggestionMissedFajrTitle;
+
+  /// No description provided for @suggestionMissedFajrDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed or delayed Fajr 3 times this week. Setting a sleep wind-down reminder can help you wake up early.'**
+  String get suggestionMissedFajrDesc;
+
+  /// No description provided for @suggestionLateCompletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimize Reminder Time?'**
+  String get suggestionLateCompletionTitle;
+
+  /// No description provided for @suggestionLateCompletionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually complete this habit later than scheduled. Move it to match your actual daily rhythm?'**
+  String get suggestionLateCompletionDesc;
+
+  /// No description provided for @suggestionBundlingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce Notification Fatigue?'**
+  String get suggestionBundlingTitle;
+
+  /// No description provided for @suggestionBundlingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You have 3+ reminders scheduled close to each other. Group them together into a single slot for a calmer routine?'**
+  String get suggestionBundlingDesc;
+
+  /// No description provided for @suggestionLowProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect Your Streak?'**
+  String get suggestionLowProgressTitle;
+
+  /// No description provided for @suggestionLowProgressDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your daily progress is lower than usual tonight. Let\'s set a night rescue reminder to save today\'s habits.'**
+  String get suggestionLowProgressDesc;
+
+  /// No description provided for @suggestionFridayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blessed Friday Routine'**
+  String get suggestionFridayTitle;
+
+  /// No description provided for @suggestionFridayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday is here. Enable the Surah Al-Kahf and Jumu‘ah preparation reminders for your blessed routine?'**
+  String get suggestionFridayDesc;
+
+  /// No description provided for @suggestionRamadanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Blessings Hub'**
+  String get suggestionRamadanTitle;
+
+  /// No description provided for @suggestionRamadanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan Mubarak! Enable precise pre-dawn Suhur alerts and Iftar reflection reminders for this holy month?'**
+  String get suggestionRamadanDesc;
+
+  /// No description provided for @jamaahReminderHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama‘ah Reminders'**
+  String get jamaahReminderHubTitle;
+
+  /// No description provided for @jamaahReminderHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure manual congregation times and custom alerts for jama‘ah.'**
+  String get jamaahReminderHubSubtitle;
+
+  /// No description provided for @regularJamaahTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular Jama‘ah Time'**
+  String get regularJamaahTime;
+
+  /// No description provided for @jamaahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jama‘ah:'**
+  String get jamaahLabel;
+
+  /// No description provided for @todayJamaahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today:'**
+  String get todayJamaahLabel;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @minuteShort.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minuteShort;
+
+  /// No description provided for @minutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min before'**
+  String minutesBefore(int n);
+
+  /// No description provided for @silentNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent notification'**
+  String get silentNotification;
+
+  /// No description provided for @gentleBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle beep'**
+  String get gentleBeep;
+
+  /// No description provided for @strongAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong alarm'**
+  String get strongAlarm;
+
+  /// No description provided for @jamaahReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} Jama‘ah'**
+  String jamaahReminderTitle(String prayerName);
+
+  /// No description provided for @beforePrayerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Before prayer start'**
+  String get beforePrayerStart;
+
+  /// No description provided for @afterPrayerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'After prayer start'**
+  String get afterPrayerStart;
+
+  /// No description provided for @beforePrayerEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Before prayer end'**
+  String get beforePrayerEnd;
+
+  /// No description provided for @beforeJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Jama‘ah'**
+  String get beforeJamaah;
+
+  /// No description provided for @afterJamaah.
+  ///
+  /// In en, this message translates to:
+  /// **'After Jama‘ah'**
+  String get afterJamaah;
+
+  /// No description provided for @silentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get silentLabel;
+
+  /// No description provided for @beepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Beep'**
+  String get beepLabel;
+
+  /// No description provided for @alarmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get alarmLabel;
+
+  /// No description provided for @silentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows notification only.'**
+  String get silentDesc;
+
+  /// No description provided for @beepDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sound and vibration.'**
+  String get beepDesc;
+
+  /// No description provided for @alarmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger alert with alarm screen when permission allows.'**
+  String get alarmDesc;
+
+  /// No description provided for @noorReminderHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Noor Reminder Hub'**
+  String get noorReminderHubTitle;
+
+  /// No description provided for @noorReminderHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sustain your daily worship with personalized alerts'**
+  String get noorReminderHubSubtitle;
+
+  /// No description provided for @jamaahTimeNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure regular Jama‘ah time first to preview this reminder.'**
+  String get jamaahTimeNotConfigured;
+
+  /// No description provided for @alarmsPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms Precise'**
+  String get alarmsPrecise;
+
+  /// No description provided for @alarmsInexact.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms Inexact'**
+  String get alarmsInexact;
+
+  /// No description provided for @nextAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Next at {time}'**
+  String nextAtTime(String time);
+
+  /// No description provided for @tomorrowAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at {time}'**
+  String tomorrowAtTime(String time);
+
+  /// No description provided for @notScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled'**
+  String get notScheduled;
+
+  /// No description provided for @smartSuggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Suggestions'**
+  String get smartSuggestionsTitle;
+
+  /// No description provided for @suggestionDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion dismissed'**
+  String get suggestionDismissed;
+
+  /// No description provided for @suggestionRemindLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed for 24h'**
+  String get suggestionRemindLater;
+
+  /// No description provided for @suggestionApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset enabled successfully'**
+  String get suggestionApplied;
+
+  /// No description provided for @beforeStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Before start'**
+  String get beforeStartLabel;
+
+  /// No description provided for @afterStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'After start'**
+  String get afterStartLabel;
+
+  /// No description provided for @beforeEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Before end'**
+  String get beforeEndLabel;
+
+  /// No description provided for @beforeJamaahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Before Jama‘ah'**
+  String get beforeJamaahLabel;
+
+  /// No description provided for @afterJamaahLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'After Jama‘ah'**
+  String get afterJamaahLabel;
+
+  /// No description provided for @reminderTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter reminder title'**
+  String get reminderTitleHint;
+
+  /// No description provided for @reminderTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder title is required'**
+  String get reminderTitleRequired;
+
+  /// No description provided for @reminderNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter details or notes'**
+  String get reminderNoteHint;
+
+  /// No description provided for @categoryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter category name'**
+  String get categoryNameHint;
+
+  /// No description provided for @lateCompletionSuggestionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually complete this reminder late. Move scheduled time to {time} to match your natural routine?'**
+  String lateCompletionSuggestionDescription(String time);
+
+  /// No description provided for @bundlingSuggestionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You have multiple reminders scheduled close to each other. Group them at {time} for a calmer flow?'**
+  String bundlingSuggestionDescription(String time);
+
+  /// No description provided for @categoryExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A category with this name already exists.'**
+  String get categoryExists;
+
+  /// No description provided for @selectIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Icon'**
+  String get selectIcon;
+
+  /// No description provided for @selectColorAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Color Accent'**
+  String get selectColorAccent;
+
+  /// No description provided for @beforeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'before'**
+  String get beforeWord;
+
+  /// No description provided for @afterWord.
+  ///
+  /// In en, this message translates to:
+  /// **'after'**
+  String get afterWord;
+
+  /// No description provided for @minutesBeforeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{offset} min {label} {prayer}'**
+  String minutesBeforeLabel(String offset, String label, String prayer);
+
+  /// No description provided for @minutesAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{offset} min {label} {prayer}'**
+  String minutesAfterLabel(String offset, String label, String prayer);
+
+  /// No description provided for @scheduledAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} at {time}'**
+  String scheduledAtTime(String day, String time);
+
+  /// No description provided for @shortMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get shortMon;
+
+  /// No description provided for @shortTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get shortTue;
+
+  /// No description provided for @shortWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get shortWed;
+
+  /// No description provided for @shortThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get shortThu;
+
+  /// No description provided for @shortFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get shortFri;
+
+  /// No description provided for @shortSat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get shortSat;
+
+  /// No description provided for @shortSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get shortSun;
 }
 
 class _AppLocalizationsDelegate

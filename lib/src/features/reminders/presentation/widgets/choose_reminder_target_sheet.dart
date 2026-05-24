@@ -195,8 +195,6 @@ class _ChooseReminderTargetSheetState
     );
   }
 
-
-
   IconData _getIconFromKey(String? iconKey) {
     return switch (iconKey) {
       'mosque_rounded' => Icons.mosque_rounded,
@@ -209,38 +207,6 @@ class _ChooseReminderTargetSheetState
       'favorite_rounded' => Icons.favorite_rounded,
       'volunteer_activism_rounded' => Icons.volunteer_activism_rounded,
       _ => Icons.notifications_none_outlined,
-    };
-  }
-
-  String _getLocalizedPresetTitle(AppLocalizations l10n, String titleKey) {
-    return switch (titleKey) {
-      'tahajjudReminder' => l10n.tahajjudReminder,
-      'suhurReminder' => l10n.suhurReminder,
-      'chashtDuhaReminder' => l10n.chashtDuhaReminder,
-      'morningAzkarReminder' => l10n.morningAzkarReminder,
-      'eveningAzkarReminder' => l10n.eveningAzkarReminder,
-      'fridaySurahKahfReminder' => l10n.fridaySurahKahfReminder,
-      'dailyQuranReminder' => l10n.dailyQuranReminder,
-      'istighfarReminder' => l10n.istighfarReminder,
-      'salawatReminder' => l10n.salawatReminder,
-      'sadaqahReminder' => l10n.sadaqahReminder,
-      _ => titleKey,
-    };
-  }
-
-  String _getLocalizedPresetNote(AppLocalizations l10n, String noteKey) {
-    return switch (noteKey) {
-      'tahajjudReminderNote' => l10n.tahajjudReminderNote,
-      'suhurReminderNote' => l10n.suhurReminderNote,
-      'chashtDuhaReminderNote' => l10n.chashtDuhaReminderNote,
-      'morningAzkarReminderNote' => l10n.morningAzkarReminderNote,
-      'eveningAzkarReminderNote' => l10n.eveningAzkarReminderNote,
-      'fridaySurahKahfReminderNote' => l10n.fridaySurahKahfReminderNote,
-      'dailyQuranReminderNote' => l10n.dailyQuranReminderNote,
-      'istighfarReminderNote' => l10n.istighfarReminderNote,
-      'salawatReminderNote' => l10n.salawatReminderNote,
-      'sadaqahReminderNote' => l10n.sadaqahReminderNote,
-      _ => noteKey,
     };
   }
 
@@ -296,19 +262,36 @@ class _ChooseReminderTargetSheetState
       final form = ReminderFormState(
         selectedTime: TimeOfDay(hour: defaultHour, minute: defaultMinute),
         selectedDays: preset.weekdays?.toSet() ?? <int>{},
-        mode: preset.scheduleType == ReminderScheduleType.beforePrayer
-            ? ReminderMode.beforePrayer
-            : (preset.scheduleType == ReminderScheduleType.afterPrayer
-                  ? ReminderMode.afterPrayer
+        mode:
+            preset.scheduleType == ReminderScheduleType.beforePrayer ||
+                preset.scheduleType == ReminderScheduleType.beforePrayerStart
+            ? ReminderMode.beforePrayerStart
+            : (preset.scheduleType == ReminderScheduleType.afterPrayer ||
+                      preset.scheduleType ==
+                          ReminderScheduleType.afterPrayerStart
+                  ? ReminderMode.afterPrayerStart
                   : ReminderMode.fixedTime),
         anchorPrayer: preset.prayerAnchor ?? 'fajr',
         offsetMinutes: preset.offsetMinutes ?? 15,
         saving: false,
+        deliveryMode: DeliveryMode.gentleBeep,
+        snoozePolicy: SnoozePolicy.disabled,
+        vibrationEnabled: true,
       );
 
       final l10n = AppLocalizations.of(context);
-      final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
-      final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+      final presetTitle = getLocalizedReminderTitle(
+        context,
+        preset.titleKey,
+        preset.titleKey,
+      );
+      final presetNote =
+          getLocalizedReminderNote(
+            context,
+            preset.defaultNoteKey,
+            preset.defaultNoteKey,
+          ) ??
+          '';
 
       final submitResult = await ReminderSheetSubmitController(ref).save(
         form: form,
@@ -343,9 +326,18 @@ class _ChooseReminderTargetSheetState
       );
       if (!context.mounted) return;
 
-      final l10n = AppLocalizations.of(context);
-      final presetTitle = _getLocalizedPresetTitle(l10n, preset.titleKey);
-      final presetNote = _getLocalizedPresetNote(l10n, preset.defaultNoteKey);
+      final presetTitle = getLocalizedReminderTitle(
+        context,
+        preset.titleKey,
+        preset.titleKey,
+      );
+      final presetNote =
+          getLocalizedReminderNote(
+            context,
+            preset.defaultNoteKey,
+            preset.defaultNoteKey,
+          ) ??
+          '';
       final tokens = context.tokens;
       final accent = tokens.trackerAccentForToken(preset.colorToken);
       final icon = _getIconFromKey(preset.iconKey);
@@ -471,7 +463,11 @@ class _ChooseReminderTargetSheetState
               final preset = quickPresets[index];
               final accent = tokens.trackerAccentForToken(preset.colorToken);
               final icon = _getIconFromKey(preset.iconKey);
-              final title = _getLocalizedPresetTitle(l10n, preset.titleKey);
+              final title = getLocalizedReminderTitle(
+                context,
+                preset.titleKey,
+                preset.titleKey,
+              );
               final scheduleText = _getScheduleSummary(context, l10n, preset);
 
               return Padding(
