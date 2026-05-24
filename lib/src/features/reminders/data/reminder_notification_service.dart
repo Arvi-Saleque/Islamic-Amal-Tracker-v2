@@ -590,15 +590,34 @@ class ReminderNotificationService with WidgetsBindingObserver {
       }
       if (soonestDate != null) {
         final resolved = await resolveTitleAndBody(rule);
-        await _nativeAlarmChannel.invokeMethod('scheduleStrongAlarm', {
-          'ruleId': rule.id,
-          'title': resolved.$1,
-          'body': resolved.$2,
-          'triggerAtMillis': soonestDate.millisecondsSinceEpoch,
-          'payload': payloadFor(rule),
-        });
+        final l10n = await loadL10n();
+        var success = false;
+        try {
+          final res = await _nativeAlarmChannel
+              .invokeMethod<bool>('scheduleStrongAlarm', {
+                'ruleId': rule.id,
+                'title': resolved.$1,
+                'body': resolved.$2,
+                'triggerAtMillis': soonestDate.millisecondsSinceEpoch,
+                'payload': payloadFor(rule),
+                'dismissLabel': l10n.dismissAction,
+                'snoozeLabel': l10n.snoozeAction,
+              });
+          success = res ?? false;
+        } catch (e) {
+          debugPrint(
+            'Native strong alarm scheduling failed, falling back to local notifications: $e',
+          );
+        }
+
+        if (success) {
+          return;
+        }
+
+        debugPrint(
+          'Native scheduling failed or returned false. Triggering high-priority local notification fallback.',
+        );
       }
-      return;
     }
 
     if (days.isEmpty) {

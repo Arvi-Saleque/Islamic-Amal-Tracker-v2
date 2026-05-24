@@ -12,6 +12,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val payload = intent.getStringExtra("payload") ?: ""
         val title = intent.getStringExtra("title") ?: "Reminder"
         val body = intent.getStringExtra("body") ?: ""
+        val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
+        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
 
         Log.d("AlarmActionReceiver", "Received action $action for rule $ruleId")
 
@@ -30,7 +32,9 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 title,
                 body,
                 snoozeMinutes,
-                payload
+                payload,
+                dismissLabel,
+                snoozeLabel
             )
         } else if (action == "DISMISS") {
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)

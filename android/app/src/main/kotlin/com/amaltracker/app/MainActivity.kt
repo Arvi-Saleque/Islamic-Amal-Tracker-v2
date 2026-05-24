@@ -24,9 +24,13 @@ class MainActivity : FlutterActivity() {
                     val body = call.argument<String>("body") ?: ""
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
                     val payload = call.argument<String>("payload") ?: ""
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
                     if (ruleId.isNotEmpty() && triggerAtMillis > 0L) {
-                        NativeAlarmScheduler.scheduleStrongAlarm(this, ruleId, title, body, triggerAtMillis, payload)
-                        result.success(true)
+                        val success = NativeAlarmScheduler.scheduleStrongAlarm(
+                            this, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel
+                        )
+                        result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId or triggerAtMillis is invalid", null)
                     }
@@ -75,14 +79,18 @@ class MainActivity : FlutterActivity() {
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
                     val payload = call.argument<String>("payload") ?: ""
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
                     
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
                     channel?.invokeMethod("alarmStopped", null)
                     
                     if (ruleId.isNotEmpty()) {
-                        NativeAlarmScheduler.snoozeStrongAlarm(this, ruleId, title, body, snoozeMinutes, payload)
-                        result.success(true)
+                        val success = NativeAlarmScheduler.snoozeStrongAlarm(
+                            this, ruleId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
+                        )
+                        result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }

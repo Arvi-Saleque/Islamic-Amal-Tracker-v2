@@ -177,20 +177,29 @@ Future<void> _scheduleDayRule(
   );
 
   if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    var success = false;
     try {
       const channel = MethodChannel('iam/native_alarm');
       final dateStr = prayerNotifDateStr(date);
-      await channel.invokeMethod('scheduleStrongAlarm', {
+      final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', {
         'ruleId': '${rule.id}_$dateStr',
         'title': titleText,
         'body': bodyText,
         'triggerAtMillis': notifyTime.millisecondsSinceEpoch,
         'payload': ReminderNotificationService.payloadFor(rule),
+        'dismissLabel': l10n.dismissAction,
+        'snoozeLabel': l10n.snoozeAction,
       });
+      success = res ?? false;
     } catch (e) {
       debugPrint('Error scheduling native strong alarm: $e');
     }
-    return;
+    if (success) {
+      return;
+    }
+    debugPrint(
+      'Native exact scheduling failed or returned false. Falling back to local zonedSchedule.',
+    );
   }
 
   await scheduler._plugin.zonedSchedule(

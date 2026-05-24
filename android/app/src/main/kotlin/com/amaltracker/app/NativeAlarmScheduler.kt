@@ -18,16 +18,20 @@ object NativeAlarmScheduler {
         title: String,
         body: String,
         triggerAtMillis: Long,
-        payload: String
-    ) {
+        payload: String,
+        dismissLabel: String = "Dismiss",
+        snoozeLabel: String = "Snooze"
+    ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling alarm for rule $ruleId at $triggerAtMillis")
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("ruleId", ruleId)
             putExtra("title", title)
             putExtra("body", body)
             putExtra("payload", payload)
+            putExtra("dismissLabel", dismissLabel)
+            putExtra("snoozeLabel", snoozeLabel)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -38,38 +42,86 @@ object NativeAlarmScheduler {
         )
 
         // Save metadata to SharedPreferences for Boot reschedules
-        saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload)
+        saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerAtMillis,
-                pendingIntent
-            )
-        } else {
-            alarmManager.setExact(
-                AlarmManager.RTC_WAKEUP,
-                triggerAtMillis,
-                pendingIntent
-            )
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                } else {
+                    Log.w("NativeAlarmScheduler", "Exact alarm permission missing on API 31+, falling back to setAndAllowWhileIdle")
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            }
+            true
+        } catch (e: SecurityException) {
+            Log.e("NativeAlarmScheduler", "SecurityException scheduling exact alarm: ${e.message}, falling back to setAndAllowWhileIdle")
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.set(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                }
+                true
+            } catch (ex: Exception) {
+                Log.e("NativeAlarmScheduler", "Failed scheduling fallback alarm: ${ex.message}")
+                false
+            }
+        } catch (e: Exception) {
+            Log.e("NativeAlarmScheduler", "Exception scheduling alarm: ${e.message}")
+            false
         }
     }
 
-    fun cancelStrongAlarm(context: Context, ruleId: String) {
+    fun cancelStrongAlarm(context: Context, ruleId: String): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling alarm for rule $ruleId")
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val intent = Intent(context, AlarmReceiver::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            ruleId.hashCode(),
-            intent,
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-        )
-        if (pendingIntent != null) {
-            alarmManager.cancel(pendingIntent)
-            pendingIntent.cancel()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        try {
+            val intent = Intent(context, AlarmReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                ruleId.hashCode(),
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent)
+                pendingIntent.cancel()
+            }
+            removeAlarmMetadata(context, ruleId)
+            return true
+        } catch (e: Exception) {
+            Log.e("NativeAlarmScheduler", "Error canceling alarm for rule $ruleId: ${e.message}")
+            return false
         }
-        removeAlarmMetadata(context, ruleId)
     }
 
     fun snoozeStrongAlarm(
@@ -78,11 +130,13 @@ object NativeAlarmScheduler {
         title: String,
         body: String,
         snoozeMinutes: Int,
-        payload: String
-    ) {
+        payload: String,
+        dismissLabel: String = "Dismiss",
+        snoozeLabel: String = "Snooze"
+    ): Boolean {
         val triggerAtMillis = System.currentTimeMillis() + (snoozeMinutes.toLong() * 60L * 1000L)
         Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId for $snoozeMinutes mins")
-        scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, payload)
+        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
     }
 
     private fun getPrefs(context: Context): SharedPreferences {
@@ -95,7 +149,9 @@ object NativeAlarmScheduler {
         title: String,
         body: String,
         triggerAtMillis: Long,
-        payload: String
+        payload: String,
+        dismissLabel: String,
+        snoozeLabel: String
     ) {
         val prefs = getPrefs(context)
         val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
@@ -107,6 +163,8 @@ object NativeAlarmScheduler {
             putString("alarm_${ruleId}_body", body)
             putLong("alarm_${ruleId}_time", triggerAtMillis)
             putString("alarm_${ruleId}_payload", payload)
+            putString("alarm_${ruleId}_dismiss_label", dismissLabel)
+            putString("alarm_${ruleId}_snooze_label", snoozeLabel)
             putStringSet("active_alarm_ids", updated)
             apply()
         }
@@ -123,6 +181,8 @@ object NativeAlarmScheduler {
             remove("alarm_${ruleId}_body")
             remove("alarm_${ruleId}_time")
             remove("alarm_${ruleId}_payload")
+            remove("alarm_${ruleId}_dismiss_label")
+            remove("alarm_${ruleId}_snooze_label")
             putStringSet("active_alarm_ids", updated)
             apply()
         }
@@ -137,8 +197,10 @@ object NativeAlarmScheduler {
             val body = prefs.getString("alarm_${ruleId}_body", "") ?: ""
             val time = prefs.getLong("alarm_${ruleId}_time", 0L)
             val payload = prefs.getString("alarm_${ruleId}_payload", "") ?: ""
+            val dismissLabel = prefs.getString("alarm_${ruleId}_dismiss_label", "Dismiss") ?: "Dismiss"
+            val snoozeLabel = prefs.getString("alarm_${ruleId}_snooze_label", "Snooze") ?: "Snooze"
             if (time > now) {
-                scheduleStrongAlarm(context, ruleId, title, body, time, payload)
+                scheduleStrongAlarm(context, ruleId, title, body, time, payload, dismissLabel, snoozeLabel)
             } else {
                 // Remove expired alarm metadata
                 removeAlarmMetadata(context, ruleId)

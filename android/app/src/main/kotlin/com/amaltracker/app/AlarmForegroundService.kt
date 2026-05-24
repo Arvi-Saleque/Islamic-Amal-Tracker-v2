@@ -32,6 +32,8 @@ class AlarmForegroundService : Service() {
         val title = intent?.getStringExtra("title") ?: "Reminder"
         val body = intent?.getStringExtra("body") ?: ""
         val payload = intent?.getStringExtra("payload") ?: ""
+        val dismissLabel = intent?.getStringExtra("dismissLabel") ?: "Dismiss"
+        val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: "Snooze"
 
         currentRuleId = ruleId
         activeRuleId = ruleId
@@ -59,6 +61,8 @@ class AlarmForegroundService : Service() {
             putExtra("payload", payload)
             putExtra("title", title)
             putExtra("body", body)
+            putExtra("dismissLabel", dismissLabel)
+            putExtra("snoozeLabel", snoozeLabel)
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             this,
@@ -91,8 +95,8 @@ class AlarmForegroundService : Service() {
             .setContentIntent(fullScreenPendingIntent)
             .setOngoing(true)
             .setAutoCancel(false)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Dismiss", dismissPendingIntent)
-            .addAction(android.R.drawable.ic_popup_sync, "Snooze", snoozePendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, dismissLabel, dismissPendingIntent)
+            .addAction(android.R.drawable.ic_popup_sync, snoozeLabel, snoozePendingIntent)
             .build()
 
         // 5. Start Foreground
