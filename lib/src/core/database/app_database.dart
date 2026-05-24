@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +100,34 @@ class AppDatabase extends _$AppDatabase {
       if (from < 13) {
         await migrator.drop(prayerTimeCaches);
         await migrator.createTable(prayerTimeCaches);
+      }
+      if (from < 14) {
+        await migrator.addColumn(reminderRules, reminderRules.titleKey);
+        await migrator.addColumn(reminderRules, reminderRules.descriptionKey);
+        await migrator.addColumn(reminderRules, reminderRules.isCore);
+        await migrator.addColumn(reminderRules, reminderRules.canDisable);
+        await migrator.addColumn(reminderRules, reminderRules.deliveryMode);
+        await migrator.addColumn(reminderRules, reminderRules.prayerName);
+        await migrator.addColumn(reminderRules, reminderRules.fixedTimeMinutes);
+        await migrator.addColumn(reminderRules, reminderRules.offsetMinutes);
+        await migrator.addColumn(reminderRules, reminderRules.repeatDays);
+        await migrator.addColumn(reminderRules, reminderRules.snoozePolicy);
+        await migrator.addColumn(reminderRules, reminderRules.vibrationEnabled);
+        await migrator.addColumn(reminderRules, reminderRules.soundKey);
+
+        // Migrate existing data to new fields
+        await customStatement('''
+          UPDATE reminder_rules SET
+            prayer_name = anchor_prayer,
+            offset_minutes = anchor_offset,
+            repeat_days = days_of_week,
+            fixed_time_minutes = CASE WHEN hour IS NOT NULL AND minute IS NOT NULL THEN (hour * 60) + minute ELSE NULL END,
+            schedule_type = CASE
+              WHEN schedule_type = 'before_prayer' THEN 'before_prayer_start'
+              WHEN schedule_type = 'after_prayer' THEN 'after_prayer_start'
+              ELSE schedule_type
+            END
+        ''');
       }
     },
   );

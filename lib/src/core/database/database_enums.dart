@@ -165,10 +165,35 @@ enum ReminderTargetType {
 
 enum ReminderScheduleType {
   fixedTime('fixed_time'),
-  beforePrayer('before_prayer'),
-  afterPrayer('after_prayer');
+  beforePrayer('before_prayer'), // deprecated, keeping for compat
+  afterPrayer('after_prayer'), // deprecated, keeping for compat
+  beforePrayerStart('before_prayer_start'),
+  afterPrayerStart('after_prayer_start'),
+  beforePrayerEnd('before_prayer_end'),
+  beforeJamaah('before_jamaah'),
+  afterJamaah('after_jamaah');
 
   const ReminderScheduleType(this.value);
+
+  final String value;
+}
+
+enum DeliveryMode {
+  silentNotification('silent_notification'),
+  gentleBeep('gentle_beep'),
+  strongAlarm('strong_alarm');
+
+  const DeliveryMode(this.value);
+
+  final String value;
+}
+
+enum SnoozePolicy {
+  disabled('disabled'),
+  fiveMinutes('five_minutes'),
+  tenMinutes('ten_minutes');
+
+  const SnoozePolicy(this.value);
 
   final String value;
 }
@@ -224,4 +249,3 @@ enum ReflectionMode {
     return ReflectionMode.selfControl;
   }
 }
-

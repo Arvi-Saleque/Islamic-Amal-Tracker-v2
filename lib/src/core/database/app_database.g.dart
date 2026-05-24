@@ -14213,6 +14213,150 @@ class $ReminderRulesTable extends ReminderRules
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleKeyMeta = const VerificationMeta(
+    'titleKey',
+  );
+  @override
+  late final GeneratedColumn<String> titleKey = GeneratedColumn<String>(
+    'title_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionKeyMeta = const VerificationMeta(
+    'descriptionKey',
+  );
+  @override
+  late final GeneratedColumn<String> descriptionKey = GeneratedColumn<String>(
+    'description_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isCoreMeta = const VerificationMeta('isCore');
+  @override
+  late final GeneratedColumn<bool> isCore = GeneratedColumn<bool>(
+    'is_core',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_core" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _canDisableMeta = const VerificationMeta(
+    'canDisable',
+  );
+  @override
+  late final GeneratedColumn<bool> canDisable = GeneratedColumn<bool>(
+    'can_disable',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_disable" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _deliveryModeMeta = const VerificationMeta(
+    'deliveryMode',
+  );
+  @override
+  late final GeneratedColumn<String> deliveryMode = GeneratedColumn<String>(
+    'delivery_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(DeliveryMode.gentleBeep.value),
+  );
+  static const VerificationMeta _prayerNameMeta = const VerificationMeta(
+    'prayerName',
+  );
+  @override
+  late final GeneratedColumn<String> prayerName = GeneratedColumn<String>(
+    'prayer_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fixedTimeMinutesMeta = const VerificationMeta(
+    'fixedTimeMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> fixedTimeMinutes = GeneratedColumn<int>(
+    'fixed_time_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offsetMinutesMeta = const VerificationMeta(
+    'offsetMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> offsetMinutes = GeneratedColumn<int>(
+    'offset_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _repeatDaysMeta = const VerificationMeta(
+    'repeatDays',
+  );
+  @override
+  late final GeneratedColumn<String> repeatDays = GeneratedColumn<String>(
+    'repeat_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _snoozePolicyMeta = const VerificationMeta(
+    'snoozePolicy',
+  );
+  @override
+  late final GeneratedColumn<String> snoozePolicy = GeneratedColumn<String>(
+    'snooze_policy',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SnoozePolicy.disabled.value),
+  );
+  static const VerificationMeta _vibrationEnabledMeta = const VerificationMeta(
+    'vibrationEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> vibrationEnabled = GeneratedColumn<bool>(
+    'vibration_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("vibration_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _soundKeyMeta = const VerificationMeta(
+    'soundKey',
+  );
+  @override
+  late final GeneratedColumn<String> soundKey = GeneratedColumn<String>(
+    'sound_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _scheduleTypeMeta = const VerificationMeta(
     'scheduleType',
   );
@@ -14374,6 +14518,18 @@ class $ReminderRulesTable extends ReminderRules
     targetType,
     targetId,
     title,
+    titleKey,
+    descriptionKey,
+    isCore,
+    canDisable,
+    deliveryMode,
+    prayerName,
+    fixedTimeMinutes,
+    offsetMinutes,
+    repeatDays,
+    snoozePolicy,
+    vibrationEnabled,
+    soundKey,
     scheduleType,
     hour,
     minute,
@@ -14441,6 +14597,96 @@ class $ReminderRulesTable extends ReminderRules
       );
     } else if (isInserting) {
       context.missing(_titleMeta);
+    }
+    if (data.containsKey('title_key')) {
+      context.handle(
+        _titleKeyMeta,
+        titleKey.isAcceptableOrUnknown(data['title_key']!, _titleKeyMeta),
+      );
+    }
+    if (data.containsKey('description_key')) {
+      context.handle(
+        _descriptionKeyMeta,
+        descriptionKey.isAcceptableOrUnknown(
+          data['description_key']!,
+          _descriptionKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_core')) {
+      context.handle(
+        _isCoreMeta,
+        isCore.isAcceptableOrUnknown(data['is_core']!, _isCoreMeta),
+      );
+    }
+    if (data.containsKey('can_disable')) {
+      context.handle(
+        _canDisableMeta,
+        canDisable.isAcceptableOrUnknown(data['can_disable']!, _canDisableMeta),
+      );
+    }
+    if (data.containsKey('delivery_mode')) {
+      context.handle(
+        _deliveryModeMeta,
+        deliveryMode.isAcceptableOrUnknown(
+          data['delivery_mode']!,
+          _deliveryModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('prayer_name')) {
+      context.handle(
+        _prayerNameMeta,
+        prayerName.isAcceptableOrUnknown(data['prayer_name']!, _prayerNameMeta),
+      );
+    }
+    if (data.containsKey('fixed_time_minutes')) {
+      context.handle(
+        _fixedTimeMinutesMeta,
+        fixedTimeMinutes.isAcceptableOrUnknown(
+          data['fixed_time_minutes']!,
+          _fixedTimeMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('offset_minutes')) {
+      context.handle(
+        _offsetMinutesMeta,
+        offsetMinutes.isAcceptableOrUnknown(
+          data['offset_minutes']!,
+          _offsetMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('repeat_days')) {
+      context.handle(
+        _repeatDaysMeta,
+        repeatDays.isAcceptableOrUnknown(data['repeat_days']!, _repeatDaysMeta),
+      );
+    }
+    if (data.containsKey('snooze_policy')) {
+      context.handle(
+        _snoozePolicyMeta,
+        snoozePolicy.isAcceptableOrUnknown(
+          data['snooze_policy']!,
+          _snoozePolicyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vibration_enabled')) {
+      context.handle(
+        _vibrationEnabledMeta,
+        vibrationEnabled.isAcceptableOrUnknown(
+          data['vibration_enabled']!,
+          _vibrationEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sound_key')) {
+      context.handle(
+        _soundKeyMeta,
+        soundKey.isAcceptableOrUnknown(data['sound_key']!, _soundKeyMeta),
+      );
     }
     if (data.containsKey('schedule_type')) {
       context.handle(
@@ -14575,6 +14821,54 @@ class $ReminderRulesTable extends ReminderRules
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      titleKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_key'],
+      ),
+      descriptionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description_key'],
+      ),
+      isCore: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_core'],
+      )!,
+      canDisable: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_disable'],
+      )!,
+      deliveryMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}delivery_mode'],
+      )!,
+      prayerName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prayer_name'],
+      ),
+      fixedTimeMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fixed_time_minutes'],
+      ),
+      offsetMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}offset_minutes'],
+      ),
+      repeatDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat_days'],
+      ),
+      snoozePolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}snooze_policy'],
+      )!,
+      vibrationEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}vibration_enabled'],
+      )!,
+      soundKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sound_key'],
+      ),
       scheduleType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}schedule_type'],
@@ -14647,6 +14941,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final String targetType;
   final String targetId;
   final String title;
+  final String? titleKey;
+  final String? descriptionKey;
+  final bool isCore;
+  final bool canDisable;
+  final String deliveryMode;
+  final String? prayerName;
+  final int? fixedTimeMinutes;
+  final int? offsetMinutes;
+  final String? repeatDays;
+  final String snoozePolicy;
+  final bool vibrationEnabled;
+  final String? soundKey;
   final String scheduleType;
   final int? hour;
   final int? minute;
@@ -14668,6 +14974,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     required this.targetType,
     required this.targetId,
     required this.title,
+    this.titleKey,
+    this.descriptionKey,
+    required this.isCore,
+    required this.canDisable,
+    required this.deliveryMode,
+    this.prayerName,
+    this.fixedTimeMinutes,
+    this.offsetMinutes,
+    this.repeatDays,
+    required this.snoozePolicy,
+    required this.vibrationEnabled,
+    this.soundKey,
     required this.scheduleType,
     this.hour,
     this.minute,
@@ -14696,6 +15014,32 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     map['target_type'] = Variable<String>(targetType);
     map['target_id'] = Variable<String>(targetId);
     map['title'] = Variable<String>(title);
+    if (!nullToAbsent || titleKey != null) {
+      map['title_key'] = Variable<String>(titleKey);
+    }
+    if (!nullToAbsent || descriptionKey != null) {
+      map['description_key'] = Variable<String>(descriptionKey);
+    }
+    map['is_core'] = Variable<bool>(isCore);
+    map['can_disable'] = Variable<bool>(canDisable);
+    map['delivery_mode'] = Variable<String>(deliveryMode);
+    if (!nullToAbsent || prayerName != null) {
+      map['prayer_name'] = Variable<String>(prayerName);
+    }
+    if (!nullToAbsent || fixedTimeMinutes != null) {
+      map['fixed_time_minutes'] = Variable<int>(fixedTimeMinutes);
+    }
+    if (!nullToAbsent || offsetMinutes != null) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes);
+    }
+    if (!nullToAbsent || repeatDays != null) {
+      map['repeat_days'] = Variable<String>(repeatDays);
+    }
+    map['snooze_policy'] = Variable<String>(snoozePolicy);
+    map['vibration_enabled'] = Variable<bool>(vibrationEnabled);
+    if (!nullToAbsent || soundKey != null) {
+      map['sound_key'] = Variable<String>(soundKey);
+    }
     map['schedule_type'] = Variable<String>(scheduleType);
     if (!nullToAbsent || hour != null) {
       map['hour'] = Variable<int>(hour);
@@ -14741,6 +15085,32 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       targetType: Value(targetType),
       targetId: Value(targetId),
       title: Value(title),
+      titleKey: titleKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titleKey),
+      descriptionKey: descriptionKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descriptionKey),
+      isCore: Value(isCore),
+      canDisable: Value(canDisable),
+      deliveryMode: Value(deliveryMode),
+      prayerName: prayerName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prayerName),
+      fixedTimeMinutes: fixedTimeMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fixedTimeMinutes),
+      offsetMinutes: offsetMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offsetMinutes),
+      repeatDays: repeatDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatDays),
+      snoozePolicy: Value(snoozePolicy),
+      vibrationEnabled: Value(vibrationEnabled),
+      soundKey: soundKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(soundKey),
       scheduleType: Value(scheduleType),
       hour: hour == null && nullToAbsent ? const Value.absent() : Value(hour),
       minute: minute == null && nullToAbsent
@@ -14782,6 +15152,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       targetType: serializer.fromJson<String>(json['targetType']),
       targetId: serializer.fromJson<String>(json['targetId']),
       title: serializer.fromJson<String>(json['title']),
+      titleKey: serializer.fromJson<String?>(json['titleKey']),
+      descriptionKey: serializer.fromJson<String?>(json['descriptionKey']),
+      isCore: serializer.fromJson<bool>(json['isCore']),
+      canDisable: serializer.fromJson<bool>(json['canDisable']),
+      deliveryMode: serializer.fromJson<String>(json['deliveryMode']),
+      prayerName: serializer.fromJson<String?>(json['prayerName']),
+      fixedTimeMinutes: serializer.fromJson<int?>(json['fixedTimeMinutes']),
+      offsetMinutes: serializer.fromJson<int?>(json['offsetMinutes']),
+      repeatDays: serializer.fromJson<String?>(json['repeatDays']),
+      snoozePolicy: serializer.fromJson<String>(json['snoozePolicy']),
+      vibrationEnabled: serializer.fromJson<bool>(json['vibrationEnabled']),
+      soundKey: serializer.fromJson<String?>(json['soundKey']),
       scheduleType: serializer.fromJson<String>(json['scheduleType']),
       hour: serializer.fromJson<int?>(json['hour']),
       minute: serializer.fromJson<int?>(json['minute']),
@@ -14808,6 +15190,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       'targetType': serializer.toJson<String>(targetType),
       'targetId': serializer.toJson<String>(targetId),
       'title': serializer.toJson<String>(title),
+      'titleKey': serializer.toJson<String?>(titleKey),
+      'descriptionKey': serializer.toJson<String?>(descriptionKey),
+      'isCore': serializer.toJson<bool>(isCore),
+      'canDisable': serializer.toJson<bool>(canDisable),
+      'deliveryMode': serializer.toJson<String>(deliveryMode),
+      'prayerName': serializer.toJson<String?>(prayerName),
+      'fixedTimeMinutes': serializer.toJson<int?>(fixedTimeMinutes),
+      'offsetMinutes': serializer.toJson<int?>(offsetMinutes),
+      'repeatDays': serializer.toJson<String?>(repeatDays),
+      'snoozePolicy': serializer.toJson<String>(snoozePolicy),
+      'vibrationEnabled': serializer.toJson<bool>(vibrationEnabled),
+      'soundKey': serializer.toJson<String?>(soundKey),
       'scheduleType': serializer.toJson<String>(scheduleType),
       'hour': serializer.toJson<int?>(hour),
       'minute': serializer.toJson<int?>(minute),
@@ -14832,6 +15226,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     String? targetType,
     String? targetId,
     String? title,
+    Value<String?> titleKey = const Value.absent(),
+    Value<String?> descriptionKey = const Value.absent(),
+    bool? isCore,
+    bool? canDisable,
+    String? deliveryMode,
+    Value<String?> prayerName = const Value.absent(),
+    Value<int?> fixedTimeMinutes = const Value.absent(),
+    Value<int?> offsetMinutes = const Value.absent(),
+    Value<String?> repeatDays = const Value.absent(),
+    String? snoozePolicy,
+    bool? vibrationEnabled,
+    Value<String?> soundKey = const Value.absent(),
     String? scheduleType,
     Value<int?> hour = const Value.absent(),
     Value<int?> minute = const Value.absent(),
@@ -14853,6 +15259,24 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     targetType: targetType ?? this.targetType,
     targetId: targetId ?? this.targetId,
     title: title ?? this.title,
+    titleKey: titleKey.present ? titleKey.value : this.titleKey,
+    descriptionKey: descriptionKey.present
+        ? descriptionKey.value
+        : this.descriptionKey,
+    isCore: isCore ?? this.isCore,
+    canDisable: canDisable ?? this.canDisable,
+    deliveryMode: deliveryMode ?? this.deliveryMode,
+    prayerName: prayerName.present ? prayerName.value : this.prayerName,
+    fixedTimeMinutes: fixedTimeMinutes.present
+        ? fixedTimeMinutes.value
+        : this.fixedTimeMinutes,
+    offsetMinutes: offsetMinutes.present
+        ? offsetMinutes.value
+        : this.offsetMinutes,
+    repeatDays: repeatDays.present ? repeatDays.value : this.repeatDays,
+    snoozePolicy: snoozePolicy ?? this.snoozePolicy,
+    vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+    soundKey: soundKey.present ? soundKey.value : this.soundKey,
     scheduleType: scheduleType ?? this.scheduleType,
     hour: hour.present ? hour.value : this.hour,
     minute: minute.present ? minute.value : this.minute,
@@ -14878,6 +15302,36 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           : this.targetType,
       targetId: data.targetId.present ? data.targetId.value : this.targetId,
       title: data.title.present ? data.title.value : this.title,
+      titleKey: data.titleKey.present ? data.titleKey.value : this.titleKey,
+      descriptionKey: data.descriptionKey.present
+          ? data.descriptionKey.value
+          : this.descriptionKey,
+      isCore: data.isCore.present ? data.isCore.value : this.isCore,
+      canDisable: data.canDisable.present
+          ? data.canDisable.value
+          : this.canDisable,
+      deliveryMode: data.deliveryMode.present
+          ? data.deliveryMode.value
+          : this.deliveryMode,
+      prayerName: data.prayerName.present
+          ? data.prayerName.value
+          : this.prayerName,
+      fixedTimeMinutes: data.fixedTimeMinutes.present
+          ? data.fixedTimeMinutes.value
+          : this.fixedTimeMinutes,
+      offsetMinutes: data.offsetMinutes.present
+          ? data.offsetMinutes.value
+          : this.offsetMinutes,
+      repeatDays: data.repeatDays.present
+          ? data.repeatDays.value
+          : this.repeatDays,
+      snoozePolicy: data.snoozePolicy.present
+          ? data.snoozePolicy.value
+          : this.snoozePolicy,
+      vibrationEnabled: data.vibrationEnabled.present
+          ? data.vibrationEnabled.value
+          : this.vibrationEnabled,
+      soundKey: data.soundKey.present ? data.soundKey.value : this.soundKey,
       scheduleType: data.scheduleType.present
           ? data.scheduleType.value
           : this.scheduleType,
@@ -14916,6 +15370,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ..write('targetType: $targetType, ')
           ..write('targetId: $targetId, ')
           ..write('title: $title, ')
+          ..write('titleKey: $titleKey, ')
+          ..write('descriptionKey: $descriptionKey, ')
+          ..write('isCore: $isCore, ')
+          ..write('canDisable: $canDisable, ')
+          ..write('deliveryMode: $deliveryMode, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('fixedTimeMinutes: $fixedTimeMinutes, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('repeatDays: $repeatDays, ')
+          ..write('snoozePolicy: $snoozePolicy, ')
+          ..write('vibrationEnabled: $vibrationEnabled, ')
+          ..write('soundKey: $soundKey, ')
           ..write('scheduleType: $scheduleType, ')
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
@@ -14935,13 +15401,25 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     remoteId,
     userId,
     targetType,
     targetId,
     title,
+    titleKey,
+    descriptionKey,
+    isCore,
+    canDisable,
+    deliveryMode,
+    prayerName,
+    fixedTimeMinutes,
+    offsetMinutes,
+    repeatDays,
+    snoozePolicy,
+    vibrationEnabled,
+    soundKey,
     scheduleType,
     hour,
     minute,
@@ -14956,7 +15434,7 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     createdAt,
     updatedAt,
     deletedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14967,6 +15445,18 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           other.targetType == this.targetType &&
           other.targetId == this.targetId &&
           other.title == this.title &&
+          other.titleKey == this.titleKey &&
+          other.descriptionKey == this.descriptionKey &&
+          other.isCore == this.isCore &&
+          other.canDisable == this.canDisable &&
+          other.deliveryMode == this.deliveryMode &&
+          other.prayerName == this.prayerName &&
+          other.fixedTimeMinutes == this.fixedTimeMinutes &&
+          other.offsetMinutes == this.offsetMinutes &&
+          other.repeatDays == this.repeatDays &&
+          other.snoozePolicy == this.snoozePolicy &&
+          other.vibrationEnabled == this.vibrationEnabled &&
+          other.soundKey == this.soundKey &&
           other.scheduleType == this.scheduleType &&
           other.hour == this.hour &&
           other.minute == this.minute &&
@@ -14990,6 +15480,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<String> targetType;
   final Value<String> targetId;
   final Value<String> title;
+  final Value<String?> titleKey;
+  final Value<String?> descriptionKey;
+  final Value<bool> isCore;
+  final Value<bool> canDisable;
+  final Value<String> deliveryMode;
+  final Value<String?> prayerName;
+  final Value<int?> fixedTimeMinutes;
+  final Value<int?> offsetMinutes;
+  final Value<String?> repeatDays;
+  final Value<String> snoozePolicy;
+  final Value<bool> vibrationEnabled;
+  final Value<String?> soundKey;
   final Value<String> scheduleType;
   final Value<int?> hour;
   final Value<int?> minute;
@@ -15012,6 +15514,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.targetType = const Value.absent(),
     this.targetId = const Value.absent(),
     this.title = const Value.absent(),
+    this.titleKey = const Value.absent(),
+    this.descriptionKey = const Value.absent(),
+    this.isCore = const Value.absent(),
+    this.canDisable = const Value.absent(),
+    this.deliveryMode = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.fixedTimeMinutes = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    this.repeatDays = const Value.absent(),
+    this.snoozePolicy = const Value.absent(),
+    this.vibrationEnabled = const Value.absent(),
+    this.soundKey = const Value.absent(),
     this.scheduleType = const Value.absent(),
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
@@ -15035,6 +15549,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     required String targetType,
     required String targetId,
     required String title,
+    this.titleKey = const Value.absent(),
+    this.descriptionKey = const Value.absent(),
+    this.isCore = const Value.absent(),
+    this.canDisable = const Value.absent(),
+    this.deliveryMode = const Value.absent(),
+    this.prayerName = const Value.absent(),
+    this.fixedTimeMinutes = const Value.absent(),
+    this.offsetMinutes = const Value.absent(),
+    this.repeatDays = const Value.absent(),
+    this.snoozePolicy = const Value.absent(),
+    this.vibrationEnabled = const Value.absent(),
+    this.soundKey = const Value.absent(),
     this.scheduleType = const Value.absent(),
     this.hour = const Value.absent(),
     this.minute = const Value.absent(),
@@ -15063,6 +15589,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Expression<String>? targetType,
     Expression<String>? targetId,
     Expression<String>? title,
+    Expression<String>? titleKey,
+    Expression<String>? descriptionKey,
+    Expression<bool>? isCore,
+    Expression<bool>? canDisable,
+    Expression<String>? deliveryMode,
+    Expression<String>? prayerName,
+    Expression<int>? fixedTimeMinutes,
+    Expression<int>? offsetMinutes,
+    Expression<String>? repeatDays,
+    Expression<String>? snoozePolicy,
+    Expression<bool>? vibrationEnabled,
+    Expression<String>? soundKey,
     Expression<String>? scheduleType,
     Expression<int>? hour,
     Expression<int>? minute,
@@ -15086,6 +15624,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       if (targetType != null) 'target_type': targetType,
       if (targetId != null) 'target_id': targetId,
       if (title != null) 'title': title,
+      if (titleKey != null) 'title_key': titleKey,
+      if (descriptionKey != null) 'description_key': descriptionKey,
+      if (isCore != null) 'is_core': isCore,
+      if (canDisable != null) 'can_disable': canDisable,
+      if (deliveryMode != null) 'delivery_mode': deliveryMode,
+      if (prayerName != null) 'prayer_name': prayerName,
+      if (fixedTimeMinutes != null) 'fixed_time_minutes': fixedTimeMinutes,
+      if (offsetMinutes != null) 'offset_minutes': offsetMinutes,
+      if (repeatDays != null) 'repeat_days': repeatDays,
+      if (snoozePolicy != null) 'snooze_policy': snoozePolicy,
+      if (vibrationEnabled != null) 'vibration_enabled': vibrationEnabled,
+      if (soundKey != null) 'sound_key': soundKey,
       if (scheduleType != null) 'schedule_type': scheduleType,
       if (hour != null) 'hour': hour,
       if (minute != null) 'minute': minute,
@@ -15111,6 +15661,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Value<String>? targetType,
     Value<String>? targetId,
     Value<String>? title,
+    Value<String?>? titleKey,
+    Value<String?>? descriptionKey,
+    Value<bool>? isCore,
+    Value<bool>? canDisable,
+    Value<String>? deliveryMode,
+    Value<String?>? prayerName,
+    Value<int?>? fixedTimeMinutes,
+    Value<int?>? offsetMinutes,
+    Value<String?>? repeatDays,
+    Value<String>? snoozePolicy,
+    Value<bool>? vibrationEnabled,
+    Value<String?>? soundKey,
     Value<String>? scheduleType,
     Value<int?>? hour,
     Value<int?>? minute,
@@ -15134,6 +15696,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       targetType: targetType ?? this.targetType,
       targetId: targetId ?? this.targetId,
       title: title ?? this.title,
+      titleKey: titleKey ?? this.titleKey,
+      descriptionKey: descriptionKey ?? this.descriptionKey,
+      isCore: isCore ?? this.isCore,
+      canDisable: canDisable ?? this.canDisable,
+      deliveryMode: deliveryMode ?? this.deliveryMode,
+      prayerName: prayerName ?? this.prayerName,
+      fixedTimeMinutes: fixedTimeMinutes ?? this.fixedTimeMinutes,
+      offsetMinutes: offsetMinutes ?? this.offsetMinutes,
+      repeatDays: repeatDays ?? this.repeatDays,
+      snoozePolicy: snoozePolicy ?? this.snoozePolicy,
+      vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+      soundKey: soundKey ?? this.soundKey,
       scheduleType: scheduleType ?? this.scheduleType,
       hour: hour ?? this.hour,
       minute: minute ?? this.minute,
@@ -15172,6 +15746,42 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
+    }
+    if (titleKey.present) {
+      map['title_key'] = Variable<String>(titleKey.value);
+    }
+    if (descriptionKey.present) {
+      map['description_key'] = Variable<String>(descriptionKey.value);
+    }
+    if (isCore.present) {
+      map['is_core'] = Variable<bool>(isCore.value);
+    }
+    if (canDisable.present) {
+      map['can_disable'] = Variable<bool>(canDisable.value);
+    }
+    if (deliveryMode.present) {
+      map['delivery_mode'] = Variable<String>(deliveryMode.value);
+    }
+    if (prayerName.present) {
+      map['prayer_name'] = Variable<String>(prayerName.value);
+    }
+    if (fixedTimeMinutes.present) {
+      map['fixed_time_minutes'] = Variable<int>(fixedTimeMinutes.value);
+    }
+    if (offsetMinutes.present) {
+      map['offset_minutes'] = Variable<int>(offsetMinutes.value);
+    }
+    if (repeatDays.present) {
+      map['repeat_days'] = Variable<String>(repeatDays.value);
+    }
+    if (snoozePolicy.present) {
+      map['snooze_policy'] = Variable<String>(snoozePolicy.value);
+    }
+    if (vibrationEnabled.present) {
+      map['vibration_enabled'] = Variable<bool>(vibrationEnabled.value);
+    }
+    if (soundKey.present) {
+      map['sound_key'] = Variable<String>(soundKey.value);
     }
     if (scheduleType.present) {
       map['schedule_type'] = Variable<String>(scheduleType.value);
@@ -15230,6 +15840,18 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
           ..write('targetType: $targetType, ')
           ..write('targetId: $targetId, ')
           ..write('title: $title, ')
+          ..write('titleKey: $titleKey, ')
+          ..write('descriptionKey: $descriptionKey, ')
+          ..write('isCore: $isCore, ')
+          ..write('canDisable: $canDisable, ')
+          ..write('deliveryMode: $deliveryMode, ')
+          ..write('prayerName: $prayerName, ')
+          ..write('fixedTimeMinutes: $fixedTimeMinutes, ')
+          ..write('offsetMinutes: $offsetMinutes, ')
+          ..write('repeatDays: $repeatDays, ')
+          ..write('snoozePolicy: $snoozePolicy, ')
+          ..write('vibrationEnabled: $vibrationEnabled, ')
+          ..write('soundKey: $soundKey, ')
           ..write('scheduleType: $scheduleType, ')
           ..write('hour: $hour, ')
           ..write('minute: $minute, ')
@@ -25591,6 +26213,18 @@ typedef $$ReminderRulesTableCreateCompanionBuilder =
       required String targetType,
       required String targetId,
       required String title,
+      Value<String?> titleKey,
+      Value<String?> descriptionKey,
+      Value<bool> isCore,
+      Value<bool> canDisable,
+      Value<String> deliveryMode,
+      Value<String?> prayerName,
+      Value<int?> fixedTimeMinutes,
+      Value<int?> offsetMinutes,
+      Value<String?> repeatDays,
+      Value<String> snoozePolicy,
+      Value<bool> vibrationEnabled,
+      Value<String?> soundKey,
       Value<String> scheduleType,
       Value<int?> hour,
       Value<int?> minute,
@@ -25615,6 +26249,18 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<String> targetType,
       Value<String> targetId,
       Value<String> title,
+      Value<String?> titleKey,
+      Value<String?> descriptionKey,
+      Value<bool> isCore,
+      Value<bool> canDisable,
+      Value<String> deliveryMode,
+      Value<String?> prayerName,
+      Value<int?> fixedTimeMinutes,
+      Value<int?> offsetMinutes,
+      Value<String?> repeatDays,
+      Value<String> snoozePolicy,
+      Value<bool> vibrationEnabled,
+      Value<String?> soundKey,
       Value<String> scheduleType,
       Value<int?> hour,
       Value<int?> minute,
@@ -25668,6 +26314,66 @@ class $$ReminderRulesTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleKey => $composableBuilder(
+    column: $table.titleKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descriptionKey => $composableBuilder(
+    column: $table.descriptionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canDisable => $composableBuilder(
+    column: $table.canDisable,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deliveryMode => $composableBuilder(
+    column: $table.deliveryMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fixedTimeMinutes => $composableBuilder(
+    column: $table.fixedTimeMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeatDays => $composableBuilder(
+    column: $table.repeatDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get snoozePolicy => $composableBuilder(
+    column: $table.snoozePolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get vibrationEnabled => $composableBuilder(
+    column: $table.vibrationEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get soundKey => $composableBuilder(
+    column: $table.soundKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25781,6 +26487,66 @@ class $$ReminderRulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titleKey => $composableBuilder(
+    column: $table.titleKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descriptionKey => $composableBuilder(
+    column: $table.descriptionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canDisable => $composableBuilder(
+    column: $table.canDisable,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deliveryMode => $composableBuilder(
+    column: $table.deliveryMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fixedTimeMinutes => $composableBuilder(
+    column: $table.fixedTimeMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeatDays => $composableBuilder(
+    column: $table.repeatDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get snoozePolicy => $composableBuilder(
+    column: $table.snoozePolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get vibrationEnabled => $composableBuilder(
+    column: $table.vibrationEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get soundKey => $composableBuilder(
+    column: $table.soundKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get scheduleType => $composableBuilder(
     column: $table.scheduleType,
     builder: (column) => ColumnOrderings(column),
@@ -25881,6 +26647,60 @@ class $$ReminderRulesTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
+  GeneratedColumn<String> get titleKey =>
+      $composableBuilder(column: $table.titleKey, builder: (column) => column);
+
+  GeneratedColumn<String> get descriptionKey => $composableBuilder(
+    column: $table.descriptionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isCore =>
+      $composableBuilder(column: $table.isCore, builder: (column) => column);
+
+  GeneratedColumn<bool> get canDisable => $composableBuilder(
+    column: $table.canDisable,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deliveryMode => $composableBuilder(
+    column: $table.deliveryMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prayerName => $composableBuilder(
+    column: $table.prayerName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fixedTimeMinutes => $composableBuilder(
+    column: $table.fixedTimeMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get offsetMinutes => $composableBuilder(
+    column: $table.offsetMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get repeatDays => $composableBuilder(
+    column: $table.repeatDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get snoozePolicy => $composableBuilder(
+    column: $table.snoozePolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get vibrationEnabled => $composableBuilder(
+    column: $table.vibrationEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get soundKey =>
+      $composableBuilder(column: $table.soundKey, builder: (column) => column);
+
   GeneratedColumn<String> get scheduleType => $composableBuilder(
     column: $table.scheduleType,
     builder: (column) => column,
@@ -25973,6 +26793,18 @@ class $$ReminderRulesTableTableManager
                 Value<String> targetType = const Value.absent(),
                 Value<String> targetId = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String?> titleKey = const Value.absent(),
+                Value<String?> descriptionKey = const Value.absent(),
+                Value<bool> isCore = const Value.absent(),
+                Value<bool> canDisable = const Value.absent(),
+                Value<String> deliveryMode = const Value.absent(),
+                Value<String?> prayerName = const Value.absent(),
+                Value<int?> fixedTimeMinutes = const Value.absent(),
+                Value<int?> offsetMinutes = const Value.absent(),
+                Value<String?> repeatDays = const Value.absent(),
+                Value<String> snoozePolicy = const Value.absent(),
+                Value<bool> vibrationEnabled = const Value.absent(),
+                Value<String?> soundKey = const Value.absent(),
                 Value<String> scheduleType = const Value.absent(),
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
@@ -25995,6 +26827,18 @@ class $$ReminderRulesTableTableManager
                 targetType: targetType,
                 targetId: targetId,
                 title: title,
+                titleKey: titleKey,
+                descriptionKey: descriptionKey,
+                isCore: isCore,
+                canDisable: canDisable,
+                deliveryMode: deliveryMode,
+                prayerName: prayerName,
+                fixedTimeMinutes: fixedTimeMinutes,
+                offsetMinutes: offsetMinutes,
+                repeatDays: repeatDays,
+                snoozePolicy: snoozePolicy,
+                vibrationEnabled: vibrationEnabled,
+                soundKey: soundKey,
                 scheduleType: scheduleType,
                 hour: hour,
                 minute: minute,
@@ -26019,6 +26863,18 @@ class $$ReminderRulesTableTableManager
                 required String targetType,
                 required String targetId,
                 required String title,
+                Value<String?> titleKey = const Value.absent(),
+                Value<String?> descriptionKey = const Value.absent(),
+                Value<bool> isCore = const Value.absent(),
+                Value<bool> canDisable = const Value.absent(),
+                Value<String> deliveryMode = const Value.absent(),
+                Value<String?> prayerName = const Value.absent(),
+                Value<int?> fixedTimeMinutes = const Value.absent(),
+                Value<int?> offsetMinutes = const Value.absent(),
+                Value<String?> repeatDays = const Value.absent(),
+                Value<String> snoozePolicy = const Value.absent(),
+                Value<bool> vibrationEnabled = const Value.absent(),
+                Value<String?> soundKey = const Value.absent(),
                 Value<String> scheduleType = const Value.absent(),
                 Value<int?> hour = const Value.absent(),
                 Value<int?> minute = const Value.absent(),
@@ -26041,6 +26897,18 @@ class $$ReminderRulesTableTableManager
                 targetType: targetType,
                 targetId: targetId,
                 title: title,
+                titleKey: titleKey,
+                descriptionKey: descriptionKey,
+                isCore: isCore,
+                canDisable: canDisable,
+                deliveryMode: deliveryMode,
+                prayerName: prayerName,
+                fixedTimeMinutes: fixedTimeMinutes,
+                offsetMinutes: offsetMinutes,
+                repeatDays: repeatDays,
+                snoozePolicy: snoozePolicy,
+                vibrationEnabled: vibrationEnabled,
+                soundKey: soundKey,
                 scheduleType: scheduleType,
                 hour: hour,
                 minute: minute,
