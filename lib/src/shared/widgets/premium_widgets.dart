@@ -21,6 +21,7 @@ export 'inputs/premium_text_field.dart';
 export 'inputs/premium_search_field.dart';
 export 'inputs/premium_number_field.dart';
 export 'inputs/premium_dropdown_field.dart';
+export 'time_picker/digital_time_picker.dart';
 export 'chips/premium_selectable_pill.dart';
 export 'chips/premium_segmented_control.dart';
 export 'chips/premium_category_chip.dart';
