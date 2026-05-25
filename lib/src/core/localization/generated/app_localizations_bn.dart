@@ -1972,6 +1972,57 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settingsReset => 'রিসেট';
 
   @override
+  String get timePicker_selectTime => 'সময় নির্বাচন করুন';
+
+  @override
+  String get timePicker_cancel => 'বাতিল';
+
+  @override
+  String get timePicker_confirm => 'নিশ্চিত করুন';
+
+  @override
+  String get timePicker_analog => 'অ্যানালগ';
+
+  @override
+  String get timePicker_digital => 'ডিজিটাল';
+
+  @override
+  String get timePicker_analogTitle => 'অ্যানালগ ঘড়ি';
+
+  @override
+  String get timePicker_digitalTitle => 'ডিজিটাল ঘড়ি';
+
+  @override
+  String get timePicker_analogDescription =>
+      'ক্লাসিক গোল ঘড়ির মতো সময় নির্বাচন পদ্ধতি।';
+
+  @override
+  String get timePicker_digitalDescription =>
+      'আধুনিক চাকা-ভিত্তিক ডিজিটাল সময় নির্বাচন পদ্ধতি।';
+
+  @override
+  String get timePicker_chooseStyle => 'সময় নির্বাচনের ধরন';
+
+  @override
+  String get timePicker_chooseStyleDescription =>
+      'অ্যাপজুড়ে কীভাবে সময় নির্বাচন করতে চান তা বেছে নিন।';
+
+  @override
+  String get timePicker_preview => 'প্রিভিউ';
+
+  @override
+  String get timePicker_demo => 'ডেমো';
+
+  @override
+  String get timePicker_selected => 'নির্বাচিত';
+
+  @override
+  String get timePicker_select => 'নির্বাচন করুন';
+
+  @override
+  String get timePicker_currentPreference => 'বর্তমান পছন্দ';
+
+  @override
   String get more => 'আরও';
 
   @override

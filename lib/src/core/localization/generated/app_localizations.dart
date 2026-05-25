@@ -3672,6 +3672,102 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get settingsReset;
 
+  /// No description provided for @timePicker_selectTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Time'**
+  String get timePicker_selectTime;
+
+  /// No description provided for @timePicker_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get timePicker_cancel;
+
+  /// No description provided for @timePicker_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get timePicker_confirm;
+
+  /// No description provided for @timePicker_analog.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog'**
+  String get timePicker_analog;
+
+  /// No description provided for @timePicker_digital.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital'**
+  String get timePicker_digital;
+
+  /// No description provided for @timePicker_analogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analog Watch'**
+  String get timePicker_analogTitle;
+
+  /// No description provided for @timePicker_digitalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Clock'**
+  String get timePicker_digitalTitle;
+
+  /// No description provided for @timePicker_analogDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic circular watch-style time selector.'**
+  String get timePicker_analogDescription;
+
+  /// No description provided for @timePicker_digitalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern wheel-based digital time selector.'**
+  String get timePicker_digitalDescription;
+
+  /// No description provided for @timePicker_chooseStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Selection Style'**
+  String get timePicker_chooseStyle;
+
+  /// No description provided for @timePicker_chooseStyleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how you want to select time across the app.'**
+  String get timePicker_chooseStyleDescription;
+
+  /// No description provided for @timePicker_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get timePicker_preview;
+
+  /// No description provided for @timePicker_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get timePicker_demo;
+
+  /// No description provided for @timePicker_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get timePicker_selected;
+
+  /// No description provided for @timePicker_select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get timePicker_select;
+
+  /// No description provided for @timePicker_currentPreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Current preference'**
+  String get timePicker_currentPreference;
+
   /// No description provided for @more.
   ///
   /// In en, this message translates to:

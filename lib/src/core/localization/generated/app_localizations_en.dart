@@ -1964,6 +1964,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReset => 'Reset';
 
   @override
+  String get timePicker_selectTime => 'Select Time';
+
+  @override
+  String get timePicker_cancel => 'Cancel';
+
+  @override
+  String get timePicker_confirm => 'Confirm';
+
+  @override
+  String get timePicker_analog => 'Analog';
+
+  @override
+  String get timePicker_digital => 'Digital';
+
+  @override
+  String get timePicker_analogTitle => 'Analog Watch';
+
+  @override
+  String get timePicker_digitalTitle => 'Digital Clock';
+
+  @override
+  String get timePicker_analogDescription =>
+      'Classic circular watch-style time selector.';
+
+  @override
+  String get timePicker_digitalDescription =>
+      'Modern wheel-based digital time selector.';
+
+  @override
+  String get timePicker_chooseStyle => 'Time Selection Style';
+
+  @override
+  String get timePicker_chooseStyleDescription =>
+      'Choose how you want to select time across the app.';
+
+  @override
+  String get timePicker_preview => 'Preview';
+
+  @override
+  String get timePicker_demo => 'Demo';
+
+  @override
+  String get timePicker_selected => 'Selected';
+
+  @override
+  String get timePicker_select => 'Select';
+
+  @override
+  String get timePicker_currentPreference => 'Current preference';
+
+  @override
   String get more => 'More';
 
   @override
