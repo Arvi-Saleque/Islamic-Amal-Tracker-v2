@@ -1,0 +1,140 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/core/enums/time_picker_style.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/core/time_picker/time_picker_style_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/app_time_picker.dart';
+import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/digital_time_picker.dart';
+
+void main() {
+  testWidgets('opens analog picker when analog override is provided', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _TimePickerTestApp(
+        onPressed: (context) {
+          return AppTimePicker.show(
+            context: context,
+            initialTime: const TimeOfDay(hour: 9, minute: 15),
+            overrideStyle: TimePickerStyle.analog,
+          );
+        },
+      ),
+    );
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+  });
+
+  testWidgets('opens digital picker when digital override is provided', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _TimePickerTestApp(
+        onPressed: (context) {
+          return AppTimePicker.show(
+            context: context,
+            initialTime: const TimeOfDay(hour: 21, minute: 45),
+            overrideStyle: TimePickerStyle.digital,
+          );
+        },
+      ),
+    );
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DigitalTimePicker), findsOneWidget);
+  });
+
+  testWidgets('reads saved preference when no override is provided', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await TimePickerStyleSettingsRepository(
+      database: database,
+    ).setStyle(TimePickerStyle.digital);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: _TimePickerTestApp(
+          onPressed: (context) {
+            return AppTimePicker.show(
+              context: context,
+              initialTime: const TimeOfDay(hour: 7, minute: 0),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DigitalTimePicker), findsOneWidget);
+  });
+
+  testWidgets('falls back to analog when no preference is saved', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: _TimePickerTestApp(
+          onPressed: (context) {
+            return AppTimePicker.show(
+              context: context,
+              initialTime: const TimeOfDay(hour: 7, minute: 0),
+            );
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+  });
+}
+
+class _TimePickerTestApp extends StatelessWidget {
+  const _TimePickerTestApp({required this.onPressed});
+
+  final Future<TimeOfDay?> Function(BuildContext context) onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Builder(
+        builder: (context) {
+          return Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => onPressed(context),
+                child: const Text('Open'),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
