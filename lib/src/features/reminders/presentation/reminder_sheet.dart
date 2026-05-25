@@ -5,6 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/time_picker/app_time_picker.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
@@ -279,13 +280,15 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   Future<void> _pickTime() async {
-    final selected = await showTimePicker(
+    final l10n = AppLocalizations.of(context);
+    final selected = await AppTimePicker.show(
       context: context,
       initialTime: _formController.value.selectedTime,
+      title: l10n.timePicker_selectTime,
     );
-    if (selected != null) {
-      _formController.setTime(selected);
-    }
+    if (selected == null) return;
+
+    _formController.setTime(selected);
   }
 
   Future<void> _saveReminder() async {

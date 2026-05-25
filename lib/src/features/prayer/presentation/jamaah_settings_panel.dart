@@ -5,6 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/time_picker/app_time_picker.dart';
 import '../../reminders/data/reminder_repository.dart';
 import '../../reminders/presentation/controllers/reminder_sheet_submit_controller.dart';
 import '../../reminders/presentation/providers/reminders_providers.dart';
@@ -472,16 +473,18 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
     String prayer,
     TimeOfDay? initial,
   ) async {
-    final picked = await showTimePicker(
+    final l10n = AppLocalizations.of(context);
+    final picked = await AppTimePicker.show(
       context: context,
       initialTime: initial ?? const TimeOfDay(hour: 12, minute: 0),
+      title: l10n.timePicker_selectTime,
     );
 
-    if (picked != null) {
-      final repo = ref.read(jamaahSettingsRepositoryProvider);
-      await repo.saveRegularTime(prayer, picked);
-      await _reschedulePrayer(prayer);
-    }
+    if (picked == null) return;
+
+    final repo = ref.read(jamaahSettingsRepositoryProvider);
+    await repo.saveRegularTime(prayer, picked);
+    await _reschedulePrayer(prayer);
   }
 
   Future<void> _pickOverrideTime(
@@ -489,14 +492,19 @@ class _JamaahSettingsPanelState extends ConsumerState<JamaahSettingsPanel> {
     String prayer,
     TimeOfDay initial,
   ) async {
-    final picked = await showTimePicker(context: context, initialTime: initial);
+    final l10n = AppLocalizations.of(context);
+    final picked = await AppTimePicker.show(
+      context: context,
+      initialTime: initial,
+      title: l10n.timePicker_selectTime,
+    );
 
-    if (picked != null) {
-      final repo = ref.read(jamaahSettingsRepositoryProvider);
-      final today = DateTime.now();
-      await repo.saveOverrideTime(today, prayer, picked);
-      await _reschedulePrayer(prayer);
-    }
+    if (picked == null) return;
+
+    final repo = ref.read(jamaahSettingsRepositoryProvider);
+    final today = DateTime.now();
+    await repo.saveOverrideTime(today, prayer, picked);
+    await _reschedulePrayer(prayer);
   }
 
   Future<void> _clearOverrideTime(BuildContext context, String prayer) async {
