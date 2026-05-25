@@ -1,0 +1,148 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/core/enums/time_picker_style.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
+import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/core/time_picker/time_picker_style_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widgets/time_picker_style_settings_card.dart';
+import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/digital_time_picker.dart';
+
+void main() {
+  testWidgets('shows localized time picker style options', (tester) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+
+    expect(find.text('Time Selection Style'), findsOneWidget);
+    expect(find.text('Analog Watch'), findsOneWidget);
+    expect(find.text('Digital Clock'), findsOneWidget);
+    expect(find.text('Preview'), findsNWidgets(2));
+  });
+
+  testWidgets('selecting digital saves preference and updates selected state', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    await tester.tap(find.text('Select').last);
+    await tester.pumpAndSettle();
+
+    final repository = TimePickerStyleSettingsRepository(database: database);
+    expect(await repository.getStyle(), TimePickerStyle.digital);
+    expect(find.text('Selected'), findsOneWidget);
+  });
+
+  testWidgets('selecting analog saves preference from existing digital state', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    final repository = TimePickerStyleSettingsRepository(database: database);
+    await repository.setStyle(TimePickerStyle.digital);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select').first);
+    await tester.pumpAndSettle();
+
+    expect(await repository.getStyle(), TimePickerStyle.analog);
+  });
+
+  testWidgets('saved digital preference is selected after a fresh mount', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await TimePickerStyleSettingsRepository(
+      database: database,
+    ).setStyle(TimePickerStyle.digital);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    await tester.pumpAndSettle();
+
+    final digitalCard = find.ancestor(
+      of: find.text('Digital Clock'),
+      matching: find.byType(AnimatedContainer),
+    );
+
+    expect(digitalCard, findsWidgets);
+    expect(find.text('Selected'), findsOneWidget);
+  });
+
+  testWidgets('digital preview opens demo picker without saving preference', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    await tester.tap(find.text('Preview').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DigitalTimePicker), findsOneWidget);
+
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    final repository = TimePickerStyleSettingsRepository(database: database);
+    expect(await repository.getStyle(), TimePickerStyle.analog);
+  });
+
+  testWidgets('analog preview opens demo picker without saving preference', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await TimePickerStyleSettingsRepository(
+      database: database,
+    ).setStyle(TimePickerStyle.digital);
+
+    await tester.pumpWidget(_SettingsCardTestApp(database: database));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Preview').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    final repository = TimePickerStyleSettingsRepository(database: database);
+    expect(await repository.getStyle(), TimePickerStyle.digital);
+  });
+}
+
+class _SettingsCardTestApp extends StatelessWidget {
+  const _SettingsCardTestApp({required this.database});
+
+  final AppDatabase database;
+
+  @override
+  Widget build(BuildContext context) {
+    return ProviderScope(
+      overrides: [appDatabaseProvider.overrideWithValue(database)],
+      child: MaterialApp(
+        theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: TimePickerStyleSettingsCard(),
+          ),
+        ),
+      ),
+    );
+  }
+}

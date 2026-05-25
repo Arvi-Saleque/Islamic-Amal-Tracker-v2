@@ -11,6 +11,7 @@ import 'widgets/notification_settings_card.dart';
 import 'widgets/prayer_settings_summary_card.dart';
 import 'widgets/privacy_data_card.dart';
 import 'widgets/settings_header_card.dart';
+import 'widgets/time_picker_style_settings_card.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -27,6 +28,8 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         const AppearanceSettingsCard(),
+        const SizedBox(height: AppSpacing.md),
+        const TimePickerStyleSettingsCard(),
         const SizedBox(height: AppSpacing.md),
         const LanguageSettingsCard(),
         const SizedBox(height: AppSpacing.md),
