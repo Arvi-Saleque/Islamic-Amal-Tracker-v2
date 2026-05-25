@@ -29,6 +29,7 @@ object NativeAlarmScheduler {
             putExtra("ruleId", ruleId)
             putExtra("title", title)
             putExtra("body", body)
+            putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)

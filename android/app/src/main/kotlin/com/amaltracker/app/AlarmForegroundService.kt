@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.*
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -31,6 +32,12 @@ class AlarmForegroundService : Service() {
         val ruleId = intent?.getStringExtra("ruleId") ?: ""
         val title = intent?.getStringExtra("title") ?: "Reminder"
         val body = intent?.getStringExtra("body") ?: ""
+        val scheduledTriggerAtMillis = intent?.getLongExtra("triggerAtMillis", 0L) ?: 0L
+        val triggerAtMillis = if (scheduledTriggerAtMillis > 0L) {
+            scheduledTriggerAtMillis
+        } else {
+            System.currentTimeMillis()
+        }
         val payload = intent?.getStringExtra("payload") ?: ""
         val dismissLabel = intent?.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: "Snooze"
@@ -41,22 +48,30 @@ class AlarmForegroundService : Service() {
 
         // 1. Setup Notification Channel
         createNotificationChannel()
+        logFullScreenIntentAccess()
+
+        val triggerRequestCode = ruleId.hashCode() * 31 + triggerAtMillis.hashCode()
+        val alarmUri = Uri.parse(
+            "iam://alarm/${Uri.encode(ruleId)}/$triggerAtMillis"
+        )
 
         // 2. Actions Intents
         val dismissIntent = Intent(this, AlarmActionReceiver::class.java).apply {
             action = "DISMISS"
+            setData(alarmUri.buildUpon().appendPath("dismiss").build())
             putExtra("ruleId", ruleId)
             putExtra("payload", payload)
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(
             this,
-            ruleId.hashCode() + 1,
+            triggerRequestCode + 1,
             dismissIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val snoozeIntent = Intent(this, AlarmActionReceiver::class.java).apply {
             action = "SNOOZE"
+            setData(alarmUri.buildUpon().appendPath("snooze").build())
             putExtra("ruleId", ruleId)
             putExtra("payload", payload)
             putExtra("title", title)
@@ -66,20 +81,31 @@ class AlarmForegroundService : Service() {
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             this,
-            ruleId.hashCode() + 2,
+            triggerRequestCode + 2,
             snoozeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         // 3. Fullscreen Intent
         val fullScreenIntent = Intent(this, MainActivity::class.java).apply {
-            this.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            action = "com.amaltracker.app.ALARM_FULLSCREEN_${ruleId}_${triggerAtMillis}"
+            setData(alarmUri.buildUpon().appendPath("fullscreen").build())
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP
+            )
             putExtra("ruleId", ruleId)
+            putExtra("title", title)
+            putExtra("body", body)
+            putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)
+            putExtra("dismissLabel", dismissLabel)
+            putExtra("snoozeLabel", snoozeLabel)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
-            ruleId.hashCode(),
+            triggerRequestCode,
             fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -91,6 +117,7 @@ class AlarmForegroundService : Service() {
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .setContentIntent(fullScreenPendingIntent)
             .setOngoing(true)
@@ -159,6 +186,20 @@ class AlarmForegroundService : Service() {
         }
     }
 
+    private fun logFullScreenIntentAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            try {
+                val manager = getSystemService(NotificationManager::class.java)
+                Log.d(
+                    "AlarmForegroundService",
+                    "canUseFullScreenIntent=${manager.canUseFullScreenIntent()}"
+                )
+            } catch (e: Exception) {
+                Log.w("AlarmForegroundService", "Unable to check full-screen intent access", e)
+            }
+        }
+    }
+
     private fun stopAudio() {
         try {
             mediaPlayer?.stop()
@@ -182,6 +223,14 @@ class AlarmForegroundService : Service() {
 
     override fun onDestroy() {
         Log.d("AlarmForegroundService", "AlarmForegroundService onDestroy")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(NOTIFICATION_ID)
         stopAudio()
         stopVibration()
         isRinging = false

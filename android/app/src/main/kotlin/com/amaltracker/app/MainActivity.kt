@@ -1,8 +1,15 @@
 package com.amaltracker.app
 
+import android.app.KeyguardManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import android.util.Log
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -107,6 +114,12 @@ class MainActivity : FlutterActivity() {
                     prefs.edit().putString("pending_actions", "").apply()
                     result.success(pendingStr)
                 }
+                "canUseFullScreenIntent" -> {
+                    result.success(canUseFullScreenIntent())
+                }
+                "openFullScreenIntentSettings" -> {
+                    result.success(openFullScreenIntentSettings())
+                }
                 else -> {
                     result.notImplemented()
                 }
@@ -122,12 +135,69 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyAlarmWindowFlags()
         handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
+        applyAlarmWindowFlags()
         handleIntent(intent)
+    }
+
+    private fun applyAlarmWindowFlags() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+            try {
+                val keyguardManager = getSystemService(KeyguardManager::class.java)
+                keyguardManager.requestDismissKeyguard(this, null)
+            } catch (e: Exception) {
+                Log.w("MainActivity", "Unable to request keyguard dismissal", e)
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+            )
+        }
+    }
+
+    private fun canUseFullScreenIntent(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return true
+        }
+
+        return try {
+            getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check full-screen intent access", e)
+            false
+        }
+    }
+
+    private fun openFullScreenIntentSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open full-screen intent settings", e)
+            false
+        }
     }
 
     private fun handleIntent(intent: Intent?) {

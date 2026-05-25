@@ -13,6 +13,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val ruleId = intent.getStringExtra("ruleId") ?: ""
         val title = intent.getStringExtra("title") ?: "Reminder"
         val body = intent.getStringExtra("body") ?: ""
+        val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
         val payload = intent.getStringExtra("payload") ?: ""
         val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
@@ -28,6 +29,7 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra("ruleId", ruleId)
             putExtra("title", title)
             putExtra("body", body)
+            putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
