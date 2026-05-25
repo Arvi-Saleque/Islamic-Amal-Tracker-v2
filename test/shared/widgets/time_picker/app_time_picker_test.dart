@@ -55,7 +55,28 @@ void main() {
     expect(find.byType(DigitalTimePicker), findsOneWidget);
   });
 
-  testWidgets('reads saved preference when no override is provided', (
+  testWidgets('reads controller state when no override is provided', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        child: const _ControllerTimePickerTestApp(),
+      ),
+    );
+
+    await tester.tap(find.text('Use digital'));
+    await tester.pump();
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DigitalTimePicker), findsOneWidget);
+  });
+
+  testWidgets('uses saved preference after controller has loaded', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -68,18 +89,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
-        child: _TimePickerTestApp(
-          onPressed: (context) {
-            return AppTimePicker.show(
-              context: context,
-              initialTime: const TimeOfDay(hour: 7, minute: 0),
-            );
-          },
-        ),
+        child: const _ControllerTimePickerTestApp(),
       ),
     );
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('digital'), findsOneWidget);
+
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DigitalTimePicker), findsOneWidget);
@@ -110,6 +128,48 @@ void main() {
 
     expect(find.byType(TimePickerDialog), findsOneWidget);
   });
+}
+
+class _ControllerTimePickerTestApp extends ConsumerWidget {
+  const _ControllerTimePickerTestApp();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(timePickerStyleControllerProvider);
+
+    return MaterialApp(
+      theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Builder(
+        builder: (context) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(style.storageKey),
+                  ElevatedButton(
+                    onPressed: () => ref
+                        .read(timePickerStyleControllerProvider.notifier)
+                        .selectStyle(TimePickerStyle.digital),
+                    child: const Text('Use digital'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => AppTimePicker.show(
+                      context: context,
+                      initialTime: const TimeOfDay(hour: 7, minute: 0),
+                    ),
+                    child: const Text('Open'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _TimePickerTestApp extends StatelessWidget {
