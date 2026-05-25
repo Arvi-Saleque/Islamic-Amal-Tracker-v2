@@ -65,8 +65,16 @@ class DigitalTimePicker extends StatefulWidget {
 }
 
 class _DigitalTimePickerState extends State<DigitalTimePicker> {
+  static const int _cycleBase = 1000;
+  static const Key _hourWheelKey = ValueKey('digital_time_picker_hour_wheel');
+  static const Key _minuteWheelKey = ValueKey(
+    'digital_time_picker_minute_wheel',
+  );
   static const double _wheelHeight = 176;
   static const double _wheelItemExtent = 42;
+  static const Duration _rolloverAnimationDuration = Duration(
+    milliseconds: 180,
+  );
 
   late int _selectedHour;
   late int _selectedMinute;
@@ -75,6 +83,7 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
   late FixedExtentScrollController _minuteController;
 
   bool? _lastUse24HourFormat;
+  var _controllersInitialized = false;
 
   @override
   void initState() {
@@ -84,12 +93,6 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
     _selectedPeriod = widget.initialTime.hour >= 12
         ? _TimePeriod.pm
         : _TimePeriod.am;
-    _hourController = FixedExtentScrollController(
-      initialItem: widget.initialTime.hour,
-    );
-    _minuteController = FixedExtentScrollController(
-      initialItem: widget.initialTime.minute,
-    );
   }
 
   @override
@@ -97,6 +100,20 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
     super.didChangeDependencies();
     final use24HourFormat =
         widget.use24HourFormat || MediaQuery.of(context).alwaysUse24HourFormat;
+
+    if (!_controllersInitialized) {
+      _syncSelectedStateFromTime(widget.initialTime, use24HourFormat);
+      _hourController = FixedExtentScrollController(
+        initialItem: _hourInitialIndex(use24HourFormat),
+      );
+      _minuteController = FixedExtentScrollController(
+        initialItem: _minuteInitialIndex(),
+      );
+      _controllersInitialized = true;
+      _lastUse24HourFormat = use24HourFormat;
+      return;
+    }
+
     if (_lastUse24HourFormat == use24HourFormat) return;
     _lastUse24HourFormat = use24HourFormat;
     _syncStateFromTime(widget.initialTime, use24HourFormat);
@@ -104,18 +121,24 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
 
   @override
   void dispose() {
-    _hourController.dispose();
-    _minuteController.dispose();
+    if (_controllersInitialized) {
+      _hourController.dispose();
+      _minuteController.dispose();
+    }
     super.dispose();
   }
 
-  void _syncStateFromTime(TimeOfDay time, bool use24HourFormat) {
+  void _syncSelectedStateFromTime(TimeOfDay time, bool use24HourFormat) {
     _selectedMinute = time.minute;
     _selectedPeriod = time.hour >= 12 ? _TimePeriod.pm : _TimePeriod.am;
     _selectedHour = use24HourFormat ? time.hour : _to12Hour(time.hour);
+  }
 
-    _hourController.jumpToItem(_hourIndex(use24HourFormat));
-    _minuteController.jumpToItem(_selectedMinute);
+  void _syncStateFromTime(TimeOfDay time, bool use24HourFormat) {
+    _syncSelectedStateFromTime(time, use24HourFormat);
+
+    _hourController.jumpToItem(_hourInitialIndex(use24HourFormat));
+    _minuteController.jumpToItem(_minuteInitialIndex());
   }
 
   int _to12Hour(int hour) {
@@ -123,8 +146,64 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
     return converted == 0 ? 12 : converted;
   }
 
-  int _hourIndex(bool use24HourFormat) {
+  int _hourModulo(bool use24HourFormat) {
+    return use24HourFormat ? 24 : 12;
+  }
+
+  int _hourOffset(bool use24HourFormat) {
     return use24HourFormat ? _selectedHour : _selectedHour - 1;
+  }
+
+  int _hourInitialIndex(bool use24HourFormat) {
+    final modulo = _hourModulo(use24HourFormat);
+    return _cycleBase * modulo + _hourOffset(use24HourFormat);
+  }
+
+  int _minuteInitialIndex() {
+    return _cycleBase * 60 + _selectedMinute;
+  }
+
+  int _hourFromIndex(int index, bool use24HourFormat) {
+    if (use24HourFormat) return index % 24;
+    return (index % 12) + 1;
+  }
+
+  void _onHourIndexChanged(int index) {
+    final use24HourFormat = _lastUse24HourFormat ?? widget.use24HourFormat;
+    final hour = _hourFromIndex(index, use24HourFormat);
+    if (_selectedHour == hour) return;
+
+    setState(() => _selectedHour = hour);
+  }
+
+  void _onMinuteIndexChanged(int index) {
+    final newMinute = index % 60;
+    final oldMinute = _selectedMinute;
+    if (oldMinute == newMinute) return;
+
+    setState(() => _selectedMinute = newMinute);
+
+    if (oldMinute == 59 && newMinute == 0) {
+      _animateHourBy(1);
+    } else if (oldMinute == 0 && newMinute == 59) {
+      _animateHourBy(-1);
+    }
+  }
+
+  void _animateHourBy(int delta) {
+    final use24HourFormat = _lastUse24HourFormat ?? widget.use24HourFormat;
+    final target = _hourController.selectedItem + delta;
+    final hour = _hourFromIndex(target, use24HourFormat);
+
+    if (_selectedHour != hour) {
+      setState(() => _selectedHour = hour);
+    }
+
+    _hourController.animateToItem(
+      target,
+      duration: _rolloverAnimationDuration,
+      curve: Curves.easeOut,
+    );
   }
 
   TimeOfDay get _selectedTime {
@@ -210,53 +289,67 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: _DigitalWheel(
-                      controller: _hourController,
-                      values: [
-                        for (
-                          var value = use24HourFormat ? 0 : 1;
-                          value <= (use24HourFormat ? 23 : 12);
-                          value++
-                        )
-                          value,
-                      ],
-                      selectedValue: _selectedHour,
-                      itemExtent: _wheelItemExtent,
-                      height: _wheelHeight,
-                      onSelected: (hour) {
-                        setState(() => _selectedHour = hour);
-                      },
+              const SizedBox(height: AppSpacing.md),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.cardBackground,
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  border: Border.all(color: tokens.borderColor),
+                  boxShadow: [
+                    BoxShadow(
+                      color: tokens.cardShadow.withValues(alpha: 0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
                     ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                    ),
-                    child: Text(
-                      ':',
-                      style: AppTypography.digitalTimeDisplay(
-                        tokens,
-                      ).copyWith(color: tokens.primaryAccent),
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _DigitalWheel(
+                          key: _hourWheelKey,
+                          controller: _hourController,
+                          itemCount: _hourModulo(use24HourFormat) * 2000,
+                          selectedValue: _selectedHour,
+                          itemExtent: _wheelItemExtent,
+                          height: _wheelHeight,
+                          valueFromIndex: (index) =>
+                              _hourFromIndex(index, use24HourFormat),
+                          onSelectedIndex: _onHourIndexChanged,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        child: Text(
+                          ':',
+                          style: AppTypography.digitalTimeDisplay(
+                            tokens,
+                          ).copyWith(color: tokens.primaryAccent),
+                        ),
+                      ),
+                      Expanded(
+                        child: _DigitalWheel(
+                          key: _minuteWheelKey,
+                          controller: _minuteController,
+                          itemCount: 60 * 2000,
+                          selectedValue: _selectedMinute,
+                          itemExtent: _wheelItemExtent,
+                          height: _wheelHeight,
+                          valueFromIndex: (index) => index % 60,
+                          onSelectedIndex: _onMinuteIndexChanged,
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    child: _DigitalWheel(
-                      controller: _minuteController,
-                      values: [for (var value = 0; value < 60; value++) value],
-                      selectedValue: _selectedMinute,
-                      itemExtent: _wheelItemExtent,
-                      height: _wheelHeight,
-                      onSelected: (minute) {
-                        setState(() => _selectedMinute = minute);
-                      },
-                    ),
-                  ),
-                ],
+                ),
               ),
               if (!use24HourFormat) ...[
                 const SizedBox(height: AppSpacing.lg),
@@ -306,20 +399,23 @@ class _DigitalTimePickerState extends State<DigitalTimePicker> {
 
 class _DigitalWheel extends StatelessWidget {
   const _DigitalWheel({
+    super.key,
     required this.controller,
-    required this.values,
-    required this.selectedValue,
+    required this.itemCount,
     required this.itemExtent,
     required this.height,
-    required this.onSelected,
+    required this.valueFromIndex,
+    required this.selectedValue,
+    required this.onSelectedIndex,
   });
 
   final FixedExtentScrollController controller;
-  final List<int> values;
-  final int selectedValue;
+  final int itemCount;
   final double itemExtent;
   final double height;
-  final ValueChanged<int> onSelected;
+  final int Function(int index) valueFromIndex;
+  final int selectedValue;
+  final ValueChanged<int> onSelectedIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -349,12 +445,12 @@ class _DigitalWheel extends StatelessWidget {
             diameterRatio: 1.45,
             perspective: 0.002,
             squeeze: 1.04,
-            overAndUnderCenterOpacity: 0.42,
-            onSelectedItemChanged: (index) => onSelected(values[index]),
+            overAndUnderCenterOpacity: 0.36,
+            onSelectedItemChanged: onSelectedIndex,
             childDelegate: ListWheelChildBuilderDelegate(
-              childCount: values.length,
+              childCount: itemCount,
               builder: (context, index) {
-                final value = values[index];
+                final value = valueFromIndex(index);
                 final selected = value == selectedValue;
 
                 return Center(
@@ -369,6 +465,7 @@ class _DigitalWheel extends StatelessWidget {
                           fontWeight: selected
                               ? FontWeight.w900
                               : FontWeight.w700,
+                          fontSize: selected ? 24 : 19,
                           fontFeatures: AppTypography.digitalTimeFontFeatures,
                         ) ??
                         TextStyle(
@@ -378,6 +475,7 @@ class _DigitalWheel extends StatelessWidget {
                           fontWeight: selected
                               ? FontWeight.w900
                               : FontWeight.w700,
+                          fontSize: selected ? 24 : 19,
                           fontFeatures: AppTypography.digitalTimeFontFeatures,
                         ),
                     child: Text(value.toString().padLeft(2, '0')),
