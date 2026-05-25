@@ -56,6 +56,28 @@ class AppLineHeights {
   static const double arabic = 1.8;
 }
 
+class AppTypography {
+  const AppTypography._();
+
+  static const String primaryFontFamily = 'HindSiliguri';
+  static const List<String> fontFamilyFallback = ['MehdiEkushey'];
+  static const List<FontFeature> digitalTimeFontFeatures = [
+    FontFeature.tabularFigures(),
+  ];
+
+  static TextStyle digitalTimeDisplay(AppThemeTokens tokens) {
+    return TextStyle(
+      color: tokens.textPrimary,
+      fontSize: 44,
+      fontWeight: FontWeight.w900,
+      letterSpacing: 0,
+      fontFamily: primaryFontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      fontFeatures: digitalTimeFontFeatures,
+    );
+  }
+}
+
 class AppSheetSizes {
   const AppSheetSizes._();
 
