@@ -96,10 +96,6 @@ class _PrayerFocusCardSurface extends StatelessWidget {
                   ],
                 ],
               ),
-              if (state.status == HomePrayerHeroStatus.ready) ...[
-                const SizedBox(height: 14),
-                _CountdownPillSection(state: state),
-              ],
               if (summary.prayers.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _PrayerChipsRow(
@@ -254,13 +250,24 @@ class _NextPrayerPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _HalfRingProgressIndicator(
-          progress: state.currentWindowProgress ?? 0.0,
-          prayerName: PrayerNameLocalizer.localizeWindowType(
-            context,
-            currentWindow,
+        SizedBox(
+          width: 140,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HalfRingProgressIndicator(
+                progress: state.currentWindowProgress ?? 0.0,
+                prayerName: PrayerNameLocalizer.localizeWindowType(
+                  context,
+                  currentWindow,
+                ),
+                timeRange: currentRange,
+              ),
+              const SizedBox(height: 12),
+              _CountdownPillSection(state: state),
+            ],
           ),
-          timeRange: currentRange,
         ),
       ],
     );
@@ -287,7 +294,7 @@ class _CountdownPillSection extends StatelessWidget {
     final countdownStr = AppTimeFormatter.formatCountdown(l10n, scheduledTime);
 
     return Align(
-      alignment: Alignment.centerLeft,
+      alignment: Alignment.center,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
@@ -1146,8 +1153,8 @@ class _HalfRingProgressIndicator extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           children: [
             SizedBox(
-              width: 180,
-              height: 104,
+              width: 140,
+              height: 80,
               child: CustomPaint(
                 painter: _HalfRingPainter(
                   progress: animatedProgress,
@@ -1157,9 +1164,9 @@ class _HalfRingProgressIndicator extends StatelessWidget {
               ),
             ),
             Positioned(
-              bottom: 6,
+              bottom: 4,
               child: SizedBox(
-                width: 150,
+                width: 120,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1167,18 +1174,18 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       prayerName,
                       style: TextStyle(
                         color: tokens.homePrayerCardText,
-                        fontSize: 20,
+                        fontSize: 16,
                         fontWeight: FontWeight.w900,
                         height: 1.1,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       timeRange,
                       style: TextStyle(
                         color: tokens.homeProgressAccent,
-                        fontSize: 11,
+                        fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                         height: 1.1,
                       ),
@@ -1206,7 +1213,7 @@ class _HalfRingPainter extends CustomPainter {
   final Color accentColor;
   final Color trackColor;
 
-  static const strokeWidth = 7.0;
+  static const strokeWidth = 5.5;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1234,7 +1241,7 @@ class _HalfRingPainter extends CustomPainter {
       final glowPaint = Paint()
         ..color = accentColor.withValues(alpha: 0.18)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth + 2.5
+        ..strokeWidth = strokeWidth + 2.0
         ..strokeCap = StrokeCap.round;
 
       canvas.drawArc(rect, math.pi, math.pi * progress, false, glowPaint);
@@ -1259,8 +1266,8 @@ class _HalfRingPainter extends CustomPainter {
         ..color = accentColor.withValues(alpha: 0.42)
         ..style = PaintingStyle.fill;
 
-      canvas.drawCircle(Offset(dotX, dotY), 6.0, dotShadowPaint);
-      canvas.drawCircle(Offset(dotX, dotY), 3.5, dotPaint);
+      canvas.drawCircle(Offset(dotX, dotY), 5.0, dotShadowPaint);
+      canvas.drawCircle(Offset(dotX, dotY), 3.0, dotPaint);
     }
   }
 

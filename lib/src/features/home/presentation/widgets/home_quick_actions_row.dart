@@ -78,23 +78,11 @@ class HomeQuickActionsRow extends StatelessWidget {
                 letterSpacing: 0.6,
               ),
             ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () => context.go('/settings'),
-              child: Text(
-                l10n.edit,
-                style: TextStyle(
-                  color: tokens.primaryAccent, // Gold/Primary Accent
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12.5,
-                ),
-              ),
-            ),
           ],
         ),
         const SizedBox(height: 10),
 
-        // Grid (2 rows, 3 columns)
+        // Grid (3 rows, 2 columns)
         Column(
           children: [
             // Row 1
@@ -113,13 +101,6 @@ class HomeQuickActionsRow extends StatelessWidget {
                     onTap: () => context.go(actions[1].route),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _GridItem(
-                    action: actions[2],
-                    onTap: () => context.go(actions[2].route),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -128,11 +109,23 @@ class HomeQuickActionsRow extends StatelessWidget {
               children: [
                 Expanded(
                   child: _GridItem(
+                    action: actions[2],
+                    onTap: () => context.go(actions[2].route),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _GridItem(
                     action: actions[3],
                     onTap: () => context.go(actions[3].route),
                   ),
                 ),
-                const SizedBox(width: 8),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // Row 3
+            Row(
+              children: [
                 Expanded(
                   child: _GridItem(
                     action: actions[4],
@@ -204,53 +197,51 @@ class _GridItem extends StatelessWidget {
               ),
             ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Left Circular Colored Icon Badge
+              // Top Circular Colored Icon Badge
               Container(
-                width: 26,
-                height: 26,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                   color: action.badgeColor,
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(action.icon, color: action.iconColor, size: 13),
+                child: Icon(action.icon, color: action.iconColor, size: 16),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(height: 8),
 
-              // Text Labels
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      action.label,
-                      style: TextStyle(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
-                        height: 1.1,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      action.subtitle,
-                      style: TextStyle(
-                        color: tokens.textMuted,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 9.5,
-                        height: 1.1,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+              // Title (Row 2)
+              Text(
+                action.label,
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  height: 1.2,
                 ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 3),
+
+              // Sub-text (Row 3)
+              Text(
+                action.subtitle,
+                style: TextStyle(
+                  color: tokens.textMuted,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 10,
+                  height: 1.2,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
