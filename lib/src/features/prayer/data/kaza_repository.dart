@@ -31,6 +31,39 @@ final kazaLogsForDateProvider = StreamProvider.family<List<KazaLog>, DateTime>((
   return ref.watch(kazaRepositoryProvider).watchKazaLogsForDate(date);
 });
 
+final kazaDashboardProvider =
+    StreamProvider.family<KazaDashboardData, DateTime>((ref, date) {
+      return ref.watch(kazaRepositoryProvider).watchKazaDashboard(date);
+    });
+
+class KazaDashboardData {
+  const KazaDashboardData({
+    required this.selectedDateLogs,
+    required this.daily,
+    required this.weekly,
+    required this.monthly,
+    required this.lifetime,
+  });
+
+  final List<PrayerLog> selectedDateLogs;
+  final KazaPeriodStats daily;
+  final KazaPeriodStats weekly;
+  final KazaPeriodStats monthly;
+  final KazaPeriodStats lifetime;
+}
+
+class KazaPeriodStats {
+  const KazaPeriodStats({
+    required this.totalMissed,
+    required this.completed,
+    required this.remaining,
+  });
+
+  final int totalMissed;
+  final int completed;
+  final int remaining;
+}
+
 class KazaRepository {
   KazaRepository({
     required AppDatabase database,
@@ -79,6 +112,42 @@ class KazaRepository {
     return (_database.select(
       _database.kazaLogs,
     )..where((l) => l.logDate.equals(logDate))).watch();
+  }
+
+  Stream<KazaDashboardData> watchKazaDashboard(DateTime selectedDate) {
+    return (_database.select(
+      _database.prayerLogs,
+    )..where((l) => l.isArchived.equals(false))).watch().map((logs) {
+      final date = AppDateUtils.dateOnly(selectedDate);
+      final kazaLogs = logs.where(_isKazaRelevantPrayerLog).toList()
+        ..sort((a, b) {
+          final dateCompare = a.prayerDate.compareTo(b.prayerDate);
+          if (dateCompare != 0) return dateCompare;
+          return _prayerOrderIndex(
+            a.prayerName,
+          ).compareTo(_prayerOrderIndex(b.prayerName));
+        });
+
+      final selectedLogs = kazaLogs
+          .where((log) => AppDateUtils.isSameDate(log.prayerDate, date))
+          .toList();
+      final weekStart = date.subtract(Duration(days: date.weekday - 1));
+      final weekEnd = weekStart.add(const Duration(days: 7));
+      final monthStart = DateTime(date.year, date.month);
+      final monthEnd = DateTime(date.year, date.month + 1);
+
+      return KazaDashboardData(
+        selectedDateLogs: selectedLogs,
+        daily: _statsForRange(
+          kazaLogs,
+          date,
+          date.add(const Duration(days: 1)),
+        ),
+        weekly: _statsForRange(kazaLogs, weekStart, weekEnd),
+        monthly: _statsForRange(kazaLogs, monthStart, monthEnd),
+        lifetime: _statsForLogs(kazaLogs),
+      );
+    });
   }
 
   Future<void> setPendingCount({
@@ -229,5 +298,45 @@ class KazaRepository {
     if (pendingCount <= 0) return 0;
     if (dailyTarget == null || dailyTarget <= 0) return -1;
     return (pendingCount / dailyTarget).ceil();
+  }
+
+  static bool _isKazaRelevantPrayerLog(PrayerLog log) {
+    return !log.isJumuah &&
+        (log.fardStatus == FardStatus.missed.value ||
+            log.fardStatus == FardStatus.kaza.value);
+  }
+
+  static KazaPeriodStats _statsForRange(
+    List<PrayerLog> logs,
+    DateTime startInclusive,
+    DateTime endExclusive,
+  ) {
+    return _statsForLogs(
+      logs
+          .where(
+            (log) =>
+                !log.prayerDate.isBefore(startInclusive) &&
+                log.prayerDate.isBefore(endExclusive),
+          )
+          .toList(),
+    );
+  }
+
+  static KazaPeriodStats _statsForLogs(List<PrayerLog> logs) {
+    final completed = logs
+        .where((log) => log.fardStatus == FardStatus.kaza.value)
+        .length;
+    final remaining = logs
+        .where((log) => log.fardStatus == FardStatus.missed.value)
+        .length;
+    return KazaPeriodStats(
+      totalMissed: completed + remaining,
+      completed: completed,
+      remaining: remaining,
+    );
+  }
+
+  static int _prayerOrderIndex(String prayerName) {
+    return _prayerOrder.indexWhere((name) => name.value == prayerName);
   }
 }

@@ -13,24 +13,13 @@ class KazaScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final trackers = ref.watch(kazaTrackersProvider);
     final selectedDate = ref.watch(selectedKazaDateProvider);
-    final kazaLogs = ref.watch(kazaLogsForDateProvider(selectedDate));
+    final dashboard = ref.watch(kazaDashboardProvider(selectedDate));
 
     return PremiumPageScaffold(
       children: [
-        trackers.when(
-          data: (trackerList) => kazaLogs.when(
-            data: (logs) => KazaBody(
-              trackers: trackerList,
-              logs: logs,
-              selectedDate: selectedDate,
-            ),
-            loading: () =>
-                PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
-            error: (e, _) =>
-                PremiumErrorCard(message: getLocalizedError(context, e)),
-          ),
+        dashboard.when(
+          data: (data) => KazaBody(data: data, selectedDate: selectedDate),
           loading: () =>
               PremiumLoadingCard(accentColor: context.tokens.prayerAccent),
           error: (e, _) =>

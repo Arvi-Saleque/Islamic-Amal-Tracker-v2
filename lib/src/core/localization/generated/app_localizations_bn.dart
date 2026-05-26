@@ -1705,6 +1705,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get kazaTodayMakeup => 'আজকের কাযা';
 
   @override
+  String get kazaDateMakeup => 'এই তারিখের কাযা';
+
+  @override
   String get kazaPendingLabel => 'বাকি';
 
   @override
@@ -1752,6 +1755,28 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get kazaTargetInvalid => 'ধনাত্মক সংখ্যা দিন বা খালি রাখুন';
+
+  @override
+  String get kazaNoPrayersTitle => 'এই তারিখে কোনো কাযা নেই';
+
+  @override
+  String get kazaNoPrayersSubtitle =>
+      'আলহামদুলিল্লাহ। এই তারিখে কাযা আদায় করার মতো কোনো মিসড নামাজ নেই।';
+
+  @override
+  String get kazaSelectedDay => 'নির্বাচিত দিন';
+
+  @override
+  String get kazaLifetime => 'সর্বমোট';
+
+  @override
+  String get kazaRemaining => 'করতে হবে';
+
+  @override
+  String get kazaDone => 'আদায় হয়েছে';
+
+  @override
+  String get kazaMarkDone => 'কাযা আদায় হয়েছে';
 
   @override
   String get reminders => 'রিমাইন্ডার';

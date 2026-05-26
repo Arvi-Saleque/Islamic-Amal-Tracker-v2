@@ -1699,6 +1699,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kazaTodayMakeup => 'Today\'s makeup';
 
   @override
+  String get kazaDateMakeup => 'Kaza for this date';
+
+  @override
   String get kazaPendingLabel => 'Pending';
 
   @override
@@ -1745,6 +1748,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kazaTargetInvalid => 'Enter a positive number or leave blank';
+
+  @override
+  String get kazaNoPrayersTitle => 'No kaza prayers for this date';
+
+  @override
+  String get kazaNoPrayersSubtitle =>
+      'Alhamdulillah. No missed prayers need makeup on this date.';
+
+  @override
+  String get kazaSelectedDay => 'Selected day';
+
+  @override
+  String get kazaLifetime => 'Lifetime';
+
+  @override
+  String get kazaRemaining => 'Need to do';
+
+  @override
+  String get kazaDone => 'Done';
+
+  @override
+  String get kazaMarkDone => 'Mark kaza done';
 
   @override
   String get reminders => 'Reminders';

@@ -3192,6 +3192,12 @@ abstract class AppLocalizations {
   /// **'Today\'s makeup'**
   String get kazaTodayMakeup;
 
+  /// No description provided for @kazaDateMakeup.
+  ///
+  /// In en, this message translates to:
+  /// **'Kaza for this date'**
+  String get kazaDateMakeup;
+
   /// No description provided for @kazaPendingLabel.
   ///
   /// In en, this message translates to:
@@ -3281,6 +3287,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a positive number or leave blank'**
   String get kazaTargetInvalid;
+
+  /// No description provided for @kazaNoPrayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No kaza prayers for this date'**
+  String get kazaNoPrayersTitle;
+
+  /// No description provided for @kazaNoPrayersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah. No missed prayers need makeup on this date.'**
+  String get kazaNoPrayersSubtitle;
+
+  /// No description provided for @kazaSelectedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected day'**
+  String get kazaSelectedDay;
+
+  /// No description provided for @kazaLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get kazaLifetime;
+
+  /// No description provided for @kazaRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Need to do'**
+  String get kazaRemaining;
+
+  /// No description provided for @kazaDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get kazaDone;
+
+  /// No description provided for @kazaMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark kaza done'**
+  String get kazaMarkDone;
 
   /// No description provided for @reminders.
   ///
