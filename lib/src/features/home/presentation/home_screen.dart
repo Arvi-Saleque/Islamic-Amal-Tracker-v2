@@ -5,7 +5,6 @@ import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
-import 'widgets/home_insight_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
@@ -38,10 +37,6 @@ class HomeScreen extends StatelessWidget {
 
         // ── Quick Access (Reading, Dua, Reflection, Stats) ─────────────────
         HomeQuickActionsRow(),
-        SizedBox(height: AppSpacing.lg),
-
-        // ── Daily insight card ────────────────────────────────────────────
-        HomeInsightCard(),
       ],
     );
   }

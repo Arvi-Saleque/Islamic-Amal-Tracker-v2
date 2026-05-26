@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -178,6 +179,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   hasError: prayerAsync.hasError,
                   color: tokens.prayer, // Green
                   backgroundColor: tokens.prayer.withValues(alpha: 0.12),
+                  onTap: () => context.go('/prayer'),
                 ),
               ),
               Container(height: 36, width: 1, color: tokens.dividerColor),
@@ -191,6 +193,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   hasError: amalAsync.hasError,
                   color: tokens.amal, // Gold
                   backgroundColor: tokens.amal.withValues(alpha: 0.12),
+                  onTap: () => context.go('/amal'),
                 ),
               ),
               Container(height: 36, width: 1, color: tokens.dividerColor),
@@ -205,6 +208,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   hasError: dhikrAsync.hasError,
                   color: tokens.dhikr, // Dark Green
                   backgroundColor: tokens.dhikr.withValues(alpha: 0.12),
+                  onTap: () => context.go('/dhikr'),
                 ),
               ),
             ],
@@ -245,6 +249,7 @@ class _ProgressRingItem extends StatelessWidget {
     required this.total,
     required this.color,
     required this.backgroundColor,
+    required this.onTap,
     this.isLoading = false,
     this.hasError = false,
   });
@@ -257,6 +262,7 @@ class _ProgressRingItem extends StatelessWidget {
   final bool hasError;
   final Color color;
   final Color backgroundColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -265,87 +271,100 @@ class _ProgressRingItem extends StatelessWidget {
         ? 0.0
         : (completed / total).clamp(0.0, 1.0);
 
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Ring around the icon background
-        SizedBox(
-          width: 36,
-          height: 36,
-          child: Stack(
-            alignment: Alignment.center,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: progress),
-                duration: const Duration(milliseconds: 900),
-                curve: Curves.easeOutCubic,
-                builder: (context, animValue, _) {
-                  return CustomPaint(
-                    size: const Size(36, 36),
-                    painter: _RingPainter(
-                      progress: animValue,
-                      color: color,
-                      trackColor: tokens.dividerColor,
-                      strokeWidth: 3.5,
+              // Ring around the icon background
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: progress),
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, animValue, _) {
+                        return CustomPaint(
+                          size: const Size(36, 36),
+                          painter: _RingPainter(
+                            progress: animValue,
+                            color: color,
+                            trackColor: tokens.dividerColor,
+                            strokeWidth: 3.5,
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-              Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  shape: BoxShape.circle,
+                    Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: backgroundColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, color: color, size: 13),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, color: color, size: 13),
+              ),
+              const SizedBox(height: 6),
+              // Label & Count Column
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  if (isLoading)
+                    SizedBox(
+                      width: 10,
+                      height: 10,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: color,
+                      ),
+                    )
+                  else if (hasError)
+                    Text(
+                      "-- / --",
+                      style: TextStyle(
+                        color: tokens.textMuted,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                      ),
+                    )
+                  else
+                    Text(
+                      "$completed / $total",
+                      style: TextStyle(
+                        color: color,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 6),
-        // Label & Count Column
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(height: 2),
-            if (isLoading)
-              SizedBox(
-                width: 10,
-                height: 10,
-                child: CircularProgressIndicator(strokeWidth: 2, color: color),
-              )
-            else if (hasError)
-              Text(
-                "-- / --",
-                style: TextStyle(
-                  color: tokens.textMuted,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11.5,
-                ),
-              )
-            else
-              Text(
-                "$completed / $total",
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11.5,
-                ),
-              ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }
