@@ -14,36 +14,38 @@ final todayDateProvider = Provider<DateTime>((ref) {
 final homeDateProvider = Provider<HomeDateData>((ref) {
   final now = ref.watch(minuteTickerProvider);
 
-  // Gregorian full: "Monday, 18 May 2026"
+  // Gregorian full: "Monday, 18 May"
   final gWeekday = AppDateFormatter.formatGregorianWeekday(now);
   final gMonth = AppDateFormatter.formatGregorianMonth(now);
-  final gregorianFull = '$gWeekday, ${now.day} $gMonth ${now.year}';
+  final gregorianFull = '$gWeekday, ${now.day} $gMonth';
 
-  // Gregorian short: "18 May 2026"
-  final gregorianShort = '${now.day} $gMonth ${now.year}';
+  // Gregorian short: "18 May"
+  final gregorianShort = '${now.day} $gMonth';
 
-  // Bengali (Gregorian months in Bangla script): "সোমবার, ১৮ মে ২০২৬"
+  // Bengali (Gregorian months in Bangla script): "সোমবার, ১৮ মে"
   final bnDay = AppDateFormatter.banglaWeekdays[now.weekday % 7];
   final bnDate = AppDateFormatter.toBengaliDigits(now.day);
   final bnMonth = AppDateFormatter.banglaGregorianMonths[now.month - 1];
-  final bnYear = AppDateFormatter.toBengaliDigits(now.year);
-  final bengaliFull = '$bnDay, $bnDate $bnMonth $bnYear';
+  final bengaliFull = '$bnDay, $bnDate $bnMonth';
 
-  // Bangla solar calendar: "৪ জ্যৈষ্ঠ ১৪৩৩"
-  final bengaliBanglaFull = AppDateFormatter.computeBanglaDate(now);
+  // Bangla solar calendar: "৪ জ্যৈষ্ঠ" (removing the year, e.g., "১৪৩৩")
+  final rawBanglaDate = AppDateFormatter.computeBanglaDate(now);
+  final bnParts = rawBanglaDate.split(' ');
+  final bengaliBanglaFull = bnParts.length >= 2
+      ? '${bnParts[0]} ${bnParts[1]}'
+      : rawBanglaDate;
 
   // Hijri (arithmetic tabular)
   final (hYear, hMonth, hDay) = AppDateFormatter.gregorianToHijri(now);
   final hMonthName = (hMonth >= 1 && hMonth <= 12)
       ? AppDateFormatter.hijriMonthNames[hMonth - 1]
       : '';
-  final hijriFull =
-      '${AppDateFormatter.toArabicNumerals(hDay)} $hMonthName ${AppDateFormatter.toArabicNumerals(hYear)}';
+  final hijriFull = '${AppDateFormatter.toArabicNumerals(hDay)} $hMonthName';
 
   final hMonthNameEnglish = (hMonth >= 1 && hMonth <= 12)
       ? AppDateFormatter.hijriMonthNamesEnglish[hMonth - 1]
       : '';
-  final hijriEnglishFull = '$hDay $hMonthNameEnglish $hYear';
+  final hijriEnglishFull = '$hDay $hMonthNameEnglish';
 
   return HomeDateData(
     gregorianFull: gregorianFull,

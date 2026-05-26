@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../profile/presentation/providers/profile_display_provider.dart';
-import '../../../reminders/presentation/providers/reminders_providers.dart';
 import '../providers/home_date_provider.dart';
 
 class HomeHeader extends ConsumerWidget {
@@ -21,10 +20,8 @@ class HomeHeader extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     final dateData = ref.watch(homeDateProvider);
-    final activeRemindersCount = ref.watch(activeRemindersCountProvider);
 
-    final gregorianDate =
-        '${now.day} ${dateData.gregorianMonthName} ${now.year}';
+    final gregorianDate = '${now.day} ${dateData.gregorianMonthName}';
     final banglaDate = dateData.bengaliBanglaFull;
     final hijriEnglishDate = dateData.hijriEnglishFull;
     final weekdayName = dateData.gregorianDayName;
@@ -142,17 +139,6 @@ class HomeHeader extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Top buttons (Menu and Notification)
-                  Row(
-                    children: [
-                      _HeaderIcon(icon: Icons.menu_rounded, onTap: () {}),
-                      const Spacer(),
-                      _HeaderIcon(
-                        icon: Icons.notifications_none_outlined,
-                        badgeCount: activeRemindersCount,
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
                   const Spacer(),
                   // Greeting & Blessing text
                   Text(
@@ -213,71 +199,13 @@ class HomeHeader extends ConsumerWidget {
                       letterSpacing: 0.5,
                     ),
                   ),
+                  const Spacer(),
                 ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _HeaderIcon extends StatelessWidget {
-  const _HeaderIcon({required this.icon, this.badgeCount, required this.onTap});
-
-  final IconData icon;
-  final int? badgeCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Material(
-          color: tokens.elevatedCardBackground,
-          shape: const CircleBorder(),
-          elevation: isDark ? 0 : 2,
-          shadowColor: tokens.shadowColor.withValues(alpha: 0.08),
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              child: Icon(icon, color: tokens.textPrimary, size: 20),
-            ),
-          ),
-        ),
-        if (badgeCount != null && badgeCount! > 0)
-          Positioned(
-            top: -2,
-            right: -2,
-            child: Container(
-              padding: const EdgeInsets.all(3.5),
-              decoration: BoxDecoration(
-                color: tokens.primaryAccent,
-                shape: BoxShape.circle,
-              ),
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-              alignment: Alignment.center,
-              child: Text(
-                '$badgeCount',
-                style: TextStyle(
-                  color: tokens.textInverse,
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w800,
-                  height: 1.0,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }
