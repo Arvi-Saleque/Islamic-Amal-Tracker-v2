@@ -20,7 +20,7 @@ class HomePrayerFocusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(homePrayerHeroProvider);
-    return _DarkPrayerCard(
+    return _PrayerFocusCardSurface(
       state: state,
       onRetry: () {
         ref.read(homePrayerHeroProvider.notifier).refreshPrayerTimesOnly();
@@ -32,8 +32,8 @@ class HomePrayerFocusCard extends ConsumerWidget {
   }
 }
 
-class _DarkPrayerCard extends StatelessWidget {
-  const _DarkPrayerCard({
+class _PrayerFocusCardSurface extends StatelessWidget {
+  const _PrayerFocusCardSurface({
     required this.state,
     required this.onRetry,
     required this.onUpdateLocation,
@@ -55,13 +55,23 @@ class _DarkPrayerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         child: Ink(
           decoration: BoxDecoration(
-            color: tokens.homePrayerCardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                tokens.homePrayerCardBackground,
+                tokens.homePrayerCardBackground.withValues(alpha: 0.92),
+              ],
+            ),
+            border: Border.all(
+              color: tokens.homeProgressAccent.withValues(alpha: 0.22),
+            ),
             boxShadow: [
               BoxShadow(
-                color: tokens.homePrayerCardBackground.withValues(alpha: 0.35),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
+                color: tokens.shadowColor.withValues(alpha: 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
               ),
             ],
           ),
