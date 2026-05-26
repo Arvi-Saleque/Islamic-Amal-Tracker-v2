@@ -58,6 +58,20 @@ class AllPrayerTimesSheet extends ConsumerWidget {
         ? resolver.resolveCurrentWindow(times, now, tomorrowTimes)?.type
         : null;
 
+    final forbiddenWindows = windows.where((w) => w.isForbidden).toList();
+    final rawNaflWindows = windows
+        .where((w) => !w.isFard && !w.isForbidden)
+        .toList();
+    final naflWindows = <PrayerWindow>[];
+    final seenNaflTypes = <PrayerWindowType>{};
+    for (final w in rawNaflWindows) {
+      if (seenNaflTypes.contains(w.type)) {
+        continue;
+      }
+      seenNaflTypes.add(w.type);
+      naflWindows.add(w);
+    }
+
     return PremiumBottomSheet(
       controller: scrollController,
       title: l10n.prayerTimes,
@@ -216,159 +230,287 @@ class AllPrayerTimesSheet extends ConsumerWidget {
 
         const SizedBox(height: AppSpacing.xl),
 
-        // 2. Full Timeline Section
-        PremiumSectionTitle(
-          label: l10n.prayerForbiddenTimesTitle.toUpperCase(),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        if (naflWindows.isNotEmpty) ...[
+          PremiumSectionTitle(
+            label: l10n.presetCategoryNaflPrayer.toUpperCase(),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: naflWindows.length,
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final w = naflWindows[index];
+              final isCurrent =
+                  !now.isBefore(w.startTime) && now.isBefore(w.endTime);
+              final name = PrayerNameLocalizer.localizeWindowType(
+                context,
+                w.type,
+              );
+              final localeCode = Localizations.localeOf(context).languageCode;
+              final rangeStr = AppTimeFormatter.formatRange(
+                w.startTime,
+                w.endTime,
+                localeCode,
+              );
 
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: windows.length,
-          separatorBuilder: (context, index) =>
-              const SizedBox(height: AppSpacing.sm),
-          itemBuilder: (context, index) {
-            final w = windows[index];
-            final isCurrent =
-                !now.isBefore(w.startTime) && now.isBefore(w.endTime);
-            final name = PrayerNameLocalizer.localizeWindowType(
-              context,
-              w.type,
-            );
-            final localeCode = Localizations.localeOf(context).languageCode;
-            final rangeStr = AppTimeFormatter.formatRange(
-              w.startTime,
-              w.endTime,
-              localeCode,
-            );
+              final isTimelineActive = _isToday(now) && isCurrent;
+              final activeColor = tokens.warningColor;
 
-            Color activeColor = tokens.prayer;
-            IconData icon = Icons.circle_outlined;
-            String typeLabel = '';
-
-            if (w.isForbidden) {
-              activeColor = tokens.dangerColor;
-              icon = Icons.block_flipped;
-              typeLabel = l10n.prayerForbiddenTimesTitle;
-            } else if (!w.isFard) {
-              activeColor = tokens.warningColor;
-              icon = Icons.auto_awesome_rounded;
-              typeLabel = l10n.presetCategoryNaflPrayer;
-            } else {
-              activeColor = tokens.prayer;
-              icon = _iconForFard(w.type);
-              typeLabel = l10n.fard;
-            }
-
-            final isTimelineActive = _isToday(now) && isCurrent;
-
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: isTimelineActive
-                    ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
-                    : (isDark
-                          ? tokens.cardBackground
-                          : tokens.cardBackgroundSoft),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isTimelineActive
-                      ? activeColor.withValues(alpha: 0.6)
-                      : tokens.borderColor.withValues(
-                          alpha: isDark ? 1.0 : 0.4,
-                        ),
-                  width: isTimelineActive ? 1.5 : 1.0,
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isTimelineActive
-                          ? activeColor.withValues(alpha: 0.15)
-                          : tokens.cardBackgroundSoft,
-                      shape: BoxShape.circle,
-                      border: Border.all(
+                decoration: BoxDecoration(
+                  color: isTimelineActive
+                      ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
+                      : (isDark
+                            ? tokens.cardBackground
+                            : tokens.cardBackgroundSoft),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isTimelineActive
+                        ? activeColor.withValues(alpha: 0.6)
+                        : tokens.borderColor.withValues(
+                            alpha: isDark ? 1.0 : 0.4,
+                          ),
+                    width: isTimelineActive ? 1.5 : 1.0,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isTimelineActive
+                            ? activeColor.withValues(alpha: 0.15)
+                            : tokens.cardBackgroundSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isTimelineActive
+                              ? activeColor
+                              : tokens.borderColor,
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
                         color: isTimelineActive
                             ? activeColor
-                            : tokens.borderColor,
-                        width: 1.5,
+                            : tokens.textSecondary,
+                        size: 16,
                       ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      icon,
-                      color: isTimelineActive
-                          ? activeColor
-                          : tokens.textSecondary,
-                      size: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              name,
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: isTimelineActive
-                                    ? tokens.textPrimary
-                                    : tokens.textSecondary,
-                                fontWeight: isTimelineActive
-                                    ? FontWeight.w900
-                                    : FontWeight.w600,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                name,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: isTimelineActive
+                                      ? tokens.textPrimary
+                                      : tokens.textSecondary,
+                                  fontWeight: isTimelineActive
+                                      ? FontWeight.w900
+                                      : FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            if (isTimelineActive) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: activeColor.withValues(alpha: 0.18),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  typeLabel.toUpperCase(),
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: activeColor,
-                                    fontSize: 7.5,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
+                              if (isTimelineActive) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: activeColor.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    l10n.presetCategoryNaflPrayer.toUpperCase(),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: activeColor,
+                                      fontSize: 7.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          rangeStr,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: isTimelineActive
-                                ? activeColor
-                                : tokens.textMuted,
-                            fontWeight: isTimelineActive
-                                ? FontWeight.bold
-                                : FontWeight.normal,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            rangeStr,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: isTimelineActive
+                                  ? activeColor
+                                  : tokens.textMuted,
+                              fontWeight: isTimelineActive
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.xl),
+        ],
+
+        if (forbiddenWindows.isNotEmpty) ...[
+          PremiumSectionTitle(
+            label: l10n.prayerForbiddenTimesTitle.toUpperCase(),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: forbiddenWindows.length,
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final w = forbiddenWindows[index];
+              final isCurrent =
+                  !now.isBefore(w.startTime) && now.isBefore(w.endTime);
+              final name = PrayerNameLocalizer.localizeWindowType(
+                context,
+                w.type,
+              );
+              final localeCode = Localizations.localeOf(context).languageCode;
+              final rangeStr = AppTimeFormatter.formatRange(
+                w.startTime,
+                w.endTime,
+                localeCode,
+              );
+
+              final isTimelineActive = _isToday(now) && isCurrent;
+              final activeColor = tokens.dangerColor;
+
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: isTimelineActive
+                      ? activeColor.withValues(alpha: isDark ? 0.12 : 0.06)
+                      : (isDark
+                            ? tokens.cardBackground
+                            : tokens.cardBackgroundSoft),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: isTimelineActive
+                        ? activeColor.withValues(alpha: 0.6)
+                        : tokens.borderColor.withValues(
+                            alpha: isDark ? 1.0 : 0.4,
+                          ),
+                    width: isTimelineActive ? 1.5 : 1.0,
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isTimelineActive
+                            ? activeColor.withValues(alpha: 0.15)
+                            : tokens.cardBackgroundSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isTimelineActive
+                              ? activeColor
+                              : tokens.borderColor,
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.block_flipped,
+                        color: isTimelineActive
+                            ? activeColor
+                            : tokens.textSecondary,
+                        size: 16,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                name,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: isTimelineActive
+                                      ? tokens.textPrimary
+                                      : tokens.textSecondary,
+                                  fontWeight: isTimelineActive
+                                      ? FontWeight.w900
+                                      : FontWeight.w600,
+                                ),
+                              ),
+                              if (isTimelineActive) ...[
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: activeColor.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    l10n.prayerForbiddenTimesTitle
+                                        .toUpperCase(),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: activeColor,
+                                      fontSize: 7.5,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rangeStr,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: isTimelineActive
+                                  ? activeColor
+                                  : tokens.textMuted,
+                              fontWeight: isTimelineActive
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
 
         // Generous bottom spacing to prevent bottom bar clipping
         const SizedBox(height: 48),
@@ -451,17 +593,6 @@ class AllPrayerTimesSheet extends ConsumerWidget {
       _ => Icons.schedule_rounded,
     };
   }
-
-  IconData _iconForFard(PrayerWindowType type) {
-    return switch (type) {
-      PrayerWindowType.fajr => Icons.wb_twilight_rounded,
-      PrayerWindowType.dhuhr => Icons.wb_sunny_outlined,
-      PrayerWindowType.asr => Icons.brightness_6_outlined,
-      PrayerWindowType.maghrib => Icons.nights_stay_outlined,
-      PrayerWindowType.isha => Icons.dark_mode_outlined,
-      _ => Icons.schedule_rounded,
-    };
-  }
 }
 
 void showAllPrayerTimesSheet(
@@ -474,6 +605,7 @@ void showAllPrayerTimesSheet(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     backgroundColor: tokens.bottomSheetBackground.withValues(alpha: 0),
     builder: (context) {
       return DraggableScrollableSheet(

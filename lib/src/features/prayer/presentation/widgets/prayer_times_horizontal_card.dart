@@ -393,25 +393,21 @@ class _HeroPrayerCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Active or fallback colors
-    final List<Color> gradientColors = isActive
-        ? [
-            tokens.primaryAccent.withValues(alpha: isDark ? 0.15 : 0.15),
-            tokens.primaryAccent.withValues(alpha: isDark ? 0.05 : 0.03),
-          ]
-        : [tokens.cardBackgroundSoft, tokens.cardBackgroundSoft];
+    final List<Color> gradientColors = [
+      tokens.homePrayerCardBackground,
+      tokens.homePrayerCardBackground.withValues(alpha: 0.92),
+    ];
 
-    final borderColor = isActive
-        ? tokens.primaryAccent.withValues(alpha: 0.6)
-        : tokens.borderColor;
+    final borderColor = tokens.primaryAccent.withValues(alpha: 0.22);
 
-    final shadowColor = isActive
-        ? tokens.primaryAccent.withValues(alpha: 0.15)
-        : Colors.transparent;
+    final shadowColor = tokens.shadowColor.withValues(alpha: 0.14);
 
-    final iconColor = isActive ? tokens.primaryAccent : tokens.textSecondary;
+    final iconColor = tokens.primaryAccent;
+
+    final badgeBgColor = tokens.homePrayerCardMuted.withValues(alpha: 0.15);
+    final badgeBorderColor = tokens.homePrayerCardMuted.withValues(alpha: 0.3);
+    final badgeTextColor = tokens.homePrayerCardText.withValues(alpha: 0.7);
 
     return Container(
       width: double.infinity,
@@ -423,12 +419,12 @@ class _HeroPrayerCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: isActive ? 1.5 : 1.0),
+        border: Border.all(color: borderColor, width: 1.0),
         boxShadow: [
           BoxShadow(
             color: shadowColor,
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -439,7 +435,7 @@ class _HeroPrayerCard extends StatelessWidget {
             right: -10,
             bottom: -25,
             child: Opacity(
-              opacity: isActive ? 0.06 : 0.02,
+              opacity: 0.05,
               child: Icon(
                 Icons.star_outline_rounded,
                 size: 130,
@@ -462,24 +458,15 @@ class _HeroPrayerCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: isActive
-                            ? tokens.primaryAccent.withValues(alpha: 0.15)
-                            : tokens.cardBackgroundSoft,
+                        color: badgeBgColor,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: isActive
-                              ? tokens.primaryAccent.withValues(alpha: 0.4)
-                              : tokens.borderColor,
-                          width: 1,
-                        ),
+                        border: Border.all(color: badgeBorderColor, width: 1),
                       ),
                       child: Text(
                         (isActive ? l10n.activeNow : l10n.upcoming)
                             .toUpperCase(),
                         style: textTheme.labelSmall?.copyWith(
-                          color: isActive
-                              ? tokens.primaryAccent
-                              : tokens.textSecondary,
+                          color: badgeTextColor,
                           fontSize: 9,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.5,
@@ -494,14 +481,14 @@ class _HeroPrayerCard extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: tokens.cardBackgroundSoft,
+                      color: badgeBgColor,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: tokens.borderColor, width: 1),
+                      border: Border.all(color: badgeBorderColor, width: 1),
                     ),
                     child: Text(
                       badgeText.toUpperCase(),
                       style: textTheme.labelSmall?.copyWith(
-                        color: tokens.textSecondary,
+                        color: badgeTextColor,
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -568,7 +555,7 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                     Text(
                       prayerName,
                       style: TextStyle(
-                        color: tokens.textPrimary,
+                        color: tokens.homePrayerCardText,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                         height: 1.1,
