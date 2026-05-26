@@ -32,8 +32,8 @@ class StrongAlarmReadinessScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: PremiumScreenHeader(
-                      title: l10n.strongAlarm_readinessTitle,
-                      subtitle: l10n.strongAlarm_readinessDescription,
+                      title: l10n.strongAlarm_reliabilitySettingsTitle,
+                      subtitle: l10n.strongAlarm_reliabilitySettingsDescription,
                       icon: Icons.alarm_on_rounded,
                       accent: tokens.warningColor,
                     ),
@@ -50,6 +50,8 @@ class StrongAlarmReadinessScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               const _AdvancedReliabilityGuidanceCard(),
               const SizedBox(height: AppSpacing.md),
+              const _ScreenOnBehaviorCard(),
+              const SizedBox(height: AppSpacing.md),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
@@ -62,6 +64,54 @@ class StrongAlarmReadinessScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ScreenOnBehaviorCard extends StatelessWidget {
+  const _ScreenOnBehaviorCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+
+    return PremiumCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      accent: tokens.primaryAccent,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline_rounded,
+            color: tokens.primaryAccent,
+            size: 18,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.strongAlarm_screenOnBehaviorTitle,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.strongAlarm_screenOnBehaviorDescription,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                    height: AppLineHeights.normal,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

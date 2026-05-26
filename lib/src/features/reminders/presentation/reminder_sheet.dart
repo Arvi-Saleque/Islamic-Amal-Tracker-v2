@@ -6,6 +6,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/time_picker/app_time_picker.dart';
+import '../../settings/presentation/strong_alarm_readiness_screen.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
@@ -253,7 +254,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
-                          const StrongAlarmReadinessCard(compact: true),
+                          StrongAlarmReadinessCard(
+                            compact: true,
+                            onOpenSettings: _openStrongAlarmReliability,
+                          ),
                           const SizedBox(height: AppSpacing.md),
                         ],
                       ],
@@ -284,6 +288,25 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     if (selected == null) return;
 
     _formController.setTime(selected);
+  }
+
+  void _openStrongAlarmReliability() {
+    final tokens = context.tokens;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.92,
+        child: ClipRRect(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(tokens.panelRadius),
+          ),
+          child: const StrongAlarmReadinessScreen(),
+        ),
+      ),
+    );
   }
 
   Future<void> _saveReminder() async {
@@ -349,24 +372,30 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     }
 
     final l10n = AppLocalizations.of(context);
-    final saveAnyway = await showDialog<bool>(
+    final action = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8),
         content: Text(l10n.strongAlarm_recommendedSettingsMissingDescription),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(context).pop('fix'),
             child: Text(l10n.strongAlarm_fixSettings),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () => Navigator.of(context).pop('save'),
             child: Text(l10n.strongAlarm_saveAnyway),
           ),
         ],
       ),
     );
-    return saveAnyway ?? false;
+    if (action == 'save') {
+      return true;
+    }
+    if (action == 'fix' && mounted) {
+      _openStrongAlarmReliability();
+    }
+    return false;
   }
 
   Future<void> _disableReminder() async {

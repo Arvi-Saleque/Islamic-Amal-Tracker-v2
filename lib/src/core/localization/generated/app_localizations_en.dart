@@ -3851,7 +3851,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strongAlarm_reliabilitySettingsDescription =>
-      'Check permissions and device settings needed for reliable alarm reminders.';
+      'Check the permissions and device settings used for accurate alarm reminders.';
 
   @override
   String get strongAlarm_ready => 'Strong alarm is ready';
@@ -3871,6 +3871,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strongAlarm_notifications => 'Notifications';
+
+  @override
+  String get strongAlarm_compactReadyTitle => 'Strong alarm is ready';
+
+  @override
+  String get strongAlarm_compactReadyDescription =>
+      'Your alarm will ring with sound and vibration. When your phone is locked, it can open full-screen.';
+
+  @override
+  String get strongAlarm_compactReadyWithTipsDescription =>
+      'Required permissions are allowed. Optional battery or background settings may improve reliability on some phones.';
+
+  @override
+  String get strongAlarm_compactReadyScreenOnNote =>
+      'When your screen is already on, Android may show a high-priority notification.';
+
+  @override
+  String get strongAlarm_compactSetupNeededTitle => 'Strong alarm setup needed';
+
+  @override
+  String get strongAlarm_compactSetupNeededDescription =>
+      'Allow the required permissions for accurate alarm reminders.';
+
+  @override
+  String get strongAlarm_reliabilitySettings => 'Reliability settings';
+
+  @override
+  String get strongAlarm_fixNow => 'Fix now';
+
+  @override
+  String get strongAlarm_viewTips => 'View tips';
 
   @override
   String get strongAlarm_notificationsDescription =>
@@ -3894,25 +3925,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allows Android to show the alarm screen when your phone is locked or the screen is off.';
 
   @override
-  String get strongAlarm_channelPriority => 'Alarm Notification Priority';
+  String get strongAlarm_channelPriority => 'Alarm notification priority';
+
+  @override
+  String get strongAlarm_alarmNotificationPriorityTitle =>
+      'Alarm notification priority';
 
   @override
   String get strongAlarm_channelPriorityDescription =>
-      'Keeps the critical alarm channel at high priority.';
+      'Keeps alarm notifications visible and urgent.';
 
   @override
   String get strongAlarm_batteryOptimization => 'Battery Optimization';
 
   @override
   String get strongAlarm_batteryOptimizationDescription =>
-      'Recommended for better background alarm reliability.';
+      'Recommended for better delivery on phones with aggressive battery saving.';
 
   @override
-  String get strongAlarm_autoStart => 'Auto-start / Background Activity';
+  String get strongAlarm_autoStart => 'Auto-start & Background Activity';
+
+  @override
+  String get strongAlarm_autoStartBackgroundTitle =>
+      'Auto-start & Background Activity';
 
   @override
   String get strongAlarm_autoStartDescription =>
-      'Open your device settings and allow auto-start or unrestricted background activity for Amal Tracker.';
+      'Recommended on some phones so alarms can run after restart or while the app is in the background.';
 
   @override
   String get strongAlarm_allowed => 'Allowed';
@@ -3949,6 +3988,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strongAlarm_screenOnNoticeDescription =>
+      'When your phone screen is already on, Android may show the alarm as a high-priority notification instead of opening full-screen. Sound and vibration will still run.';
+
+  @override
+  String get strongAlarm_screenOnBehaviorTitle => 'Screen-on behavior';
+
+  @override
+  String get strongAlarm_screenOnBehaviorDescription =>
       'When your phone screen is already on, Android may show the alarm as a high-priority notification instead of opening full-screen. Sound and vibration will still run.';
 
   @override

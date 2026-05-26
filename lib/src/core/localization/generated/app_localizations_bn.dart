@@ -3814,7 +3814,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get strongAlarm_reliabilitySettingsDescription =>
-      'নির্ভরযোগ্য অ্যালার্ম রিমাইন্ডারের জন্য প্রয়োজনীয় অনুমতি ও ডিভাইস সেটিংস দেখুন।';
+      'সঠিক সময়ে অ্যালার্ম রিমাইন্ডারের জন্য ব্যবহৃত অনুমতি ও ডিভাইস সেটিংস দেখুন।';
 
   @override
   String get strongAlarm_ready => 'স্ট্রং অ্যালার্ম প্রস্তুত';
@@ -3834,6 +3834,38 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get strongAlarm_notifications => 'নোটিফিকেশন';
+
+  @override
+  String get strongAlarm_compactReadyTitle => 'স্ট্রং অ্যালার্ম প্রস্তুত';
+
+  @override
+  String get strongAlarm_compactReadyDescription =>
+      'আপনার অ্যালার্ম শব্দ ও ভাইব্রেশনসহ বাজবে। ফোন লক থাকলে এটি ফুল-স্ক্রিন খুলতে পারে।';
+
+  @override
+  String get strongAlarm_compactReadyWithTipsDescription =>
+      'প্রয়োজনীয় অনুমতিগুলো দেওয়া আছে। কিছু ফোনে ঐচ্ছিক ব্যাটারি বা ব্যাকগ্রাউন্ড সেটিংস নির্ভরযোগ্যতা বাড়াতে পারে।';
+
+  @override
+  String get strongAlarm_compactReadyScreenOnNote =>
+      'স্ক্রিন আগে থেকেই অন থাকলে Android উচ্চ অগ্রাধিকারের নোটিফিকেশন দেখাতে পারে।';
+
+  @override
+  String get strongAlarm_compactSetupNeededTitle =>
+      'স্ট্রং অ্যালার্ম সেটআপ প্রয়োজন';
+
+  @override
+  String get strongAlarm_compactSetupNeededDescription =>
+      'সঠিক অ্যালার্ম রিমাইন্ডারের জন্য প্রয়োজনীয় অনুমতিগুলো দিন।';
+
+  @override
+  String get strongAlarm_reliabilitySettings => 'নির্ভরযোগ্যতা সেটিংস';
+
+  @override
+  String get strongAlarm_fixNow => 'এখন ঠিক করুন';
+
+  @override
+  String get strongAlarm_viewTips => 'পরামর্শ দেখুন';
 
   @override
   String get strongAlarm_notificationsDescription =>
@@ -3860,23 +3892,31 @@ class AppLocalizationsBn extends AppLocalizations {
   String get strongAlarm_channelPriority => 'অ্যালার্ম নোটিফিকেশন অগ্রাধিকার';
 
   @override
+  String get strongAlarm_alarmNotificationPriorityTitle =>
+      'অ্যালার্ম নোটিফিকেশন অগ্রাধিকার';
+
+  @override
   String get strongAlarm_channelPriorityDescription =>
-      'গুরুত্বপূর্ণ অ্যালার্ম চ্যানেলটি উচ্চ অগ্রাধিকারে রাখে।';
+      'অ্যালার্ম নোটিফিকেশন দৃশ্যমান ও জরুরি রাখে।';
 
   @override
   String get strongAlarm_batteryOptimization => 'ব্যাটারি অপ্টিমাইজেশন';
 
   @override
   String get strongAlarm_batteryOptimizationDescription =>
-      'ব্যাকগ্রাউন্ড অ্যালার্ম নির্ভরযোগ্যতার জন্য এটি সুপারিশকৃত।';
+      'কঠোর ব্যাটারি সেভিং থাকা ফোনে ভালো ডেলিভারির জন্য সুপারিশকৃত।';
 
   @override
   String get strongAlarm_autoStart =>
-      'অটো-স্টার্ট / ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
+      'অটো-স্টার্ট ও ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
+
+  @override
+  String get strongAlarm_autoStartBackgroundTitle =>
+      'অটো-স্টার্ট ও ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
 
   @override
   String get strongAlarm_autoStartDescription =>
-      'ডিভাইস সেটিংস খুলে Amal Tracker-এর জন্য অটো-স্টার্ট বা সীমাহীন ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু করুন।';
+      'কিছু ফোনে রিস্টার্টের পরে বা অ্যাপ ব্যাকগ্রাউন্ডে থাকলে অ্যালার্ম চালাতে এটি সুপারিশকৃত।';
 
   @override
   String get strongAlarm_allowed => 'অনুমোদিত';
@@ -3913,6 +3953,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get strongAlarm_screenOnNoticeDescription =>
+      'ফোনের স্ক্রিন আগে থেকেই অন থাকলে Android ফুল-স্ক্রিন খোলার বদলে অ্যালার্মকে উচ্চ অগ্রাধিকারের নোটিফিকেশন হিসেবে দেখাতে পারে। শব্দ ও ভাইব্রেশন তবুও চলবে।';
+
+  @override
+  String get strongAlarm_screenOnBehaviorTitle => 'স্ক্রিন অন থাকলে';
+
+  @override
+  String get strongAlarm_screenOnBehaviorDescription =>
       'ফোনের স্ক্রিন আগে থেকেই অন থাকলে Android ফুল-স্ক্রিন খোলার বদলে অ্যালার্মকে উচ্চ অগ্রাধিকারের নোটিফিকেশন হিসেবে দেখাতে পারে। শব্দ ও ভাইব্রেশন তবুও চলবে।';
 
   @override
