@@ -234,6 +234,9 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
             nextPrayerTime: state.nextPrayerTime,
             currentWindowType: state.currentWindowType,
             currentPrayerRange: state.currentPrayerRange,
+            currentWindowStart: state.currentWindowStart,
+            currentWindowEnd: state.currentWindowEnd,
+            currentWindowProgress: state.currentWindowProgress,
             times: state.times,
             errorType: state.errorType,
             isOfflineCache: _isOffline && state.times != null,
@@ -335,6 +338,21 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
       _checkRollingPrefetch(settingsAsync.value!);
     }
 
+    double? currentWindowProgress;
+    if (currentWindow != null) {
+      final totalSeconds = currentWindow.endTime
+          .difference(currentWindow.startTime)
+          .inSeconds;
+      if (totalSeconds > 0) {
+        final elapsedSeconds = now
+            .difference(currentWindow.startTime)
+            .inSeconds;
+        currentWindowProgress = (elapsedSeconds / totalSeconds).clamp(0.0, 1.0);
+      } else {
+        currentWindowProgress = 0.0;
+      }
+    }
+
     return HomePrayerHeroState(
       status: HomePrayerHeroStatus.ready,
       summary: summary,
@@ -348,6 +366,9 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
               currentWindow.endTime,
               localeCode,
             ),
+      currentWindowStart: currentWindow?.startTime,
+      currentWindowEnd: currentWindow?.endTime,
+      currentWindowProgress: currentWindowProgress,
       times: times,
       isOfflineCache: _isOffline,
     );

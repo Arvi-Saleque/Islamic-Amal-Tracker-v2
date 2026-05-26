@@ -102,6 +102,9 @@ class HomePrayerHeroState {
     this.nextPrayerTime,
     this.currentWindowType,
     this.currentPrayerRange,
+    this.currentWindowStart,
+    this.currentWindowEnd,
+    this.currentWindowProgress,
     this.times,
     this.errorType,
     this.isOfflineCache = false,
@@ -113,6 +116,9 @@ class HomePrayerHeroState {
   final DateTime? nextPrayerTime;
   final PrayerWindowType? currentWindowType;
   final String? currentPrayerRange;
+  final DateTime? currentWindowStart;
+  final DateTime? currentWindowEnd;
+  final double? currentWindowProgress;
   final DailyPrayerTimes? times;
   final HomePrayerHeroError? errorType;
   final bool isOfflineCache;

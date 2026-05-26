@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -95,6 +96,10 @@ class _PrayerFocusCardSurface extends StatelessWidget {
                   ],
                 ],
               ),
+              if (state.status == HomePrayerHeroStatus.ready) ...[
+                const SizedBox(height: 14),
+                _CountdownPillSection(state: state),
+              ],
               if (summary.prayers.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 _PrayerChipsRow(
@@ -200,11 +205,11 @@ class _NextPrayerPanel extends StatelessWidget {
     final scheduledTime = state.nextPrayerTime;
     if (scheduledTime == null) return const SizedBox.shrink();
 
-    final countdownStr = AppTimeFormatter.formatCountdown(l10n, scheduledTime);
     final currentRange = state.currentPrayerRange ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         if (state.isOfflineCache) ...[
           Container(
@@ -248,65 +253,62 @@ class _NextPrayerPanel extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(height: 4),
-        Row(
+        const SizedBox(height: 12),
+        _HalfRingProgressIndicator(
+          progress: state.currentWindowProgress ?? 0.0,
+          prayerName: PrayerNameLocalizer.localizeWindowType(
+            context,
+            currentWindow,
+          ),
+          timeRange: currentRange,
+        ),
+      ],
+    );
+  }
+}
+
+class _CountdownPillSection extends StatelessWidget {
+  const _CountdownPillSection({required this.state});
+
+  final HomePrayerHeroState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    final nextWindow = state.nextWindowType;
+    final scheduledTime = state.nextPrayerTime;
+
+    if (nextWindow == null || scheduledTime == null) {
+      return const SizedBox.shrink();
+    }
+
+    final countdownStr = AppTimeFormatter.formatCountdown(l10n, scheduledTime);
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: tokens.homePrayerCardText.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
-              child: Text(
-                PrayerNameLocalizer.localizeWindowType(context, currentWindow),
-                style: TextStyle(
-                  color: tokens.homePrayerCardText,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 24,
-                  height: 1.1,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Icon(
+              Icons.access_time_rounded,
+              color: tokens.homePrayerCardText,
+              size: 13.5,
             ),
             const SizedBox(width: 6),
-            Icon(
-              Icons.stars_rounded,
-              color: tokens.homeProgressAccent,
-              size: 16,
-            ),
-          ],
-        ),
-        if (currentRange.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            currentRange,
-            style: TextStyle(
-              color: tokens.homeProgressAccent,
-              fontWeight: FontWeight.w700,
-              fontSize: 12.5,
-            ),
-          ),
-        ],
-        const SizedBox(height: 14),
-        // Countdown Pill
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: tokens.homePrayerCardText.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.access_time_rounded,
-                color: tokens.homePrayerCardText,
-                size: 16,
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+            Text.rich(
+              TextSpan(
                 children: [
-                  Text(
-                    l10n.prayerNextIn(
+                  TextSpan(
+                    text: l10n.prayerNextIn(
                       PrayerNameLocalizer.localizeWindowType(
                         context,
                         nextWindow,
@@ -314,26 +316,27 @@ class _NextPrayerPanel extends StatelessWidget {
                     ),
                     style: TextStyle(
                       color: tokens.homePrayerCardMuted,
-                      fontSize: 9,
+                      fontSize: 9.5,
                       fontWeight: FontWeight.w600,
-                      height: 1.1,
                     ),
                   ),
-                  Text(
-                    countdownStr,
+                  const TextSpan(text: ' '),
+                  TextSpan(
+                    text: countdownStr,
                     style: TextStyle(
                       color: tokens.homePrayerCardText,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      height: 1.1,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -1117,5 +1120,154 @@ String _prayerNameFromWindowType(PrayerWindowType type) {
       return 'isha';
     default:
       return '';
+  }
+}
+
+class _HalfRingProgressIndicator extends StatelessWidget {
+  const _HalfRingProgressIndicator({
+    required this.progress,
+    required this.prayerName,
+    required this.timeRange,
+  });
+
+  final double progress;
+  final String prayerName;
+  final String timeRange;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: progress),
+      duration: const Duration(milliseconds: 1200),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedProgress, child) {
+        return Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            SizedBox(
+              width: 180,
+              height: 104,
+              child: CustomPaint(
+                painter: _HalfRingPainter(
+                  progress: animatedProgress,
+                  accentColor: tokens.homeProgressAccent,
+                  trackColor: tokens.homeProgressAccentTrack,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 6,
+              child: SizedBox(
+                width: 150,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      prayerName,
+                      style: TextStyle(
+                        color: tokens.homePrayerCardText,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      timeRange,
+                      style: TextStyle(
+                        color: tokens.homeProgressAccent,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HalfRingPainter extends CustomPainter {
+  const _HalfRingPainter({
+    required this.progress,
+    required this.accentColor,
+    required this.trackColor,
+  });
+
+  final double progress;
+  final Color accentColor;
+  final Color trackColor;
+
+  static const strokeWidth = 7.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bottomSpacing = 4.0;
+    final center = Offset(size.width / 2, size.height - bottomSpacing);
+    final radius = (size.width - strokeWidth) / 2;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      rect,
+      math.pi, // Start angle: PI (180 degrees)
+      math.pi, // Sweep angle: PI (180 degrees)
+      false,
+      trackPaint,
+    );
+
+    if (progress > 0.0) {
+      final glowPaint = Paint()
+        ..color = accentColor.withValues(alpha: 0.18)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth + 2.5
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(rect, math.pi, math.pi * progress, false, glowPaint);
+
+      final progressPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(rect, math.pi, math.pi * progress, false, progressPaint);
+
+      final endAngle = math.pi + (math.pi * progress);
+      final dotX = center.dx + radius * math.cos(endAngle);
+      final dotY = center.dy + radius * math.sin(endAngle);
+
+      final dotPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.fill;
+
+      final dotShadowPaint = Paint()
+        ..color = accentColor.withValues(alpha: 0.42)
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(Offset(dotX, dotY), 6.0, dotShadowPaint);
+      canvas.drawCircle(Offset(dotX, dotY), 3.5, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HalfRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }
