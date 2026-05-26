@@ -17,6 +17,7 @@ import 'package:drift/drift.dart' as drift;
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import 'reminder_repository.dart';
 
@@ -116,12 +117,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static final ValueNotifier<String?> activeAlarmRuleIdNotifier =
       ValueNotifier<String?>(null);
 
-  static const String channelSoft = 'iam_soft_reminders_v3';
-  static const String channelGentle = 'iam_gentle_beep_v3';
-  static const String channelAlarm = 'iam_alarm_critical_v3';
-  static const String channelPrayerAlerts = 'iam_prayer_alerts_v3';
-  static const String channelAzkar = 'iam_azkar_v3';
-  static const String channelJamaah = 'iam_jamaah_v3';
+  static const String channelSoft = 'iam_soft_reminders_v4';
+  static const String channelGentle = 'iam_gentle_beep_v4';
+  static const String channelAlarm = 'iam_alarm_critical_v4';
+  static const String channelPrayerAlerts = 'iam_prayer_alerts_v4';
+  static const String channelAzkar = 'iam_azkar_v4';
+  static const String channelJamaah = 'iam_jamaah_v4';
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -400,6 +401,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return granted ?? true;
   }
 
+  Future<bool> areNotificationsAllowed() => checkNotificationPermission();
+
   Future<bool> checkNotificationPermission() async {
     final androidPlugin = _plugin
         .resolvePlatformSpecificImplementation<
@@ -412,16 +415,122 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return true;
   }
 
+  Future<bool> canScheduleExactAlarms() => checkExactAlarmPermission();
+
   Future<bool> checkExactAlarmPermission() async {
-    final androidPlugin = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    if (androidPlugin != null) {
-      final enabled = await androidPlugin.canScheduleExactNotifications();
-      return enabled ?? false;
+    try {
+      final bool? allowed = await _nativeAlarmChannel.invokeMethod<bool>(
+        'canScheduleExactAlarms',
+      );
+      return allowed ?? true;
+    } catch (_) {
+      final androidPlugin = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (androidPlugin != null) {
+        final enabled = await androidPlugin.canScheduleExactNotifications();
+        return enabled ?? false;
+      }
     }
     return true;
+  }
+
+  Future<void> openExactAlarmSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>('openExactAlarmSettings');
+    } catch (_) {
+      await requestExactAlarmPermission();
+    }
+  }
+
+  Future<bool> canUseFullScreenIntent() async {
+    try {
+      final bool? allowed = await _nativeAlarmChannel.invokeMethod<bool>(
+        'canUseFullScreenIntent',
+      );
+      return allowed ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<bool> openFullScreenIntentSettings() async {
+    try {
+      final bool? success = await _nativeAlarmChannel.invokeMethod<bool>(
+        'openFullScreenIntentSettings',
+      );
+      return success ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> isAlarmChannelHighImportance() async {
+    try {
+      final bool? highImportance = await _nativeAlarmChannel.invokeMethod<bool>(
+        'isAlarmChannelHighImportance',
+      );
+      return highImportance ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> openAlarmNotificationChannelSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openAlarmNotificationChannelSettings',
+      );
+    } catch (_) {}
+  }
+
+  Future<bool> isIgnoringBatteryOptimizations() async {
+    try {
+      final bool? ignored = await _nativeAlarmChannel.invokeMethod<bool>(
+        'isIgnoringBatteryOptimizations',
+      );
+      return ignored ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> openBatteryOptimizationSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openBatteryOptimizationSettings',
+      );
+    } catch (_) {}
+  }
+
+  Future<String?> getDeviceManufacturer() async {
+    try {
+      return await _nativeAlarmChannel.invokeMethod<String>(
+        'getDeviceManufacturer',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<bool> canOpenManufacturerAutoStartSettings() async {
+    try {
+      final bool? canOpen = await _nativeAlarmChannel.invokeMethod<bool>(
+        'canOpenManufacturerAutoStartSettings',
+      );
+      return canOpen ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> openManufacturerAutoStartSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openManufacturerAutoStartSettings',
+      );
+    } catch (_) {}
   }
 
   static String getChannelId({
@@ -577,45 +686,63 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      DateTime? soonestDate;
-      if (days.isEmpty) {
-        soonestDate = _nextTime(hour, minute);
-      } else {
-        for (final weekday in days) {
-          final nextDate = _nextWeekdayTime(weekday, hour, minute);
-          if (soonestDate == null || nextDate.isBefore(soonestDate)) {
-            soonestDate = nextDate;
+      final List<DateTime> next7Dates = [];
+      var checkDate = DateTime(
+        DateTime.now().year,
+        DateTime.now().month,
+        DateTime.now().day,
+        hour,
+        minute,
+      );
+
+      var found = 0;
+      while (found < 7) {
+        if (checkDate.isAfter(DateTime.now())) {
+          if (days.isEmpty || days.contains(checkDate.weekday)) {
+            next7Dates.add(checkDate);
+            found++;
           }
         }
+        checkDate = checkDate.add(const Duration(days: 1));
       }
-      if (soonestDate != null) {
+
+      if (next7Dates.isNotEmpty) {
         final resolved = await resolveTitleAndBody(rule);
         final l10n = await loadL10n();
-        var success = false;
-        try {
-          final res = await _nativeAlarmChannel
-              .invokeMethod<bool>('scheduleStrongAlarm', {
-                'ruleId': rule.id,
-                'title': resolved.$1,
-                'body': resolved.$2,
-                'triggerAtMillis': soonestDate.millisecondsSinceEpoch,
-                'payload': payloadFor(rule),
-                'dismissLabel': l10n.dismissAction,
-                'snoozeLabel': l10n.snoozeAction,
-              });
-          success = res ?? false;
-        } catch (e) {
-          debugPrint(
-            'Native strong alarm scheduling failed, falling back to local notifications: $e',
-          );
+        var allSuccess = true;
+
+        for (final date in next7Dates) {
+          try {
+            debugPrint(
+              'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
+            );
+            final res = await _nativeAlarmChannel
+                .invokeMethod<bool>('scheduleStrongAlarm', {
+                  'ruleId': '${rule.id}_${_prayerNotifDateStr(date)}',
+                  'title': resolved.$1,
+                  'body': resolved.$2,
+                  'triggerAtMillis': date.millisecondsSinceEpoch,
+                  'payload': payloadFor(rule),
+                  'dismissLabel': l10n.dismissAction,
+                  'snoozeLabel': l10n.snoozeAction,
+                });
+            if (res != true) {
+              allSuccess = false;
+            }
+          } catch (e) {
+            debugPrint(
+              'Native strong alarm scheduling failed for ${rule.id} on $date: $e',
+            );
+            allSuccess = false;
+          }
         }
 
-        if (success) {
+        if (allSuccess) {
           return;
         }
 
         debugPrint(
-          'Native scheduling failed or returned false. Triggering high-priority local notification fallback.',
+          'Native scheduling failed for some occurrences. Falling back to local notifications.',
         );
       }
     }
@@ -708,12 +835,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
         minutes = 10;
       }
       final resolved = await resolveTitleAndBody(rule);
+      final l10n = await loadL10n();
       await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
         'ruleId': rule.id,
         'title': resolved.$1,
         'body': resolved.$2,
         'snoozeMinutes': minutes,
         'payload': payloadFor(rule),
+        'dismissLabel': l10n.dismissAction,
+        'snoozeLabel': l10n.snoozeAction,
       });
       return;
     }
@@ -1181,15 +1311,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<AppLocalizations> loadL10n() async {
-    final db = _database;
-    if (db == null) {
-      return await AppLocalizations.delegate.load(const Locale('bn'));
-    }
-    final setting = await (db.select(
-      db.appSettings,
-    )..where((s) => s.key.equals('app.locale'))).getSingleOrNull();
-    final langCode = setting?.value ?? 'bn';
-    return await AppLocalizations.delegate.load(Locale(langCode));
+    return loadBackgroundL10n(_database);
   }
 
   Future<(String, String)> resolveTitleAndBody(ReminderRule rule) async {

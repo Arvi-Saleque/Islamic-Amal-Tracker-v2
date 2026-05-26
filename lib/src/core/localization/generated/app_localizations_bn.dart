@@ -3788,4 +3788,151 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get shortSun => 'রবি';
+
+  @override
+  String get fullScreenIntentPermissionTitle =>
+      'ফুল-স্ক্রিন অ্যালার্ট বন্ধ আছে';
+
+  @override
+  String get fullScreenIntentPermissionSubtitle =>
+      'ফোন লক থাকা অবস্থায় সরাসরি অ্যালার্ম স্ক্রিন দেখতে, সেটিংসে ফুল-স্ক্রিন নোটিফিকেশনের অনুমতি দিন।';
+
+  @override
+  String get fullScreenIntentPermissionGrant =>
+      'ফুল-স্ক্রিন অ্যালার্টের অনুমতি দিন';
+
+  @override
+  String get strongAlarm_readinessTitle => 'স্ট্রং অ্যালার্ম প্রস্তুতি';
+
+  @override
+  String get strongAlarm_readinessDescription =>
+      'Android অনুমতি দিলে আপনার অ্যালার্ম শব্দ, ভাইব্রেশন এবং ফুল-স্ক্রিন সতর্কতা দিতে পারবে।';
+
+  @override
+  String get strongAlarm_reliabilitySettingsTitle =>
+      'স্ট্রং অ্যালার্ম নির্ভরযোগ্যতা';
+
+  @override
+  String get strongAlarm_reliabilitySettingsDescription =>
+      'নির্ভরযোগ্য অ্যালার্ম রিমাইন্ডারের জন্য প্রয়োজনীয় অনুমতি ও ডিভাইস সেটিংস দেখুন।';
+
+  @override
+  String get strongAlarm_ready => 'স্ট্রং অ্যালার্ম প্রস্তুত';
+
+  @override
+  String get strongAlarm_setupNeeded => 'স্ট্রং অ্যালার্ম সেটআপ প্রয়োজন';
+
+  @override
+  String get strongAlarm_setupNeededDescription =>
+      'নির্ভরযোগ্যভাবে বাজতে প্রয়োজনীয় অ্যালার্ম অনুমতিগুলো দিন।';
+
+  @override
+  String get strongAlarm_required => 'প্রয়োজনীয়';
+
+  @override
+  String get strongAlarm_recommended => 'সুপারিশকৃত';
+
+  @override
+  String get strongAlarm_notifications => 'নোটিফিকেশন';
+
+  @override
+  String get strongAlarm_notificationsDescription =>
+      'Android যেন অ্যালার্ম সতর্কতা ও অ্যাকশন বোতাম দেখাতে পারে।';
+
+  @override
+  String get strongAlarm_exactAlarm => 'নির্ভুল অ্যালার্ম';
+
+  @override
+  String get strongAlarm_exactAlarmDescription =>
+      'রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।';
+
+  @override
+  String get strongAlarm_fullScreen => 'ফুল-স্ক্রিন অ্যালার্ম';
+
+  @override
+  String get strongAlarm_fullScreenDescription =>
+      'জরুরি অ্যালার্মে Android যেন অ্যালার্ম স্ক্রিন দেখাতে পারে।';
+
+  @override
+  String get strongAlarm_channelPriority => 'অ্যালার্ম নোটিফিকেশন অগ্রাধিকার';
+
+  @override
+  String get strongAlarm_channelPriorityDescription =>
+      'গুরুত্বপূর্ণ অ্যালার্ম চ্যানেলটি উচ্চ অগ্রাধিকারে রাখে।';
+
+  @override
+  String get strongAlarm_batteryOptimization => 'ব্যাটারি অপ্টিমাইজেশন';
+
+  @override
+  String get strongAlarm_batteryOptimizationDescription =>
+      'ব্যাকগ্রাউন্ড অ্যালার্ম নির্ভরযোগ্যতার জন্য এটি সুপারিশকৃত।';
+
+  @override
+  String get strongAlarm_autoStart =>
+      'অটো-স্টার্ট / ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
+
+  @override
+  String get strongAlarm_autoStartDescription =>
+      'ডিভাইস সেটিংস খুলে Amal Tracker-এর জন্য অটো-স্টার্ট বা সীমাহীন ব্যাকগ্রাউন্ড অ্যাক্টিভিটি চালু করুন।';
+
+  @override
+  String get strongAlarm_allowed => 'অনুমোদিত';
+
+  @override
+  String get strongAlarm_missing => 'অনুমতি প্রয়োজন';
+
+  @override
+  String get strongAlarm_high => 'উচ্চ';
+
+  @override
+  String get strongAlarm_notOptimized => 'অপ্টিমাইজ করা নেই';
+
+  @override
+  String get strongAlarm_optimized => 'অপ্টিমাইজ করা';
+
+  @override
+  String get strongAlarm_openSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get strongAlarm_allow => 'অনুমতি দিন';
+
+  @override
+  String get strongAlarm_disableOptimization => 'অপ্টিমাইজেশন বন্ধ করুন';
+
+  @override
+  String get strongAlarm_manualCheck => 'ম্যানুয়াল চেক';
+
+  @override
+  String get strongAlarm_refresh => 'রিফ্রেশ';
+
+  @override
+  String get strongAlarm_screenOnNotice => 'স্ক্রিন অন থাকলে';
+
+  @override
+  String get strongAlarm_screenOnNoticeDescription =>
+      'ফোনের স্ক্রিন আগে থেকেই অন থাকলে Android ফুল-স্ক্রিন খোলার বদলে অ্যালার্মকে উচ্চ অগ্রাধিকারের নোটিফিকেশন হিসেবে দেখাতে পারে। শব্দ ও ভাইব্রেশন তবুও চলবে।';
+
+  @override
+  String get strongAlarm_oemXiaomiGuidance =>
+      'Auto-start চালু করুন এবং Battery saver-এ No restrictions নির্বাচন করুন।';
+
+  @override
+  String get strongAlarm_oemOppoGuidance =>
+      'Auto launch, Background activity এবং Battery optimization: Don\'t optimize চেক করুন।';
+
+  @override
+  String get strongAlarm_oemVivoGuidance =>
+      'Auto-start চালু করুন এবং Background power consumption Allow করুন।';
+
+  @override
+  String get strongAlarm_oemSamsungGuidance =>
+      'Battery Unrestricted করুন এবং Sleeping apps / Deep sleeping apps থেকে অ্যাপটি সরান।';
+
+  @override
+  String get strongAlarm_oemHuaweiGuidance =>
+      'App launch খুলে Manage manually করুন এবং auto-launch, secondary launch ও background running চালু করুন।';
+
+  @override
+  String get strongAlarm_oemTranssionGuidance =>
+      'Auto-start management চেক করুন এবং battery optimization-এ background activity অনুমতি দিন।';
 }

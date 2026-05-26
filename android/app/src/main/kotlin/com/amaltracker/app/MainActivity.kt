@@ -1,12 +1,15 @@
 package com.amaltracker.app
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
@@ -120,6 +123,33 @@ class MainActivity : FlutterActivity() {
                 "openFullScreenIntentSettings" -> {
                     result.success(openFullScreenIntentSettings())
                 }
+                "canScheduleExactAlarms" -> {
+                    result.success(canScheduleExactAlarms())
+                }
+                "openExactAlarmSettings" -> {
+                    result.success(openExactAlarmSettings())
+                }
+                "isAlarmChannelHighImportance" -> {
+                    result.success(isAlarmChannelHighImportance())
+                }
+                "openAlarmNotificationChannelSettings" -> {
+                    result.success(openAlarmNotificationChannelSettings())
+                }
+                "isIgnoringBatteryOptimizations" -> {
+                    result.success(isIgnoringBatteryOptimizations())
+                }
+                "openBatteryOptimizationSettings" -> {
+                    result.success(openBatteryOptimizationSettings())
+                }
+                "getDeviceManufacturer" -> {
+                    result.success(Build.MANUFACTURER ?: "")
+                }
+                "canOpenManufacturerAutoStartSettings" -> {
+                    result.success(knownManufacturerComponents().isNotEmpty())
+                }
+                "openManufacturerAutoStartSettings" -> {
+                    result.success(openManufacturerAutoStartSettings())
+                }
                 else -> {
                     result.notImplemented()
                 }
@@ -181,6 +211,39 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun canScheduleExactAlarms(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return true
+        }
+
+        return try {
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.canScheduleExactAlarms()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check exact alarm access", e)
+            false
+        }
+    }
+
+    private fun openExactAlarmSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open exact alarm settings", e)
+            openAppDetailsSettings()
+        }
+    }
+
     private fun openFullScreenIntentSettings(): Boolean {
         return try {
             val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -196,6 +259,140 @@ class MainActivity : FlutterActivity() {
             true
         } catch (e: Exception) {
             Log.w("MainActivity", "Unable to open full-screen intent settings", e)
+            openAppDetailsSettings()
+        }
+    }
+
+    private fun isAlarmChannelHighImportance(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return true
+        }
+
+        return try {
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = manager.getNotificationChannel(AlarmForegroundService.CHANNEL_ID)
+            channel == null || channel.importance >= NotificationManager.IMPORTANCE_HIGH
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check alarm notification channel", e)
+            false
+        }
+    }
+
+    private fun openAlarmNotificationChannelSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    putExtra(Settings.EXTRA_CHANNEL_ID, AlarmForegroundService.CHANNEL_ID)
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open alarm channel settings", e)
+            openAppDetailsSettings()
+        }
+    }
+
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        return try {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            powerManager.isIgnoringBatteryOptimizations(packageName)
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check battery optimization state", e)
+            false
+        }
+    }
+
+    private fun openBatteryOptimizationSettings(): Boolean {
+        return try {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open app battery optimization request", e)
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                true
+            } catch (t: Throwable) {
+                Log.w("MainActivity", "Unable to open battery optimization settings", t)
+                openAppDetailsSettings()
+            }
+        }
+    }
+
+    private fun openManufacturerAutoStartSettings(): Boolean {
+        for (component in knownManufacturerComponents()) {
+            try {
+                val intent = Intent().apply {
+                    component?.let { this.component = it }
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(intent)
+                return true
+            } catch (e: Exception) {
+                Log.w("MainActivity", "Manufacturer settings intent failed: $component", e)
+            }
+        }
+
+        return openAppDetailsSettings()
+    }
+
+    private fun knownManufacturerComponents(): List<ComponentName> {
+        val manufacturer = (Build.MANUFACTURER ?: "").lowercase()
+        return when {
+            manufacturer.contains("xiaomi") ||
+                manufacturer.contains("redmi") ||
+                manufacturer.contains("poco") -> listOf(
+                ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+                ComponentName("com.miui.securitycenter", "com.miui.powercenter.PowerSettings")
+            )
+            manufacturer.contains("oppo") ||
+                manufacturer.contains("realme") ||
+                manufacturer.contains("oneplus") -> listOf(
+                ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+                ComponentName("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+                ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity")
+            )
+            manufacturer.contains("vivo") ||
+                manufacturer.contains("iqoo") -> listOf(
+                ComponentName("com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"),
+                ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")
+            )
+            manufacturer.contains("samsung") -> listOf(
+                ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+                ComponentName("com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity")
+            )
+            manufacturer.contains("huawei") ||
+                manufacturer.contains("honor") -> listOf(
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+                ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity")
+            )
+            manufacturer.contains("tecno") ||
+                manufacturer.contains("infinix") ||
+                manufacturer.contains("itel") -> listOf(
+                ComponentName("com.transsion.phonemanager", "com.itel.autobootmanager.activity.AutoBootMgrActivity"),
+                ComponentName("com.transsion.phonemanager", "com.transsion.phonemanager.autostart.AutoStartActivity")
+            )
+            else -> emptyList()
+        }
+    }
+
+    private fun openAppDetailsSettings(): Boolean {
+        return try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open app details settings", e)
             false
         }
     }

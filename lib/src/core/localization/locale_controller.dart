@@ -59,18 +59,18 @@ class LocaleController extends Notifier<Locale?> {
     return null;
   }
 
-  void useSystemLocale() {
+  Future<void> useSystemLocale() async {
+    await ref.read(localeSettingsRepositoryProvider).clearLocaleCode();
+    if (_disposed) return;
     state = null;
-    unawaited(ref.read(localeSettingsRepositoryProvider).clearLocaleCode());
   }
 
-  void setLocale(Locale locale) {
+  Future<void> setLocale(Locale locale) async {
+    await ref
+        .read(localeSettingsRepositoryProvider)
+        .setLocaleCode(locale.languageCode);
+    if (_disposed) return;
     state = locale;
-    unawaited(
-      ref
-          .read(localeSettingsRepositoryProvider)
-          .setLocaleCode(locale.languageCode),
-    );
   }
 
   Future<void> _loadSavedLocale() async {

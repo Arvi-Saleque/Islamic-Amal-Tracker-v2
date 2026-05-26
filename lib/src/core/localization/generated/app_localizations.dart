@@ -6845,6 +6845,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sun'**
   String get shortSun;
+
+  /// No description provided for @fullScreenIntentPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-Screen Alerts Disabled'**
+  String get fullScreenIntentPermissionTitle;
+
+  /// No description provided for @fullScreenIntentPermissionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To see the alarm screen immediately when your phone is locked, please allow full-screen notifications.'**
+  String get fullScreenIntentPermissionSubtitle;
+
+  /// No description provided for @fullScreenIntentPermissionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Full-Screen Alerts'**
+  String get fullScreenIntentPermissionGrant;
+
+  /// No description provided for @strongAlarm_readinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Readiness'**
+  String get strongAlarm_readinessTitle;
+
+  /// No description provided for @strongAlarm_readinessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm can ring with sound, vibration, and full-screen alert when Android allows it.'**
+  String get strongAlarm_readinessDescription;
+
+  /// No description provided for @strongAlarm_reliabilitySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Reliability'**
+  String get strongAlarm_reliabilitySettingsTitle;
+
+  /// No description provided for @strongAlarm_reliabilitySettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check permissions and device settings needed for reliable alarm reminders.'**
+  String get strongAlarm_reliabilitySettingsDescription;
+
+  /// No description provided for @strongAlarm_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong alarm is ready'**
+  String get strongAlarm_ready;
+
+  /// No description provided for @strongAlarm_setupNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong alarm setup needed'**
+  String get strongAlarm_setupNeeded;
+
+  /// No description provided for @strongAlarm_setupNeededDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'To ring reliably, please allow the required alarm permissions.'**
+  String get strongAlarm_setupNeededDescription;
+
+  /// No description provided for @strongAlarm_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get strongAlarm_required;
+
+  /// No description provided for @strongAlarm_recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get strongAlarm_recommended;
+
+  /// No description provided for @strongAlarm_notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get strongAlarm_notifications;
+
+  /// No description provided for @strongAlarm_notificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Android to show alarm alerts and action buttons.'**
+  String get strongAlarm_notificationsDescription;
+
+  /// No description provided for @strongAlarm_exactAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact Alarm'**
+  String get strongAlarm_exactAlarm;
+
+  /// No description provided for @strongAlarm_exactAlarmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows reminders to fire at the scheduled time.'**
+  String get strongAlarm_exactAlarmDescription;
+
+  /// No description provided for @strongAlarm_fullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-Screen Alarm'**
+  String get strongAlarm_fullScreen;
+
+  /// No description provided for @strongAlarm_fullScreenDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Android to show the alarm screen for urgent alarms.'**
+  String get strongAlarm_fullScreenDescription;
+
+  /// No description provided for @strongAlarm_channelPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm Notification Priority'**
+  String get strongAlarm_channelPriority;
+
+  /// No description provided for @strongAlarm_channelPriorityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the critical alarm channel at high priority.'**
+  String get strongAlarm_channelPriorityDescription;
+
+  /// No description provided for @strongAlarm_batteryOptimization.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Optimization'**
+  String get strongAlarm_batteryOptimization;
+
+  /// No description provided for @strongAlarm_batteryOptimizationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for better background alarm reliability.'**
+  String get strongAlarm_batteryOptimizationDescription;
+
+  /// No description provided for @strongAlarm_autoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-start / Background Activity'**
+  String get strongAlarm_autoStart;
+
+  /// No description provided for @strongAlarm_autoStartDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your device settings and allow auto-start or unrestricted background activity for Amal Tracker.'**
+  String get strongAlarm_autoStartDescription;
+
+  /// No description provided for @strongAlarm_allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get strongAlarm_allowed;
+
+  /// No description provided for @strongAlarm_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs permission'**
+  String get strongAlarm_missing;
+
+  /// No description provided for @strongAlarm_high.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get strongAlarm_high;
+
+  /// No description provided for @strongAlarm_notOptimized.
+  ///
+  /// In en, this message translates to:
+  /// **'Not optimized'**
+  String get strongAlarm_notOptimized;
+
+  /// No description provided for @strongAlarm_optimized.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimized'**
+  String get strongAlarm_optimized;
+
+  /// No description provided for @strongAlarm_openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get strongAlarm_openSettings;
+
+  /// No description provided for @strongAlarm_allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get strongAlarm_allow;
+
+  /// No description provided for @strongAlarm_disableOptimization.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable optimization'**
+  String get strongAlarm_disableOptimization;
+
+  /// No description provided for @strongAlarm_manualCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual check'**
+  String get strongAlarm_manualCheck;
+
+  /// No description provided for @strongAlarm_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get strongAlarm_refresh;
+
+  /// No description provided for @strongAlarm_screenOnNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen-on behavior'**
+  String get strongAlarm_screenOnNotice;
+
+  /// No description provided for @strongAlarm_screenOnNoticeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When your phone screen is already on, Android may show the alarm as a high-priority notification instead of opening full-screen. Sound and vibration will still run.'**
+  String get strongAlarm_screenOnNoticeDescription;
+
+  /// No description provided for @strongAlarm_oemXiaomiGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Auto-start and set Battery saver to No restrictions.'**
+  String get strongAlarm_oemXiaomiGuidance;
+
+  /// No description provided for @strongAlarm_oemOppoGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Auto launch, Background activity, and Battery optimization: Don\'t optimize.'**
+  String get strongAlarm_oemOppoGuidance;
+
+  /// No description provided for @strongAlarm_oemVivoGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Auto-start and allow Background power consumption.'**
+  String get strongAlarm_oemVivoGuidance;
+
+  /// No description provided for @strongAlarm_oemSamsungGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Battery to Unrestricted and remove the app from Sleeping apps or Deep sleeping apps.'**
+  String get strongAlarm_oemSamsungGuidance;
+
+  /// No description provided for @strongAlarm_oemHuaweiGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Open App launch, manage manually, and allow auto-launch, secondary launch, and background running.'**
+  String get strongAlarm_oemHuaweiGuidance;
+
+  /// No description provided for @strongAlarm_oemTranssionGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Auto-start management and allow background activity in battery optimization.'**
+  String get strongAlarm_oemTranssionGuidance;
 }
 
 class _AppLocalizationsDelegate

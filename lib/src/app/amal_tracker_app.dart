@@ -7,6 +7,7 @@ import '../core/theme/app_theme.dart';
 import '../core/theme/app_theme_tokens.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/onboarding/data/onboarding_repository.dart';
+import '../features/reminders/application/strong_alarm_readiness_controller.dart';
 import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/stats/data/stats_repository_provider.dart';
@@ -23,6 +24,8 @@ class AmalTrackerApp extends ConsumerWidget {
 
     // Trigger rolling-window prayer notification scheduling and core reminders verification on app start.
     ref.watch(reminderStartupProvider);
+    ref.watch(localeReminderRescheduleProvider);
+    ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);
 
     return onboardingCompleted.when(

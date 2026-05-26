@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/localization/locale_controller.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_models.dart';
@@ -46,7 +49,7 @@ class NotificationPermissionNotifier extends Notifier<bool> {
 
   Future<void> _init() async {
     final service = ref.read(reminderNotificationServiceProvider);
-    state = await service.checkNotificationPermission();
+    state = await service.areNotificationsAllowed();
   }
 
   Future<void> requestPermission() async {
@@ -69,12 +72,13 @@ class ExactAlarmPermissionNotifier extends Notifier<bool> {
 
   Future<void> _init() async {
     final service = ref.read(reminderNotificationServiceProvider);
-    state = await service.checkExactAlarmPermission();
+    state = await service.canScheduleExactAlarms();
   }
 
   Future<void> requestPermission() async {
     final service = ref.read(reminderNotificationServiceProvider);
-    state = await service.requestExactAlarmPermission();
+    await service.openExactAlarmSettings();
+    state = await service.canScheduleExactAlarms();
 
     // Trigger window scheduling update
     ref.invalidate(prayerWindowScheduleProvider);
@@ -83,6 +87,47 @@ class ExactAlarmPermissionNotifier extends Notifier<bool> {
     final serviceNotification = ref.read(reminderNotificationServiceProvider);
     final allRules = ref.read(allRemindersProvider).asData?.value ?? [];
     await serviceNotification.rescheduleAllActiveReminders(allRules);
+  }
+}
+
+final fullScreenIntentPermissionProvider =
+    NotifierProvider<FullScreenIntentPermissionNotifier, bool>(
+      FullScreenIntentPermissionNotifier.new,
+    );
+
+class FullScreenIntentPermissionNotifier extends Notifier<bool>
+    with WidgetsBindingObserver {
+  @override
+  bool build() {
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
+    });
+    Future.microtask(_init);
+    return true;
+  }
+
+  Future<void> _init() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    state = await service.canUseFullScreenIntent();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      checkPermission();
+    }
+  }
+
+  Future<void> requestPermission() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    await service.openFullScreenIntentSettings();
+    state = await service.canUseFullScreenIntent();
+  }
+
+  Future<void> checkPermission() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    state = await service.canUseFullScreenIntent();
   }
 }
 
@@ -509,3 +554,35 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
     );
   }
 });
+
+final localeReminderRescheduleProvider = Provider<void>((ref) {
+  ref.listen<Locale?>(localeControllerProvider, (previous, next) {
+    if (previous == next) return;
+    unawaited(_rescheduleNotificationsAfterLocaleChange(ref));
+  });
+});
+
+Future<void> _rescheduleNotificationsAfterLocaleChange(Ref ref) async {
+  try {
+    final service = ref.read(reminderNotificationServiceProvider);
+    final rules = await ref
+        .read(reminderRepositoryProvider)
+        .watchEnabledRules()
+        .first;
+    await service.rescheduleAllActiveReminders(rules);
+
+    final settings = await ref.read(prayerTimeSettingsProvider.future);
+    if (settings.hasLocation) {
+      final scheduler = ref.read(prayerNotificationSchedulerProvider);
+      final prayerRelativeRules = await ref
+          .read(reminderRepositoryProvider)
+          .getPrayerRelativeRules();
+      await scheduler.rescheduleAllPrayerLinked(
+        settings: settings,
+        prayerRelativeRules: prayerRelativeRules,
+      );
+    }
+  } catch (e) {
+    debugPrint('Error rescheduling notifications after locale change: $e');
+  }
+}

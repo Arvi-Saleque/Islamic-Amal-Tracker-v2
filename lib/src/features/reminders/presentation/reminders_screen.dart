@@ -43,12 +43,20 @@ class RemindersScreen extends ConsumerWidget {
     final rules = ref.watch(allRemindersProvider);
     final hasPermission = ref.watch(notificationPermissionProvider);
     final hasExactAlarm = ref.watch(exactAlarmPermissionProvider);
+    final hasFullScreenIntent = ref.watch(fullScreenIntentPermissionProvider);
     final activeCount = ref.watch(activeRemindersCountProvider);
     final todayCount = ref.watch(todayRemindersCountProvider);
     final nextReminderAsync = ref.watch(nextReminderProvider);
     final nextReminder = nextReminderAsync.value;
     final suggestionPresets = ref.watch(suggestionPresetsProvider);
     ref.watch(reminderCategoriesBootstrapProvider);
+
+    final hasActiveStrongAlarm =
+        rules.asData?.value.any(
+          (r) =>
+              r.isEnabled && r.deliveryMode == DeliveryMode.strongAlarm.value,
+        ) ??
+        false;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -107,6 +115,17 @@ class RemindersScreen extends ConsumerWidget {
             accent: tokens.warningColor,
             onTap: () => ref
                 .read(exactAlarmPermissionProvider.notifier)
+                .requestPermission(),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ] else if (!hasFullScreenIntent && hasActiveStrongAlarm) ...[
+          ReminderPermissionBanner(
+            title: l10n.fullScreenIntentPermissionTitle,
+            subtitle: l10n.fullScreenIntentPermissionSubtitle,
+            icon: Icons.screen_lock_portrait_rounded,
+            accent: tokens.warningColor,
+            onTap: () => ref
+                .read(fullScreenIntentPermissionProvider.notifier)
                 .requestPermission(),
           ),
           const SizedBox(height: AppSpacing.lg),

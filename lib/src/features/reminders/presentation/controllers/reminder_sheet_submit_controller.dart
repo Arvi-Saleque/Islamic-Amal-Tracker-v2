@@ -8,7 +8,6 @@ import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
 import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
-import '../providers/reminders_providers.dart';
 
 enum ReminderSubmitResult { saved, permissionDenied }
 
@@ -29,12 +28,6 @@ class ReminderSheetSubmitController {
     final permissionGranted = await service.requestNotificationPermission();
     if (!permissionGranted) {
       return ReminderSubmitResult.permissionDenied;
-    }
-
-    if (form.deliveryMode == DeliveryMode.strongAlarm) {
-      await service.requestExactAlarmPermission();
-      await service.requestFullScreenIntentPermission();
-      _ref.invalidate(exactAlarmPermissionProvider);
     }
 
     if (form.mode == ReminderMode.fixedTime) {

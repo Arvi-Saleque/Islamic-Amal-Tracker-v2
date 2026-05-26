@@ -9,10 +9,10 @@ import '../../../shared/widgets/time_picker/app_time_picker.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
-import 'providers/reminders_providers.dart';
-import 'widgets/reminder_permission_banner.dart';
+import 'widgets/strong_alarm_readiness_card.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 import 'widgets/reminder_sheet_sections.dart';
+import '../application/strong_alarm_readiness_controller.dart';
 
 class ReminderSheet extends ConsumerStatefulWidget {
   const ReminderSheet({
@@ -71,6 +71,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       initialOffsetMinutes: widget.initialOffsetMinutes,
       initialWeekdays: widget.initialWeekdays,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(strongAlarmReadinessProvider.notifier).refresh();
+    });
   }
 
   @override
@@ -83,7 +87,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
-    final hasExactAlarm = ref.watch(exactAlarmPermissionProvider);
+    ref.watch(strongAlarmReadinessProvider);
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -248,17 +252,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        if (form.deliveryMode == DeliveryMode.strongAlarm &&
-                            !hasExactAlarm) ...[
-                          ReminderPermissionBanner(
-                            title: l10n.exactAlarmPermissionTitle,
-                            subtitle: l10n.exactAlarmPermissionSubtitle,
-                            icon: Icons.alarm_off_rounded,
-                            accent: tokens.warningColor,
-                            onTap: () => ref
-                                .read(exactAlarmPermissionProvider.notifier)
-                                .requestPermission(),
-                          ),
+                        if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                          const StrongAlarmReadinessCard(compact: true),
                           const SizedBox(height: AppSpacing.md),
                         ],
                       ],
@@ -292,6 +287,21 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   Future<void> _saveReminder() async {
+    if (_formController.value.deliveryMode == DeliveryMode.strongAlarm) {
+      final controller = ref.read(strongAlarmReadinessProvider.notifier);
+      await controller.refresh();
+      final readiness = ref.read(strongAlarmReadinessProvider).asData?.value;
+      if (readiness == null || !readiness.requiredReady) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).strongAlarm_setupNeeded),
+          ),
+        );
+        return;
+      }
+    }
+
     _formController.setSaving(true);
     final result = await ReminderSheetSubmitController(ref).save(
       form: _formController.value,

@@ -16,7 +16,8 @@ class AlarmForegroundService : Service() {
     private var currentRuleId: String? = null
 
     companion object {
-        const val CHANNEL_ID = "iam_alarm_critical_v3"
+        private const val TAG = "AlarmForegroundService"
+        const val CHANNEL_ID = "iam_alarm_critical_v4"
         const val NOTIFICATION_ID = 20260524
         var isRinging = false
         var activeRuleId: String? = null
@@ -24,11 +25,11 @@ class AlarmForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        Log.d("AlarmForegroundService", "AlarmForegroundService onCreate")
+        Log.d(TAG, "AlarmForegroundService onCreate")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d("AlarmForegroundService", "AlarmForegroundService onStartCommand")
+        Log.d(TAG, "AlarmForegroundService onStartCommand")
         val ruleId = intent?.getStringExtra("ruleId") ?: ""
         val title = intent?.getStringExtra("title") ?: "Reminder"
         val body = intent?.getStringExtra("body") ?: ""
@@ -41,10 +42,18 @@ class AlarmForegroundService : Service() {
         val payload = intent?.getStringExtra("payload") ?: ""
         val dismissLabel = intent?.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: "Snooze"
+        Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
         currentRuleId = ruleId
         activeRuleId = ruleId
         isRinging = true
+
+        Log.d(
+            TAG,
+            "Alarm trigger metadata: ruleId=$ruleId, triggerAtMillis=$triggerAtMillis, " +
+                "scheduledTriggerAtMillis=$scheduledTriggerAtMillis, title=$title, " +
+                "hasBody=${body.isNotEmpty()}, hasPayload=${payload.isNotEmpty()}"
+        )
 
         // 1. Setup Notification Channel
         createNotificationChannel()
@@ -87,7 +96,7 @@ class AlarmForegroundService : Service() {
         )
 
         // 3. Fullscreen Intent
-        val fullScreenIntent = Intent(this, MainActivity::class.java).apply {
+        val fullScreenIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
             action = "com.amaltracker.app.ALARM_FULLSCREEN_${ruleId}_${triggerAtMillis}"
             setData(alarmUri.buildUpon().appendPath("fullscreen").build())
             addFlags(
@@ -132,6 +141,17 @@ class AlarmForegroundService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        Log.d(TAG, "Foreground alarm notification posted; notification fallback remains active")
+
+        attemptDirectFullScreenLaunch(
+            ruleId = ruleId,
+            title = title,
+            body = body,
+            triggerAtMillis = triggerAtMillis,
+            payload = payload,
+            dismissLabel = dismissLabel,
+            snoozeLabel = snoozeLabel
+        )
 
         // 6. Play Audio in loop
         stopAudio()
@@ -141,7 +161,7 @@ class AlarmForegroundService : Service() {
                 start()
             }
         } catch (e: Exception) {
-            Log.e("AlarmForegroundService", "Error starting media player", e)
+            Log.e(TAG, "Error starting media player", e)
         }
 
         // 7. Start Vibration
@@ -156,7 +176,7 @@ class AlarmForegroundService : Service() {
                 vibrator?.vibrate(pattern, 0)
             }
         } catch (e: Exception) {
-            Log.e("AlarmForegroundService", "Error starting vibrator", e)
+            Log.e(TAG, "Error starting vibrator", e)
         }
 
         // Broadcast active alarm to flutter (if foreground watcher is listening)
@@ -191,12 +211,79 @@ class AlarmForegroundService : Service() {
             try {
                 val manager = getSystemService(NotificationManager::class.java)
                 Log.d(
-                    "AlarmForegroundService",
+                    TAG,
                     "canUseFullScreenIntent=${manager.canUseFullScreenIntent()}"
                 )
             } catch (e: Exception) {
-                Log.w("AlarmForegroundService", "Unable to check full-screen intent access", e)
+                Log.w(TAG, "Unable to check full-screen intent access", e)
             }
+        }
+    }
+
+    private fun shouldAttemptDirectAlarmLaunch(): Boolean {
+        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+
+        val isLocked = keyguardManager?.isKeyguardLocked ?: false
+        val isInteractive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            powerManager?.isInteractive ?: false
+        } else {
+            @Suppress("DEPRECATION")
+            powerManager?.isScreenOn ?: false
+        }
+
+        Log.d(
+            TAG,
+            "Alarm screen state: isInteractive=$isInteractive, isKeyguardLocked=$isLocked"
+        )
+
+        return isInteractive && !isLocked
+    }
+
+    private fun attemptDirectFullScreenLaunch(
+        ruleId: String,
+        title: String,
+        body: String,
+        triggerAtMillis: Long,
+        payload: String,
+        dismissLabel: String,
+        snoozeLabel: String
+    ) {
+        if (!shouldAttemptDirectAlarmLaunch()) {
+            Log.d(TAG, "Skipping direct launch; FSI path should handle locked/screen-off state")
+            return
+        }
+
+        try {
+            val directUri = Uri.parse(
+                "iam://alarm/direct/${Uri.encode(ruleId)}/$triggerAtMillis"
+            )
+
+            val directIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
+                action = "com.amaltracker.app.ALARM_DIRECT_FULLSCREEN_${ruleId}_$triggerAtMillis"
+                data = directUri
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+
+                putExtra("ruleId", ruleId)
+                putExtra("title", title)
+                putExtra("body", body)
+                putExtra("triggerAtMillis", triggerAtMillis)
+                putExtra("payload", payload)
+                putExtra("dismissLabel", dismissLabel)
+                putExtra("snoozeLabel", snoozeLabel)
+            }
+
+            startActivity(directIntent)
+            Log.d(TAG, "Direct full-screen launch attempted for screen-on alarm: $ruleId")
+        } catch (t: Throwable) {
+            Log.w(
+                TAG,
+                "Direct full-screen launch failed or was blocked. Notification fallback remains active.",
+                t
+            )
         }
     }
 
@@ -222,7 +309,7 @@ class AlarmForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        Log.d("AlarmForegroundService", "AlarmForegroundService onDestroy")
+        Log.d(TAG, "AlarmForegroundService onDestroy")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } else {

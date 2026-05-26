@@ -91,11 +91,7 @@ Future<bool> _checkExactAlarmPermission(
 }
 
 Future<AppLocalizations> _loadL10n(AppDatabase db) async {
-  final setting = await (db.select(
-    db.appSettings,
-  )..where((s) => s.key.equals('app.locale'))).getSingleOrNull();
-  final langCode = setting?.value ?? 'bn';
-  return await AppLocalizations.delegate.load(Locale(langCode));
+  return loadBackgroundL10n(db);
 }
 
 Future<(String, String)> _resolveTitleAndBody(
@@ -181,6 +177,9 @@ Future<void> _scheduleDayRule(
     try {
       const channel = MethodChannel('iam/native_alarm');
       final dateStr = prayerNotifDateStr(date);
+      debugPrint(
+        'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
+      );
       final res = await channel.invokeMethod<bool>('scheduleStrongAlarm', {
         'ruleId': '${rule.id}_$dateStr',
         'title': titleText,

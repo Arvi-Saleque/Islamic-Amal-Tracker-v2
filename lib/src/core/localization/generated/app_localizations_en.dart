@@ -3828,4 +3828,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortSun => 'Sun';
+
+  @override
+  String get fullScreenIntentPermissionTitle => 'Full-Screen Alerts Disabled';
+
+  @override
+  String get fullScreenIntentPermissionSubtitle =>
+      'To see the alarm screen immediately when your phone is locked, please allow full-screen notifications.';
+
+  @override
+  String get fullScreenIntentPermissionGrant => 'Allow Full-Screen Alerts';
+
+  @override
+  String get strongAlarm_readinessTitle => 'Strong Alarm Readiness';
+
+  @override
+  String get strongAlarm_readinessDescription =>
+      'Your alarm can ring with sound, vibration, and full-screen alert when Android allows it.';
+
+  @override
+  String get strongAlarm_reliabilitySettingsTitle => 'Strong Alarm Reliability';
+
+  @override
+  String get strongAlarm_reliabilitySettingsDescription =>
+      'Check permissions and device settings needed for reliable alarm reminders.';
+
+  @override
+  String get strongAlarm_ready => 'Strong alarm is ready';
+
+  @override
+  String get strongAlarm_setupNeeded => 'Strong alarm setup needed';
+
+  @override
+  String get strongAlarm_setupNeededDescription =>
+      'To ring reliably, please allow the required alarm permissions.';
+
+  @override
+  String get strongAlarm_required => 'Required';
+
+  @override
+  String get strongAlarm_recommended => 'Recommended';
+
+  @override
+  String get strongAlarm_notifications => 'Notifications';
+
+  @override
+  String get strongAlarm_notificationsDescription =>
+      'Allows Android to show alarm alerts and action buttons.';
+
+  @override
+  String get strongAlarm_exactAlarm => 'Exact Alarm';
+
+  @override
+  String get strongAlarm_exactAlarmDescription =>
+      'Allows reminders to fire at the scheduled time.';
+
+  @override
+  String get strongAlarm_fullScreen => 'Full-Screen Alarm';
+
+  @override
+  String get strongAlarm_fullScreenDescription =>
+      'Allows Android to show the alarm screen for urgent alarms.';
+
+  @override
+  String get strongAlarm_channelPriority => 'Alarm Notification Priority';
+
+  @override
+  String get strongAlarm_channelPriorityDescription =>
+      'Keeps the critical alarm channel at high priority.';
+
+  @override
+  String get strongAlarm_batteryOptimization => 'Battery Optimization';
+
+  @override
+  String get strongAlarm_batteryOptimizationDescription =>
+      'Recommended for better background alarm reliability.';
+
+  @override
+  String get strongAlarm_autoStart => 'Auto-start / Background Activity';
+
+  @override
+  String get strongAlarm_autoStartDescription =>
+      'Open your device settings and allow auto-start or unrestricted background activity for Amal Tracker.';
+
+  @override
+  String get strongAlarm_allowed => 'Allowed';
+
+  @override
+  String get strongAlarm_missing => 'Needs permission';
+
+  @override
+  String get strongAlarm_high => 'High';
+
+  @override
+  String get strongAlarm_notOptimized => 'Not optimized';
+
+  @override
+  String get strongAlarm_optimized => 'Optimized';
+
+  @override
+  String get strongAlarm_openSettings => 'Open settings';
+
+  @override
+  String get strongAlarm_allow => 'Allow';
+
+  @override
+  String get strongAlarm_disableOptimization => 'Disable optimization';
+
+  @override
+  String get strongAlarm_manualCheck => 'Manual check';
+
+  @override
+  String get strongAlarm_refresh => 'Refresh';
+
+  @override
+  String get strongAlarm_screenOnNotice => 'Screen-on behavior';
+
+  @override
+  String get strongAlarm_screenOnNoticeDescription =>
+      'When your phone screen is already on, Android may show the alarm as a high-priority notification instead of opening full-screen. Sound and vibration will still run.';
+
+  @override
+  String get strongAlarm_oemXiaomiGuidance =>
+      'Check Auto-start and set Battery saver to No restrictions.';
+
+  @override
+  String get strongAlarm_oemOppoGuidance =>
+      'Check Auto launch, Background activity, and Battery optimization: Don\'t optimize.';
+
+  @override
+  String get strongAlarm_oemVivoGuidance =>
+      'Check Auto-start and allow Background power consumption.';
+
+  @override
+  String get strongAlarm_oemSamsungGuidance =>
+      'Set Battery to Unrestricted and remove the app from Sleeping apps or Deep sleeping apps.';
+
+  @override
+  String get strongAlarm_oemHuaweiGuidance =>
+      'Open App launch, manage manually, and allow auto-launch, secondary launch, and background running.';
+
+  @override
+  String get strongAlarm_oemTranssionGuidance =>
+      'Check Auto-start management and allow background activity in battery optimization.';
 }

@@ -23,6 +23,7 @@ object NativeAlarmScheduler {
         snoozeLabel: String = "Snooze"
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling alarm for rule $ruleId at $triggerAtMillis")
+        Log.d("NativeAlarmScheduler", "Labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         
         val intent = Intent(context, AlarmReceiver::class.java).apply {
@@ -42,10 +43,7 @@ object NativeAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Save metadata to SharedPreferences for Boot reschedules
-        saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
-
-        return try {
+        val success = try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (alarmManager.canScheduleExactAlarms()) {
                     alarmManager.setExactAndAllowWhileIdle(
@@ -100,6 +98,14 @@ object NativeAlarmScheduler {
             Log.e("NativeAlarmScheduler", "Exception scheduling alarm: ${e.message}")
             false
         }
+
+        if (success) {
+            saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
+        } else {
+            removeAlarmMetadata(context, ruleId)
+        }
+
+        return success
     }
 
     fun cancelStrongAlarm(context: Context, ruleId: String): Boolean {
