@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
@@ -14,7 +13,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPad = 96 + AppSpacing.xl + MediaQuery.paddingOf(context).bottom;
+    final bottomPad = MediaQuery.paddingOf(context).bottom + AppSpacing.md;
 
     return PremiumPageScaffold(
       bottomPadding: bottomPad,
@@ -29,10 +28,6 @@ class HomeScreen extends StatelessWidget {
 
         // ── Today's Progress (3 mini arc rings) ─────────────────────────────
         HomeHeroProgressCard(),
-        SizedBox(height: AppSpacing.lg),
-
-        // ── Continue Today suggestion ──────────────────────────────────────
-        HomeContinueTodayCard(),
         SizedBox(height: AppSpacing.lg),
 
         // ── Quick Access (Reading, Dua, Reflection, Stats) ─────────────────

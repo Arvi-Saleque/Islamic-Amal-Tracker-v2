@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -124,6 +125,17 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
     final badgeText = _badgeTextForWindowType(context, heroWindow.type);
     final iconData = _iconForWindowType(heroWindow.type);
 
+    double progress = 0.0;
+    if (isToday && isHeroActive) {
+      final totalSeconds = heroWindow.endTime
+          .difference(heroWindow.startTime)
+          .inSeconds;
+      if (totalSeconds > 0) {
+        final elapsedSeconds = now.difference(heroWindow.startTime).inSeconds;
+        progress = (elapsedSeconds / totalSeconds).clamp(0.0, 1.0);
+      }
+    }
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -232,6 +244,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
             isActive: isHeroActive,
             timeRange: timeRange,
             iconData: iconData,
+            progress: progress,
           ),
 
           const SizedBox(height: 14),
@@ -364,6 +377,7 @@ class _HeroPrayerCard extends StatelessWidget {
     required this.isActive,
     required this.timeRange,
     required this.iconData,
+    required this.progress,
   });
 
   final String title;
@@ -372,6 +386,7 @@ class _HeroPrayerCard extends StatelessWidget {
   final bool isActive;
   final String timeRange;
   final IconData iconData;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -396,17 +411,11 @@ class _HeroPrayerCard extends StatelessWidget {
         ? tokens.primaryAccent.withValues(alpha: 0.15)
         : Colors.transparent;
 
-    final textColor = isActive ? tokens.primaryAccent : tokens.textPrimary;
-
     final iconColor = isActive ? tokens.primaryAccent : tokens.textSecondary;
-
-    final subtitleColor = isActive
-        ? tokens.primaryAccent.withValues(alpha: 0.7)
-        : tokens.textSecondary;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: gradientColors,
@@ -439,127 +448,222 @@ class _HeroPrayerCard extends StatelessWidget {
             ),
           ),
 
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Large elegant icon badge
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? tokens.primaryAccent.withValues(alpha: 0.12)
-                      : tokens.cardBackground,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isActive
-                        ? tokens.primaryAccent.withValues(alpha: 0.3)
-                        : tokens.borderColor,
-                    width: 1.0,
-                  ),
-                ),
-                child: Icon(iconData, color: iconColor, size: 30),
-              ),
-              const SizedBox(width: 16),
-
-              // Prayer details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Dual badges (Status + category)
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (isToday)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isActive
-                                  ? tokens.primaryAccent.withValues(alpha: 0.15)
-                                  : tokens.cardBackgroundSoft,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: isActive
-                                    ? tokens.primaryAccent.withValues(
-                                        alpha: 0.4,
-                                      )
-                                    : tokens.borderColor,
-                                width: 1,
-                              ),
-                            ),
-                            child: Text(
-                              (isActive ? l10n.activeNow : l10n.upcoming)
-                                  .toUpperCase(),
-                              style: textTheme.labelSmall?.copyWith(
-                                color: isActive
-                                    ? tokens.primaryAccent
-                                    : tokens.textSecondary,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: tokens.cardBackgroundSoft,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: tokens.borderColor,
-                              width: 1,
-                            ),
-                          ),
-                          child: Text(
-                            badgeText.toUpperCase(),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: tokens.textSecondary,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (isToday) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? tokens.primaryAccent.withValues(alpha: 0.15)
+                            : tokens.cardBackgroundSoft,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isActive
+                              ? tokens.primaryAccent.withValues(alpha: 0.4)
+                              : tokens.borderColor,
+                          width: 1,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    Text(
-                      title,
-                      style: textTheme.headlineMedium?.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'serif',
-                        fontSize: 24,
-                        height: 1.1,
+                      ),
+                      child: Text(
+                        (isActive ? l10n.activeNow : l10n.upcoming)
+                            .toUpperCase(),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: isActive
+                              ? tokens.primaryAccent
+                              : tokens.textSecondary,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-
-                    // Time range/duration
-                    Text(
-                      timeRange,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: subtitleColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    const SizedBox(width: 6),
                   ],
-                ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackgroundSoft,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: tokens.borderColor, width: 1),
+                    ),
+                    child: Text(
+                      badgeText.toUpperCase(),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.textSecondary,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
+              _HalfRingProgressIndicator(
+                progress: progress,
+                prayerName: title,
+                timeRange: timeRange,
               ),
             ],
           ),
         ],
       ),
     );
+  }
+}
+
+class _HalfRingProgressIndicator extends StatelessWidget {
+  const _HalfRingProgressIndicator({
+    required this.progress,
+    required this.prayerName,
+    required this.timeRange,
+  });
+
+  final double progress;
+  final String prayerName;
+  final String timeRange;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: progress),
+      duration: const Duration(milliseconds: 1200),
+      curve: Curves.easeOutCubic,
+      builder: (context, animatedProgress, child) {
+        return Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            SizedBox(
+              width: 140,
+              height: 80,
+              child: CustomPaint(
+                painter: _HalfRingPainter(
+                  progress: animatedProgress,
+                  accentColor: tokens.homeProgressAccent,
+                  trackColor: tokens.homeProgressAccentTrack,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 4,
+              child: SizedBox(
+                width: 120,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      prayerName,
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      timeRange,
+                      style: TextStyle(
+                        color: tokens.homeProgressAccent,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _HalfRingPainter extends CustomPainter {
+  const _HalfRingPainter({
+    required this.progress,
+    required this.accentColor,
+    required this.trackColor,
+  });
+
+  final double progress;
+  final Color accentColor;
+  final Color trackColor;
+
+  static const strokeWidth = 5.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bottomSpacing = 4.0;
+    final center = Offset(size.width / 2, size.height - bottomSpacing);
+    final radius = (size.width - strokeWidth) / 2;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(rect, math.pi, math.pi, false, trackPaint);
+
+    if (progress > 0.0) {
+      final glowPaint = Paint()
+        ..color = accentColor.withValues(alpha: 0.18)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth + 2.0
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(rect, math.pi, math.pi * progress, false, glowPaint);
+
+      final progressPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawArc(rect, math.pi, math.pi * progress, false, progressPaint);
+
+      final endAngle = math.pi + (math.pi * progress);
+      final dotX = center.dx + radius * math.cos(endAngle);
+      final dotY = center.dy + radius * math.sin(endAngle);
+
+      final dotPaint = Paint()
+        ..color = accentColor
+        ..style = PaintingStyle.fill;
+
+      final dotShadowPaint = Paint()
+        ..color = accentColor.withValues(alpha: 0.42)
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(Offset(dotX, dotY), 5.0, dotShadowPaint);
+      canvas.drawCircle(Offset(dotX, dotY), 3.0, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HalfRingPainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.accentColor != accentColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }

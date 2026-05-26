@@ -66,7 +66,7 @@ class _PrayerFocusCardSurface extends StatelessWidget {
               ],
             ),
             border: Border.all(
-              color: tokens.homeProgressAccent.withValues(alpha: 0.22),
+              color: tokens.primaryAccent.withValues(alpha: 0.22),
             ),
             boxShadow: [
               BoxShadow(
@@ -81,7 +81,7 @@ class _PrayerFocusCardSurface extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
                     child: _HeroMessagePanel(
@@ -165,7 +165,7 @@ class _PrayerTimesLoadingPanel extends StatelessWidget {
           height: 18,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: tokens.homeProgressAccent,
+            color: tokens.primaryAccent,
           ),
         ),
         const SizedBox(height: 12),
@@ -241,7 +241,7 @@ class _NextPrayerPanel extends StatelessWidget {
           ),
         ],
         Text(
-          l10n.prayerNow,
+          l10n.prayerTimes.toUpperCase(),
           style: TextStyle(
             color: tokens.homePrayerCardMuted,
             letterSpacing: 0.8,
@@ -250,8 +250,7 @@ class _NextPrayerPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        SizedBox(
-          width: 140,
+        Center(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
@@ -313,6 +312,7 @@ class _CountdownPillSection extends StatelessWidget {
             const SizedBox(width: 6),
             Text.rich(
               TextSpan(
+                style: const TextStyle(fontSize: 9.5),
                 children: [
                   TextSpan(
                     text: l10n.prayerNextIn(
@@ -323,7 +323,6 @@ class _CountdownPillSection extends StatelessWidget {
                     ),
                     style: TextStyle(
                       color: tokens.homePrayerCardMuted,
-                      fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -332,14 +331,11 @@ class _CountdownPillSection extends StatelessWidget {
                     text: countdownStr,
                     style: TextStyle(
                       color: tokens.homePrayerCardText,
-                      fontSize: 9.5,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -475,7 +471,7 @@ class _NoMorePrayersPanel extends StatelessWidget {
         const SizedBox(height: 8),
         Icon(
           Icons.check_circle_outline_rounded,
-          color: tokens.homeProgressAccent,
+          color: tokens.primaryAccent,
           size: 24,
         ),
         const SizedBox(height: 8),
@@ -854,7 +850,7 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
         Text(
           l10n.prayerForbiddenTimesTitle,
           style: TextStyle(
-            color: tokens.homeProgressAccent,
+            color: tokens.primaryAccent,
             letterSpacing: 0.8,
             fontSize: 9.5,
             fontWeight: FontWeight.w800,
@@ -900,7 +896,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: tokens.homeProgressAccent),
+        Icon(icon, size: 14, color: tokens.primaryAccent),
         const SizedBox(width: 6),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,19 +1001,11 @@ class _PrayerStatusColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final isPerformed =
+        item.status == FardStatus.prayed || item.status == FardStatus.kaza;
+
     Widget statusWidget;
-    if (item.status == FardStatus.prayed) {
-      statusWidget = Container(
-        width: 18,
-        height: 18,
-        decoration: BoxDecoration(
-          color: tokens.homePrayerCardText.withValues(alpha: 0.15),
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        child: Icon(Icons.check, color: tokens.homePrayerCardText, size: 11),
-      );
-    } else if (isNext || item.status == FardStatus.kaza) {
+    if (isPerformed) {
       statusWidget = Stack(
         alignment: Alignment.center,
         children: [
@@ -1026,14 +1014,14 @@ class _PrayerStatusColumn extends StatelessWidget {
             height: 18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: tokens.homeProgressAccent, width: 1.5),
+              border: Border.all(color: tokens.primaryAccent, width: 1.5),
             ),
           ),
           Container(
             width: 8,
             height: 8,
             decoration: BoxDecoration(
-              color: tokens.homeProgressAccent,
+              color: tokens.primaryAccent,
               shape: BoxShape.circle,
             ),
           ),
@@ -1084,11 +1072,11 @@ class _PrayerStatusColumn extends StatelessWidget {
         Text(
           PrayerNameLocalizer.localize(context, item.type.name),
           style: TextStyle(
-            color: isNext
-                ? tokens.homeProgressAccent
+            color: isPerformed
+                ? tokens.primaryAccent
                 : tokens.homePrayerCardText,
             fontSize: 10.5,
-            fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+            fontWeight: isPerformed ? FontWeight.bold : FontWeight.w600,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -1098,11 +1086,11 @@ class _PrayerStatusColumn extends StatelessWidget {
         Text(
           timeStr,
           style: TextStyle(
-            color: isNext
-                ? tokens.homeProgressAccent
+            color: isPerformed
+                ? tokens.primaryAccent
                 : tokens.homePrayerCardMuted,
             fontSize: 9.5,
-            fontWeight: FontWeight.w500,
+            fontWeight: isPerformed ? FontWeight.w700 : FontWeight.w500,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
