@@ -48,6 +48,8 @@ class StrongAlarmReadinessScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               const StrongAlarmReadinessCard(),
               const SizedBox(height: AppSpacing.md),
+              const _AdvancedReliabilityGuidanceCard(),
+              const SizedBox(height: AppSpacing.md),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
@@ -61,6 +63,113 @@ class StrongAlarmReadinessScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AdvancedReliabilityGuidanceCard extends ConsumerWidget {
+  const _AdvancedReliabilityGuidanceCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
+    final preferences = ref.watch(strongAlarmReliabilityPreferencesProvider);
+
+    return PremiumCard(
+      accent: tokens.settingsAccent,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: preferences.when(
+        loading: () => LinearProgressIndicator(
+          color: tokens.primaryAccent,
+          backgroundColor: tokens.cardBackgroundSoft,
+        ),
+        error: (_, _) => Text(
+          l10n.strongAlarm_advancedReliabilityGuidance,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: tokens.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        data: (value) {
+          final controller = ref.read(
+            strongAlarmReliabilityPreferencesProvider.notifier,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.strongAlarm_advancedReliabilityGuidance,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _GuidanceSwitch(
+                title: l10n.strongAlarm_showBatteryOptimizationGuidance,
+                description:
+                    l10n.strongAlarm_showBatteryOptimizationGuidanceDescription,
+                value: value.showBatteryOptimizationGuidance,
+                onChanged: controller.setShowBatteryOptimizationGuidance,
+              ),
+              _GuidanceSwitch(
+                title: l10n.strongAlarm_showAutoStartGuidance,
+                description: l10n.strongAlarm_showAutoStartGuidanceDescription,
+                value: value.showAutoStartGuidance,
+                onChanged: controller.setShowAutoStartGuidance,
+              ),
+              _GuidanceSwitch(
+                title: l10n.strongAlarm_strictReliabilityWarnings,
+                description:
+                    l10n.strongAlarm_strictReliabilityWarningsDescription,
+                value: value.strictReliabilityWarnings,
+                onChanged: controller.setStrictReliabilityWarnings,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _GuidanceSwitch extends StatelessWidget {
+  const _GuidanceSwitch({
+    required this.title,
+    required this.description,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String description;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return SwitchListTile.adaptive(
+      contentPadding: EdgeInsets.zero,
+      activeThumbColor: tokens.primaryAccent,
+      title: Text(
+        title,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: tokens.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      subtitle: Text(
+        description,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: tokens.textSecondary,
+          height: AppLineHeights.normal,
+        ),
+      ),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

@@ -16,17 +16,22 @@ class StrongAlarmReadinessCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final readiness = ref.watch(strongAlarmReadinessProvider);
+    final preferences = ref.watch(strongAlarmReliabilityPreferencesProvider);
     final tokens = context.tokens;
 
-    return readiness.when(
-      loading: () => PremiumCard(
+    if (readiness.isLoading || preferences.isLoading) {
+      return PremiumCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: LinearProgressIndicator(
           color: tokens.primaryAccent,
           backgroundColor: tokens.cardBackgroundSoft,
         ),
-      ),
-      error: (_, _) => _ReadinessFrame(
+      );
+    }
+
+    final readinessValue = readiness.asData?.value;
+    if (readinessValue == null) {
+      return _ReadinessFrame(
         ready: false,
         compact: compact,
         children: [
@@ -35,22 +40,37 @@ class StrongAlarmReadinessCard extends ConsumerWidget {
             body: AppLocalizations.of(context).strongAlarm_readinessDescription,
           ),
         ],
-      ),
-      data: (value) => _ReadinessContent(readiness: value, compact: compact),
+      );
+    }
+
+    return _ReadinessContent(
+      readiness: readinessValue,
+      preferences:
+          preferences.asData?.value ??
+          StrongAlarmReliabilityPreferences.defaults,
+      compact: compact,
     );
   }
 }
 
 class _ReadinessContent extends ConsumerWidget {
-  const _ReadinessContent({required this.readiness, required this.compact});
+  const _ReadinessContent({
+    required this.readiness,
+    required this.preferences,
+    required this.compact,
+  });
 
   final StrongAlarmReadiness readiness;
+  final StrongAlarmReliabilityPreferences preferences;
   final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(strongAlarmReadinessProvider.notifier);
+    final showRecommended =
+        preferences.showBatteryOptimizationGuidance ||
+        preferences.showAutoStartGuidance;
 
     return _ReadinessFrame(
       ready: readiness.requiredReady,
@@ -97,8 +117,8 @@ class _ReadinessContent extends ConsumerWidget {
               : controller.openExactAlarmSettings,
         ),
         _ReadinessRow(
-          icon: Icons.fullscreen_rounded,
-          title: l10n.strongAlarm_fullScreen,
+          icon: Icons.lock_clock_rounded,
+          title: l10n.strongAlarm_fullScreenWhenLocked,
           description: l10n.strongAlarm_fullScreenDescription,
           status: readiness.fullScreenIntentAllowed
               ? l10n.strongAlarm_allowed
@@ -126,32 +146,36 @@ class _ReadinessContent extends ConsumerWidget {
               ? null
               : controller.openAlarmNotificationChannelSettings,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        _SectionLabel(label: l10n.strongAlarm_recommended),
-        _ReadinessRow(
-          icon: Icons.battery_saver_rounded,
-          title: l10n.strongAlarm_batteryOptimization,
-          description: l10n.strongAlarm_batteryOptimizationDescription,
-          status: readiness.batteryOptimizationIgnored
-              ? l10n.strongAlarm_notOptimized
-              : l10n.strongAlarm_optimized,
-          ok: readiness.batteryOptimizationIgnored,
-          actionLabel: readiness.batteryOptimizationIgnored
-              ? null
-              : l10n.strongAlarm_disableOptimization,
-          onPressed: readiness.batteryOptimizationIgnored
-              ? null
-              : controller.openBatteryOptimizationSettings,
-        ),
-        _ReadinessRow(
-          icon: Icons.settings_applications_rounded,
-          title: l10n.strongAlarm_autoStart,
-          description: _autoStartDescription(l10n, readiness.manufacturer),
-          status: l10n.strongAlarm_manualCheck,
-          ok: true,
-          actionLabel: l10n.strongAlarm_openSettings,
-          onPressed: controller.openManufacturerAutoStartSettings,
-        ),
+        if (showRecommended) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _SectionLabel(label: l10n.strongAlarm_recommended),
+          if (preferences.showBatteryOptimizationGuidance)
+            _ReadinessRow(
+              icon: Icons.battery_saver_rounded,
+              title: l10n.strongAlarm_batteryOptimization,
+              description: l10n.strongAlarm_batteryOptimizationDescription,
+              status: readiness.batteryOptimizationIgnored
+                  ? l10n.strongAlarm_notOptimized
+                  : l10n.strongAlarm_optimized,
+              ok: readiness.batteryOptimizationIgnored,
+              actionLabel: readiness.batteryOptimizationIgnored
+                  ? null
+                  : l10n.strongAlarm_disableOptimization,
+              onPressed: readiness.batteryOptimizationIgnored
+                  ? null
+                  : controller.openBatteryOptimizationSettings,
+            ),
+          if (preferences.showAutoStartGuidance)
+            _ReadinessRow(
+              icon: Icons.settings_applications_rounded,
+              title: l10n.strongAlarm_autoStart,
+              description: _autoStartDescription(l10n, readiness.manufacturer),
+              status: l10n.strongAlarm_manualCheck,
+              ok: true,
+              actionLabel: l10n.strongAlarm_openSettings,
+              onPressed: controller.openManufacturerAutoStartSettings,
+            ),
+        ],
         if (!compact) ...[
           const SizedBox(height: AppSpacing.md),
           _ScreenOnNotice(),

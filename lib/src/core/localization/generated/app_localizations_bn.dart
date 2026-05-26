@@ -3847,11 +3847,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।';
 
   @override
-  String get strongAlarm_fullScreen => 'ফুল-স্ক্রিন অ্যালার্ম';
+  String get strongAlarm_fullScreen => 'লক অবস্থায় ফুল-স্ক্রিন';
+
+  @override
+  String get strongAlarm_fullScreenWhenLocked => 'লক অবস্থায় ফুল-স্ক্রিন';
 
   @override
   String get strongAlarm_fullScreenDescription =>
-      'জরুরি অ্যালার্মে Android যেন অ্যালার্ম স্ক্রিন দেখাতে পারে।';
+      'ফোন লক বা স্ক্রিন বন্ধ থাকলে Android যেন অ্যালার্ম স্ক্রিন দেখাতে পারে।';
 
   @override
   String get strongAlarm_channelPriority => 'অ্যালার্ম নোটিফিকেশন অগ্রাধিকার';
@@ -3935,4 +3938,46 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get strongAlarm_oemTranssionGuidance =>
       'Auto-start management চেক করুন এবং battery optimization-এ background activity অনুমতি দিন।';
+
+  @override
+  String get strongAlarm_advancedReliabilityGuidance =>
+      'উন্নত নির্ভরযোগ্যতা নির্দেশনা';
+
+  @override
+  String get strongAlarm_showBatteryOptimizationGuidance =>
+      'ব্যাটারি অপ্টিমাইজেশন নির্দেশনা দেখান';
+
+  @override
+  String get strongAlarm_showBatteryOptimizationGuidanceDescription =>
+      'আরও নির্ভরযোগ্য অ্যালার্ম ডেলিভারির জন্য ব্যাটারি অপ্টিমাইজেশন বন্ধ করার পরামর্শ দেখান।';
+
+  @override
+  String get strongAlarm_showAutoStartGuidance =>
+      'অটো-স্টার্ট/ব্যাকগ্রাউন্ড নির্দেশনা দেখান';
+
+  @override
+  String get strongAlarm_showAutoStartGuidanceDescription =>
+      'ব্যাকগ্রাউন্ড অ্যাক্টিভিটি অনুমতি দেওয়ার জন্য নির্মাতা-নির্দিষ্ট নির্দেশনা দেখান।';
+
+  @override
+  String get strongAlarm_strictReliabilityWarnings =>
+      'কঠোর নির্ভরযোগ্যতা সতর্কতা';
+
+  @override
+  String get strongAlarm_strictReliabilityWarningsDescription =>
+      'সুপারিশকৃত নির্ভরযোগ্যতা সেটিংস সম্পন্ন না থাকলে সেভ করার আগে অতিরিক্ত সতর্কতা দেখান।';
+
+  @override
+  String get strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'সুপারিশকৃত সেটিংসে নজর দেওয়া দরকার';
+
+  @override
+  String get strongAlarm_recommendedSettingsMissingDescription =>
+      'কিছু ঐচ্ছিক নির্ভরযোগ্যতা সেটিংস এখনো সম্পন্ন নয়। আপনি এখন ঠিক করতে পারেন বা তবুও অ্যালার্ম সেভ করতে পারেন।';
+
+  @override
+  String get strongAlarm_fixSettings => 'সেটিংস ঠিক করুন';
+
+  @override
+  String get strongAlarm_saveAnyway => 'তবুও সেভ করুন';
 }

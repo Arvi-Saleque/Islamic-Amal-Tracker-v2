@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_provider.dart';
 import '../data/reminder_notification_service.dart';
 
 enum StrongAlarmRequirementStatus { granted, missing, unknown }
@@ -34,6 +36,98 @@ class StrongAlarmReadiness {
 
   bool get recommendedReady =>
       batteryOptimizationIgnored && !canOpenAutoStartSettings;
+}
+
+class StrongAlarmReliabilityPreferences {
+  const StrongAlarmReliabilityPreferences({
+    required this.showBatteryOptimizationGuidance,
+    required this.showAutoStartGuidance,
+    required this.strictReliabilityWarnings,
+  });
+
+  static const defaults = StrongAlarmReliabilityPreferences(
+    showBatteryOptimizationGuidance: true,
+    showAutoStartGuidance: true,
+    strictReliabilityWarnings: false,
+  );
+
+  final bool showBatteryOptimizationGuidance;
+  final bool showAutoStartGuidance;
+  final bool strictReliabilityWarnings;
+}
+
+const _batteryGuidanceKey = 'strong_alarm_show_battery_optimization_guidance';
+const _autoStartGuidanceKey = 'strong_alarm_show_autostart_guidance';
+const _strictWarningsKey = 'strong_alarm_strict_reliability_warnings';
+
+final strongAlarmReliabilityPreferencesProvider =
+    AsyncNotifierProvider<
+      StrongAlarmReliabilityPreferencesController,
+      StrongAlarmReliabilityPreferences
+    >(StrongAlarmReliabilityPreferencesController.new);
+
+class StrongAlarmReliabilityPreferencesController
+    extends AsyncNotifier<StrongAlarmReliabilityPreferences> {
+  @override
+  Future<StrongAlarmReliabilityPreferences> build() => _load();
+
+  Future<void> setShowBatteryOptimizationGuidance(bool value) async {
+    await _saveBool(_batteryGuidanceKey, value);
+  }
+
+  Future<void> setShowAutoStartGuidance(bool value) async {
+    await _saveBool(_autoStartGuidanceKey, value);
+  }
+
+  Future<void> setStrictReliabilityWarnings(bool value) async {
+    await _saveBool(_strictWarningsKey, value);
+  }
+
+  Future<StrongAlarmReliabilityPreferences> _load() async {
+    final db = ref.read(appDatabaseProvider);
+    final defaults = StrongAlarmReliabilityPreferences.defaults;
+    return StrongAlarmReliabilityPreferences(
+      showBatteryOptimizationGuidance: await _readBool(
+        db,
+        _batteryGuidanceKey,
+        defaults.showBatteryOptimizationGuidance,
+      ),
+      showAutoStartGuidance: await _readBool(
+        db,
+        _autoStartGuidanceKey,
+        defaults.showAutoStartGuidance,
+      ),
+      strictReliabilityWarnings: await _readBool(
+        db,
+        _strictWarningsKey,
+        defaults.strictReliabilityWarnings,
+      ),
+    );
+  }
+
+  Future<void> _saveBool(String key, bool value) async {
+    final db = ref.read(appDatabaseProvider);
+    await db
+        .into(db.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: key,
+            value: value ? 'true' : 'false',
+            updatedAt: DateTime.now(),
+          ),
+        );
+    state = await AsyncValue.guard(_load);
+  }
+
+  Future<bool> _readBool(AppDatabase db, String key, bool fallback) async {
+    final row = await (db.select(
+      db.appSettings,
+    )..where((setting) => setting.key.equals(key))).getSingleOrNull();
+    final value = row?.value.toLowerCase();
+    if (value == 'true') return true;
+    if (value == 'false') return false;
+    return fallback;
+  }
 }
 
 final strongAlarmReadinessProvider =

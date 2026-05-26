@@ -3884,11 +3884,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allows reminders to fire at the scheduled time.';
 
   @override
-  String get strongAlarm_fullScreen => 'Full-Screen Alarm';
+  String get strongAlarm_fullScreen => 'Full-screen when locked';
+
+  @override
+  String get strongAlarm_fullScreenWhenLocked => 'Full-screen when locked';
 
   @override
   String get strongAlarm_fullScreenDescription =>
-      'Allows Android to show the alarm screen for urgent alarms.';
+      'Allows Android to show the alarm screen when your phone is locked or the screen is off.';
 
   @override
   String get strongAlarm_channelPriority => 'Alarm Notification Priority';
@@ -3971,4 +3974,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get strongAlarm_oemTranssionGuidance =>
       'Check Auto-start management and allow background activity in battery optimization.';
+
+  @override
+  String get strongAlarm_advancedReliabilityGuidance =>
+      'Advanced reliability guidance';
+
+  @override
+  String get strongAlarm_showBatteryOptimizationGuidance =>
+      'Show battery optimization guidance';
+
+  @override
+  String get strongAlarm_showBatteryOptimizationGuidanceDescription =>
+      'Show tips to disable battery optimization for more reliable alarm delivery.';
+
+  @override
+  String get strongAlarm_showAutoStartGuidance =>
+      'Show auto-start/background activity guidance';
+
+  @override
+  String get strongAlarm_showAutoStartGuidanceDescription =>
+      'Show manufacturer-specific guidance for allowing background activity.';
+
+  @override
+  String get strongAlarm_strictReliabilityWarnings =>
+      'Strict reliability warnings';
+
+  @override
+  String get strongAlarm_strictReliabilityWarningsDescription =>
+      'Show an extra warning before saving if recommended reliability settings are not handled.';
+
+  @override
+  String get strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'Recommended settings need attention';
+
+  @override
+  String get strongAlarm_recommendedSettingsMissingDescription =>
+      'Some optional reliability settings are not handled yet. You can fix them now or save the alarm anyway.';
+
+  @override
+  String get strongAlarm_fixSettings => 'Fix settings';
+
+  @override
+  String get strongAlarm_saveAnyway => 'Save anyway';
 }

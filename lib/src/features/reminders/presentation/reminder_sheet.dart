@@ -300,6 +300,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
         );
         return;
       }
+      final shouldContinue = await _confirmRecommendedReliabilityIfNeeded(
+        readiness,
+      );
+      if (!shouldContinue) return;
     }
 
     _formController.setSaving(true);
@@ -323,6 +327,46 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
     );
     Navigator.of(context).pop();
+  }
+
+  Future<bool> _confirmRecommendedReliabilityIfNeeded(
+    StrongAlarmReadiness readiness,
+  ) async {
+    final preferences = ref
+        .read(strongAlarmReliabilityPreferencesProvider)
+        .asData
+        ?.value;
+    if (preferences == null || !preferences.strictReliabilityWarnings) {
+      return true;
+    }
+
+    final batteryNeedsAttention =
+        preferences.showBatteryOptimizationGuidance &&
+        !readiness.batteryOptimizationIgnored;
+    final autoStartNeedsAttention = preferences.showAutoStartGuidance;
+    if (!batteryNeedsAttention && !autoStartNeedsAttention) {
+      return true;
+    }
+
+    final l10n = AppLocalizations.of(context);
+    final saveAnyway = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8),
+        content: Text(l10n.strongAlarm_recommendedSettingsMissingDescription),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.strongAlarm_fixSettings),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.strongAlarm_saveAnyway),
+          ),
+        ],
+      ),
+    );
+    return saveAnyway ?? false;
   }
 
   Future<void> _disableReminder() async {

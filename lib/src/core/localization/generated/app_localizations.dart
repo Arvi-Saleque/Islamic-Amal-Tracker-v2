@@ -6945,13 +6945,19 @@ abstract class AppLocalizations {
   /// No description provided for @strongAlarm_fullScreen.
   ///
   /// In en, this message translates to:
-  /// **'Full-Screen Alarm'**
+  /// **'Full-screen when locked'**
   String get strongAlarm_fullScreen;
+
+  /// No description provided for @strongAlarm_fullScreenWhenLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen when locked'**
+  String get strongAlarm_fullScreenWhenLocked;
 
   /// No description provided for @strongAlarm_fullScreenDescription.
   ///
   /// In en, this message translates to:
-  /// **'Allows Android to show the alarm screen for urgent alarms.'**
+  /// **'Allows Android to show the alarm screen when your phone is locked or the screen is off.'**
   String get strongAlarm_fullScreenDescription;
 
   /// No description provided for @strongAlarm_channelPriority.
@@ -7097,6 +7103,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check Auto-start management and allow background activity in battery optimization.'**
   String get strongAlarm_oemTranssionGuidance;
+
+  /// No description provided for @strongAlarm_advancedReliabilityGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced reliability guidance'**
+  String get strongAlarm_advancedReliabilityGuidance;
+
+  /// No description provided for @strongAlarm_showBatteryOptimizationGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show battery optimization guidance'**
+  String get strongAlarm_showBatteryOptimizationGuidance;
+
+  /// No description provided for @strongAlarm_showBatteryOptimizationGuidanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tips to disable battery optimization for more reliable alarm delivery.'**
+  String get strongAlarm_showBatteryOptimizationGuidanceDescription;
+
+  /// No description provided for @strongAlarm_showAutoStartGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show auto-start/background activity guidance'**
+  String get strongAlarm_showAutoStartGuidance;
+
+  /// No description provided for @strongAlarm_showAutoStartGuidanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show manufacturer-specific guidance for allowing background activity.'**
+  String get strongAlarm_showAutoStartGuidanceDescription;
+
+  /// No description provided for @strongAlarm_strictReliabilityWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict reliability warnings'**
+  String get strongAlarm_strictReliabilityWarnings;
+
+  /// No description provided for @strongAlarm_strictReliabilityWarningsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show an extra warning before saving if recommended reliability settings are not handled.'**
+  String get strongAlarm_strictReliabilityWarningsDescription;
+
+  /// No description provided for @strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended settings need attention'**
+  String get strongAlarm_r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8;
+
+  /// No description provided for @strongAlarm_recommendedSettingsMissingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Some optional reliability settings are not handled yet. You can fix them now or save the alarm anyway.'**
+  String get strongAlarm_recommendedSettingsMissingDescription;
+
+  /// No description provided for @strongAlarm_fixSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix settings'**
+  String get strongAlarm_fixSettings;
+
+  /// No description provided for @strongAlarm_saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get strongAlarm_saveAnyway;
 }
 
 class _AppLocalizationsDelegate

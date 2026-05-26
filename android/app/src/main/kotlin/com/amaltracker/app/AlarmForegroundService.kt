@@ -143,16 +143,6 @@ class AlarmForegroundService : Service() {
         }
         Log.d(TAG, "Foreground alarm notification posted; notification fallback remains active")
 
-        attemptDirectFullScreenLaunch(
-            ruleId = ruleId,
-            title = title,
-            body = body,
-            triggerAtMillis = triggerAtMillis,
-            payload = payload,
-            dismissLabel = dismissLabel,
-            snoozeLabel = snoozeLabel
-        )
-
         // 6. Play Audio in loop
         stopAudio()
         try {
@@ -217,73 +207,6 @@ class AlarmForegroundService : Service() {
             } catch (e: Exception) {
                 Log.w(TAG, "Unable to check full-screen intent access", e)
             }
-        }
-    }
-
-    private fun shouldAttemptDirectAlarmLaunch(): Boolean {
-        val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
-
-        val isLocked = keyguardManager?.isKeyguardLocked ?: false
-        val isInteractive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-            powerManager?.isInteractive ?: false
-        } else {
-            @Suppress("DEPRECATION")
-            powerManager?.isScreenOn ?: false
-        }
-
-        Log.d(
-            TAG,
-            "Alarm screen state: isInteractive=$isInteractive, isKeyguardLocked=$isLocked"
-        )
-
-        return isInteractive && !isLocked
-    }
-
-    private fun attemptDirectFullScreenLaunch(
-        ruleId: String,
-        title: String,
-        body: String,
-        triggerAtMillis: Long,
-        payload: String,
-        dismissLabel: String,
-        snoozeLabel: String
-    ) {
-        if (!shouldAttemptDirectAlarmLaunch()) {
-            Log.d(TAG, "Skipping direct launch; FSI path should handle locked/screen-off state")
-            return
-        }
-
-        try {
-            val directUri = Uri.parse(
-                "iam://alarm/direct/${Uri.encode(ruleId)}/$triggerAtMillis"
-            )
-
-            val directIntent = Intent(this, AlarmFullScreenActivity::class.java).apply {
-                action = "com.amaltracker.app.ALARM_DIRECT_FULLSCREEN_${ruleId}_$triggerAtMillis"
-                data = directUri
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-
-                putExtra("ruleId", ruleId)
-                putExtra("title", title)
-                putExtra("body", body)
-                putExtra("triggerAtMillis", triggerAtMillis)
-                putExtra("payload", payload)
-                putExtra("dismissLabel", dismissLabel)
-                putExtra("snoozeLabel", snoozeLabel)
-            }
-
-            startActivity(directIntent)
-            Log.d(TAG, "Direct full-screen launch attempted for screen-on alarm: $ruleId")
-        } catch (t: Throwable) {
-            Log.w(
-                TAG,
-                "Direct full-screen launch failed or was blocked. Notification fallback remains active.",
-                t
-            )
         }
     }
 
