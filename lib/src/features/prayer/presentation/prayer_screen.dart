@@ -6,6 +6,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 
+import '../../../shared/providers/minute_ticker_provider.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
@@ -82,6 +83,12 @@ class PrayerScreen extends ConsumerWidget {
                 }
 
                 final times = loadResult.times;
+                final tomorrowDate = selectedDate.add(const Duration(days: 1));
+                final tomorrowTimes = ref
+                    .watch(prayerTimesProvider(tomorrowDate))
+                    .asData
+                    ?.value
+                    ?.times;
                 final isCached =
                     loadResult.source == PrayerTimesSource.cache &&
                     loadResult.isOfflineFallback;
@@ -90,6 +97,11 @@ class PrayerScreen extends ConsumerWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _ElapsedPendingPrayerSync(
+                      date: selectedDate,
+                      times: times,
+                      tomorrowTimes: tomorrowTimes,
+                    ),
                     if (isCached) ...[
                       _buildOfflineBadge(context),
                       const SizedBox(height: AppSpacing.md),
@@ -175,6 +187,58 @@ class PrayerScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+class _ElapsedPendingPrayerSync extends ConsumerStatefulWidget {
+  const _ElapsedPendingPrayerSync({
+    required this.date,
+    required this.times,
+    this.tomorrowTimes,
+  });
+
+  final DateTime date;
+  final DailyPrayerTimes times;
+  final DailyPrayerTimes? tomorrowTimes;
+
+  @override
+  ConsumerState<_ElapsedPendingPrayerSync> createState() =>
+      _ElapsedPendingPrayerSyncState();
+}
+
+class _ElapsedPendingPrayerSyncState
+    extends ConsumerState<_ElapsedPendingPrayerSync> {
+  String? _lastSyncKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.watch(minuteTickerProvider);
+    final syncKey = [
+      widget.date.toIso8601String(),
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+      widget.tomorrowTimes?.date.toIso8601String(),
+    ].join(':');
+
+    if (_lastSyncKey != syncKey) {
+      _lastSyncKey = syncKey;
+      Future.microtask(() async {
+        if (!mounted) return;
+        await ref
+            .read(prayerRepositoryProvider)
+            .markElapsedPendingFardPrayersMissed(
+              date: widget.date,
+              times: widget.times,
+              tomorrowTimes: widget.tomorrowTimes,
+              now: now,
+            );
+      });
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

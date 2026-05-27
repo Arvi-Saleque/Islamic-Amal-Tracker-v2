@@ -129,7 +129,11 @@ class KazaRepository {
         });
 
       final selectedLogs = kazaLogs
-          .where((log) => AppDateUtils.isSameDate(log.prayerDate, date))
+          .where(
+            (log) =>
+                AppDateUtils.isSameDate(log.prayerDate, date) &&
+                log.fardStatus == FardStatus.missed.value,
+          )
           .toList();
       final weekStart = date.subtract(Duration(days: date.weekday - 1));
       final weekEnd = weekStart.add(const Duration(days: 7));

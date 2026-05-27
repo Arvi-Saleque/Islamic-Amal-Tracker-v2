@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -230,4 +231,50 @@ void main() {
     expect(repository.computeDaysEstimate(pendingCount: 10, dailyTarget: 3), 4);
     expect(repository.computeDaysEstimate(pendingCount: 9, dailyTarget: 3), 3);
   });
+
+  test(
+    'dashboard shows only unresolved missed prayers for selected date',
+    () async {
+      final date = DateTime(2026, 5, 16);
+      final now = DateTime(2026, 5, 17);
+
+      await database
+          .into(database.prayerLogs)
+          .insert(
+            PrayerLogsCompanion.insert(
+              id: 'missed_dhuhr',
+              prayerDate: date,
+              prayerName: PrayerName.dhuhr.value,
+              fardRakat: 4,
+              fardStatus: Value(FardStatus.missed.value),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await database
+          .into(database.prayerLogs)
+          .insert(
+            PrayerLogsCompanion.insert(
+              id: 'kaza_asr',
+              prayerDate: date,
+              prayerName: PrayerName.asr.value,
+              fardRakat: 4,
+              fardStatus: Value(FardStatus.kaza.value),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final dashboard = await repository.watchKazaDashboard(date).first;
+
+      expect(dashboard.selectedDateLogs, hasLength(1));
+      expect(
+        dashboard.selectedDateLogs.single.prayerName,
+        PrayerName.dhuhr.value,
+      );
+      expect(dashboard.daily.remaining, 1);
+      expect(dashboard.daily.completed, 1);
+      expect(dashboard.lifetime.totalMissed, 2);
+    },
+  );
 }

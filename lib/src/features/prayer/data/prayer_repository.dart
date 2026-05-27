@@ -7,6 +7,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../domain/prayer_window_resolver.dart';
+import 'prayer_time_models.dart';
 
 final prayerRepositoryProvider = Provider<PrayerRepository>((ref) {
   return PrayerRepository(
@@ -178,6 +180,52 @@ class PrayerRepository {
         updatedAt: Value(now),
       ),
     );
+  }
+
+  Future<void> markElapsedPendingFardPrayersMissed({
+    required DateTime date,
+    required DailyPrayerTimes times,
+    DailyPrayerTimes? tomorrowTimes,
+    required DateTime now,
+  }) async {
+    final prayerDate = AppDateUtils.dateOnly(date);
+    if (AppDateUtils.dateOnly(now).isBefore(prayerDate)) return;
+
+    final windows = const PrayerWindowResolver()
+        .resolveWindows(times, tomorrowTimes)
+        .where((window) => window.isFard && !now.isBefore(window.endTime));
+    final elapsedPrayerNames = windows
+        .map((window) => window.type.name)
+        .toSet();
+    if (elapsedPrayerNames.isEmpty) return;
+
+    final currentLogs = await getPrayerLogsForDate(prayerDate);
+    final pendingElapsedLogs = currentLogs.where(
+      (log) =>
+          !log.isJumuah &&
+          log.fardStatus == FardStatus.notMarked.value &&
+          elapsedPrayerNames.contains(log.prayerName),
+    );
+    if (pendingElapsedLogs.isEmpty) return;
+
+    final updatedAt = DateTime.now();
+    await _database.batch((batch) {
+      for (final log in pendingElapsedLogs) {
+        batch.update(
+          _database.prayerLogs,
+          PrayerLogsCompanion(
+            fardStatus: Value(FardStatus.missed.value),
+            punctualityStatus: Value(PunctualityStatus.notApplicable.value),
+            jamaatStatus: Value(JamaatStatus.notApplicable.value),
+            loggedAt: Value(updatedAt),
+            completedAt: const Value(null),
+            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            updatedAt: Value(updatedAt),
+          ),
+          where: (row) => row.id.equals(log.id),
+        );
+      }
+    });
   }
 
   Future<void> updateSunnahBeforeStatus({
