@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/presentation/prayer_time_settings_panel.dart';
 import 'settings_section_card.dart';
@@ -55,13 +56,19 @@ class PrayerSettingsSummaryCard extends ConsumerWidget {
                     _SummaryRow(
                       icon: Icons.calculate_rounded,
                       label: l10n.calculationMethod,
-                      value: settings.calculationMethod.label,
+                      value: PrayerSettingsLocalizer.methodLabel(
+                        context,
+                        settings.calculationMethod,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     _SummaryRow(
                       icon: Icons.gavel_rounded,
                       label: l10n.asrRule,
-                      value: settings.madhab.label,
+                      value: PrayerSettingsLocalizer.madhabLabel(
+                        context,
+                        settings.madhab,
+                      ),
                     ),
                   ],
                 ),

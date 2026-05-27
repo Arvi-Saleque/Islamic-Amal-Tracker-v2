@@ -375,6 +375,18 @@ class ExpandedPrayerControls extends ConsumerWidget {
               runSpacing: AppSpacing.sm,
               children: [
                 MockupSelectablePill<SunnahStatus>(
+                  label: l10n.pending,
+                  value: SunnahStatus.notMarked,
+                  selectedValue: sunnahBefore,
+                  activeColor: goldColor,
+                  onTap: () => ref
+                      .read(prayerRepositoryProvider)
+                      .updateSunnahBeforeStatus(
+                        prayerLogId: log.id,
+                        status: SunnahStatus.notMarked,
+                      ),
+                ),
+                MockupSelectablePill<SunnahStatus>(
                   label: l10n.prayed,
                   value: SunnahStatus.prayed,
                   selectedValue: sunnahBefore,
@@ -396,18 +408,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
                       .updateSunnahBeforeStatus(
                         prayerLogId: log.id,
                         status: SunnahStatus.missed,
-                      ),
-                ),
-                MockupSelectablePill<SunnahStatus>(
-                  label: l10n.pending,
-                  value: SunnahStatus.notMarked,
-                  selectedValue: sunnahBefore,
-                  activeColor: goldColor,
-                  onTap: () => ref
-                      .read(prayerRepositoryProvider)
-                      .updateSunnahBeforeStatus(
-                        prayerLogId: log.id,
-                        status: SunnahStatus.notMarked,
                       ),
                 ),
               ],

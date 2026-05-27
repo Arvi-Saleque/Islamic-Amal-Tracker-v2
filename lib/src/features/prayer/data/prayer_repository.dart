@@ -182,7 +182,7 @@ class PrayerRepository {
     );
   }
 
-  Future<void> markElapsedPendingFardPrayersMissed({
+  Future<void> markElapsedPendingPrayerPartsMissed({
     required DateTime date,
     required DailyPrayerTimes times,
     DailyPrayerTimes? tomorrowTimes,
@@ -200,32 +200,79 @@ class PrayerRepository {
     if (elapsedPrayerNames.isEmpty) return;
 
     final currentLogs = await getPrayerLogsForDate(prayerDate);
-    final pendingElapsedLogs = currentLogs.where(
-      (log) =>
-          !log.isJumuah &&
-          log.fardStatus == FardStatus.notMarked.value &&
-          elapsedPrayerNames.contains(log.prayerName),
+    final elapsedLogs = currentLogs.where(
+      (log) => elapsedPrayerNames.contains(log.prayerName),
     );
-    if (pendingElapsedLogs.isEmpty) return;
 
     final updatedAt = DateTime.now();
     await _database.batch((batch) {
-      for (final log in pendingElapsedLogs) {
+      for (final log in elapsedLogs) {
+        final companion = _missedCompanionForElapsedPendingParts(
+          log,
+          updatedAt,
+        );
+        if (companion == null) continue;
+
         batch.update(
           _database.prayerLogs,
-          PrayerLogsCompanion(
-            fardStatus: Value(FardStatus.missed.value),
-            punctualityStatus: Value(PunctualityStatus.notApplicable.value),
-            jamaatStatus: Value(JamaatStatus.notApplicable.value),
-            loggedAt: Value(updatedAt),
-            completedAt: const Value(null),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
-            updatedAt: Value(updatedAt),
-          ),
+          companion,
           where: (row) => row.id.equals(log.id),
         );
       }
     });
+  }
+
+  PrayerLogsCompanion? _missedCompanionForElapsedPendingParts(
+    PrayerLog log,
+    DateTime updatedAt,
+  ) {
+    var hasUpdate = false;
+
+    var fardStatus = const Value<String>.absent();
+    var punctualityStatus = const Value<String>.absent();
+    var jamaatStatus = const Value<String>.absent();
+    var completedAt = const Value<DateTime?>.absent();
+    if (!log.isJumuah && log.fardStatus == FardStatus.notMarked.value) {
+      hasUpdate = true;
+      fardStatus = Value(FardStatus.missed.value);
+      punctualityStatus = Value(PunctualityStatus.notApplicable.value);
+      jamaatStatus = Value(JamaatStatus.notApplicable.value);
+      completedAt = const Value(null);
+    }
+
+    var sunnahBeforeStatus = const Value<String>.absent();
+    if (log.sunnahBeforeRakat > 0 &&
+        log.sunnahBeforeStatus == SunnahStatus.notMarked.value) {
+      hasUpdate = true;
+      sunnahBeforeStatus = Value(SunnahStatus.missed.value);
+    }
+
+    var sunnahAfterStatus = const Value<String>.absent();
+    if (log.sunnahAfterRakat > 0 &&
+        log.sunnahAfterStatus == SunnahStatus.notMarked.value) {
+      hasUpdate = true;
+      sunnahAfterStatus = Value(SunnahStatus.missed.value);
+    }
+
+    var witrStatus = const Value<String>.absent();
+    if (log.witrRakat > 0 && log.witrStatus == WitrStatus.notMarked.value) {
+      hasUpdate = true;
+      witrStatus = Value(WitrStatus.missed.value);
+    }
+
+    if (!hasUpdate) return null;
+    return PrayerLogsCompanion(
+      fardStatus: fardStatus,
+      punctualityStatus: punctualityStatus,
+      jamaatStatus: jamaatStatus,
+      completedAt: completedAt,
+      sunnahBeforeStatus: sunnahBeforeStatus,
+      sunnahAfterStatus: sunnahAfterStatus,
+      witrStatus: witrStatus,
+      loggedAt: Value(updatedAt),
+      syncStatus: Value(SyncStatus.pendingUpdate.value),
+      updatedAt: Value(updatedAt),
+    );
   }
 
   Future<void> updateSunnahBeforeStatus({

@@ -38,7 +38,7 @@ enum PrayerMadhab {
   static PrayerMadhab fromName(String? name) {
     return PrayerMadhab.values.firstWhere(
       (madhab) => madhab.name == name,
-      orElse: () => PrayerMadhab.standard,
+      orElse: () => PrayerMadhab.hanafi,
     );
   }
 }
@@ -67,7 +67,7 @@ class PrayerTimeSettings {
     this.longitude,
     this.locationLabel,
     this.calculationMethod = PrayerCalculationMethod.muslimWorldLeague,
-    this.madhab = PrayerMadhab.standard,
+    this.madhab = PrayerMadhab.hanafi,
     this.highLatitudeRule = HighLatitudeRule.angleBased,
   });
 

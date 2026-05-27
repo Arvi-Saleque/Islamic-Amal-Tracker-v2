@@ -25,13 +25,11 @@ class PrayerChecklistTitle extends StatelessWidget {
             _buildOrnamentLine(goldColor, isLeft: true),
             const SizedBox(width: AppSpacing.md),
 
-            // Text Title in Serif font style
             Text(
               title,
               style: textTheme.headlineSmall?.copyWith(
                 color: tokens.textPrimary,
                 fontWeight: FontWeight.w900,
-                fontFamily: 'serif',
                 letterSpacing: 0.5,
                 fontSize: 22,
               ),

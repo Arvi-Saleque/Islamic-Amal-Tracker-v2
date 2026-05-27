@@ -18,22 +18,11 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Settings'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Theme'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Theme'), findsOneWidget);
-    expect(find.text('Minimal White'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Lantern Gold'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Lantern Gold'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('IAM Light'), findsOneWidget);
+    expect(find.text('IAM Dark'), findsOneWidget);
   });
 }

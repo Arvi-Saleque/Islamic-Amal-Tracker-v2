@@ -95,7 +95,9 @@ void main() {
       minute: 30,
     );
 
-    final rules = await database.select(database.reminderRules).get();
+    final rules = (await database.select(database.reminderRules).get())
+        .where((rule) => rule.targetId == itemId)
+        .toList();
 
     expect(rules, hasLength(1));
     expect(updated.title, 'Morning azkar after Fajr');

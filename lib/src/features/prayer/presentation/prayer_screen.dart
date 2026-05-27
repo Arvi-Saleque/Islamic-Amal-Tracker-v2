@@ -229,7 +229,7 @@ class _ElapsedPendingPrayerSyncState
         if (!mounted) return;
         await ref
             .read(prayerRepositoryProvider)
-            .markElapsedPendingFardPrayersMissed(
+            .markElapsedPendingPrayerPartsMissed(
               date: widget.date,
               times: widget.times,
               tomorrowTimes: widget.tomorrowTimes,

@@ -168,7 +168,6 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                       style: textTheme.headlineMedium?.copyWith(
                         color: tokens.textPrimary,
                         fontWeight: FontWeight.w900,
-                        fontFamily: 'serif',
                         fontSize: 22,
                         height: 1.1,
                       ),

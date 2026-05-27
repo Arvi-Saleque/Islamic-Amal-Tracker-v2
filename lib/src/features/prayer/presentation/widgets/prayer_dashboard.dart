@@ -107,7 +107,6 @@ Widget _buildPrayerProgressCard(
           style: textTheme.headlineMedium?.copyWith(
             color: tokens.textPrimary,
             fontWeight: FontWeight.w900,
-            fontFamily: 'serif',
             fontSize: 22,
             height: 1.1,
           ),
@@ -160,7 +159,6 @@ Widget _buildPrayerProgressCard(
                           color: tokens.textPrimary,
                           fontWeight: FontWeight.w900,
                           fontSize: isCompact ? 19 : 22,
-                          fontFamily: 'serif',
                           height: 1.1,
                         ),
                       ),
@@ -308,7 +306,6 @@ Widget _buildMiniMetricCard(
             color: tokens.textPrimary,
             fontSize: isCompact ? 13 : 15,
             fontWeight: FontWeight.w900,
-            fontFamily: 'serif',
           ),
         ),
         const SizedBox(height: 2),

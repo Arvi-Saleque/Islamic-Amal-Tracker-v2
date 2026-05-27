@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
@@ -181,7 +182,10 @@ class _PrayerRulesContent extends StatelessWidget {
             children: [
               OnboardingChoiceCard(
                 icon: Icons.school_outlined,
-                title: PrayerMadhab.hanafi.label,
+                title: PrayerSettingsLocalizer.madhabLabel(
+                  context,
+                  PrayerMadhab.hanafi,
+                ),
                 description: l10n.onboardingMadhhabHanafiDescription,
                 selected: madhab == PrayerMadhab.hanafi,
                 onTap: () => onMadhabSelected(PrayerMadhab.hanafi),
@@ -190,7 +194,10 @@ class _PrayerRulesContent extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               OnboardingChoiceCard(
                 icon: Icons.school_outlined,
-                title: PrayerMadhab.standard.label,
+                title: PrayerSettingsLocalizer.madhabLabel(
+                  context,
+                  PrayerMadhab.standard,
+                ),
                 description: l10n.onboardingMadhhabStandardDescription,
                 selected: madhab == PrayerMadhab.standard,
                 onTap: () => onMadhabSelected(PrayerMadhab.standard),
@@ -206,7 +213,8 @@ class _PrayerRulesContent extends StatelessWidget {
             value: method,
             labelText: l10n.calculationMethod,
             items: PrayerCalculationMethod.values,
-            itemLabelBuilder: (method) => method.label,
+            itemLabelBuilder: (method) =>
+                PrayerSettingsLocalizer.methodLabel(context, method),
             onChanged: (value) {
               if (value != null) onMethodSelected(value);
             },
@@ -219,7 +227,8 @@ class _PrayerRulesContent extends StatelessWidget {
             value: highLatitudeRule,
             labelText: l10n.highLatitudeRule,
             items: HighLatitudeRule.values,
-            itemLabelBuilder: (rule) => rule.label,
+            itemLabelBuilder: (rule) =>
+                PrayerSettingsLocalizer.highLatitudeRuleLabel(context, rule),
             onChanged: (value) {
               if (value != null) onHighLatitudeRuleSelected(value);
             },

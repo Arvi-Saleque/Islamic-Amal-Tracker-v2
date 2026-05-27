@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_preset.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/prayer_settings_localizer.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
 import '../models/onboarding_mode.dart';
 import '../providers/onboarding_form_state.dart';
@@ -80,8 +81,13 @@ class FinishStep extends ConsumerWidget {
           icon: Icons.mosque_outlined,
           title: l10n.onboardingSummaryPrayerRules,
           value: settings.maybeWhen(
-            data: (value) =>
-                '${value.madhab.label} • ${value.calculationMethod.label}',
+            data: (value) => [
+              PrayerSettingsLocalizer.madhabLabel(context, value.madhab),
+              PrayerSettingsLocalizer.methodLabel(
+                context,
+                value.calculationMethod,
+              ),
+            ].join(' • '),
             orElse: () => l10n.onboardingNotSetYet,
           ),
           accent: tokens.prayerAccent,

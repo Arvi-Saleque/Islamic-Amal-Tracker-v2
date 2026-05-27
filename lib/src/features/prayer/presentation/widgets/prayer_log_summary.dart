@@ -186,7 +186,6 @@ class PrayerLogSummary extends StatelessWidget {
                 style: textTheme.titleMedium?.copyWith(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w900,
-                  fontFamily: 'serif',
                   fontSize: 18,
                 ),
               ),

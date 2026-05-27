@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
 
 void main() {
+  test('defaults to Hanafi madhab while keeping API school mapping', () {
+    const settings = PrayerTimeSettings();
+
+    expect(settings.madhab, PrayerMadhab.hanafi);
+    expect(PrayerMadhab.fromName(null), PrayerMadhab.hanafi);
+    expect(PrayerMadhab.standard.apiValue, 0);
+    expect(PrayerMadhab.hanafi.apiValue, 1);
+  });
+
   test('parses AlAdhan timing response', () {
     const response = '''
 {

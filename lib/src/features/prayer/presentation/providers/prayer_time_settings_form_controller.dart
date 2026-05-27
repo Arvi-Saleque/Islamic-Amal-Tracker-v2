@@ -9,7 +9,7 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
   final longitudeController = TextEditingController();
 
   PrayerCalculationMethod method = PrayerCalculationMethod.muslimWorldLeague;
-  PrayerMadhab madhab = PrayerMadhab.standard;
+  PrayerMadhab madhab = PrayerMadhab.hanafi;
   HighLatitudeRule highLatitudeRule = HighLatitudeRule.angleBased;
   String? _settingsSignature;
   bool saving = false;
