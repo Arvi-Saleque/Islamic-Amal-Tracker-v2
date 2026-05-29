@@ -760,6 +760,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> cancelReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
+        await _cancelFixedTimeStrongAlarmInstances(rule);
+      }
       await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
         'ruleId': rule.id,
       });
@@ -796,8 +799,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> dismissReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      final nativeRuleId = _activeNativeRuleIdFor(rule);
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
-        'ruleId': rule.id,
+        'ruleId': nativeRuleId,
       });
       final isPrayer =
           rule.scheduleType != ReminderScheduleType.fixedTime.value;
@@ -833,8 +837,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
       final minutes = snoozeMinutesForRule(rule);
       final resolved = await resolveTitleAndBody(rule);
       final l10n = await loadL10n();
+      final nativeRuleId = _activeNativeRuleIdFor(rule);
       await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
-        'ruleId': rule.id,
+        'ruleId': nativeRuleId,
         'title': resolved.$1,
         'body': resolved.$2,
         'snoozeMinutes': minutes,
@@ -847,6 +852,62 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final minutes = snoozeMinutesForRule(rule);
     final snoozeTime = DateTime.now().add(Duration(minutes: minutes));
     await scheduleSnooze(rule, snoozeTime);
+  }
+
+  String _activeNativeRuleIdFor(ReminderRule rule) {
+    final activeNativeRuleId = activeNativeAlarmIdNotifier.value;
+    if (activeNativeRuleId != null &&
+        baseReminderRuleId(activeNativeRuleId) == rule.id) {
+      return activeNativeRuleId;
+    }
+    return rule.id;
+  }
+
+  Future<void> _cancelFixedTimeStrongAlarmInstances(ReminderRule rule) async {
+    final hour =
+        rule.hour ??
+        (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! ~/ 60 : 0);
+    final minute =
+        rule.minute ??
+        (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! % 60 : 0);
+    final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+    for (final date in _nextFixedTimeStrongAlarmDates(hour, minute, days)) {
+      final dateStr = _prayerNotifDateStr(date);
+      try {
+        await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
+          'ruleId': '${rule.id}_$dateStr',
+        });
+      } catch (e) {
+        debugPrint(
+          'Native fixed-time strong alarm cancellation failed for ${rule.id} on $dateStr: $e',
+        );
+      }
+    }
+  }
+
+  Iterable<DateTime> _nextFixedTimeStrongAlarmDates(
+    int hour,
+    int minute,
+    List<int> days,
+  ) sync* {
+    var checkDate = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+      hour,
+      minute,
+    );
+
+    var found = 0;
+    while (found < 7) {
+      if (checkDate.isAfter(DateTime.now())) {
+        if (days.isEmpty || days.contains(checkDate.weekday)) {
+          yield checkDate;
+          found++;
+        }
+      }
+      checkDate = checkDate.add(const Duration(days: 1));
+    }
   }
 
   Future<void> syncPendingNativeActions() async {

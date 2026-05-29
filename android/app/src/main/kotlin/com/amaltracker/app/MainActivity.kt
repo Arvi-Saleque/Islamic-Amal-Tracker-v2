@@ -49,23 +49,8 @@ class MainActivity : FlutterActivity() {
                 "cancelStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     if (ruleId.isNotEmpty()) {
-                        NativeAlarmScheduler.cancelStrongAlarm(this, ruleId)
-                        
-                        // Also check for any dated versions in active_alarm_ids and cancel them
-                        val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
-                        val activeIds = prefs.getStringSet("active_alarm_ids", null)
-                        if (activeIds != null) {
-                            val toCancel = ArrayList<String>()
-                            for (id in activeIds) {
-                                if (id == ruleId || id.startsWith(ruleId + "_")) {
-                                    toCancel.add(id)
-                                }
-                            }
-                            for (id in toCancel) {
-                                NativeAlarmScheduler.cancelStrongAlarm(this, id)
-                            }
-                        }
-                        result.success(true)
+                        val success = NativeAlarmScheduler.cancelStrongAlarm(this, ruleId)
+                        result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
                     }
@@ -77,10 +62,6 @@ class MainActivity : FlutterActivity() {
                     channel?.invokeMethod("alarmStopped", null)
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmMetadata(this, ruleId)
-                        val active = AlarmForegroundService.activeRuleId ?: ""
-                        if (active == ruleId || active.startsWith(ruleId + "_")) {
-                            NativeAlarmScheduler.removeAlarmMetadata(this, active)
-                        }
                     }
                     result.success(true)
                 }
