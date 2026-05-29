@@ -17,6 +17,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val payload = intent.getStringExtra("payload") ?: ""
         val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
+        val snoozeMinutes = intent.getIntExtra("snoozeMinutes", 5).takeIf { it > 0 } ?: 5
 
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val wakeLock = pm?.newWakeLock(
@@ -33,6 +34,7 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
+            putExtra("snoozeMinutes", snoozeMinutes)
         }
 
         try {

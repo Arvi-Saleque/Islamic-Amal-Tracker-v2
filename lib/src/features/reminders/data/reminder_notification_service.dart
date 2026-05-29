@@ -21,6 +21,7 @@ import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
+import 'reminder_snooze_utils.dart';
 
 final reminderNotificationServiceProvider =
     Provider<ReminderNotificationService>((ref) {
@@ -723,6 +724,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
                   'payload': payloadFor(rule),
                   'dismissLabel': l10n.dismissAction,
                   'snoozeLabel': l10n.snoozeAction,
+                  'snoozeMinutes': snoozeMinutesForRule(rule),
                 });
             if (res != true) {
               allSuccess = false;
@@ -828,10 +830,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> snoozeReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      int minutes = 5;
-      if (rule.snoozePolicy == 'ten_minutes') {
-        minutes = 10;
-      }
+      final minutes = snoozeMinutesForRule(rule);
       final resolved = await resolveTitleAndBody(rule);
       final l10n = await loadL10n();
       await _nativeAlarmChannel.invokeMethod('snoozeStrongAlarm', {
@@ -845,12 +844,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       });
       return;
     }
-    int minutes = 5; // Default 5 minutes
-    if (rule.snoozePolicy == 'ten_minutes') {
-      minutes = 10;
-    } else if (rule.snoozePolicy == 'five_minutes') {
-      minutes = 5;
-    }
+    final minutes = snoozeMinutesForRule(rule);
     final snoozeTime = DateTime.now().add(Duration(minutes: minutes));
     await scheduleSnooze(rule, snoozeTime);
   }

@@ -36,9 +36,10 @@ class MainActivity : FlutterActivity() {
                     val payload = call.argument<String>("payload") ?: ""
                     val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
+                    val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
                     if (ruleId.isNotEmpty() && triggerAtMillis > 0L) {
                         val success = NativeAlarmScheduler.scheduleStrongAlarm(
-                            this, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel
+                            this, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, snoozeMinutes
                         )
                         result.success(success)
                     } else {

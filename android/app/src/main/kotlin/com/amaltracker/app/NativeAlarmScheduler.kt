@@ -20,10 +20,12 @@ object NativeAlarmScheduler {
         triggerAtMillis: Long,
         payload: String,
         dismissLabel: String = "Dismiss",
-        snoozeLabel: String = "Snooze"
+        snoozeLabel: String = "Snooze",
+        snoozeMinutes: Int = 5
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling alarm for rule $ruleId at $triggerAtMillis")
         Log.d("NativeAlarmScheduler", "Labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
+        val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         
         val intent = Intent(context, AlarmReceiver::class.java).apply {
@@ -34,6 +36,7 @@ object NativeAlarmScheduler {
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
+            putExtra("snoozeMinutes", safeSnoozeMinutes)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -100,7 +103,7 @@ object NativeAlarmScheduler {
         }
 
         if (success) {
-            saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
+            saveAlarmMetadata(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
         } else {
             removeAlarmMetadata(context, ruleId)
         }
@@ -141,9 +144,14 @@ object NativeAlarmScheduler {
         dismissLabel: String = "Dismiss",
         snoozeLabel: String = "Snooze"
     ): Boolean {
-        val triggerAtMillis = System.currentTimeMillis() + (snoozeMinutes.toLong() * 60L * 1000L)
-        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId for $snoozeMinutes mins")
-        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel)
+        val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
+        val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
+        Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId for $safeSnoozeMinutes mins")
+        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
+    }
+
+    private fun sanitizeSnoozeMinutes(snoozeMinutes: Int): Int {
+        return if (snoozeMinutes > 0) snoozeMinutes else 5
     }
 
     private fun getPrefs(context: Context): SharedPreferences {
@@ -158,7 +166,8 @@ object NativeAlarmScheduler {
         triggerAtMillis: Long,
         payload: String,
         dismissLabel: String,
-        snoozeLabel: String
+        snoozeLabel: String,
+        snoozeMinutes: Int
     ) {
         val prefs = getPrefs(context)
         val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
@@ -172,6 +181,7 @@ object NativeAlarmScheduler {
             putString("alarm_${ruleId}_payload", payload)
             putString("alarm_${ruleId}_dismiss_label", dismissLabel)
             putString("alarm_${ruleId}_snooze_label", snoozeLabel)
+            putInt("alarm_${ruleId}_snooze_minutes", sanitizeSnoozeMinutes(snoozeMinutes))
             putStringSet("active_alarm_ids", updated)
             apply()
         }
@@ -190,9 +200,18 @@ object NativeAlarmScheduler {
             remove("alarm_${ruleId}_payload")
             remove("alarm_${ruleId}_dismiss_label")
             remove("alarm_${ruleId}_snooze_label")
+            remove("alarm_${ruleId}_snooze_minutes")
             putStringSet("active_alarm_ids", updated)
             apply()
         }
+    }
+
+    fun getSnoozeMinutes(context: Context, ruleId: String): Int? {
+        if (ruleId.isEmpty()) return null
+        val prefs = getPrefs(context)
+        if (!prefs.contains("alarm_${ruleId}_snooze_minutes")) return null
+        val minutes = prefs.getInt("alarm_${ruleId}_snooze_minutes", 5)
+        return if (minutes > 0) minutes else null
     }
 
     fun rescheduleAllActiveAlarms(context: Context) {
@@ -206,8 +225,9 @@ object NativeAlarmScheduler {
             val payload = prefs.getString("alarm_${ruleId}_payload", "") ?: ""
             val dismissLabel = prefs.getString("alarm_${ruleId}_dismiss_label", "Dismiss") ?: "Dismiss"
             val snoozeLabel = prefs.getString("alarm_${ruleId}_snooze_label", "Snooze") ?: "Snooze"
+            val snoozeMinutes = getSnoozeMinutes(context, ruleId) ?: 5
             if (time > now) {
-                scheduleStrongAlarm(context, ruleId, title, body, time, payload, dismissLabel, snoozeLabel)
+                scheduleStrongAlarm(context, ruleId, title, body, time, payload, dismissLabel, snoozeLabel, snoozeMinutes)
             } else {
                 // Remove expired alarm metadata
                 removeAlarmMetadata(context, ruleId)

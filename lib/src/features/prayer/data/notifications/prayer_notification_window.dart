@@ -195,6 +195,7 @@ Future<void> _scheduleDayRule(
         'payload': ReminderNotificationService.payloadFor(rule),
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
+        'snoozeMinutes': snoozeMinutesForRule(rule),
       });
       success = res ?? false;
     } catch (e) {

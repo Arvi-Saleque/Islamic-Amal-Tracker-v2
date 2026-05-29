@@ -14,6 +14,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val body = intent.getStringExtra("body") ?: ""
         val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
+        val fallbackSnoozeMinutes = intent.getIntExtra("snoozeMinutes", 5).takeIf { it > 0 } ?: 5
 
         Log.d("AlarmActionReceiver", "Received action $action for rule $ruleId")
 
@@ -25,7 +26,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
         savePendingAction(context, ruleId, action)
 
         if (action == "SNOOZE") {
-            val snoozeMinutes = 5
+            val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId)
+                ?: fallbackSnoozeMinutes
             NativeAlarmScheduler.snoozeStrongAlarm(
                 context,
                 ruleId,

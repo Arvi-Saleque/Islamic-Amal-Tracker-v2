@@ -42,6 +42,7 @@ class AlarmForegroundService : Service() {
         val payload = intent?.getStringExtra("payload") ?: ""
         val dismissLabel = intent?.getStringExtra("dismissLabel") ?: "Dismiss"
         val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: "Snooze"
+        val snoozeMinutes = intent?.getIntExtra("snoozeMinutes", 5)?.takeIf { it > 0 } ?: 5
         Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
         currentRuleId = ruleId
@@ -87,6 +88,7 @@ class AlarmForegroundService : Service() {
             putExtra("body", body)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
+            putExtra("snoozeMinutes", snoozeMinutes)
         }
         val snoozePendingIntent = PendingIntent.getBroadcast(
             this,
@@ -111,6 +113,7 @@ class AlarmForegroundService : Service() {
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
+            putExtra("snoozeMinutes", snoozeMinutes)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
