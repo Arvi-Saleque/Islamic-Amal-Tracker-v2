@@ -11,12 +11,14 @@ import '../../prayer/data/prayer_notification_scheduler.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import 'reminder_notification_service.dart';
+import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
 
 final reminderDiagnosticsServiceProvider = Provider<ReminderDiagnosticsService>(
   (ref) => ReminderDiagnosticsService(
     database: ref.watch(appDatabaseProvider),
     notificationService: ref.watch(reminderNotificationServiceProvider),
+    repository: ref.watch(reminderRepositoryProvider),
     prayerScheduler: ref.watch(prayerNotificationSchedulerProvider),
     prayerSettings: ref.watch(prayerTimeSettingsProvider).asData?.value,
   ),
@@ -26,10 +28,12 @@ class ReminderDiagnosticsService {
   ReminderDiagnosticsService({
     required AppDatabase database,
     required ReminderNotificationService notificationService,
+    required ReminderRepository repository,
     required PrayerNotificationScheduler prayerScheduler,
     required PrayerTimeSettings? prayerSettings,
   }) : _database = database,
        _notificationService = notificationService,
+       _repository = repository,
        _prayerScheduler = prayerScheduler,
        _prayerSettings = prayerSettings;
 
@@ -39,6 +43,7 @@ class ReminderDiagnosticsService {
 
   final AppDatabase _database;
   final ReminderNotificationService _notificationService;
+  final ReminderRepository _repository;
   final PrayerNotificationScheduler _prayerScheduler;
   final PrayerTimeSettings? _prayerSettings;
 
@@ -86,6 +91,35 @@ class ReminderDiagnosticsService {
       '${warnings.length} warnings.',
     );
     return snapshot;
+  }
+
+  Future<int> repairDuplicateReminderRules() async {
+    if (!kDebugMode) {
+      throw StateError(
+        'Reminder diagnostics are only available in debug mode.',
+      );
+    }
+
+    final duplicateGroups = await _repository.getActiveDuplicateRuleGroups();
+    for (final group in duplicateGroups) {
+      for (final duplicate in group.duplicates) {
+        await _cancelScheduledInstances(duplicate);
+      }
+    }
+
+    final fixedCount = await _repository.repairDuplicateReminderRules();
+    debugPrint(
+      'Reminder duplicate repair disabled $fixedCount duplicate rules.',
+    );
+    return fixedCount;
+  }
+
+  Future<void> _cancelScheduledInstances(ReminderRule rule) async {
+    if (_isPrayerRelativeRule(rule)) {
+      await _prayerScheduler.cancelPrayerRelativeRuleForDays(rule);
+    } else {
+      await _notificationService.cancelReminder(rule);
+    }
   }
 
   Future<List<ReminderRuleDiagnostic>> _loadRuleDiagnostics(
@@ -233,7 +267,7 @@ class ReminderDiagnosticsService {
     for (final entry in targetGroups.entries) {
       if (entry.value.length > 1) {
         warnings.add(
-          'Duplicate active rules for ${entry.key}: ${entry.value.map((e) => e.rule.id).join(', ')}',
+          'Duplicate active reminder rules for target ${entry.key}. This can cause multiple alarms around the same target time. Rule IDs: ${entry.value.map((e) => e.rule.id).join(', ')}',
         );
       }
     }

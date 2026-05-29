@@ -45,6 +45,20 @@ class _ReminderDiagnosticsScreenState
     );
   }
 
+  Future<void> _repairDuplicates() async {
+    final fixedCount = await ref
+        .read(reminderDiagnosticsServiceProvider)
+        .repairDuplicateReminderRules();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Disabled $fixedCount duplicate reminder rules'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+    _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!kDebugMode) {
@@ -75,7 +89,13 @@ class _ReminderDiagnosticsScreenState
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
-              _Header(snapshot: data, onCopy: () => _copy(data)),
+              _Header(
+                snapshot: data,
+                onCopy: () => _copy(data),
+                onRepair: () {
+                  _repairDuplicates();
+                },
+              ),
               const SizedBox(height: AppSpacing.lg),
               _ActiveAlarmSection(snapshot: data),
               const SizedBox(height: AppSpacing.lg),
@@ -99,10 +119,15 @@ class _ReminderDiagnosticsScreenState
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.snapshot, required this.onCopy});
+  const _Header({
+    required this.snapshot,
+    required this.onCopy,
+    required this.onRepair,
+  });
 
   final ReminderDiagnosticsSnapshot snapshot;
   final VoidCallback onCopy;
+  final VoidCallback onRepair;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +141,11 @@ class _Header extends StatelessWidget {
               snapshot.generatedAt.toIso8601String(),
               style: textTheme.bodyMedium,
             ),
+          ),
+          IconButton(
+            tooltip: 'Repair duplicate rules',
+            icon: const Icon(Icons.build_circle_outlined),
+            onPressed: onRepair,
           ),
           IconButton(
             tooltip: 'Copy JSON',

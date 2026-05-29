@@ -16,10 +16,13 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     bool? vibrationEnabled,
   }) async {
     final now = DateTime.now();
-    final existing = await getRuleForTarget(
+    final existingRules = await getRulesForTarget(
       targetType: targetType,
       targetId: targetId,
     );
+    final existing = existingRules.isEmpty
+        ? null
+        : _selectReminderRuleKeeper(existingRules);
 
     return _database.transaction(() async {
       if (existing == null) {
@@ -63,6 +66,13 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
           now,
         );
       } else {
+        await _softDeleteDuplicateReminderRules(
+          database: _database,
+          keepRuleId: existing.id,
+          duplicateRules: existingRules,
+          now: now,
+        );
+
         await (_database.update(
           _database.reminderRules,
         )..where((rule) => rule.id.equals(existing.id))).write(

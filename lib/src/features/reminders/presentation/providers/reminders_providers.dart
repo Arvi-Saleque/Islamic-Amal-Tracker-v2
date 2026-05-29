@@ -530,6 +530,7 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   await service.initialize();
   await service.processPendingNotificationResponses();
   final didChange = await service.verifyCoreReminders(db);
+  await _repairDuplicateReminderRulesOnStartup(ref);
 
   // 2. load active reminders
   final rules = await ref
@@ -554,6 +555,47 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
     );
   }
 });
+
+Future<void> _repairDuplicateReminderRulesOnStartup(Ref ref) async {
+  final repository = ref.read(reminderRepositoryProvider);
+  final duplicateGroups = await repository.getActiveDuplicateRuleGroups();
+  if (duplicateGroups.isEmpty) return;
+
+  final notificationService = ref.read(reminderNotificationServiceProvider);
+  final prayerScheduler = ref.read(prayerNotificationSchedulerProvider);
+
+  for (final group in duplicateGroups) {
+    for (final duplicate in group.duplicates) {
+      try {
+        if (_isPrayerRelativeReminderRule(duplicate)) {
+          await prayerScheduler.cancelPrayerRelativeRuleForDays(duplicate);
+        } else {
+          await notificationService.cancelReminder(duplicate);
+        }
+      } catch (e) {
+        debugPrint(
+          'Error cancelling duplicate reminder ${duplicate.id} during repair: $e',
+        );
+      }
+    }
+  }
+
+  final fixedCount = await repository.repairDuplicateReminderRules();
+  if (fixedCount > 0) {
+    debugPrint('Reminder startup repair disabled $fixedCount duplicate rules.');
+  }
+}
+
+bool _isPrayerRelativeReminderRule(ReminderRule rule) {
+  final st = rule.scheduleType;
+  return st == ReminderScheduleType.beforePrayer.value ||
+      st == ReminderScheduleType.afterPrayer.value ||
+      st == ReminderScheduleType.beforePrayerStart.value ||
+      st == ReminderScheduleType.afterPrayerStart.value ||
+      st == ReminderScheduleType.beforePrayerEnd.value ||
+      st == ReminderScheduleType.beforeJamaah.value ||
+      st == ReminderScheduleType.afterJamaah.value;
+}
 
 final localeReminderRescheduleProvider = Provider<void>((ref) {
   ref.listen<Locale?>(localeControllerProvider, (previous, next) {

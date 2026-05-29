@@ -30,12 +30,12 @@ class ReminderSheetSubmitController {
       return ReminderSubmitResult.permissionDenied;
     }
     final repository = _ref.read(reminderRepositoryProvider);
-    final existing = await repository.getRuleForTarget(
+    final existingRules = await repository.getRulesForTarget(
       targetType: targetType,
       targetId: targetId,
     );
-    if (existing != null) {
-      await _cancelScheduledInstances(existing);
+    for (final existingRule in existingRules) {
+      await _cancelScheduledInstances(existingRule);
     }
 
     if (form.mode == ReminderMode.fixedTime) {
@@ -98,11 +98,21 @@ class ReminderSheetSubmitController {
     required ReminderTargetType targetType,
     required String targetId,
   }) async {
-    await _ref
-        .read(reminderRepositoryProvider)
-        .disableReminderForTarget(targetType: targetType, targetId: targetId);
+    final repository = _ref.read(reminderRepositoryProvider);
+    final activeRules = await repository.getActiveRulesForTarget(
+      targetType: targetType,
+      targetId: targetId,
+    );
 
-    await _cancelScheduledInstances(reminder);
+    await repository.disableReminderForTarget(
+      targetType: targetType,
+      targetId: targetId,
+    );
+
+    final rulesToCancel = activeRules.isEmpty ? [reminder] : activeRules;
+    for (final rule in rulesToCancel) {
+      await _cancelScheduledInstances(rule);
+    }
   }
 
   Future<void> _cancelScheduledInstances(ReminderRule reminder) async {

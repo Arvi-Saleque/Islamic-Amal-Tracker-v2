@@ -18,10 +18,13 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
 
     final now = DateTime.now();
-    final existing = await getRuleForTarget(
+    final existingRules = await getRulesForTarget(
       targetType: targetType,
       targetId: targetId,
     );
+    final existing = existingRules.isEmpty
+        ? null
+        : _selectReminderRuleKeeper(existingRules);
     final daysValue = _encodeDaysOfWeek(daysOfWeek);
 
     return _database.transaction(() async {
@@ -73,6 +76,13 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
         ))!;
       }
 
+      await _softDeleteDuplicateReminderRules(
+        database: _database,
+        keepRuleId: existing.id,
+        duplicateRules: existingRules,
+        now: now,
+      );
+
       await (_database.update(
         _database.reminderRules,
       )..where((rule) => rule.id.equals(existing.id))).write(
@@ -115,6 +125,27 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
         targetId: targetId,
       ))!;
     });
+  }
+}
+
+Future<void> _softDeleteDuplicateReminderRules({
+  required AppDatabase database,
+  required String keepRuleId,
+  required List<ReminderRule> duplicateRules,
+  required DateTime now,
+}) async {
+  for (final duplicate in duplicateRules) {
+    if (duplicate.id == keepRuleId) continue;
+    await (database.update(
+      database.reminderRules,
+    )..where((rule) => rule.id.equals(duplicate.id))).write(
+      ReminderRulesCompanion(
+        isEnabled: const Value(false),
+        syncStatus: Value(SyncStatus.pendingDelete.value),
+        updatedAt: Value(now),
+        deletedAt: Value(now),
+      ),
+    );
   }
 }
 
