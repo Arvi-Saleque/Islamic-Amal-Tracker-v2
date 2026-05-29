@@ -776,6 +776,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await _plugin.cancel(id: id);
   }
 
+  List<DateTime> debugNextFixedReminderOccurrences(ReminderRule rule) {
+    return _nextFixedReminderOccurrences(rule);
+  }
+
+  String debugFixedStrongAlarmNativeRuleId(ReminderRule rule, DateTime date) {
+    return _fixedStrongAlarmNativeRuleId(rule, date);
+  }
+
+  String debugReminderDateStr(DateTime date) => _prayerNotifDateStr(date);
+
   int _prayerRelativeRuleNotificationId(String ruleId, String dateStr) {
     final key = 'prel:$ruleId:$dateStr';
     final hash = key.codeUnits.fold<int>(

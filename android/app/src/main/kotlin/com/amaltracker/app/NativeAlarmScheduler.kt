@@ -214,6 +214,36 @@ object NativeAlarmScheduler {
         return if (minutes > 0) minutes else null
     }
 
+    fun getAlarmDiagnostics(context: Context): List<Map<String, Any?>> {
+        val prefs = getPrefs(context)
+        val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
+        return activeIds.sorted().map { ruleId ->
+            mapOf(
+                "ruleId" to ruleId,
+                "title" to (prefs.getString("alarm_${ruleId}_title", null) ?: ""),
+                "body" to (prefs.getString("alarm_${ruleId}_body", null) ?: ""),
+                "triggerAtMillis" to prefs.getLong("alarm_${ruleId}_time", 0L),
+                "payload" to (prefs.getString("alarm_${ruleId}_payload", null) ?: ""),
+                "dismissLabel" to (prefs.getString("alarm_${ruleId}_dismiss_label", null) ?: "Dismiss"),
+                "snoozeLabel" to (prefs.getString("alarm_${ruleId}_snooze_label", null) ?: "Snooze"),
+                "snoozeMinutes" to (getSnoozeMinutes(context, ruleId) ?: 5),
+                "storedInActiveAlarmIds" to true,
+                "pendingIntentExists" to pendingIntentExists(context, ruleId)
+            )
+        }
+    }
+
+    private fun pendingIntentExists(context: Context, ruleId: String): Boolean {
+        val intent = Intent(context, AlarmReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            ruleId.hashCode(),
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        return pendingIntent != null
+    }
+
     fun rescheduleAllActiveAlarms(context: Context) {
         val prefs = getPrefs(context)
         val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: return

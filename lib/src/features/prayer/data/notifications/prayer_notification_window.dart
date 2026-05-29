@@ -2,6 +2,22 @@ part of 'prayer_notification_scheduler.dart';
 
 const int prayerRelativeScheduleWindowDays = 7;
 
+class PrayerRelativeReminderOccurrence {
+  const PrayerRelativeReminderOccurrence({
+    required this.date,
+    required this.scheduledAt,
+    required this.dateStr,
+    required this.nativeRuleId,
+    required this.localNotificationId,
+  });
+
+  final DateTime date;
+  final DateTime scheduledAt;
+  final String dateStr;
+  final String nativeRuleId;
+  final int localNotificationId;
+}
+
 Future<void> _scheduleWindow(
   PrayerNotificationScheduler scheduler, {
   required PrayerTimeSettings settings,
@@ -119,44 +135,14 @@ Future<void> _scheduleDayRule(
   final anchor = rule.prayerName ?? rule.anchorPrayer;
   final offset = rule.offsetMinutes ?? rule.anchorOffset;
   if (anchor == null || offset == null || !rule.isEnabled) return;
-
-  final scheduleType = ReminderScheduleType.values.firstWhere(
-    (t) => t.value == rule.scheduleType,
-    orElse: () => ReminderScheduleType.afterPrayer,
-  );
-
-  TimeOfDay? anchorTime;
-  if (scheduleType == ReminderScheduleType.beforeJamaah ||
-      scheduleType == ReminderScheduleType.afterJamaah ||
-      rule.scheduleType == 'before_jamaah' ||
-      rule.scheduleType == 'after_jamaah') {
-    anchorTime = _jamaahTimeForName(anchor, date, jamaahSettings);
-  } else if (scheduleType == ReminderScheduleType.beforePrayerEnd ||
-      rule.scheduleType == 'before_prayer_end') {
-    anchorTime = _prayerEndTimeForName(anchor, times, tomorrowTimes);
-  } else {
-    anchorTime = _prayerTimeForName(anchor, times);
-  }
-
-  if (anchorTime == null) return;
-
-  final minutesDelta = switch (scheduleType) {
-    ReminderScheduleType.beforePrayer => -offset,
-    ReminderScheduleType.beforePrayerStart => -offset,
-    ReminderScheduleType.beforePrayerEnd => -offset,
-    ReminderScheduleType.beforeJamaah => -offset,
-    ReminderScheduleType.afterPrayer => offset,
-    ReminderScheduleType.afterPrayerStart => offset,
-    ReminderScheduleType.afterJamaah => offset,
-    _ => offset, // Fallback
-  };
-
-  final notifyTime = _tzDateTimeForDay(
+  final notifyTime = _resolveRuleNotifyTime(
+    rule,
+    times,
+    tomorrowTimes,
+    jamaahSettings,
     date,
-    anchorTime.hour,
-    anchorTime.minute,
-    offsetMinutes: minutesDelta,
   );
+  if (notifyTime == null) return;
   if (!notifyTime.isAfter(tz.TZDateTime.now(tz.local))) return;
 
   final hasExact = await _checkExactAlarmPermission(scheduler._plugin);

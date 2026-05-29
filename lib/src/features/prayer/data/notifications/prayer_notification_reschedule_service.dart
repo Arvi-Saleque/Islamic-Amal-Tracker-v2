@@ -168,6 +168,119 @@ extension PrayerNotificationSchedulerRescheduleExtension
       }
     }
   }
+
+  Future<List<PrayerRelativeReminderOccurrence>>
+  debugNextPrayerRelativeOccurrences(
+    ReminderRule rule,
+    PrayerTimeSettings settings, {
+    int daysAhead = prayerRelativeScheduleWindowDays,
+  }) async {
+    if (!settings.hasLocation) {
+      return const <PrayerRelativeReminderOccurrence>[];
+    }
+    await _ensureInitialized();
+
+    final jamaahRepo = JamaahSettingsRepository(database: _database);
+    final jamaahSettings = await jamaahRepo.getJamaahSettings();
+    final today = _dateOnly(DateTime.now());
+    final occurrences = <PrayerRelativeReminderOccurrence>[];
+
+    for (var i = 0; i < daysAhead; i++) {
+      final date = today.add(Duration(days: i));
+      try {
+        final times = await _service.fetchPrayerTimes(
+          date: date,
+          settings: settings,
+        );
+
+        DailyPrayerTimes? tomorrowTimes;
+        try {
+          tomorrowTimes = await _service.fetchPrayerTimes(
+            date: date.add(const Duration(days: 1)),
+            settings: settings,
+          );
+        } catch (_) {}
+
+        final scheduledAt = _resolveRuleNotifyTime(
+          rule,
+          times,
+          tomorrowTimes,
+          jamaahSettings,
+          date,
+        );
+        if (scheduledAt == null || !scheduledAt.isAfter(DateTime.now())) {
+          continue;
+        }
+        final dateStr = prayerNotifDateStr(date);
+        occurrences.add(
+          PrayerRelativeReminderOccurrence(
+            date: date,
+            scheduledAt: scheduledAt,
+            dateStr: dateStr,
+            nativeRuleId: '${rule.id}_$dateStr',
+            localNotificationId: prayerRelativeRuleNotificationId(
+              rule.id,
+              dateStr,
+            ),
+          ),
+        );
+      } catch (_) {
+        // Best-effort diagnostics; failed days are omitted.
+      }
+    }
+
+    return occurrences;
+  }
+}
+
+tz.TZDateTime? _resolveRuleNotifyTime(
+  ReminderRule rule,
+  DailyPrayerTimes times,
+  DailyPrayerTimes? tomorrowTimes,
+  JamaahSettings jamaahSettings,
+  DateTime date,
+) {
+  final anchor = rule.prayerName ?? rule.anchorPrayer;
+  final offset = rule.offsetMinutes ?? rule.anchorOffset;
+  if (anchor == null || offset == null || !rule.isEnabled) return null;
+
+  final scheduleType = ReminderScheduleType.values.firstWhere(
+    (t) => t.value == rule.scheduleType,
+    orElse: () => ReminderScheduleType.afterPrayer,
+  );
+
+  TimeOfDay? anchorTime;
+  if (scheduleType == ReminderScheduleType.beforeJamaah ||
+      scheduleType == ReminderScheduleType.afterJamaah ||
+      rule.scheduleType == 'before_jamaah' ||
+      rule.scheduleType == 'after_jamaah') {
+    anchorTime = _jamaahTimeForName(anchor, date, jamaahSettings);
+  } else if (scheduleType == ReminderScheduleType.beforePrayerEnd ||
+      rule.scheduleType == 'before_prayer_end') {
+    anchorTime = _prayerEndTimeForName(anchor, times, tomorrowTimes);
+  } else {
+    anchorTime = _prayerTimeForName(anchor, times);
+  }
+
+  if (anchorTime == null) return null;
+
+  final minutesDelta = switch (scheduleType) {
+    ReminderScheduleType.beforePrayer => -offset,
+    ReminderScheduleType.beforePrayerStart => -offset,
+    ReminderScheduleType.beforePrayerEnd => -offset,
+    ReminderScheduleType.beforeJamaah => -offset,
+    ReminderScheduleType.afterPrayer => offset,
+    ReminderScheduleType.afterPrayerStart => offset,
+    ReminderScheduleType.afterJamaah => offset,
+    _ => offset,
+  };
+
+  return _tzDateTimeForDay(
+    date,
+    anchorTime.hour,
+    anchorTime.minute,
+    offsetMinutes: minutesDelta,
+  );
 }
 
 Future<DateTime?> _getLastWindowDay(AppDatabase database) async {

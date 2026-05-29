@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -99,6 +100,21 @@ class MainActivity : FlutterActivity() {
                     prefs.edit().putString("pending_actions", "").apply()
                     result.success(pendingStr)
                 }
+                "peekPendingNativeActions" -> {
+                    if (isDebuggableBuild()) {
+                        val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
+                        result.success(prefs.getString("pending_actions", "") ?: "")
+                    } else {
+                        result.notImplemented()
+                    }
+                }
+                "getNativeAlarmDiagnostics" -> {
+                    if (isDebuggableBuild()) {
+                        result.success(NativeAlarmScheduler.getAlarmDiagnostics(this))
+                    } else {
+                        result.notImplemented()
+                    }
+                }
                 "canUseFullScreenIntent" -> {
                     result.success(canUseFullScreenIntent())
                 }
@@ -143,6 +159,10 @@ class MainActivity : FlutterActivity() {
         if (activeRuleId.isNotEmpty() && AlarmForegroundService.isRinging) {
             channel?.invokeMethod("alarmTriggered", activeRuleId)
         }
+    }
+
+    private fun isDebuggableBuild(): Boolean {
+        return (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
