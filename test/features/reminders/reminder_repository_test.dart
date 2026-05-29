@@ -110,7 +110,6 @@ void main() {
   test(
     'saving a target with legacy duplicate rules leaves one active rule',
     () async {
-      await _dropReminderTargetUniqueConstraint(database);
       final category = (await trackerRepository.getCategories(
         TrackerSection.dailyAmal,
       )).first;
@@ -179,7 +178,6 @@ void main() {
   test(
     'disabling a target with legacy duplicate rules disables all active rules',
     () async {
-      await _dropReminderTargetUniqueConstraint(database);
       final category = (await trackerRepository.getCategories(
         TrackerSection.dailyAmal,
       )).first;
@@ -229,7 +227,6 @@ void main() {
   );
 
   test('duplicate repair keeps the newest active rule', () async {
-    await _dropReminderTargetUniqueConstraint(database);
     final now = DateTime.now();
 
     for (var i = 0; i < 3; i++) {
@@ -319,26 +316,4 @@ void main() {
       throwsArgumentError,
     );
   });
-}
-
-Future<void> _dropReminderTargetUniqueConstraint(AppDatabase database) async {
-  final row = await database
-      .customSelect(
-        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'reminder_rules'",
-      )
-      .getSingle();
-  final createSql = row.data['sql'] as String;
-  final legacyCreateSql = createSql.replaceAll(
-    RegExp(r',\s*UNIQUE\s*\(\s*target_type\s*,\s*target_id\s*\)'),
-    '',
-  );
-
-  await database.customStatement(
-    'ALTER TABLE reminder_rules RENAME TO old_reminder_rules',
-  );
-  await database.customStatement(legacyCreateSql);
-  await database.customStatement(
-    'INSERT INTO reminder_rules SELECT * FROM old_reminder_rules',
-  );
-  await database.customStatement('DROP TABLE old_reminder_rules');
 }

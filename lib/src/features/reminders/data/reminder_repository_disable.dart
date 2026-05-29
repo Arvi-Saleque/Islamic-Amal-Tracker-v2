@@ -6,6 +6,10 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     required String targetId,
   }) async {
     final now = DateTime.now();
+    final key = ReminderTargetKey.local(
+      targetType: targetType,
+      targetId: targetId,
+    );
     final existingRules = await getRulesForTarget(
       targetType: targetType,
       targetId: targetId,
@@ -18,9 +22,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
         }
         await (_database.update(_database.reminderRules)..where(
               (rule) =>
-                  rule.targetType.equals(targetType.value) &
-                  rule.targetId.equals(targetId) &
-                  rule.deletedAt.isNull(),
+                  rule.matchesReminderTargetKey(key) & rule.deletedAt.isNull(),
             ))
             .write(
               ReminderRulesCompanion(

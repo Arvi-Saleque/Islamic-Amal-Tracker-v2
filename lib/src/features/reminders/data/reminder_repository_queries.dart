@@ -5,12 +5,12 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) {
+    final key = ReminderTargetKey.local(
+      targetType: targetType,
+      targetId: targetId,
+    );
     final query = _database.select(_database.reminderRules)
-      ..where(
-        (rule) =>
-            rule.targetType.equals(targetType.value) &
-            rule.targetId.equals(targetId),
-      )
+      ..where((rule) => rule.matchesReminderTargetKey(key))
       ..orderBy([
         (rule) => OrderingTerm.desc(rule.isEnabled),
         (rule) => OrderingTerm.desc(rule.updatedAt),
@@ -32,7 +32,9 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     final query = _database.select(_database.reminderRules)
       ..where(
         (rule) =>
-            rule.targetType.equals(targetType.value) &
+            rule.targetType.equals(
+              ReminderTargetKey.localTargetType(targetType).targetType,
+            ) &
             rule.targetId.isIn(targetIds),
       );
 
@@ -70,12 +72,12 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) {
+    final key = ReminderTargetKey.local(
+      targetType: targetType,
+      targetId: targetId,
+    );
     final query = _database.select(_database.reminderRules)
-      ..where(
-        (rule) =>
-            rule.targetType.equals(targetType.value) &
-            rule.targetId.equals(targetId),
-      )
+      ..where((rule) => rule.matchesReminderTargetKey(key))
       ..orderBy([
         (rule) => OrderingTerm.desc(rule.isEnabled),
         (rule) => OrderingTerm.desc(rule.updatedAt),
@@ -90,12 +92,12 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) {
+    final key = ReminderTargetKey.local(
+      targetType: targetType,
+      targetId: targetId,
+    );
     final query = _database.select(_database.reminderRules)
-      ..where(
-        (rule) =>
-            rule.targetType.equals(targetType.value) &
-            rule.targetId.equals(targetId),
-      )
+      ..where((rule) => rule.matchesReminderTargetKey(key))
       ..orderBy([
         (rule) => OrderingTerm.desc(rule.isEnabled),
         (rule) => OrderingTerm.desc(rule.updatedAt),
@@ -109,11 +111,14 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) {
+    final key = ReminderTargetKey.local(
+      targetType: targetType,
+      targetId: targetId,
+    );
     final query = _database.select(_database.reminderRules)
       ..where(
         (rule) =>
-            rule.targetType.equals(targetType.value) &
-            rule.targetId.equals(targetId) &
+            rule.matchesReminderTargetKey(key) &
             rule.isEnabled.equals(true) &
             rule.deletedAt.isNull(),
       )

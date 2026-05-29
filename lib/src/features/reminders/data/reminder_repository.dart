@@ -14,6 +14,7 @@ part 'reminder_repository_save_fixed_time.dart';
 part 'reminder_repository_save_prayer_relative.dart';
 part 'reminder_repository_disable.dart';
 part 'reminder_repository_tracker_flags.dart';
+part 'reminder_repository_target_key.dart';
 
 final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
   return ReminderRepository(

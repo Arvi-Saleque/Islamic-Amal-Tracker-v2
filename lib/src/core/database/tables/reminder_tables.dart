@@ -48,9 +48,6 @@ class ReminderRules extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
-
-  @override
-  List<String> get customConstraints => ['UNIQUE(target_type, target_id)'];
 }
 
 class ReminderCategories extends Table {

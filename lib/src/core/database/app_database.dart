@@ -121,7 +121,11 @@ class AppDatabase extends _$AppDatabase {
             prayer_name = anchor_prayer,
             offset_minutes = anchor_offset,
             repeat_days = days_of_week,
-            fixed_time_minutes = CASE WHEN hour IS NOT NULL AND minute IS NOT NULL THEN (hour * 60) + minute ELSE NULL END,
+            fixed_time_minutes = CASE
+              WHEN hour IS NOT NULL AND minute IS NOT NULL
+              THEN (hour * 60) + minute
+              ELSE NULL
+            END,
             schedule_type = CASE
               WHEN schedule_type = 'before_prayer' THEN 'before_prayer_start'
               WHEN schedule_type = 'after_prayer' THEN 'after_prayer_start'
