@@ -4215,4 +4215,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderReliabilityTestCancelFailed =>
       'Unable to cancel the test alarm.';
+
+  @override
+  String get remindersHeaderTitle => 'Reminders';
+
+  @override
+  String get remindersHeaderSubtitle =>
+      'Set gentle notifications or strong alarms for prayer, amal, dhikr, and daily routines.';
+
+  @override
+  String get remindersQuickCreateTitle => 'Quick Create';
+
+  @override
+  String get remindersPrayerReminderTitle => 'Prayer Reminder';
+
+  @override
+  String get remindersPrayerReminderSubtitle =>
+      'Follow prayer times automatically.';
+
+  @override
+  String get remindersDailyReminderTitle => 'Daily Reminder';
+
+  @override
+  String get remindersDailyReminderSubtitle => 'Set a fixed time every day.';
+
+  @override
+  String get remindersWeeklyReminderTitle => 'Weekly Reminder';
+
+  @override
+  String get remindersWeeklyReminderSubtitle => 'Repeat on selected weekdays.';
+
+  @override
+  String get remindersUpcomingTitle => 'Upcoming Reminders';
+
+  @override
+  String get remindersNoUpcomingTitle =>
+      'No upcoming reminders yet. Create your first reminder to stay consistent.';
+
+  @override
+  String get remindersPrayerGroupTitle => 'Prayer Reminders';
+
+  @override
+  String get remindersDailyGroupTitle => 'Daily Reminders';
+
+  @override
+  String get remindersWeeklyGroupTitle => 'Weekly Reminders';
+
+  @override
+  String get remindersOtherGroupTitle => 'Other Reminders';
+
+  @override
+  String get reminderDeliverySilentTitle => 'Silent';
+
+  @override
+  String get reminderDeliverySilentDescription =>
+      'Notification only, no sound.';
+
+  @override
+  String get reminderDeliveryGentleTitle => 'Gentle';
+
+  @override
+  String get reminderDeliveryGentleDescription => 'Soft notification sound.';
+
+  @override
+  String get reminderDeliveryStrongTitle => 'Strong Alarm';
+
+  @override
+  String get reminderDeliveryStrongDescription =>
+      'Rings with vibration and alarm screen.';
+
+  @override
+  String get reminderStrongReliabilityWarning =>
+      'Some settings need attention for reliable strong alarms.';
+
+  @override
+  String get reminderReviewReliability => 'Review';
+
+  @override
+  String get reminderPreviewTitle => 'Preview';
+
+  @override
+  String get reminderCreateTitle => 'New Reminder';
+
+  @override
+  String get reminderEditTitle => 'Edit Reminder';
+
+  @override
+  String get reminderCreateButton => 'Create Reminder';
+
+  @override
+  String get reminderSaveChangesButton => 'Save Changes';
+
+  @override
+  String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'Recommended settings need attention';
 }

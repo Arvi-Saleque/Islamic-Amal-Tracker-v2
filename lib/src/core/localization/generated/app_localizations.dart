@@ -7517,6 +7517,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to cancel the test alarm.'**
   String get reminderReliabilityTestCancelFailed;
+
+  /// No description provided for @remindersHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersHeaderTitle;
+
+  /// No description provided for @remindersHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set gentle notifications or strong alarms for prayer, amal, dhikr, and daily routines.'**
+  String get remindersHeaderSubtitle;
+
+  /// No description provided for @remindersQuickCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Create'**
+  String get remindersQuickCreateTitle;
+
+  /// No description provided for @remindersPrayerReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Reminder'**
+  String get remindersPrayerReminderTitle;
+
+  /// No description provided for @remindersPrayerReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow prayer times automatically.'**
+  String get remindersPrayerReminderSubtitle;
+
+  /// No description provided for @remindersDailyReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reminder'**
+  String get remindersDailyReminderTitle;
+
+  /// No description provided for @remindersDailyReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a fixed time every day.'**
+  String get remindersDailyReminderSubtitle;
+
+  /// No description provided for @remindersWeeklyReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Reminder'**
+  String get remindersWeeklyReminderTitle;
+
+  /// No description provided for @remindersWeeklyReminderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat on selected weekdays.'**
+  String get remindersWeeklyReminderSubtitle;
+
+  /// No description provided for @remindersUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Reminders'**
+  String get remindersUpcomingTitle;
+
+  /// No description provided for @remindersNoUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming reminders yet. Create your first reminder to stay consistent.'**
+  String get remindersNoUpcomingTitle;
+
+  /// No description provided for @remindersPrayerGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Reminders'**
+  String get remindersPrayerGroupTitle;
+
+  /// No description provided for @remindersDailyGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reminders'**
+  String get remindersDailyGroupTitle;
+
+  /// No description provided for @remindersWeeklyGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Reminders'**
+  String get remindersWeeklyGroupTitle;
+
+  /// No description provided for @remindersOtherGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Other Reminders'**
+  String get remindersOtherGroupTitle;
+
+  /// No description provided for @reminderDeliverySilentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get reminderDeliverySilentTitle;
+
+  /// No description provided for @reminderDeliverySilentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification only, no sound.'**
+  String get reminderDeliverySilentDescription;
+
+  /// No description provided for @reminderDeliveryGentleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get reminderDeliveryGentleTitle;
+
+  /// No description provided for @reminderDeliveryGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft notification sound.'**
+  String get reminderDeliveryGentleDescription;
+
+  /// No description provided for @reminderDeliveryStrongTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm'**
+  String get reminderDeliveryStrongTitle;
+
+  /// No description provided for @reminderDeliveryStrongDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings with vibration and alarm screen.'**
+  String get reminderDeliveryStrongDescription;
+
+  /// No description provided for @reminderStrongReliabilityWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Some settings need attention for reliable strong alarms.'**
+  String get reminderStrongReliabilityWarning;
+
+  /// No description provided for @reminderReviewReliability.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reminderReviewReliability;
+
+  /// No description provided for @reminderPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get reminderPreviewTitle;
+
+  /// No description provided for @reminderCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Reminder'**
+  String get reminderCreateTitle;
+
+  /// No description provided for @reminderEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Reminder'**
+  String get reminderEditTitle;
+
+  /// No description provided for @reminderCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Reminder'**
+  String get reminderCreateButton;
+
+  /// No description provided for @reminderSaveChangesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get reminderSaveChangesButton;
+
+  /// No description provided for @r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended settings need attention'**
+  String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8;
 }
 
 class _AppLocalizationsDelegate

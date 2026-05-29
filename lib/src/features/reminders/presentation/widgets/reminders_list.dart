@@ -219,19 +219,6 @@ class _ReminderSection extends StatelessWidget {
   }
 }
 
-String shortWeekdayLabel(BuildContext context, int weekday) {
-  final l10n = AppLocalizations.of(context);
-  return switch (weekday) {
-    DateTime.monday => l10n.shortMon,
-    DateTime.tuesday => l10n.shortTue,
-    DateTime.wednesday => l10n.shortWed,
-    DateTime.thursday => l10n.shortThu,
-    DateTime.friday => l10n.shortFri,
-    DateTime.saturday => l10n.shortSat,
-    DateTime.sunday => l10n.shortSun,
-    _ => '',
-  };
-}
 
 String getLocalizedCategoryName(BuildContext context, String name) {
   final l10n = AppLocalizations.of(context);

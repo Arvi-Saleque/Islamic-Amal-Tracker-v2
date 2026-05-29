@@ -4183,4 +4183,100 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderReliabilityTestCancelFailed =>
       'টেস্ট অ্যালার্ম বাতিল করা যায়নি।';
+
+  @override
+  String get remindersHeaderTitle => 'রিমাইন্ডার';
+
+  @override
+  String get remindersHeaderSubtitle =>
+      'নামাজ, আমল, জিকির এবং দৈনন্দিন রুটিনের জন্য মৃদু নোটিফিকেশন বা তীব্র অ্যালার্ম সেট করুন।';
+
+  @override
+  String get remindersQuickCreateTitle => 'দ্রুত তৈরি';
+
+  @override
+  String get remindersPrayerReminderTitle => 'নামাজের রিমাইন্ডার';
+
+  @override
+  String get remindersPrayerReminderSubtitle =>
+      'নামাজের সময় অনুযায়ী স্বয়ংক্রিয় রিমাইন্ডার।';
+
+  @override
+  String get remindersDailyReminderTitle => 'দৈনিক রিমাইন্ডার';
+
+  @override
+  String get remindersDailyReminderSubtitle =>
+      'প্রতিদিন একটি নির্দিষ্ট সময় সেট করুন।';
+
+  @override
+  String get remindersWeeklyReminderTitle => 'সাপ্তাহিক রিমাইন্ডার';
+
+  @override
+  String get remindersWeeklyReminderSubtitle =>
+      'সপ্তাহের নির্দিষ্ট দিনগুলোতে পুনরাবৃত্তি করুন।';
+
+  @override
+  String get remindersUpcomingTitle => 'আসন্ন রিমাইন্ডারসমূহ';
+
+  @override
+  String get remindersNoUpcomingTitle =>
+      'কোনো আসন্ন রিমাইন্ডার নেই। অভ্যাসে নিয়মিত হতে আপনার প্রথম রিমাইন্ডারটি তৈরি করুন।';
+
+  @override
+  String get remindersPrayerGroupTitle => 'নামাজের রিমাইন্ডার';
+
+  @override
+  String get remindersDailyGroupTitle => 'দৈনিক রিমাইন্ডার';
+
+  @override
+  String get remindersWeeklyGroupTitle => 'সাপ্তাহিক রিমাইন্ডার';
+
+  @override
+  String get remindersOtherGroupTitle => 'অন্যান্য রিমাইন্ডার';
+
+  @override
+  String get reminderDeliverySilentTitle => 'নীরব';
+
+  @override
+  String get reminderDeliverySilentDescription =>
+      'শুধুমাত্র নোটিফিকেশন, কোনো শব্দ নেই।';
+
+  @override
+  String get reminderDeliveryGentleTitle => 'মৃদু';
+
+  @override
+  String get reminderDeliveryGentleDescription => 'মৃদু নোটিফিকেশন শব্দ।';
+
+  @override
+  String get reminderDeliveryStrongTitle => 'তীব্র অ্যালার্ম';
+
+  @override
+  String get reminderDeliveryStrongDescription =>
+      'ভাইব্রেশন ও অ্যালার্ম স্ক্রিন সহ বাজবে।';
+
+  @override
+  String get reminderStrongReliabilityWarning =>
+      'নির্ভরযোগ্য তীব্র অ্যালার্মের জন্য কিছু সেটিংসে নজর দেওয়া প্রয়োজন।';
+
+  @override
+  String get reminderReviewReliability => 'পর্যালোচনা';
+
+  @override
+  String get reminderPreviewTitle => 'প্রিভিউ';
+
+  @override
+  String get reminderCreateTitle => 'নতুন রিমাইন্ডার';
+
+  @override
+  String get reminderEditTitle => 'রিমাইন্ডার এডিট';
+
+  @override
+  String get reminderCreateButton => 'রিমাইন্ডার তৈরি করুন';
+
+  @override
+  String get reminderSaveChangesButton => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'সুপারিশকৃত সেটিংসে নজর দেওয়া দরকার';
 }

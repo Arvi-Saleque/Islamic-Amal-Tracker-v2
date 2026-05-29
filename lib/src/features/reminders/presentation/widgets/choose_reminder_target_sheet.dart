@@ -20,11 +20,15 @@ class ChooseReminderTargetSheet extends ConsumerStatefulWidget {
   const ChooseReminderTargetSheet({
     this.initialType,
     this.initialSearchQuery,
+    this.initialScheduleType,
+    this.initialWeekdays,
     super.key,
   });
 
   final ReminderTargetType? initialType;
   final String? initialSearchQuery;
+  final String? initialScheduleType;
+  final List<int>? initialWeekdays;
 
   @override
   ConsumerState<ChooseReminderTargetSheet> createState() =>
@@ -763,6 +767,8 @@ class _ChooseReminderTargetSheetState
             title: title,
             accentColor: accent,
             icon: icon,
+            initialScheduleType: widget.initialScheduleType,
+            initialWeekdays: widget.initialWeekdays,
           ),
         );
       },

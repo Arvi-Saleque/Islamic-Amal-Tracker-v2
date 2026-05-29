@@ -6,6 +6,8 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/reminder_presets.dart';
 import '../../data/reminder_repository.dart';
 import '../controllers/reminder_form_controller.dart';
+import '../models/reminder_form_state.dart';
+import '../models/reminder_mode.dart';
 
 String formatPresetScheduleSummary(
   BuildContext context, {
@@ -199,6 +201,22 @@ bool isCustomOrPersonalReminder(ReminderRule rule) {
   return rule.targetType == ReminderTargetType.custom.value;
 }
 
+bool isWeeklyReminder(ReminderRule rule) {
+  final st = rule.scheduleType;
+  final isFixed = st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
+  if (!isFixed) return false;
+  final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+  return days.isNotEmpty && days.length < 7;
+}
+
+bool isDailyReminder(ReminderRule rule) {
+  final st = rule.scheduleType;
+  final isFixed = st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
+  if (!isFixed) return false;
+  final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+  return days.isEmpty || days.length == 7;
+}
+
 String getLocalizedCoreReminderTitle(
   BuildContext context,
   String? titleKey,
@@ -271,4 +289,47 @@ String getLocalizedReminderSubtitle(
     'streakProtectionPresetSubtitle' => l10n.streakProtectionPresetSubtitle,
     _ => fallbackSubtitle,
   };
+}
+
+String shortWeekdayLabel(BuildContext context, int weekday) {
+  final l10n = AppLocalizations.of(context);
+  return switch (weekday) {
+    DateTime.monday => l10n.shortMon,
+    DateTime.tuesday => l10n.shortTue,
+    DateTime.wednesday => l10n.shortWed,
+    DateTime.thursday => l10n.shortThu,
+    DateTime.friday => l10n.shortFri,
+    DateTime.saturday => l10n.shortSat,
+    DateTime.sunday => l10n.shortSun,
+    _ => '',
+  };
+}
+
+String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
+  final l10n = AppLocalizations.of(context);
+  if (form.mode != ReminderMode.fixedTime) {
+    final prayer = reminderPrayerChipLabel(context, form.anchorPrayer);
+    final isBefore = form.mode == ReminderMode.beforePrayerStart ||
+        form.mode == ReminderMode.beforePrayerEnd ||
+        form.mode == ReminderMode.beforeJamaah;
+    final scheduleLabel = switch (form.mode) {
+      ReminderMode.beforePrayerStart => l10n.beforeStartLabel,
+      ReminderMode.afterPrayerStart => l10n.afterStartLabel,
+      ReminderMode.beforePrayerEnd => l10n.beforeEndLabel,
+      ReminderMode.beforeJamaah => l10n.beforeJamaahLabel,
+      ReminderMode.afterJamaah => l10n.afterJamaahLabel,
+      _ => isBefore ? l10n.beforeWord : l10n.afterWord,
+    };
+    return isBefore
+        ? l10n.minutesBeforeLabel(form.offsetMinutes.toString(), scheduleLabel, prayer)
+        : l10n.minutesAfterLabel(form.offsetMinutes.toString(), scheduleLabel, prayer);
+  } else {
+    final time = form.selectedTime.format(context);
+    final days = form.selectedDays.toList(growable: false);
+    if (days.isEmpty || days.length == 7) {
+      return '$time • ${l10n.everyDay}';
+    }
+    final repeatStr = days.map((day) => reminderWeekdayLabel(context, day)).join(', ');
+    return '$time • $repeatStr';
+  }
 }
