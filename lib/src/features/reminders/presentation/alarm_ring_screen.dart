@@ -10,6 +10,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/reminder_notification_service.dart';
+import '../data/reminder_rule_id_utils.dart';
 import 'providers/reminders_providers.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 
@@ -93,14 +94,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   void _handleRulesChanged(AsyncValue<List<ReminderRule>> rulesAsync) {
     final rules = rulesAsync.asData?.value ?? const <ReminderRule>[];
-    var baseRuleId = widget.ruleId;
-    if (widget.ruleId.contains('_')) {
-      final parts = widget.ruleId.split('_');
-      final lastPart = parts.last;
-      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
-        baseRuleId = parts.sublist(0, parts.length - 1).join('_');
-      }
-    }
+    final baseRuleId = baseReminderRuleId(widget.ruleId);
 
     ReminderRule? rule;
     for (final r in rules) {
@@ -181,6 +175,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       final service = ref.read(reminderNotificationServiceProvider);
       await service.dismissReminder(rule);
     }
+    ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
   }
 
@@ -190,6 +185,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       final service = ref.read(reminderNotificationServiceProvider);
       await service.snoozeReminder(rule);
     }
+    ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
   }
 
@@ -201,14 +197,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
     final rulesAsync = ref.watch(allRemindersProvider);
     final rules = rulesAsync.value ?? [];
 
-    var baseRuleId = widget.ruleId;
-    if (widget.ruleId.contains('_')) {
-      final parts = widget.ruleId.split('_');
-      final lastPart = parts.last;
-      if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
-        baseRuleId = parts.sublist(0, parts.length - 1).join('_');
-      }
-    }
+    final baseRuleId = baseReminderRuleId(widget.ruleId);
 
     ReminderRule? rule;
     for (final r in rules) {

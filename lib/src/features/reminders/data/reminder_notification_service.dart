@@ -20,6 +20,7 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import 'reminder_repository.dart';
+import 'reminder_rule_id_utils.dart';
 
 final reminderNotificationServiceProvider =
     Provider<ReminderNotificationService>((ref) {
@@ -116,6 +117,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   static final ValueNotifier<String?> activeAlarmRuleIdNotifier =
       ValueNotifier<String?>(null);
+  static final ValueNotifier<String?> activeNativeAlarmIdNotifier =
+      ValueNotifier<String?>(null);
 
   static const String channelSoft = 'iam_soft_reminders_v4';
   static const String channelGentle = 'iam_gentle_beep_v4';
@@ -132,17 +135,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       if (call.method == 'alarmTriggered') {
         final activeId = call.arguments as String?;
         if (activeId != null && activeId.isNotEmpty) {
-          var baseRuleId = activeId;
-          if (activeId.contains('_')) {
-            final parts = activeId.split('_');
-            final lastPart = parts.last;
-            if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
-              baseRuleId = parts.sublist(0, parts.length - 1).join('_');
-            }
-          }
-          activeAlarmRuleIdNotifier.value = baseRuleId;
+          activeNativeAlarmIdNotifier.value = activeId;
+          activeAlarmRuleIdNotifier.value = baseReminderRuleId(activeId);
         }
       } else if (call.method == 'alarmStopped') {
+        activeNativeAlarmIdNotifier.value = null;
         activeAlarmRuleIdNotifier.value = null;
       }
     });
@@ -284,20 +281,19 @@ class ReminderNotificationService with WidgetsBindingObserver {
           'getActiveAlarmRuleId',
         );
         if (activeId != null && activeId.isNotEmpty) {
-          var baseRuleId = activeId;
-          if (activeId.contains('_')) {
-            final parts = activeId.split('_');
-            final lastPart = parts.last;
-            if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(lastPart)) {
-              baseRuleId = parts.sublist(0, parts.length - 1).join('_');
-            }
-          }
-          activeAlarmRuleIdNotifier.value = baseRuleId;
+          activeNativeAlarmIdNotifier.value = activeId;
+          activeAlarmRuleIdNotifier.value = baseReminderRuleId(activeId);
+        } else {
+          activeNativeAlarmIdNotifier.value = null;
+          activeAlarmRuleIdNotifier.value = null;
         }
       } else {
+        activeNativeAlarmIdNotifier.value = null;
         activeAlarmRuleIdNotifier.value = null;
       }
     } catch (e) {
+      activeNativeAlarmIdNotifier.value = null;
+      activeAlarmRuleIdNotifier.value = null;
       debugPrint('Error checking active native alarm: $e');
     }
   }
@@ -307,6 +303,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (request == null) return;
 
     if (request.isAlarmAction) {
+      activeNativeAlarmIdNotifier.value = null;
       activeAlarmRuleIdNotifier.value = null;
       if (_database == null) {
         await _deferNotificationAction(request);
@@ -318,7 +315,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final rule = await _ruleForId(request.ruleId);
     if (rule != null && rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      activeAlarmRuleIdNotifier.value = request.ruleId;
+      activeAlarmRuleIdNotifier.value = baseReminderRuleId(request.ruleId);
     }
   }
 
@@ -366,9 +363,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<ReminderRule?> _ruleForId(String ruleId) async {
     final db = _database;
     if (db == null) return null;
+    final baseRuleId = baseReminderRuleId(ruleId);
     return (db.select(
       db.reminderRules,
-    )..where((r) => r.id.equals(ruleId))).getSingleOrNull();
+    )..where((r) => r.id.equals(baseRuleId))).getSingleOrNull();
   }
 
   Future<bool> requestExactAlarmPermission() async {
@@ -867,7 +865,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           if (entry.isEmpty) continue;
           final parts = entry.split(':');
           if (parts.length == 2) {
-            final ruleId = parts[0];
+            final ruleId = baseReminderRuleId(parts[0]);
             final action = parts[1];
             final rule = await _ruleForId(ruleId);
             if (rule != null) {
@@ -1434,7 +1432,7 @@ class _NotificationActionRequest {
     final parts = payload.split(':');
     if (parts.length < 2 || parts[1].isEmpty) return null;
     return _NotificationActionRequest(
-      ruleId: parts[1],
+      ruleId: baseReminderRuleId(parts[1]),
       actionId: response.actionId ?? '',
       payload: payload,
       createdAt: DateTime.now(),
@@ -1454,7 +1452,7 @@ class _NotificationActionRequest {
       return null;
     }
     return _NotificationActionRequest(
-      ruleId: ruleId,
+      ruleId: baseReminderRuleId(ruleId),
       actionId: actionId,
       payload: payload,
       createdAt: createdAt,
