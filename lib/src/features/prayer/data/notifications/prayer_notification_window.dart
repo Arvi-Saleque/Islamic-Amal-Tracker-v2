@@ -1,6 +1,6 @@
 part of 'prayer_notification_scheduler.dart';
 
-const _kWindowDays = 7;
+const int prayerRelativeScheduleWindowDays = 7;
 
 Future<void> _scheduleWindow(
   PrayerNotificationScheduler scheduler, {
@@ -11,7 +11,7 @@ Future<void> _scheduleWindow(
   final jamaahRepo = JamaahSettingsRepository(database: scheduler._database);
   final jamaahSettings = await jamaahRepo.getJamaahSettings();
 
-  for (var i = 0; i < _kWindowDays; i++) {
+  for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
     final date = from.add(Duration(days: i));
     try {
       final times = await scheduler._service.fetchPrayerTimes(
@@ -49,7 +49,7 @@ Future<void> _cancelWindow(
   DateTime windowStart,
   List<ReminderRule> rules,
 ) async {
-  for (var i = 0; i < _kWindowDays; i++) {
+  for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
     final date = windowStart.add(Duration(days: i));
     final dateStr = prayerNotifDateStr(date);
 

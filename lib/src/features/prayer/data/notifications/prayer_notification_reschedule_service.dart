@@ -42,7 +42,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
   Future<void> scheduleRuleForDays(
     ReminderRule rule,
     PrayerTimeSettings settings, {
-    int daysAhead = 2,
+    int daysAhead = prayerRelativeScheduleWindowDays,
   }) async {
     if (!settings.hasLocation) return;
     await _ensureInitialized();
@@ -84,7 +84,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
   /// Cancel all rolling-window notifications for a specific rule.
   Future<void> cancelPrayerRelativeRuleForDays(
     ReminderRule rule, {
-    int daysAhead = 7,
+    int daysAhead = prayerRelativeScheduleWindowDays,
   }) async {
     await _ensureInitialized();
     final today = DateTime.now();
@@ -127,8 +127,8 @@ extension PrayerNotificationSchedulerRescheduleExtension
 
     if (affectedRules.isEmpty) return;
 
-    // 1. Cancel only these specific rules over the 7 days window
-    for (var i = 0; i < _kWindowDays; i++) {
+    // 1. Cancel only these specific rules over the rolling window.
+    for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
       final date = today.add(Duration(days: i));
       final dateStr = prayerNotifDateStr(date);
       for (final rule in affectedRules) {
@@ -136,8 +136,8 @@ extension PrayerNotificationSchedulerRescheduleExtension
       }
     }
 
-    // 2. Reschedule only these specific rules over the 7 days window
-    for (var i = 0; i < _kWindowDays; i++) {
+    // 2. Reschedule only these specific rules over the rolling window.
+    for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
       final date = today.add(Duration(days: i));
       try {
         final times = await _service.fetchPrayerTimes(
