@@ -42,6 +42,7 @@ final coreRemindersVerificationProvider = FutureProvider.autoDispose<void>((
 const _dismissActionId = 'dismiss';
 const _snoozeActionId = 'snooze';
 const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
+const int fixedStrongAlarmScheduleWindowOccurrences = 7;
 
 @pragma('vm:entry-point')
 void reminderNotificationBackgroundResponse(NotificationResponse response) {
@@ -675,49 +676,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (!rule.isEnabled) return;
     if (rule.scheduleType != ReminderScheduleType.fixedTime.value) return;
 
-    final hour =
-        rule.hour ??
-        (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! ~/ 60 : 0);
-    final minute =
-        rule.minute ??
-        (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! % 60 : 0);
-
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
 
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-      final List<DateTime> next7Dates = [];
-      var checkDate = DateTime(
-        DateTime.now().year,
-        DateTime.now().month,
-        DateTime.now().day,
-        hour,
-        minute,
-      );
+      final occurrences = _nextFixedReminderOccurrences(rule);
 
-      var found = 0;
-      while (found < 7) {
-        if (checkDate.isAfter(DateTime.now())) {
-          if (days.isEmpty || days.contains(checkDate.weekday)) {
-            next7Dates.add(checkDate);
-            found++;
-          }
-        }
-        checkDate = checkDate.add(const Duration(days: 1));
-      }
-
-      if (next7Dates.isNotEmpty) {
+      if (occurrences.isNotEmpty) {
         final resolved = await resolveTitleAndBody(rule);
         final l10n = await loadL10n();
         var allSuccess = true;
+        final scheduledNativeRuleIds = <String>[];
 
-        for (final date in next7Dates) {
+        for (final date in occurrences) {
+          final nativeRuleId = _fixedStrongAlarmNativeRuleId(rule, date);
           try {
             debugPrint(
               'Scheduling native alarm labels: dismiss=${l10n.dismissAction}, snooze=${l10n.snoozeAction}',
             );
             final res = await _nativeAlarmChannel
                 .invokeMethod<bool>('scheduleStrongAlarm', {
-                  'ruleId': '${rule.id}_${_prayerNotifDateStr(date)}',
+                  'ruleId': nativeRuleId,
                   'title': resolved.$1,
                   'body': resolved.$2,
                   'triggerAtMillis': date.millisecondsSinceEpoch,
@@ -728,6 +706,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
                 });
             if (res != true) {
               allSuccess = false;
+            } else {
+              scheduledNativeRuleIds.add(nativeRuleId);
             }
           } catch (e) {
             debugPrint(
@@ -741,11 +721,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
           return;
         }
 
+        for (final nativeRuleId in scheduledNativeRuleIds) {
+          try {
+            await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
+              'ruleId': nativeRuleId,
+            });
+          } catch (e) {
+            debugPrint(
+              'Native strong alarm cleanup failed for $nativeRuleId after partial schedule failure: $e',
+            );
+          }
+        }
+
         debugPrint(
           'Native scheduling failed for some occurrences. Falling back to local notifications.',
         );
       }
     }
+
+    final (hour, minute) = _fixedReminderTime(rule);
 
     if (days.isEmpty) {
       await _scheduleDaily(rule, hour, minute);
@@ -864,32 +858,41 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }
 
   Future<void> _cancelFixedTimeStrongAlarmInstances(ReminderRule rule) async {
+    for (final date in _nextFixedReminderOccurrences(rule)) {
+      final nativeRuleId = _fixedStrongAlarmNativeRuleId(rule, date);
+      try {
+        await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
+          'ruleId': nativeRuleId,
+        });
+      } catch (e) {
+        debugPrint(
+          'Native fixed-time strong alarm cancellation failed for $nativeRuleId: $e',
+        );
+      }
+    }
+  }
+
+  String _fixedStrongAlarmNativeRuleId(ReminderRule rule, DateTime date) {
+    return '${rule.id}_${_prayerNotifDateStr(date)}';
+  }
+
+  (int, int) _fixedReminderTime(ReminderRule rule) {
     final hour =
         rule.hour ??
         (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! ~/ 60 : 0);
     final minute =
         rule.minute ??
         (rule.fixedTimeMinutes != null ? rule.fixedTimeMinutes! % 60 : 0);
-    final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
-    for (final date in _nextFixedTimeStrongAlarmDates(hour, minute, days)) {
-      final dateStr = _prayerNotifDateStr(date);
-      try {
-        await _nativeAlarmChannel.invokeMethod('cancelStrongAlarm', {
-          'ruleId': '${rule.id}_$dateStr',
-        });
-      } catch (e) {
-        debugPrint(
-          'Native fixed-time strong alarm cancellation failed for ${rule.id} on $dateStr: $e',
-        );
-      }
-    }
+    return (hour, minute);
   }
 
-  Iterable<DateTime> _nextFixedTimeStrongAlarmDates(
-    int hour,
-    int minute,
-    List<int> days,
-  ) sync* {
+  List<DateTime> _nextFixedReminderOccurrences(
+    ReminderRule rule, {
+    int maxOccurrences = fixedStrongAlarmScheduleWindowOccurrences,
+  }) {
+    final (hour, minute) = _fixedReminderTime(rule);
+    final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+    final occurrences = <DateTime>[];
     var checkDate = DateTime(
       DateTime.now().year,
       DateTime.now().month,
@@ -898,16 +901,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
       minute,
     );
 
-    var found = 0;
-    while (found < 7) {
+    while (occurrences.length < maxOccurrences) {
       if (checkDate.isAfter(DateTime.now())) {
         if (days.isEmpty || days.contains(checkDate.weekday)) {
-          yield checkDate;
-          found++;
+          occurrences.add(checkDate);
         }
       }
       checkDate = checkDate.add(const Duration(days: 1));
     }
+    return occurrences;
   }
 
   Future<void> syncPendingNativeActions() async {
