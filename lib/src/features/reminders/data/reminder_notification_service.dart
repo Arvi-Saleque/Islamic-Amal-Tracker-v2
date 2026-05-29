@@ -915,26 +915,41 @@ class ReminderNotificationService with WidgetsBindingObserver {
       final String pending =
           await _nativeAlarmChannel.invokeMethod('getPendingActions') ?? '';
       if (pending.isNotEmpty) {
-        final entries = pending.split(';');
-        for (final entry in entries) {
-          if (entry.isEmpty) continue;
-          final parts = entry.split(':');
-          if (parts.length == 2) {
-            final ruleId = baseReminderRuleId(parts[0]);
-            final action = parts[1];
-            final rule = await _ruleForId(ruleId);
-            if (rule != null) {
-              if (action == 'DISMISS') {
-                await dismissReminder(rule);
-              } else if (action == 'SNOOZE') {
-                await snoozeReminder(rule);
-              }
-            }
+        final seen = <String>{};
+        for (final action in _NativePendingAction.parseMany(pending)) {
+          if (!seen.add(action.idempotencyKey)) continue;
+
+          if (action.executedByNative) {
+            _clearActiveAlarmIfMatches(action.nativeRuleId);
+            continue;
+          }
+
+          final rule = await _ruleForId(action.ruleId);
+          if (rule == null) continue;
+
+          if (action.action == _NativePendingActionType.dismiss) {
+            await dismissReminder(rule);
+          } else if (action.action == _NativePendingActionType.snooze) {
+            await snoozeReminder(rule);
           }
         }
       }
     } catch (e) {
       debugPrint('Error syncing native actions: $e');
+    }
+  }
+
+  void _clearActiveAlarmIfMatches(String nativeRuleId) {
+    final baseRuleId = baseReminderRuleId(nativeRuleId);
+    final activeNativeRuleId = activeNativeAlarmIdNotifier.value;
+    final activeBaseRuleId = activeAlarmRuleIdNotifier.value;
+
+    if (activeNativeRuleId == nativeRuleId ||
+        activeBaseRuleId == baseRuleId ||
+        (activeNativeRuleId != null &&
+            baseReminderRuleId(activeNativeRuleId) == baseRuleId)) {
+      activeNativeAlarmIdNotifier.value = null;
+      activeAlarmRuleIdNotifier.value = null;
     }
   }
 
@@ -1461,6 +1476,107 @@ int _notificationIdFor(String id) {
     return (value * 31 + unit) & 0x3fffffff;
   });
   return hash == 0 ? 1 : hash;
+}
+
+enum _NativePendingActionType { dismiss, snooze }
+
+class _NativePendingAction {
+  const _NativePendingAction({
+    required this.nativeRuleId,
+    required this.ruleId,
+    required this.action,
+    required this.executedByNative,
+    required this.snoozeMinutes,
+    required this.timestamp,
+  });
+
+  final String nativeRuleId;
+  final String ruleId;
+  final _NativePendingActionType action;
+  final bool executedByNative;
+  final int? snoozeMinutes;
+  final DateTime? timestamp;
+
+  String get idempotencyKey {
+    final timestampKey = timestamp?.millisecondsSinceEpoch.toString() ?? '';
+    return '$nativeRuleId:${action.name}:$timestampKey';
+  }
+
+  static List<_NativePendingAction> parseMany(String pending) {
+    return pending
+        .split(';')
+        .map((entry) => entry.trim())
+        .where((entry) => entry.isNotEmpty)
+        .map(_NativePendingAction.parse)
+        .whereType<_NativePendingAction>()
+        .toList(growable: false);
+  }
+
+  static _NativePendingAction? parse(String entry) {
+    if (entry.startsWith('{')) {
+      try {
+        final decoded = jsonDecode(entry);
+        if (decoded is Map<String, Object?>) {
+          return _NativePendingAction.fromJson(decoded);
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+    return _NativePendingAction.fromLegacyString(entry);
+  }
+
+  static _NativePendingAction? fromJson(Map<String, Object?> json) {
+    final nativeRuleId = json['ruleId'];
+    final baseRuleId = json['baseRuleId'];
+    final action = _parseAction(json['action']);
+    if (nativeRuleId is! String || nativeRuleId.isEmpty || action == null) {
+      return null;
+    }
+
+    final snoozeMinutes = json['snoozeMinutes'];
+    final timestampMillis = json['timestampMillis'];
+    return _NativePendingAction(
+      nativeRuleId: nativeRuleId,
+      ruleId: baseRuleId is String && baseRuleId.isNotEmpty
+          ? baseRuleId
+          : baseReminderRuleId(nativeRuleId),
+      action: action,
+      executedByNative: json['executedByNative'] == true,
+      snoozeMinutes: snoozeMinutes is num && snoozeMinutes > 0
+          ? snoozeMinutes.toInt()
+          : null,
+      timestamp: timestampMillis is num
+          ? DateTime.fromMillisecondsSinceEpoch(timestampMillis.toInt())
+          : null,
+    );
+  }
+
+  static _NativePendingAction? fromLegacyString(String entry) {
+    final parts = entry.split(':');
+    if (parts.length < 2 || parts[0].isEmpty) return null;
+    final action = _parseAction(parts[1]);
+    if (action == null) return null;
+
+    return _NativePendingAction(
+      nativeRuleId: parts[0],
+      ruleId: baseReminderRuleId(parts[0]),
+      action: action,
+      // Legacy entries came from Android's native action receiver, which
+      // already performed the action before handing it to Flutter.
+      executedByNative: true,
+      snoozeMinutes: null,
+      timestamp: null,
+    );
+  }
+
+  static _NativePendingActionType? _parseAction(Object? value) {
+    return switch ('$value'.toUpperCase()) {
+      'DISMISS' => _NativePendingActionType.dismiss,
+      'SNOOZE' => _NativePendingActionType.snooze,
+      _ => null,
+    };
+  }
 }
 
 class _NotificationActionRequest {

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import org.json.JSONObject
 
 class AlarmActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -22,9 +23,6 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val serviceIntent = Intent(context, AlarmForegroundService::class.java)
         context.stopService(serviceIntent)
 
-        // 2. Persist the action for Flutter to read
-        savePendingAction(context, ruleId, action)
-
         if (action == "SNOOZE") {
             val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId)
                 ?: fallbackSnoozeMinutes
@@ -38,16 +36,49 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 dismissLabel,
                 snoozeLabel
             )
+            savePendingAction(
+                context,
+                ruleId,
+                action,
+                executedByNative = true,
+                snoozeMinutes = snoozeMinutes
+            )
         } else if (action == "DISMISS") {
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
+            savePendingAction(
+                context,
+                ruleId,
+                action,
+                executedByNative = true
+            )
         }
     }
 
-    private fun savePendingAction(context: Context, ruleId: String, action: String) {
+    private fun savePendingAction(
+        context: Context,
+        ruleId: String,
+        action: String,
+        executedByNative: Boolean,
+        snoozeMinutes: Int? = null
+    ) {
         val prefs = context.getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
         val pendingStr = prefs.getString("pending_actions", "") ?: ""
-        val entry = "$ruleId:$action"
+        val entry = JSONObject().apply {
+            put("ruleId", ruleId)
+            put("baseRuleId", baseRuleId(ruleId))
+            put("action", action)
+            put("executedByNative", executedByNative)
+            put("timestampMillis", System.currentTimeMillis())
+            if (snoozeMinutes != null) {
+                put("snoozeMinutes", snoozeMinutes)
+            }
+        }.toString()
         val newPending = if (pendingStr.isEmpty()) entry else "$pendingStr;$entry"
         prefs.edit().putString("pending_actions", newPending).apply()
+    }
+
+    private fun baseRuleId(ruleId: String): String {
+        val match = Regex("^(.*)_\\d{4}-\\d{2}-\\d{2}$").find(ruleId)
+        return match?.groupValues?.getOrNull(1) ?: ruleId
     }
 }
