@@ -149,6 +149,11 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     required this.homeProgressAccentTrack,
     required this.homeContinueCardBackground,
     required this.homeChipBackground,
+    // Alarm screen tokens
+    required this.alarmOverlayBackground,
+    required this.alarmOverlayText,
+    required this.alarmCriticalAction,
+    required this.alarmSecondarySurface,
   });
 
   final double pagePadding;
@@ -212,6 +217,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
   final Color homeProgressAccentTrack;
   final Color homeContinueCardBackground;
   final Color homeChipBackground;
+
+  // Alarm screen tokens
+  final Color alarmOverlayBackground;
+  final Color alarmOverlayText;
+  final Color alarmCriticalAction;
+  final Color alarmSecondarySurface;
 
   Color get surfaceMuted => cardBackgroundSoft;
   Color get outlineSubtle => borderColor;
@@ -309,6 +320,10 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
     Color? homeProgressAccentTrack,
     Color? homeContinueCardBackground,
     Color? homeChipBackground,
+    Color? alarmOverlayBackground,
+    Color? alarmOverlayText,
+    Color? alarmCriticalAction,
+    Color? alarmSecondarySurface,
   }) {
     return AppThemeTokens(
       pagePadding: pagePadding ?? this.pagePadding,
@@ -370,6 +385,12 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       homeContinueCardBackground:
           homeContinueCardBackground ?? this.homeContinueCardBackground,
       homeChipBackground: homeChipBackground ?? this.homeChipBackground,
+      alarmOverlayBackground:
+          alarmOverlayBackground ?? this.alarmOverlayBackground,
+      alarmOverlayText: alarmOverlayText ?? this.alarmOverlayText,
+      alarmCriticalAction: alarmCriticalAction ?? this.alarmCriticalAction,
+      alarmSecondarySurface:
+          alarmSecondarySurface ?? this.alarmSecondarySurface,
     );
   }
 
@@ -472,6 +493,19 @@ class AppThemeTokens extends ThemeExtension<AppThemeTokens> {
       homeChipBackground: lerpColor(
         homeChipBackground,
         other.homeChipBackground,
+      ),
+      alarmOverlayBackground: lerpColor(
+        alarmOverlayBackground,
+        other.alarmOverlayBackground,
+      ),
+      alarmOverlayText: lerpColor(alarmOverlayText, other.alarmOverlayText),
+      alarmCriticalAction: lerpColor(
+        alarmCriticalAction,
+        other.alarmCriticalAction,
+      ),
+      alarmSecondarySurface: lerpColor(
+        alarmSecondarySurface,
+        other.alarmSecondarySurface,
       ),
     );
   }

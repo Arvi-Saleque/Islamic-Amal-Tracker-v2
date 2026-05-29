@@ -23,6 +23,18 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val serviceIntent = Intent(context, AlarmForegroundService::class.java)
         context.stopService(serviceIntent)
 
+        if (ruleId == "reminder_reliability_test_alarm") {
+            NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
+            savePendingAction(
+                context,
+                ruleId,
+                "DISMISS",
+                executedByNative = true,
+                isReliabilityTest = true
+            )
+            return
+        }
+
         if (action == "SNOOZE") {
             val snoozeMinutes = NativeAlarmScheduler.getSnoozeMinutes(context, ruleId)
                 ?: fallbackSnoozeMinutes
@@ -59,7 +71,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
         ruleId: String,
         action: String,
         executedByNative: Boolean,
-        snoozeMinutes: Int? = null
+        snoozeMinutes: Int? = null,
+        isReliabilityTest: Boolean = false
     ) {
         val prefs = context.getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
         val pendingStr = prefs.getString("pending_actions", "") ?: ""
@@ -71,6 +84,9 @@ class AlarmActionReceiver : BroadcastReceiver() {
             put("timestampMillis", System.currentTimeMillis())
             if (snoozeMinutes != null) {
                 put("snoozeMinutes", snoozeMinutes)
+            }
+            if (isReliabilityTest) {
+                put("isReliabilityTest", true)
             }
         }.toString()
         val newPending = if (pendingStr.isEmpty()) entry else "$pendingStr;$entry"

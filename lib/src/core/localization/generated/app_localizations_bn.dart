@@ -4279,4 +4279,38 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
       'সুপারিশকৃত সেটিংসে নজর দেওয়া দরকার';
+
+  @override
+  String get reminderTypeLockedTitle => 'টাইপ পরিবর্তন লক করা আছে';
+
+  @override
+  String get reminderTypeLockedMessage =>
+      'এডিট করার সময় রিমাইন্ডারের টাইপ পরিবর্তন করা যায় না। অন্য টাইপের জন্য নতুন রিমাইন্ডার তৈরি করুন।';
+
+  @override
+  String get reminderPrayerTimingTitle => 'নামাজের সময়';
+
+  @override
+  String get reminderOffsetMinutesTitle => 'অফসেট মিনিট';
+
+  @override
+  String reminderSnoozeMinutes(int minutes) {
+    return '$minutes মিনিট স্নুজ';
+  }
+
+  @override
+  String get reminderSnoozeDurationTitle => 'স্নুজ করার সময়কাল';
+
+  @override
+  String get reminderAlarmFallbackTitle => 'রিমাইন্ডার';
+
+  @override
+  String get reminderAlarmFallbackMessage =>
+      'এই অ্যালার্মটি বাজছে, কিন্তু এর রিমাইন্ডার বিশদ উপলব্ধ নেই।';
+
+  @override
+  String get reminderAlarmDismiss => 'অ্যালার্ম বন্ধ করুন';
+
+  @override
+  String get reminderAlarmSnooze => 'অ্যালার্ম স্নুজ করুন';
 }

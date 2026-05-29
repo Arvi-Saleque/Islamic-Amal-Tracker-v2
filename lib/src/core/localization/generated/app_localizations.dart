@@ -7691,6 +7691,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recommended settings need attention'**
   String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8;
+
+  /// No description provided for @reminderTypeLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type locked'**
+  String get reminderTypeLockedTitle;
+
+  /// No description provided for @reminderTypeLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder type cannot be changed while editing. Create a new reminder for a different type.'**
+  String get reminderTypeLockedMessage;
+
+  /// No description provided for @reminderPrayerTimingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer timing'**
+  String get reminderPrayerTimingTitle;
+
+  /// No description provided for @reminderOffsetMinutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset minutes'**
+  String get reminderOffsetMinutesTitle;
+
+  /// No description provided for @reminderSnoozeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze {minutes} min'**
+  String reminderSnoozeMinutes(int minutes);
+
+  /// No description provided for @reminderSnoozeDurationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze duration'**
+  String get reminderSnoozeDurationTitle;
+
+  /// No description provided for @reminderAlarmFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminderAlarmFallbackTitle;
+
+  /// No description provided for @reminderAlarmFallbackMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This alarm is ringing, but its reminder details are unavailable.'**
+  String get reminderAlarmFallbackMessage;
+
+  /// No description provided for @reminderAlarmDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss Alarm'**
+  String get reminderAlarmDismiss;
+
+  /// No description provided for @reminderAlarmSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze Alarm'**
+  String get reminderAlarmSnooze;
 }
 
 class _AppLocalizationsDelegate

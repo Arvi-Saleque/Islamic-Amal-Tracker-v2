@@ -5,7 +5,6 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../settings/presentation/strong_alarm_readiness_screen.dart';
 import 'controllers/reminder_form_controller.dart';
 import 'controllers/reminder_sheet_submit_controller.dart';
 import 'models/reminder_mode.dart';
@@ -13,6 +12,7 @@ import 'models/reminder_form_state.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 import 'widgets/reminder_weekday_selector.dart';
+import 'widgets/reminder_reliability_card.dart';
 import '../application/strong_alarm_readiness_controller.dart';
 
 class ReminderSheet extends ConsumerStatefulWidget {
@@ -106,7 +106,10 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           builder: (context, form, _) {
             // Determine active reminder type from form state
             final isPrayerMode = form.mode != ReminderMode.fixedTime;
-            final isWeekly = form.mode == ReminderMode.fixedTime && form.selectedDays.isNotEmpty && form.selectedDays.length < 7;
+            final isWeekly =
+                form.mode == ReminderMode.fixedTime &&
+                form.selectedDays.isNotEmpty &&
+                form.selectedDays.length < 7;
 
             String currentType = 'daily';
             if (isPrayerMode) {
@@ -114,6 +117,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             } else if (isWeekly) {
               currentType = 'weekly';
             }
+
+            final isEditing = widget.reminder != null;
 
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -123,12 +128,22 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      0,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // STEP 1: REMINDER TYPE
-                        _buildStepHeader(context, 1, l10n.step1TargetType, tokens),
+                        _buildStepHeader(
+                          context,
+                          1,
+                          l10n.step1TargetType,
+                          tokens,
+                        ),
                         const SizedBox(height: AppSpacing.sm),
                         Row(
                           children: [
@@ -138,8 +153,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                               icon: Icons.mosque_rounded,
                               accent: tokens.prayer,
                               onTap: () {
-                                _formController.setMode(ReminderMode.beforePrayerStart);
+                                _formController.setMode(
+                                  ReminderMode.beforePrayerStart,
+                                );
                               },
+                              isEditing: isEditing,
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             _buildTypeChip(
@@ -151,6 +169,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 _formController.setMode(ReminderMode.fixedTime);
                                 _formController.setDays(const {});
                               },
+                              isEditing: isEditing,
                             ),
                             const SizedBox(width: AppSpacing.xs),
                             _buildTypeChip(
@@ -162,20 +181,52 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 _formController.setMode(ReminderMode.fixedTime);
                                 _formController.setDays({DateTime.friday});
                               },
+                              isEditing: isEditing,
                             ),
                           ],
                         ),
+                        if (isEditing) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.lock_rounded,
+                                color: tokens.textMuted,
+                                size: 14,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  l10n.reminderTypeLockedMessage,
+                                  style: TextStyle(
+                                    color: tokens.textMuted,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         const SizedBox(height: AppSpacing.lg),
 
                         // STEP 2: TIMING
-                        _buildStepHeader(context, 2, l10n.continueToSchedule, tokens),
+                        _buildStepHeader(
+                          context,
+                          2,
+                          l10n.continueToSchedule,
+                          tokens,
+                        ),
                         const SizedBox(height: AppSpacing.sm),
                         Container(
                           padding: const EdgeInsets.all(AppSpacing.md),
                           decoration: BoxDecoration(
                             color: tokens.cardBackground,
-                            borderRadius: BorderRadius.circular(tokens.cardRadius),
-                            border: Border.all(color: tokens.borderColor.withValues(alpha: 0.15)),
+                            borderRadius: BorderRadius.circular(
+                              tokens.cardRadius,
+                            ),
+                            border: Border.all(
+                              color: tokens.borderColor.withValues(alpha: 0.15),
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +235,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 // Select Prayer Anchor
                                 Text(
                                   l10n.step2SelectTarget,
-                                  style: TextStyle(color: tokens.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    color: tokens.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
                                 Wrap(
@@ -193,15 +248,25 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   children: reminderPrayerKeys.map((pKey) {
                                     final selected = form.anchorPrayer == pKey;
                                     return ChoiceChip(
-                                      label: Text(reminderPrayerChipLabel(context, pKey)),
-                                      selected: selected,
-                                      selectedColor: widget.accentColor.withValues(alpha: isDark ? 0.25 : 0.12),
-                                      labelStyle: TextStyle(
-                                        color: selected ? widget.accentColor : tokens.textSecondary,
-                                        fontSize: 12,
-                                        fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                                      label: Text(
+                                        reminderPrayerChipLabel(context, pKey),
                                       ),
-                                      onSelected: (_) => _formController.setAnchorPrayer(pKey),
+                                      selected: selected,
+                                      selectedColor: widget.accentColor
+                                          .withValues(
+                                            alpha: isDark ? 0.25 : 0.12,
+                                          ),
+                                      labelStyle: TextStyle(
+                                        color: selected
+                                            ? widget.accentColor
+                                            : tokens.textSecondary,
+                                        fontSize: 12,
+                                        fontWeight: selected
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                      onSelected: (_) =>
+                                          _formController.setAnchorPrayer(pKey),
                                     );
                                   }).toList(),
                                 ),
@@ -209,59 +274,111 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
                                 // Prayer Relative Trigger Mode
                                 Text(
-                                  l10n.deliveryMode,
-                                  style: TextStyle(color: tokens.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                                  l10n.reminderPrayerTimingTitle,
+                                  style: TextStyle(
+                                    color: tokens.textSecondary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: AppSpacing.xs),
                                 DropdownButtonFormField<ReminderMode>(
                                   initialValue: form.mode,
                                   dropdownColor: tokens.cardBackground,
                                   decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
-                                      borderSide: BorderSide(color: tokens.borderColor.withValues(alpha: 0.2)),
+                                      borderSide: BorderSide(
+                                        color: tokens.borderColor.withValues(
+                                          alpha: 0.2,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   items: [
                                     DropdownMenuItem(
                                       value: ReminderMode.beforePrayerStart,
-                                      child: Text(l10n.beforePrayerStart, style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+                                      child: Text(
+                                        l10n.beforePrayerStart,
+                                        style: TextStyle(
+                                          color: tokens.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
                                     DropdownMenuItem(
                                       value: ReminderMode.afterPrayerStart,
-                                      child: Text(l10n.afterPrayerStart, style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+                                      child: Text(
+                                        l10n.afterPrayerStart,
+                                        style: TextStyle(
+                                          color: tokens.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
                                     DropdownMenuItem(
                                       value: ReminderMode.beforePrayerEnd,
-                                      child: Text(l10n.beforePrayerEnd, style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+                                      child: Text(
+                                        l10n.beforePrayerEnd,
+                                        style: TextStyle(
+                                          color: tokens.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
                                     DropdownMenuItem(
                                       value: ReminderMode.beforeJamaah,
-                                      child: Text(l10n.beforeJamaah, style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+                                      child: Text(
+                                        l10n.beforeJamaah,
+                                        style: TextStyle(
+                                          color: tokens.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
                                     DropdownMenuItem(
                                       value: ReminderMode.afterJamaah,
-                                      child: Text(l10n.afterJamaah, style: TextStyle(color: tokens.textPrimary, fontSize: 13)),
+                                      child: Text(
+                                        l10n.afterJamaah,
+                                        style: TextStyle(
+                                          color: tokens.textPrimary,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                   onChanged: (val) {
-                                    if (val != null) _formController.setMode(val);
+                                    if (val != null) {
+                                      _formController.setMode(val);
+                                    }
                                   },
                                 ),
                                 const SizedBox(height: AppSpacing.md),
 
                                 // Offset Slider Picker
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      l10n.beforeJamaahOffset,
-                                      style: TextStyle(color: tokens.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                                      l10n.reminderOffsetMinutesTitle,
+                                      style: TextStyle(
+                                        color: tokens.textSecondary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                     Text(
                                       '${form.offsetMinutes} ${l10n.minuteShort}',
-                                      style: TextStyle(color: widget.accentColor, fontSize: 12, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: widget.accentColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -271,34 +388,56 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   max: 60,
                                   divisions: 12,
                                   activeColor: widget.accentColor,
-                                  onChanged: (val) => _formController.setOffsetMinutes(val.toInt()),
+                                  onChanged: (val) => _formController
+                                      .setOffsetMinutes(val.toInt()),
                                 ),
                               ] else ...[
                                 // Time display triggering picker
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       l10n.step2SelectTarget,
-                                      style: TextStyle(color: tokens.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: tokens.textSecondary,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                     InkWell(
                                       onTap: _pickTime,
                                       borderRadius: BorderRadius.circular(8),
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: tokens.cardBackgroundSoft,
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: tokens.borderColor.withValues(alpha: 0.15)),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: tokens.borderColor
+                                                .withValues(alpha: 0.15),
+                                          ),
                                         ),
                                         child: Row(
                                           children: [
-                                            Icon(Icons.access_time_filled_rounded, color: widget.accentColor, size: 16),
+                                            Icon(
+                                              Icons.access_time_filled_rounded,
+                                              color: widget.accentColor,
+                                              size: 16,
+                                            ),
                                             const SizedBox(width: 8),
                                             Text(
                                               form.selectedTime.format(context),
-                                              style: TextStyle(color: tokens.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
+                                              style: TextStyle(
+                                                color: tokens.textPrimary,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -311,7 +450,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   const SizedBox(height: AppSpacing.md),
                                   Text(
                                     l10n.remindersWeeklyReminderSubtitle,
-                                    style: TextStyle(color: tokens.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                      color: tokens.textSecondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   ReminderWeekdaySelector(
@@ -333,30 +476,40 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           title: l10n.reminderDeliverySilentTitle,
                           desc: l10n.reminderDeliverySilentDescription,
                           icon: Icons.notifications_off_rounded,
-                          selected: form.deliveryMode == DeliveryMode.silentNotification,
+                          selected:
+                              form.deliveryMode ==
+                              DeliveryMode.silentNotification,
                           accentColor: tokens.textSecondary,
                           tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(DeliveryMode.silentNotification),
+                          onTap: () => _formController.setDeliveryMode(
+                            DeliveryMode.silentNotification,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _buildAlertStyleCard(
                           title: l10n.reminderDeliveryGentleTitle,
                           desc: l10n.reminderDeliveryGentleDescription,
                           icon: Icons.notifications_active_rounded,
-                          selected: form.deliveryMode == DeliveryMode.gentleBeep,
+                          selected:
+                              form.deliveryMode == DeliveryMode.gentleBeep,
                           accentColor: tokens.primaryAccent,
                           tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(DeliveryMode.gentleBeep),
+                          onTap: () => _formController.setDeliveryMode(
+                            DeliveryMode.gentleBeep,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         _buildAlertStyleCard(
                           title: l10n.reminderDeliveryStrongTitle,
                           desc: l10n.reminderDeliveryStrongDescription,
                           icon: Icons.alarm_rounded,
-                          selected: form.deliveryMode == DeliveryMode.strongAlarm,
+                          selected:
+                              form.deliveryMode == DeliveryMode.strongAlarm,
                           accentColor: tokens.dangerColor,
                           tokens: tokens,
-                          onTap: () => _formController.setDeliveryMode(DeliveryMode.strongAlarm),
+                          onTap: () => _formController.setDeliveryMode(
+                            DeliveryMode.strongAlarm,
+                          ),
                         ),
 
                         // Reliability Row Warnings for Strong Alarm
@@ -370,24 +523,44 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   child: Container(
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: tokens.dangerColor.withValues(alpha: 0.08),
+                                      color: tokens.dangerColor.withValues(
+                                        alpha: 0.08,
+                                      ),
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: tokens.dangerColor.withValues(alpha: 0.22)),
+                                      border: Border.all(
+                                        color: tokens.dangerColor.withValues(
+                                          alpha: 0.22,
+                                        ),
+                                      ),
                                     ),
                                     child: Row(
                                       children: [
-                                        Icon(Icons.warning_amber_rounded, color: tokens.dangerColor, size: 16),
+                                        Icon(
+                                          Icons.warning_amber_rounded,
+                                          color: tokens.dangerColor,
+                                          size: 16,
+                                        ),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             l10n.reminderStrongReliabilityWarning,
-                                            style: TextStyle(color: tokens.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
+                                            style: TextStyle(
+                                              color: tokens.textPrimary,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                           ),
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
                                           l10n.reminderReviewReliability,
-                                          style: TextStyle(color: tokens.dangerColor, fontSize: 11, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                                          style: TextStyle(
+                                            color: tokens.dangerColor,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -404,32 +577,77 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
 
                         // STEP 4: SNOOZE (Render only for Strong Alarm)
                         if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
-                          _buildStepHeader(context, 4, l10n.remindLater, tokens),
+                          _buildStepHeader(
+                            context,
+                            4,
+                            l10n.remindLater,
+                            tokens,
+                          ),
                           const SizedBox(height: AppSpacing.sm),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
                             decoration: BoxDecoration(
                               color: tokens.cardBackground,
-                              borderRadius: BorderRadius.circular(tokens.cardRadius),
-                              border: Border.all(color: tokens.borderColor.withValues(alpha: 0.15)),
+                              borderRadius: BorderRadius.circular(
+                                tokens.cardRadius,
+                              ),
+                              border: Border.all(
+                                color: tokens.borderColor.withValues(
+                                  alpha: 0.15,
+                                ),
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(l10n.accept, style: TextStyle(color: tokens.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
+                                Text(
+                                  l10n.reminderSnoozeDurationTitle,
+                                  style: TextStyle(
+                                    color: tokens.textPrimary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                                 Row(
                                   children: [
-                                    _buildSnoozeButton('5 ${l10n.minuteShort}', form.snoozePolicy == SnoozePolicy.fiveMinutes, () {
-                                      _formController.setSnoozePolicy(SnoozePolicy.fiveMinutes);
-                                    }, tokens),
+                                    _buildSnoozeButton(
+                                      '5 ${l10n.minuteShort}',
+                                      form.snoozePolicy ==
+                                          SnoozePolicy.fiveMinutes,
+                                      () {
+                                        _formController.setSnoozePolicy(
+                                          SnoozePolicy.fiveMinutes,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
                                     const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton('10 ${l10n.minuteShort}', form.snoozePolicy == SnoozePolicy.tenMinutes, () {
-                                      _formController.setSnoozePolicy(SnoozePolicy.tenMinutes);
-                                    }, tokens),
+                                    _buildSnoozeButton(
+                                      '10 ${l10n.minuteShort}',
+                                      form.snoozePolicy ==
+                                          SnoozePolicy.tenMinutes,
+                                      () {
+                                        _formController.setSnoozePolicy(
+                                          SnoozePolicy.tenMinutes,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
                                     const SizedBox(width: AppSpacing.xs),
-                                    _buildSnoozeButton(l10n.none, form.snoozePolicy == SnoozePolicy.disabled, () {
-                                      _formController.setSnoozePolicy(SnoozePolicy.disabled);
-                                    }, tokens),
+                                    _buildSnoozeButton(
+                                      l10n.none,
+                                      form.snoozePolicy ==
+                                          SnoozePolicy.disabled,
+                                      () {
+                                        _formController.setSnoozePolicy(
+                                          SnoozePolicy.disabled,
+                                        );
+                                      },
+                                      tokens,
+                                    ),
                                   ],
                                 ),
                               ],
@@ -439,7 +657,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                         ],
 
                         // STEP 5: PREVIEW
-                        _buildStepHeader(context, form.deliveryMode == DeliveryMode.strongAlarm ? 5 : 4, l10n.reminderPreviewTitle, tokens),
+                        _buildStepHeader(
+                          context,
+                          form.deliveryMode == DeliveryMode.strongAlarm ? 5 : 4,
+                          l10n.reminderPreviewTitle,
+                          tokens,
+                        ),
                         const SizedBox(height: AppSpacing.sm),
                         _buildPreviewTicket(context, form, tokens),
                         const SizedBox(height: AppSpacing.xl),
@@ -462,7 +685,9 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: tokens.borderColor.withValues(alpha: 0.15))),
+        border: Border(
+          bottom: BorderSide(color: tokens.borderColor.withValues(alpha: 0.15)),
+        ),
       ),
       child: Row(
         children: [
@@ -477,8 +702,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              widget.reminder == null ? l10n.reminderCreateTitle : l10n.reminderEditTitle,
-              style: TextStyle(color: tokens.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+              widget.reminder == null
+                  ? l10n.reminderCreateTitle
+                  : l10n.reminderEditTitle,
+              style: TextStyle(
+                color: tokens.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           IconButton(
@@ -490,7 +721,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     );
   }
 
-  Widget _buildStepHeader(BuildContext context, int stepNum, String title, AppThemeTokens tokens) {
+  Widget _buildStepHeader(
+    BuildContext context,
+    int stepNum,
+    String title,
+    AppThemeTokens tokens,
+  ) {
     return Row(
       children: [
         Container(
@@ -503,14 +739,22 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           child: Center(
             child: Text(
               stepNum.toString(),
-              style: TextStyle(color: widget.accentColor, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: widget.accentColor,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: TextStyle(color: tokens.textSecondary, fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );
@@ -522,35 +766,55 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     required IconData icon,
     required Color accent,
     required VoidCallback onTap,
+    bool isEditing = false,
   }) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final disabled = isEditing && !selected;
+    final activeColor = disabled
+        ? tokens.textMuted.withValues(alpha: 0.3)
+        : accent;
 
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: isEditing ? null : onTap,
           borderRadius: BorderRadius.circular(tokens.cardRadius),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             decoration: BoxDecoration(
-              color: selected ? accent.withValues(alpha: isDark ? 0.15 : 0.08) : tokens.cardBackground,
+              color: selected
+                  ? activeColor.withValues(alpha: isDark ? 0.15 : 0.08)
+                  : tokens.cardBackground,
               borderRadius: BorderRadius.circular(tokens.cardRadius),
               border: Border.all(
-                color: selected ? accent : tokens.borderColor.withValues(alpha: 0.15),
+                color: selected
+                    ? activeColor
+                    : tokens.borderColor.withValues(alpha: 0.15),
                 width: 1.5,
               ),
             ),
             child: Column(
               children: [
-                Icon(icon, color: selected ? accent : tokens.textMuted, size: 18),
+                Icon(
+                  icon,
+                  color: selected
+                      ? activeColor
+                      : (disabled ? tokens.borderColor : tokens.textMuted),
+                  size: 18,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   label,
                   style: TextStyle(
-                    color: selected ? tokens.textPrimary : tokens.textSecondary,
+                    color: selected
+                        ? tokens.textPrimary
+                        : (disabled
+                              ? tokens.borderColor
+                              : tokens.textSecondary),
                     fontSize: 10,
                     fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   ),
@@ -582,16 +846,24 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: selected ? accentColor.withValues(alpha: isDark ? 0.12 : 0.06) : tokens.cardBackground,
+            color: selected
+                ? accentColor.withValues(alpha: isDark ? 0.12 : 0.06)
+                : tokens.cardBackground,
             borderRadius: BorderRadius.circular(tokens.cardRadius),
             border: Border.all(
-              color: selected ? accentColor : tokens.borderColor.withValues(alpha: 0.15),
+              color: selected
+                  ? accentColor
+                  : tokens.borderColor.withValues(alpha: 0.15),
               width: 1.5,
             ),
           ),
           child: Row(
             children: [
-              Icon(icon, color: selected ? accentColor : tokens.textMuted, size: 20),
+              Icon(
+                icon,
+                color: selected ? accentColor : tokens.textMuted,
+                size: 20,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -599,7 +871,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(color: tokens.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -616,7 +892,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     );
   }
 
-  Widget _buildSnoozeButton(String text, bool selected, VoidCallback onTap, AppThemeTokens tokens) {
+  Widget _buildSnoozeButton(
+    String text,
+    bool selected,
+    VoidCallback onTap,
+    AppThemeTokens tokens,
+  ) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -625,9 +906,15 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? widget.accentColor.withValues(alpha: 0.12) : tokens.cardBackgroundSoft,
+            color: selected
+                ? widget.accentColor.withValues(alpha: 0.12)
+                : tokens.cardBackgroundSoft,
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: selected ? widget.accentColor : tokens.borderColor.withValues(alpha: 0.2)),
+            border: Border.all(
+              color: selected
+                  ? widget.accentColor
+                  : tokens.borderColor.withValues(alpha: 0.2),
+            ),
           ),
           child: Text(
             text,
@@ -642,19 +929,28 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     );
   }
 
-  Widget _buildPreviewTicket(BuildContext context, ReminderFormState form, AppThemeTokens tokens) {
+  Widget _buildPreviewTicket(
+    BuildContext context,
+    ReminderFormState form,
+    AppThemeTokens tokens,
+  ) {
     final l10n = AppLocalizations.of(context);
     final timingSummary = formatFormScheduleSummary(context, form);
     final (styleName, styleColor) = switch (form.deliveryMode) {
-      DeliveryMode.silentNotification => (l10n.silentLabel, tokens.textSecondary),
+      DeliveryMode.silentNotification => (
+        l10n.silentLabel,
+        tokens.textSecondary,
+      ),
       DeliveryMode.gentleBeep => (l10n.beepLabel, tokens.primaryAccent),
       DeliveryMode.strongAlarm => (l10n.alarmLabel, tokens.dangerColor),
     };
 
     String previewTiming = timingSummary;
     String alertStyleStr = styleName;
-    if (form.deliveryMode == DeliveryMode.strongAlarm && form.snoozePolicy != SnoozePolicy.disabled) {
-      alertStyleStr += ' · ${form.snoozePolicy == SnoozePolicy.fiveMinutes ? 'Snooze 5 min' : 'Snooze 10 min'}';
+    if (form.deliveryMode == DeliveryMode.strongAlarm &&
+        form.snoozePolicy != SnoozePolicy.disabled) {
+      final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
+      alertStyleStr += ' · ${l10n.reminderSnoozeMinutes(mins)}';
     }
 
     return Container(
@@ -666,7 +962,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       ),
       child: Row(
         children: [
-          PremiumRoundIconBadge(icon: widget.icon, accent: widget.accentColor, size: 36),
+          PremiumRoundIconBadge(
+            icon: widget.icon,
+            accent: widget.accentColor,
+            size: 36,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -674,7 +974,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               children: [
                 Text(
                   widget.title,
-                  style: TextStyle(color: tokens.textPrimary, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -684,7 +988,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 const SizedBox(height: 2),
                 Text(
                   alertStyleStr,
-                  style: TextStyle(color: styleColor, fontSize: 10, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: styleColor,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -694,12 +1002,21 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     );
   }
 
-  Widget _buildActionButtons(AppLocalizations l10n, AppThemeTokens tokens, bool saving) {
+  Widget _buildActionButtons(
+    AppLocalizations l10n,
+    AppThemeTokens tokens,
+    bool saving,
+  ) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: tokens.cardBackgroundSoft,
-        border: Border(top: BorderSide(color: tokens.borderColor.withValues(alpha: 0.1))),
+        border: Border(
+          top: BorderSide(color: tokens.borderColor.withValues(alpha: 0.1)),
+        ),
       ),
       child: Row(
         children: [
@@ -708,8 +1025,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: tokens.dangerColor,
-                  side: BorderSide(color: tokens.dangerColor.withValues(alpha: 0.5)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.cardRadius)),
+                  side: BorderSide(
+                    color: tokens.dangerColor.withValues(alpha: 0.5),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: saving ? null : _disableReminder,
@@ -724,13 +1045,26 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: widget.accentColor,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(tokens.cardRadius)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(tokens.cardRadius),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               onPressed: saving ? null : _saveReminder,
               child: saving
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                  : Text(widget.reminder == null ? l10n.reminderCreateButton : l10n.reminderSaveChangesButton),
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      widget.reminder == null
+                          ? l10n.reminderCreateButton
+                          : l10n.reminderSaveChangesButton,
+                    ),
             ),
           ),
         ],
@@ -751,22 +1085,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   void _openStrongAlarmReliability() {
-    final tokens = context.tokens;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => FractionallySizedBox(
-        heightFactor: 0.92,
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tokens.panelRadius),
-          ),
-          child: const StrongAlarmReadinessScreen(),
-        ),
-      ),
-    );
+    showReminderReliabilitySheet(context, ref);
   }
 
   Future<void> _saveReminder() async {

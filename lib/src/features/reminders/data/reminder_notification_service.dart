@@ -837,6 +837,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
+  Future<void> dismissNativeAlarmById(String nativeRuleId) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
+        'ruleId': nativeRuleId,
+      });
+    } catch (e) {
+      debugPrint('Error dismissing native alarm by ID $nativeRuleId: $e');
+    }
+  }
+
   Future<void> dismissReminder(ReminderRule rule) async {
     await initialize();
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
@@ -959,6 +969,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return occurrences;
   }
 
+  Future<bool> isNativeAlarmActive() async {
+    try {
+      final isRunning = await _nativeAlarmChannel.invokeMethod<bool>(
+        'isNativeAlarmRunning',
+      );
+      return isRunning ?? false;
+    } catch (e) {
+      debugPrint('Error checking native alarm state: $e');
+      return false;
+    }
+  }
+
   Future<void> syncPendingNativeActions() async {
     try {
       final String pending =
@@ -968,12 +990,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
         for (final action in _NativePendingAction.parseMany(pending)) {
           if (!seen.add(action.idempotencyKey)) continue;
 
-          if (action.executedByNative) {
-            _clearActiveAlarmIfMatches(action.nativeRuleId);
+          if (action.ruleId == 'reminder_reliability_test_alarm' ||
+              action.isReliabilityTest) {
+            if (activeNativeAlarmIdNotifier.value == action.ruleId ||
+                activeAlarmRuleIdNotifier.value == action.ruleId ||
+                activeNativeAlarmIdNotifier.value ==
+                    'reminder_reliability_test_alarm' ||
+                activeAlarmRuleIdNotifier.value ==
+                    'reminder_reliability_test_alarm') {
+              activeNativeAlarmIdNotifier.value = null;
+              activeAlarmRuleIdNotifier.value = null;
+            }
             continue;
           }
 
-          final rule = await _ruleForId(action.ruleId);
+          if (action.executedByNative) {
+            _clearActiveAlarmIfMatches(action.ruleId);
+            continue;
+          }
+
+          final rule = await _ruleForId(action.baseRuleId);
           if (rule == null) continue;
 
           if (action.action == _NativePendingActionType.dismiss) {
@@ -1531,24 +1567,29 @@ enum _NativePendingActionType { dismiss, snooze }
 
 class _NativePendingAction {
   const _NativePendingAction({
-    required this.nativeRuleId,
     required this.ruleId,
+    required this.baseRuleId,
     required this.action,
     required this.executedByNative,
-    required this.snoozeMinutes,
-    required this.timestamp,
+    required this.timestampMillis,
+    this.snoozeMinutes,
+    this.isReliabilityTest = false,
   });
 
-  final String nativeRuleId;
   final String ruleId;
+  final String baseRuleId;
   final _NativePendingActionType action;
   final bool executedByNative;
+  final int timestampMillis;
   final int? snoozeMinutes;
-  final DateTime? timestamp;
+  final bool isReliabilityTest;
+
+  DateTime? get timestamp => timestampMillis > 0
+      ? DateTime.fromMillisecondsSinceEpoch(timestampMillis)
+      : null;
 
   String get idempotencyKey {
-    final timestampKey = timestamp?.millisecondsSinceEpoch.toString() ?? '';
-    return '$nativeRuleId:${action.name}:$timestampKey';
+    return '$ruleId:${action.name}:$timestampMillis';
   }
 
   static List<_NativePendingAction> parseMany(String pending) {
@@ -1576,28 +1617,22 @@ class _NativePendingAction {
   }
 
   static _NativePendingAction? fromJson(Map<String, Object?> json) {
-    final nativeRuleId = json['ruleId'];
-    final baseRuleId = json['baseRuleId'];
     final action = _parseAction(json['action']);
-    if (nativeRuleId is! String || nativeRuleId.isEmpty || action == null) {
-      return null;
-    }
+    if (action == null) return null;
 
     final snoozeMinutes = json['snoozeMinutes'];
     final timestampMillis = json['timestampMillis'];
+
     return _NativePendingAction(
-      nativeRuleId: nativeRuleId,
-      ruleId: baseRuleId is String && baseRuleId.isNotEmpty
-          ? baseRuleId
-          : baseReminderRuleId(nativeRuleId),
+      ruleId: json['ruleId'] as String? ?? '',
+      baseRuleId: json['baseRuleId'] as String? ?? '',
       action: action,
       executedByNative: json['executedByNative'] == true,
+      timestampMillis: timestampMillis is num ? timestampMillis.toInt() : 0,
       snoozeMinutes: snoozeMinutes is num && snoozeMinutes > 0
           ? snoozeMinutes.toInt()
           : null,
-      timestamp: timestampMillis is num
-          ? DateTime.fromMillisecondsSinceEpoch(timestampMillis.toInt())
-          : null,
+      isReliabilityTest: json['isReliabilityTest'] == true,
     );
   }
 
@@ -1607,15 +1642,20 @@ class _NativePendingAction {
     final action = _parseAction(parts[1]);
     if (action == null) return null;
 
+    final timestampMillis = parts.length > 2
+        ? (int.tryParse(parts[2]) ?? 0)
+        : 0;
+
     return _NativePendingAction(
-      nativeRuleId: parts[0],
-      ruleId: baseReminderRuleId(parts[0]),
+      ruleId: parts[0],
+      baseRuleId: baseReminderRuleId(parts[0]),
       action: action,
       // Legacy entries came from Android's native action receiver, which
       // already performed the action before handing it to Flutter.
       executedByNative: true,
+      timestampMillis: timestampMillis,
       snoozeMinutes: null,
-      timestamp: null,
+      isReliabilityTest: false,
     );
   }
 

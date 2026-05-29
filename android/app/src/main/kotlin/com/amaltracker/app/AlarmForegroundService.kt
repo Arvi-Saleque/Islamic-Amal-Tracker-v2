@@ -123,7 +123,7 @@ class AlarmForegroundService : Service() {
         )
 
         // 4. Build Notification
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
             .setContentText(body)
@@ -135,8 +135,11 @@ class AlarmForegroundService : Service() {
             .setOngoing(true)
             .setAutoCancel(false)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, dismissLabel, dismissPendingIntent)
-            .addAction(android.R.drawable.ic_popup_sync, snoozeLabel, snoozePendingIntent)
-            .build()
+
+        if (ruleId != "reminder_reliability_test_alarm") {
+            notificationBuilder.addAction(android.R.drawable.ic_popup_sync, snoozeLabel, snoozePendingIntent)
+        }
+        val notification = notificationBuilder.build()
 
         // 5. Start Foreground
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

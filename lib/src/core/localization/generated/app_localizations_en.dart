@@ -4309,4 +4309,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
       'Recommended settings need attention';
+
+  @override
+  String get reminderTypeLockedTitle => 'Type locked';
+
+  @override
+  String get reminderTypeLockedMessage =>
+      'Reminder type cannot be changed while editing. Create a new reminder for a different type.';
+
+  @override
+  String get reminderPrayerTimingTitle => 'Prayer timing';
+
+  @override
+  String get reminderOffsetMinutesTitle => 'Offset minutes';
+
+  @override
+  String reminderSnoozeMinutes(int minutes) {
+    return 'Snooze $minutes min';
+  }
+
+  @override
+  String get reminderSnoozeDurationTitle => 'Snooze duration';
+
+  @override
+  String get reminderAlarmFallbackTitle => 'Reminder';
+
+  @override
+  String get reminderAlarmFallbackMessage =>
+      'This alarm is ringing, but its reminder details are unavailable.';
+
+  @override
+  String get reminderAlarmDismiss => 'Dismiss Alarm';
+
+  @override
+  String get reminderAlarmSnooze => 'Snooze Alarm';
 }

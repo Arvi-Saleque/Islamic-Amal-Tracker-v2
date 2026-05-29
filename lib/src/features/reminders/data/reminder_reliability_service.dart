@@ -69,6 +69,12 @@ class ReminderReliabilityStatusController
   Future<bool> cancelTestAlarm() {
     return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
   }
+
+  Future<bool> dismissReliabilityTestAlarm() {
+    return ref
+        .read(reminderReliabilityServiceProvider)
+        .dismissReliabilityTestAlarm();
+  }
 }
 
 class ReminderReliabilityService {
@@ -182,6 +188,18 @@ class ReminderReliabilityService {
     try {
       final result = await _nativeAlarmChannel.invokeMethod<bool>(
         'cancelReliabilityTestAlarm',
+      );
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> dismissReliabilityTestAlarm() async {
+    try {
+      final result = await _nativeAlarmChannel.invokeMethod<bool>(
+        'dismissStrongAlarm',
+        {'ruleId': testAlarmRuleId},
       );
       return result ?? false;
     } catch (_) {

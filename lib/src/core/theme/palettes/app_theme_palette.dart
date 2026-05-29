@@ -22,6 +22,10 @@ class _ThemePalette {
     required this.progressTrack,
     required this.selectedNavBackground,
     required this.shadowColor,
+    required this.alarmOverlayBackground,
+    required this.alarmOverlayText,
+    required this.alarmCriticalAction,
+    required this.alarmSecondarySurface,
   });
 
   final Brightness brightness;
@@ -44,6 +48,10 @@ class _ThemePalette {
   final Color progressTrack;
   final Color selectedNavBackground;
   final Color shadowColor;
+  final Color alarmOverlayBackground;
+  final Color alarmOverlayText;
+  final Color alarmCriticalAction;
+  final Color alarmSecondarySurface;
 
   AppThemeTokens get tokens => AppThemeTokens(
     pagePadding: AppSpacing.lg,
@@ -102,6 +110,10 @@ class _ThemePalette {
     homeProgressAccentTrack: surfaceSoft,
     homeContinueCardBackground: surfaceSoft,
     homeChipBackground: surfaceSoft,
+    alarmOverlayBackground: alarmOverlayBackground,
+    alarmOverlayText: alarmOverlayText,
+    alarmCriticalAction: alarmCriticalAction,
+    alarmSecondarySurface: alarmSecondarySurface,
   );
 }
 

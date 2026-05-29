@@ -157,6 +157,9 @@ class MainActivity : FlutterActivity() {
                     result.success(success)
                 }
                 "cancelReliabilityTestAlarm" -> {
+                    val serviceIntent = Intent(this, AlarmForegroundService::class.java)
+                    stopService(serviceIntent)
+                    channel?.invokeMethod("alarmStopped", null)
                     result.success(NativeAlarmScheduler.cancelStrongAlarm(this, RELIABILITY_TEST_ALARM_ID))
                 }
                 "canUseFullScreenIntent" -> {

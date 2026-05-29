@@ -10,6 +10,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/reminder_notification_service.dart';
+import '../data/reminder_reliability_service.dart';
 import '../data/reminder_rule_id_utils.dart';
 import 'providers/reminders_providers.dart';
 import 'widgets/reminder_schedule_helpers.dart';
@@ -59,9 +60,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   Timer? _vibrationTimer;
   late String _currentTimeStr;
   late Timer _clockTimer;
+  Timer? _syncTimer;
   late AudioPlayer _audioPlayer;
   ProviderSubscription<AsyncValue<List<ReminderRule>>>? _rulesSubscription;
   bool _alarmEffectsStarted = false;
+  AppLifecycleListener? _lifecycleListener;
 
   @override
   void initState() {
@@ -85,11 +88,26 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       }
     });
 
+    _lifecycleListener = AppLifecycleListener(onResume: _checkNativeStateSync);
+
+    _syncTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) {
+      _checkNativeStateSync();
+    });
+
     _rulesSubscription = ref.listenManual<AsyncValue<List<ReminderRule>>>(
       allRemindersProvider,
       (_, next) => _handleRulesChanged(next),
       fireImmediately: true,
     );
+  }
+
+  Future<void> _checkNativeStateSync() async {
+    final service = ref.read(reminderNotificationServiceProvider);
+    final isActive = await service.isNativeAlarmActive();
+    if (!isActive && mounted) {
+      ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
+      ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
+    }
   }
 
   void _handleRulesChanged(AsyncValue<List<ReminderRule>> rulesAsync) {
@@ -104,7 +122,8 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       }
     }
 
-    if (rule?.deliveryMode == DeliveryMode.strongAlarm.value) {
+    if (rule?.deliveryMode == DeliveryMode.strongAlarm.value ||
+        widget.ruleId == ReminderReliabilityService.testAlarmRuleId) {
       _startAlarmEffects();
     }
   }
@@ -161,9 +180,11 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
   @override
   void dispose() {
     _rulesSubscription?.close();
+    _lifecycleListener?.dispose();
     _pulseController.dispose();
     _vibrationTimer?.cancel();
     _clockTimer.cancel();
+    _syncTimer?.cancel();
     _audioPlayer.stop();
     _audioPlayer.dispose();
     super.dispose();
@@ -171,9 +192,20 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<void> _dismiss(ReminderRule? rule) async {
     await _stopAlarmEffects();
-    if (rule != null) {
+    final isTestAlarm =
+        widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+    if (isTestAlarm) {
+      final service = ref.read(reminderReliabilityServiceProvider);
+      await service.dismissReliabilityTestAlarm();
+    } else if (rule != null) {
       final service = ref.read(reminderNotificationServiceProvider);
       await service.dismissReminder(rule);
+    } else {
+      final nativeId =
+          ReminderNotificationService.activeNativeAlarmIdNotifier.value ??
+          widget.ruleId;
+      final service = ref.read(reminderNotificationServiceProvider);
+      await service.dismissNativeAlarmById(nativeId);
     }
     ReminderNotificationService.activeNativeAlarmIdNotifier.value = null;
     ReminderNotificationService.activeAlarmRuleIdNotifier.value = null;
@@ -181,7 +213,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
 
   Future<void> _snooze(ReminderRule? rule) async {
     await _stopAlarmEffects();
-    if (rule != null) {
+    if (widget.ruleId == ReminderReliabilityService.testAlarmRuleId) {
+      final service = ref.read(reminderReliabilityServiceProvider);
+      await service.dismissReliabilityTestAlarm();
+    } else if (rule != null) {
       final service = ref.read(reminderNotificationServiceProvider);
       await service.snoozeReminder(rule);
     }
@@ -207,30 +242,38 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
       }
     }
 
+    final isTestAlarm =
+        widget.ruleId == ReminderReliabilityService.testAlarmRuleId;
+    final isFallback = rule == null && !isTestAlarm;
+
     final displayTitle = rule != null
         ? getLocalizedReminderTitle(context, rule.titleKey, rule.title)
-        : l10n.reminder;
+        : (isTestAlarm
+              ? l10n.reminderReliabilityTestTitle
+              : l10n.reminderAlarmFallbackTitle);
+
     final displayNote = rule != null
         ? (getLocalizedReminderNote(context, rule.descriptionKey, rule.note) ??
               '')
-        : '';
+        : (isTestAlarm
+              ? l10n.reminderReliabilityTestBody
+              : l10n.reminderAlarmFallbackMessage);
 
     final scheduledTimeStr = rule != null
         ? formatReminderFullScheduleSummary(context, rule)
         : '';
 
     final primaryColor = widget.accentColor;
-    final dangerColor = tokens.dangerColor;
 
     return Material(
-      color: Colors.black.withValues(alpha: 0.8),
+      color: tokens.alarmOverlayBackground,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xxl,
-              vertical: AppSpacing.xxl,
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.xl,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -242,12 +285,12 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       _currentTimeStr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 54,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: tokens.alarmOverlayText,
                         letterSpacing: -1.0,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     if (scheduledTimeStr.isNotEmpty) ...[
@@ -256,7 +299,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                         l10n.nextAtTime(scheduledTimeStr),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: tokens.textSecondary,
+                          color: tokens.alarmOverlayText.withValues(alpha: 0.7),
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -311,7 +354,7 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                               width: 130,
                               height: 130,
                               decoration: BoxDecoration(
-                                color: tokens.elevatedCardBackground,
+                                color: tokens.alarmSecondarySurface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: primaryColor.withValues(alpha: 0.5),
@@ -341,10 +384,10 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                     Text(
                       displayTitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: tokens.alarmOverlayText,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -362,7 +405,9 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                           style: TextStyle(
                             fontSize: 15,
                             height: 1.4,
-                            color: tokens.textSecondary,
+                            color: tokens.alarmOverlayText.withValues(
+                              alpha: 0.8,
+                            ),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -374,45 +419,52 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Large Snooze Button
-                    Container(
-                      width: double.infinity,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: tokens.elevatedCardBackground,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: tokens.borderColor.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => _snooze(rule),
+                    if (!isTestAlarm && !isFallback) ...[
+                      // Large Snooze Button
+                      Container(
+                        width: double.infinity,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: tokens.alarmSecondarySurface,
                           borderRadius: BorderRadius.circular(20),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.snooze_rounded, color: primaryColor),
-                                const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  rule?.snoozePolicy == 'ten_minutes'
-                                      ? l10n.snoozeTenMins
-                                      : l10n.snoozeFiveMins,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                          border: Border.all(
+                            color: tokens.borderColor.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => _snooze(rule),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.snooze_rounded,
+                                    color: primaryColor,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Text(
+                                    rule?.snoozePolicy == 'ten_minutes'
+                                        ? l10n.snoozeTenMins
+                                        : (rule != null
+                                              ? l10n.snoozeFiveMins
+                                              : l10n.reminderAlarmSnooze),
+                                    style: TextStyle(
+                                      color: tokens.alarmOverlayText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
 
                     // Large Dismiss Button
                     Container(
@@ -421,14 +473,16 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            dangerColor,
-                            dangerColor.withValues(alpha: 0.85),
+                            tokens.alarmCriticalAction,
+                            tokens.alarmCriticalAction.withValues(alpha: 0.85),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: dangerColor.withValues(alpha: 0.35),
+                            color: tokens.alarmCriticalAction.withValues(
+                              alpha: 0.35,
+                            ),
                             blurRadius: 16,
                             offset: const Offset(0, 8),
                           ),
@@ -443,15 +497,17 @@ class _AlarmRingScreenState extends ConsumerState<AlarmRingScreen>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.alarm_off_rounded,
-                                  color: Colors.white,
+                                  color: tokens.alarmOverlayText,
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Text(
-                                  l10n.dismissAlarm,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  isFallback
+                                      ? l10n.reminderAlarmDismiss
+                                      : l10n.dismissAlarm,
+                                  style: TextStyle(
+                                    color: tokens.alarmOverlayText,
                                     fontSize: 17,
                                     fontWeight: FontWeight.w900,
                                   ),

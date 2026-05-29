@@ -81,50 +81,62 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            _buildQuickCreateCard(
-              context: context,
-              title: l10n.remindersPrayerReminderTitle,
-              subtitle: l10n.remindersPrayerReminderSubtitle,
-              icon: Icons.mosque_rounded,
-              accent: tokens.prayer,
-              onTap: () => _openNewReminderFlow(
-                context: context,
-                ref: ref,
-                initialType: ReminderTargetType.prayer,
-                initialScheduleType: 'before_prayer_start',
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _buildQuickCreateCard(
-              context: context,
-              title: l10n.remindersDailyReminderTitle,
-              subtitle: l10n.remindersDailyReminderSubtitle,
-              icon: Icons.schedule_rounded,
-              accent: tokens.amal,
-              onTap: () => _openNewReminderFlow(
-                context: context,
-                ref: ref,
-                initialScheduleType: 'fixed_time',
-                initialWeekdays: const [],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _buildQuickCreateCard(
-              context: context,
-              title: l10n.remindersWeeklyReminderTitle,
-              subtitle: l10n.remindersWeeklyReminderSubtitle,
-              icon: Icons.calendar_month_rounded,
-              accent: tokens.dua,
-              onTap: () => _openNewReminderFlow(
-                context: context,
-                ref: ref,
-                initialScheduleType: 'fixed_time',
-                initialWeekdays: [DateTime.friday],
-              ),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final spacing = AppSpacing.sm;
+            final columns = (constraints.maxWidth / 160).floor().clamp(1, 3);
+            final itemWidth =
+                (constraints.maxWidth - (columns - 1) * spacing) / columns;
+
+            return Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title: l10n.remindersPrayerReminderTitle,
+                  subtitle: l10n.remindersPrayerReminderSubtitle,
+                  icon: Icons.mosque_rounded,
+                  accent: tokens.prayer,
+                  onTap: () => _openNewReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialType: ReminderTargetType.prayer,
+                    initialScheduleType: 'before_prayer_start',
+                  ),
+                ),
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title: l10n.remindersDailyReminderTitle,
+                  subtitle: l10n.remindersDailyReminderSubtitle,
+                  icon: Icons.schedule_rounded,
+                  accent: tokens.amal,
+                  onTap: () => _openNewReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialScheduleType: 'fixed_time',
+                    initialWeekdays: const [],
+                  ),
+                ),
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title: l10n.remindersWeeklyReminderTitle,
+                  subtitle: l10n.remindersWeeklyReminderSubtitle,
+                  icon: Icons.calendar_month_rounded,
+                  accent: tokens.dua,
+                  onTap: () => _openNewReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialScheduleType: 'fixed_time',
+                    initialWeekdays: [DateTime.friday],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.xl),
 
@@ -144,20 +156,33 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           data: (occurrences) {
             if (occurrences.isEmpty) {
               return Container(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.lg,
+                  horizontal: AppSpacing.md,
+                ),
                 decoration: BoxDecoration(
                   color: tokens.cardBackgroundSoft,
                   borderRadius: BorderRadius.circular(tokens.cardRadius),
-                  border: Border.all(color: tokens.borderColor.withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: tokens.borderColor.withValues(alpha: 0.1),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_today_rounded, color: tokens.textMuted, size: 20),
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      color: tokens.textMuted,
+                      size: 20,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Text(
                         l10n.remindersNoUpcomingTitle,
-                        style: TextStyle(color: tokens.textSecondary, fontSize: 13, height: 1.3),
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontSize: 13,
+                          height: 1.3,
+                        ),
                       ),
                     ),
                   ],
@@ -176,7 +201,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   decoration: BoxDecoration(
                     color: tokens.cardBackgroundSoft,
                     borderRadius: BorderRadius.circular(tokens.cardRadius),
-                    border: Border.all(color: tokens.borderColor.withValues(alpha: 0.1)),
+                    border: Border.all(
+                      color: tokens.borderColor.withValues(alpha: 0.1),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -198,7 +225,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              getLocalizedCoreReminderTitle(context, occ.rule.titleKey, occ.rule.title),
+                              getLocalizedCoreReminderTitle(
+                                context,
+                                occ.rule.titleKey,
+                                occ.rule.title,
+                              ),
                               style: TextStyle(
                                 color: tokens.textPrimary,
                                 fontSize: 13,
@@ -216,7 +247,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                           ],
                         ),
                       ),
-                      _buildCompactDeliveryBadge(context, occ.rule.deliveryMode, tokens),
+                      _buildCompactDeliveryBadge(
+                        context,
+                        occ.rule.deliveryMode,
+                        tokens,
+                      ),
                     ],
                   ),
                 );
@@ -231,12 +266,27 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
           error: (e, _) => PremiumErrorCard(message: e.toString()),
           data: (allRules) {
-            final activeRules = allRules.where((r) => r.deletedAt == null).toList();
+            final activeRules = allRules
+                .where((r) => r.deletedAt == null)
+                .toList();
 
-            final prayerReminders = activeRules.where(isPrayerLinkedReminder).toList();
-            final dailyReminders = activeRules.where((r) => !isPrayerLinkedReminder(r) && isDailyReminder(r)).toList();
-            final weeklyReminders = activeRules.where((r) => !isPrayerLinkedReminder(r) && isWeeklyReminder(r)).toList();
-            final otherReminders = activeRules.where((r) => !isPrayerLinkedReminder(r) && !isDailyReminder(r) && !isWeeklyReminder(r)).toList();
+            final prayerReminders = activeRules
+                .where(isPrayerLinkedReminder)
+                .toList();
+            final dailyReminders = activeRules
+                .where((r) => !isPrayerLinkedReminder(r) && isDailyReminder(r))
+                .toList();
+            final weeklyReminders = activeRules
+                .where((r) => !isPrayerLinkedReminder(r) && isWeeklyReminder(r))
+                .toList();
+            final otherReminders = activeRules
+                .where(
+                  (r) =>
+                      !isPrayerLinkedReminder(r) &&
+                      !isDailyReminder(r) &&
+                      !isWeeklyReminder(r),
+                )
+                .toList();
 
             return Column(
               children: [
@@ -294,23 +344,27 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     required IconData icon,
     required Color accent,
     required VoidCallback onTap,
+    required double width,
   }) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Expanded(
+    return SizedBox(
+      width: width,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(tokens.cardRadius),
           child: Container(
-            height: 110,
+            height: 120,
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: tokens.cardBackground,
               borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border.all(color: tokens.borderColor.withValues(alpha: 0.15)),
+              border: Border.all(
+                color: tokens.borderColor.withValues(alpha: 0.15),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: accent.withValues(alpha: isDark ? 0.05 : 0.03),
@@ -338,7 +392,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: tokens.textPrimary,
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -349,8 +403,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: tokens.textMuted,
-                    fontSize: 9,
-                    height: 1.1,
+                    fontSize: 11,
+                    height: 1.2,
                   ),
                 ),
               ],
@@ -383,7 +437,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           },
           borderRadius: BorderRadius.circular(tokens.cardRadius),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 4),
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.sm,
+              horizontal: 4,
+            ),
             child: Row(
               children: [
                 Container(
@@ -441,18 +498,27 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
                           color: tokens.cardBackground.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(tokens.cardRadius),
-                          border: Border.all(color: tokens.borderColor.withValues(alpha: 0.08)),
+                          borderRadius: BorderRadius.circular(
+                            tokens.cardRadius,
+                          ),
+                          border: Border.all(
+                            color: tokens.borderColor.withValues(alpha: 0.08),
+                          ),
                         ),
                         child: Center(
                           child: Text(
                             AppLocalizations.of(context).notScheduled,
-                            style: TextStyle(color: tokens.textMuted, fontSize: 12),
+                            style: TextStyle(
+                              color: tokens.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       )
                     else
-                      ...rules.map((rule) => _buildReminderRow(context, ref, rule, tokens)),
+                      ...rules.map(
+                        (rule) => _buildReminderRow(context, ref, rule, tokens),
+                      ),
                   ],
                 )
               : const SizedBox.shrink(),
@@ -461,7 +527,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     );
   }
 
-  Widget _buildReminderRow(BuildContext context, WidgetRef ref, ReminderRule rule, AppThemeTokens tokens) {
+  Widget _buildReminderRow(
+    BuildContext context,
+    WidgetRef ref,
+    ReminderRule rule,
+    AppThemeTokens tokens,
+  ) {
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -497,7 +568,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    getLocalizedCoreReminderTitle(context, rule.titleKey, rule.title),
+                    getLocalizedCoreReminderTitle(
+                      context,
+                      rule.titleKey,
+                      rule.title,
+                    ),
                     style: textTheme.titleMedium?.copyWith(
                       color: tokens.textPrimary,
                       fontWeight: FontWeight.w700,
@@ -519,11 +594,18 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: isDark ? 0.15 : 0.08),
+                          color: badgeColor.withValues(
+                            alpha: isDark ? 0.15 : 0.08,
+                          ),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: badgeColor.withValues(alpha: 0.22)),
+                          border: Border.all(
+                            color: badgeColor.withValues(alpha: 0.22),
+                          ),
                         ),
                         child: Text(
                           badgeText,
@@ -545,7 +627,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               onChanged: (val) async {
                 final submitController = ReminderSheetSubmitController(ref);
                 if (val) {
-                  final formState = ReminderFormController(reminder: rule).value;
+                  final formState = ReminderFormController(
+                    reminder: rule,
+                  ).value;
                   await submitController.save(
                     form: formState,
                     targetType: targetType,
@@ -564,7 +648,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               },
             ),
             IconButton(
-              icon: Icon(Icons.edit_outlined, color: tokens.textMuted, size: 20),
+              icon: Icon(
+                Icons.edit_outlined,
+                color: tokens.textMuted,
+                size: 20,
+              ),
               onPressed: () {
                 showDialog<void>(
                   context: context,
@@ -584,7 +672,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             ),
             if (!rule.isCore)
               IconButton(
-                icon: Icon(Icons.delete_outline_rounded, color: tokens.dangerColor.withValues(alpha: 0.8), size: 20),
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: tokens.dangerColor.withValues(alpha: 0.8),
+                  size: 20,
+                ),
                 onPressed: () => _confirmDelete(context, ref, rule),
               ),
           ],
@@ -662,7 +754,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     };
   }
 
-  Widget _buildCompactDeliveryBadge(BuildContext context, String mode, AppThemeTokens tokens) {
+  Widget _buildCompactDeliveryBadge(
+    BuildContext context,
+    String mode,
+    AppThemeTokens tokens,
+  ) {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (badgeText, badgeColor) = switch (mode) {
@@ -695,7 +791,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = today.add(const Duration(days: 1));
-    final scheduledDateOnly = DateTime(scheduledTime.year, scheduledTime.month, scheduledTime.day);
+    final scheduledDateOnly = DateTime(
+      scheduledTime.year,
+      scheduledTime.month,
+      scheduledTime.day,
+    );
 
     final timeStr = TimeOfDay.fromDateTime(scheduledTime).format(context);
 
@@ -781,7 +881,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           icon: result.icon!,
           note: result.note,
           categoryId: result.categoryId,
-          initialScheduleType: result.initialScheduleType ?? initialScheduleType,
+          initialScheduleType:
+              result.initialScheduleType ?? initialScheduleType,
           initialHour: result.initialHour,
           initialMinute: result.initialMinute,
           initialPrayerAnchor: result.initialPrayerAnchor,

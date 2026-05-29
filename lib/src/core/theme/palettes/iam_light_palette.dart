@@ -21,4 +21,8 @@ const _kIamLightPalette = _ThemePalette(
   progressTrack: Color(0xFFE6E3DA),
   selectedNavBackground: Color(0xFFF3EAD1),
   shadowColor: Color(0xFF1F2937),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );

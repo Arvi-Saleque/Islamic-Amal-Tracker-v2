@@ -21,6 +21,10 @@ const _kMinimalWhitePalette = _ThemePalette(
   progressTrack: Color(0xFFE5EBDD),
   selectedNavBackground: Color(0xFFE6F1EA),
   shadowColor: Color(0xFF17231D),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );
 
 const _kSoftGreenPalette = _ThemePalette(
@@ -44,6 +48,10 @@ const _kSoftGreenPalette = _ThemePalette(
   progressTrack: Color(0xFFDCE9D5),
   selectedNavBackground: Color(0xFFE3F0E5),
   shadowColor: Color(0xFF14241C),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );
 
 const _kIvoryGoldPalette = _ThemePalette(
@@ -67,6 +75,10 @@ const _kIvoryGoldPalette = _ThemePalette(
   progressTrack: Color(0xFFEDE2C8),
   selectedNavBackground: Color(0xFFF0E6CC),
   shadowColor: Color(0xFF2A2318),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );
 
 const _kBlackGoldPalette = _ThemePalette(
@@ -90,6 +102,10 @@ const _kBlackGoldPalette = _ThemePalette(
   progressTrack: Color(0xFF303727),
   selectedNavBackground: Color(0xFF332D1E),
   shadowColor: Color(0xFF000000),
+  alarmOverlayBackground: Color(0xE60A0A0A),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFCF6679),
+  alarmSecondarySurface: Color(0xFF1A1A1A),
 );
 
 const _kRamadanEmberPalette = _ThemePalette(
@@ -113,6 +129,10 @@ const _kRamadanEmberPalette = _ThemePalette(
   progressTrack: Color(0xFF48334A),
   selectedNavBackground: Color(0xFF3B3028),
   shadowColor: Color(0xFF000000),
+  alarmOverlayBackground: Color(0xE60A0A0A),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFCF6679),
+  alarmSecondarySurface: Color(0xFF1A1A1A),
 );
 
 const _kMosqueAquaPalette = _ThemePalette(
@@ -136,6 +156,10 @@ const _kMosqueAquaPalette = _ThemePalette(
   progressTrack: Color(0xFFD3E5E0),
   selectedNavBackground: Color(0xFFDDF0EC),
   shadowColor: Color(0xFF102528),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );
 
 const _kEmeraldEmberPalette = _ThemePalette(
@@ -159,6 +183,10 @@ const _kEmeraldEmberPalette = _ThemePalette(
   progressTrack: Color(0xFF284D35),
   selectedNavBackground: Color(0xFF302C1C),
   shadowColor: Color(0xFF000000),
+  alarmOverlayBackground: Color(0xE60A0A0A),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFCF6679),
+  alarmSecondarySurface: Color(0xFF1A1A1A),
 );
 
 const _kDeepTealNightPalette = _ThemePalette(
@@ -182,6 +210,10 @@ const _kDeepTealNightPalette = _ThemePalette(
   progressTrack: Color(0xFF244858),
   selectedNavBackground: Color(0xFF183A44),
   shadowColor: Color(0xFF000000),
+  alarmOverlayBackground: Color(0xE60A0A0A),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFCF6679),
+  alarmSecondarySurface: Color(0xFF1A1A1A),
 );
 
 const _kManuscriptSepiaPalette = _ThemePalette(
@@ -205,6 +237,10 @@ const _kManuscriptSepiaPalette = _ThemePalette(
   progressTrack: Color(0xFFE6D7B6),
   selectedNavBackground: Color(0xFFEADBC0),
   shadowColor: Color(0xFF2F271A),
+  alarmOverlayBackground: Color(0xCC000000),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFDC2626),
+  alarmSecondarySurface: Color(0xFF374151),
 );
 
 const _kLanternGoldPalette = _ThemePalette(
@@ -228,4 +264,8 @@ const _kLanternGoldPalette = _ThemePalette(
   progressTrack: Color(0xFF3C2D1D),
   selectedNavBackground: Color(0xFF3A2B19),
   shadowColor: Color(0xFF000000),
+  alarmOverlayBackground: Color(0xE60A0A0A),
+  alarmOverlayText: Color(0xFFFFFFFF),
+  alarmCriticalAction: Color(0xFFCF6679),
+  alarmSecondarySurface: Color(0xFF1A1A1A),
 );

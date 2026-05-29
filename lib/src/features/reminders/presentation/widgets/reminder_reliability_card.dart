@@ -28,7 +28,7 @@ class ReminderReliabilityCard extends ConsumerWidget {
         title: l10n.reminderReliabilityTitle,
         subtitle: l10n.reminderReliabilityUnknown,
         icon: Icons.help_outline_rounded,
-        onTap: () => _showReliabilitySheet(context, ref),
+        onTap: () => showReminderReliabilitySheet(context, ref),
       ),
       data: (status) {
         final needsAttention = !status.isReady || status.attentionCount > 0;
@@ -49,7 +49,7 @@ class ReminderReliabilityCard extends ConsumerWidget {
           statusLabel: needsAttention
               ? l10n.reminderReliabilityNeedsAttention
               : l10n.reminderReliabilityReady,
-          onTap: () => _showReliabilitySheet(context, ref),
+          onTap: () => showReminderReliabilitySheet(context, ref),
         );
       },
     );
@@ -138,7 +138,7 @@ class _ReliabilityShell extends StatelessWidget {
   }
 }
 
-Future<void> _showReliabilitySheet(BuildContext context, WidgetRef ref) {
+Future<void> showReminderReliabilitySheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
