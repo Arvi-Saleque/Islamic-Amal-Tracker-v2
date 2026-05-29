@@ -1,5 +1,6 @@
 package com.amaltracker.app
 
+import android.Manifest
 import android.app.AlarmManager
 import android.app.KeyguardManager
 import android.app.NotificationManager
@@ -7,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,12 +16,16 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
+import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "iam/native_alarm"
+    private val RELIABILITY_TEST_ALARM_ID = "reminder_reliability_test_alarm"
+    private val CHANNEL_GENTLE = "iam_gentle_beep_v4"
+    private val CHANNEL_SILENT = "iam_soft_reminders_v4"
     private var channel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -115,6 +121,44 @@ class MainActivity : FlutterActivity() {
                         result.notImplemented()
                     }
                 }
+                "getReminderReliabilityStatus" -> {
+                    result.success(getReminderReliabilityStatus())
+                }
+                "openAppNotificationSettings" -> {
+                    result.success(openAppNotificationSettings())
+                }
+                "openStrongAlarmChannelSettings" -> {
+                    result.success(openNotificationChannelSettings(AlarmForegroundService.CHANNEL_ID))
+                }
+                "openNotificationChannelSettings" -> {
+                    val channelId = call.argument<String>("channelId") ?: AlarmForegroundService.CHANNEL_ID
+                    result.success(openNotificationChannelSettings(channelId))
+                }
+                "requestIgnoreBatteryOptimizations" -> {
+                    result.success(requestIgnoreBatteryOptimizations())
+                }
+                "scheduleReliabilityTestAlarm" -> {
+                    val title = call.argument<String>("title") ?: "Reminder reliability test"
+                    val body = call.argument<String>("body") ?: "This test alarm confirms strong alarms can ring."
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
+                    val triggerAtMillis = System.currentTimeMillis() + 30_000L
+                    val success = NativeAlarmScheduler.scheduleStrongAlarm(
+                        this,
+                        RELIABILITY_TEST_ALARM_ID,
+                        title,
+                        body,
+                        triggerAtMillis,
+                        "reminder_reliability_test",
+                        dismissLabel,
+                        snoozeLabel,
+                        5
+                    )
+                    result.success(success)
+                }
+                "cancelReliabilityTestAlarm" -> {
+                    result.success(NativeAlarmScheduler.cancelStrongAlarm(this, RELIABILITY_TEST_ALARM_ID))
+                }
                 "canUseFullScreenIntent" -> {
                     result.success(canUseFullScreenIntent())
                 }
@@ -163,6 +207,71 @@ class MainActivity : FlutterActivity() {
 
     private fun isDebuggableBuild(): Boolean {
         return (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    }
+
+    private fun getReminderReliabilityStatus(): Map<String, Any?> {
+        return mapOf(
+            "notificationsAllowed" to areAppNotificationsAllowed(),
+            "exactAlarmAllowed" to canScheduleExactAlarms(),
+            "fullScreenIntentLikelyAllowed" to canUseFullScreenIntent(),
+            "batteryOptimizationIgnored" to isIgnoringBatteryOptimizations(),
+            "strongAlarmChannelEnabled" to isNotificationChannelEnabled(
+                AlarmForegroundService.CHANNEL_ID,
+                NotificationManager.IMPORTANCE_HIGH
+            ),
+            "gentleChannelEnabled" to isNotificationChannelEnabled(CHANNEL_GENTLE),
+            "silentChannelEnabled" to isNotificationChannelEnabled(CHANNEL_SILENT),
+            "doNotDisturbMayBlock" to doNotDisturbMayBlock(),
+            "nativeAlarmBridgeAvailable" to true,
+            "manufacturer" to (Build.MANUFACTURER ?: ""),
+            "canOpenManufacturerSettings" to knownManufacturerComponents().isNotEmpty()
+        )
+    }
+
+    private fun areAppNotificationsAllowed(): Boolean {
+        val appEnabled = try {
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check app notification state", e)
+            true
+        }
+
+        val postNotificationsAllowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+
+        return appEnabled && postNotificationsAllowed
+    }
+
+    private fun isNotificationChannelEnabled(
+        channelId: String,
+        minimumImportance: Int = NotificationManager.IMPORTANCE_LOW
+    ): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return areAppNotificationsAllowed()
+        }
+
+        return try {
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = manager.getNotificationChannel(channelId)
+            channel == null || channel.importance >= minimumImportance
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check notification channel $channelId", e)
+            true
+        }
+    }
+
+    private fun doNotDisturbMayBlock(): Boolean? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return null
+        return try {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to check DND state", e)
+            null
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -270,22 +379,22 @@ class MainActivity : FlutterActivity() {
             return true
         }
 
-        return try {
-            val manager = getSystemService(NotificationManager::class.java)
-            val channel = manager.getNotificationChannel(AlarmForegroundService.CHANNEL_ID)
-            channel == null || channel.importance >= NotificationManager.IMPORTANCE_HIGH
-        } catch (e: Exception) {
-            Log.w("MainActivity", "Unable to check alarm notification channel", e)
-            false
-        }
+        return isNotificationChannelEnabled(
+            AlarmForegroundService.CHANNEL_ID,
+            NotificationManager.IMPORTANCE_HIGH
+        )
     }
 
     private fun openAlarmNotificationChannelSettings(): Boolean {
+        return openNotificationChannelSettings(AlarmForegroundService.CHANNEL_ID)
+    }
+
+    private fun openNotificationChannelSettings(channelId: String): Boolean {
         return try {
             val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).apply {
                     putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                    putExtra(Settings.EXTRA_CHANNEL_ID, AlarmForegroundService.CHANNEL_ID)
+                    putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
                 }
             } else {
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -295,7 +404,26 @@ class MainActivity : FlutterActivity() {
             startActivity(intent)
             true
         } catch (e: Exception) {
-            Log.w("MainActivity", "Unable to open alarm channel settings", e)
+            Log.w("MainActivity", "Unable to open channel settings for $channelId", e)
+            openAppNotificationSettings()
+        }
+    }
+
+    private fun openAppNotificationSettings(): Boolean {
+        return try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                }
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            }
+            startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to open app notification settings", e)
             openAppDetailsSettings()
         }
     }
@@ -311,6 +439,10 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun openBatteryOptimizationSettings(): Boolean {
+        return requestIgnoreBatteryOptimizations()
+    }
+
+    private fun requestIgnoreBatteryOptimizations(): Boolean {
         return try {
             val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
                 data = Uri.parse("package:$packageName")

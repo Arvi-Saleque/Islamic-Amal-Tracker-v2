@@ -485,6 +485,33 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } catch (_) {}
   }
 
+  Future<void> openStrongAlarmChannelSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openStrongAlarmChannelSettings',
+      );
+    } catch (_) {
+      await openAlarmNotificationChannelSettings();
+    }
+  }
+
+  Future<void> openNotificationChannelSettings(String channelId) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openNotificationChannelSettings',
+        {'channelId': channelId},
+      );
+    } catch (_) {}
+  }
+
+  Future<void> openAppNotificationSettings() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'openAppNotificationSettings',
+      );
+    } catch (_) {}
+  }
+
   Future<bool> isIgnoringBatteryOptimizations() async {
     try {
       final bool? ignored = await _nativeAlarmChannel.invokeMethod<bool>(
@@ -502,6 +529,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
         'openBatteryOptimizationSettings',
       );
     } catch (_) {}
+  }
+
+  Future<void> requestIgnoreBatteryOptimizations() async {
+    try {
+      await _nativeAlarmChannel.invokeMethod<bool>(
+        'requestIgnoreBatteryOptimizations',
+      );
+    } catch (_) {
+      await openBatteryOptimizationSettings();
+    }
   }
 
   Future<String?> getDeviceManufacturer() async {

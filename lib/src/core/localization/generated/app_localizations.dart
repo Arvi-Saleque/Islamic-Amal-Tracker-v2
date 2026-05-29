@@ -7295,6 +7295,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save anyway'**
   String get strongAlarm_saveAnyway;
+
+  /// No description provided for @reminderReliabilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Reliability'**
+  String get reminderReliabilityTitle;
+
+  /// No description provided for @reminderReliabilityReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get reminderReliabilityReady;
+
+  /// No description provided for @reminderReliabilityNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get reminderReliabilityNeedsAttention;
+
+  /// No description provided for @reminderReliabilityReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reminderReliabilityReview;
+
+  /// No description provided for @reminderReliabilityChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking reminder settings...'**
+  String get reminderReliabilityChecking;
+
+  /// No description provided for @reminderReliabilityUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to check reminder reliability right now.'**
+  String get reminderReliabilityUnknown;
+
+  /// No description provided for @reminderReliabilityAllReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and strong alarms are ready on this device.'**
+  String get reminderReliabilityAllReadyMessage;
+
+  /// No description provided for @reminderReliabilityItemsNeedAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'items need attention for strong alarms'**
+  String get reminderReliabilityItemsNeedAttention;
+
+  /// No description provided for @reminderReliabilityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the phone settings that affect notification reminders and full-screen strong alarms.'**
+  String get reminderReliabilityDescription;
+
+  /// No description provided for @reminderReliabilityNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get reminderReliabilityNotificationsTitle;
+
+  /// No description provided for @reminderReliabilityNotificationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows Android to show reminder alerts and action buttons.'**
+  String get reminderReliabilityNotificationsMessage;
+
+  /// No description provided for @reminderReliabilityExactAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms'**
+  String get reminderReliabilityExactAlarmTitle;
+
+  /// No description provided for @reminderReliabilityExactAlarmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows reminders to fire at the scheduled time.'**
+  String get reminderReliabilityExactAlarmMessage;
+
+  /// No description provided for @reminderReliabilityBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery optimization'**
+  String get reminderReliabilityBatteryTitle;
+
+  /// No description provided for @reminderReliabilityBatteryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for better delivery on phones with aggressive battery saving.'**
+  String get reminderReliabilityBatteryMessage;
+
+  /// No description provided for @reminderReliabilityFullScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen alarms'**
+  String get reminderReliabilityFullScreenTitle;
+
+  /// No description provided for @reminderReliabilityFullScreenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows strong alarms to open the alarm screen when the phone is locked.'**
+  String get reminderReliabilityFullScreenMessage;
+
+  /// No description provided for @reminderReliabilityStrongChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong alarm channel'**
+  String get reminderReliabilityStrongChannelTitle;
+
+  /// No description provided for @reminderReliabilityStrongChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps strong alarm notifications urgent, audible, and visible.'**
+  String get reminderReliabilityStrongChannelMessage;
+
+  /// No description provided for @reminderReliabilityChannelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder channels'**
+  String get reminderReliabilityChannelsTitle;
+
+  /// No description provided for @reminderReliabilityChannelsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps gentle and silent reminder notification channels available.'**
+  String get reminderReliabilityChannelsMessage;
+
+  /// No description provided for @reminderReliabilityBackgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background activity'**
+  String get reminderReliabilityBackgroundTitle;
+
+  /// No description provided for @reminderReliabilityBackgroundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones may need auto-start or unrestricted background activity for reliable alarms.'**
+  String get reminderReliabilityBackgroundMessage;
+
+  /// No description provided for @reminderReliabilityDoNotDisturbTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb'**
+  String get reminderReliabilityDoNotDisturbTitle;
+
+  /// No description provided for @reminderReliabilityDoNotDisturbMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb may silence reminder sounds on this device.'**
+  String get reminderReliabilityDoNotDisturbMessage;
+
+  /// No description provided for @reminderReliabilityNativeBridgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Native alarm bridge'**
+  String get reminderReliabilityNativeBridgeTitle;
+
+  /// No description provided for @reminderReliabilityNativeBridgeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The Android alarm bridge did not respond, so strong alarms may not be available.'**
+  String get reminderReliabilityNativeBridgeMessage;
+
+  /// No description provided for @reminderReliabilityOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get reminderReliabilityOpenSettings;
+
+  /// No description provided for @reminderReliabilityRequestPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get reminderReliabilityRequestPermission;
+
+  /// No description provided for @reminderReliabilityTestAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Test strong alarm in 30 seconds'**
+  String get reminderReliabilityTestAlarm;
+
+  /// No description provided for @reminderReliabilityCancelTestAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel test alarm'**
+  String get reminderReliabilityCancelTestAlarm;
+
+  /// No description provided for @reminderReliabilityTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder reliability test'**
+  String get reminderReliabilityTestTitle;
+
+  /// No description provided for @reminderReliabilityTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This test alarm confirms strong alarms can ring on this device.'**
+  String get reminderReliabilityTestBody;
+
+  /// No description provided for @reminderReliabilityTestScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm scheduled for 30 seconds from now.'**
+  String get reminderReliabilityTestScheduled;
+
+  /// No description provided for @reminderReliabilityTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to schedule the test alarm.'**
+  String get reminderReliabilityTestFailed;
+
+  /// No description provided for @reminderReliabilityTestCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Test alarm cancelled.'**
+  String get reminderReliabilityTestCancelled;
+
+  /// No description provided for @reminderReliabilityTestCancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to cancel the test alarm.'**
+  String get reminderReliabilityTestCancelFailed;
 }
 
 class _AppLocalizationsDelegate

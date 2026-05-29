@@ -26,6 +26,7 @@ import 'widgets/reminder_preset_carousel.dart';
 import 'widgets/reminder_filter_rail.dart';
 import 'widgets/reminder_launchpad_empty_state.dart';
 import 'widgets/reminder_permission_banner.dart';
+import 'widgets/reminder_reliability_card.dart';
 import 'widgets/more_presets_sheet.dart';
 import 'widgets/reminder_schedule_helpers.dart';
 
@@ -163,6 +164,9 @@ class RemindersScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
           ],
+
+        const ReminderReliabilityCard(),
+        const SizedBox(height: AppSpacing.lg),
 
         const CoreReminderDock(),
 

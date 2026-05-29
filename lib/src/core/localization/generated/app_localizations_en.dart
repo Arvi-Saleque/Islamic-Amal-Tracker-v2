@@ -4087,4 +4087,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strongAlarm_saveAnyway => 'Save anyway';
+
+  @override
+  String get reminderReliabilityTitle => 'Reminder Reliability';
+
+  @override
+  String get reminderReliabilityReady => 'Ready';
+
+  @override
+  String get reminderReliabilityNeedsAttention => 'Needs attention';
+
+  @override
+  String get reminderReliabilityReview => 'Review';
+
+  @override
+  String get reminderReliabilityChecking => 'Checking reminder settings...';
+
+  @override
+  String get reminderReliabilityUnknown =>
+      'Unable to check reminder reliability right now.';
+
+  @override
+  String get reminderReliabilityAllReadyMessage =>
+      'Reminders and strong alarms are ready on this device.';
+
+  @override
+  String get reminderReliabilityItemsNeedAttention =>
+      'items need attention for strong alarms';
+
+  @override
+  String get reminderReliabilityDescription =>
+      'Check the phone settings that affect notification reminders and full-screen strong alarms.';
+
+  @override
+  String get reminderReliabilityNotificationsTitle => 'Notifications';
+
+  @override
+  String get reminderReliabilityNotificationsMessage =>
+      'Allows Android to show reminder alerts and action buttons.';
+
+  @override
+  String get reminderReliabilityExactAlarmTitle => 'Exact alarms';
+
+  @override
+  String get reminderReliabilityExactAlarmMessage =>
+      'Allows reminders to fire at the scheduled time.';
+
+  @override
+  String get reminderReliabilityBatteryTitle => 'Battery optimization';
+
+  @override
+  String get reminderReliabilityBatteryMessage =>
+      'Recommended for better delivery on phones with aggressive battery saving.';
+
+  @override
+  String get reminderReliabilityFullScreenTitle => 'Full-screen alarms';
+
+  @override
+  String get reminderReliabilityFullScreenMessage =>
+      'Allows strong alarms to open the alarm screen when the phone is locked.';
+
+  @override
+  String get reminderReliabilityStrongChannelTitle => 'Strong alarm channel';
+
+  @override
+  String get reminderReliabilityStrongChannelMessage =>
+      'Keeps strong alarm notifications urgent, audible, and visible.';
+
+  @override
+  String get reminderReliabilityChannelsTitle => 'Reminder channels';
+
+  @override
+  String get reminderReliabilityChannelsMessage =>
+      'Keeps gentle and silent reminder notification channels available.';
+
+  @override
+  String get reminderReliabilityBackgroundTitle => 'Background activity';
+
+  @override
+  String get reminderReliabilityBackgroundMessage =>
+      'Some phones may need auto-start or unrestricted background activity for reliable alarms.';
+
+  @override
+  String get reminderReliabilityDoNotDisturbTitle => 'Do Not Disturb';
+
+  @override
+  String get reminderReliabilityDoNotDisturbMessage =>
+      'Do Not Disturb may silence reminder sounds on this device.';
+
+  @override
+  String get reminderReliabilityNativeBridgeTitle => 'Native alarm bridge';
+
+  @override
+  String get reminderReliabilityNativeBridgeMessage =>
+      'The Android alarm bridge did not respond, so strong alarms may not be available.';
+
+  @override
+  String get reminderReliabilityOpenSettings => 'Open settings';
+
+  @override
+  String get reminderReliabilityRequestPermission => 'Allow';
+
+  @override
+  String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';
+
+  @override
+  String get reminderReliabilityCancelTestAlarm => 'Cancel test alarm';
+
+  @override
+  String get reminderReliabilityTestTitle => 'Reminder reliability test';
+
+  @override
+  String get reminderReliabilityTestBody =>
+      'This test alarm confirms strong alarms can ring on this device.';
+
+  @override
+  String get reminderReliabilityTestScheduled =>
+      'Test alarm scheduled for 30 seconds from now.';
+
+  @override
+  String get reminderReliabilityTestFailed =>
+      'Unable to schedule the test alarm.';
+
+  @override
+  String get reminderReliabilityTestCancelled => 'Test alarm cancelled.';
+
+  @override
+  String get reminderReliabilityTestCancelFailed =>
+      'Unable to cancel the test alarm.';
 }

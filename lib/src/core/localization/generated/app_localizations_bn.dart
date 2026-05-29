@@ -4052,4 +4052,135 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get strongAlarm_saveAnyway => 'তবুও সেভ করুন';
+
+  @override
+  String get reminderReliabilityTitle => 'রিমাইন্ডার নির্ভরযোগ্যতা';
+
+  @override
+  String get reminderReliabilityReady => 'প্রস্তুত';
+
+  @override
+  String get reminderReliabilityNeedsAttention => 'নজর দেওয়া দরকার';
+
+  @override
+  String get reminderReliabilityReview => 'রিভিউ করুন';
+
+  @override
+  String get reminderReliabilityChecking =>
+      'রিমাইন্ডার সেটিংস চেক করা হচ্ছে...';
+
+  @override
+  String get reminderReliabilityUnknown =>
+      'এখন রিমাইন্ডার নির্ভরযোগ্যতা চেক করা যাচ্ছে না।';
+
+  @override
+  String get reminderReliabilityAllReadyMessage =>
+      'এই ডিভাইসে রিমাইন্ডার ও স্ট্রং অ্যালার্ম প্রস্তুত।';
+
+  @override
+  String get reminderReliabilityItemsNeedAttention =>
+      'টি বিষয় স্ট্রং অ্যালার্মের জন্য নজর দেওয়া দরকার';
+
+  @override
+  String get reminderReliabilityDescription =>
+      'নোটিফিকেশন রিমাইন্ডার ও ফুল-স্ক্রিন স্ট্রং অ্যালার্মে প্রভাব ফেলে এমন ফোন সেটিংস চেক করুন।';
+
+  @override
+  String get reminderReliabilityNotificationsTitle => 'নোটিফিকেশন';
+
+  @override
+  String get reminderReliabilityNotificationsMessage =>
+      'Android যেন রিমাইন্ডার সতর্কতা ও অ্যাকশন বোতাম দেখাতে পারে।';
+
+  @override
+  String get reminderReliabilityExactAlarmTitle => 'নির্ভুল অ্যালার্ম';
+
+  @override
+  String get reminderReliabilityExactAlarmMessage =>
+      'রিমাইন্ডার যেন নির্ধারিত সময়ে বাজতে পারে।';
+
+  @override
+  String get reminderReliabilityBatteryTitle => 'ব্যাটারি অপ্টিমাইজেশন';
+
+  @override
+  String get reminderReliabilityBatteryMessage =>
+      'কঠোর ব্যাটারি সেভিং থাকা ফোনে ভালো ডেলিভারির জন্য সুপারিশকৃত।';
+
+  @override
+  String get reminderReliabilityFullScreenTitle => 'ফুল-স্ক্রিন অ্যালার্ম';
+
+  @override
+  String get reminderReliabilityFullScreenMessage =>
+      'ফোন লক থাকলে স্ট্রং অ্যালার্ম যেন অ্যালার্ম স্ক্রিন খুলতে পারে।';
+
+  @override
+  String get reminderReliabilityStrongChannelTitle =>
+      'স্ট্রং অ্যালার্ম চ্যানেল';
+
+  @override
+  String get reminderReliabilityStrongChannelMessage =>
+      'স্ট্রং অ্যালার্ম নোটিফিকেশনকে জরুরি, শব্দযুক্ত ও দৃশ্যমান রাখে।';
+
+  @override
+  String get reminderReliabilityChannelsTitle => 'রিমাইন্ডার চ্যানেল';
+
+  @override
+  String get reminderReliabilityChannelsMessage =>
+      'জেন্টল ও সাইলেন্ট রিমাইন্ডার নোটিফিকেশন চ্যানেল চালু রাখে।';
+
+  @override
+  String get reminderReliabilityBackgroundTitle => 'ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
+
+  @override
+  String get reminderReliabilityBackgroundMessage =>
+      'কিছু ফোনে নির্ভরযোগ্য অ্যালার্মের জন্য অটো-স্টার্ট বা আনরেস্ট্রিক্টেড ব্যাকগ্রাউন্ড অ্যাক্টিভিটি দরকার হতে পারে।';
+
+  @override
+  String get reminderReliabilityDoNotDisturbTitle => 'ডু নট ডিস্টার্ব';
+
+  @override
+  String get reminderReliabilityDoNotDisturbMessage =>
+      'ডু নট ডিস্টার্ব এই ডিভাইসে রিমাইন্ডার শব্দ বন্ধ করতে পারে।';
+
+  @override
+  String get reminderReliabilityNativeBridgeTitle => 'নেটিভ অ্যালার্ম ব্রিজ';
+
+  @override
+  String get reminderReliabilityNativeBridgeMessage =>
+      'Android অ্যালার্ম ব্রিজ সাড়া দেয়নি, তাই স্ট্রং অ্যালার্ম পাওয়া নাও যেতে পারে।';
+
+  @override
+  String get reminderReliabilityOpenSettings => 'সেটিংস খুলুন';
+
+  @override
+  String get reminderReliabilityRequestPermission => 'অনুমতি দিন';
+
+  @override
+  String get reminderReliabilityTestAlarm =>
+      '৩০ সেকেন্ড পরে স্ট্রং অ্যালার্ম টেস্ট করুন';
+
+  @override
+  String get reminderReliabilityCancelTestAlarm => 'টেস্ট অ্যালার্ম বাতিল করুন';
+
+  @override
+  String get reminderReliabilityTestTitle => 'রিমাইন্ডার নির্ভরযোগ্যতা টেস্ট';
+
+  @override
+  String get reminderReliabilityTestBody =>
+      'এই টেস্ট অ্যালার্ম এই ডিভাইসে স্ট্রং অ্যালার্ম বাজতে পারে কিনা নিশ্চিত করে।';
+
+  @override
+  String get reminderReliabilityTestScheduled =>
+      '৩০ সেকেন্ড পরের জন্য টেস্ট অ্যালার্ম সেট করা হয়েছে।';
+
+  @override
+  String get reminderReliabilityTestFailed => 'টেস্ট অ্যালার্ম সেট করা যায়নি।';
+
+  @override
+  String get reminderReliabilityTestCancelled =>
+      'টেস্ট অ্যালার্ম বাতিল করা হয়েছে।';
+
+  @override
+  String get reminderReliabilityTestCancelFailed =>
+      'টেস্ট অ্যালার্ম বাতিল করা যায়নি।';
 }
