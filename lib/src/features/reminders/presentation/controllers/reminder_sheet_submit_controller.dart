@@ -29,23 +29,29 @@ class ReminderSheetSubmitController {
     if (!permissionGranted) {
       return ReminderSubmitResult.permissionDenied;
     }
+    final repository = _ref.read(reminderRepositoryProvider);
+    final existing = await repository.getRuleForTarget(
+      targetType: targetType,
+      targetId: targetId,
+    );
+    if (existing != null) {
+      await _cancelScheduledInstances(existing);
+    }
 
     if (form.mode == ReminderMode.fixedTime) {
-      final rule = await _ref
-          .read(reminderRepositoryProvider)
-          .saveFixedTimeReminder(
-            targetType: targetType,
-            targetId: targetId,
-            title: title,
-            hour: form.selectedTime.hour,
-            minute: form.selectedTime.minute,
-            daysOfWeek: form.selectedDays.toList(growable: false),
-            note: note,
-            categoryId: categoryId,
-            deliveryMode: form.deliveryMode,
-            snoozePolicy: form.snoozePolicy,
-            vibrationEnabled: form.vibrationEnabled,
-          );
+      final rule = await repository.saveFixedTimeReminder(
+        targetType: targetType,
+        targetId: targetId,
+        title: title,
+        hour: form.selectedTime.hour,
+        minute: form.selectedTime.minute,
+        daysOfWeek: form.selectedDays.toList(growable: false),
+        note: note,
+        categoryId: categoryId,
+        deliveryMode: form.deliveryMode,
+        snoozePolicy: form.snoozePolicy,
+        vibrationEnabled: form.vibrationEnabled,
+      );
       await service.scheduleReminder(rule);
     } else {
       final scheduleType = switch (form.mode) {
@@ -58,21 +64,19 @@ class ReminderSheetSubmitController {
         _ => ReminderScheduleType.fixedTime,
       };
 
-      final rule = await _ref
-          .read(reminderRepositoryProvider)
-          .savePrayerRelativeReminder(
-            targetType: targetType,
-            targetId: targetId,
-            title: title,
-            scheduleType: scheduleType,
-            anchorPrayer: form.anchorPrayer,
-            anchorOffset: form.offsetMinutes,
-            note: note,
-            categoryId: categoryId,
-            deliveryMode: form.deliveryMode,
-            snoozePolicy: form.snoozePolicy,
-            vibrationEnabled: form.vibrationEnabled,
-          );
+      final rule = await repository.savePrayerRelativeReminder(
+        targetType: targetType,
+        targetId: targetId,
+        title: title,
+        scheduleType: scheduleType,
+        anchorPrayer: form.anchorPrayer,
+        anchorOffset: form.offsetMinutes,
+        note: note,
+        categoryId: categoryId,
+        deliveryMode: form.deliveryMode,
+        snoozePolicy: form.snoozePolicy,
+        vibrationEnabled: form.vibrationEnabled,
+      );
 
       try {
         final settings = await _ref.read(prayerTimeSettingsProvider.future);
@@ -98,24 +102,29 @@ class ReminderSheetSubmitController {
         .read(reminderRepositoryProvider)
         .disableReminderForTarget(targetType: targetType, targetId: targetId);
 
-    final st = reminder.scheduleType;
-    final isRelative =
-        st == ReminderScheduleType.beforePrayer.value ||
-        st == ReminderScheduleType.afterPrayer.value ||
-        st == ReminderScheduleType.beforePrayerStart.value ||
-        st == ReminderScheduleType.afterPrayerStart.value ||
-        st == ReminderScheduleType.beforePrayerEnd.value ||
-        st == ReminderScheduleType.beforeJamaah.value ||
-        st == ReminderScheduleType.afterJamaah.value;
+    await _cancelScheduledInstances(reminder);
+  }
 
-    if (isRelative) {
+  Future<void> _cancelScheduledInstances(ReminderRule reminder) async {
+    if (_isPrayerRelativeReminder(reminder)) {
       await _ref
           .read(prayerNotificationSchedulerProvider)
-          .cancelPrayerRelativeRuleForDays(reminder.id);
+          .cancelPrayerRelativeRuleForDays(reminder);
     } else {
       await _ref
           .read(reminderNotificationServiceProvider)
           .cancelReminder(reminder);
     }
   }
+}
+
+bool _isPrayerRelativeReminder(ReminderRule reminder) {
+  final st = reminder.scheduleType;
+  return st == ReminderScheduleType.beforePrayer.value ||
+      st == ReminderScheduleType.afterPrayer.value ||
+      st == ReminderScheduleType.beforePrayerStart.value ||
+      st == ReminderScheduleType.afterPrayerStart.value ||
+      st == ReminderScheduleType.beforePrayerEnd.value ||
+      st == ReminderScheduleType.beforeJamaah.value ||
+      st == ReminderScheduleType.afterJamaah.value;
 }

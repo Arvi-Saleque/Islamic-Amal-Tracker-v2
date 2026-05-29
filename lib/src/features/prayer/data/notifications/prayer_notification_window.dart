@@ -61,19 +61,26 @@ Future<void> _cancelWindow(
     await plugin.cancel(id: _dhikrNotificationId('evening', dateStr));
 
     for (final rule in rules) {
-      if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
-        try {
-          const channel = MethodChannel('iam/native_alarm');
-          await channel.invokeMethod('cancelStrongAlarm', {
-            'ruleId': '${rule.id}_$dateStr',
-          });
-        } catch (_) {}
-      }
-      await plugin.cancel(
-        id: prayerRelativeRuleNotificationId(rule.id, dateStr),
-      );
+      await _cancelPrayerRelativeRuleInstance(plugin, rule, dateStr);
     }
   }
+}
+
+Future<void> _cancelPrayerRelativeRuleInstance(
+  FlutterLocalNotificationsPlugin plugin,
+  ReminderRule rule,
+  String dateStr,
+) async {
+  if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+    final nativeRuleId = '${rule.id}_$dateStr';
+    try {
+      const channel = MethodChannel('iam/native_alarm');
+      await channel.invokeMethod('cancelStrongAlarm', {'ruleId': nativeRuleId});
+    } catch (e) {
+      debugPrint('Error cancelling native strong alarm $nativeRuleId: $e');
+    }
+  }
+  await plugin.cancel(id: prayerRelativeRuleNotificationId(rule.id, dateStr));
 }
 
 Future<bool> _checkExactAlarmPermission(

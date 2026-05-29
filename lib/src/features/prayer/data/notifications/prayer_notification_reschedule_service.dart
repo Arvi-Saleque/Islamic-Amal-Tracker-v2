@@ -83,16 +83,14 @@ extension PrayerNotificationSchedulerRescheduleExtension
 
   /// Cancel all rolling-window notifications for a specific rule.
   Future<void> cancelPrayerRelativeRuleForDays(
-    String ruleId, {
+    ReminderRule rule, {
     int daysAhead = 7,
   }) async {
     await _ensureInitialized();
     final today = DateTime.now();
     for (var i = 0; i < daysAhead; i++) {
       final dateStr = prayerNotifDateStr(today.add(Duration(days: i)));
-      await _plugin.cancel(
-        id: prayerRelativeRuleNotificationId(ruleId, dateStr),
-      );
+      await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
     }
   }
 
@@ -134,9 +132,7 @@ extension PrayerNotificationSchedulerRescheduleExtension
       final date = today.add(Duration(days: i));
       final dateStr = prayerNotifDateStr(date);
       for (final rule in affectedRules) {
-        await _plugin.cancel(
-          id: prayerRelativeRuleNotificationId(rule.id, dateStr),
-        );
+        await _cancelPrayerRelativeRuleInstance(_plugin, rule, dateStr);
       }
     }
 
