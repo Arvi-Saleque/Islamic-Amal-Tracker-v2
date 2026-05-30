@@ -23,6 +23,8 @@ class WidgetActionSyncService {
   WidgetActionSyncService(this._ref);
 
   static const pendingActionsKey = 'pending_prayer_widget_actions_json';
+  static const optimisticSnapshotKey =
+      'last_prayer_widget_optimistic_snapshot_json';
 
   final Ref _ref;
 
@@ -35,6 +37,7 @@ class WidgetActionSyncService {
     );
     final events = _decodeEvents(pendingJson ?? '[]');
     if (events.isEmpty) {
+      await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
       await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
       return;
     }
@@ -55,6 +58,7 @@ class WidgetActionSyncService {
       pendingActionsKey,
       jsonEncode(remainingEvents.map((event) => event.toJson()).toList()),
     );
+    await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
   }
 

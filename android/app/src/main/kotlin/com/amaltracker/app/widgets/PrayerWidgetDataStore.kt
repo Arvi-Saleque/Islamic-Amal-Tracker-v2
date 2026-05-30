@@ -17,7 +17,8 @@ data class PrayerWidgetSnapshot(
     val openAppLabel: String,
     val currentParts: List<PrayerWidgetPartSnapshot>,
     val prayers: List<PrayerWidgetPrayerSnapshot>,
-    val todayFardStatuses: List<PrayerFardStatusSnapshot>
+    val todayFardStatuses: List<PrayerFardStatusSnapshot>,
+    val snapshotDateIso: String
 )
 
 data class PrayerWidgetPrayerSnapshot(
@@ -103,6 +104,10 @@ object PrayerWidgetDataStore {
         } catch (_: Exception) {
             false
         }
+    }
+
+    fun hasOptimisticSnapshot(context: Context): Boolean {
+        return prefs(context).contains(LAST_OPTIMISTIC_SNAPSHOT_KEY)
     }
 
     fun appendPendingAction(context: Context, event: WidgetActionEvent) {
@@ -243,7 +248,8 @@ object PrayerWidgetDataStore {
             openAppLabel = json.optString("openAppLabel", "Open app"),
             currentParts = parseParts(json.optJSONArray("currentParts")),
             prayers = parsePrayers(json.optJSONArray("prayers")),
-            todayFardStatuses = parseStatuses(json.optJSONArray("todayFardStatuses"))
+            todayFardStatuses = parseStatuses(json.optJSONArray("todayFardStatuses")),
+            snapshotDateIso = json.optString("snapshotDateIso")
         )
     }
 

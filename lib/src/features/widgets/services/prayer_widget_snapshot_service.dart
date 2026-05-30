@@ -207,7 +207,7 @@ class PrayerWidgetSnapshotService {
         nextPrayerTimeText: nextPrayerTimeText,
         parts: parts,
       ),
-      undoLabel: 'Undo',
+      undoLabel: l10n.undo,
       openAppLabel: l10n.homeOpenPrayer,
       currentParts: parts,
       prayers: prayers,
@@ -216,6 +216,7 @@ class PrayerWidgetSnapshotService {
         logs: logs,
         currentPrayerKey: activePrayerKey,
       ),
+      snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
     );
   }
@@ -241,11 +242,12 @@ class PrayerWidgetSnapshotService {
       nextPrayerPrefix: l10n.homeNextPrayer,
       nextPrayerText: message,
       fardActionLabel: l10n.homeOpenPrayer,
-      undoLabel: 'Undo',
+      undoLabel: l10n.undo,
       openAppLabel: l10n.homeOpenPrayer,
       currentParts: const [],
       prayers: const [],
       todayFardStatuses: const [],
+      snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
     );
   }
@@ -416,6 +418,13 @@ String prayerWidgetShortLabel(AppLocalizations l10n, String prayerName) {
 String _effectiveLocaleCode(AppLocalizations l10n) {
   final code = l10n.localeName;
   return code.isEmpty ? 'en' : code;
+}
+
+String _dateIso(DateTime date) {
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
 }
 
 PrayerLog? _logForPrayer(List<PrayerLog> logs, String prayerKey) {

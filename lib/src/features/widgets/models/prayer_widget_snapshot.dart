@@ -18,6 +18,7 @@ class PrayerWidgetSnapshot {
     required this.currentParts,
     required this.prayers,
     required this.todayFardStatuses,
+    required this.snapshotDateIso,
     required this.lastUpdatedIso,
   });
 
@@ -39,6 +40,7 @@ class PrayerWidgetSnapshot {
   final List<PrayerWidgetPartSnapshot> currentParts;
   final List<PrayerWidgetPrayerSnapshot> prayers;
   final List<PrayerFardStatusSnapshot> todayFardStatuses;
+  final String snapshotDateIso;
   final String lastUpdatedIso;
 
   Map<String, dynamic> toJson() {
@@ -63,6 +65,7 @@ class PrayerWidgetSnapshot {
       'todayFardStatuses': todayFardStatuses
           .map((status) => status.toJson())
           .toList(),
+      'snapshotDateIso': snapshotDateIso,
       'lastUpdatedIso': lastUpdatedIso,
     };
   }
@@ -97,6 +100,7 @@ class PrayerWidgetSnapshot {
               .whereType<Map<String, dynamic>>()
               .map(PrayerFardStatusSnapshot.fromJson)
               .toList(),
+      snapshotDateIso: json['snapshotDateIso'] as String? ?? '',
       lastUpdatedIso:
           json['lastUpdatedIso'] as String? ?? DateTime.now().toIso8601String(),
     );

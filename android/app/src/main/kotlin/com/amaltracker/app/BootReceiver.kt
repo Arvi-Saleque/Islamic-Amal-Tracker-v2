@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.amaltracker.app.widgets.CurrentPrayerWidgetProvider
+import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -15,6 +17,8 @@ class BootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             NativeAlarmScheduler.rescheduleAllActiveAlarms(context)
+            PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
+            CurrentPrayerWidgetProvider.updateAll(context)
         }
     }
 }

@@ -11,16 +11,37 @@ object PrayerWidgetRefreshScheduler {
     private const val TAG = "PrayerWidgetRefresh"
     private const val MAX_REFRESH_ALARMS = 16
     private const val REQUEST_CODE_BASE = 43000
+    private const val PREFS_NAME = "PrayerWidgetRefreshScheduler"
+    private const val STORED_TRANSITIONS_KEY = "transition_times_millis"
 
     fun scheduleRefreshes(context: Context, transitionTimesMillis: List<Long>) {
-        cancelRefreshes(context)
+        val transitions = transitionTimesMillis
+            .distinct()
+            .sorted()
+            .take(MAX_REFRESH_ALARMS)
+        storeRefreshes(context, transitions)
+        scheduleRefreshesInternal(context, transitions)
+    }
+
+    fun rescheduleStoredRefreshes(context: Context) {
+        val transitions = readStoredRefreshes(context)
+        if (transitions.isNotEmpty()) {
+            scheduleRefreshesInternal(context, transitions)
+        }
+    }
+
+    fun cancelRefreshes(context: Context) {
+        clearStoredRefreshes(context)
+        cancelScheduledAlarms(context)
+    }
+
+    private fun scheduleRefreshesInternal(context: Context, transitionTimesMillis: List<Long>) {
+        cancelScheduledAlarms(context)
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val now = System.currentTimeMillis()
         transitionTimesMillis
             .filter { it > now + 30_000L }
-            .distinct()
-            .sorted()
             .take(MAX_REFRESH_ALARMS)
             .forEachIndexed { index, triggerAtMillis ->
                 val pendingIntent = pendingIntent(context, index)
@@ -58,11 +79,32 @@ object PrayerWidgetRefreshScheduler {
             }
     }
 
-    fun cancelRefreshes(context: Context) {
+    private fun cancelScheduledAlarms(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         for (index in 0 until MAX_REFRESH_ALARMS) {
             alarmManager.cancel(pendingIntent(context, index))
         }
+    }
+
+    private fun storeRefreshes(context: Context, transitionTimesMillis: List<Long>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(STORED_TRANSITIONS_KEY, transitionTimesMillis.joinToString(","))
+            .apply()
+    }
+
+    private fun readStoredRefreshes(context: Context): List<Long> {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(STORED_TRANSITIONS_KEY, null)
+            ?: return emptyList()
+        return raw.split(",").mapNotNull { value -> value.toLongOrNull() }
+    }
+
+    private fun clearStoredRefreshes(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(STORED_TRANSITIONS_KEY)
+            .apply()
     }
 
     private fun pendingIntent(context: Context, index: Int): PendingIntent {

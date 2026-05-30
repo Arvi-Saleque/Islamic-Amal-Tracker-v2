@@ -46,12 +46,14 @@ void main() {
           isCurrent: true,
         ),
       ],
+      snapshotDateIso: '2026-05-30',
       lastUpdatedIso: '2026-05-30T12:10:00.000',
     );
 
     final decoded = PrayerWidgetSnapshot.fromJson(snapshot.toJson());
 
     expect(decoded.currentPrayerKey, 'dhuhr');
+    expect(decoded.snapshotDateIso, '2026-05-30');
     expect(decoded.currentParts.single.id, 'dhuhr_fard');
     expect(decoded.todayFardStatuses.single.isCurrent, isTrue);
   });

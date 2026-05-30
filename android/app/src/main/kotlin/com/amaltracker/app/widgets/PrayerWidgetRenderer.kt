@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.amaltracker.app.MainActivity
 import com.amaltracker.app.R
+import java.time.LocalDate
 
 object PrayerWidgetRenderer {
     private val secondaryButtonIds = intArrayOf(
@@ -26,26 +27,38 @@ object PrayerWidgetRenderer {
             return views
         }
 
-        val activePrayer = activePrayerFromSnapshot(snapshot)
-        val currentParts = activePrayer?.parts ?: snapshot.currentParts
-        val currentPrayerKey = activePrayer?.prayerKey ?: snapshot.currentPrayerKey
-        val currentPrayerLabel = activePrayer?.prayerLabel ?: snapshot.currentPrayerLabel
-        val currentStartText = activePrayer?.startText ?: snapshot.currentPrayerStartText
-        val currentEndText = activePrayer?.endText ?: snapshot.currentPrayerEndText
-        val isCurrentFardActive = activePrayer != null || snapshot.isCurrentFardActive
+        val isSnapshotFromToday = snapshot.snapshotDateIso == LocalDate.now().toString()
+        val activePrayer = if (isSnapshotFromToday) activePrayerFromSnapshot(snapshot) else null
+        val currentParts = activePrayer?.parts ?: emptyList()
+        val currentPrayerKey = activePrayer?.prayerKey ?: ""
+        val currentPrayerLabel =
+            activePrayer?.prayerLabel ?: context.getString(R.string.widget_prayer_title)
+        val currentStartText = activePrayer?.startText ?: "--"
+        val currentEndText = activePrayer?.endText ?: "--"
+        val isCurrentFardActive = activePrayer != null
+        val nextText = if (isSnapshotFromToday) {
+            nextPrayerText(snapshot)
+        } else {
+            snapshot.openAppLabel.ifBlank { context.getString(R.string.widget_open_iam) }
+        }
 
         views.setTextViewText(R.id.tv_current_prayer, currentPrayerLabel)
         views.setTextViewText(R.id.tv_time_range, "$currentStartText–$currentEndText")
-        views.setTextViewText(R.id.tv_next_prayer, nextPrayerText(snapshot))
-        views.setTextViewText(R.id.btn_undo, snapshot.undoLabel.ifBlank { "Undo" })
-        views.setOnClickPendingIntent(
-            R.id.btn_undo,
-            undoPendingIntent(context, widgetId + 7200)
-        )
+        views.setTextViewText(R.id.tv_next_prayer, nextText)
+        if (isSnapshotFromToday) {
+            renderUndo(context, views, widgetId, snapshot)
+        } else {
+            views.setViewVisibility(R.id.btn_undo, View.GONE)
+        }
 
         val fardPart = currentParts.firstOrNull { it.isPrimary }
         if (fardPart == null || !isCurrentFardActive) {
-            views.setTextViewText(R.id.btn_fard_action, snapshot.fardActionLabel)
+            val actionLabel = if (isSnapshotFromToday) {
+                nextText.ifBlank { snapshot.openAppLabel }
+            } else {
+                snapshot.openAppLabel
+            }
+            views.setTextViewText(R.id.btn_fard_action, actionLabel)
             views.setOnClickPendingIntent(
                 R.id.btn_fard_action,
                 openAppPendingIntent(context, widgetId + 7000)
@@ -90,17 +103,32 @@ object PrayerWidgetRenderer {
             context.getString(R.string.widget_open_iam)
         )
         views.setTextViewText(R.id.tv_fard_status_row, "")
-        views.setTextViewText(R.id.btn_undo, context.getString(R.string.widget_undo))
+        views.setViewVisibility(R.id.btn_undo, View.GONE)
         views.setOnClickPendingIntent(
             R.id.btn_fard_action,
             openAppPendingIntent(context, widgetId + 7002)
         )
-        views.setOnClickPendingIntent(
-            R.id.btn_undo,
-            openAppPendingIntent(context, widgetId + 7201)
-        )
         views.setViewVisibility(R.id.secondary_parts_container, View.GONE)
         secondaryButtonIds.forEach { views.setViewVisibility(it, View.GONE) }
+    }
+
+    private fun renderUndo(
+        context: Context,
+        views: RemoteViews,
+        widgetId: Int,
+        snapshot: PrayerWidgetSnapshot
+    ) {
+        if (!PrayerWidgetDataStore.hasOptimisticSnapshot(context)) {
+            views.setViewVisibility(R.id.btn_undo, View.GONE)
+            return
+        }
+
+        views.setViewVisibility(R.id.btn_undo, View.VISIBLE)
+        views.setTextViewText(R.id.btn_undo, snapshot.undoLabel.ifBlank { "Undo" })
+        views.setOnClickPendingIntent(
+            R.id.btn_undo,
+            undoPendingIntent(context, widgetId + 7200)
+        )
     }
 
     private fun activePrayerFromSnapshot(
