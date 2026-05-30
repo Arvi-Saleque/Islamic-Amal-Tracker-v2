@@ -12,7 +12,9 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
+import '../../tracker/data/tracker_repository.dart';
 import '../models/widget_action_event.dart';
+import 'amal_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
 
 final widgetActionSyncServiceProvider = Provider<WidgetActionSyncService>(
@@ -23,6 +25,7 @@ class WidgetActionSyncService {
   WidgetActionSyncService(this._ref);
 
   static const pendingActionsKey = 'pending_prayer_widget_actions_json';
+  static const pendingAmalActionsKey = 'pending_amal_widget_actions_json';
   static const optimisticSnapshotKey =
       'last_prayer_widget_optimistic_snapshot_json';
 
@@ -36,21 +39,38 @@ class WidgetActionSyncService {
       defaultValue: '[]',
     );
     final events = _decodeEvents(pendingJson ?? '[]');
-    if (events.isEmpty) {
+    final pendingAmalJson = await HomeWidget.getWidgetData<String>(
+      pendingAmalActionsKey,
+      defaultValue: '[]',
+    );
+    final amalEvents = _decodeEvents(pendingAmalJson ?? '[]');
+
+    if (events.isEmpty && amalEvents.isEmpty) {
       await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
       await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
+      await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
       return;
     }
 
     final eventsToApply = _collapseUndoEvents(events);
     final remainingEvents = <WidgetActionEvent>[];
+    final remainingAmalEvents = <WidgetActionEvent>[];
 
     for (final event in eventsToApply) {
       if (event.synced) continue;
       try {
-        await _applyEvent(event);
+        await _applyPrayerEvent(event);
       } catch (_) {
         remainingEvents.add(event);
+      }
+    }
+
+    for (final event in amalEvents) {
+      if (event.synced) continue;
+      try {
+        await _applyAmalEvent(event);
+      } catch (_) {
+        remainingAmalEvents.add(event);
       }
     }
 
@@ -58,11 +78,16 @@ class WidgetActionSyncService {
       pendingActionsKey,
       jsonEncode(remainingEvents.map((event) => event.toJson()).toList()),
     );
+    await HomeWidget.saveWidgetData<String>(
+      pendingAmalActionsKey,
+      jsonEncode(remainingAmalEvents.map((event) => event.toJson()).toList()),
+    );
     await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
+    await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
   }
 
-  Future<void> _applyEvent(WidgetActionEvent event) async {
+  Future<void> _applyPrayerEvent(WidgetActionEvent event) async {
     if (event.type == 'undo_last_prayer_widget_action') return;
 
     if (event.type != 'mark_prayer_part') return;
@@ -123,6 +148,22 @@ class WidgetActionSyncService {
         }
         break;
     }
+  }
+
+  Future<void> _applyAmalEvent(WidgetActionEvent event) async {
+    if (event.type != 'mark_daily_amal_done') return;
+
+    final trackerItemId = event.trackerItemId;
+    if (trackerItemId == null || trackerItemId.isEmpty) return;
+
+    final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    await _ref
+        .read(trackerRepositoryProvider)
+        .setDailyAmalCompletion(
+          trackerItemId: trackerItemId,
+          date: date,
+          isCompleted: true,
+        );
   }
 
   Future<void> _markFard(PrayerLog log, DateTime actionTime) async {

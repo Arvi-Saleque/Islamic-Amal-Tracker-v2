@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.amaltracker.app.widgets.CurrentPrayerWidgetProvider
+import com.amaltracker.app.widgets.DailyAmalWidgetProvider
 import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 
 class BootReceiver : BroadcastReceiver() {
@@ -19,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
             NativeAlarmScheduler.rescheduleAllActiveAlarms(context)
             PrayerWidgetRefreshScheduler.rescheduleStoredRefreshes(context)
             CurrentPrayerWidgetProvider.updateAll(context)
+            DailyAmalWidgetProvider.updateAll(context)
         }
     }
 }

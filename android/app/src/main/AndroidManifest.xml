@@ -82,11 +82,29 @@
                 android:resource="@xml/current_prayer_widget_info" />
         </receiver>
         <receiver
+            android:name=".widgets.DailyAmalWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daily_amal_widget_info" />
+        </receiver>
+        <receiver
             android:name=".widgets.PrayerWidgetActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".widgets.DailyAmalWidgetActionReceiver"
             android:exported="false" />
         <receiver
             android:name=".widgets.PrayerWidgetRefreshReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".widgets.DailyAmalWidgetRemoteViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <service
             android:name=".AlarmForegroundService"

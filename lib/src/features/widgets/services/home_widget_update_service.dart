@@ -13,6 +13,7 @@ import '../../home/presentation/providers/today_dashboard_providers.dart';
 import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/data/prayer_time_models.dart';
+import 'amal_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
 import 'widget_action_sync_service.dart';
 
@@ -35,6 +36,8 @@ final homeWidgetRefreshBindingsProvider = Provider<void>((ref) {
     ..listen(jumuahTrackingEnabledProvider, (_, _) => scheduleRefresh())
     ..listen(prayerTimeSettingsProvider, (_, _) => scheduleRefresh())
     ..listen(todayPrayerLogsProvider, (_, _) => scheduleRefresh())
+    ..listen(todayAmalItemsProvider, (_, _) => scheduleRefresh())
+    ..listen(todayAmalLogsProvider, (_, _) => scheduleRefresh())
     ..listen(minuteTickerProvider, (_, _) => scheduleRefresh());
 
   final today = AppDateUtils.dateOnly(DateTime.now());
@@ -68,6 +71,7 @@ class HomeWidgetUpdateService {
   Future<void> refreshOnly() async {
     if (!Platform.isAndroid) return;
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
+    await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
     await schedulePrayerWidgetRefreshes();
   }
 

@@ -5,6 +5,7 @@ class WidgetActionEvent {
     required this.prayerKey,
     required this.partId,
     required this.partType,
+    required this.trackerItemId,
     required this.dateIso,
     required this.createdAtIso,
     required this.source,
@@ -16,6 +17,7 @@ class WidgetActionEvent {
   final String? prayerKey;
   final String? partId;
   final String? partType;
+  final String? trackerItemId;
   final String dateIso;
   final String createdAtIso;
   final String source;
@@ -28,6 +30,7 @@ class WidgetActionEvent {
       prayerKey: prayerKey,
       partId: partId,
       partType: partType,
+      trackerItemId: trackerItemId,
       dateIso: dateIso,
       createdAtIso: createdAtIso,
       source: source,
@@ -42,6 +45,7 @@ class WidgetActionEvent {
       'prayerKey': prayerKey,
       'partId': partId,
       'partType': partType,
+      'trackerItemId': trackerItemId,
       'dateIso': dateIso,
       'createdAtIso': createdAtIso,
       'source': source,
@@ -56,6 +60,7 @@ class WidgetActionEvent {
       prayerKey: json['prayerKey'] as String?,
       partId: json['partId'] as String?,
       partType: json['partType'] as String?,
+      trackerItemId: json['trackerItemId'] as String?,
       dateIso: json['dateIso'] as String? ?? '',
       createdAtIso: json['createdAtIso'] as String? ?? '',
       source: json['source'] as String? ?? 'android_home_widget',
