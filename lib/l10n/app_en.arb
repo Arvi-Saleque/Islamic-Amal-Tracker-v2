@@ -1267,8 +1267,6 @@
   "@homeKazaTitle": {},
   "homeQuickActionsTitle": "Quick Access",
   "@homeQuickActionsTitle": {},
-  "homeInsightTitle": "Daily Insight",
-  "@homeInsightTitle": {},
   "homeContinueTodayTitle": "Continue Today",
   "@homeContinueTodayTitle": {},
   "homeContinueCompletePrayer": "Complete {prayerName} prayer",
@@ -1305,9 +1303,9 @@
   "@homeContinueDoneTitle": {},
   "homeContinueDoneSubtitle": "Keep your rhythm gentle.",
   "@homeContinueDoneSubtitle": {},
-  "homeSmartGuidanceTitle": "Smart Guidance",
+  "homeSmartGuidanceTitle": "Next best action",
   "homeSmartGuidanceDescription": "One timely next step, chosen from your prayer window and today’s activity.",
-  "homeSmartWhyThisSuggestion": "Why this appears",
+  "homeSmartWhyThisSuggestion": "Why",
   "homeSmartUpdatesToday": "Updates today",
   "homeSmartCompletePrayerTitle": "Complete your {prayerName} prayer",
   "@homeSmartCompletePrayerTitle": {
@@ -1393,6 +1391,9 @@
   "homeSmartDoneTitle": "Your tracked priorities are complete",
   "homeSmartDoneSubtitle": "Take a quiet moment for gratitude, reflection, or rest.",
   "homeSmartDoneReason": "There is no urgent tracked action waiting for you right now.",
+  "homeSmartReviewTodayTitle": "Review today's tracker",
+  "homeSmartReviewTodaySubtitle": "A tracked item still needs attention, but there is no time-sensitive suggestion right now.",
+  "homeSmartReviewTodayReason": "A quick review will help you choose the next step that fits your day.",
   "homeSmartSetPrayerTimesTitle": "Set up your local prayer times",
   "homeSmartSetPrayerTimesSubtitle": "Add your location to receive timely prayer-focused guidance.",
   "homeSmartSetPrayerTimesReason": "Prayer times help this section choose a more useful next step for your day.",
@@ -1412,6 +1413,7 @@
   "homeSmartPrepareAction": "Prepare",
   "homeSmartContinueAction": "Continue",
   "homeSmartStartAction": "Start",
+  "homeSmartReviewAction": "Review tracker",
   "homeSmartViewProgressAction": "View progress",
   "homeOpenPrayer": "Open Prayer Tracker",
   "@homeOpenPrayer": {},
@@ -1451,8 +1453,6 @@
   "@homeAllPrayersCompleted": {},
   "homeAllPrayersListedToday": "All prayers for today are listed.",
   "@homeAllPrayersListedToday": {},
-  "homeAllAmalCompleted": "All amal completed for today. Alhamdulillah!",
-  "@homeAllAmalCompleted": {},
   "homeDateLabelBangla": "Bangla",
   "@homeDateLabelBangla": {},
   "homeDateLabelEnglish": "English",
@@ -1618,50 +1618,6 @@
       }
     }
   },
-  "homePrayersRemainingInsight": "{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}",
-  "@homePrayersRemainingInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeAmalAlmostDoneInsight": "Almost there — {count} amal left to complete your day.",
-  "@homeAmalAlmostDoneInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDhikrDoneInsight": "Dhikr is complete for today. Alhamdulillah!",
-  "@homeDhikrDoneInsight": {},
-  "homeStartWithSincerityInsight": "Let today begin with sincerity. Start with one small amal.",
-  "@homeStartWithSincerityInsight": {},
-  "homeInsightQuotePrayerConversation": "Every prayer is a conversation with Allah. Make it your best.",
-  "@homeInsightQuotePrayerConversation": {},
-  "homeInsightQuoteConsistentDeeds": "The best of deeds are those done consistently, even if they are small.",
-  "@homeInsightQuoteConsistentDeeds": {},
-  "homeInsightQuoteBeginWithAllah": "Begin your day with the Name of Allah, and end it with gratitude.",
-  "@homeInsightQuoteBeginWithAllah": {},
-  "homeInsightQuoteFirmDhikr": "Whoever is consistent in remembering Allah, Allah will keep him firm.",
-  "@homeInsightQuoteFirmDhikr": {},
-  "homeInsightQuoteGoodDeed": "Do not belittle any good deed, even meeting your brother with a cheerful face.",
-  "@homeInsightQuoteGoodDeed": {},
-  "homeInsightQuoteHardshipEase": "Verily, with every hardship comes ease. So rise, and do not tire.",
-  "@homeInsightQuoteHardshipEase": {},
-  "homeInsightQuoteSincereDhikr": "A moment of sincere dhikr outweighs gold spent in charity without presence of heart.",
-  "@homeInsightQuoteSincereDhikr": {},
-  "homeInsightSourceDailyReminder": "Daily Reminder",
-  "@homeInsightSourceDailyReminder": {},
-  "homeInsightSourceBukhariMuslim": "Hadith — Bukhari & Muslim",
-  "@homeInsightSourceBukhariMuslim": {},
-  "homeInsightSourceIbnAlQayyim": "Ibn al-Qayyim",
-  "@homeInsightSourceIbnAlQayyim": {},
-  "homeInsightSourceMuslim": "Hadith — Muslim",
-  "@homeInsightSourceMuslim": {},
-  "homeInsightSourceQuran9456": "Quran 94:5–6",
-  "@homeInsightSourceQuran9456": {},
   "newReminder": "New Reminder",
   "notificationsReady": "Notifications are ready",
   "notificationsBlocked": "Notifications are blocked",

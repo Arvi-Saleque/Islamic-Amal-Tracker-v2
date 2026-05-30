@@ -2467,9 +2467,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeQuickActionsTitle => 'দ্রুত প্রবেশ';
 
   @override
-  String get homeInsightTitle => 'দৈনিক অন্তর্দৃষ্টি';
-
-  @override
   String get homeContinueTodayTitle => 'আজ চালিয়ে যান';
 
   @override
@@ -2505,14 +2502,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeContinueDoneSubtitle => 'আপনার ছন্দটি কোমল রাখুন।';
 
   @override
-  String get homeSmartGuidanceTitle => 'স্মার্ট গাইডেন্স';
+  String get homeSmartGuidanceTitle => 'পরবর্তী সেরা পদক্ষেপ';
 
   @override
   String get homeSmartGuidanceDescription =>
       'নামাজের সময় ও আজকের কার্যক্রম দেখে বেছে নেওয়া একটি সময়োপযোগী পরবর্তী পদক্ষেপ।';
 
   @override
-  String get homeSmartWhyThisSuggestion => 'কেন এটি দেখানো হচ্ছে';
+  String get homeSmartWhyThisSuggestion => 'কেন';
 
   @override
   String get homeSmartUpdatesToday => 'আজ আপডেট হয়';
@@ -2624,6 +2621,17 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই মুহূর্তে অপেক্ষমান কোনো জরুরি ট্র্যাক করা কাজ নেই।';
 
   @override
+  String get homeSmartReviewTodayTitle => 'আজকের ট্র্যাকার পর্যালোচনা করুন';
+
+  @override
+  String get homeSmartReviewTodaySubtitle =>
+      'একটি ট্র্যাক করা কাজ এখনও মনোযোগ চায়, তবে এই মুহূর্তে সময়-সংবেদনশীল কোনো পরামর্শ নেই।';
+
+  @override
+  String get homeSmartReviewTodayReason =>
+      'একবার দেখে নিলে আপনার দিনের উপযোগী পরবর্তী পদক্ষেপ বেছে নেওয়া সহজ হবে।';
+
+  @override
   String get homeSmartSetPrayerTimesTitle => 'স্থানীয় নামাজের সময় সেট করুন';
 
   @override
@@ -2688,6 +2696,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeSmartStartAction => 'শুরু করুন';
 
   @override
+  String get homeSmartReviewAction => 'ট্র্যাকার দেখুন';
+
+  @override
   String get homeSmartViewProgressAction => 'অগ্রগতি দেখুন';
 
   @override
@@ -2750,9 +2761,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get homeAllPrayersListedToday =>
       'আজকের সব নামাজের সময় দেখানো হয়েছে।';
-
-  @override
-  String get homeAllAmalCompleted => 'আজকের সব আমল সম্পন্ন। আলহামদুলিল্লাহ!';
 
   @override
   String get homeDateLabelBangla => 'বাংলা';
@@ -2938,72 +2946,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String homeCountdownCompactMinutes(int minutes) {
     return '$minutes মিনিট';
   }
-
-  @override
-  String homePrayersRemainingInsight(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countটি ওয়াক্ত বাকি — এখনও সময় আছে।',
-      one: '$countটি ওয়াক্ত বাকি — এখনও সময় আছে।',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String homeAmalAlmostDoneInsight(int count) {
-    return 'প্রায় শেষ — আরও $countটি আমল বাকি।';
-  }
-
-  @override
-  String get homeDhikrDoneInsight => 'আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!';
-
-  @override
-  String get homeStartWithSincerityInsight =>
-      'আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।';
-
-  @override
-  String get homeInsightQuotePrayerConversation =>
-      'প্রতিটি নামাজ আল্লাহর সাথে একান্ত কথোপকথন। এটিকে সুন্দর করুন।';
-
-  @override
-  String get homeInsightQuoteConsistentDeeds =>
-      'সেরা আমল হলো যা নিয়মিত করা হয়, তা ছোট হলেও।';
-
-  @override
-  String get homeInsightQuoteBeginWithAllah =>
-      'আল্লাহর নামে দিন শুরু করুন, আর কৃতজ্ঞতা দিয়ে শেষ করুন।';
-
-  @override
-  String get homeInsightQuoteFirmDhikr =>
-      'যে আল্লাহর স্মরণে স্থির থাকে, আল্লাহ তাকে দৃঢ় রাখেন।';
-
-  @override
-  String get homeInsightQuoteGoodDeed =>
-      'কোনো ভালো কাজকে ছোট ভাববেন না, হাসিমুখে দেখা করাও সওয়াব।';
-
-  @override
-  String get homeInsightQuoteHardshipEase =>
-      'নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে। তাই উঠুন, ক্লান্ত হবেন না।';
-
-  @override
-  String get homeInsightQuoteSincereDhikr =>
-      'এক মুহূর্তের আন্তরিক যিকিরও হৃদয়হীন দানের চেয়ে মূল্যবান।';
-
-  @override
-  String get homeInsightSourceDailyReminder => 'দৈনিক স্মরণ';
-
-  @override
-  String get homeInsightSourceBukhariMuslim => 'হাদিস — বুখারি ও মুসলিম';
-
-  @override
-  String get homeInsightSourceIbnAlQayyim => 'ইবনুল কাইয়্যিম';
-
-  @override
-  String get homeInsightSourceMuslim => 'হাদিস — মুসলিম';
-
-  @override
-  String get homeInsightSourceQuran9456 => 'কুরআন ৯৪:৫-৬';
 
   @override
   String get newReminder => 'নতুন রিমাইন্ডার';

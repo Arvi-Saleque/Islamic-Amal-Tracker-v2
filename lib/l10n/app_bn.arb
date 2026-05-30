@@ -1340,8 +1340,6 @@
   "@homeKazaTitle": {},
   "homeQuickActionsTitle": "দ্রুত প্রবেশ",
   "@homeQuickActionsTitle": {},
-  "homeInsightTitle": "দৈনিক অন্তর্দৃষ্টি",
-  "@homeInsightTitle": {},
   "homeContinueTodayTitle": "আজ চালিয়ে যান",
   "@homeContinueTodayTitle": {},
   "homeContinueCompletePrayer": "{prayerName} নামাজ সম্পন্ন করুন",
@@ -1378,9 +1376,9 @@
   "@homeContinueDoneTitle": {},
   "homeContinueDoneSubtitle": "আপনার ছন্দটি কোমল রাখুন।",
   "@homeContinueDoneSubtitle": {},
-  "homeSmartGuidanceTitle": "স্মার্ট গাইডেন্স",
+  "homeSmartGuidanceTitle": "পরবর্তী সেরা পদক্ষেপ",
   "homeSmartGuidanceDescription": "নামাজের সময় ও আজকের কার্যক্রম দেখে বেছে নেওয়া একটি সময়োপযোগী পরবর্তী পদক্ষেপ।",
-  "homeSmartWhyThisSuggestion": "কেন এটি দেখানো হচ্ছে",
+  "homeSmartWhyThisSuggestion": "কেন",
   "homeSmartUpdatesToday": "আজ আপডেট হয়",
   "homeSmartCompletePrayerTitle": "আপনার {prayerName} নামাজ সম্পন্ন করুন",
   "homeSmartCompletePrayerSubtitle": "এই নামাজের ওয়াক্ত চলছে। প্রস্তুত হলে রেকর্ড করুন।",
@@ -1407,6 +1405,9 @@
   "homeSmartDoneTitle": "আপনার ট্র্যাক করা অগ্রাধিকারগুলো সম্পন্ন",
   "homeSmartDoneSubtitle": "কৃতজ্ঞতা, প্রতিফলন বা বিশ্রামের জন্য একটি শান্ত মুহূর্ত নিন।",
   "homeSmartDoneReason": "এই মুহূর্তে অপেক্ষমান কোনো জরুরি ট্র্যাক করা কাজ নেই।",
+  "homeSmartReviewTodayTitle": "আজকের ট্র্যাকার পর্যালোচনা করুন",
+  "homeSmartReviewTodaySubtitle": "একটি ট্র্যাক করা কাজ এখনও মনোযোগ চায়, তবে এই মুহূর্তে সময়-সংবেদনশীল কোনো পরামর্শ নেই।",
+  "homeSmartReviewTodayReason": "একবার দেখে নিলে আপনার দিনের উপযোগী পরবর্তী পদক্ষেপ বেছে নেওয়া সহজ হবে।",
   "homeSmartSetPrayerTimesTitle": "স্থানীয় নামাজের সময় সেট করুন",
   "homeSmartSetPrayerTimesSubtitle": "সময়োপযোগী নামাজ-কেন্দ্রিক গাইডেন্স পেতে আপনার লোকেশন যোগ করুন।",
   "homeSmartSetPrayerTimesReason": "নামাজের সময় জানা থাকলে এই বিভাগটি আপনার দিনের জন্য আরও কার্যকর পরবর্তী পদক্ষেপ বেছে নিতে পারে।",
@@ -1426,6 +1427,7 @@
   "homeSmartPrepareAction": "প্রস্তুতি নিন",
   "homeSmartContinueAction": "চালিয়ে যান",
   "homeSmartStartAction": "শুরু করুন",
+  "homeSmartReviewAction": "ট্র্যাকার দেখুন",
   "homeSmartViewProgressAction": "অগ্রগতি দেখুন",
   "homeOpenPrayer": "নামাজ ট্র্যাকার খুলুন",
   "@homeOpenPrayer": {},
@@ -1465,8 +1467,6 @@
   "@homeAllPrayersCompleted": {},
   "homeAllPrayersListedToday": "আজকের সব নামাজের সময় দেখানো হয়েছে।",
   "@homeAllPrayersListedToday": {},
-  "homeAllAmalCompleted": "আজকের সব আমল সম্পন্ন। আলহামদুলিল্লাহ!",
-  "@homeAllAmalCompleted": {},
   "homeDateLabelBangla": "বাংলা",
   "@homeDateLabelBangla": {},
   "homeDateLabelEnglish": "ইংরেজি",
@@ -1632,50 +1632,6 @@
       }
     }
   },
-  "homePrayersRemainingInsight": "{count, plural, one{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।} other{{count}টি ওয়াক্ত বাকি — এখনও সময় আছে।}}",
-  "@homePrayersRemainingInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeAmalAlmostDoneInsight": "প্রায় শেষ — আরও {count}টি আমল বাকি।",
-  "@homeAmalAlmostDoneInsight": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "homeDhikrDoneInsight": "আজকের যিকির সম্পন্ন। আলহামদুলিল্লাহ!",
-  "@homeDhikrDoneInsight": {},
-  "homeStartWithSincerityInsight": "আজকের দিনটি ইখলাসের সাথে শুরু করুন। একটি ছোট আমল দিয়ে শুরু করুন।",
-  "@homeStartWithSincerityInsight": {},
-  "homeInsightQuotePrayerConversation": "প্রতিটি নামাজ আল্লাহর সাথে একান্ত কথোপকথন। এটিকে সুন্দর করুন।",
-  "@homeInsightQuotePrayerConversation": {},
-  "homeInsightQuoteConsistentDeeds": "সেরা আমল হলো যা নিয়মিত করা হয়, তা ছোট হলেও।",
-  "@homeInsightQuoteConsistentDeeds": {},
-  "homeInsightQuoteBeginWithAllah": "আল্লাহর নামে দিন শুরু করুন, আর কৃতজ্ঞতা দিয়ে শেষ করুন।",
-  "@homeInsightQuoteBeginWithAllah": {},
-  "homeInsightQuoteFirmDhikr": "যে আল্লাহর স্মরণে স্থির থাকে, আল্লাহ তাকে দৃঢ় রাখেন।",
-  "@homeInsightQuoteFirmDhikr": {},
-  "homeInsightQuoteGoodDeed": "কোনো ভালো কাজকে ছোট ভাববেন না, হাসিমুখে দেখা করাও সওয়াব।",
-  "@homeInsightQuoteGoodDeed": {},
-  "homeInsightQuoteHardshipEase": "নিশ্চয়ই কষ্টের সাথে স্বস্তি আছে। তাই উঠুন, ক্লান্ত হবেন না।",
-  "@homeInsightQuoteHardshipEase": {},
-  "homeInsightQuoteSincereDhikr": "এক মুহূর্তের আন্তরিক যিকিরও হৃদয়হীন দানের চেয়ে মূল্যবান।",
-  "@homeInsightQuoteSincereDhikr": {},
-  "homeInsightSourceDailyReminder": "দৈনিক স্মরণ",
-  "@homeInsightSourceDailyReminder": {},
-  "homeInsightSourceBukhariMuslim": "হাদিস — বুখারি ও মুসলিম",
-  "@homeInsightSourceBukhariMuslim": {},
-  "homeInsightSourceIbnAlQayyim": "ইবনুল কাইয়্যিম",
-  "@homeInsightSourceIbnAlQayyim": {},
-  "homeInsightSourceMuslim": "হাদিস — মুসলিম",
-  "@homeInsightSourceMuslim": {},
-  "homeInsightSourceQuran9456": "কুরআন ৯৪:৫-৬",
-  "@homeInsightSourceQuran9456": {},
   "newReminder": "নতুন রিমাইন্ডার",
   "notificationsReady": "নোটিফিকেশন চালু আছে",
   "notificationsBlocked": "নোটিফিকেশন বন্ধ আছে",

@@ -4548,12 +4548,6 @@ abstract class AppLocalizations {
   /// **'Quick Access'**
   String get homeQuickActionsTitle;
 
-  /// No description provided for @homeInsightTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Insight'**
-  String get homeInsightTitle;
-
   /// No description provided for @homeContinueTodayTitle.
   ///
   /// In en, this message translates to:
@@ -4611,7 +4605,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSmartGuidanceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Smart Guidance'**
+  /// **'Next best action'**
   String get homeSmartGuidanceTitle;
 
   /// No description provided for @homeSmartGuidanceDescription.
@@ -4623,7 +4617,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSmartWhyThisSuggestion.
   ///
   /// In en, this message translates to:
-  /// **'Why this appears'**
+  /// **'Why'**
   String get homeSmartWhyThisSuggestion;
 
   /// No description provided for @homeSmartUpdatesToday.
@@ -4782,6 +4776,24 @@ abstract class AppLocalizations {
   /// **'There is no urgent tracked action waiting for you right now.'**
   String get homeSmartDoneReason;
 
+  /// No description provided for @homeSmartReviewTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review today\'s tracker'**
+  String get homeSmartReviewTodayTitle;
+
+  /// No description provided for @homeSmartReviewTodaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A tracked item still needs attention, but there is no time-sensitive suggestion right now.'**
+  String get homeSmartReviewTodaySubtitle;
+
+  /// No description provided for @homeSmartReviewTodayReason.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick review will help you choose the next step that fits your day.'**
+  String get homeSmartReviewTodayReason;
+
   /// No description provided for @homeSmartSetPrayerTimesTitle.
   ///
   /// In en, this message translates to:
@@ -4895,6 +4907,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start'**
   String get homeSmartStartAction;
+
+  /// No description provided for @homeSmartReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Review tracker'**
+  String get homeSmartReviewAction;
 
   /// No description provided for @homeSmartViewProgressAction.
   ///
@@ -5015,12 +5033,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All prayers for today are listed.'**
   String get homeAllPrayersListedToday;
-
-  /// No description provided for @homeAllAmalCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'All amal completed for today. Alhamdulillah!'**
-  String get homeAllAmalCompleted;
 
   /// No description provided for @homeDateLabelBangla.
   ///
@@ -5273,102 +5285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes}m'**
   String homeCountdownCompactMinutes(int minutes);
-
-  /// No description provided for @homePrayersRemainingInsight.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 prayer remaining — you still have time to complete your day.} other{# prayers remaining — you still have time to complete your day.}}'**
-  String homePrayersRemainingInsight(int count);
-
-  /// No description provided for @homeAmalAlmostDoneInsight.
-  ///
-  /// In en, this message translates to:
-  /// **'Almost there — {count} amal left to complete your day.'**
-  String homeAmalAlmostDoneInsight(int count);
-
-  /// No description provided for @homeDhikrDoneInsight.
-  ///
-  /// In en, this message translates to:
-  /// **'Dhikr is complete for today. Alhamdulillah!'**
-  String get homeDhikrDoneInsight;
-
-  /// No description provided for @homeStartWithSincerityInsight.
-  ///
-  /// In en, this message translates to:
-  /// **'Let today begin with sincerity. Start with one small amal.'**
-  String get homeStartWithSincerityInsight;
-
-  /// No description provided for @homeInsightQuotePrayerConversation.
-  ///
-  /// In en, this message translates to:
-  /// **'Every prayer is a conversation with Allah. Make it your best.'**
-  String get homeInsightQuotePrayerConversation;
-
-  /// No description provided for @homeInsightQuoteConsistentDeeds.
-  ///
-  /// In en, this message translates to:
-  /// **'The best of deeds are those done consistently, even if they are small.'**
-  String get homeInsightQuoteConsistentDeeds;
-
-  /// No description provided for @homeInsightQuoteBeginWithAllah.
-  ///
-  /// In en, this message translates to:
-  /// **'Begin your day with the Name of Allah, and end it with gratitude.'**
-  String get homeInsightQuoteBeginWithAllah;
-
-  /// No description provided for @homeInsightQuoteFirmDhikr.
-  ///
-  /// In en, this message translates to:
-  /// **'Whoever is consistent in remembering Allah, Allah will keep him firm.'**
-  String get homeInsightQuoteFirmDhikr;
-
-  /// No description provided for @homeInsightQuoteGoodDeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Do not belittle any good deed, even meeting your brother with a cheerful face.'**
-  String get homeInsightQuoteGoodDeed;
-
-  /// No description provided for @homeInsightQuoteHardshipEase.
-  ///
-  /// In en, this message translates to:
-  /// **'Verily, with every hardship comes ease. So rise, and do not tire.'**
-  String get homeInsightQuoteHardshipEase;
-
-  /// No description provided for @homeInsightQuoteSincereDhikr.
-  ///
-  /// In en, this message translates to:
-  /// **'A moment of sincere dhikr outweighs gold spent in charity without presence of heart.'**
-  String get homeInsightQuoteSincereDhikr;
-
-  /// No description provided for @homeInsightSourceDailyReminder.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Reminder'**
-  String get homeInsightSourceDailyReminder;
-
-  /// No description provided for @homeInsightSourceBukhariMuslim.
-  ///
-  /// In en, this message translates to:
-  /// **'Hadith — Bukhari & Muslim'**
-  String get homeInsightSourceBukhariMuslim;
-
-  /// No description provided for @homeInsightSourceIbnAlQayyim.
-  ///
-  /// In en, this message translates to:
-  /// **'Ibn al-Qayyim'**
-  String get homeInsightSourceIbnAlQayyim;
-
-  /// No description provided for @homeInsightSourceMuslim.
-  ///
-  /// In en, this message translates to:
-  /// **'Hadith — Muslim'**
-  String get homeInsightSourceMuslim;
-
-  /// No description provided for @homeInsightSourceQuran9456.
-  ///
-  /// In en, this message translates to:
-  /// **'Quran 94:5–6'**
-  String get homeInsightSourceQuran9456;
 
   /// No description provided for @newReminder.
   ///

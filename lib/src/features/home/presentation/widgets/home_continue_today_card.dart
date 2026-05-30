@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
-import '../../../prayer/domain/prayer_window_resolver.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
+import '../../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
+import '../../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../models/home_dashboard_data.dart';
 import '../providers/home_dashboard_provider.dart';
+import '../utils/home_smart_action_resolver.dart';
 
 class HomeContinueTodayCard extends ConsumerWidget {
   const HomeContinueTodayCard({super.key});
@@ -48,6 +50,7 @@ class HomeContinueTodayCard extends ConsumerWidget {
       amalAsync.requireValue,
       dhikrAsync.requireValue,
       l10n,
+      ref.watch(minuteTickerProvider),
     );
     final accent = _actionAccent(tokens, action.destination);
 
@@ -79,78 +82,64 @@ class HomeContinueTodayCard extends ConsumerWidget {
           child: Stack(
             children: [
               Positioned(
-                right: -24,
-                top: -28,
-                child: _DecorativeHalo(accent: accent, size: 112),
-              ),
-              Positioned(
-                right: 44,
-                bottom: -35,
-                child: _DecorativeHalo(accent: accent, size: 72),
+                right: -30,
+                top: -34,
+                child: _DecorativeHalo(accent: accent),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _ActionIcon(icon: action.icon, accent: accent),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.homeSmartGuidanceTitle.toUpperCase(),
-                                style: TextStyle(
-                                  color: accent,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 10.5,
-                                  letterSpacing: 0.9,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                l10n.homeSmartGuidanceDescription,
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 11.5,
-                                  height: AppLineHeights.normal,
-                                ),
-                              ),
-                            ],
+                    _ActionIcon(icon: action.icon, accent: accent),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.homeSmartGuidanceTitle.toUpperCase(),
+                            style: TextStyle(
+                              color: accent,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              letterSpacing: 0.8,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      action.title,
-                      style: TextStyle(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 17,
-                        height: AppLineHeights.compact,
-                        letterSpacing: -0.2,
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            action.title,
+                            style: TextStyle(
+                              color: tokens.textPrimary,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15.5,
+                              height: AppLineHeights.compact,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            action.subtitle,
+                            style: TextStyle(
+                              color: tokens.textSecondary,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 11.75,
+                              height: AppLineHeights.normal,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          _ReasonLine(reason: action.reason, accent: accent),
+                          const SizedBox(height: AppSpacing.sm),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: _ActionChip(
+                              label: action.ctaLabel,
+                              accent: accent,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      action.subtitle,
-                      style: TextStyle(
-                        color: tokens.textSecondary,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12.5,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _ReasonPanel(reason: action.reason, accent: accent),
-                    const SizedBox(height: AppSpacing.md),
-                    _ActionFooter(label: action.ctaLabel, accent: accent),
                   ],
                 ),
               ),
@@ -315,21 +304,21 @@ class _ActionIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 46,
-      height: 46,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.12),
         shape: BoxShape.circle,
         border: Border.all(color: accent.withValues(alpha: 0.24)),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: accent, size: 23),
+      child: Icon(icon, color: accent, size: 18),
     );
   }
 }
 
-class _ReasonPanel extends StatelessWidget {
-  const _ReasonPanel({required this.reason, required this.accent});
+class _ReasonLine extends StatelessWidget {
+  const _ReasonLine({required this.reason, required this.accent});
 
   final String reason;
   final Color accent;
@@ -339,57 +328,42 @@ class _ReasonPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(Icons.auto_awesome_outlined, color: accent, size: 15),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: Icon(Icons.auto_awesome_outlined, color: accent, size: 13),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
               children: [
-                Text(
-                  l10n.homeSmartWhyThisSuggestion.toUpperCase(),
-                  style: TextStyle(
-                    color: accent,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 9,
-                    letterSpacing: 0.65,
-                  ),
+                TextSpan(
+                  text: '${l10n.homeSmartWhyThisSuggestion}: ',
+                  style: TextStyle(color: accent, fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  reason,
-                  style: TextStyle(
-                    color: tokens.textSecondary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11,
-                    height: AppLineHeights.normal,
-                  ),
-                ),
+                TextSpan(text: reason),
               ],
             ),
+            style: TextStyle(
+              color: tokens.textSecondary,
+              fontWeight: FontWeight.w500,
+              fontSize: 10.75,
+              height: AppLineHeights.normal,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _ActionFooter extends StatelessWidget {
-  const _ActionFooter({required this.label, required this.accent});
+class _ActionChip extends StatelessWidget {
+  const _ActionChip({required this.label, required this.accent});
 
   final String label;
   final Color accent;
@@ -398,83 +372,55 @@ class _ActionFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: 7,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: accent,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.2),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
-          decoration: BoxDecoration(
-            color: accent,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: 0.24),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: tokens.textInverse,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11.5,
-                ),
-              ),
-              const SizedBox(width: 5),
-              Icon(
-                Icons.arrow_forward_rounded,
-                color: tokens.textInverse,
-                size: 15,
-              ),
-            ],
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.bolt_rounded,
-              color: accent.withValues(alpha: 0.8),
-              size: 15,
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: tokens.textInverse,
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
             ),
-            const SizedBox(width: 3),
-            Text(
-              AppLocalizations.of(context).homeSmartUpdatesToday,
-              style: TextStyle(
-                color: tokens.textMuted,
-                fontWeight: FontWeight.w600,
-                fontSize: 10,
-              ),
-            ),
-          ],
-        ),
-      ],
+          ),
+          const SizedBox(width: 4),
+          Icon(
+            Icons.arrow_forward_rounded,
+            color: tokens.textInverse,
+            size: 14,
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _DecorativeHalo extends StatelessWidget {
-  const _DecorativeHalo({required this.accent, required this.size});
+  const _DecorativeHalo({required this.accent});
 
   final Color accent;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
+      width: 86,
+      height: 86,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: accent.withValues(alpha: 0.08), width: 12),
@@ -482,8 +428,6 @@ class _DecorativeHalo extends StatelessWidget {
     );
   }
 }
-
-enum _ActionDestination { prayer, kaza, amal, dhikr, stats, home }
 
 class _ContinueAction {
   const _ContinueAction({
@@ -500,7 +444,7 @@ class _ContinueAction {
   final String subtitle;
   final String reason;
   final String ctaLabel;
-  final _ActionDestination destination;
+  final HomeSmartActionDestination destination;
 }
 
 _ContinueAction _resolveAction(
@@ -510,224 +454,177 @@ _ContinueAction _resolveAction(
   HomeAmalSummary amal,
   HomeDhikrSummary dhikr,
   AppLocalizations l10n,
+  DateTime now,
 ) {
-  if (prayerHero.status == HomePrayerHeroStatus.notConfigured) {
-    return _ContinueAction(
-      icon: Icons.location_on_outlined,
-      title: l10n.homeSmartSetPrayerTimesTitle,
-      subtitle: l10n.homeSmartSetPrayerTimesSubtitle,
-      reason: l10n.homeSmartSetPrayerTimesReason,
-      ctaLabel: l10n.homeSmartSetPrayerTimesAction,
-      destination: _ActionDestination.prayer,
-    );
-  }
+  final resolved = HomeSmartActionResolver.resolve(
+    prayer: prayer,
+    prayerHero: prayerHero,
+    amal: amal,
+    dhikr: dhikr,
+    now: now,
+  );
 
-  final activePrayer = _activePrayerCandidate(prayer, prayerHero);
-  if (activePrayer != null) {
-    final prayerName = _localizePrayer(context, activePrayer);
-    return _ContinueAction(
-      icon: Icons.mosque_outlined,
-      title: l10n.homeSmartCompletePrayerTitle(prayerName),
-      subtitle: l10n.homeSmartCompletePrayerSubtitle,
-      reason: l10n.homeSmartCompletePrayerReason(prayerName),
-      ctaLabel: l10n.homeSmartOpenPrayerAction,
-      destination: _ActionDestination.prayer,
-    );
-  }
-
-  final missedPrayer = _missedPrayerCandidate(prayer);
-  if (missedPrayer != null) {
-    final prayerName = _localizePrayer(context, missedPrayer);
-    if (missedPrayer.isJumuah) {
+  switch (resolved.kind) {
+    case HomeSmartActionKind.unavailable:
+      return _ContinueAction(
+        icon: Icons.sync_problem_outlined,
+        title: l10n.homeSmartUnavailableTitle,
+        subtitle: l10n.homeSmartUnavailableSubtitle,
+        reason: l10n.homeSmartUnavailableReason,
+        ctaLabel: l10n.homeSmartUnavailableAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.setPrayerTimes:
+      return _ContinueAction(
+        icon: Icons.location_on_outlined,
+        title: l10n.homeSmartSetPrayerTimesTitle,
+        subtitle: l10n.homeSmartSetPrayerTimesSubtitle,
+        reason: l10n.homeSmartSetPrayerTimesReason,
+        ctaLabel: l10n.homeSmartSetPrayerTimesAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.activePrayer:
+      final prayerName = _localizePrayer(context, resolved.prayerItem!);
+      return _ContinueAction(
+        icon: Icons.mosque_outlined,
+        title: l10n.homeSmartCompletePrayerTitle(prayerName),
+        subtitle: l10n.homeSmartCompletePrayerSubtitle,
+        reason: l10n.homeSmartCompletePrayerReason(prayerName),
+        ctaLabel: l10n.homeSmartOpenPrayerAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.missedPrayer:
+      final prayerName = _localizePrayer(context, resolved.prayerItem!);
+      return _ContinueAction(
+        icon: Icons.event_repeat_rounded,
+        title: l10n.homeSmartMissedPrayerTitle(prayerName),
+        subtitle: l10n.homeSmartMissedPrayerSubtitle,
+        reason: l10n.homeSmartMissedPrayerReason,
+        ctaLabel: l10n.homeSmartOpenKazaAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.missedJumuah:
       return _ContinueAction(
         icon: Icons.event_repeat_rounded,
         title: l10n.homeSmartMissedJumuahTitle,
         subtitle: l10n.homeSmartMissedJumuahSubtitle,
         reason: l10n.homeSmartMissedJumuahReason,
         ctaLabel: l10n.homeSmartOpenPrayerAction,
-        destination: _ActionDestination.prayer,
+        destination: resolved.destination,
       );
-    }
-    return _ContinueAction(
-      icon: Icons.event_repeat_rounded,
-      title: l10n.homeSmartMissedPrayerTitle(prayerName),
-      subtitle: l10n.homeSmartMissedPrayerSubtitle,
-      reason: l10n.homeSmartMissedPrayerReason,
-      ctaLabel: l10n.homeSmartOpenKazaAction,
-      destination: _ActionDestination.kaza,
-    );
+    case HomeSmartActionKind.upcomingPrayer:
+      final prayerName = PrayerNameLocalizer.localizeWindowType(
+        context,
+        resolved.prayerWindowType!,
+      );
+      final countdown = AppTimeFormatter.formatCountdown(
+        l10n,
+        resolved.prayerTime!,
+        now,
+      );
+      return _ContinueAction(
+        icon: Icons.notifications_active_outlined,
+        title: l10n.homeSmartUpcomingPrayerTitle(prayerName, countdown),
+        subtitle: l10n.homeSmartUpcomingPrayerSubtitle,
+        reason: l10n.homeSmartUpcomingPrayerReason,
+        ctaLabel: l10n.homeSmartPrepareAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.continueDhikr:
+      final dhikrName = DhikrL10nHelper.localizeItemTitleWithL10n(
+        l10n,
+        resolved.dhikrItem!.name,
+      );
+      return _ContinueAction(
+        icon: Icons.track_changes_outlined,
+        title: l10n.homeSmartContinueDhikrTitle(dhikrName),
+        subtitle: l10n.homeSmartContinueDhikrSubtitle,
+        reason: l10n.homeSmartContinueDhikrReason,
+        ctaLabel: l10n.homeSmartContinueAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.amal:
+      final amalItem = resolved.amalItem!;
+      final amalName = DailyAmalL10nHelper.localizeItemTitleWithL10n(
+        l10n,
+        amalItem.name,
+      );
+      return _ContinueAction(
+        icon: Icons.checklist_rounded,
+        title: amalItem.isPartial
+            ? l10n.homeSmartContinueAmalTitle(amalName)
+            : l10n.homeSmartStartAmalTitle(amalName),
+        subtitle: l10n.homeSmartAmalSubtitle,
+        reason: l10n.homeSmartAmalReason,
+        ctaLabel: amalItem.isPartial
+            ? l10n.homeSmartContinueAction
+            : l10n.homeSmartStartAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.dhikr:
+      final dhikrName = DhikrL10nHelper.localizeItemTitleWithL10n(
+        l10n,
+        resolved.dhikrItem!.name,
+      );
+      return _ContinueAction(
+        icon: Icons.track_changes_outlined,
+        title: l10n.homeSmartStartDhikrTitle(dhikrName),
+        subtitle: l10n.homeSmartStartDhikrSubtitle,
+        reason: l10n.homeSmartStartDhikrReason,
+        ctaLabel: l10n.homeSmartStartAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.review:
+      return _ContinueAction(
+        icon: Icons.fact_check_outlined,
+        title: l10n.homeSmartReviewTodayTitle,
+        subtitle: l10n.homeSmartReviewTodaySubtitle,
+        reason: l10n.homeSmartReviewTodayReason,
+        ctaLabel: l10n.homeSmartReviewAction,
+        destination: resolved.destination,
+      );
+    case HomeSmartActionKind.done:
+      return _ContinueAction(
+        icon: Icons.workspace_premium_outlined,
+        title: l10n.homeSmartDoneTitle,
+        subtitle: l10n.homeSmartDoneSubtitle,
+        reason: l10n.homeSmartDoneReason,
+        ctaLabel: l10n.homeSmartViewProgressAction,
+        destination: resolved.destination,
+      );
   }
-
-  final upcomingPrayer = _upcomingPrayerCandidate(prayerHero);
-  if (upcomingPrayer != null) {
-    final prayerName = PrayerNameLocalizer.localizeWindowType(
-      context,
-      upcomingPrayer.type,
-    );
-    final countdown = AppTimeFormatter.formatCountdown(
-      l10n,
-      upcomingPrayer.time,
-    );
-    return _ContinueAction(
-      icon: Icons.notifications_active_outlined,
-      title: l10n.homeSmartUpcomingPrayerTitle(prayerName, countdown),
-      subtitle: l10n.homeSmartUpcomingPrayerSubtitle,
-      reason: l10n.homeSmartUpcomingPrayerReason,
-      ctaLabel: l10n.homeSmartPrepareAction,
-      destination: _ActionDestination.prayer,
-    );
-  }
-
-  final activeDhikr = _activeDhikrCandidate(dhikr);
-  if (activeDhikr != null) {
-    return _ContinueAction(
-      icon: Icons.track_changes_outlined,
-      title: l10n.homeSmartContinueDhikrTitle(activeDhikr.name),
-      subtitle: l10n.homeSmartContinueDhikrSubtitle,
-      reason: l10n.homeSmartContinueDhikrReason,
-      ctaLabel: l10n.homeSmartContinueAction,
-      destination: _ActionDestination.dhikr,
-    );
-  }
-
-  final amalItem = _nextAmalCandidate(amal);
-  if (amalItem != null) {
-    return _ContinueAction(
-      icon: Icons.checklist_rounded,
-      title: amalItem.isPartial
-          ? l10n.homeSmartContinueAmalTitle(amalItem.name)
-          : l10n.homeSmartStartAmalTitle(amalItem.name),
-      subtitle: l10n.homeSmartAmalSubtitle,
-      reason: l10n.homeSmartAmalReason,
-      ctaLabel: amalItem.isPartial
-          ? l10n.homeSmartContinueAction
-          : l10n.homeSmartStartAction,
-      destination: _ActionDestination.amal,
-    );
-  }
-
-  final dhikrItem = _nextDhikrCandidate(dhikr);
-  if (dhikrItem != null) {
-    return _ContinueAction(
-      icon: Icons.track_changes_outlined,
-      title: l10n.homeSmartStartDhikrTitle(dhikrItem.name),
-      subtitle: l10n.homeSmartStartDhikrSubtitle,
-      reason: l10n.homeSmartStartDhikrReason,
-      ctaLabel: l10n.homeSmartStartAction,
-      destination: _ActionDestination.dhikr,
-    );
-  }
-
-  return _ContinueAction(
-    icon: Icons.workspace_premium_outlined,
-    title: l10n.homeSmartDoneTitle,
-    subtitle: l10n.homeSmartDoneSubtitle,
-    reason: l10n.homeSmartDoneReason,
-    ctaLabel: l10n.homeSmartViewProgressAction,
-    destination: _ActionDestination.stats,
-  );
-}
-
-HomePrayerItem? _activePrayerCandidate(
-  HomePrayerSummary? prayer,
-  HomePrayerHeroState prayerHero,
-) {
-  if (prayer == null) return null;
-  final fardType = _fardTypeFromWindowType(prayerHero.currentWindowType);
-  if (fardType == null) return null;
-
-  for (final item in prayer.prayers) {
-    final matchesName =
-        item.type == fardType ||
-        (fardType == HomePrayerType.dhuhr &&
-            item.type == HomePrayerType.jumuah);
-    if (matchesName && item.status == FardStatus.notMarked) return item;
-  }
-  return null;
-}
-
-HomePrayerItem? _missedPrayerCandidate(HomePrayerSummary? prayer) {
-  if (prayer == null) return null;
-  for (final item in prayer.prayers) {
-    if (item.status == FardStatus.missed) return item;
-  }
-  return null;
-}
-
-({PrayerWindowType type, DateTime time})? _upcomingPrayerCandidate(
-  HomePrayerHeroState prayerHero,
-) {
-  final type = prayerHero.nextWindowType;
-  final time = prayerHero.nextPrayerTime;
-  if (type == null || time == null) return null;
-
-  final remaining = time.difference(DateTime.now());
-  if (remaining.isNegative || remaining > const Duration(hours: 1)) {
-    return null;
-  }
-  return (type: type, time: time);
-}
-
-HomePrayerType? _fardTypeFromWindowType(PrayerWindowType? type) {
-  return switch (type) {
-    PrayerWindowType.fajr => HomePrayerType.fajr,
-    PrayerWindowType.dhuhr => HomePrayerType.dhuhr,
-    PrayerWindowType.asr => HomePrayerType.asr,
-    PrayerWindowType.maghrib => HomePrayerType.maghrib,
-    PrayerWindowType.isha => HomePrayerType.isha,
-    _ => null,
-  };
-}
-
-HomeAmalItem? _nextAmalCandidate(HomeAmalSummary? amal) {
-  if (amal == null || amal.completed >= amal.total) return null;
-  return amal.topItems.firstOrNull;
-}
-
-HomeDhikrItem? _activeDhikrCandidate(HomeDhikrSummary? dhikr) {
-  if (dhikr == null) return null;
-  return dhikr.topActiveItems
-      .where((item) => item.completedCount > 0)
-      .firstOrNull;
-}
-
-HomeDhikrItem? _nextDhikrCandidate(HomeDhikrSummary? dhikr) {
-  if (dhikr == null || dhikr.allItemsCompleted || dhikr.totalItems == 0) {
-    return null;
-  }
-  return dhikr.topActiveItems.firstOrNull;
 }
 
 String _localizePrayer(BuildContext context, HomePrayerItem item) {
   return PrayerNameLocalizer.localize(context, item.type.name);
 }
 
-Color _actionAccent(AppThemeTokens tokens, _ActionDestination destination) {
+Color _actionAccent(
+  AppThemeTokens tokens,
+  HomeSmartActionDestination destination,
+) {
   return switch (destination) {
-    _ActionDestination.prayer => tokens.prayerAccent,
-    _ActionDestination.kaza => tokens.warningColor,
-    _ActionDestination.amal => tokens.amalAccent,
-    _ActionDestination.dhikr => tokens.dhikrAccent,
-    _ActionDestination.stats => tokens.homeProgressAccent,
-    _ActionDestination.home => tokens.primaryAccent,
+    HomeSmartActionDestination.prayer => tokens.prayerAccent,
+    HomeSmartActionDestination.kaza => tokens.warningColor,
+    HomeSmartActionDestination.amal => tokens.amalAccent,
+    HomeSmartActionDestination.dhikr => tokens.dhikrAccent,
+    HomeSmartActionDestination.stats => tokens.homeProgressAccent,
   };
 }
 
-void _openAction(BuildContext context, _ActionDestination destination) {
+void _openAction(BuildContext context, HomeSmartActionDestination destination) {
   switch (destination) {
-    case _ActionDestination.prayer:
+    case HomeSmartActionDestination.prayer:
       context.go('/prayer');
-    case _ActionDestination.kaza:
+    case HomeSmartActionDestination.kaza:
       Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen()));
-    case _ActionDestination.amal:
+    case HomeSmartActionDestination.amal:
       context.go('/amal');
-    case _ActionDestination.dhikr:
+    case HomeSmartActionDestination.dhikr:
       context.go('/dhikr');
-    case _ActionDestination.stats:
+    case HomeSmartActionDestination.stats:
       context.go('/stats');
-    case _ActionDestination.home:
-      context.go('/');
   }
 }
