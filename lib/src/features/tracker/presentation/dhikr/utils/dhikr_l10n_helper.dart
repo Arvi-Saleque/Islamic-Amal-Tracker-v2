@@ -4,7 +4,10 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 class DhikrL10nHelper {
   /// Localizes a category name if it is a built-in category.
   static String localizeCategoryName(BuildContext context, String name) {
-    final l10n = AppLocalizations.of(context);
+    return localizeCategoryNameWithL10n(AppLocalizations.of(context), name);
+  }
+
+  static String localizeCategoryNameWithL10n(AppLocalizations l10n, String name) {
     final key = name.toLowerCase().trim();
     switch (key) {
       case 'tasbih':
@@ -41,7 +44,10 @@ class DhikrL10nHelper {
 
   /// Localizes a preset item title if it is a built-in preset item.
   static String localizeItemTitle(BuildContext context, String title) {
-    final l10n = AppLocalizations.of(context);
+    return localizeItemTitleWithL10n(AppLocalizations.of(context), title);
+  }
+
+  static String localizeItemTitleWithL10n(AppLocalizations l10n, String title) {
     final key = title.toLowerCase().trim();
     switch (key) {
       case 'subhanallah':

@@ -27,7 +27,7 @@ class DhikirRemoteViewsFactory(
     private var primaryTextColor: Int? = null
     private var secondaryTextColor: Int? = null
     private var accentColor: Int? = null
-    private var borderColor: Int? = null
+    private var isDark: Boolean = false
 
     override fun onCreate() {
         load()
@@ -49,20 +49,13 @@ class DhikirRemoteViewsFactory(
 
         val id = item.getString("trackerItemId")
         val title = item.optString("title", "")
-        val categoryName = item.optString("categoryName", "")
         val completedCount = item.optInt("completedCount", 0)
         val targetCount = item.optInt("targetCount", 0)
 
         views.setTextViewText(R.id.tv_dhikir_title, title)
         primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_title, it) }
 
-        if (categoryName.isNotEmpty()) {
-            views.setTextViewText(R.id.tv_dhikir_category, categoryName)
-            secondaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_category, it) }
-            views.setViewVisibility(R.id.tv_dhikir_category, View.VISIBLE)
-        } else {
-            views.setViewVisibility(R.id.tv_dhikir_category, View.GONE)
-        }
+
 
         views.setTextViewText(R.id.tv_dhikir_count, completedCount.toString())
         primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_count, it) }
@@ -75,12 +68,22 @@ class DhikirRemoteViewsFactory(
             views.setViewVisibility(R.id.tv_dhikir_target, View.GONE)
         }
 
-        // Setup increment click intent
-        val fillInIntent = Intent().apply {
-            putExtra("trackerItemId", id)
-            putExtra("dateIso", getTodayIsoDate())
+        val btnBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
+        views.setInt(R.id.btn_increment, "setBackgroundResource", btnBg)
+
+        if (targetCount > 0 && completedCount >= targetCount) {
+            views.setOnClickFillInIntent(R.id.btn_increment, Intent())
+            val disabledColor = Color.argb(100, 150, 150, 150)
+            views.setInt(R.id.iv_increment_icon, "setColorFilter", disabledColor)
+        } else {
+            // Setup increment click intent
+            val fillInIntent = Intent().apply {
+                putExtra("trackerItemId", id)
+                putExtra("dateIso", getTodayIsoDate())
+            }
+            views.setOnClickFillInIntent(R.id.btn_increment, fillInIntent)
+            accentColor?.let { views.setInt(R.id.iv_increment_icon, "setColorFilter", it) }
         }
-        views.setOnClickFillInIntent(R.id.btn_increment, fillInIntent)
 
         return views
     }
@@ -106,11 +109,21 @@ class DhikirRemoteViewsFactory(
                 primaryTextColor = parseColorOrNull(snapshot.optString("primaryTextColor"))
                 secondaryTextColor = parseColorOrNull(snapshot.optString("secondaryTextColor"))
                 accentColor = parseColorOrNull(snapshot.optString("accentColor"))
-                borderColor = parseColorOrNull(snapshot.optString("borderColor"))
+
+                val bgColorStr = snapshot.optString("bgColor", "#FFFFFF")
+                isDark = isDarkColor(parseColorOrNull(bgColorStr) ?: Color.WHITE)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
+    }
+
+    private fun isDarkColor(color: Int): Boolean {
+        val red = Color.red(color) / 255.0
+        val green = Color.green(color) / 255.0
+        val blue = Color.blue(color) / 255.0
+        val luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        return luminance < 0.45
     }
 
     private fun parseColorOrNull(value: String?): Int? {

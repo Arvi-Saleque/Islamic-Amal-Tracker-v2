@@ -21,7 +21,7 @@ object DailyAmalWidgetRenderer {
         }
 
         applyColors(views, snapshot)
-        views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title)
+        views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title.uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, snapshot.remainingLabel)
 
         if (snapshot.pendingItems.isEmpty()) {
@@ -57,7 +57,7 @@ object DailyAmalWidgetRenderer {
     }
 
     private fun renderFallback(context: Context, views: RemoteViews) {
-        views.setTextViewText(R.id.tv_amal_widget_title, context.getString(R.string.widget_amal_title))
+        views.setTextViewText(R.id.tv_amal_widget_title, context.getString(R.string.widget_amal_title).uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, context.getString(R.string.widget_amal_done))
         views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
         views.setViewVisibility(R.id.amal_widget_empty_container, View.VISIBLE)
@@ -81,10 +81,12 @@ object DailyAmalWidgetRenderer {
         val primary = parseColor(snapshot.primaryTextColor)
         val secondary = parseColor(snapshot.secondaryTextColor)
         val accent = parseColor(snapshot.accentColor)
+        val border = parseColor(snapshot.borderColor)
         views.setTextColor(R.id.tv_amal_widget_title, accent)
         views.setTextColor(R.id.tv_amal_widget_count, secondary)
         views.setTextColor(R.id.tv_amal_widget_empty_title, primary)
         views.setTextColor(R.id.tv_amal_widget_empty_subtitle, secondary)
+        views.setInt(R.id.amal_widget_divider, "setBackgroundColor", border)
     }
 
     private fun parseColor(value: String): Int {

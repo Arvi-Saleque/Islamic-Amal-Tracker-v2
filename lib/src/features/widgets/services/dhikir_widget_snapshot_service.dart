@@ -12,9 +12,10 @@ import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_theme_tokens.dart';
-import '../../../core/theme/app_theme_preset.dart';
+import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../tracker/data/tracker_repository.dart';
+import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../models/dhikir_widget_snapshot.dart';
 
 final dhikirWidgetSnapshotServiceProvider = Provider<DhikirWidgetSnapshotService>(
@@ -36,7 +37,11 @@ class DhikirWidgetSnapshotService {
     final database = _ref.read(appDatabaseProvider);
     final l10n = await loadBackgroundL10n(database);
     final localeCode = _effectiveLocaleCode(l10n);
-    final tokens = AppTheme.tokensForPreset(AppThemePreset.iamLight);
+    final selectedTheme = _ref.read(themeControllerProvider);
+    final widgetTheme = selectedTheme.name == AppThemePreset.iamDark.name
+        ? AppThemePreset.iamDark
+        : AppThemePreset.iamLight;
+    final tokens = AppTheme.tokensForPreset(widgetTheme);
     final today = AppDateUtils.dateOnly(DateTime.now());
 
     try {
@@ -105,8 +110,8 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
         
         return DhikirWidgetItem(
           trackerItemId: item.id,
-          title: item.title,
-          categoryName: category?.name,
+          title: DhikrL10nHelper.localizeItemTitleWithL10n(l10n, item.title),
+          categoryName: category?.name == null ? null : DhikrL10nHelper.localizeCategoryNameWithL10n(l10n, category!.name),
           completedCount: currentCount,
           targetCount: targetCount,
         );

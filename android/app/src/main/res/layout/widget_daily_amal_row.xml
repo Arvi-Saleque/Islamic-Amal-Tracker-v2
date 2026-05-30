@@ -12,9 +12,9 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:paddingEnd="8dp"
-        android:text="○"
+        android:text="•"
         android:textColor="@color/iam_widget_accent_light"
-        android:textSize="12sp"
+        android:textSize="@dimen/widget_text_size_content"
         android:textStyle="bold" />
 
     <TextView
@@ -27,5 +27,5 @@
         android:maxLines="1"
         android:text="Read Qur'an"
         android:textColor="@color/iam_widget_primary_text"
-        android:textSize="12sp" />
+        android:textSize="@dimen/widget_text_size_content" />
 </LinearLayout>

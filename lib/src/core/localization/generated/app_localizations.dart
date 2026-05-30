@@ -5724,6 +5724,12 @@ abstract class AppLocalizations {
   /// **'Zawal'**
   String get prayerForbiddenZawal;
 
+  /// No description provided for @awal.
+  ///
+  /// In en, this message translates to:
+  /// **'Awal'**
+  String get awal;
+
   /// No description provided for @prayerForbiddenSunset.
   ///
   /// In en, this message translates to:

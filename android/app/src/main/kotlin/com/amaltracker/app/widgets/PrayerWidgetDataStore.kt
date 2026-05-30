@@ -26,6 +26,7 @@ data class PrayerWidgetSnapshot(
     val currentParts: List<PrayerWidgetPartSnapshot>,
     val prayers: List<PrayerWidgetPrayerSnapshot>,
     val todayFardStatuses: List<PrayerFardStatusSnapshot>,
+    val missedPrayersText: String,
     val snapshotDateIso: String
 )
 
@@ -142,7 +143,7 @@ object PrayerWidgetDataStore {
         }
     }
 
-    fun optimisticallyMarkPartCompleted(context: Context, partId: String) {
+    fun optimisticallyMarkPartCompleted(context: Context, partId: String, partType: String) {
         synchronized(lock) {
             val preferences = prefs(context)
             val raw = preferences.getString(SNAPSHOT_KEY, null) ?: return
@@ -153,7 +154,15 @@ object PrayerWidgetDataStore {
             }
 
             preferences.edit().putString(LAST_OPTIMISTIC_SNAPSHOT_KEY, raw).commit()
-            val completedLabel = markPartCompleted(json, partId) ?: return
+
+            val targetStatus = when (partType) {
+                "fard_jamaah" -> "jamaah"
+                "fard_awal" -> "awal"
+                "fard_late" -> "late"
+                else -> "prayed"
+            }
+
+            val completedLabel = markPartCompleted(json, partId, targetStatus) ?: return
             json.put("fardActionLabel", completedLabel.takeIf { it.isNotBlank() }
                 ?: json.optString("currentPrayerLabel", "Prayer") + " ✓")
 
@@ -172,10 +181,10 @@ object PrayerWidgetDataStore {
         }
     }
 
-    private fun markPartCompleted(json: JSONObject, partId: String): String? {
+    private fun markPartCompleted(json: JSONObject, partId: String, statusVal: String): String? {
         var completedLabel: String? = null
         updatePartArrays(json, partId) { part ->
-            part.put("status", "prayed")
+            part.put("status", statusVal)
             part.put("isActionEnabled", false)
             completedLabel = part.optString(
                 "completedActionLabel",
@@ -191,7 +200,7 @@ object PrayerWidgetDataStore {
                 for (i in 0 until statuses.length()) {
                     val status = statuses.optJSONObject(i) ?: continue
                     if (status.optString("prayerKey") == prayerKey) {
-                        status.put("status", "prayed")
+                        status.put("status", statusVal)
                     }
                 }
             }
@@ -267,6 +276,7 @@ object PrayerWidgetDataStore {
             currentParts = parseParts(json.optJSONArray("currentParts")),
             prayers = parsePrayers(json.optJSONArray("prayers")),
             todayFardStatuses = parseStatuses(json.optJSONArray("todayFardStatuses")),
+            missedPrayersText = json.optString("missedPrayersText", ""),
             snapshotDateIso = json.optString("snapshotDateIso")
         )
     }
@@ -344,7 +354,10 @@ object PrayerWidgetDataStore {
             status == "late_within_time" ||
             status == "kaza" ||
             status == "kaza_completed" ||
-            status == "excused"
+            status == "excused" ||
+            status == "jamaah" ||
+            status == "awal" ||
+            status == "late"
     }
 
     private fun prefs(context: Context) =

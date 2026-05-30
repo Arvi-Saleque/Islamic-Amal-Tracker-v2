@@ -139,7 +139,10 @@ class WidgetActionSyncService {
 
     switch (partType) {
       case 'fard':
-        await _markFard(log, actionTime);
+      case 'fard_jamaah':
+      case 'fard_awal':
+      case 'fard_late':
+        await _markFardWithStatus(log, partType, actionTime);
         break;
       case 'sunnah_before':
         if (log.sunnahBeforeRakat > 0 &&
@@ -205,7 +208,11 @@ class WidgetActionSyncService {
         );
   }
 
-  Future<void> _markFard(PrayerLog log, DateTime actionTime) async {
+  Future<void> _markFardWithStatus(
+    PrayerLog log,
+    String specificType,
+    DateTime actionTime,
+  ) async {
     if (_isFardAlreadyComplete(log)) return;
 
     if (log.isJumuah) {
@@ -232,14 +239,33 @@ class WidgetActionSyncService {
 
     final isAfterWindow =
         window != null && !actionTime.isBefore(window.endTime);
-    await _ref
-        .read(prayerRepositoryProvider)
-        .updateFardStatus(
-          prayerLogId: log.id,
-          fardStatus: isAfterWindow ? FardStatus.kaza : FardStatus.prayed,
-          punctualityStatus: isAfterWindow ? null : PunctualityStatus.onTime,
-          jamaatStatus: isAfterWindow ? null : JamaatStatus.alone,
-        );
+    if (isAfterWindow) {
+      await _ref
+          .read(prayerRepositoryProvider)
+          .updateFardStatus(
+            prayerLogId: log.id,
+            fardStatus: FardStatus.kaza,
+            punctualityStatus: PunctualityStatus.notApplicable,
+            jamaatStatus: JamaatStatus.notApplicable,
+          );
+    } else {
+      final fardStatus = FardStatus.prayed;
+      final punctualityStatus = specificType == 'fard_late'
+          ? PunctualityStatus.lateWithinTime
+          : PunctualityStatus.onTime;
+      final jamaatStatus = specificType == 'fard_jamaah'
+          ? JamaatStatus.congregation
+          : JamaatStatus.alone;
+
+      await _ref
+          .read(prayerRepositoryProvider)
+          .updateFardStatus(
+            prayerLogId: log.id,
+            fardStatus: fardStatus,
+            punctualityStatus: punctualityStatus,
+            jamaatStatus: jamaatStatus,
+          );
+    }
   }
 
   Future<DailyPrayerTimes?> _readTimes(DateTime date) async {

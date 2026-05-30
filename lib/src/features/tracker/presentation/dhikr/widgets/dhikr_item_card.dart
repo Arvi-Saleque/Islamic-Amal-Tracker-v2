@@ -38,6 +38,7 @@ class DhikrItemCard extends ConsumerWidget {
     final completed = log?.completedCount ?? 0;
     final target = dhikrTargetFor(item, log);
     final progress = target == 0 ? 0.0 : (completed / target).clamp(0.0, 1.0);
+    final isTargetReached = target > 0 && completed >= target;
 
     final localizedTitle = DhikrL10nHelper.localizeItemTitle(
       context,
@@ -143,23 +144,29 @@ class DhikrItemCard extends ConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.xl),
               Material(
-                color: tokens.dhikrAccent.withValues(alpha: 0.1),
+                color: isTargetReached
+                    ? tokens.textMuted.withValues(alpha: 0.1)
+                    : tokens.dhikrAccent.withValues(alpha: 0.1),
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: () => ref
-                      .read(trackerRepositoryProvider)
-                      .addDhikrCount(
-                        trackerItemId: item.id,
-                        date: date,
-                        amount: 1,
-                        targetCount: target == 0 ? null : target,
-                      ),
+                  onTap: isTargetReached
+                      ? null
+                      : () => ref
+                          .read(trackerRepositoryProvider)
+                          .addDhikrCount(
+                            trackerItemId: item.id,
+                            date: date,
+                            amount: 1,
+                            targetCount: target == 0 ? null : target,
+                          ),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Icon(
                       Icons.add_rounded,
-                      color: tokens.dhikrAccent,
+                      color: isTargetReached
+                          ? tokens.textMuted
+                          : tokens.dhikrAccent,
                       size: AppIconSizes.lg,
                     ),
                   ),

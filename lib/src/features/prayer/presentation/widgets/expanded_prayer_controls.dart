@@ -249,11 +249,12 @@ class ExpandedPrayerControls extends ConsumerWidget {
               runSpacing: AppSpacing.sm,
               children: [
                 MockupSelectablePill<FardStatus>(
-                  label: l10n.onTime,
+                  label: l10n.jamaah,
                   value: FardStatus.prayed,
                   selectedValue:
                       isFardPrayed &&
-                          punctualityStatus == PunctualityStatus.onTime
+                          punctualityStatus == PunctualityStatus.onTime &&
+                          jamaatStatus == JamaatStatus.congregation
                       ? FardStatus.prayed
                       : FardStatus.notMarked,
                   activeColor: greenColor,
@@ -261,9 +262,24 @@ class ExpandedPrayerControls extends ConsumerWidget {
                     ref,
                     FardStatus.prayed,
                     punctuality: PunctualityStatus.onTime,
-                    jamaat: jamaatStatus == JamaatStatus.notApplicable
-                        ? JamaatStatus.congregation
-                        : jamaatStatus,
+                    jamaat: JamaatStatus.congregation,
+                  ),
+                ),
+                MockupSelectablePill<FardStatus>(
+                  label: l10n.awal,
+                  value: FardStatus.prayed,
+                  selectedValue:
+                      isFardPrayed &&
+                          punctualityStatus == PunctualityStatus.onTime &&
+                          jamaatStatus == JamaatStatus.alone
+                      ? FardStatus.prayed
+                      : FardStatus.notMarked,
+                  activeColor: greenColor,
+                  onTap: () => _updateFard(
+                    ref,
+                    FardStatus.prayed,
+                    punctuality: PunctualityStatus.onTime,
+                    jamaat: JamaatStatus.alone,
                   ),
                 ),
                 MockupSelectablePill<FardStatus>(
@@ -317,53 +333,7 @@ class ExpandedPrayerControls extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // 2. Jamaah Segment
-          if (isFardPrayed) ...[
-            PillsSectionContainer(
-              title: l10n.jamaah,
-              children: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  MockupSelectablePill<JamaatStatus>(
-                    label: l10n.jamaah,
-                    value: JamaatStatus.congregation,
-                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                        ? JamaatStatus.congregation
-                        : jamaatStatus,
-                    activeColor: greenColor,
-                    onTap: () => _updateFard(
-                      ref,
-                      FardStatus.prayed,
-                      punctuality:
-                          punctualityStatus == PunctualityStatus.notApplicable
-                          ? PunctualityStatus.onTime
-                          : punctualityStatus,
-                      jamaat: JamaatStatus.congregation,
-                    ),
-                  ),
-                  MockupSelectablePill<JamaatStatus>(
-                    label: l10n.alone,
-                    value: JamaatStatus.alone,
-                    selectedValue: jamaatStatus == JamaatStatus.notApplicable
-                        ? JamaatStatus.alone
-                        : jamaatStatus,
-                    activeColor: greenColor,
-                    onTap: () => _updateFard(
-                      ref,
-                      FardStatus.prayed,
-                      punctuality:
-                          punctualityStatus == PunctualityStatus.notApplicable
-                          ? PunctualityStatus.onTime
-                          : punctualityStatus,
-                      jamaat: JamaatStatus.alone,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+
         ],
 
         // 3. Sunnah Before Segment

@@ -3206,6 +3206,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerForbiddenZawal => 'Zawal';
 
   @override
+  String get awal => 'Awal';
+
+  @override
   String get prayerForbiddenSunset => 'Sunset';
 
   @override

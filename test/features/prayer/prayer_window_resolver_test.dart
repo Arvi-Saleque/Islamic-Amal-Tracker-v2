@@ -215,7 +215,7 @@ void main() {
         // 2. Tahajjud window (after Isha today) should calculate its end time based on tomorrow's Fajr
         final windows = resolver.resolveWindows(mockTimes, tomorrowTimes);
         final tahajjudBestToday = windows.lastWhere(
-          (w) => w.type == PrayerWindowType.tahajjudBest,
+          (w) => w.type == PrayerWindowType.tahajjudNight,
         );
         expect(tahajjudBestToday.endTime, DateTime(2026, 5, 22, 3, 45));
       },

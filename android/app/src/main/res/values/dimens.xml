@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card dimensions -->
+    <dimen name="widget_card_radius">16dp</dimen>
+    <dimen name="widget_padding_horizontal">16dp</dimen>
+    <dimen name="widget_padding_vertical">14dp</dimen>
+
+    <!-- Divider -->
+    <dimen name="widget_divider_height">1dp</dimen>
+
+    <!-- Typography -->
+    <dimen name="widget_text_size_title">12sp</dimen>
+    <dimen name="widget_text_size_content">13sp</dimen>
+    <dimen name="widget_text_size_subtitle">11sp</dimen>
+    <dimen name="widget_text_size_chip">11sp</dimen>
+
+    <!-- Chips / Buttons -->
+    <dimen name="widget_chip_height">28dp</dimen>
+    <dimen name="widget_chip_radius">8dp</dimen>
+</resources>

@@ -193,6 +193,23 @@ class PrayerWidgetSnapshotService {
         ? ''
         : AppTimeFormatter.formatDateTime(nextFard.startTime, localeCode);
 
+    final missedList = <String>[];
+    final sortedLogs = [...logs];
+    sortedLogs.sort((a, b) => _prayerOrder(a.prayerName).compareTo(_prayerOrder(b.prayerName)));
+    for (final log in sortedLogs) {
+      bool isMissed = false;
+      if (log.isJumuah) {
+        isMissed = log.jumuahStatus == 'missed';
+      } else {
+        isMissed = log.fardStatus == 'missed';
+      }
+      if (isMissed) {
+        final label = _windowLabel(l10n, _windowTypeFromName(log.prayerName), log.prayerName);
+        missedList.add(label);
+      }
+    }
+    final missedPrayersText = missedList.isEmpty ? l10n.none : missedList.join(', ');
+
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
@@ -230,9 +247,28 @@ class PrayerWidgetSnapshotService {
         logs: logs,
         currentPrayerKey: activePrayerKey,
       ),
+      missedPrayersText: missedPrayersText,
       snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
     );
+  }
+
+  int _prayerOrder(String name) {
+    return switch (name) {
+      'fajr' => 1,
+      'dhuhr' => 2,
+      'asr' => 3,
+      'maghrib' => 4,
+      'isha' => 5,
+      _ => 99,
+    };
+  }
+
+  PrayerWindowType? _windowTypeFromName(String name) {
+    for (final type in PrayerWindowType.values) {
+      if (type.name == name) return type;
+    }
+    return null;
   }
 
   PrayerWidgetSnapshot _fallbackSnapshot({
@@ -266,6 +302,7 @@ class PrayerWidgetSnapshotService {
       currentParts: const [],
       prayers: const [],
       todayFardStatuses: const [],
+      missedPrayersText: '',
       snapshotDateIso: _dateIso(AppDateUtils.dateOnly(now)),
       lastUpdatedIso: now.toIso8601String(),
     );
@@ -489,16 +526,23 @@ String _fardPartStatus(PrayerLog log) {
     final status = jumuahStatusFromValue(log.jumuahStatus);
     return switch (status) {
       JumuahStatus.prayedJumuah ||
-      JumuahStatus.prayedDhuhrInstead => FardStatus.prayed.value,
+      JumuahStatus.prayedDhuhrInstead => 'jamaah',
       JumuahStatus.missed => FardStatus.missed.value,
       JumuahStatus.excused => FardStatus.excused.value,
       JumuahStatus.notMarked => FardStatus.notMarked.value,
     };
   }
 
-  if (log.fardStatus == FardStatus.prayed.value &&
-      log.punctualityStatus == PunctualityStatus.lateWithinTime.value) {
-    return PunctualityStatus.lateWithinTime.value;
+  if (log.fardStatus == FardStatus.prayed.value) {
+    if (log.punctualityStatus == PunctualityStatus.lateWithinTime.value) {
+      return 'late';
+    }
+    if (log.jamaatStatus == JamaatStatus.congregation.value) {
+      return 'jamaah';
+    }
+    if (log.jamaatStatus == JamaatStatus.alone.value) {
+      return 'awal';
+    }
   }
   return log.fardStatus;
 }

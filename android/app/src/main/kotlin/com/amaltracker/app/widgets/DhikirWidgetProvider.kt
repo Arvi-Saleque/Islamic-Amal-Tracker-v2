@@ -1,49 +1,41 @@
 package com.amaltracker.app.widgets
 
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import es.antonborri.home_widget.HomeWidgetProvider
+import com.amaltracker.app.R
 
-class DhikirWidgetProvider : HomeWidgetProvider() {
-
+class DhikirWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray,
-        widgetData: android.content.SharedPreferences
+        appWidgetIds: IntArray
     ) {
         appWidgetIds.forEach { widgetId ->
-            val views = DhikirWidgetRenderer.render(context, widgetData)
-            appWidgetManager.updateAppWidget(widgetId, views)
+            appWidgetManager.updateAppWidget(
+                widgetId,
+                DhikirWidgetRenderer.render(context, widgetId)
+            )
         }
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == "com.amaltracker.app.ACTION_WIDGET_DATA_UPDATED") {
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val componentName = android.content.ComponentName(context, DhikirWidgetProvider::class.java)
-            val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-            if (appWidgetIds.isNotEmpty()) {
-                val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
-                onUpdate(context, appWidgetManager, appWidgetIds, prefs)
-            }
-        }
+        appWidgetManager.notifyAppWidgetViewDataChanged(
+            appWidgetIds,
+            R.id.list_dhikir_items
+        )
     }
 
     companion object {
         fun updateAll(context: Context) {
-            val intent = Intent(context, DhikirWidgetProvider::class.java).apply {
-                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, DhikirWidgetProvider::class.java)
+            val ids = manager.getAppWidgetIds(component)
+            ids.forEach { widgetId ->
+                manager.updateAppWidget(
+                    widgetId,
+                    DhikirWidgetRenderer.render(context, widgetId)
+                )
             }
-            val appWidgetManager = AppWidgetManager.getInstance(context)
-            val componentName = android.content.ComponentName(context, DhikirWidgetProvider::class.java)
-            val ids = appWidgetManager.getAppWidgetIds(componentName)
-            if (ids.isNotEmpty()) {
-                intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-                context.sendBroadcast(intent)
-            }
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.list_dhikir_items)
         }
     }
 }

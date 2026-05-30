@@ -31,7 +31,7 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
         )
 
         PrayerWidgetDataStore.appendPendingAction(context, event)
-        PrayerWidgetDataStore.optimisticallyMarkPartCompleted(context, partId)
+        PrayerWidgetDataStore.optimisticallyMarkPartCompleted(context, partId, partType)
         CurrentPrayerWidgetProvider.updateAll(context)
     }
 

@@ -24,6 +24,7 @@ void main() {
       fardCompactCompletedLabel: 'Fard ✓',
       openPrayerCompactLabel: 'Open Prayer',
       nextPrayerCompactPrefix: 'Next',
+      timeRemainingPrefix: 'Remaining',
       fardActionLabel: 'Prayed Dhuhr',
       undoLabel: 'Undo',
       openAppLabel: 'Open prayer tracker',
@@ -52,6 +53,7 @@ void main() {
           isCurrent: true,
         ),
       ],
+      missedPrayersText: 'None',
       snapshotDateIso: '2026-05-30',
       lastUpdatedIso: '2026-05-30T12:10:00.000',
     );

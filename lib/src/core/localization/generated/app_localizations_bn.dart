@@ -3163,6 +3163,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerForbiddenZawal => 'জাওয়াল';
 
   @override
+  String get awal => 'আউয়াল';
+
+  @override
   String get prayerForbiddenSunset => 'সূর্যাস্ত';
 
   @override
