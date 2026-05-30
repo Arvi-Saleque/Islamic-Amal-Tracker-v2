@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,13 +13,44 @@ import '../features/reminders/application/strong_alarm_readiness_controller.dart
 import '../features/reminders/presentation/alarm_ring_screen.dart';
 import '../features/reminders/presentation/providers/reminders_providers.dart';
 import '../features/stats/data/stats_repository_provider.dart';
+import '../features/widgets/services/home_widget_update_service.dart';
 import 'app_router.dart';
 
-class AmalTrackerApp extends ConsumerWidget {
+class AmalTrackerApp extends ConsumerStatefulWidget {
   const AmalTrackerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AmalTrackerApp> createState() => _AmalTrackerAppState();
+}
+
+class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    Future.microtask(_syncHomeWidget);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_syncHomeWidget());
+    }
+  }
+
+  Future<void> _syncHomeWidget() {
+    return ref.read(homeWidgetUpdateServiceProvider).syncAndRefresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final selectedTheme = ref.watch(themeControllerProvider);
     final selectedLocale = ref.watch(localeControllerProvider);
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
@@ -27,6 +60,7 @@ class AmalTrackerApp extends ConsumerWidget {
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);
     ref.watch(statsSnapshotBackfillProvider);
+    ref.watch(homeWidgetRefreshBindingsProvider);
 
     return onboardingCompleted.when(
       data: (completed) {

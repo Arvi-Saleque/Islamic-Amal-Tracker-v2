@@ -1,0 +1,247 @@
+class PrayerWidgetSnapshot {
+  const PrayerWidgetSnapshot({
+    required this.localeCode,
+    required this.themeMode,
+    required this.isCurrentFardActive,
+    required this.currentPrayerKey,
+    required this.currentPrayerLabel,
+    required this.currentPrayerStartText,
+    required this.currentPrayerEndText,
+    required this.nextPrayerKey,
+    required this.nextPrayerLabel,
+    required this.nextPrayerTimeText,
+    required this.nextPrayerPrefix,
+    required this.nextPrayerText,
+    required this.fardActionLabel,
+    required this.undoLabel,
+    required this.openAppLabel,
+    required this.currentParts,
+    required this.prayers,
+    required this.todayFardStatuses,
+    required this.lastUpdatedIso,
+  });
+
+  final String localeCode;
+  final String themeMode;
+  final bool isCurrentFardActive;
+  final String currentPrayerKey;
+  final String currentPrayerLabel;
+  final String currentPrayerStartText;
+  final String currentPrayerEndText;
+  final String nextPrayerKey;
+  final String nextPrayerLabel;
+  final String nextPrayerTimeText;
+  final String nextPrayerPrefix;
+  final String nextPrayerText;
+  final String fardActionLabel;
+  final String undoLabel;
+  final String openAppLabel;
+  final List<PrayerWidgetPartSnapshot> currentParts;
+  final List<PrayerWidgetPrayerSnapshot> prayers;
+  final List<PrayerFardStatusSnapshot> todayFardStatuses;
+  final String lastUpdatedIso;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'localeCode': localeCode,
+      'themeMode': themeMode,
+      'isCurrentFardActive': isCurrentFardActive,
+      'currentPrayerKey': currentPrayerKey,
+      'currentPrayerLabel': currentPrayerLabel,
+      'currentPrayerStartText': currentPrayerStartText,
+      'currentPrayerEndText': currentPrayerEndText,
+      'nextPrayerKey': nextPrayerKey,
+      'nextPrayerLabel': nextPrayerLabel,
+      'nextPrayerTimeText': nextPrayerTimeText,
+      'nextPrayerPrefix': nextPrayerPrefix,
+      'nextPrayerText': nextPrayerText,
+      'fardActionLabel': fardActionLabel,
+      'undoLabel': undoLabel,
+      'openAppLabel': openAppLabel,
+      'currentParts': currentParts.map((part) => part.toJson()).toList(),
+      'prayers': prayers.map((prayer) => prayer.toJson()).toList(),
+      'todayFardStatuses': todayFardStatuses
+          .map((status) => status.toJson())
+          .toList(),
+      'lastUpdatedIso': lastUpdatedIso,
+    };
+  }
+
+  factory PrayerWidgetSnapshot.fromJson(Map<String, dynamic> json) {
+    return PrayerWidgetSnapshot(
+      localeCode: json['localeCode'] as String? ?? 'en',
+      themeMode: json['themeMode'] as String? ?? 'iamLight',
+      isCurrentFardActive: json['isCurrentFardActive'] as bool? ?? false,
+      currentPrayerKey: json['currentPrayerKey'] as String? ?? '',
+      currentPrayerLabel: json['currentPrayerLabel'] as String? ?? 'Prayer',
+      currentPrayerStartText: json['currentPrayerStartText'] as String? ?? '--',
+      currentPrayerEndText: json['currentPrayerEndText'] as String? ?? '--',
+      nextPrayerKey: json['nextPrayerKey'] as String? ?? '',
+      nextPrayerLabel: json['nextPrayerLabel'] as String? ?? '',
+      nextPrayerTimeText: json['nextPrayerTimeText'] as String? ?? '',
+      nextPrayerPrefix: json['nextPrayerPrefix'] as String? ?? 'Next',
+      nextPrayerText: json['nextPrayerText'] as String? ?? '',
+      fardActionLabel: json['fardActionLabel'] as String? ?? 'Open app',
+      undoLabel: json['undoLabel'] as String? ?? 'Undo',
+      openAppLabel: json['openAppLabel'] as String? ?? 'Open app',
+      currentParts: (json['currentParts'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(PrayerWidgetPartSnapshot.fromJson)
+          .toList(),
+      prayers: (json['prayers'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(PrayerWidgetPrayerSnapshot.fromJson)
+          .toList(),
+      todayFardStatuses:
+          (json['todayFardStatuses'] as List<dynamic>? ?? const [])
+              .whereType<Map<String, dynamic>>()
+              .map(PrayerFardStatusSnapshot.fromJson)
+              .toList(),
+      lastUpdatedIso:
+          json['lastUpdatedIso'] as String? ?? DateTime.now().toIso8601String(),
+    );
+  }
+}
+
+class PrayerWidgetPartSnapshot {
+  const PrayerWidgetPartSnapshot({
+    required this.id,
+    required this.prayerKey,
+    required this.type,
+    required this.label,
+    required this.rakat,
+    required this.status,
+    required this.actionLabel,
+    required this.completedActionLabel,
+    required this.isPrimary,
+    required this.isActionEnabled,
+  });
+
+  final String id;
+  final String prayerKey;
+  final String type;
+  final String label;
+  final int? rakat;
+  final String status;
+  final String actionLabel;
+  final String completedActionLabel;
+  final bool isPrimary;
+  final bool isActionEnabled;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'prayerKey': prayerKey,
+      'type': type,
+      'label': label,
+      'rakat': rakat,
+      'status': status,
+      'actionLabel': actionLabel,
+      'completedActionLabel': completedActionLabel,
+      'isPrimary': isPrimary,
+      'isActionEnabled': isActionEnabled,
+    };
+  }
+
+  factory PrayerWidgetPartSnapshot.fromJson(Map<String, dynamic> json) {
+    return PrayerWidgetPartSnapshot(
+      id: json['id'] as String? ?? '',
+      prayerKey: json['prayerKey'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      label: json['label'] as String? ?? '',
+      rakat: json['rakat'] as int?,
+      status: json['status'] as String? ?? 'not_marked',
+      actionLabel:
+          json['actionLabel'] as String? ?? json['label'] as String? ?? '',
+      completedActionLabel:
+          json['completedActionLabel'] as String? ??
+          json['label'] as String? ??
+          '',
+      isPrimary: json['isPrimary'] as bool? ?? false,
+      isActionEnabled: json['isActionEnabled'] as bool? ?? false,
+    );
+  }
+}
+
+class PrayerWidgetPrayerSnapshot {
+  const PrayerWidgetPrayerSnapshot({
+    required this.prayerKey,
+    required this.prayerLabel,
+    required this.startText,
+    required this.endText,
+    required this.startMillis,
+    required this.endMillis,
+    required this.isJumuah,
+    required this.parts,
+  });
+
+  final String prayerKey;
+  final String prayerLabel;
+  final String startText;
+  final String endText;
+  final int startMillis;
+  final int endMillis;
+  final bool isJumuah;
+  final List<PrayerWidgetPartSnapshot> parts;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'prayerKey': prayerKey,
+      'prayerLabel': prayerLabel,
+      'startText': startText,
+      'endText': endText,
+      'startMillis': startMillis,
+      'endMillis': endMillis,
+      'isJumuah': isJumuah,
+      'parts': parts.map((part) => part.toJson()).toList(),
+    };
+  }
+
+  factory PrayerWidgetPrayerSnapshot.fromJson(Map<String, dynamic> json) {
+    return PrayerWidgetPrayerSnapshot(
+      prayerKey: json['prayerKey'] as String? ?? '',
+      prayerLabel: json['prayerLabel'] as String? ?? '',
+      startText: json['startText'] as String? ?? '--',
+      endText: json['endText'] as String? ?? '--',
+      startMillis: json['startMillis'] as int? ?? 0,
+      endMillis: json['endMillis'] as int? ?? 0,
+      isJumuah: json['isJumuah'] as bool? ?? false,
+      parts: (json['parts'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(PrayerWidgetPartSnapshot.fromJson)
+          .toList(),
+    );
+  }
+}
+
+class PrayerFardStatusSnapshot {
+  const PrayerFardStatusSnapshot({
+    required this.prayerKey,
+    required this.shortLabel,
+    required this.status,
+    required this.isCurrent,
+  });
+
+  final String prayerKey;
+  final String shortLabel;
+  final String status;
+  final bool isCurrent;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'prayerKey': prayerKey,
+      'shortLabel': shortLabel,
+      'status': status,
+      'isCurrent': isCurrent,
+    };
+  }
+
+  factory PrayerFardStatusSnapshot.fromJson(Map<String, dynamic> json) {
+    return PrayerFardStatusSnapshot(
+      prayerKey: json['prayerKey'] as String? ?? '',
+      shortLabel: json['shortLabel'] as String? ?? '',
+      status: json['status'] as String? ?? 'not_marked',
+      isCurrent: json['isCurrent'] as bool? ?? false,
+    );
+  }
+}

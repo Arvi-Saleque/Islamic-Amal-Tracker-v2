@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="iam_widget_bg">#101815</color>
+    <color name="iam_widget_primary_text">#F4EFE4</color>
+    <color name="iam_widget_secondary_text">#B9AD9C</color>
+    <color name="iam_widget_accent">#D6AA5B</color>
+    <color name="iam_widget_button_text">#101815</color>
+    <color name="iam_widget_secondary_button_bg">#25342D</color>
+    <color name="iam_widget_border">#405247</color>
+</resources>

@@ -17,12 +17,14 @@ import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
 import androidx.core.app.NotificationManagerCompat
+import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val CHANNEL = "iam/native_alarm"
+    private val WIDGET_CHANNEL = "iam/prayer_widget"
     private val RELIABILITY_TEST_ALARM_ID = "reminder_reliability_test_alarm"
     private val CHANNEL_GENTLE = "iam_gentle_beep_v4"
     private val CHANNEL_SILENT = "iam_soft_reminders_v4"
@@ -198,6 +200,25 @@ class MainActivity : FlutterActivity() {
                 else -> {
                     result.notImplemented()
                 }
+            }
+        }
+
+        MethodChannel(binaryMessenger, WIDGET_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "schedulePrayerWidgetRefreshes" -> {
+                    val values = call.argument<List<Number>>("transitionTimesMillis")
+                        ?: emptyList()
+                    PrayerWidgetRefreshScheduler.scheduleRefreshes(
+                        this,
+                        values.map { it.toLong() }
+                    )
+                    result.success(true)
+                }
+                "cancelPrayerWidgetRefreshes" -> {
+                    PrayerWidgetRefreshScheduler.cancelRefreshes(this)
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
         }
 

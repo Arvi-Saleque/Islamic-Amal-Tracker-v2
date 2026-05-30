@@ -1,0 +1,216 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/database_enums.dart';
+import '../../../core/utils/app_date_utils.dart';
+import '../../prayer/data/prayer_repository.dart';
+import '../../prayer/data/prayer_settings_repository.dart';
+import '../../prayer/data/prayer_time_models.dart';
+import '../../prayer/data/prayer_time_service.dart';
+import '../../prayer/domain/prayer_window_resolver.dart';
+import '../models/widget_action_event.dart';
+import 'prayer_widget_snapshot_service.dart';
+
+final widgetActionSyncServiceProvider = Provider<WidgetActionSyncService>(
+  (ref) => WidgetActionSyncService(ref),
+);
+
+class WidgetActionSyncService {
+  WidgetActionSyncService(this._ref);
+
+  static const pendingActionsKey = 'pending_prayer_widget_actions_json';
+
+  final Ref _ref;
+
+  Future<void> syncPendingWidgetActions() async {
+    if (!Platform.isAndroid) return;
+
+    final pendingJson = await HomeWidget.getWidgetData<String>(
+      pendingActionsKey,
+      defaultValue: '[]',
+    );
+    final events = _decodeEvents(pendingJson ?? '[]');
+    if (events.isEmpty) {
+      await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
+      return;
+    }
+
+    final eventsToApply = _collapseUndoEvents(events);
+    final remainingEvents = <WidgetActionEvent>[];
+
+    for (final event in eventsToApply) {
+      if (event.synced) continue;
+      try {
+        await _applyEvent(event);
+      } catch (_) {
+        remainingEvents.add(event);
+      }
+    }
+
+    await HomeWidget.saveWidgetData<String>(
+      pendingActionsKey,
+      jsonEncode(remainingEvents.map((event) => event.toJson()).toList()),
+    );
+    await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
+  }
+
+  Future<void> _applyEvent(WidgetActionEvent event) async {
+    if (event.type == 'undo_last_prayer_widget_action') return;
+
+    if (event.type != 'mark_prayer_part') return;
+
+    final prayerKey = event.prayerKey;
+    final partType = event.partType;
+    if (prayerKey == null || partType == null) return;
+
+    final actionTime = DateTime.parse(event.createdAtIso);
+    final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    final jumuahTrackingEnabled = await _ref.read(
+      jumuahTrackingEnabledProvider.future,
+    );
+    await _ref
+        .read(prayerRepositoryProvider)
+        .ensurePrayerLogsForDate(
+          date,
+          jumuahTrackingEnabled: jumuahTrackingEnabled,
+        );
+
+    final logs = await _ref
+        .read(prayerRepositoryProvider)
+        .getPrayerLogsForDate(date);
+    final log = logs.where((log) => log.prayerName == prayerKey).firstOrNull;
+    if (log == null) return;
+
+    switch (partType) {
+      case 'fard':
+        await _markFard(log, actionTime);
+        break;
+      case 'sunnah_before':
+        if (log.sunnahBeforeRakat > 0 &&
+            log.sunnahBeforeStatus != SunnahStatus.prayed.value) {
+          await _ref
+              .read(prayerRepositoryProvider)
+              .updateSunnahBeforeStatus(
+                prayerLogId: log.id,
+                status: SunnahStatus.prayed,
+              );
+        }
+        break;
+      case 'sunnah_after':
+        if (log.sunnahAfterRakat > 0 &&
+            log.sunnahAfterStatus != SunnahStatus.prayed.value) {
+          await _ref
+              .read(prayerRepositoryProvider)
+              .updateSunnahAfterStatus(
+                prayerLogId: log.id,
+                status: SunnahStatus.prayed,
+              );
+        }
+        break;
+      case 'witr':
+        if (log.witrRakat > 0 && log.witrStatus != WitrStatus.prayed.value) {
+          await _ref
+              .read(prayerRepositoryProvider)
+              .updateWitrStatus(prayerLogId: log.id, status: WitrStatus.prayed);
+        }
+        break;
+    }
+  }
+
+  Future<void> _markFard(PrayerLog log, DateTime actionTime) async {
+    if (_isFardAlreadyComplete(log)) return;
+
+    if (log.isJumuah) {
+      await _ref
+          .read(prayerRepositoryProvider)
+          .updateJumuahStatus(
+            prayerLogId: log.id,
+            status: JumuahStatus.prayedJumuah,
+          );
+      return;
+    }
+
+    final date = AppDateUtils.dateOnly(log.prayerDate);
+    final times = await _readTimes(date);
+    final tomorrowTimes = await _readTimes(date.add(const Duration(days: 1)));
+    final window = times == null
+        ? null
+        : const PrayerWindowResolver()
+              .resolveWindows(times, tomorrowTimes)
+              .where(
+                (window) => window.isFard && window.type.name == log.prayerName,
+              )
+              .firstOrNull;
+
+    final isAfterWindow =
+        window != null && !actionTime.isBefore(window.endTime);
+    await _ref
+        .read(prayerRepositoryProvider)
+        .updateFardStatus(
+          prayerLogId: log.id,
+          fardStatus: isAfterWindow ? FardStatus.kaza : FardStatus.prayed,
+          punctualityStatus: isAfterWindow ? null : PunctualityStatus.onTime,
+          jamaatStatus: isAfterWindow ? null : JamaatStatus.alone,
+        );
+  }
+
+  Future<DailyPrayerTimes?> _readTimes(DateTime date) async {
+    try {
+      return (await _ref.read(prayerTimesProvider(date).future))?.times;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+List<WidgetActionEvent> _decodeEvents(String rawJson) {
+  try {
+    final decoded = jsonDecode(rawJson);
+    if (decoded is! List) return const [];
+    return decoded
+        .whereType<Map<String, dynamic>>()
+        .map(WidgetActionEvent.fromJson)
+        .where((event) => event.id.isNotEmpty)
+        .toList();
+  } catch (_) {
+    return const [];
+  }
+}
+
+List<WidgetActionEvent> _collapseUndoEvents(List<WidgetActionEvent> events) {
+  final collapsed = <WidgetActionEvent>[];
+  for (final event in events) {
+    if (event.type == 'undo_last_prayer_widget_action') {
+      final index = collapsed.lastIndexWhere(
+        (candidate) => candidate.type == 'mark_prayer_part',
+      );
+      if (index >= 0) collapsed.removeAt(index);
+      continue;
+    }
+    collapsed.add(event);
+  }
+  return collapsed;
+}
+
+bool _isFardAlreadyComplete(PrayerLog log) {
+  if (log.isJumuah) {
+    return log.jumuahStatus == JumuahStatus.prayedJumuah.value ||
+        log.jumuahStatus == JumuahStatus.prayedDhuhrInstead.value ||
+        log.jumuahStatus == JumuahStatus.excused.value;
+  }
+  return log.fardStatus == FardStatus.prayed.value ||
+      log.fardStatus == FardStatus.kaza.value ||
+      log.fardStatus == FardStatus.excused.value;
+}
+
+extension _FirstOrNull<T> on Iterable<T> {
+  T? get firstOrNull {
+    final iterator = this.iterator;
+    if (!iterator.moveNext()) return null;
+    return iterator.current;
+  }
+}

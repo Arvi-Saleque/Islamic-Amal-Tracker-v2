@@ -1,0 +1,65 @@
+package com.amaltracker.app.widgets
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import java.time.LocalDate
+import java.time.OffsetDateTime
+
+class PrayerWidgetActionReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_MARK_PRAYER_PART -> handleMarkPart(context, intent)
+            ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION -> handleUndo(context)
+        }
+    }
+
+    private fun handleMarkPart(context: Context, intent: Intent) {
+        val prayerKey = intent.getStringExtra(EXTRA_PRAYER_KEY) ?: return
+        val partId = intent.getStringExtra(EXTRA_PART_ID) ?: return
+        val partType = intent.getStringExtra(EXTRA_PART_TYPE) ?: return
+        if (PrayerWidgetDataStore.isPartCompleted(context, partId)) return
+
+        val event = WidgetActionEvent(
+            id = generateWidgetEventId(),
+            type = "mark_prayer_part",
+            prayerKey = prayerKey,
+            partId = partId,
+            partType = partType,
+            dateIso = LocalDate.now().toString(),
+            createdAtIso = OffsetDateTime.now().toString()
+        )
+
+        PrayerWidgetDataStore.appendPendingAction(context, event)
+        PrayerWidgetDataStore.optimisticallyMarkPartCompleted(context, partId)
+        CurrentPrayerWidgetProvider.updateAll(context)
+    }
+
+    private fun handleUndo(context: Context) {
+        PrayerWidgetDataStore.restoreLastOptimisticSnapshot(context)
+        val event = WidgetActionEvent(
+            id = generateWidgetEventId(),
+            type = "undo_last_prayer_widget_action",
+            prayerKey = null,
+            partId = null,
+            partType = null,
+            dateIso = LocalDate.now().toString(),
+            createdAtIso = OffsetDateTime.now().toString()
+        )
+        PrayerWidgetDataStore.appendPendingAction(context, event)
+        CurrentPrayerWidgetProvider.updateAll(context)
+    }
+
+    private fun generateWidgetEventId(): String {
+        return "widget_${System.currentTimeMillis()}"
+    }
+
+    companion object {
+        const val ACTION_MARK_PRAYER_PART = "com.amaltracker.app.widget.ACTION_MARK_PRAYER_PART"
+        const val ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION =
+            "com.amaltracker.app.widget.ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION"
+        const val EXTRA_PRAYER_KEY = "extra_prayer_key"
+        const val EXTRA_PART_ID = "extra_part_id"
+        const val EXTRA_PART_TYPE = "extra_part_type"
+    }
+}
