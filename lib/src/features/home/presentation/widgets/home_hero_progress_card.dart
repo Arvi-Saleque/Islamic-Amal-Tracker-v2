@@ -272,7 +272,7 @@ class _ProgressRingItem extends StatelessWidget {
         : (completed / total).clamp(0.0, 1.0);
 
     return Material(
-      color: Colors.transparent,
+      color: tokens.cardBackground.withValues(alpha: 0),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),

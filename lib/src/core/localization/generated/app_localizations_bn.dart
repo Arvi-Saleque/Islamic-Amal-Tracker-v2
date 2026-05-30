@@ -2545,6 +2545,17 @@ class AppLocalizationsBn extends AppLocalizations {
       'মিস হওয়া একটি নামাজের জন্য এখন একটি স্পষ্ট ও বাস্তবসম্মত পদক্ষেপ দরকার।';
 
   @override
+  String get homeSmartMissedJumuahTitle => 'মিস হওয়া জুমুআ পর্যালোচনা করুন';
+
+  @override
+  String get homeSmartMissedJumuahSubtitle =>
+      'উপযুক্ত যোহরের পরবর্তী পদক্ষেপ পর্যালোচনা করতে নামাজ ট্র্যাকার খুলুন।';
+
+  @override
+  String get homeSmartMissedJumuahReason =>
+      'জুমুআর বিষয়টি সাধারণ কাযা তালিকার বদলে নামাজের রেকর্ডে স্পষ্টভাবে অনুসরণ করা দরকার।';
+
+  @override
   String homeSmartUpcomingPrayerTitle(String prayerName, String countdown) {
     return '$prayerName শুরু হবে $countdown পরে';
   }
@@ -2613,10 +2624,59 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই মুহূর্তে অপেক্ষমান কোনো জরুরি ট্র্যাক করা কাজ নেই।';
 
   @override
+  String get homeSmartSetPrayerTimesTitle => 'স্থানীয় নামাজের সময় সেট করুন';
+
+  @override
+  String get homeSmartSetPrayerTimesSubtitle =>
+      'সময়োপযোগী নামাজ-কেন্দ্রিক গাইডেন্স পেতে আপনার লোকেশন যোগ করুন।';
+
+  @override
+  String get homeSmartSetPrayerTimesReason =>
+      'নামাজের সময় জানা থাকলে এই বিভাগটি আপনার দিনের জন্য আরও কার্যকর পরবর্তী পদক্ষেপ বেছে নিতে পারে।';
+
+  @override
+  String get homeSmartLoadingTitle => 'আপনার পরবর্তী পদক্ষেপ প্রস্তুত হচ্ছে';
+
+  @override
+  String get homeSmartLoadingSubtitle =>
+      'আজকের নামাজ, আমল ও যিকিরের অগ্রগতি যাচাই করা হচ্ছে।';
+
+  @override
+  String get homeSmartLoadingReason =>
+      'ভুল কাজের পরামর্শ এড়াতে এই বিভাগটি আজকের রেকর্ডের জন্য অপেক্ষা করে।';
+
+  @override
+  String get homeSmartErrorTitle => 'আপনার পরবর্তী পদক্ষেপ প্রস্তুত করা যায়নি';
+
+  @override
+  String get homeSmartErrorSubtitle =>
+      'আজকের অগ্রগতি পর্যালোচনা করতে ট্র্যাকার বিভাগগুলো খুলুন।';
+
+  @override
+  String get homeSmartUnavailableTitle => 'গাইডেন্স শিগগিরই ফিরে আসবে';
+
+  @override
+  String get homeSmartUnavailableSubtitle =>
+      'এই মুহূর্তে আপনার ট্র্যাকারগুলো পড়া যায়নি। সেভ করা ডেটা এই ডিভাইসেই আছে।';
+
+  @override
+  String get homeSmartUnavailableReason =>
+      'আজকের রেকর্ড সাময়িকভাবে পাওয়া না গেলে এই বিভাগটি পরামর্শ দেওয়া বিরত রাখে।';
+
+  @override
   String get homeSmartOpenPrayerAction => 'নামাজ খুলুন';
 
   @override
   String get homeSmartOpenKazaAction => 'কাযা পরিকল্পনা খুলুন';
+
+  @override
+  String get homeSmartSetPrayerTimesAction => 'নামাজের সময় সেট করুন';
+
+  @override
+  String get homeSmartUpdatingAction => 'আপডেট হচ্ছে';
+
+  @override
+  String get homeSmartUnavailableAction => 'সাময়িকভাবে অনুপলব্ধ';
 
   @override
   String get homeSmartPrepareAction => 'প্রস্তুতি নিন';

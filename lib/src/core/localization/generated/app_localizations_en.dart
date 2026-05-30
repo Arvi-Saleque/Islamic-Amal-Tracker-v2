@@ -2591,6 +2591,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'A missed prayer is waiting for one clear, practical next step.';
 
   @override
+  String get homeSmartMissedJumuahTitle => 'Review your missed Jumu\'ah';
+
+  @override
+  String get homeSmartMissedJumuahSubtitle =>
+      'Open Prayer Tracker to review the appropriate Dhuhr follow-up.';
+
+  @override
+  String get homeSmartMissedJumuahReason =>
+      'Jumu\'ah needs a clear follow-up in your prayer record rather than the regular kaza list.';
+
+  @override
   String homeSmartUpcomingPrayerTitle(String prayerName, String countdown) {
     return '$prayerName is coming in $countdown';
   }
@@ -2659,10 +2670,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no urgent tracked action waiting for you right now.';
 
   @override
+  String get homeSmartSetPrayerTimesTitle => 'Set up your local prayer times';
+
+  @override
+  String get homeSmartSetPrayerTimesSubtitle =>
+      'Add your location to receive timely prayer-focused guidance.';
+
+  @override
+  String get homeSmartSetPrayerTimesReason =>
+      'Prayer times help this section choose a more useful next step for your day.';
+
+  @override
+  String get homeSmartLoadingTitle => 'Preparing your next step';
+
+  @override
+  String get homeSmartLoadingSubtitle =>
+      'Checking today’s prayer, amal, and dhikr progress.';
+
+  @override
+  String get homeSmartLoadingReason =>
+      'This section waits for today\'s records so it does not recommend the wrong action.';
+
+  @override
+  String get homeSmartErrorTitle => 'Couldn’t prepare your next step';
+
+  @override
+  String get homeSmartErrorSubtitle =>
+      'Open the tracker sections to review today’s progress.';
+
+  @override
+  String get homeSmartUnavailableTitle => 'Guidance will return shortly';
+
+  @override
+  String get homeSmartUnavailableSubtitle =>
+      'Your trackers could not be read right now. Your saved data is still on this device.';
+
+  @override
+  String get homeSmartUnavailableReason =>
+      'The section pauses recommendations when today\'s records are temporarily unavailable.';
+
+  @override
   String get homeSmartOpenPrayerAction => 'Open prayer';
 
   @override
   String get homeSmartOpenKazaAction => 'Open kaza plan';
+
+  @override
+  String get homeSmartSetPrayerTimesAction => 'Set prayer times';
+
+  @override
+  String get homeSmartUpdatingAction => 'Updating';
+
+  @override
+  String get homeSmartUnavailableAction => 'Unavailable';
 
   @override
   String get homeSmartPrepareAction => 'Prepare';

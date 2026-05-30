@@ -1,25 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/database_enums.dart';
-import '../../../../core/database/database_provider.dart';
 import '../../../dua/data/dua_repository.dart';
+import '../../../prayer/data/prayer_elapsed_sync_provider.dart';
 import '../../../prayer/data/prayer_repository.dart';
-import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../tracker/data/tracker_repository.dart';
 import 'home_date_provider.dart';
 
 final todayBootstrapProvider = FutureProvider<void>((ref) async {
-  await ref.watch(databaseSeedProvider.future);
-  final jumuahTrackingEnabled = await ref.watch(
-    jumuahTrackingEnabledProvider.future,
-  );
   final today = ref.watch(todayDateProvider);
-  await ref
-      .watch(prayerRepositoryProvider)
-      .ensurePrayerLogsForDate(
-        today,
-        jumuahTrackingEnabled: jumuahTrackingEnabled,
-      );
+  await ref.watch(prayerLogsForDateBootstrapProvider(today).future);
 });
 
 final todayPrayerLogsProvider = StreamProvider((ref) {

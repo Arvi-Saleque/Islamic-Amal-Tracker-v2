@@ -240,6 +240,79 @@ void main() {
     expect(asr.sunnahBeforeStatus, SunnahStatus.notApplicable.value);
   });
 
+  test('marks elapsed pending Jumuah as missed', () async {
+    final friday = DateTime(2026, 5, 15);
+    final times = DailyPrayerTimes(
+      date: friday,
+      fajr: const TimeOfDay(hour: 5, minute: 0),
+      sunrise: const TimeOfDay(hour: 6, minute: 0),
+      dhuhr: const TimeOfDay(hour: 12, minute: 0),
+      asr: const TimeOfDay(hour: 15, minute: 0),
+      maghrib: const TimeOfDay(hour: 18, minute: 0),
+      isha: const TimeOfDay(hour: 20, minute: 0),
+      timezone: 'Asia/Dhaka',
+      methodName: 'Test',
+    );
+
+    await repository.ensurePrayerLogsForDate(
+      friday,
+      jumuahTrackingEnabled: true,
+    );
+    await repository.markElapsedPendingPrayerPartsMissed(
+      date: friday,
+      times: times,
+      now: DateTime(2026, 5, 15, 16),
+    );
+
+    final jumuah = (await repository.getPrayerLogsForDate(
+      friday,
+    )).singleWhere((log) => log.isJumuah);
+
+    expect(jumuah.jumuahStatus, JumuahStatus.missed.value);
+    expect(jumuah.fardStatus, FardStatus.notMarked.value);
+  });
+
+  test(
+    'elapsed pending sync is idempotent after statuses are updated',
+    () async {
+      final date = DateTime(2026, 5, 16);
+      final times = DailyPrayerTimes(
+        date: date,
+        fajr: const TimeOfDay(hour: 5, minute: 0),
+        sunrise: const TimeOfDay(hour: 6, minute: 0),
+        dhuhr: const TimeOfDay(hour: 12, minute: 0),
+        asr: const TimeOfDay(hour: 15, minute: 0),
+        maghrib: const TimeOfDay(hour: 18, minute: 0),
+        isha: const TimeOfDay(hour: 20, minute: 0),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Test',
+      );
+
+      await repository.ensurePrayerLogsForDate(date);
+      await repository.markElapsedPendingPrayerPartsMissed(
+        date: date,
+        times: times,
+        now: DateTime(2026, 5, 16, 7),
+      );
+      final firstFajr = (await repository.getPrayerLogsForDate(
+        date,
+      )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+      await repository.markElapsedPendingPrayerPartsMissed(
+        date: date,
+        times: times,
+        now: DateTime(2026, 5, 16, 7),
+      );
+      final secondFajr = (await repository.getPrayerLogsForDate(
+        date,
+      )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+      expect(secondFajr.fardStatus, FardStatus.missed.value);
+      expect(secondFajr.updatedAt, firstFajr.updatedAt);
+    },
+  );
+
   test('marks each fard missed only after its prayer window ends', () async {
     final date = DateTime(2026, 5, 16);
     final tomorrow = DateTime(2026, 5, 17);
@@ -309,6 +382,34 @@ void main() {
       now: DateTime(2026, 5, 17, 5, 30),
     );
     expect(await statusOf(PrayerName.isha), FardStatus.missed.value);
+  });
+
+  test('does not mark Isha missed without tomorrow Fajr time', () async {
+    final date = DateTime(2026, 5, 16);
+    final times = DailyPrayerTimes(
+      date: date,
+      fajr: const TimeOfDay(hour: 5, minute: 0),
+      sunrise: const TimeOfDay(hour: 6, minute: 0),
+      dhuhr: const TimeOfDay(hour: 12, minute: 0),
+      asr: const TimeOfDay(hour: 15, minute: 0),
+      maghrib: const TimeOfDay(hour: 18, minute: 0),
+      isha: const TimeOfDay(hour: 20, minute: 0),
+      timezone: 'Asia/Dhaka',
+      methodName: 'Test',
+    );
+
+    await repository.ensurePrayerLogsForDate(date);
+    await repository.markElapsedPendingPrayerPartsMissed(
+      date: date,
+      times: times,
+      now: DateTime(2026, 5, 17, 4),
+    );
+
+    final isha = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.isha.value);
+
+    expect(isha.fardStatus, FardStatus.notMarked.value);
   });
 
   test('marks elapsed pending witr as missed after Isha window', () async {

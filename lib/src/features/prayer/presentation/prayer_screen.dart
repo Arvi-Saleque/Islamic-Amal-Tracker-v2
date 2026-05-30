@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 
-import '../../../shared/providers/minute_ticker_provider.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../data/prayer_elapsed_sync_provider.dart';
 import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
@@ -20,25 +19,9 @@ import 'widgets/prayer_dashboard.dart';
 import 'widgets/prayer_screen_header.dart';
 import 'widgets/prayer_times_horizontal_card.dart';
 
-final prayerScreenBootstrapProvider = FutureProvider.family<void, DateTime>((
-  ref,
-  date,
-) async {
-  await ref.watch(databaseSeedProvider.future);
-  final jumuahTrackingEnabled = await ref.watch(
-    jumuahTrackingEnabledProvider.future,
-  );
-  await ref
-      .watch(prayerRepositoryProvider)
-      .ensurePrayerLogsForDate(
-        date,
-        jumuahTrackingEnabled: jumuahTrackingEnabled,
-      );
-});
-
 final prayerScreenLogsProvider =
     StreamProvider.family<List<PrayerLog>, DateTime>((ref, date) {
-      ref.watch(prayerScreenBootstrapProvider(date));
+      ref.watch(prayerLogsForDateBootstrapProvider(date));
       return ref.watch(prayerRepositoryProvider).watchPrayerLogsForDate(date);
     });
 
@@ -48,7 +31,10 @@ class PrayerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedDate = ref.watch(selectedPrayerDateProvider);
-    final bootstrap = ref.watch(prayerScreenBootstrapProvider(selectedDate));
+    final bootstrap = ref.watch(
+      prayerLogsForDateBootstrapProvider(selectedDate),
+    );
+    ref.watch(prayerElapsedPendingSyncProvider(selectedDate));
     final logsAsync = ref.watch(prayerScreenLogsProvider(selectedDate));
 
     final tokens = context.tokens;
@@ -83,12 +69,6 @@ class PrayerScreen extends ConsumerWidget {
                 }
 
                 final times = loadResult.times;
-                final tomorrowDate = selectedDate.add(const Duration(days: 1));
-                final tomorrowTimes = ref
-                    .watch(prayerTimesProvider(tomorrowDate))
-                    .asData
-                    ?.value
-                    ?.times;
                 final isCached =
                     loadResult.source == PrayerTimesSource.cache &&
                     loadResult.isOfflineFallback;
@@ -97,11 +77,6 @@ class PrayerScreen extends ConsumerWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ElapsedPendingPrayerSync(
-                      date: selectedDate,
-                      times: times,
-                      tomorrowTimes: tomorrowTimes,
-                    ),
                     if (isCached) ...[
                       _buildOfflineBadge(context),
                       const SizedBox(height: AppSpacing.md),
@@ -187,58 +162,6 @@ class PrayerScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-}
-
-class _ElapsedPendingPrayerSync extends ConsumerStatefulWidget {
-  const _ElapsedPendingPrayerSync({
-    required this.date,
-    required this.times,
-    this.tomorrowTimes,
-  });
-
-  final DateTime date;
-  final DailyPrayerTimes times;
-  final DailyPrayerTimes? tomorrowTimes;
-
-  @override
-  ConsumerState<_ElapsedPendingPrayerSync> createState() =>
-      _ElapsedPendingPrayerSyncState();
-}
-
-class _ElapsedPendingPrayerSyncState
-    extends ConsumerState<_ElapsedPendingPrayerSync> {
-  String? _lastSyncKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final now = ref.watch(minuteTickerProvider);
-    final syncKey = [
-      widget.date.toIso8601String(),
-      now.year,
-      now.month,
-      now.day,
-      now.hour,
-      now.minute,
-      widget.tomorrowTimes?.date.toIso8601String(),
-    ].join(':');
-
-    if (_lastSyncKey != syncKey) {
-      _lastSyncKey = syncKey;
-      Future.microtask(() async {
-        if (!mounted) return;
-        await ref
-            .read(prayerRepositoryProvider)
-            .markElapsedPendingPrayerPartsMissed(
-              date: widget.date,
-              times: widget.times,
-              tomorrowTimes: widget.tomorrowTimes,
-              now: now,
-            );
-      });
-    }
-
-    return const SizedBox.shrink();
   }
 }
 

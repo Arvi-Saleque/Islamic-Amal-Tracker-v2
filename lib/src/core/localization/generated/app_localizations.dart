@@ -4668,6 +4668,24 @@ abstract class AppLocalizations {
   /// **'A missed prayer is waiting for one clear, practical next step.'**
   String get homeSmartMissedPrayerReason;
 
+  /// No description provided for @homeSmartMissedJumuahTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your missed Jumu\'ah'**
+  String get homeSmartMissedJumuahTitle;
+
+  /// No description provided for @homeSmartMissedJumuahSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer Tracker to review the appropriate Dhuhr follow-up.'**
+  String get homeSmartMissedJumuahSubtitle;
+
+  /// No description provided for @homeSmartMissedJumuahReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah needs a clear follow-up in your prayer record rather than the regular kaza list.'**
+  String get homeSmartMissedJumuahReason;
+
   /// No description provided for @homeSmartUpcomingPrayerTitle.
   ///
   /// In en, this message translates to:
@@ -4764,6 +4782,72 @@ abstract class AppLocalizations {
   /// **'There is no urgent tracked action waiting for you right now.'**
   String get homeSmartDoneReason;
 
+  /// No description provided for @homeSmartSetPrayerTimesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your local prayer times'**
+  String get homeSmartSetPrayerTimesTitle;
+
+  /// No description provided for @homeSmartSetPrayerTimesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your location to receive timely prayer-focused guidance.'**
+  String get homeSmartSetPrayerTimesSubtitle;
+
+  /// No description provided for @homeSmartSetPrayerTimesReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times help this section choose a more useful next step for your day.'**
+  String get homeSmartSetPrayerTimesReason;
+
+  /// No description provided for @homeSmartLoadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your next step'**
+  String get homeSmartLoadingTitle;
+
+  /// No description provided for @homeSmartLoadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking today’s prayer, amal, and dhikr progress.'**
+  String get homeSmartLoadingSubtitle;
+
+  /// No description provided for @homeSmartLoadingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This section waits for today\'s records so it does not recommend the wrong action.'**
+  String get homeSmartLoadingReason;
+
+  /// No description provided for @homeSmartErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t prepare your next step'**
+  String get homeSmartErrorTitle;
+
+  /// No description provided for @homeSmartErrorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the tracker sections to review today’s progress.'**
+  String get homeSmartErrorSubtitle;
+
+  /// No description provided for @homeSmartUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guidance will return shortly'**
+  String get homeSmartUnavailableTitle;
+
+  /// No description provided for @homeSmartUnavailableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trackers could not be read right now. Your saved data is still on this device.'**
+  String get homeSmartUnavailableSubtitle;
+
+  /// No description provided for @homeSmartUnavailableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The section pauses recommendations when today\'s records are temporarily unavailable.'**
+  String get homeSmartUnavailableReason;
+
   /// No description provided for @homeSmartOpenPrayerAction.
   ///
   /// In en, this message translates to:
@@ -4775,6 +4859,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open kaza plan'**
   String get homeSmartOpenKazaAction;
+
+  /// No description provided for @homeSmartSetPrayerTimesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set prayer times'**
+  String get homeSmartSetPrayerTimesAction;
+
+  /// No description provided for @homeSmartUpdatingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating'**
+  String get homeSmartUpdatingAction;
+
+  /// No description provided for @homeSmartUnavailableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get homeSmartUnavailableAction;
 
   /// No description provided for @homeSmartPrepareAction.
   ///

@@ -193,7 +193,12 @@ class PrayerRepository {
 
     final windows = const PrayerWindowResolver()
         .resolveWindows(times, tomorrowTimes)
-        .where((window) => window.isFard && !now.isBefore(window.endTime));
+        .where(
+          (window) =>
+              window.isFard &&
+              (window.type != PrayerWindowType.isha || tomorrowTimes != null) &&
+              !now.isBefore(window.endTime),
+        );
     final elapsedPrayerNames = windows
         .map((window) => window.type.name)
         .toSet();
@@ -231,12 +236,18 @@ class PrayerRepository {
     var fardStatus = const Value<String>.absent();
     var punctualityStatus = const Value<String>.absent();
     var jamaatStatus = const Value<String>.absent();
+    var jumuahStatus = const Value<String>.absent();
     var completedAt = const Value<DateTime?>.absent();
     if (!log.isJumuah && log.fardStatus == FardStatus.notMarked.value) {
       hasUpdate = true;
       fardStatus = Value(FardStatus.missed.value);
       punctualityStatus = Value(PunctualityStatus.notApplicable.value);
       jamaatStatus = Value(JamaatStatus.notApplicable.value);
+      completedAt = const Value(null);
+    }
+    if (log.isJumuah && log.jumuahStatus == JumuahStatus.notMarked.value) {
+      hasUpdate = true;
+      jumuahStatus = Value(JumuahStatus.missed.value);
       completedAt = const Value(null);
     }
 
@@ -265,6 +276,7 @@ class PrayerRepository {
       fardStatus: fardStatus,
       punctualityStatus: punctualityStatus,
       jamaatStatus: jamaatStatus,
+      jumuahStatus: jumuahStatus,
       completedAt: completedAt,
       sunnahBeforeStatus: sunnahBeforeStatus,
       sunnahAfterStatus: sunnahAfterStatus,

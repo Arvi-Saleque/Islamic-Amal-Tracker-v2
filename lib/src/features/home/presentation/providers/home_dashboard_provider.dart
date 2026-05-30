@@ -6,6 +6,7 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../prayer/data/prayer_settings_repository.dart';
+import '../../../prayer/data/prayer_elapsed_sync_provider.dart';
 import '../../../prayer/data/prayer_time_cache.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/data/prayer_time_service.dart';
@@ -26,6 +27,15 @@ import '../../../prayer/data/prayer_location_service.dart';
 final homePrayerSummaryProvider = Provider<AsyncValue<HomePrayerSummary>>((
   ref,
 ) {
+  final today = ref.watch(todayDateProvider);
+  final syncAsync = ref.watch(prayerElapsedPendingSyncProvider(today));
+  if (syncAsync.isLoading) {
+    return const AsyncValue.loading();
+  }
+  if (syncAsync.hasError) {
+    return AsyncValue.error(syncAsync.error!, syncAsync.stackTrace!);
+  }
+
   final logsAsync = ref.watch(todayPrayerLogsProvider);
   return logsAsync.whenData(_homePrayerSummaryFromLogs);
 });

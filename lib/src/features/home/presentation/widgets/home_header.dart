@@ -95,7 +95,7 @@ class HomeHeader extends ConsumerWidget {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        Colors.transparent,
+                        tokens.homeHeaderBackground.withValues(alpha: 0),
                         tokens.homeHeaderBackground.withValues(alpha: 0.1),
                         tokens.homeHeaderBackground.withValues(alpha: 0.8),
                         tokens.homeHeaderBackground,

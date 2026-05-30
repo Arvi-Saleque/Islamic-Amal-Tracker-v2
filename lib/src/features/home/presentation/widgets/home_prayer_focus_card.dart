@@ -50,7 +50,7 @@ class _PrayerFocusCardSurface extends StatelessWidget {
     final tokens = context.tokens;
 
     return Material(
-      color: Colors.transparent,
+      color: tokens.cardBackground.withValues(alpha: 0),
       child: InkWell(
         onTap: () => context.go('/prayer'),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
