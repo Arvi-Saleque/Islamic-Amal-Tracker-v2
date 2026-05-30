@@ -98,11 +98,29 @@
             android:name=".widgets.DailyAmalWidgetActionReceiver"
             android:exported="false" />
         <receiver
+            android:name=".widgets.DhikirWidgetActionReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widgets.PrayerWidgetRefreshReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".widgets.DhikirWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dhikir_widget_info" />
+        </receiver>
 
         <service
             android:name=".widgets.DailyAmalWidgetRemoteViewsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <service
+            android:name=".widgets.DhikirWidgetRemoteViewsService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 

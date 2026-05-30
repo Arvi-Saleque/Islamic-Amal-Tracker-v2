@@ -15,6 +15,7 @@ import '../../prayer/domain/prayer_window_resolver.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../models/widget_action_event.dart';
 import 'amal_widget_snapshot_service.dart';
+import 'dhikir_widget_snapshot_service.dart';
 import 'prayer_widget_snapshot_service.dart';
 
 final widgetActionSyncServiceProvider = Provider<WidgetActionSyncService>(
@@ -26,6 +27,7 @@ class WidgetActionSyncService {
 
   static const pendingActionsKey = 'pending_prayer_widget_actions_json';
   static const pendingAmalActionsKey = 'pending_amal_widget_actions_json';
+  static const pendingDhikirActionsKey = 'pending_dhikir_widget_actions_json';
   static const optimisticSnapshotKey =
       'last_prayer_widget_optimistic_snapshot_json';
 
@@ -44,17 +46,24 @@ class WidgetActionSyncService {
       defaultValue: '[]',
     );
     final amalEvents = _decodeEvents(pendingAmalJson ?? '[]');
+    final pendingDhikirJson = await HomeWidget.getWidgetData<String>(
+      pendingDhikirActionsKey,
+      defaultValue: '[]',
+    );
+    final dhikirEvents = _decodeEvents(pendingDhikirJson ?? '[]');
 
-    if (events.isEmpty && amalEvents.isEmpty) {
+    if (events.isEmpty && amalEvents.isEmpty && dhikirEvents.isEmpty) {
       await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
       await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
       await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
+      await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
       return;
     }
 
     final eventsToApply = _collapseUndoEvents(events);
     final remainingEvents = <WidgetActionEvent>[];
     final remainingAmalEvents = <WidgetActionEvent>[];
+    final remainingDhikirEvents = <WidgetActionEvent>[];
 
     for (final event in eventsToApply) {
       if (event.synced) continue;
@@ -74,6 +83,15 @@ class WidgetActionSyncService {
       }
     }
 
+    for (final event in dhikirEvents) {
+      if (event.synced) continue;
+      try {
+        await _applyDhikirEvent(event);
+      } catch (_) {
+        remainingDhikirEvents.add(event);
+      }
+    }
+
     await HomeWidget.saveWidgetData<String>(
       pendingActionsKey,
       jsonEncode(remainingEvents.map((event) => event.toJson()).toList()),
@@ -82,9 +100,14 @@ class WidgetActionSyncService {
       pendingAmalActionsKey,
       jsonEncode(remainingAmalEvents.map((event) => event.toJson()).toList()),
     );
+    await HomeWidget.saveWidgetData<String>(
+      pendingDhikirActionsKey,
+      jsonEncode(remainingDhikirEvents.map((event) => event.toJson()).toList()),
+    );
     await HomeWidget.saveWidgetData<String?>(optimisticSnapshotKey, null);
     await _ref.read(prayerWidgetSnapshotServiceProvider).refreshSnapshot();
     await _ref.read(amalWidgetSnapshotServiceProvider).refreshSnapshot();
+    await _ref.read(dhikirWidgetSnapshotServiceProvider).refreshSnapshot();
   }
 
   Future<void> _applyPrayerEvent(WidgetActionEvent event) async {
@@ -163,6 +186,22 @@ class WidgetActionSyncService {
           trackerItemId: trackerItemId,
           date: date,
           isCompleted: true,
+        );
+  }
+
+  Future<void> _applyDhikirEvent(WidgetActionEvent event) async {
+    if (event.type != 'increment_dhikir_count') return;
+
+    final trackerItemId = event.trackerItemId;
+    if (trackerItemId == null || trackerItemId.isEmpty) return;
+
+    final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    await _ref
+        .read(trackerRepositoryProvider)
+        .addDhikrCount(
+          trackerItemId: trackerItemId,
+          date: date,
+          amount: 1,
         );
   }
 

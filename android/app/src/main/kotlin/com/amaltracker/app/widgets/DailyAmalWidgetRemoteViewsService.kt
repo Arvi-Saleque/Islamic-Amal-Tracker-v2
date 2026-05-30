@@ -17,6 +17,7 @@ class DailyAmalRemoteViewsFactory(
 ) : RemoteViewsService.RemoteViewsFactory {
     private var items: List<AmalWidgetItem> = emptyList()
     private var primaryTextColor: Int? = null
+    private var accentColor: Int? = null
 
     override fun onCreate() {
         load()
@@ -37,9 +38,12 @@ class DailyAmalRemoteViewsFactory(
         val views = RemoteViews(context.packageName, R.layout.widget_daily_amal_row)
         if (item == null) return views
 
-        views.setTextViewText(R.id.tv_amal_widget_row_title, "○ ${item.title}")
+        views.setTextViewText(R.id.tv_amal_widget_row_title, item.title)
         primaryTextColor?.let {
             views.setTextColor(R.id.tv_amal_widget_row_title, it)
+        }
+        accentColor?.let {
+            views.setTextColor(R.id.tv_amal_widget_row_bullet, it)
         }
 
         val fillInIntent = Intent().apply {
@@ -68,6 +72,7 @@ class DailyAmalRemoteViewsFactory(
         val snapshot = DailyAmalWidgetDataStore.readSnapshot(context)
         items = snapshot?.pendingItems ?: emptyList()
         primaryTextColor = snapshot?.primaryTextColor?.let { parseColorOrNull(it) }
+        accentColor = snapshot?.accentColor?.let { parseColorOrNull(it) }
     }
 
     private fun parseColorOrNull(value: String): Int? {

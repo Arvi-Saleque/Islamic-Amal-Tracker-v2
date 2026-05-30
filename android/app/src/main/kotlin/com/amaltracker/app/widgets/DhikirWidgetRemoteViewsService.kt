@@ -1,0 +1,130 @@
+package com.amaltracker.app.widgets
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.view.View
+import android.widget.RemoteViews
+import android.widget.RemoteViewsService
+import com.amaltracker.app.R
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+class DhikirWidgetRemoteViewsService : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
+        return DhikirRemoteViewsFactory(applicationContext)
+    }
+}
+
+class DhikirRemoteViewsFactory(
+    private val context: Context
+) : RemoteViewsService.RemoteViewsFactory {
+    private var itemsJson: JSONArray = JSONArray()
+    private var primaryTextColor: Int? = null
+    private var secondaryTextColor: Int? = null
+    private var accentColor: Int? = null
+    private var borderColor: Int? = null
+
+    override fun onCreate() {
+        load()
+    }
+
+    override fun onDataSetChanged() {
+        load()
+    }
+
+    override fun onDestroy() {
+        itemsJson = JSONArray()
+    }
+
+    override fun getCount(): Int = itemsJson.length()
+
+    override fun getViewAt(position: Int): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_dhikir_item)
+        val item = itemsJson.optJSONObject(position) ?: return views
+
+        val id = item.getString("trackerItemId")
+        val title = item.optString("title", "")
+        val categoryName = item.optString("categoryName", "")
+        val completedCount = item.optInt("completedCount", 0)
+        val targetCount = item.optInt("targetCount", 0)
+
+        views.setTextViewText(R.id.tv_dhikir_title, title)
+        primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_title, it) }
+
+        if (categoryName.isNotEmpty()) {
+            views.setTextViewText(R.id.tv_dhikir_category, categoryName)
+            secondaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_category, it) }
+            views.setViewVisibility(R.id.tv_dhikir_category, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.tv_dhikir_category, View.GONE)
+        }
+
+        views.setTextViewText(R.id.tv_dhikir_count, completedCount.toString())
+        primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_count, it) }
+
+        if (targetCount > 0) {
+            views.setTextViewText(R.id.tv_dhikir_target, " / $targetCount")
+            secondaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_target, it) }
+            views.setViewVisibility(R.id.tv_dhikir_target, View.VISIBLE)
+        } else {
+            views.setViewVisibility(R.id.tv_dhikir_target, View.GONE)
+        }
+
+        // Setup increment click intent
+        val fillInIntent = Intent().apply {
+            putExtra("trackerItemId", id)
+            putExtra("dateIso", getTodayIsoDate())
+        }
+        views.setOnClickFillInIntent(R.id.btn_increment, fillInIntent)
+
+        return views
+    }
+
+    override fun getLoadingView(): RemoteViews? = null
+
+    override fun getViewTypeCount(): Int = 1
+
+    override fun getItemId(position: Int): Long {
+        return itemsJson.optJSONObject(position)?.optString("trackerItemId")?.hashCode()?.toLong()
+            ?: position.toLong()
+    }
+
+    override fun hasStableIds(): Boolean = true
+
+    private fun load() {
+        val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
+        val raw = prefs.getString(DhikirWidgetDataStore.SNAPSHOT_KEY, null)
+        if (raw != null) {
+            try {
+                val snapshot = JSONObject(raw)
+                itemsJson = snapshot.optJSONArray("items") ?: JSONArray()
+                primaryTextColor = parseColorOrNull(snapshot.optString("primaryTextColor"))
+                secondaryTextColor = parseColorOrNull(snapshot.optString("secondaryTextColor"))
+                accentColor = parseColorOrNull(snapshot.optString("accentColor"))
+                borderColor = parseColorOrNull(snapshot.optString("borderColor"))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun parseColorOrNull(value: String?): Int? {
+        if (value.isNullOrEmpty()) return null
+        return try {
+            Color.parseColor(value)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun getTodayIsoDate(): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
+        sdf.timeZone = TimeZone.getDefault()
+        return sdf.format(Date())
+    }
+}

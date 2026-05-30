@@ -13,7 +13,7 @@
     <LinearLayout
         android:id="@+id/amal_widget_header"
         android:layout_width="match_parent"
-        android:layout_height="18dp"
+        android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -21,20 +21,20 @@
         <TextView
             android:id="@+id/tv_amal_widget_title"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
             android:gravity="center_vertical"
             android:maxLines="1"
             android:text="AMAL"
-            android:textColor="@color/iam_widget_primary_text"
+            android:textColor="@color/iam_widget_accent_light"
             android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_amal_widget_count"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:ellipsize="end"
             android:gravity="center_vertical|end"
             android:maxLines="1"
@@ -43,6 +43,14 @@
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/amal_widget_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:background="@color/iam_widget_accent_light" />
 
     <ListView
         android:id="@+id/list_amal_widget_items"
