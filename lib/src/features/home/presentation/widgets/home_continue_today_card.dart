@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
 import '../../../prayer/domain/prayer_window_resolver.dart';
+import '../../../prayer/presentation/kaza_screen.dart';
 import '../models/home_dashboard_data.dart';
 import '../providers/home_dashboard_provider.dart';
 
@@ -17,125 +19,117 @@ class HomeContinueTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-
-    final prayer = ref.watch(homePrayerSummaryProvider).asData?.value;
-    final prayerHero = ref.watch(homePrayerHeroProvider);
-    final amal = ref.watch(homeAmalSummaryProvider).asData?.value;
-    final dhikr = ref.watch(homeDhikrSummaryProvider).asData?.value;
-
     final action = _resolveAction(
       context,
-      prayer,
-      prayerHero,
-      amal,
-      dhikr,
+      ref.watch(homePrayerSummaryProvider).asData?.value,
+      ref.watch(homePrayerHeroProvider),
+      ref.watch(homeAmalSummaryProvider).asData?.value,
+      ref.watch(homeDhikrSummaryProvider).asData?.value,
       l10n,
     );
+    final accent = _actionAccent(tokens, action.destination);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => context.go(action.route),
+        onTap: () => _openAction(context, action.destination),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         child: Ink(
           decoration: BoxDecoration(
-            color: tokens.homeContinueCardBackground,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                tokens.homeContinueCardBackground,
+                tokens.elevatedCardBackground,
+              ],
+            ),
             borderRadius: BorderRadius.circular(tokens.cardRadius),
-            border: Border.all(color: tokens.borderColor, width: 1.2),
+            border: Border.all(color: accent.withValues(alpha: 0.32)),
             boxShadow: [
               BoxShadow(
-                color: tokens.shadowColor.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: tokens.shadowColor.withValues(alpha: 0.1),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
+          child: Stack(
             children: [
-              // Left Icon Frame (Prayer Mat inside double circle)
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: tokens.cardBackground,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: tokens.shadowColor.withValues(alpha: 0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: const PrayerMatIcon(size: 26),
+              Positioned(
+                right: -24,
+                top: -28,
+                child: _DecorativeHalo(accent: accent, size: 112),
               ),
-              const SizedBox(width: 16),
-
-              // Text Description
-              Expanded(
+              Positioned(
+                right: 44,
+                bottom: -35,
+                child: _DecorativeHalo(accent: accent, size: 72),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      l10n.homeContinueTodayTitle.toUpperCase(),
-                      style: TextStyle(
-                        color: tokens.primaryAccent,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 10.5,
-                        letterSpacing: 0.6,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _ActionIcon(icon: action.icon, accent: accent),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.homeSmartGuidanceTitle.toUpperCase(),
+                                style: TextStyle(
+                                  color: accent,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 10.5,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                l10n.homeSmartGuidanceDescription,
+                                style: TextStyle(
+                                  color: tokens.textSecondary,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 11.5,
+                                  height: AppLineHeights.normal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       action.title,
                       style: TextStyle(
                         color: tokens.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15.5,
-                        letterSpacing: -0.1,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                        height: AppLineHeights.compact,
+                        letterSpacing: -0.2,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       action.subtitle,
                       style: TextStyle(
                         color: tokens.textSecondary,
                         fontWeight: FontWeight.w500,
-                        fontSize: 12,
+                        fontSize: 12.5,
+                        height: AppLineHeights.normal,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                    _ReasonPanel(reason: action.reason, accent: accent),
+                    const SizedBox(height: AppSpacing.md),
+                    _ActionFooter(label: action.ctaLabel, accent: accent),
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-
-              // Right Chevron Gold Round Action Button
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: tokens.primaryAccent,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: tokens.primaryAccent.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  color: tokens.textInverse,
-                  size: 20,
                 ),
               ),
             ],
@@ -146,83 +140,201 @@ class HomeContinueTodayCard extends ConsumerWidget {
   }
 }
 
-class PrayerMatIcon extends StatelessWidget {
-  const PrayerMatIcon({super.key, this.size = 24, this.color});
-  final double size;
-  final Color? color;
+class _ActionIcon extends StatelessWidget {
+  const _ActionIcon({required this.icon, required this.accent});
+
+  final IconData icon;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
-    final finalColor = color ?? context.tokens.primaryAccent;
-    return CustomPaint(
-      size: Size(size, size),
-      painter: _PrayerMatPainter(color: finalColor),
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+        border: Border.all(color: accent.withValues(alpha: 0.24)),
+      ),
+      alignment: Alignment.center,
+      child: Icon(icon, color: accent, size: 23),
     );
   }
 }
 
-class _PrayerMatPainter extends CustomPainter {
-  const _PrayerMatPainter({required this.color});
-  final Color color;
+class _ReasonPanel extends StatelessWidget {
+  const _ReasonPanel({required this.reason, required this.accent});
+
+  final String reason;
+  final Color accent;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
 
-    final fillPaint = Paint()
-      ..color = color.withValues(alpha: 0.12)
-      ..style = PaintingStyle.fill;
-
-    final w = size.width;
-    final h = size.height;
-
-    // Draw main mat rectangle in the center
-    final matRect = Rect.fromLTWH(w * 0.18, h * 0.1, w * 0.64, h * 0.8);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)),
-      fillPaint,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.auto_awesome_outlined, color: accent, size: 15),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.homeSmartWhyThisSuggestion.toUpperCase(),
+                  style: TextStyle(
+                    color: accent,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 9,
+                    letterSpacing: 0.65,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  reason,
+                  style: TextStyle(
+                    color: tokens.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                    height: AppLineHeights.normal,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(matRect, const Radius.circular(3.5)),
-      paint,
-    );
-
-    // Draw arch/mihrab inside
-    final archPath = Path()
-      ..moveTo(w * 0.34, h * 0.72)
-      ..lineTo(w * 0.34, h * 0.38)
-      ..cubicTo(w * 0.34, h * 0.24, w * 0.66, h * 0.24, w * 0.66, h * 0.38)
-      ..lineTo(w * 0.66, h * 0.72)
-      ..close();
-    canvas.drawPath(archPath, paint);
-
-    // Draw fringed details at top & bottom margins
-    for (double x = w * 0.24; x <= w * 0.76; x += w * 0.12) {
-      canvas.drawLine(Offset(x, h * 0.04), Offset(x, h * 0.1), paint);
-      canvas.drawLine(Offset(x, h * 0.9), Offset(x, h * 0.96), paint);
-    }
   }
+}
+
+class _ActionFooter extends StatelessWidget {
+  const _ActionFooter({required this.label, required this.accent});
+
+  final String label;
+  final Color accent;
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 7,
+          ),
+          decoration: BoxDecoration(
+            color: accent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.24),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  color: tokens.textInverse,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11.5,
+                ),
+              ),
+              const SizedBox(width: 5),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: tokens.textInverse,
+                size: 15,
+              ),
+            ],
+          ),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.bolt_rounded,
+              color: accent.withValues(alpha: 0.8),
+              size: 15,
+            ),
+            const SizedBox(width: 3),
+            Text(
+              AppLocalizations.of(context).homeSmartUpdatesToday,
+              style: TextStyle(
+                color: tokens.textMuted,
+                fontWeight: FontWeight.w600,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
+
+class _DecorativeHalo extends StatelessWidget {
+  const _DecorativeHalo({required this.accent, required this.size});
+
+  final Color accent;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: accent.withValues(alpha: 0.08), width: 12),
+      ),
+    );
+  }
+}
+
+enum _ActionDestination { prayer, kaza, amal, dhikr, home }
 
 class _ContinueAction {
   const _ContinueAction({
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.route,
+    required this.reason,
+    required this.ctaLabel,
+    required this.destination,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
-  final String route;
+  final String reason;
+  final String ctaLabel;
+  final _ActionDestination destination;
 }
 
 _ContinueAction _resolveAction(
@@ -233,17 +345,61 @@ _ContinueAction _resolveAction(
   HomeDhikrSummary? dhikr,
   AppLocalizations l10n,
 ) {
-  final prayerItem = _nextPrayerCandidate(prayer, prayerHero);
-  if (prayerItem != null) {
-    final prayerName = PrayerNameLocalizer.localize(
-      context,
-      prayerItem.type.name,
-    );
+  final activePrayer = _activePrayerCandidate(prayer, prayerHero);
+  if (activePrayer != null) {
+    final prayerName = _localizePrayer(context, activePrayer);
     return _ContinueAction(
       icon: Icons.mosque_outlined,
-      title: l10n.homeContinueCompletePrayer(prayerName),
-      subtitle: l10n.homeContinuePrayerSubtitle,
-      route: '/prayer',
+      title: l10n.homeSmartCompletePrayerTitle(prayerName),
+      subtitle: l10n.homeSmartCompletePrayerSubtitle,
+      reason: l10n.homeSmartCompletePrayerReason(prayerName),
+      ctaLabel: l10n.homeSmartOpenPrayerAction,
+      destination: _ActionDestination.prayer,
+    );
+  }
+
+  final missedPrayer = _missedPrayerCandidate(prayer);
+  if (missedPrayer != null) {
+    final prayerName = _localizePrayer(context, missedPrayer);
+    return _ContinueAction(
+      icon: Icons.event_repeat_rounded,
+      title: l10n.homeSmartMissedPrayerTitle(prayerName),
+      subtitle: l10n.homeSmartMissedPrayerSubtitle,
+      reason: l10n.homeSmartMissedPrayerReason,
+      ctaLabel: l10n.homeSmartOpenKazaAction,
+      destination: _ActionDestination.kaza,
+    );
+  }
+
+  final upcomingPrayer = _upcomingPrayerCandidate(prayerHero);
+  if (upcomingPrayer != null) {
+    final prayerName = PrayerNameLocalizer.localizeWindowType(
+      context,
+      upcomingPrayer.type,
+    );
+    final countdown = AppTimeFormatter.formatCountdown(
+      l10n,
+      upcomingPrayer.time,
+    );
+    return _ContinueAction(
+      icon: Icons.notifications_active_outlined,
+      title: l10n.homeSmartUpcomingPrayerTitle(prayerName, countdown),
+      subtitle: l10n.homeSmartUpcomingPrayerSubtitle,
+      reason: l10n.homeSmartUpcomingPrayerReason,
+      ctaLabel: l10n.homeSmartPrepareAction,
+      destination: _ActionDestination.prayer,
+    );
+  }
+
+  final activeDhikr = _activeDhikrCandidate(dhikr);
+  if (activeDhikr != null) {
+    return _ContinueAction(
+      icon: Icons.track_changes_outlined,
+      title: l10n.homeSmartContinueDhikrTitle(activeDhikr.name),
+      subtitle: l10n.homeSmartContinueDhikrSubtitle,
+      reason: l10n.homeSmartContinueDhikrReason,
+      ctaLabel: l10n.homeSmartContinueAction,
+      destination: _ActionDestination.dhikr,
     );
   }
 
@@ -252,41 +408,45 @@ _ContinueAction _resolveAction(
     return _ContinueAction(
       icon: Icons.checklist_rounded,
       title: amalItem.isPartial
-          ? l10n.homeContinueItem(amalItem.name)
-          : l10n.homeContinueCompleteItem(amalItem.name),
-      subtitle: l10n.homeContinueAmalSubtitle,
-      route: '/amal',
+          ? l10n.homeSmartContinueAmalTitle(amalItem.name)
+          : l10n.homeSmartStartAmalTitle(amalItem.name),
+      subtitle: l10n.homeSmartAmalSubtitle,
+      reason: l10n.homeSmartAmalReason,
+      ctaLabel: amalItem.isPartial
+          ? l10n.homeSmartContinueAction
+          : l10n.homeSmartStartAction,
+      destination: _ActionDestination.amal,
     );
   }
 
   final dhikrItem = _nextDhikrCandidate(dhikr);
   if (dhikrItem != null) {
     return _ContinueAction(
-      icon: Icons.repeat_rounded,
-      title: l10n.homeContinueItem(dhikrItem.name),
-      subtitle: l10n.homeContinueDhikrSubtitle,
-      route: '/dhikr',
+      icon: Icons.track_changes_outlined,
+      title: l10n.homeSmartStartDhikrTitle(dhikrItem.name),
+      subtitle: l10n.homeSmartStartDhikrSubtitle,
+      reason: l10n.homeSmartStartDhikrReason,
+      ctaLabel: l10n.homeSmartStartAction,
+      destination: _ActionDestination.dhikr,
     );
   }
 
   return _ContinueAction(
-    icon: Icons.check_circle_outline_rounded,
-    title: l10n.homeContinueDoneTitle,
-    subtitle: l10n.homeContinueDoneSubtitle,
-    route: '/',
+    icon: Icons.workspace_premium_outlined,
+    title: l10n.homeSmartDoneTitle,
+    subtitle: l10n.homeSmartDoneSubtitle,
+    reason: l10n.homeSmartDoneReason,
+    ctaLabel: l10n.homeSmartViewProgressAction,
+    destination: _ActionDestination.home,
   );
 }
 
-HomePrayerItem? _nextPrayerCandidate(
+HomePrayerItem? _activePrayerCandidate(
   HomePrayerSummary? prayer,
   HomePrayerHeroState prayerHero,
 ) {
   if (prayer == null) return null;
-
-  final currentWindow = prayerHero.currentWindowType;
-  if (currentWindow == null) return null;
-
-  final fardType = _fardTypeFromWindowType(currentWindow);
+  final fardType = _fardTypeFromWindowType(prayerHero.currentWindowType);
   if (fardType == null) return null;
 
   for (final item in prayer.prayers) {
@@ -294,29 +454,42 @@ HomePrayerItem? _nextPrayerCandidate(
         item.type == fardType ||
         (fardType == HomePrayerType.dhuhr &&
             item.type == HomePrayerType.jumuah);
-    if (matchesName && item.status == FardStatus.notMarked) {
-      return item;
-    }
+    if (matchesName && item.status == FardStatus.notMarked) return item;
   }
-
   return null;
 }
 
-HomePrayerType? _fardTypeFromWindowType(PrayerWindowType type) {
-  switch (type) {
-    case PrayerWindowType.fajr:
-      return HomePrayerType.fajr;
-    case PrayerWindowType.dhuhr:
-      return HomePrayerType.dhuhr;
-    case PrayerWindowType.asr:
-      return HomePrayerType.asr;
-    case PrayerWindowType.maghrib:
-      return HomePrayerType.maghrib;
-    case PrayerWindowType.isha:
-      return HomePrayerType.isha;
-    default:
-      return null;
+HomePrayerItem? _missedPrayerCandidate(HomePrayerSummary? prayer) {
+  if (prayer == null) return null;
+  for (final item in prayer.prayers) {
+    if (item.status == FardStatus.missed) return item;
   }
+  return null;
+}
+
+({PrayerWindowType type, DateTime time})? _upcomingPrayerCandidate(
+  HomePrayerHeroState prayerHero,
+) {
+  final type = prayerHero.nextWindowType;
+  final time = prayerHero.nextPrayerTime;
+  if (type == null || time == null) return null;
+
+  final remaining = time.difference(DateTime.now());
+  if (remaining.isNegative || remaining > const Duration(hours: 1)) {
+    return null;
+  }
+  return (type: type, time: time);
+}
+
+HomePrayerType? _fardTypeFromWindowType(PrayerWindowType? type) {
+  return switch (type) {
+    PrayerWindowType.fajr => HomePrayerType.fajr,
+    PrayerWindowType.dhuhr => HomePrayerType.dhuhr,
+    PrayerWindowType.asr => HomePrayerType.asr,
+    PrayerWindowType.maghrib => HomePrayerType.maghrib,
+    PrayerWindowType.isha => HomePrayerType.isha,
+    _ => null,
+  };
 }
 
 HomeAmalItem? _nextAmalCandidate(HomeAmalSummary? amal) {
@@ -324,9 +497,47 @@ HomeAmalItem? _nextAmalCandidate(HomeAmalSummary? amal) {
   return amal.topItems.firstOrNull;
 }
 
+HomeDhikrItem? _activeDhikrCandidate(HomeDhikrSummary? dhikr) {
+  if (dhikr == null) return null;
+  return dhikr.topActiveItems
+      .where((item) => item.completedCount > 0)
+      .firstOrNull;
+}
+
 HomeDhikrItem? _nextDhikrCandidate(HomeDhikrSummary? dhikr) {
   if (dhikr == null || dhikr.allItemsCompleted || dhikr.totalItems == 0) {
     return null;
   }
   return dhikr.topActiveItems.firstOrNull;
+}
+
+String _localizePrayer(BuildContext context, HomePrayerItem item) {
+  return PrayerNameLocalizer.localize(context, item.type.name);
+}
+
+Color _actionAccent(AppThemeTokens tokens, _ActionDestination destination) {
+  return switch (destination) {
+    _ActionDestination.prayer => tokens.prayerAccent,
+    _ActionDestination.kaza => tokens.warningColor,
+    _ActionDestination.amal => tokens.amalAccent,
+    _ActionDestination.dhikr => tokens.dhikrAccent,
+    _ActionDestination.home => tokens.primaryAccent,
+  };
+}
+
+void _openAction(BuildContext context, _ActionDestination destination) {
+  switch (destination) {
+    case _ActionDestination.prayer:
+      context.go('/prayer');
+    case _ActionDestination.kaza:
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const KazaScreen()));
+    case _ActionDestination.amal:
+      context.go('/amal');
+    case _ActionDestination.dhikr:
+      context.go('/dhikr');
+    case _ActionDestination.home:
+      context.go('/');
+  }
 }

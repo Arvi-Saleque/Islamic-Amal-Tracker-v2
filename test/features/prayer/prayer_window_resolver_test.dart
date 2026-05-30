@@ -28,7 +28,7 @@ void main() {
       () {
         final windowsWithoutTomorrow = resolver.resolveWindows(mockTimes);
         expect(windowsWithoutTomorrow, hasLength(11));
-        expect(windowsWithoutTomorrow[2].type, PrayerWindowType.fajr);
+        expect(windowsWithoutTomorrow[1].type, PrayerWindowType.fajr);
 
         final tomorrowTimes = DailyPrayerTimes(
           date: testDate.add(const Duration(days: 1)),
@@ -45,17 +45,18 @@ void main() {
           mockTimes,
           tomorrowTimes,
         );
-        expect(windowsWithTomorrow, hasLength(13));
-        expect(windowsWithTomorrow[2].type, PrayerWindowType.fajr);
-        expect(windowsWithTomorrow[3].type, PrayerWindowType.forbiddenSunrise);
-        expect(windowsWithTomorrow[4].type, PrayerWindowType.ishraq);
-        expect(windowsWithTomorrow[5].type, PrayerWindowType.chasht);
-        expect(windowsWithTomorrow[6].type, PrayerWindowType.forbiddenZawal);
-        expect(windowsWithTomorrow[7].type, PrayerWindowType.dhuhr);
-        expect(windowsWithTomorrow[8].type, PrayerWindowType.asr);
-        expect(windowsWithTomorrow[9].type, PrayerWindowType.forbiddenSunset);
-        expect(windowsWithTomorrow[10].type, PrayerWindowType.maghrib);
-        expect(windowsWithTomorrow[11].type, PrayerWindowType.isha);
+        expect(windowsWithTomorrow, hasLength(12));
+        expect(windowsWithTomorrow[1].type, PrayerWindowType.fajr);
+        expect(windowsWithTomorrow[2].type, PrayerWindowType.forbiddenSunrise);
+        expect(windowsWithTomorrow[3].type, PrayerWindowType.ishraq);
+        expect(windowsWithTomorrow[4].type, PrayerWindowType.chasht);
+        expect(windowsWithTomorrow[5].type, PrayerWindowType.forbiddenZawal);
+        expect(windowsWithTomorrow[6].type, PrayerWindowType.dhuhr);
+        expect(windowsWithTomorrow[7].type, PrayerWindowType.asr);
+        expect(windowsWithTomorrow[8].type, PrayerWindowType.forbiddenSunset);
+        expect(windowsWithTomorrow[9].type, PrayerWindowType.maghrib);
+        expect(windowsWithTomorrow[10].type, PrayerWindowType.isha);
+        expect(windowsWithTomorrow[11].type, PrayerWindowType.tahajjudNight);
       },
     );
 

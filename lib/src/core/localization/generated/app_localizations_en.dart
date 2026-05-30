@@ -2551,6 +2551,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeContinueDoneSubtitle => 'Keep your rhythm gentle.';
 
   @override
+  String get homeSmartGuidanceTitle => 'Smart Guidance';
+
+  @override
+  String get homeSmartGuidanceDescription =>
+      'One timely next step, chosen from your prayer window and today’s activity.';
+
+  @override
+  String get homeSmartWhyThisSuggestion => 'Why this appears';
+
+  @override
+  String get homeSmartUpdatesToday => 'Updates today';
+
+  @override
+  String homeSmartCompletePrayerTitle(String prayerName) {
+    return 'Complete your $prayerName prayer';
+  }
+
+  @override
+  String get homeSmartCompletePrayerSubtitle =>
+      'This prayer window is active. Record it when you are ready.';
+
+  @override
+  String homeSmartCompletePrayerReason(String prayerName) {
+    return '$prayerName is the most timely action for your day right now.';
+  }
+
+  @override
+  String homeSmartMissedPrayerTitle(String prayerName) {
+    return '$prayerName needs a gentle recovery plan';
+  }
+
+  @override
+  String get homeSmartMissedPrayerSubtitle =>
+      'Add the missed prayer to your kaza plan and continue without guilt.';
+
+  @override
+  String get homeSmartMissedPrayerReason =>
+      'A missed prayer is waiting for one clear, practical next step.';
+
+  @override
+  String homeSmartUpcomingPrayerTitle(String prayerName, String countdown) {
+    return '$prayerName is coming in $countdown';
+  }
+
+  @override
+  String get homeSmartUpcomingPrayerSubtitle =>
+      'A calm reminder to prepare before the prayer window begins.';
+
+  @override
+  String get homeSmartUpcomingPrayerReason =>
+      'Your next prayer begins within the hour, so a little preparation may help.';
+
+  @override
+  String homeSmartContinueDhikrTitle(String itemTitle) {
+    return 'Continue $itemTitle?';
+  }
+
+  @override
+  String get homeSmartContinueDhikrSubtitle =>
+      'You have already started. A short return can keep your remembrance rhythm.';
+
+  @override
+  String get homeSmartContinueDhikrReason =>
+      'An in-progress dhikr is often easier to complete with one focused return.';
+
+  @override
+  String homeSmartContinueAmalTitle(String itemTitle) {
+    return 'Continue $itemTitle';
+  }
+
+  @override
+  String homeSmartStartAmalTitle(String itemTitle) {
+    return 'Begin $itemTitle';
+  }
+
+  @override
+  String get homeSmartAmalSubtitle =>
+      'A small daily deed can gently move your day forward.';
+
+  @override
+  String get homeSmartAmalReason =>
+      'This is an available daily amal you can complete in a focused moment.';
+
+  @override
+  String homeSmartStartDhikrTitle(String itemTitle) {
+    return 'Begin $itemTitle';
+  }
+
+  @override
+  String get homeSmartStartDhikrSubtitle =>
+      'Start with a short moment of mindful remembrance.';
+
+  @override
+  String get homeSmartStartDhikrReason =>
+      'A configured dhikr target is ready whenever you have a quiet moment.';
+
+  @override
+  String get homeSmartDoneTitle => 'Your tracked priorities are complete';
+
+  @override
+  String get homeSmartDoneSubtitle =>
+      'Take a quiet moment for gratitude, reflection, or rest.';
+
+  @override
+  String get homeSmartDoneReason =>
+      'There is no urgent tracked action waiting for you right now.';
+
+  @override
+  String get homeSmartOpenPrayerAction => 'Open prayer';
+
+  @override
+  String get homeSmartOpenKazaAction => 'Open kaza plan';
+
+  @override
+  String get homeSmartPrepareAction => 'Prepare';
+
+  @override
+  String get homeSmartContinueAction => 'Continue';
+
+  @override
+  String get homeSmartStartAction => 'Start';
+
+  @override
+  String get homeSmartViewProgressAction => 'View progress';
+
+  @override
   String get homeOpenPrayer => 'Open Prayer Tracker';
 
   @override

@@ -1305,6 +1305,97 @@
   "@homeContinueDoneTitle": {},
   "homeContinueDoneSubtitle": "Keep your rhythm gentle.",
   "@homeContinueDoneSubtitle": {},
+  "homeSmartGuidanceTitle": "Smart Guidance",
+  "homeSmartGuidanceDescription": "One timely next step, chosen from your prayer window and today’s activity.",
+  "homeSmartWhyThisSuggestion": "Why this appears",
+  "homeSmartUpdatesToday": "Updates today",
+  "homeSmartCompletePrayerTitle": "Complete your {prayerName} prayer",
+  "@homeSmartCompletePrayerTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartCompletePrayerSubtitle": "This prayer window is active. Record it when you are ready.",
+  "homeSmartCompletePrayerReason": "{prayerName} is the most timely action for your day right now.",
+  "@homeSmartCompletePrayerReason": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartMissedPrayerTitle": "{prayerName} needs a gentle recovery plan",
+  "@homeSmartMissedPrayerTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartMissedPrayerSubtitle": "Add the missed prayer to your kaza plan and continue without guilt.",
+  "homeSmartMissedPrayerReason": "A missed prayer is waiting for one clear, practical next step.",
+  "homeSmartUpcomingPrayerTitle": "{prayerName} is coming in {countdown}",
+  "@homeSmartUpcomingPrayerTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      },
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartUpcomingPrayerSubtitle": "A calm reminder to prepare before the prayer window begins.",
+  "homeSmartUpcomingPrayerReason": "Your next prayer begins within the hour, so a little preparation may help.",
+  "homeSmartContinueDhikrTitle": "Continue {itemTitle}?",
+  "@homeSmartContinueDhikrTitle": {
+    "placeholders": {
+      "itemTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartContinueDhikrSubtitle": "You have already started. A short return can keep your remembrance rhythm.",
+  "homeSmartContinueDhikrReason": "An in-progress dhikr is often easier to complete with one focused return.",
+  "homeSmartContinueAmalTitle": "Continue {itemTitle}",
+  "@homeSmartContinueAmalTitle": {
+    "placeholders": {
+      "itemTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartStartAmalTitle": "Begin {itemTitle}",
+  "@homeSmartStartAmalTitle": {
+    "placeholders": {
+      "itemTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartAmalSubtitle": "A small daily deed can gently move your day forward.",
+  "homeSmartAmalReason": "This is an available daily amal you can complete in a focused moment.",
+  "homeSmartStartDhikrTitle": "Begin {itemTitle}",
+  "@homeSmartStartDhikrTitle": {
+    "placeholders": {
+      "itemTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartStartDhikrSubtitle": "Start with a short moment of mindful remembrance.",
+  "homeSmartStartDhikrReason": "A configured dhikr target is ready whenever you have a quiet moment.",
+  "homeSmartDoneTitle": "Your tracked priorities are complete",
+  "homeSmartDoneSubtitle": "Take a quiet moment for gratitude, reflection, or rest.",
+  "homeSmartDoneReason": "There is no urgent tracked action waiting for you right now.",
+  "homeSmartOpenPrayerAction": "Open prayer",
+  "homeSmartOpenKazaAction": "Open kaza plan",
+  "homeSmartPrepareAction": "Prepare",
+  "homeSmartContinueAction": "Continue",
+  "homeSmartStartAction": "Start",
+  "homeSmartViewProgressAction": "View progress",
   "homeOpenPrayer": "Open Prayer Tracker",
   "@homeOpenPrayer": {},
   "homeOpenDailyAmal": "Open Daily Amal",

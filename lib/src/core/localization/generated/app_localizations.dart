@@ -4608,6 +4608,198 @@ abstract class AppLocalizations {
   /// **'Keep your rhythm gentle.'**
   String get homeContinueDoneSubtitle;
 
+  /// No description provided for @homeSmartGuidanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Guidance'**
+  String get homeSmartGuidanceTitle;
+
+  /// No description provided for @homeSmartGuidanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'One timely next step, chosen from your prayer window and today’s activity.'**
+  String get homeSmartGuidanceDescription;
+
+  /// No description provided for @homeSmartWhyThisSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this appears'**
+  String get homeSmartWhyThisSuggestion;
+
+  /// No description provided for @homeSmartUpdatesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates today'**
+  String get homeSmartUpdatesToday;
+
+  /// No description provided for @homeSmartCompletePrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your {prayerName} prayer'**
+  String homeSmartCompletePrayerTitle(String prayerName);
+
+  /// No description provided for @homeSmartCompletePrayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This prayer window is active. Record it when you are ready.'**
+  String get homeSmartCompletePrayerSubtitle;
+
+  /// No description provided for @homeSmartCompletePrayerReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} is the most timely action for your day right now.'**
+  String homeSmartCompletePrayerReason(String prayerName);
+
+  /// No description provided for @homeSmartMissedPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} needs a gentle recovery plan'**
+  String homeSmartMissedPrayerTitle(String prayerName);
+
+  /// No description provided for @homeSmartMissedPrayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the missed prayer to your kaza plan and continue without guilt.'**
+  String get homeSmartMissedPrayerSubtitle;
+
+  /// No description provided for @homeSmartMissedPrayerReason.
+  ///
+  /// In en, this message translates to:
+  /// **'A missed prayer is waiting for one clear, practical next step.'**
+  String get homeSmartMissedPrayerReason;
+
+  /// No description provided for @homeSmartUpcomingPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} is coming in {countdown}'**
+  String homeSmartUpcomingPrayerTitle(String prayerName, String countdown);
+
+  /// No description provided for @homeSmartUpcomingPrayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A calm reminder to prepare before the prayer window begins.'**
+  String get homeSmartUpcomingPrayerSubtitle;
+
+  /// No description provided for @homeSmartUpcomingPrayerReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next prayer begins within the hour, so a little preparation may help.'**
+  String get homeSmartUpcomingPrayerReason;
+
+  /// No description provided for @homeSmartContinueDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue {itemTitle}?'**
+  String homeSmartContinueDhikrTitle(String itemTitle);
+
+  /// No description provided for @homeSmartContinueDhikrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already started. A short return can keep your remembrance rhythm.'**
+  String get homeSmartContinueDhikrSubtitle;
+
+  /// No description provided for @homeSmartContinueDhikrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'An in-progress dhikr is often easier to complete with one focused return.'**
+  String get homeSmartContinueDhikrReason;
+
+  /// No description provided for @homeSmartContinueAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue {itemTitle}'**
+  String homeSmartContinueAmalTitle(String itemTitle);
+
+  /// No description provided for @homeSmartStartAmalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin {itemTitle}'**
+  String homeSmartStartAmalTitle(String itemTitle);
+
+  /// No description provided for @homeSmartAmalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A small daily deed can gently move your day forward.'**
+  String get homeSmartAmalSubtitle;
+
+  /// No description provided for @homeSmartAmalReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an available daily amal you can complete in a focused moment.'**
+  String get homeSmartAmalReason;
+
+  /// No description provided for @homeSmartStartDhikrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin {itemTitle}'**
+  String homeSmartStartDhikrTitle(String itemTitle);
+
+  /// No description provided for @homeSmartStartDhikrSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a short moment of mindful remembrance.'**
+  String get homeSmartStartDhikrSubtitle;
+
+  /// No description provided for @homeSmartStartDhikrReason.
+  ///
+  /// In en, this message translates to:
+  /// **'A configured dhikr target is ready whenever you have a quiet moment.'**
+  String get homeSmartStartDhikrReason;
+
+  /// No description provided for @homeSmartDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tracked priorities are complete'**
+  String get homeSmartDoneTitle;
+
+  /// No description provided for @homeSmartDoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a quiet moment for gratitude, reflection, or rest.'**
+  String get homeSmartDoneSubtitle;
+
+  /// No description provided for @homeSmartDoneReason.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no urgent tracked action waiting for you right now.'**
+  String get homeSmartDoneReason;
+
+  /// No description provided for @homeSmartOpenPrayerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open prayer'**
+  String get homeSmartOpenPrayerAction;
+
+  /// No description provided for @homeSmartOpenKazaAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open kaza plan'**
+  String get homeSmartOpenKazaAction;
+
+  /// No description provided for @homeSmartPrepareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare'**
+  String get homeSmartPrepareAction;
+
+  /// No description provided for @homeSmartContinueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeSmartContinueAction;
+
+  /// No description provided for @homeSmartStartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get homeSmartStartAction;
+
+  /// No description provided for @homeSmartViewProgressAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View progress'**
+  String get homeSmartViewProgressAction;
+
   /// No description provided for @homeOpenPrayer.
   ///
   /// In en, this message translates to:

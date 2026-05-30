@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
 import 'widgets/home_prayer_focus_card.dart';
@@ -24,6 +25,9 @@ class HomeScreen extends StatelessWidget {
 
         // ── Prayer focus hero (prominent) ─────────────────────────────────
         HomePrayerFocusCard(),
+        SizedBox(height: AppSpacing.md),
+
+        HomeContinueTodayCard(),
         SizedBox(height: AppSpacing.md),
 
         // ── Today's Progress (3 mini arc rings) ─────────────────────────────

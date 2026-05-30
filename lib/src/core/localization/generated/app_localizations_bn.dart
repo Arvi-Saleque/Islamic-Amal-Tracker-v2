@@ -2505,6 +2505,132 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeContinueDoneSubtitle => 'আপনার ছন্দটি কোমল রাখুন।';
 
   @override
+  String get homeSmartGuidanceTitle => 'স্মার্ট গাইডেন্স';
+
+  @override
+  String get homeSmartGuidanceDescription =>
+      'নামাজের সময় ও আজকের কার্যক্রম দেখে বেছে নেওয়া একটি সময়োপযোগী পরবর্তী পদক্ষেপ।';
+
+  @override
+  String get homeSmartWhyThisSuggestion => 'কেন এটি দেখানো হচ্ছে';
+
+  @override
+  String get homeSmartUpdatesToday => 'আজ আপডেট হয়';
+
+  @override
+  String homeSmartCompletePrayerTitle(String prayerName) {
+    return 'আপনার $prayerName নামাজ সম্পন্ন করুন';
+  }
+
+  @override
+  String get homeSmartCompletePrayerSubtitle =>
+      'এই নামাজের ওয়াক্ত চলছে। প্রস্তুত হলে রেকর্ড করুন।';
+
+  @override
+  String homeSmartCompletePrayerReason(String prayerName) {
+    return 'এই মুহূর্তে $prayerName আপনার দিনের সবচেয়ে সময়োপযোগী কাজ।';
+  }
+
+  @override
+  String homeSmartMissedPrayerTitle(String prayerName) {
+    return '$prayerName-এর জন্য একটি কোমল পুনরুদ্ধার পরিকল্পনা দরকার';
+  }
+
+  @override
+  String get homeSmartMissedPrayerSubtitle =>
+      'মিস হওয়া নামাজটি কাযা পরিকল্পনায় যোগ করে অপরাধবোধ ছাড়াই এগিয়ে যান।';
+
+  @override
+  String get homeSmartMissedPrayerReason =>
+      'মিস হওয়া একটি নামাজের জন্য এখন একটি স্পষ্ট ও বাস্তবসম্মত পদক্ষেপ দরকার।';
+
+  @override
+  String homeSmartUpcomingPrayerTitle(String prayerName, String countdown) {
+    return '$prayerName শুরু হবে $countdown পরে';
+  }
+
+  @override
+  String get homeSmartUpcomingPrayerSubtitle =>
+      'ওয়াক্ত শুরু হওয়ার আগে প্রস্তুতির জন্য একটি শান্ত স্মরণিকা।';
+
+  @override
+  String get homeSmartUpcomingPrayerReason =>
+      'পরবর্তী নামাজ এক ঘণ্টার মধ্যে শুরু হবে, তাই একটু প্রস্তুতি সহায়ক হতে পারে।';
+
+  @override
+  String homeSmartContinueDhikrTitle(String itemTitle) {
+    return '$itemTitle চালিয়ে যাবেন?';
+  }
+
+  @override
+  String get homeSmartContinueDhikrSubtitle =>
+      'আপনি ইতিমধ্যে শুরু করেছেন। অল্প সময় ফিরে আসাও যিকিরের ছন্দ ধরে রাখতে পারে।';
+
+  @override
+  String get homeSmartContinueDhikrReason =>
+      'চলমান যিকিরে একবার মনোযোগ দিয়ে ফিরলে তা সম্পন্ন করা সহজ হয়।';
+
+  @override
+  String homeSmartContinueAmalTitle(String itemTitle) {
+    return '$itemTitle চালিয়ে যান';
+  }
+
+  @override
+  String homeSmartStartAmalTitle(String itemTitle) {
+    return '$itemTitle শুরু করুন';
+  }
+
+  @override
+  String get homeSmartAmalSubtitle =>
+      'একটি ছোট দৈনিক আমল আপনার দিনকে ধীরে এগিয়ে নিতে পারে।';
+
+  @override
+  String get homeSmartAmalReason =>
+      'অল্প মনোযোগী সময়ে সম্পন্ন করার মতো একটি দৈনিক আমল প্রস্তুত আছে।';
+
+  @override
+  String homeSmartStartDhikrTitle(String itemTitle) {
+    return '$itemTitle শুরু করুন';
+  }
+
+  @override
+  String get homeSmartStartDhikrSubtitle =>
+      'মনোযোগী স্মরণের একটি ছোট মুহূর্ত দিয়ে শুরু করুন।';
+
+  @override
+  String get homeSmartStartDhikrReason =>
+      'শান্ত একটি মুহূর্ত পেলেই আপনার নির্ধারিত যিকির লক্ষ্যটি শুরু করতে পারেন।';
+
+  @override
+  String get homeSmartDoneTitle => 'আপনার ট্র্যাক করা অগ্রাধিকারগুলো সম্পন্ন';
+
+  @override
+  String get homeSmartDoneSubtitle =>
+      'কৃতজ্ঞতা, প্রতিফলন বা বিশ্রামের জন্য একটি শান্ত মুহূর্ত নিন।';
+
+  @override
+  String get homeSmartDoneReason =>
+      'এই মুহূর্তে অপেক্ষমান কোনো জরুরি ট্র্যাক করা কাজ নেই।';
+
+  @override
+  String get homeSmartOpenPrayerAction => 'নামাজ খুলুন';
+
+  @override
+  String get homeSmartOpenKazaAction => 'কাযা পরিকল্পনা খুলুন';
+
+  @override
+  String get homeSmartPrepareAction => 'প্রস্তুতি নিন';
+
+  @override
+  String get homeSmartContinueAction => 'চালিয়ে যান';
+
+  @override
+  String get homeSmartStartAction => 'শুরু করুন';
+
+  @override
+  String get homeSmartViewProgressAction => 'অগ্রগতি দেখুন';
+
+  @override
   String get homeOpenPrayer => 'নামাজ ট্র্যাকার খুলুন';
 
   @override
