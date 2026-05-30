@@ -3176,7 +3176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerWindowTahajjudBest => 'Tahajjud (Best Time)';
 
   @override
-  String get prayerWindowTahajjudNight => 'Tahajjud / Night';
+  String get prayerWindowTahajjudNight => 'Tahajjud';
 
   @override
   String get prayerWindowForbiddenSunrise => 'Forbidden Sunrise';
@@ -4343,4 +4343,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderAlarmSnooze => 'Snooze Alarm';
+
+  @override
+  String get widgetFardCompactAction => 'I prayed';
+
+  @override
+  String get widgetFardCompactCompleted => 'Fard ✓';
+
+  @override
+  String get widgetOpenPrayerCompact => 'Open Prayer';
+
+  @override
+  String get widgetNextCompact => 'Next';
+
+  @override
+  String get widgetMarkFard => 'Mark Fard';
+
+  @override
+  String get widgetFardDone => 'Fard Done ✓';
+
+  @override
+  String get widgetBeforeShort => 'Before';
+
+  @override
+  String get widgetAfterShort => 'After';
+
+  @override
+  String get widgetWitrShort => 'Witr';
+
+  @override
+  String widgetTimeRemaining(String time) {
+    return 'Remaining $time';
+  }
+
+  @override
+  String get widgetTimeRemainingPrefix => 'Remaining';
 }

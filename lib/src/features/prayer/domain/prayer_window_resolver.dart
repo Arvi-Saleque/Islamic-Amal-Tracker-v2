@@ -13,7 +13,6 @@ enum PrayerWindowType {
   maghrib,
   isha,
   tahajjudNight,
-  tahajjudBest,
 }
 
 class PrayerWindow {
@@ -66,7 +65,6 @@ class PrayerWindowResolver {
       sunsetForbiddenBeforeMaghrib,
     );
 
-    final ishaYesterday = ishaToday.subtract(const Duration(days: 1));
     final DateTime? fajrTomorrow;
     if (tomorrowTimes != null) {
       final tD = tomorrowTimes.date;
@@ -81,34 +79,20 @@ class PrayerWindowResolver {
       fajrTomorrow = null;
     }
 
-    // Calculate Tahajjud windows (night split in last third)
-    final nightYesterdayDuration = fajrToday.difference(ishaYesterday);
-    final lastThirdStartYesterday = fajrToday.subtract(
-      nightYesterdayDuration ~/ 3,
-    );
-
-    final Duration? nightTodayDuration;
-    final DateTime? lastThirdStartToday;
+    // Split night at midnight
+    final midnightToday = DateTime(fajrToday.year, fajrToday.month, fajrToday.day);
+    final DateTime? midnightTonight;
     if (fajrTomorrow != null) {
-      nightTodayDuration = fajrTomorrow.difference(ishaToday);
-      lastThirdStartToday = fajrTomorrow.subtract(nightTodayDuration ~/ 3);
+      midnightTonight = DateTime(fajrTomorrow.year, fajrTomorrow.month, fajrTomorrow.day);
     } else {
-      nightTodayDuration = null;
-      lastThirdStartToday = null;
+      midnightTonight = null;
     }
 
     return [
-      // Tahajjud / Night split for yesterday's night (before Fajr today)
+      // Tahajjud / Night split for yesterday's night (Midnight to Fajr today)
       PrayerWindow(
         type: PrayerWindowType.tahajjudNight,
-        startTime: ishaYesterday,
-        endTime: lastThirdStartYesterday,
-        isForbidden: false,
-        isFard: false,
-      ),
-      PrayerWindow(
-        type: PrayerWindowType.tahajjudBest,
-        startTime: lastThirdStartYesterday,
+        startTime: midnightToday,
         endTime: fajrToday,
         isForbidden: false,
         isFard: false,
@@ -178,17 +162,17 @@ class PrayerWindowResolver {
         isFard: true,
       ),
       // Today's Isha onwards
-      if (fajrTomorrow != null && lastThirdStartToday != null) ...[
+      PrayerWindow(
+        type: PrayerWindowType.isha,
+        startTime: ishaToday,
+        endTime: midnightTonight ?? ishaToday.add(const Duration(hours: 4)),
+        isForbidden: false,
+        isFard: true,
+      ),
+      if (fajrTomorrow != null && midnightTonight != null) ...[
         PrayerWindow(
-          type: PrayerWindowType.isha,
-          startTime: ishaToday,
-          endTime: lastThirdStartToday,
-          isForbidden: false,
-          isFard: true,
-        ),
-        PrayerWindow(
-          type: PrayerWindowType.tahajjudBest,
-          startTime: lastThirdStartToday,
+          type: PrayerWindowType.tahajjudNight,
+          startTime: midnightTonight,
           endTime: fajrTomorrow,
           isForbidden: false,
           isFard: false,

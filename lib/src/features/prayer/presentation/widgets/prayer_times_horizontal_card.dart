@@ -337,7 +337,6 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       case PrayerWindowType.chasht:
         return l10n.naflPrayerTime;
       case PrayerWindowType.tahajjudNight:
-      case PrayerWindowType.tahajjudBest:
         return l10n.tahajjudTime;
     }
   }
@@ -362,7 +361,6 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
       case PrayerWindowType.chasht:
         return Icons.wb_sunny_rounded;
       case PrayerWindowType.tahajjudNight:
-      case PrayerWindowType.tahajjudBest:
         return Icons.bedtime_outlined;
     }
   }

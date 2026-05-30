@@ -56,6 +56,7 @@ class PrayerWidgetActionReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_MARK_PRAYER_PART = "com.amaltracker.app.widget.ACTION_MARK_PRAYER_PART"
+        const val ACTION_NO_OP = "com.amaltracker.app.widget.ACTION_NO_OP"
         const val ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION =
             "com.amaltracker.app.widget.ACTION_UNDO_LAST_PRAYER_WIDGET_ACTION"
         const val EXTRA_PRAYER_KEY = "extra_prayer_key"

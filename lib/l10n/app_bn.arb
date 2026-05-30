@@ -1732,7 +1732,7 @@
     }
   },
   "prayerWindowTahajjudBest": "তাহাজ্জুদ (সেরা সময়)",
-  "prayerWindowTahajjudNight": "তাহাজ্জুদ / রাত",
+  "prayerWindowTahajjudNight": "তাহাজ্জুদ",
   "prayerWindowForbiddenSunrise": "নিষিদ্ধ সূর্যোদয়",
   "prayerWindowIshraq": "ইশরাক / নফল",
   "prayerWindowChasht": "চাশত / দুহা",
@@ -2135,5 +2135,23 @@
   "reminderAlarmFallbackTitle": "রিমাইন্ডার",
   "reminderAlarmFallbackMessage": "এই অ্যালার্মটি বাজছে, কিন্তু এর রিমাইন্ডার বিশদ উপলব্ধ নেই।",
   "reminderAlarmDismiss": "অ্যালার্ম বন্ধ করুন",
-  "reminderAlarmSnooze": "অ্যালার্ম স্নুজ করুন"
+  "reminderAlarmSnooze": "অ্যালার্ম স্নুজ করুন",
+  "widgetFardCompactAction": "পড়েছি",
+  "widgetFardCompactCompleted": "ফরজ ✓",
+  "widgetOpenPrayerCompact": "নামাজ খুলুন",
+  "widgetNextCompact": "পরবর্তী",
+  "widgetMarkFard": "ফরজ পড়েছি",
+  "widgetFardDone": "ফরজ ✓",
+  "widgetBeforeShort": "আগে",
+  "widgetAfterShort": "পরে",
+  "widgetWitrShort": "বিতর",
+  "widgetTimeRemaining": "বাকি {time}",
+  "@widgetTimeRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetTimeRemainingPrefix": "বাকি"
 }

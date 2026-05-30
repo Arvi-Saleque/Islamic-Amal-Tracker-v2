@@ -1,4 +1,10 @@
 class PrayerWidgetSnapshot {
+    final String fardCompactActionLabel;
+  final String fardCompactCompletedLabel;
+  final String openPrayerCompactLabel;
+  final String nextPrayerCompactPrefix;
+  final String timeRemainingPrefix;
+
   const PrayerWidgetSnapshot({
     required this.localeCode,
     required this.themeMode,
@@ -12,6 +18,11 @@ class PrayerWidgetSnapshot {
     required this.nextPrayerTimeText,
     required this.nextPrayerPrefix,
     required this.nextPrayerText,
+    required this.fardCompactActionLabel,
+    required this.fardCompactCompletedLabel,
+    required this.openPrayerCompactLabel,
+    required this.nextPrayerCompactPrefix,
+    required this.timeRemainingPrefix,
     required this.fardActionLabel,
     required this.undoLabel,
     required this.openAppLabel,
@@ -58,6 +69,11 @@ class PrayerWidgetSnapshot {
       'nextPrayerPrefix': nextPrayerPrefix,
       'nextPrayerText': nextPrayerText,
       'fardActionLabel': fardActionLabel,
+      'fardCompactActionLabel': fardCompactActionLabel,
+      'fardCompactCompletedLabel': fardCompactCompletedLabel,
+      'openPrayerCompactLabel': openPrayerCompactLabel,
+      'nextPrayerCompactPrefix': nextPrayerCompactPrefix,
+      'timeRemainingPrefix': timeRemainingPrefix,
       'undoLabel': undoLabel,
       'openAppLabel': openAppLabel,
       'currentParts': currentParts.map((part) => part.toJson()).toList(),
@@ -84,6 +100,11 @@ class PrayerWidgetSnapshot {
       nextPrayerTimeText: json['nextPrayerTimeText'] as String? ?? '',
       nextPrayerPrefix: json['nextPrayerPrefix'] as String? ?? 'Next',
       nextPrayerText: json['nextPrayerText'] as String? ?? '',
+      fardCompactActionLabel: json['fardCompactActionLabel'] as String? ?? 'Mark Fard',
+      fardCompactCompletedLabel: json['fardCompactCompletedLabel'] as String? ?? 'Fard Done ✓',
+      openPrayerCompactLabel: json['openPrayerCompactLabel'] as String? ?? 'Open Prayer',
+      nextPrayerCompactPrefix: json['nextPrayerCompactPrefix'] as String? ?? 'Next',
+      timeRemainingPrefix: json['timeRemainingPrefix'] as String? ?? 'Remaining',
       fardActionLabel: json['fardActionLabel'] as String? ?? 'Open app',
       undoLabel: json['undoLabel'] as String? ?? 'Undo',
       openAppLabel: json['openAppLabel'] as String? ?? 'Open app',
@@ -108,6 +129,9 @@ class PrayerWidgetSnapshot {
 }
 
 class PrayerWidgetPartSnapshot {
+    final String compactActionLabel;
+  final String compactCompletedLabel;
+
   const PrayerWidgetPartSnapshot({
     required this.id,
     required this.prayerKey,
@@ -115,6 +139,8 @@ class PrayerWidgetPartSnapshot {
     required this.label,
     required this.rakat,
     required this.status,
+    required this.compactActionLabel,
+    required this.compactCompletedLabel,
     required this.actionLabel,
     required this.completedActionLabel,
     required this.isPrimary,
@@ -142,6 +168,8 @@ class PrayerWidgetPartSnapshot {
       'status': status,
       'actionLabel': actionLabel,
       'completedActionLabel': completedActionLabel,
+      'compactActionLabel': compactActionLabel,
+      'compactCompletedLabel': compactCompletedLabel,
       'isPrimary': isPrimary,
       'isActionEnabled': isActionEnabled,
     };
@@ -155,6 +183,8 @@ class PrayerWidgetPartSnapshot {
       label: json['label'] as String? ?? '',
       rakat: json['rakat'] as int?,
       status: json['status'] as String? ?? 'not_marked',
+      compactActionLabel: json['compactActionLabel'] as String? ?? json['actionLabel'] as String? ?? '',
+      compactCompletedLabel: json['compactCompletedLabel'] as String? ?? json['completedActionLabel'] as String? ?? '',
       actionLabel:
           json['actionLabel'] as String? ?? json['label'] as String? ?? '',
       completedActionLabel:

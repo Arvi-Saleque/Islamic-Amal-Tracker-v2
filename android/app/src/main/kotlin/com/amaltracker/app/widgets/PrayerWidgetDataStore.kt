@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 data class PrayerWidgetSnapshot(
+    val themeMode: String,
     val isCurrentFardActive: Boolean,
     val currentPrayerKey: String,
     val currentPrayerLabel: String,
@@ -14,6 +15,11 @@ data class PrayerWidgetSnapshot(
     val nextPrayerLabel: String,
     val nextPrayerTimeText: String,
     val nextPrayerText: String,
+    val fardCompactActionLabel: String,
+    val fardCompactCompletedLabel: String,
+    val openPrayerCompactLabel: String,
+    val nextPrayerCompactPrefix: String,
+    val timeRemainingPrefix: String,
     val fardActionLabel: String,
     val undoLabel: String,
     val openAppLabel: String,
@@ -41,6 +47,8 @@ data class PrayerWidgetPartSnapshot(
     val label: String,
     val rakat: Int?,
     val status: String,
+    val compactActionLabel: String,
+    val compactCompletedLabel: String,
     val actionLabel: String,
     val completedActionLabel: String,
     val isPrimary: Boolean,
@@ -238,6 +246,7 @@ object PrayerWidgetDataStore {
 
     private fun parseSnapshot(json: JSONObject): PrayerWidgetSnapshot {
         return PrayerWidgetSnapshot(
+            themeMode = json.optString("themeMode", "system"),
             isCurrentFardActive = json.optBoolean("isCurrentFardActive"),
             currentPrayerKey = json.optString("currentPrayerKey"),
             currentPrayerLabel = json.optString("currentPrayerLabel", "Prayer"),
@@ -247,6 +256,11 @@ object PrayerWidgetDataStore {
             nextPrayerLabel = json.optString("nextPrayerLabel"),
             nextPrayerTimeText = json.optString("nextPrayerTimeText"),
             nextPrayerText = json.optString("nextPrayerText", "Open app to update"),
+            fardCompactActionLabel = json.optString("fardCompactActionLabel", "I prayed"),
+            fardCompactCompletedLabel = json.optString("fardCompactCompletedLabel", "Fard \u2713"),
+            openPrayerCompactLabel = json.optString("openPrayerCompactLabel", "Open"),
+            nextPrayerCompactPrefix = json.optString("nextPrayerCompactPrefix", "Next"),
+            timeRemainingPrefix = json.optString("timeRemainingPrefix", "Remaining"),
             fardActionLabel = json.optString("fardActionLabel", "Open app"),
             undoLabel = json.optString("undoLabel", "Undo"),
             openAppLabel = json.optString("openAppLabel", "Open app"),
@@ -291,6 +305,8 @@ object PrayerWidgetDataStore {
                     label = part.optString("label"),
                     rakat = if (part.isNull("rakat")) null else part.optInt("rakat"),
                     status = part.optString("status", "not_marked"),
+                    compactActionLabel = part.optString("compactActionLabel", ""), 
+                    compactCompletedLabel = part.optString("compactCompletedLabel", ""), 
                     actionLabel = part.optString("actionLabel", part.optString("label")),
                     completedActionLabel = part.optString(
                         "completedActionLabel",

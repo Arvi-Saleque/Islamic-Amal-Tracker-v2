@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1A1A1A</color>
-    <color name="iam_widget_bg">#F8F3E8</color>
-    <color name="iam_widget_primary_text">#1E2A22</color>
-    <color name="iam_widget_secondary_text">#6A5E4D</color>
-    <color name="iam_widget_accent">#B88A44</color>
+    <color name="ic_launcher_background">#F7F6F1</color>
+    
+    <!-- Legacy colors for fallback -->
+    <color name="iam_widget_bg">#F7F6F1</color>
+    <color name="iam_widget_primary_text">#1F2937</color>
+    <color name="iam_widget_secondary_text">#4B5563</color>
+    <color name="iam_widget_accent">#E4B007</color>
     <color name="iam_widget_button_text">#FFFFFF</color>
-    <color name="iam_widget_secondary_button_bg">#EFE4D0</color>
-    <color name="iam_widget_border">#D8CCB8</color>
+    <color name="iam_widget_secondary_button_bg">#F3EAD1</color>
+    <color name="iam_widget_border">#E6E3DA</color>
+
+    <!-- Explicit Light Colors -->
+    <color name="iam_widget_bg_light">#F7F6F1</color>
+    <color name="iam_widget_primary_text_light">#1F2937</color>
+    <color name="iam_widget_secondary_text_light">#4B5563</color>
+    <color name="iam_widget_accent_light">#E4B007</color>
+    <color name="iam_widget_button_text_light">#FFFFFF</color>
+    <color name="iam_widget_secondary_button_bg_light">#F3EAD1</color>
+    <color name="iam_widget_border_light">#E6E3DA</color>
+
+    <!-- Explicit Dark Colors -->
+    <color name="iam_widget_bg_dark">#1A1A1A</color>
+    <color name="iam_widget_primary_text_dark">#FFFFFF</color>
+    <color name="iam_widget_secondary_text_dark">#E0E0E0</color>
+    <color name="iam_widget_accent_dark">#D4AF37</color>
+    <color name="iam_widget_button_text_dark">#0A0A0A</color>
+    <color name="iam_widget_secondary_button_bg_dark">#3A3320</color>
+    <color name="iam_widget_border_dark">#3A3A3A</color>
 </resources>

@@ -157,12 +157,21 @@ class PrayerWidgetSnapshotService {
     final displayLabel = activeLog?.isJumuah == true
         ? l10n.jumuah
         : _windowLabel(l10n, displayWindow?.type, displayKey);
-    final displayStart = displayWindow == null
-        ? '--'
-        : AppTimeFormatter.formatDateTime(displayWindow.startTime, localeCode);
-    final displayEnd = displayWindow == null
-        ? '--'
-        : AppTimeFormatter.formatDateTime(displayWindow.endTime, localeCode);
+    String displayStart = '--';
+    String displayEnd = '';
+    
+    if (displayWindow != null) {
+      final difference = displayWindow.endTime.difference(now);
+      if (!difference.isNegative) {
+        final hours = difference.inHours;
+        final minutes = difference.inMinutes.remainder(60);
+        final timeStr = hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
+        displayStart = l10n.widgetTimeRemaining(timeStr);
+      } else {
+        displayStart = AppTimeFormatter.formatDateTime(displayWindow.startTime, localeCode);
+        displayEnd = AppTimeFormatter.formatDateTime(displayWindow.endTime, localeCode);
+      }
+    }
     final prayers = buildPrayerDaySnapshots(
       l10n: l10n,
       localeCode: localeCode,
@@ -199,6 +208,11 @@ class PrayerWidgetSnapshotService {
       nextPrayerText: nextFard == null
           ? ''
           : '${l10n.homeNextPrayer}: $nextPrayerLabel $nextPrayerTimeText',
+      fardCompactActionLabel: l10n.widgetMarkFard,
+      fardCompactCompletedLabel: l10n.widgetFardDone,
+      openPrayerCompactLabel: l10n.widgetOpenPrayerCompact,
+      nextPrayerCompactPrefix: l10n.widgetNextCompact,
+      timeRemainingPrefix: l10n.widgetTimeRemainingPrefix,
       fardActionLabel: _fardActionLabel(
         l10n: l10n,
         displayLabel: displayLabel,
@@ -241,6 +255,11 @@ class PrayerWidgetSnapshotService {
       nextPrayerTimeText: '',
       nextPrayerPrefix: l10n.homeNextPrayer,
       nextPrayerText: message,
+      fardCompactActionLabel: l10n.widgetMarkFard,
+      fardCompactCompletedLabel: l10n.widgetFardDone,
+      openPrayerCompactLabel: l10n.widgetOpenPrayerCompact,
+      nextPrayerCompactPrefix: l10n.widgetNextCompact,
+      timeRemainingPrefix: l10n.widgetTimeRemainingPrefix,
       fardActionLabel: l10n.homeOpenPrayer,
       undoLabel: l10n.undo,
       openAppLabel: l10n.homeOpenPrayer,
@@ -263,6 +282,20 @@ class PrayerWidgetSnapshotService {
   }
 }
 
+String _compactPrayerPartLabel(AppLocalizations l10n, String type, bool completed) {
+  final symbol = completed ? '✓' : '○';
+  switch (type) {
+    case 'sunnah_before':
+      return '${l10n.widgetBeforeShort} $symbol';
+    case 'sunnah_after':
+      return '${l10n.widgetAfterShort} $symbol';
+    case 'witr':
+      return '${l10n.widgetWitrShort} $symbol';
+    default:
+      return symbol;
+  }
+}
+
 List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
   required AppLocalizations l10n,
   required String prayerLabel,
@@ -282,6 +315,8 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
         label: label,
         rakat: log.sunnahBeforeRakat,
         status: log.sunnahBeforeStatus,
+        compactActionLabel: _compactPrayerPartLabel(l10n, 'sunnah_before', false),
+        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'sunnah_before', true),
         actionLabel: label,
         completedActionLabel: '$label ✓',
         isPrimary: false,
@@ -300,6 +335,8 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
       label: log.isJumuah ? l10n.jumuah : l10n.fard,
       rakat: log.fardRakat,
       status: _fardPartStatus(log),
+      compactActionLabel: l10n.widgetMarkFard,
+      compactCompletedLabel: l10n.widgetFardDone,
       actionLabel: '${l10n.prayed} $prayerLabel',
       completedActionLabel: '$prayerLabel ✓',
       isPrimary: true,
@@ -317,6 +354,8 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
         label: label,
         rakat: log.sunnahAfterRakat,
         status: log.sunnahAfterStatus,
+        compactActionLabel: _compactPrayerPartLabel(l10n, 'sunnah_after', false),
+        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'sunnah_after', true),
         actionLabel: label,
         completedActionLabel: '$label ✓',
         isPrimary: false,
@@ -337,6 +376,8 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
         label: label,
         rakat: log.witrRakat,
         status: log.witrStatus,
+        compactActionLabel: _compactPrayerPartLabel(l10n, 'witr', false),
+        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'witr', true),
         actionLabel: label,
         completedActionLabel: '$label ✓',
         isPrimary: false,
@@ -512,7 +553,6 @@ String _windowLabel(
     PrayerWindowType.maghrib => l10n.prayerMaghrib,
     PrayerWindowType.isha => l10n.prayerIsha,
     PrayerWindowType.tahajjudNight => l10n.prayerWindowTahajjudNight,
-    PrayerWindowType.tahajjudBest => l10n.prayerWindowTahajjudBest,
   };
 }
 

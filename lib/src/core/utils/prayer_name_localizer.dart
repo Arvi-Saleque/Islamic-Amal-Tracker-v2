@@ -67,8 +67,6 @@ class PrayerNameLocalizer {
         return l10n.prayerIsha;
       case PrayerWindowType.tahajjudNight:
         return l10n.prayerWindowTahajjudNight;
-      case PrayerWindowType.tahajjudBest:
-        return l10n.prayerWindowTahajjudBest;
     }
   }
 }

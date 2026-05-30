@@ -5667,7 +5667,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerWindowTahajjudNight.
   ///
   /// In en, this message translates to:
-  /// **'Tahajjud / Night'**
+  /// **'Tahajjud'**
   String get prayerWindowTahajjudNight;
 
   /// No description provided for @prayerWindowForbiddenSunrise.
@@ -7751,6 +7751,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Snooze Alarm'**
   String get reminderAlarmSnooze;
+
+  /// No description provided for @widgetFardCompactAction.
+  ///
+  /// In en, this message translates to:
+  /// **'I prayed'**
+  String get widgetFardCompactAction;
+
+  /// No description provided for @widgetFardCompactCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard ✓'**
+  String get widgetFardCompactCompleted;
+
+  /// No description provided for @widgetOpenPrayerCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer'**
+  String get widgetOpenPrayerCompact;
+
+  /// No description provided for @widgetNextCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get widgetNextCompact;
+
+  /// No description provided for @widgetMarkFard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Fard'**
+  String get widgetMarkFard;
+
+  /// No description provided for @widgetFardDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Fard Done ✓'**
+  String get widgetFardDone;
+
+  /// No description provided for @widgetBeforeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get widgetBeforeShort;
+
+  /// No description provided for @widgetAfterShort.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get widgetAfterShort;
+
+  /// No description provided for @widgetWitrShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Witr'**
+  String get widgetWitrShort;
+
+  /// No description provided for @widgetTimeRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining {time}'**
+  String widgetTimeRemaining(String time);
+
+  /// No description provided for @widgetTimeRemainingPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get widgetTimeRemainingPrefix;
 }
 
 class _AppLocalizationsDelegate

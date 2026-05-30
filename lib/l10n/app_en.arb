@@ -1659,7 +1659,7 @@
     }
   },
   "prayerWindowTahajjudBest": "Tahajjud (Best Time)",
-  "prayerWindowTahajjudNight": "Tahajjud / Night",
+  "prayerWindowTahajjudNight": "Tahajjud",
   "prayerWindowForbiddenSunrise": "Forbidden Sunrise",
   "prayerWindowIshraq": "Ishraq / Nafl",
   "prayerWindowChasht": "Chasht / Duha",
@@ -2156,5 +2156,23 @@
   "reminderAlarmFallbackTitle": "Reminder",
   "reminderAlarmFallbackMessage": "This alarm is ringing, but its reminder details are unavailable.",
   "reminderAlarmDismiss": "Dismiss Alarm",
-  "reminderAlarmSnooze": "Snooze Alarm"
+  "reminderAlarmSnooze": "Snooze Alarm",
+  "widgetFardCompactAction": "I prayed",
+  "widgetFardCompactCompleted": "Fard ✓",
+  "widgetOpenPrayerCompact": "Open Prayer",
+  "widgetNextCompact": "Next",
+  "widgetMarkFard": "Mark Fard",
+  "widgetFardDone": "Fard Done ✓",
+  "widgetBeforeShort": "Before",
+  "widgetAfterShort": "After",
+  "widgetWitrShort": "Witr",
+  "widgetTimeRemaining": "Remaining {time}",
+  "@widgetTimeRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetTimeRemainingPrefix": "Remaining"
 }

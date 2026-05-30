@@ -3133,7 +3133,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerWindowTahajjudBest => 'তাহাজ্জুদ (সেরা সময়)';
 
   @override
-  String get prayerWindowTahajjudNight => 'তাহাজ্জুদ / রাত';
+  String get prayerWindowTahajjudNight => 'তাহাজ্জুদ';
 
   @override
   String get prayerWindowForbiddenSunrise => 'নিষিদ্ধ সূর্যোদয়';
@@ -4313,4 +4313,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderAlarmSnooze => 'অ্যালার্ম স্নুজ করুন';
+
+  @override
+  String get widgetFardCompactAction => 'পড়েছি';
+
+  @override
+  String get widgetFardCompactCompleted => 'ফরজ ✓';
+
+  @override
+  String get widgetOpenPrayerCompact => 'নামাজ খুলুন';
+
+  @override
+  String get widgetNextCompact => 'পরবর্তী';
+
+  @override
+  String get widgetMarkFard => 'ফরজ পড়েছি';
+
+  @override
+  String get widgetFardDone => 'ফরজ ✓';
+
+  @override
+  String get widgetBeforeShort => 'আগে';
+
+  @override
+  String get widgetAfterShort => 'পরে';
+
+  @override
+  String get widgetWitrShort => 'বিতর';
+
+  @override
+  String widgetTimeRemaining(String time) {
+    return 'বাকি $time';
+  }
+
+  @override
+  String get widgetTimeRemainingPrefix => 'বাকি';
 }
