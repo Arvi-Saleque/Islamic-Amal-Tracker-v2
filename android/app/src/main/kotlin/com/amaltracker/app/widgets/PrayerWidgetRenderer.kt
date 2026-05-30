@@ -12,8 +12,7 @@ import java.time.LocalDate
 object PrayerWidgetRenderer {
     private val secondaryButtonIds = intArrayOf(
         R.id.btn_part_1,
-        R.id.btn_part_2,
-        R.id.btn_part_3
+        R.id.btn_part_2
     )
 
     fun render(context: Context, widgetId: Int): RemoteViews {
@@ -31,20 +30,15 @@ object PrayerWidgetRenderer {
         val activePrayer = if (isSnapshotFromToday) activePrayerFromSnapshot(snapshot) else null
         val currentParts = activePrayer?.parts ?: emptyList()
         val currentPrayerKey = activePrayer?.prayerKey ?: ""
-        val currentPrayerLabel =
-            activePrayer?.prayerLabel ?: context.getString(R.string.widget_prayer_title)
-        val currentStartText = activePrayer?.startText ?: "--"
-        val currentEndText = activePrayer?.endText ?: "--"
+        val currentPrayerLabel = activePrayer?.prayerLabel
+            ?: if (isSnapshotFromToday) "Next ${nextPrayerLabel(snapshot)}" else "Open Prayer"
+        val currentStartText = activePrayer?.startText ?: nextPrayerTimeText(snapshot)
+        val currentEndText = activePrayer?.endText ?: ""
         val isCurrentFardActive = activePrayer != null
-        val nextText = if (isSnapshotFromToday) {
-            nextPrayerText(snapshot)
-        } else {
-            snapshot.openAppLabel.ifBlank { context.getString(R.string.widget_open_iam) }
-        }
 
         views.setTextViewText(R.id.tv_current_prayer, currentPrayerLabel)
-        views.setTextViewText(R.id.tv_time_range, "$currentStartText–$currentEndText")
-        views.setTextViewText(R.id.tv_next_prayer, nextText)
+        views.setTextViewText(R.id.tv_time_range, compactTimeRange(currentStartText, currentEndText))
+        views.setViewVisibility(R.id.tv_next_prayer, View.GONE)
         if (isSnapshotFromToday) {
             renderUndo(context, views, widgetId, snapshot)
         } else {
@@ -53,12 +47,7 @@ object PrayerWidgetRenderer {
 
         val fardPart = currentParts.firstOrNull { it.isPrimary }
         if (fardPart == null || !isCurrentFardActive) {
-            val actionLabel = if (isSnapshotFromToday) {
-                nextText.ifBlank { snapshot.openAppLabel }
-            } else {
-                snapshot.openAppLabel
-            }
-            views.setTextViewText(R.id.btn_fard_action, actionLabel)
+            views.setTextViewText(R.id.btn_fard_action, "Open Prayer")
             views.setOnClickPendingIntent(
                 R.id.btn_fard_action,
                 openAppPendingIntent(context, widgetId + 7000)
@@ -67,9 +56,9 @@ object PrayerWidgetRenderer {
             views.setTextViewText(
                 R.id.btn_fard_action,
                 if (isCompletedStatus(fardPart.status)) {
-                    fardPart.completedActionLabel.ifBlank { currentPrayerLabel + " ✓" }
+                    "Fard ${statusSymbol(fardPart.status, false)}"
                 } else {
-                    fardPart.actionLabel.ifBlank { snapshot.fardActionLabel }
+                    "I prayed"
                 }
             )
             views.setOnClickPendingIntent(
@@ -94,10 +83,7 @@ object PrayerWidgetRenderer {
             context.getString(R.string.widget_prayer_title)
         )
         views.setTextViewText(R.id.tv_time_range, "--")
-        views.setTextViewText(
-            R.id.tv_next_prayer,
-            context.getString(R.string.widget_open_app_to_update)
-        )
+        views.setViewVisibility(R.id.tv_next_prayer, View.GONE)
         views.setTextViewText(
             R.id.btn_fard_action,
             context.getString(R.string.widget_open_iam)
@@ -143,13 +129,23 @@ object PrayerWidgetRenderer {
         }
     }
 
-    private fun nextPrayerText(snapshot: PrayerWidgetSnapshot): String {
+    private fun nextPrayerLabel(snapshot: PrayerWidgetSnapshot): String {
         val now = System.currentTimeMillis()
         val next = snapshot.prayers.firstOrNull { prayer -> prayer.startMillis > now }
-        return if (next == null) {
-            snapshot.nextPrayerText.ifBlank { "Open app to update" }
+        return next?.prayerLabel ?: snapshot.nextPrayerLabel.ifBlank { "Prayer" }
+    }
+
+    private fun nextPrayerTimeText(snapshot: PrayerWidgetSnapshot): String {
+        val now = System.currentTimeMillis()
+        val next = snapshot.prayers.firstOrNull { prayer -> prayer.startMillis > now }
+        return next?.startText ?: snapshot.nextPrayerTimeText.ifBlank { "--" }
+    }
+
+    private fun compactTimeRange(startText: String, endText: String): String {
+        return if (startText.isBlank() || startText == "--" || endText.isBlank()) {
+            startText.ifBlank { "--" }
         } else {
-            "${snapshot.nextPrayerPrefix}: ${next.prayerLabel} ${next.startText}"
+            "$startText-$endText"
         }
     }
 
@@ -160,7 +156,7 @@ object PrayerWidgetRenderer {
         parts: List<PrayerWidgetPartSnapshot>,
         isCurrentFardActive: Boolean
     ) {
-        val secondaryParts = parts.filter { !it.isPrimary }.take(3)
+        val secondaryParts = parts.filter { !it.isPrimary }.take(2)
         views.setViewVisibility(
             R.id.secondary_parts_container,
             if (secondaryParts.isEmpty()) View.GONE else View.VISIBLE
@@ -175,12 +171,7 @@ object PrayerWidgetRenderer {
             }
 
             views.setViewVisibility(buttonId, View.VISIBLE)
-            val label = if (isCompletedStatus(part.status)) {
-                part.completedActionLabel
-            } else {
-                "${part.label} ${statusSymbol(part.status, false)}"
-            }
-            views.setTextViewText(buttonId, label)
+            views.setTextViewText(buttonId, compactPartLabel(part))
             views.setOnClickPendingIntent(
                 buttonId,
                 if (isCurrentFardActive &&
@@ -200,11 +191,22 @@ object PrayerWidgetRenderer {
         snapshot: PrayerWidgetSnapshot,
         currentPrayerKey: String
     ) {
-        val row = snapshot.todayFardStatuses.joinToString("  ") { status ->
+        val row = snapshot.todayFardStatuses.joinToString(" ") { status ->
             val isCurrent = status.prayerKey == currentPrayerKey
-            "${status.shortLabel} ${statusSymbol(status.status, isCurrent)}"
+            "${status.shortLabel}${statusSymbol(status.status, isCurrent)}"
         }
         views.setTextViewText(R.id.tv_fard_status_row, row)
+    }
+
+    private fun compactPartLabel(part: PrayerWidgetPartSnapshot): String {
+        val prefix = when (part.type) {
+            "sunnah_before" -> "B"
+            "sunnah_after" -> "A"
+            "witr" -> "W"
+            "fard" -> "F"
+            else -> part.label.take(1).ifBlank { "P" }
+        }
+        return "$prefix ${statusSymbol(part.status, false)}"
     }
 
     private fun markPartPendingIntent(
@@ -255,10 +257,10 @@ object PrayerWidgetRenderer {
     private fun statusSymbol(status: String, isCurrent: Boolean): String {
         return when (status) {
             "prayed", "on_time", "completed_on_time" -> "✓"
-            "late_within_time", "completed_late" -> "Late"
-            "kaza", "kaza_completed" -> "Kaza ✓"
-            "missed" -> "Missed"
-            "excused" -> "Excused"
+            "late_within_time", "completed_late" -> "L"
+            "kaza", "kaza_completed" -> "K"
+            "missed" -> "×"
+            "excused" -> "E"
             "pending", "not_marked" -> if (isCurrent) "●" else "○"
             "not_applicable" -> "–"
             else -> if (isCurrent) "●" else "○"
