@@ -9,4 +9,11 @@
     <string name="widget_open_app_to_update">Open app to update</string>
     <string name="widget_open_iam">Open IAM</string>
     <string name="widget_undo">Undo</string>
+    <string name="strong_alarm_service_channel_name">Strong Alarm Service</string>
+    <string name="strong_alarm_service_channel_description">Keeps the full-screen strong alarm visible while the alarm service plays sound.</string>
+    <string name="alarm_fallback_title">Reminder</string>
+    <string name="alarm_action_dismiss">Dismiss</string>
+    <string name="alarm_action_snooze">Snooze</string>
+    <string name="alarm_reliability_test_title">Reminder reliability test</string>
+    <string name="alarm_reliability_test_body">This test alarm confirms strong alarms can ring.</string>
 </resources>

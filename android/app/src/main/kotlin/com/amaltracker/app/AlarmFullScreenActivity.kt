@@ -61,8 +61,8 @@ class AlarmFullScreenActivity : Activity() {
         val title = intent.getStringExtra("title") ?: ""
         val body = intent.getStringExtra("body") ?: ""
         val payload = intent.getStringExtra("payload") ?: ""
-        val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
-        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
+        val dismissLabel = intent.getStringExtra("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
+        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
 
         Log.d(
             TAG,

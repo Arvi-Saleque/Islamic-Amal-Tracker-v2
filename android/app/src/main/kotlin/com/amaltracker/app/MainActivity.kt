@@ -47,8 +47,8 @@ class MainActivity : FlutterActivity() {
                     val body = call.argument<String>("body") ?: ""
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
                     val payload = call.argument<String>("payload") ?: ""
-                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
-                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
                     if (ruleId.isNotEmpty() && triggerAtMillis > 0L) {
                         val success = NativeAlarmScheduler.scheduleStrongAlarm(
@@ -84,8 +84,8 @@ class MainActivity : FlutterActivity() {
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
                     val payload = call.argument<String>("payload") ?: ""
-                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
-                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
@@ -144,10 +144,10 @@ class MainActivity : FlutterActivity() {
                     result.success(requestIgnoreBatteryOptimizations())
                 }
                 "scheduleReliabilityTestAlarm" -> {
-                    val title = call.argument<String>("title") ?: "Reminder reliability test"
-                    val body = call.argument<String>("body") ?: "This test alarm confirms strong alarms can ring."
-                    val dismissLabel = call.argument<String>("dismissLabel") ?: "Dismiss"
-                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: "Snooze"
+                    val title = call.argument<String>("title") ?: getString(R.string.alarm_reliability_test_title)
+                    val body = call.argument<String>("body") ?: getString(R.string.alarm_reliability_test_body)
+                    val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
+                    val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     val triggerAtMillis = System.currentTimeMillis() + 30_000L
                     val success = NativeAlarmScheduler.scheduleStrongAlarm(
                         this,

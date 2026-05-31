@@ -47,6 +47,94 @@ const _beepChannelMigrationV5SettingKey =
     'reminder_beep_channel_migration_v5_done';
 const _gentleBeepTestNotificationId = 20260531;
 
+class ReminderNotificationChannelLabels {
+  const ReminderNotificationChannelLabels({
+    required this.softName,
+    required this.softDescription,
+    required this.gentleName,
+    required this.gentleDescription,
+    required this.prayerName,
+    required this.prayerDescription,
+    required this.strongServiceName,
+    required this.strongServiceDescription,
+    required this.strongFallbackName,
+    required this.strongFallbackDescription,
+    required this.azkarName,
+    required this.azkarDescription,
+    required this.jamaahName,
+    required this.jamaahDescription,
+  });
+
+  factory ReminderNotificationChannelLabels.fromL10n(AppLocalizations l10n) {
+    return ReminderNotificationChannelLabels(
+      softName: l10n.reminderChannelSoftName,
+      softDescription: l10n.reminderChannelSoftDescription,
+      gentleName: l10n.reminderChannelGentleName,
+      gentleDescription: l10n.reminderChannelGentleDescription,
+      prayerName: l10n.reminderChannelPrayerName,
+      prayerDescription: l10n.reminderChannelPrayerDescription,
+      strongServiceName: l10n.reminderChannelStrongServiceName,
+      strongServiceDescription: l10n.reminderChannelStrongServiceDescription,
+      strongFallbackName: l10n.reminderChannelStrongFallbackName,
+      strongFallbackDescription: l10n.reminderChannelStrongFallbackDescription,
+      azkarName: l10n.reminderChannelAzkarName,
+      azkarDescription: l10n.reminderChannelAzkarDescription,
+      jamaahName: l10n.reminderChannelJamaahName,
+      jamaahDescription: l10n.reminderChannelJamaahDescription,
+    );
+  }
+
+  static Future<ReminderNotificationChannelLabels> loadEnglishFallback() async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    return ReminderNotificationChannelLabels.fromL10n(l10n);
+  }
+
+  final String softName;
+  final String softDescription;
+  final String gentleName;
+  final String gentleDescription;
+  final String prayerName;
+  final String prayerDescription;
+  final String strongServiceName;
+  final String strongServiceDescription;
+  final String strongFallbackName;
+  final String strongFallbackDescription;
+  final String azkarName;
+  final String azkarDescription;
+  final String jamaahName;
+  final String jamaahDescription;
+
+  String nameForId(String id) {
+    return switch (id) {
+      ReminderNotificationService.channelSoft => softName,
+      ReminderNotificationService.channelGentle => gentleName,
+      ReminderNotificationService.channelPrayerAlerts => prayerName,
+      ReminderNotificationService.channelAzkar => azkarName,
+      ReminderNotificationService.channelJamaah => jamaahName,
+      ReminderNotificationService.channelStrongAlarmService =>
+        strongServiceName,
+      ReminderNotificationService.channelStrongAlarmFallback =>
+        strongFallbackName,
+      _ => gentleName,
+    };
+  }
+
+  String descriptionForId(String id) {
+    return switch (id) {
+      ReminderNotificationService.channelSoft => softDescription,
+      ReminderNotificationService.channelGentle => gentleDescription,
+      ReminderNotificationService.channelPrayerAlerts => prayerDescription,
+      ReminderNotificationService.channelAzkar => azkarDescription,
+      ReminderNotificationService.channelJamaah => jamaahDescription,
+      ReminderNotificationService.channelStrongAlarmService =>
+        strongServiceDescription,
+      ReminderNotificationService.channelStrongAlarmFallback =>
+        strongFallbackDescription,
+      _ => gentleDescription,
+    };
+  }
+}
+
 @pragma('vm:entry-point')
 void reminderNotificationBackgroundResponse(NotificationResponse response) {
   unawaited(_handleBackgroundNotificationResponse(response));
@@ -134,7 +222,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static const String channelStrongAlarmFallback =
       'iam_strong_alarm_fallback_v5';
 
-  Future<void> initialize() async {
+  Future<void> initialize({
+    ReminderNotificationChannelLabels? channelLabels,
+  }) async {
     if (_initialized) return;
     WidgetsBinding.instance.addObserver(this);
 
@@ -184,13 +274,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
           AndroidFlutterLocalNotificationsPlugin
         >();
     if (androidPlugin != null) {
-      // Android channel names/descriptions are mostly fixed after the first
-      // creation on a device, so these intentionally remain stable.
+      final labels = channelLabels ?? await _loadChannelLabels();
+
+      // Android notification channel names/descriptions are controlled by the
+      // OS after first creation. These localized labels apply when the channel
+      // is first created; existing user-created channels may keep their
+      // previous names.
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelSoft,
-          'Soft Reminders',
-          description: 'Silent notifications without sound or vibration',
+          labels.softName,
+          description: labels.softDescription,
           importance: Importance.low,
           playSound: false,
           enableVibration: false,
@@ -198,34 +292,34 @@ class ReminderNotificationService with WidgetsBindingObserver {
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelGentle,
-          'Gentle Reminders',
-          description: 'Standard gentle notification alerts',
+          labels.gentleName,
+          description: labels.gentleDescription,
           importance: Importance.high,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound('beep'),
+          sound: const RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelPrayerAlerts,
-          'Prayer Alerts',
-          description: 'Alerts when it is time for prayer',
+          labels.prayerName,
+          description: labels.prayerDescription,
           importance: Importance.high,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound('beep'),
+          sound: const RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelStrongAlarmService,
-          'Strong Alarm Service',
-          description: 'Silent foreground notifications for active alarms',
+          labels.strongServiceName,
+          description: labels.strongServiceDescription,
           importance: Importance.high,
           playSound: false,
           enableVibration: false,
@@ -233,37 +327,37 @@ class ReminderNotificationService with WidgetsBindingObserver {
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelStrongAlarmFallback,
-          'Strong Alarm Fallback',
-          description: 'Audible fallback notifications for strong alarms',
+          labels.strongFallbackName,
+          description: labels.strongFallbackDescription,
           importance: Importance.max,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound('alarm'),
+          sound: const RawResourceAndroidNotificationSound('alarm'),
           enableVibration: true,
         ),
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelAzkar,
-          'Azkar Reminders',
-          description: 'Reminders for morning and evening azkar/dhikr',
+          labels.azkarName,
+          description: labels.azkarDescription,
           importance: Importance.high,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound('beep'),
+          sound: const RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
 
       await androidPlugin.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           channelJamaah,
-          'Jamaah Alerts',
-          description: 'Alerts for jamaah congregation prayer times',
+          labels.jamaahName,
+          description: labels.jamaahDescription,
           importance: Importance.high,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound('beep'),
+          sound: const RawResourceAndroidNotificationSound('beep'),
           enableVibration: true,
         ),
       );
@@ -277,6 +371,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } catch (_) {}
 
     _initialized = true;
+  }
+
+  Future<ReminderNotificationChannelLabels> _loadChannelLabels() async {
+    try {
+      final l10n = await loadBackgroundL10n(_database);
+      return ReminderNotificationChannelLabels.fromL10n(l10n);
+    } catch (_) {
+      return ReminderNotificationChannelLabels.loadEnglishFallback();
+    }
   }
 
   @override
@@ -687,11 +790,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
         : null;
 
     final isAlarm = deliveryMode == DeliveryMode.strongAlarm.value;
+    final channelLabels = ReminderNotificationChannelLabels.fromL10n(l10n);
 
     return AndroidNotificationDetails(
       channelId,
-      _channelNameForId(channelId),
-      channelDescription: _channelDescForId(channelId),
+      channelLabels.nameForId(channelId),
+      channelDescription: channelLabels.descriptionForId(channelId),
       importance: importance,
       priority: priority,
       playSound: playSound,
@@ -704,34 +808,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
       actions: actions,
       category: isAlarm ? AndroidNotificationCategory.alarm : null,
     );
-  }
-
-  static String _channelNameForId(String id) {
-    return switch (id) {
-      channelSoft => 'Soft Reminders',
-      channelGentle => 'Gentle Reminders',
-      channelPrayerAlerts => 'Prayer Alerts',
-      channelAzkar => 'Azkar Reminders',
-      channelJamaah => 'Jamaah Alerts',
-      channelStrongAlarmService => 'Strong Alarm Service',
-      channelStrongAlarmFallback => 'Strong Alarm Fallback',
-      _ => 'Gentle Reminders',
-    };
-  }
-
-  static String _channelDescForId(String id) {
-    return switch (id) {
-      channelSoft => 'Silent notifications without sound or vibration',
-      channelGentle => 'Standard gentle notification alerts',
-      channelPrayerAlerts => 'Alerts when it is time for prayer',
-      channelAzkar => 'Reminders for morning and evening azkar/dhikr',
-      channelJamaah => 'Alerts for jamaah congregation prayer times',
-      channelStrongAlarmService =>
-        'Silent foreground notifications for active alarms',
-      channelStrongAlarmFallback =>
-        'Audible fallback notifications for strong alarms',
-      _ => 'Standard notification alerts',
-    };
   }
 
   Future<void> scheduleReminder(ReminderRule rule) async {

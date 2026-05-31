@@ -8327,6 +8327,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom'**
   String get routineSlotCustom;
+
+  /// No description provided for @reminderChannelSoftName.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Reminders'**
+  String get reminderChannelSoftName;
+
+  /// No description provided for @reminderChannelSoftDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet reminder notifications without sound.'**
+  String get reminderChannelSoftDescription;
+
+  /// No description provided for @reminderChannelGentleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle Reminders'**
+  String get reminderChannelGentleName;
+
+  /// No description provided for @reminderChannelGentleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Short beep reminders for daily tasks.'**
+  String get reminderChannelGentleDescription;
+
+  /// No description provided for @reminderChannelPrayerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer Alerts'**
+  String get reminderChannelPrayerName;
+
+  /// No description provided for @reminderChannelPrayerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-time reminder notifications with a gentle beep.'**
+  String get reminderChannelPrayerDescription;
+
+  /// No description provided for @reminderChannelStrongServiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Service'**
+  String get reminderChannelStrongServiceName;
+
+  /// No description provided for @reminderChannelStrongServiceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the full-screen strong alarm visible while the alarm service plays sound.'**
+  String get reminderChannelStrongServiceDescription;
+
+  /// No description provided for @reminderChannelStrongFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm Fallback'**
+  String get reminderChannelStrongFallbackName;
+
+  /// No description provided for @reminderChannelStrongFallbackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Audible fallback notifications if native strong alarm scheduling cannot be used.'**
+  String get reminderChannelStrongFallbackDescription;
+
+  /// No description provided for @reminderChannelAzkarName.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar Reminders'**
+  String get reminderChannelAzkarName;
+
+  /// No description provided for @reminderChannelAzkarDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar reminder notifications with a gentle beep.'**
+  String get reminderChannelAzkarDescription;
+
+  /// No description provided for @reminderChannelJamaahName.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaah Alerts'**
+  String get reminderChannelJamaahName;
+
+  /// No description provided for @reminderChannelJamaahDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaah reminder notifications with a gentle beep.'**
+  String get reminderChannelJamaahDescription;
 }
 
 class _AppLocalizationsDelegate

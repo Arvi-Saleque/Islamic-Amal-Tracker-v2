@@ -2370,5 +2370,19 @@
   "routineSlotAfterIsha": "After Isha",
   "routineSlotBeforeSleep": "Before Sleep",
   "routineSlotFriday": "Friday",
-  "routineSlotCustom": "Custom"
+  "routineSlotCustom": "Custom",
+  "reminderChannelSoftName": "Soft Reminders",
+  "reminderChannelSoftDescription": "Quiet reminder notifications without sound.",
+  "reminderChannelGentleName": "Gentle Reminders",
+  "reminderChannelGentleDescription": "Short beep reminders for daily tasks.",
+  "reminderChannelPrayerName": "Prayer Alerts",
+  "reminderChannelPrayerDescription": "Prayer-time reminder notifications with a gentle beep.",
+  "reminderChannelStrongServiceName": "Strong Alarm Service",
+  "reminderChannelStrongServiceDescription": "Keeps the full-screen strong alarm visible while the alarm service plays sound.",
+  "reminderChannelStrongFallbackName": "Strong Alarm Fallback",
+  "reminderChannelStrongFallbackDescription": "Audible fallback notifications if native strong alarm scheduling cannot be used.",
+  "reminderChannelAzkarName": "Azkar Reminders",
+  "reminderChannelAzkarDescription": "Azkar reminder notifications with a gentle beep.",
+  "reminderChannelJamaahName": "Jamaah Alerts",
+  "reminderChannelJamaahDescription": "Jamaah reminder notifications with a gentle beep."
 }

@@ -11,12 +11,12 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("AlarmReceiver", "AlarmReceiver triggered!")
         val ruleId = intent.getStringExtra("ruleId") ?: ""
-        val title = intent.getStringExtra("title") ?: "Reminder"
+        val title = intent.getStringExtra("title") ?: context.getString(R.string.alarm_fallback_title)
         val body = intent.getStringExtra("body") ?: ""
         val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
         val payload = intent.getStringExtra("payload") ?: ""
-        val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
-        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
+        val dismissLabel = intent.getStringExtra("dismissLabel") ?: context.getString(R.string.alarm_action_dismiss)
+        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: context.getString(R.string.alarm_action_snooze)
         val snoozeMinutes = intent.getIntExtra("snoozeMinutes", 5).takeIf { it > 0 } ?: 5
 
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager

@@ -11,10 +11,10 @@ class AlarmActionReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         val ruleId = intent.getStringExtra("ruleId") ?: ""
         val payload = intent.getStringExtra("payload") ?: ""
-        val title = intent.getStringExtra("title") ?: "Reminder"
+        val title = intent.getStringExtra("title") ?: context.getString(R.string.alarm_fallback_title)
         val body = intent.getStringExtra("body") ?: ""
-        val dismissLabel = intent.getStringExtra("dismissLabel") ?: "Dismiss"
-        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: "Snooze"
+        val dismissLabel = intent.getStringExtra("dismissLabel") ?: context.getString(R.string.alarm_action_dismiss)
+        val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: context.getString(R.string.alarm_action_snooze)
         val fallbackSnoozeMinutes = intent.getIntExtra("snoozeMinutes", 5).takeIf { it > 0 } ?: 5
 
         Log.d("AlarmActionReceiver", "Received action $action for rule $ruleId")

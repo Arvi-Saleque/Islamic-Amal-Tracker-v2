@@ -2289,5 +2289,19 @@
   "routineSlotAfterIsha": "এশার পর",
   "routineSlotBeforeSleep": "ঘুমানোর আগে",
   "routineSlotFriday": "শুক্রবার",
-  "routineSlotCustom": "কাস্টম"
+  "routineSlotCustom": "কাস্টম",
+  "reminderChannelSoftName": "নীরব রিমাইন্ডার",
+  "reminderChannelSoftDescription": "শব্দ ছাড়া শান্ত রিমাইন্ডার নোটিফিকেশন।",
+  "reminderChannelGentleName": "মৃদু রিমাইন্ডার",
+  "reminderChannelGentleDescription": "দৈনন্দিন কাজের জন্য ছোট মৃদু বিপ রিমাইন্ডার।",
+  "reminderChannelPrayerName": "নামাজ অ্যালার্ট",
+  "reminderChannelPrayerDescription": "মৃদু বিপসহ নামাজের সময়ের রিমাইন্ডার নোটিফিকেশন।",
+  "reminderChannelStrongServiceName": "স্ট্রং অ্যালার্ম সার্ভিস",
+  "reminderChannelStrongServiceDescription": "অ্যালার্ম সার্ভিস শব্দ বাজানোর সময় ফুল-স্ক্রিন স্ট্রং অ্যালার্ম দৃশ্যমান রাখে।",
+  "reminderChannelStrongFallbackName": "স্ট্রং অ্যালার্ম ফলব্যাক",
+  "reminderChannelStrongFallbackDescription": "নেটিভ স্ট্রং অ্যালার্ম ব্যবহার করা না গেলে শব্দযুক্ত ফলব্যাক নোটিফিকেশন।",
+  "reminderChannelAzkarName": "আজকার রিমাইন্ডার",
+  "reminderChannelAzkarDescription": "মৃদু বিপসহ আজকার রিমাইন্ডার নোটিফিকেশন।",
+  "reminderChannelJamaahName": "জামাআত অ্যালার্ট",
+  "reminderChannelJamaahDescription": "মৃদু বিপসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।"
 }

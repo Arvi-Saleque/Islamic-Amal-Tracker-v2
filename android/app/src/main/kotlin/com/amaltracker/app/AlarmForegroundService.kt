@@ -31,7 +31,7 @@ class AlarmForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "AlarmForegroundService onStartCommand")
         val ruleId = intent?.getStringExtra("ruleId") ?: ""
-        val title = intent?.getStringExtra("title") ?: "Reminder"
+        val title = intent?.getStringExtra("title") ?: getString(R.string.alarm_fallback_title)
         val body = intent?.getStringExtra("body") ?: ""
         val scheduledTriggerAtMillis = intent?.getLongExtra("triggerAtMillis", 0L) ?: 0L
         val triggerAtMillis = if (scheduledTriggerAtMillis > 0L) {
@@ -40,8 +40,8 @@ class AlarmForegroundService : Service() {
             System.currentTimeMillis()
         }
         val payload = intent?.getStringExtra("payload") ?: ""
-        val dismissLabel = intent?.getStringExtra("dismissLabel") ?: "Dismiss"
-        val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: "Snooze"
+        val dismissLabel = intent?.getStringExtra("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
+        val snoozeLabel = intent?.getStringExtra("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
         val snoozeMinutes = intent?.getIntExtra("snoozeMinutes", 5)?.takeIf { it > 0 } ?: 5
         Log.d(TAG, "Notification labels: dismiss=$dismissLabel, snooze=$snoozeLabel")
 
@@ -189,10 +189,10 @@ class AlarmForegroundService : Service() {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Strong Alarm Service",
+                getString(R.string.strong_alarm_service_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Silent foreground notifications for active alarms"
+                description = getString(R.string.strong_alarm_service_channel_description)
                 setBypassDnd(true)
                 enableLights(true)
                 enableVibration(false)

@@ -4699,4 +4699,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineSlotCustom => 'Custom';
+
+  @override
+  String get reminderChannelSoftName => 'Soft Reminders';
+
+  @override
+  String get reminderChannelSoftDescription =>
+      'Quiet reminder notifications without sound.';
+
+  @override
+  String get reminderChannelGentleName => 'Gentle Reminders';
+
+  @override
+  String get reminderChannelGentleDescription =>
+      'Short beep reminders for daily tasks.';
+
+  @override
+  String get reminderChannelPrayerName => 'Prayer Alerts';
+
+  @override
+  String get reminderChannelPrayerDescription =>
+      'Prayer-time reminder notifications with a gentle beep.';
+
+  @override
+  String get reminderChannelStrongServiceName => 'Strong Alarm Service';
+
+  @override
+  String get reminderChannelStrongServiceDescription =>
+      'Keeps the full-screen strong alarm visible while the alarm service plays sound.';
+
+  @override
+  String get reminderChannelStrongFallbackName => 'Strong Alarm Fallback';
+
+  @override
+  String get reminderChannelStrongFallbackDescription =>
+      'Audible fallback notifications if native strong alarm scheduling cannot be used.';
+
+  @override
+  String get reminderChannelAzkarName => 'Azkar Reminders';
+
+  @override
+  String get reminderChannelAzkarDescription =>
+      'Azkar reminder notifications with a gentle beep.';
+
+  @override
+  String get reminderChannelJamaahName => 'Jamaah Alerts';
+
+  @override
+  String get reminderChannelJamaahDescription =>
+      'Jamaah reminder notifications with a gentle beep.';
 }

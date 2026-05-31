@@ -4671,4 +4671,53 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get routineSlotCustom => 'কাস্টম';
+
+  @override
+  String get reminderChannelSoftName => 'নীরব রিমাইন্ডার';
+
+  @override
+  String get reminderChannelSoftDescription =>
+      'শব্দ ছাড়া শান্ত রিমাইন্ডার নোটিফিকেশন।';
+
+  @override
+  String get reminderChannelGentleName => 'মৃদু রিমাইন্ডার';
+
+  @override
+  String get reminderChannelGentleDescription =>
+      'দৈনন্দিন কাজের জন্য ছোট মৃদু বিপ রিমাইন্ডার।';
+
+  @override
+  String get reminderChannelPrayerName => 'নামাজ অ্যালার্ট';
+
+  @override
+  String get reminderChannelPrayerDescription =>
+      'মৃদু বিপসহ নামাজের সময়ের রিমাইন্ডার নোটিফিকেশন।';
+
+  @override
+  String get reminderChannelStrongServiceName => 'স্ট্রং অ্যালার্ম সার্ভিস';
+
+  @override
+  String get reminderChannelStrongServiceDescription =>
+      'অ্যালার্ম সার্ভিস শব্দ বাজানোর সময় ফুল-স্ক্রিন স্ট্রং অ্যালার্ম দৃশ্যমান রাখে।';
+
+  @override
+  String get reminderChannelStrongFallbackName => 'স্ট্রং অ্যালার্ম ফলব্যাক';
+
+  @override
+  String get reminderChannelStrongFallbackDescription =>
+      'নেটিভ স্ট্রং অ্যালার্ম ব্যবহার করা না গেলে শব্দযুক্ত ফলব্যাক নোটিফিকেশন।';
+
+  @override
+  String get reminderChannelAzkarName => 'আজকার রিমাইন্ডার';
+
+  @override
+  String get reminderChannelAzkarDescription =>
+      'মৃদু বিপসহ আজকার রিমাইন্ডার নোটিফিকেশন।';
+
+  @override
+  String get reminderChannelJamaahName => 'জামাআত অ্যালার্ট';
+
+  @override
+  String get reminderChannelJamaahDescription =>
+      'মৃদু বিপসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।';
 }
