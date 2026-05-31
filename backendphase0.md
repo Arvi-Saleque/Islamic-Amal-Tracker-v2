@@ -65,5 +65,6 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
 20. Documented the write boundary rule inside the existing `AuthRepository` core interface.
 21. Added the Phase 0 offline-first architecture guard test at `test/architecture/offline_first_architecture_test.dart`, scanning UI/presentation Dart files for direct Supabase/backend access patterns and failing with file, line, and matched-pattern details.
 22. Extended the offline-first architecture guard test to scan UI/presentation Dart files for direct DAO, DAO provider, and raw Drift database access, preserving the intended UI -> Riverpod Notifier/Controller -> Repository -> DAO -> Drift flow.
+23. Added the Phase 0 sync architecture smoke test at `test/core/sync/sync_architecture_test.dart`, verifying the permanent architecture constants and backend-read rule in automated checks.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
