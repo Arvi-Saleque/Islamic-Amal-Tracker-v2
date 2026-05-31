@@ -291,11 +291,42 @@ class _ReliabilitySheetContent extends ConsumerWidget {
         action: ReminderReliabilityAction.openStrongAlarmChannelSettings,
       ),
       _ReliabilityRow(
-        type: ReminderReliabilityIssueType.channels,
-        ok: status.gentleChannelEnabled && status.silentChannelEnabled,
-        action: !status.gentleChannelEnabled
-            ? ReminderReliabilityAction.openGentleChannelSettings
-            : ReminderReliabilityAction.openSilentChannelSettings,
+        type: ReminderReliabilityIssueType.strongAlarmFallbackChannel,
+        ok: status.strongAlarmFallbackChannel.isHealthy,
+        action:
+            ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings,
+        channelHealth: status.strongAlarmFallbackChannel,
+      ),
+      _ReliabilityRow(
+        type: ReminderReliabilityIssueType.gentleChannel,
+        ok: status.gentleChannel.isHealthy,
+        action: ReminderReliabilityAction.openGentleChannelSettings,
+        channelHealth: status.gentleChannel,
+      ),
+      _ReliabilityRow(
+        type: ReminderReliabilityIssueType.prayerChannel,
+        ok: status.prayerChannel.isHealthy,
+        action: ReminderReliabilityAction.openPrayerChannelSettings,
+        channelHealth: status.prayerChannel,
+      ),
+      _ReliabilityRow(
+        type: ReminderReliabilityIssueType.azkarChannel,
+        ok: status.azkarChannel.isHealthy,
+        action: ReminderReliabilityAction.openAzkarChannelSettings,
+        channelHealth: status.azkarChannel,
+        optional: !status.hasEnabledAzkarReminders,
+      ),
+      _ReliabilityRow(
+        type: ReminderReliabilityIssueType.jamaahChannel,
+        ok: status.jamaahChannel.isHealthy,
+        action: ReminderReliabilityAction.openJamaahChannelSettings,
+        channelHealth: status.jamaahChannel,
+        optional: !status.hasEnabledJamaahReminders,
+      ),
+      _ReliabilityRow(
+        type: ReminderReliabilityIssueType.silentChannel,
+        ok: status.silentChannelEnabled,
+        action: ReminderReliabilityAction.openSilentChannelSettings,
       ),
       _ReliabilityRow(
         type: ReminderReliabilityIssueType.battery,
@@ -340,12 +371,16 @@ class _ReliabilityRow extends ConsumerWidget {
     required this.ok,
     required this.action,
     this.recommended = false,
+    this.channelHealth,
+    this.optional = false,
   });
 
   final ReminderReliabilityIssueType type;
   final bool ok;
   final ReminderReliabilityAction action;
   final bool recommended;
+  final ReminderChannelHealth? channelHealth;
+  final bool optional;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -353,7 +388,7 @@ class _ReliabilityRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final accent = ok
         ? tokens.successColor
-        : (recommended ? tokens.infoColor : tokens.warningColor);
+        : (recommended || optional ? tokens.infoColor : tokens.warningColor);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -386,7 +421,12 @@ class _ReliabilityRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _messageForIssue(l10n, type),
+                    _messageForIssue(
+                      l10n,
+                      type,
+                      channelHealth,
+                      optional: optional,
+                    ),
                     style: TextStyle(
                       color: tokens.textSecondary,
                       fontSize: 12,
@@ -422,6 +462,33 @@ class _TestAlarmActions extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        OutlinedButton.icon(
+          onPressed: () async {
+            final success = await ref
+                .read(reminderReliabilityStatusProvider.notifier)
+                .showGentleBeepTest(
+                  title: l10n.reminderReliabilityGentleBeepTestTitle,
+                  body: l10n.reminderReliabilityGentleBeepTestBody,
+                );
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  success
+                      ? l10n.reminderReliabilityGentleBeepTestShown
+                      : l10n.reminderReliabilityGentleBeepTestFailed,
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+          icon: const Icon(Icons.notifications_active_rounded),
+          label: Text(l10n.reminderReliabilityTestGentleBeep),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: tokens.primaryAccent,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         FilledButton.icon(
           onPressed: () async {
             final success = await ref
@@ -489,8 +556,18 @@ String _titleForIssue(
       l10n.reminderReliabilityFullScreenTitle,
     ReminderReliabilityIssueType.strongChannel =>
       l10n.reminderReliabilityStrongChannelTitle,
-    ReminderReliabilityIssueType.channels =>
-      l10n.reminderReliabilityChannelsTitle,
+    ReminderReliabilityIssueType.strongAlarmFallbackChannel =>
+      l10n.reminderReliabilityStrongAlarmFallbackChannelTitle,
+    ReminderReliabilityIssueType.gentleChannel =>
+      l10n.reminderReliabilityGentleChannelTitle,
+    ReminderReliabilityIssueType.prayerChannel =>
+      l10n.reminderReliabilityPrayerChannelTitle,
+    ReminderReliabilityIssueType.azkarChannel =>
+      l10n.reminderReliabilityAzkarChannelTitle,
+    ReminderReliabilityIssueType.jamaahChannel =>
+      l10n.reminderReliabilityJamaahChannelTitle,
+    ReminderReliabilityIssueType.silentChannel =>
+      l10n.reminderReliabilitySilentChannelTitle,
     ReminderReliabilityIssueType.background =>
       l10n.reminderReliabilityBackgroundTitle,
     ReminderReliabilityIssueType.doNotDisturb =>
@@ -503,8 +580,10 @@ String _titleForIssue(
 String _messageForIssue(
   AppLocalizations l10n,
   ReminderReliabilityIssueType type,
-) {
-  return switch (type) {
+  ReminderChannelHealth? channelHealth, {
+  bool optional = false,
+}) {
+  final baseMessage = switch (type) {
     ReminderReliabilityIssueType.notifications =>
       l10n.reminderReliabilityNotificationsMessage,
     ReminderReliabilityIssueType.exactAlarm =>
@@ -515,8 +594,18 @@ String _messageForIssue(
       l10n.reminderReliabilityFullScreenMessage,
     ReminderReliabilityIssueType.strongChannel =>
       l10n.reminderReliabilityStrongChannelMessage,
-    ReminderReliabilityIssueType.channels =>
-      l10n.reminderReliabilityChannelsMessage,
+    ReminderReliabilityIssueType.strongAlarmFallbackChannel =>
+      l10n.reminderReliabilityStrongAlarmFallbackChannelMessage,
+    ReminderReliabilityIssueType.gentleChannel =>
+      l10n.reminderReliabilityGentleChannelMessage,
+    ReminderReliabilityIssueType.prayerChannel =>
+      l10n.reminderReliabilityPrayerChannelMessage,
+    ReminderReliabilityIssueType.azkarChannel =>
+      l10n.reminderReliabilityAzkarChannelMessage,
+    ReminderReliabilityIssueType.jamaahChannel =>
+      l10n.reminderReliabilityJamaahChannelMessage,
+    ReminderReliabilityIssueType.silentChannel =>
+      l10n.reminderReliabilitySilentChannelMessage,
     ReminderReliabilityIssueType.background =>
       l10n.reminderReliabilityBackgroundMessage,
     ReminderReliabilityIssueType.doNotDisturb =>
@@ -524,6 +613,22 @@ String _messageForIssue(
     ReminderReliabilityIssueType.nativeBridge =>
       l10n.reminderReliabilityNativeBridgeMessage,
   };
+
+  if (channelHealth == null || channelHealth.isHealthy) {
+    return baseMessage;
+  }
+  final problems = [
+    if (!channelHealth.exists) l10n.reminderReliabilityChannelMissing,
+    if (!channelHealth.importanceOk)
+      l10n.reminderReliabilityChannelImportanceLow,
+    if (!channelHealth.hasSound) l10n.reminderReliabilityChannelSoundMissing,
+    if (!channelHealth.vibrationOk)
+      l10n.reminderReliabilityChannelVibrationDisabled,
+  ];
+  final optionalMessage = optional
+      ? ' ${l10n.reminderReliabilityOptionalChannelMessage}'
+      : '';
+  return '$baseMessage ${problems.join(' ')}$optionalMessage';
 }
 
 String _labelForAction(
@@ -538,7 +643,11 @@ String _labelForAction(
     ReminderReliabilityAction.requestIgnoreBatteryOptimizations ||
     ReminderReliabilityAction.openFullScreenIntentSettings ||
     ReminderReliabilityAction.openStrongAlarmChannelSettings ||
+    ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings ||
     ReminderReliabilityAction.openGentleChannelSettings ||
+    ReminderReliabilityAction.openPrayerChannelSettings ||
+    ReminderReliabilityAction.openAzkarChannelSettings ||
+    ReminderReliabilityAction.openJamaahChannelSettings ||
     ReminderReliabilityAction.openSilentChannelSettings ||
     ReminderReliabilityAction.openManufacturerSettings ||
     ReminderReliabilityAction.openAppNotificationSettings =>

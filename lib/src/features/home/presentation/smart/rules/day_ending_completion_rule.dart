@@ -93,6 +93,7 @@ class DayEndingCompletionRule extends HomeSmartRule {
       reasonCode: reasonCode,
       targetType: targetType,
       targetId: targetId,
+      targetTitleSnapshot: itemName,
     );
   }
 

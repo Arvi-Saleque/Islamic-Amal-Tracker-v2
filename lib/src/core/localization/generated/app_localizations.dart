@@ -7617,14 +7617,26 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilityStrongChannelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Strong alarm channel'**
+  /// **'Strong alarm service channel'**
   String get reminderReliabilityStrongChannelTitle;
 
   /// No description provided for @reminderReliabilityStrongChannelMessage.
   ///
   /// In en, this message translates to:
-  /// **'Keeps strong alarm notifications urgent, audible, and visible.'**
+  /// **'Keeps the full-screen strong alarm visible while the alarm service plays sound.'**
   String get reminderReliabilityStrongChannelMessage;
+
+  /// No description provided for @reminderReliabilityStrongAlarmFallbackChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong alarm fallback sound'**
+  String get reminderReliabilityStrongAlarmFallbackChannelTitle;
+
+  /// No description provided for @reminderReliabilityStrongAlarmFallbackChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls the audible notification fallback used if the native strong alarm service path fails.'**
+  String get reminderReliabilityStrongAlarmFallbackChannelMessage;
 
   /// No description provided for @reminderReliabilityChannelsTitle.
   ///
@@ -7637,6 +7649,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keeps gentle and silent reminder notification channels available.'**
   String get reminderReliabilityChannelsMessage;
+
+  /// No description provided for @reminderReliabilityGentleChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle reminder sound'**
+  String get reminderReliabilityGentleChannelTitle;
+
+  /// No description provided for @reminderReliabilityGentleChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls sound and vibration for general reminder notifications.'**
+  String get reminderReliabilityGentleChannelMessage;
+
+  /// No description provided for @reminderReliabilityPrayerChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer alert sound'**
+  String get reminderReliabilityPrayerChannelTitle;
+
+  /// No description provided for @reminderReliabilityPrayerChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls sound and vibration for prayer reminder notifications.'**
+  String get reminderReliabilityPrayerChannelMessage;
+
+  /// No description provided for @reminderReliabilityAzkarChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Azkar alert sound'**
+  String get reminderReliabilityAzkarChannelTitle;
+
+  /// No description provided for @reminderReliabilityAzkarChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls sound and vibration for azkar and dhikr reminder notifications.'**
+  String get reminderReliabilityAzkarChannelMessage;
+
+  /// No description provided for @reminderReliabilityJamaahChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamaah alert sound'**
+  String get reminderReliabilityJamaahChannelTitle;
+
+  /// No description provided for @reminderReliabilityJamaahChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls sound and vibration for jamaah reminder notifications.'**
+  String get reminderReliabilityJamaahChannelMessage;
+
+  /// No description provided for @reminderReliabilitySilentChannelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent reminders'**
+  String get reminderReliabilitySilentChannelTitle;
+
+  /// No description provided for @reminderReliabilitySilentChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps notification-only reminders available without sound or vibration.'**
+  String get reminderReliabilitySilentChannelMessage;
+
+  /// No description provided for @reminderReliabilityChannelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The Android notification channel is missing.'**
+  String get reminderReliabilityChannelMissing;
+
+  /// No description provided for @reminderReliabilityChannelImportanceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Its notification priority is too low.'**
+  String get reminderReliabilityChannelImportanceLow;
+
+  /// No description provided for @reminderReliabilityChannelSoundMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sound is disabled.'**
+  String get reminderReliabilityChannelSoundMissing;
+
+  /// No description provided for @reminderReliabilityChannelVibrationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Its vibration is disabled.'**
+  String get reminderReliabilityChannelVibrationDisabled;
+
+  /// No description provided for @reminderReliabilityOptionalChannelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No enabled reminders currently depend on this channel.'**
+  String get reminderReliabilityOptionalChannelMessage;
 
   /// No description provided for @reminderReliabilityBackgroundTitle.
   ///
@@ -7691,6 +7793,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test strong alarm in 30 seconds'**
   String get reminderReliabilityTestAlarm;
+
+  /// No description provided for @reminderReliabilityTestGentleBeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Test gentle beep now'**
+  String get reminderReliabilityTestGentleBeep;
+
+  /// No description provided for @reminderReliabilityGentleBeepTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle reminder sound test'**
+  String get reminderReliabilityGentleBeepTestTitle;
+
+  /// No description provided for @reminderReliabilityGentleBeepTestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This notification confirms that gentle reminder sounds can play on this device.'**
+  String get reminderReliabilityGentleBeepTestBody;
+
+  /// No description provided for @reminderReliabilityGentleBeepTestShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle beep test notification shown.'**
+  String get reminderReliabilityGentleBeepTestShown;
+
+  /// No description provided for @reminderReliabilityGentleBeepTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to show the gentle beep test notification.'**
+  String get reminderReliabilityGentleBeepTestFailed;
 
   /// No description provided for @reminderReliabilityCancelTestAlarm.
   ///

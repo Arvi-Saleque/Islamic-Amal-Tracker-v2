@@ -63,6 +63,7 @@ class LowEffortActionRule extends HomeSmartRule {
       reasonCode: SmartReasonCode.incompleteToday,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
       targetId: isAmal ? actualAmal!.id : actualDhikr!.id,
+      targetTitleSnapshot: itemName,
     );
   }
 

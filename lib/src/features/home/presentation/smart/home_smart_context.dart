@@ -6,6 +6,7 @@ import '../../../prayer/domain/prayer_window_resolver.dart';
 import '../../../smart/data/smart_event_types.dart';
 import '../models/home_dashboard_data.dart';
 import 'home_smart_config.dart';
+import 'smart_routine_slot_matcher.dart';
 
 class HomeSmartContext {
   const HomeSmartContext({
@@ -107,46 +108,10 @@ class HomeSmartContext {
     return false;
   }
 
-
   bool _hasPendingAmalInSlot(SmartRoutineSlot slot) {
-    return pendingAmalCandidates.any((item) {
-      if (item.routineSlot != null) {
-        if (slot == SmartRoutineSlot.morning || slot == SmartRoutineSlot.afterFajr) {
-          return item.routineSlot == RoutineSlot.morning || item.routineSlot == RoutineSlot.afterFajr;
-        }
-        if (slot == SmartRoutineSlot.afterAsr || slot == SmartRoutineSlot.afterMaghrib) {
-          return item.routineSlot == RoutineSlot.afterAsr || item.routineSlot == RoutineSlot.afterMaghrib;
-        }
-        if (slot == SmartRoutineSlot.afterIsha) {
-          return false;
-        }
-        if (slot == SmartRoutineSlot.beforeSleep) {
-          return item.routineSlot == RoutineSlot.beforeSleep;
-        }
-        if (slot == SmartRoutineSlot.friday) {
-          return item.routineSlot == RoutineSlot.friday;
-        }
-        return false;
-      }
-
-      final cat = item.categoryName?.toLowerCase() ?? '';
-      final name = item.name.toLowerCase();
-      final text = '$cat $name';
-      
-      switch (slot) {
-        case SmartRoutineSlot.morning:
-        case SmartRoutineSlot.afterFajr:
-          return text.contains('morning') || text.contains('fajr') || text.contains('am') || text.contains('সকাল') || text.contains('ফজর');
-        case SmartRoutineSlot.afterAsr:
-        case SmartRoutineSlot.afterMaghrib:
-          return text.contains('evening') || text.contains('asr') || text.contains('maghrib') || text.contains('pm') || text.contains('সন্ধ্যা') || text.contains('আসর') || text.contains('মাগরিব');
-        case SmartRoutineSlot.afterIsha:
-          return text.contains('isha') || text.contains('এশা');
-        case SmartRoutineSlot.beforeSleep:
-          return text.contains('sleep') || text.contains('night') || text.contains('রাত') || text.contains('ঘুমা');
-        default:
-          return false;
-      }
-    });
+    return pendingAmalCandidates.any((item) => SmartRoutineSlotMatcher.doesAmalMatchSlot(item, slot));
   }
+
+
+
 }

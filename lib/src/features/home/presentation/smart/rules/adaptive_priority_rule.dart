@@ -69,6 +69,7 @@ class AdaptivePriorityRule extends HomeSmartRule {
           ? SmartItemType.amal 
           : SmartItemType.dhikr,
       targetId: _getRawName(context, destination, itemName),
+      targetTitleSnapshot: itemName,
     );
   }
 

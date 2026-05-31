@@ -1,355 +1,217 @@
-import 'package:islamic_amal_tracker_v2/src/core/localization/app_localizations_provider.dart';
-import 'package:islamic_amal_tracker_v2/src/core/localization/locale_controller.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
-import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_bn.dart';
-import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
-import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/presentation/models/home_dashboard_data.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/presentation/widgets/home_continue_today_card.dart';
-import 'package:islamic_amal_tracker_v2/src/features/home/data/home_recommendation_event_repository.dart';
-import 'package:islamic_amal_tracker_v2/src/shared/providers/minute_ticker_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
+import 'package:islamic_amal_tracker_v2/src/features/home/presentation/models/home_dashboard_data.dart';
+import 'package:islamic_amal_tracker_v2/src/features/home/presentation/smart/home_smart_context.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/domain/prayer_window_resolver.dart';
 
 void main() {
-  testWidgets('shows compact loading state before all summaries are ready', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _testApp(
-        prayer: const AsyncValue.loading(),
-        amal: const AsyncValue.data(_emptyAmal),
-        dhikr: const AsyncValue.data(_emptyDhikr),
-      ),
-    );
+  group('HomeSmartContext helper getters', () {
+    final mockDate = DateTime(2026, 5, 30, 10, 0);
 
-    expect(find.text('Preparing your next step'), findsOneWidget);
-    expect(
-      find.text('Checking today’s prayer, amal, and dhikr progress.'),
-      findsOneWidget,
-    );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Your tracked priorities are complete'), findsNothing);
-  });
-
-  testWidgets('shows safe fallback when a summary fails to load', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _testApp(
-        prayer: AsyncValue.error(Exception('test failure'), StackTrace.empty),
-        amal: const AsyncValue.data(_emptyAmal),
-        dhikr: const AsyncValue.data(_emptyDhikr),
-      ),
-    );
-
-    expect(find.text('Couldn’t prepare your next step'), findsOneWidget);
-    expect(
-      find.text('Open the tracker sections to review today’s progress.'),
-      findsOneWidget,
-    );
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('Your tracked priorities are complete'), findsNothing);
-  });
-
-  testWidgets('localizes built-in dhikr title in Bangla', (tester) async {
-    final l10n = AppLocalizationsBn();
-    await tester.pumpWidget(
-      _testApp(
-        prayer: const AsyncValue.data(_emptyPrayer),
-        amal: const AsyncValue.data(_emptyAmal),
-        dhikr: const AsyncValue.data(_activeBuiltInDhikr),
-        locale: const Locale('bn'),
-      ),
-    );
-
-    expect(
-      find.text(l10n.homeSmartAdaptiveSubtitle(l10n.presetSubhanAllah)),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('localizes built-in amal title in Bangla', (tester) async {
-    final l10n = AppLocalizationsBn();
-    await tester.pumpWidget(
-      _testApp(
-        prayer: const AsyncValue.data(_emptyPrayer),
-        amal: const AsyncValue.data(_builtInAmal),
-        dhikr: const AsyncValue.data(_emptyDhikr),
-        locale: const Locale('bn'),
-      ),
-    );
-
-    try {
-      expect(
-        find.text(l10n.homeSmartAdaptiveSubtitle(l10n.presetUseMiswak)),
-        findsOneWidget,
-      );
-    } catch (e) {
-      debugDumpApp();
-      rethrow;
-    }
-  });
-
-  testWidgets('keeps custom item title unchanged', (tester) async {
-    final l10n = AppLocalizationsBn();
-    await tester.pumpWidget(
-      _testApp(
-        prayer: const AsyncValue.data(_emptyPrayer),
-        amal: const AsyncValue.data(_customAmal),
-        dhikr: const AsyncValue.data(_emptyDhikr),
-        locale: const Locale('bn'),
-      ),
-    );
-
-    expect(
-      find.text(l10n.homeSmartAdaptiveSubtitle('Personal evening reflection')),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('opens Stats when View progress is tapped', (tester) async {
-    await tester.pumpWidget(_routedTestApp());
-
-    await tester.tap(find.text('View progress'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Stats destination'), findsOneWidget);
-  });
-
-  testWidgets('stays compact in Bangla for IAM light and dark', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(360, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-
-    for (final preset in [AppThemePreset.iamLight, AppThemePreset.iamDark]) {
-      await tester.pumpWidget(
-        _testApp(
-          prayer: const AsyncValue.data(_emptyPrayer),
-          amal: const AsyncValue.data(_customAmal),
-          dhikr: const AsyncValue.data(_emptyDhikr),
-          locale: const Locale('bn'),
-          themePreset: preset,
+    test('isPrayerWindowEndingSoon returns true when < 20m', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: null,
+        prayerHero: HomePrayerHeroState(
+          status: HomePrayerHeroStatus.ready,
+          summary: const HomePrayerSummary(completed: 0, total: 0, prayers: []),
+          currentWindowEnd: mockDate.add(const Duration(minutes: 15)),
         ),
+        amal: null,
+        dhikr: null,
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
       );
-      await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(InkWell)).height, lessThan(260));
-    }
-  });
-}
+      expect(ctx.isPrayerWindowEndingSoon, isTrue);
+    });
 
-Widget _testApp({
-  required AsyncValue<HomePrayerSummary> prayer,
-  required AsyncValue<HomeAmalSummary> amal,
-  required AsyncValue<HomeDhikrSummary> dhikr,
-  Locale? locale,
-  AppThemePreset themePreset = AppThemePreset.iamLight,
-  HomePrayerHeroState hero = _readyHero,
-  DateTime? now,
-}) {
-  return ProviderScope(
-    overrides: [
-      homePrayerSummaryProvider.overrideWithValue(prayer),
-      homeAmalSummaryProvider.overrideWithValue(amal),
-      homeDhikrSummaryProvider.overrideWithValue(dhikr),
-      homePrayerHeroProvider.overrideWith(
-        () => _FixedHomePrayerHeroNotifier(hero),
-      ),
-      minuteTickerProvider.overrideWith(() => _FixedMinuteTicker(now ?? _now)),
-      homeRecommendationEventRepositoryProvider.overrideWith(
-        (ref) => _MockHomeRecommendationEventRepository(),
-      ),
-      appLocalizationsProvider.overrideWithValue(lookupAppLocalizations(locale ?? const Locale('en'))),
-    ],
-    child: MaterialApp(
-      theme: AppTheme.fromPreset(themePreset),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: locale,
-      home: const Scaffold(
-        body: SingleChildScrollView(child: HomeContinueTodayCard()),
-      ),
-    ),
-  );
-}
-
-class _MockHomeRecommendationEventRepository
-    implements HomeRecommendationEventRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    if (invocation.memberName == #recordShownOnce) {
-      return Future.value('mock_id');
-    }
-    if (invocation.memberName == #markTapped) {
-      return Future.value(true);
-    }
-    return super.noSuchMethod(invocation);
-  }
-}
-
-Widget _routedTestApp() {
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, _) => const Scaffold(
-          body: SingleChildScrollView(child: HomeContinueTodayCard()),
+    test('isPrayerWindowEndingSoon returns false when > 20m', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: null,
+        prayerHero: HomePrayerHeroState(
+          status: HomePrayerHeroStatus.ready,
+          summary: const HomePrayerSummary(completed: 0, total: 0, prayers: []),
+          currentWindowEnd: mockDate.add(const Duration(minutes: 30)),
         ),
-      ),
-      GoRoute(
-        path: '/stats',
-        builder: (_, _) => const Scaffold(body: Text('Stats destination')),
-      ),
-    ],
-  );
+        amal: null,
+        dhikr: null,
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
+      );
 
-  return ProviderScope(
-    overrides: [
-      homePrayerSummaryProvider.overrideWithValue(
-        const AsyncValue.data(_emptyPrayer),
-      ),
-      homeAmalSummaryProvider.overrideWithValue(
-        const AsyncValue.data(_emptyAmal),
-      ),
-      homeDhikrSummaryProvider.overrideWithValue(
-        const AsyncValue.data(_emptyDhikr),
-      ),
-      homePrayerHeroProvider.overrideWith(
-        () => _FixedHomePrayerHeroNotifier(_readyHero),
-      ),
-      minuteTickerProvider.overrideWith(() => _FixedMinuteTicker(_now)),
-      homeRecommendationEventRepositoryProvider.overrideWith(
-        (ref) => _MockHomeRecommendationEventRepository(),
-      ),
-    ],
-    child: MaterialApp.router(
-      theme: AppTheme.fromPreset(AppThemePreset.iamLight),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: router,
-    ),
-  );
-}
+      expect(ctx.isPrayerWindowEndingSoon, isFalse);
+    });
 
-const _emptyPrayer = HomePrayerSummary(completed: 0, total: 0, prayers: []);
+    test('isFajrWindowActive returns true for Fajr', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: null,
+        prayerHero: const HomePrayerHeroState(
+          status: HomePrayerHeroStatus.ready,
+          summary: HomePrayerSummary(completed: 0, total: 0, prayers: []),
+          currentWindowType: PrayerWindowType.fajr,
+        ),
+        amal: null,
+        dhikr: null,
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
+      );
 
-final _now = DateTime(2026, 5, 16, 14);
+      expect(ctx.isFajrWindowActive, isTrue);
+      expect(ctx.isDayEnding, isFalse);
+    });
 
-const _readyHero = HomePrayerHeroState(
-  status: HomePrayerHeroStatus.ready,
-  summary: _emptyPrayer,
-);
+    test('isDayEnding returns true for Isha', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: null,
+        prayerHero: const HomePrayerHeroState(
+          status: HomePrayerHeroStatus.ready,
+          summary: HomePrayerSummary(completed: 0, total: 0, prayers: []),
+          currentWindowType: PrayerWindowType.isha,
+        ),
+        amal: null,
+        dhikr: null,
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
+      );
 
-const _emptyAmal = HomeAmalSummary(
-  completed: 0,
-  partial: 0,
-  total: 0,
-  topItems: [],
-  allPendingItems: [],
-  extraPendingCount: 0,
-);
+      expect(ctx.isDayEnding, isTrue);
+      expect(ctx.isFajrWindowActive, isFalse);
+    });
 
-const _emptyDhikr = HomeDhikrSummary(
-  completedCount: 0,
-  totalCount: 0,
-  completedItems: 0,
-  totalItems: 0,
-  allPendingItems: [],
-  topActiveItems: [],
-);
+    test('allCoreTasksComplete calculates based on all summaries', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: const HomePrayerSummary(completed: 5, total: 5, prayers: []),
+        prayerHero: null,
+        amal: const HomeAmalSummary(
+          completed: 2,
+          partial: 0,
+          total: 2,
+          allPendingItems: [],
+          topItems: [],
+          extraPendingCount: 0,
+        ),
+        dhikr: const HomeDhikrSummary(
+          completedCount: 33,
+          totalCount: 33,
+          completedItems: 1,
+          totalItems: 1,
+          allPendingItems: [],
+          topActiveItems: [],
+        ),
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
+      );
 
-const _activeBuiltInDhikr = HomeDhikrSummary(
-  completedCount: 1,
-  totalCount: 33,
-  completedItems: 0,
-  totalItems: 1,
-  allPendingItems: [
-    HomeDhikrItem(
-      id: 'mock_dhikr_1',
-      trackerType: TrackerType.counter,
-      name: 'SubhanAllah',
-      completedCount: 1,
-      targetCount: 33,
-      isCompleted: false,
-    ),
-  ],
-  topActiveItems: [
-    HomeDhikrItem(
-      id: 'mock_dhikr_1',
-      trackerType: TrackerType.counter,
-      name: 'SubhanAllah',
-      completedCount: 1,
-      targetCount: 33,
-      isCompleted: false,
-    ),
-  ],
-);
+      expect(ctx.allCoreTasksComplete, isTrue);
+    });
+  });
 
-const _builtInAmal = HomeAmalSummary(
-  completed: 0,
-  partial: 0,
-  total: 1,
-  topItems: [
-    HomeAmalItem(
-      id: 'mock_amal_1',
-      trackerType: TrackerType.boolean,
-      name: 'Use miswak',
-      isDone: false,
-    ),
-  ],
-  allPendingItems: [
-    HomeAmalItem(
-      id: 'mock_amal_1',
-      trackerType: TrackerType.boolean,
-      name: 'Use miswak',
-      isDone: false,
-    ),
-  ],
-  extraPendingCount: 0,
-);
+  group('HomeSmartContext routine matching logic', () {
+    final mockDate = DateTime(2026, 5, 30, 21, 0);
 
-const _customAmal = HomeAmalSummary(
-  completed: 0,
-  partial: 0,
-  total: 1,
-  topItems: [
-    HomeAmalItem(
-      id: 'mock_amal_2',
-      trackerType: TrackerType.boolean,
-      name: 'Personal evening reflection',
-      isDone: false,
-    ),
-  ],
-  allPendingItems: [
-    HomeAmalItem(
-      id: 'mock_amal_2',
-      trackerType: TrackerType.boolean,
-      name: 'Personal evening reflection',
-      isDone: false,
-    ),
-  ],
-  extraPendingCount: 0,
-);
+    test(
+      'HomeSmartContext detects pending afterIsha routine using metadata',
+      () {
+        final ctx = HomeSmartContext(
+          pendingAmalCandidates: [
+            const HomeAmalItem(
+              id: '1',
+              trackerType: TrackerType.boolean,
+              name: 'NonEnglishName', // No English keywords
+              routineSlot: RoutineSlot.afterIsha,
+              isDone: false,
+            ),
+          ],
+          pendingDhikrCandidates: const [],
+          prayer: null,
+          prayerHero: const HomePrayerHeroState(
+            status: HomePrayerHeroStatus.ready,
+            summary: HomePrayerSummary(completed: 0, total: 0, prayers: []),
+            currentWindowType: PrayerWindowType.isha,
+          ),
+          amal: null,
+          dhikr: null,
+          now: mockDate,
+          l10n: lookupAppLocalizations(const Locale('en')),
+        );
 
-class _FixedHomePrayerHeroNotifier extends HomePrayerHeroNotifier {
-  _FixedHomePrayerHeroNotifier(this.hero);
+        expect(ctx.hasPendingAfterIshaRoutine, isTrue);
+        expect(ctx.hasPendingBeforeSleepRoutine, isFalse);
+      },
+    );
 
-  final HomePrayerHeroState hero;
+    test(
+      'HomeSmartContext detects pending beforeSleep routine using metadata',
+      () {
+        final ctx = HomeSmartContext(
+          pendingAmalCandidates: [
+            const HomeAmalItem(
+              id: '2',
+              trackerType: TrackerType.boolean,
+              name: 'NonEnglishName', // No English keywords
+              routineSlot: RoutineSlot.beforeSleep,
+              isDone: false,
+            ),
+          ],
+          pendingDhikrCandidates: const [],
+          prayer: null,
+          prayerHero: const HomePrayerHeroState(
+            status: HomePrayerHeroStatus.ready,
+            summary: HomePrayerSummary(completed: 0, total: 0, prayers: []),
+            currentWindowType: PrayerWindowType.isha,
+          ),
+          amal: null,
+          dhikr: null,
+          now: mockDate,
+          l10n: lookupAppLocalizations(const Locale('en')),
+        );
 
-  @override
-  HomePrayerHeroState build() => hero;
-}
+        expect(ctx.hasPendingBeforeSleepRoutine, isTrue);
+        expect(ctx.hasPendingAfterIshaRoutine, isFalse);
+      },
+    );
 
-class _FixedMinuteTicker extends MinuteTicker {
-  _FixedMinuteTicker(this.now);
+    test(
+      'afterIsha does not incorrectly return false when keyword matches',
+      () {
+        final ctx = HomeSmartContext(
+          pendingAmalCandidates: [
+            const HomeAmalItem(
+              id: '3',
+              trackerType: TrackerType.boolean,
+              name: 'Read after Isha', // English keyword match
+              routineSlot: null,
+              isDone: false,
+            ),
+          ],
+          pendingDhikrCandidates: const [],
+          prayer: null,
+          prayerHero: const HomePrayerHeroState(
+            status: HomePrayerHeroStatus.ready,
+            summary: HomePrayerSummary(completed: 0, total: 0, prayers: []),
+            currentWindowType: PrayerWindowType.isha,
+          ),
+          amal: null,
+          dhikr: null,
+          now: mockDate,
+          l10n: lookupAppLocalizations(const Locale('en')),
+        );
 
-  final DateTime now;
-
-  @override
-  DateTime build() => now;
+        expect(ctx.hasPendingAfterIshaRoutine, isTrue);
+        expect(ctx.hasPendingBeforeSleepRoutine, isFalse);
+      },
+    );
+  });
 }

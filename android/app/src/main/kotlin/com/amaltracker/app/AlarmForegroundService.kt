@@ -17,7 +17,7 @@ class AlarmForegroundService : Service() {
 
     companion object {
         private const val TAG = "AlarmForegroundService"
-        const val CHANNEL_ID = "iam_alarm_critical_v4"
+        const val CHANNEL_ID = "iam_strong_alarm_service_v5"
         const val NOTIFICATION_ID = 20260524
         var isRinging = false
         var activeRuleId: String? = null
@@ -189,13 +189,13 @@ class AlarmForegroundService : Service() {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Critical Alarms",
+                "Strong Alarm Service",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Loud alarms that demand attention"
+                description = "Silent foreground notifications for active alarms"
                 setBypassDnd(true)
                 enableLights(true)
-                enableVibration(true)
+                enableVibration(false)
                 setSound(null, null)
             }
             manager.createNotificationChannel(channel)

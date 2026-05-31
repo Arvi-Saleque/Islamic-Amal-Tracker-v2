@@ -187,6 +187,7 @@ class HomeDhikrItem {
     required this.trackerType,
     this.routineSlot,
     this.categoryId,
+    this.categoryName,
   });
 
   final String id;
@@ -197,6 +198,7 @@ class HomeDhikrItem {
   final TrackerType trackerType;
   final RoutineSlot? routineSlot;
   final String? categoryId;
+  final String? categoryName;
 
   double get progress =>
       targetCount == 0 ? 0.0 : (completedCount / targetCount).clamp(0.0, 1.0);

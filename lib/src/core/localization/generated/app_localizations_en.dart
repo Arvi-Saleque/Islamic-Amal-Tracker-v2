@@ -4277,11 +4277,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allows strong alarms to open the alarm screen when the phone is locked.';
 
   @override
-  String get reminderReliabilityStrongChannelTitle => 'Strong alarm channel';
+  String get reminderReliabilityStrongChannelTitle =>
+      'Strong alarm service channel';
 
   @override
   String get reminderReliabilityStrongChannelMessage =>
-      'Keeps strong alarm notifications urgent, audible, and visible.';
+      'Keeps the full-screen strong alarm visible while the alarm service plays sound.';
+
+  @override
+  String get reminderReliabilityStrongAlarmFallbackChannelTitle =>
+      'Strong alarm fallback sound';
+
+  @override
+  String get reminderReliabilityStrongAlarmFallbackChannelMessage =>
+      'Controls the audible notification fallback used if the native strong alarm service path fails.';
 
   @override
   String get reminderReliabilityChannelsTitle => 'Reminder channels';
@@ -4289,6 +4298,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderReliabilityChannelsMessage =>
       'Keeps gentle and silent reminder notification channels available.';
+
+  @override
+  String get reminderReliabilityGentleChannelTitle => 'Gentle reminder sound';
+
+  @override
+  String get reminderReliabilityGentleChannelMessage =>
+      'Controls sound and vibration for general reminder notifications.';
+
+  @override
+  String get reminderReliabilityPrayerChannelTitle => 'Prayer alert sound';
+
+  @override
+  String get reminderReliabilityPrayerChannelMessage =>
+      'Controls sound and vibration for prayer reminder notifications.';
+
+  @override
+  String get reminderReliabilityAzkarChannelTitle => 'Azkar alert sound';
+
+  @override
+  String get reminderReliabilityAzkarChannelMessage =>
+      'Controls sound and vibration for azkar and dhikr reminder notifications.';
+
+  @override
+  String get reminderReliabilityJamaahChannelTitle => 'Jamaah alert sound';
+
+  @override
+  String get reminderReliabilityJamaahChannelMessage =>
+      'Controls sound and vibration for jamaah reminder notifications.';
+
+  @override
+  String get reminderReliabilitySilentChannelTitle => 'Silent reminders';
+
+  @override
+  String get reminderReliabilitySilentChannelMessage =>
+      'Keeps notification-only reminders available without sound or vibration.';
+
+  @override
+  String get reminderReliabilityChannelMissing =>
+      'The Android notification channel is missing.';
+
+  @override
+  String get reminderReliabilityChannelImportanceLow =>
+      'Its notification priority is too low.';
+
+  @override
+  String get reminderReliabilityChannelSoundMissing => 'Its sound is disabled.';
+
+  @override
+  String get reminderReliabilityChannelVibrationDisabled =>
+      'Its vibration is disabled.';
+
+  @override
+  String get reminderReliabilityOptionalChannelMessage =>
+      'No enabled reminders currently depend on this channel.';
 
   @override
   String get reminderReliabilityBackgroundTitle => 'Background activity';
@@ -4319,6 +4382,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';
+
+  @override
+  String get reminderReliabilityTestGentleBeep => 'Test gentle beep now';
+
+  @override
+  String get reminderReliabilityGentleBeepTestTitle =>
+      'Gentle reminder sound test';
+
+  @override
+  String get reminderReliabilityGentleBeepTestBody =>
+      'This notification confirms that gentle reminder sounds can play on this device.';
+
+  @override
+  String get reminderReliabilityGentleBeepTestShown =>
+      'Gentle beep test notification shown.';
+
+  @override
+  String get reminderReliabilityGentleBeepTestFailed =>
+      'Unable to show the gentle beep test notification.';
 
   @override
   String get reminderReliabilityCancelTestAlarm => 'Cancel test alarm';

@@ -48,6 +48,7 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
           reasonCode: action.reasonCode!,
           targetType: action.targetType,
           targetId: action.targetId,
+          targetTitleSnapshot: action.targetTitleSnapshot ?? action.title,
           destination: action.destination.name,
           shownAt: DateTime.now(),
           shownDate: context.now,

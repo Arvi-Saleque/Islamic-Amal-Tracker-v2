@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'reminder_notification_service.dart';
+import 'reminder_repository.dart';
 
 final reminderReliabilityServiceProvider = Provider<ReminderReliabilityService>(
   (ref) {
     return ReminderReliabilityService(
       notificationService: ref.watch(reminderNotificationServiceProvider),
+      reminderRepository: ref.watch(reminderRepositoryProvider),
     );
   },
 );
@@ -26,8 +28,14 @@ class ReminderReliabilityStatusController
   @override
   Future<ReminderReliabilityStatus> build() async {
     WidgetsBinding.instance.addObserver(this);
+    final rulesSubscription = ref
+        .watch(reminderRepositoryProvider)
+        .watchEnabledRules()
+        .skip(1)
+        .listen((_) => unawaited(refresh()));
     ref.onDispose(() {
       WidgetsBinding.instance.removeObserver(this);
+      rulesSubscription.cancel();
     });
     return ref.read(reminderReliabilityServiceProvider).getStatus();
   }
@@ -70,6 +78,15 @@ class ReminderReliabilityStatusController
     return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
   }
 
+  Future<bool> showGentleBeepTest({
+    required String title,
+    required String body,
+  }) {
+    return ref
+        .read(reminderReliabilityServiceProvider)
+        .showGentleBeepTest(title: title, body: body);
+  }
+
   Future<bool> dismissReliabilityTestAlarm() {
     return ref
         .read(reminderReliabilityServiceProvider)
@@ -80,7 +97,9 @@ class ReminderReliabilityStatusController
 class ReminderReliabilityService {
   ReminderReliabilityService({
     required ReminderNotificationService notificationService,
-  }) : _notificationService = notificationService;
+    required ReminderRepository reminderRepository,
+  }) : _notificationService = notificationService,
+       _reminderRepository = reminderRepository;
 
   static const MethodChannel _nativeAlarmChannel = MethodChannel(
     'iam/native_alarm',
@@ -89,15 +108,20 @@ class ReminderReliabilityService {
   static const String testAlarmRuleId = 'reminder_reliability_test_alarm';
 
   final ReminderNotificationService _notificationService;
+  final ReminderRepository _reminderRepository;
 
   Future<ReminderReliabilityStatus> getStatus() async {
     await _notificationService.initialize();
+    final optionalFeatureUsage = await _loadOptionalFeatureUsage();
     try {
       final raw = await _nativeAlarmChannel.invokeMethod<Map<dynamic, dynamic>>(
         'getReminderReliabilityStatus',
       );
       if (raw != null) {
-        return ReminderReliabilityStatus.fromNativeMap(raw);
+        return ReminderReliabilityStatus.fromNativeMap(
+          raw,
+          optionalFeatureUsage: optionalFeatureUsage,
+        );
       }
     } catch (_) {
       // Fall back to Flutter-visible checks below.
@@ -123,13 +147,49 @@ class ReminderReliabilityService {
       fullScreenIntentLikelyAllowed: fullScreenIntentLikelyAllowed,
       batteryOptimizationIgnored: batteryOptimizationIgnored,
       strongAlarmChannelEnabled: strongAlarmChannelEnabled,
-      gentleChannelEnabled: true,
+      gentleChannel: ReminderChannelHealth.healthy,
+      prayerChannel: ReminderChannelHealth.healthy,
+      azkarChannel: ReminderChannelHealth.healthy,
+      jamaahChannel: ReminderChannelHealth.healthy,
+      strongAlarmFallbackChannel: ReminderChannelHealth.healthy,
       silentChannelEnabled: true,
       doNotDisturbMayBlock: null,
       nativeAlarmBridgeAvailable: false,
       manufacturer: manufacturer,
       canOpenManufacturerSettings: canOpenManufacturerSettings,
+      hasEnabledAzkarReminders: optionalFeatureUsage.hasEnabledAzkarReminders,
+      hasEnabledJamaahReminders: optionalFeatureUsage.hasEnabledJamaahReminders,
     );
+  }
+
+  Future<ReminderOptionalFeatureUsage> _loadOptionalFeatureUsage() async {
+    try {
+      final rules = await _reminderRepository.watchEnabledRules().first;
+      bool usesChannel(String channelId) {
+        return rules.any(
+          (rule) =>
+              ReminderNotificationService.getChannelId(
+                deliveryMode: rule.deliveryMode,
+                targetType: rule.targetType,
+                targetId: rule.targetId,
+                scheduleType: rule.scheduleType,
+                categoryId: rule.categoryId,
+              ) ==
+              channelId,
+        );
+      }
+
+      return ReminderOptionalFeatureUsage(
+        hasEnabledAzkarReminders: usesChannel(
+          ReminderNotificationService.channelAzkar,
+        ),
+        hasEnabledJamaahReminders: usesChannel(
+          ReminderNotificationService.channelJamaah,
+        ),
+      );
+    } catch (_) {
+      return const ReminderOptionalFeatureUsage();
+    }
   }
 
   Future<void> openAction(ReminderReliabilityAction action) async {
@@ -148,9 +208,25 @@ class ReminderReliabilityService {
         await _notificationService.openFullScreenIntentSettings();
       case ReminderReliabilityAction.openStrongAlarmChannelSettings:
         await _notificationService.openStrongAlarmChannelSettings();
+      case ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings:
+        await _notificationService.openNotificationChannelSettings(
+          ReminderNotificationService.channelStrongAlarmFallback,
+        );
       case ReminderReliabilityAction.openGentleChannelSettings:
         await _notificationService.openNotificationChannelSettings(
           ReminderNotificationService.channelGentle,
+        );
+      case ReminderReliabilityAction.openPrayerChannelSettings:
+        await _notificationService.openNotificationChannelSettings(
+          ReminderNotificationService.channelPrayerAlerts,
+        );
+      case ReminderReliabilityAction.openAzkarChannelSettings:
+        await _notificationService.openNotificationChannelSettings(
+          ReminderNotificationService.channelAzkar,
+        );
+      case ReminderReliabilityAction.openJamaahChannelSettings:
+        await _notificationService.openNotificationChannelSettings(
+          ReminderNotificationService.channelJamaah,
         );
       case ReminderReliabilityAction.openSilentChannelSettings:
         await _notificationService.openNotificationChannelSettings(
@@ -195,6 +271,18 @@ class ReminderReliabilityService {
     }
   }
 
+  Future<bool> showGentleBeepTest({
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _notificationService.showGentleBeepTest(title: title, body: body);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> dismissReliabilityTestAlarm() async {
     try {
       final result = await _nativeAlarmChannel.invokeMethod<bool>(
@@ -208,6 +296,64 @@ class ReminderReliabilityService {
   }
 }
 
+class ReminderChannelHealth {
+  const ReminderChannelHealth({
+    required this.exists,
+    required this.importanceOk,
+    required this.hasSound,
+    required this.vibrationOk,
+  });
+
+  static const healthy = ReminderChannelHealth(
+    exists: true,
+    importanceOk: true,
+    hasSound: true,
+    vibrationOk: true,
+  );
+
+  final bool exists;
+  final bool importanceOk;
+  final bool hasSound;
+  final bool vibrationOk;
+
+  bool get isHealthy => exists && importanceOk && hasSound && vibrationOk;
+
+  factory ReminderChannelHealth.fromNativeMap(
+    Map<dynamic, dynamic> map,
+    String prefix, {
+    bool fallbackHealthy = true,
+  }) {
+    return ReminderChannelHealth(
+      exists: _boolValue(
+        map['${prefix}ChannelExists'],
+        fallback: fallbackHealthy,
+      ),
+      importanceOk: _boolValue(
+        map['${prefix}ChannelImportanceOk'],
+        fallback: fallbackHealthy,
+      ),
+      hasSound: _boolValue(
+        map['${prefix}ChannelHasSound'],
+        fallback: fallbackHealthy,
+      ),
+      vibrationOk: _boolValue(
+        map['${prefix}ChannelVibrationOk'],
+        fallback: fallbackHealthy,
+      ),
+    );
+  }
+}
+
+class ReminderOptionalFeatureUsage {
+  const ReminderOptionalFeatureUsage({
+    this.hasEnabledAzkarReminders = false,
+    this.hasEnabledJamaahReminders = false,
+  });
+
+  final bool hasEnabledAzkarReminders;
+  final bool hasEnabledJamaahReminders;
+}
+
 class ReminderReliabilityStatus {
   const ReminderReliabilityStatus({
     required this.notificationsAllowed,
@@ -215,12 +361,18 @@ class ReminderReliabilityStatus {
     required this.fullScreenIntentLikelyAllowed,
     required this.batteryOptimizationIgnored,
     required this.strongAlarmChannelEnabled,
-    required this.gentleChannelEnabled,
+    required this.gentleChannel,
+    required this.prayerChannel,
+    required this.azkarChannel,
+    required this.jamaahChannel,
+    this.strongAlarmFallbackChannel = ReminderChannelHealth.healthy,
     required this.silentChannelEnabled,
     required this.doNotDisturbMayBlock,
     required this.nativeAlarmBridgeAvailable,
     this.manufacturer,
     this.canOpenManufacturerSettings = false,
+    this.hasEnabledAzkarReminders = false,
+    this.hasEnabledJamaahReminders = false,
   });
 
   final bool notificationsAllowed;
@@ -228,20 +380,38 @@ class ReminderReliabilityStatus {
   final bool fullScreenIntentLikelyAllowed;
   final bool batteryOptimizationIgnored;
   final bool strongAlarmChannelEnabled;
-  final bool gentleChannelEnabled;
+  final ReminderChannelHealth gentleChannel;
+  final ReminderChannelHealth prayerChannel;
+  final ReminderChannelHealth azkarChannel;
+  final ReminderChannelHealth jamaahChannel;
+  final ReminderChannelHealth strongAlarmFallbackChannel;
   final bool silentChannelEnabled;
   final bool? doNotDisturbMayBlock;
   final bool nativeAlarmBridgeAvailable;
   final String? manufacturer;
   final bool canOpenManufacturerSettings;
+  final bool hasEnabledAzkarReminders;
+  final bool hasEnabledJamaahReminders;
+
+  bool get gentleChannelEnabled => gentleChannel.isHealthy;
+
+  bool get coreChannelsHealthy =>
+      strongAlarmChannelEnabled &&
+      strongAlarmFallbackChannel.isHealthy &&
+      gentleChannelEnabled &&
+      prayerChannel.isHealthy &&
+      silentChannelEnabled;
+
+  bool get optionalChannelsHealthyForEnabledFeatures =>
+      (!hasEnabledAzkarReminders || azkarChannel.isHealthy) &&
+      (!hasEnabledJamaahReminders || jamaahChannel.isHealthy);
 
   bool get isReady =>
       notificationsAllowed &&
       exactAlarmAllowed &&
       fullScreenIntentLikelyAllowed &&
-      strongAlarmChannelEnabled &&
-      gentleChannelEnabled &&
-      silentChannelEnabled &&
+      coreChannelsHealthy &&
+      optionalChannelsHealthyForEnabledFeatures &&
       nativeAlarmBridgeAvailable;
 
   List<ReminderReliabilityIssue> get issues {
@@ -282,14 +452,62 @@ class ReminderReliabilityStatus {
         ),
       );
     }
-    if (!gentleChannelEnabled || !silentChannelEnabled) {
+    if (!strongAlarmFallbackChannel.isHealthy) {
+      result.add(
+        const ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.strongAlarmFallbackChannel,
+          severity: ReminderReliabilityIssueSeverity.warning,
+          action:
+              ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings,
+        ),
+      );
+    }
+    if (!gentleChannel.isHealthy) {
+      result.add(
+        const ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.gentleChannel,
+          severity: ReminderReliabilityIssueSeverity.warning,
+          action: ReminderReliabilityAction.openGentleChannelSettings,
+        ),
+      );
+    }
+    if (!prayerChannel.isHealthy) {
+      result.add(
+        const ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.prayerChannel,
+          severity: ReminderReliabilityIssueSeverity.warning,
+          action: ReminderReliabilityAction.openPrayerChannelSettings,
+        ),
+      );
+    }
+    if (!azkarChannel.isHealthy) {
       result.add(
         ReminderReliabilityIssue(
-          type: ReminderReliabilityIssueType.channels,
+          type: ReminderReliabilityIssueType.azkarChannel,
+          severity: hasEnabledAzkarReminders
+              ? ReminderReliabilityIssueSeverity.warning
+              : ReminderReliabilityIssueSeverity.info,
+          action: ReminderReliabilityAction.openAzkarChannelSettings,
+        ),
+      );
+    }
+    if (!jamaahChannel.isHealthy) {
+      result.add(
+        ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.jamaahChannel,
+          severity: hasEnabledJamaahReminders
+              ? ReminderReliabilityIssueSeverity.warning
+              : ReminderReliabilityIssueSeverity.info,
+          action: ReminderReliabilityAction.openJamaahChannelSettings,
+        ),
+      );
+    }
+    if (!silentChannelEnabled) {
+      result.add(
+        const ReminderReliabilityIssue(
+          type: ReminderReliabilityIssueType.silentChannel,
           severity: ReminderReliabilityIssueSeverity.warning,
-          action: !gentleChannelEnabled
-              ? ReminderReliabilityAction.openGentleChannelSettings
-              : ReminderReliabilityAction.openSilentChannelSettings,
+          action: ReminderReliabilityAction.openSilentChannelSettings,
         ),
       );
     }
@@ -338,7 +556,15 @@ class ReminderReliabilityStatus {
       .where((issue) => issue.severity != ReminderReliabilityIssueSeverity.info)
       .length;
 
-  factory ReminderReliabilityStatus.fromNativeMap(Map<dynamic, dynamic> map) {
+  factory ReminderReliabilityStatus.fromNativeMap(
+    Map<dynamic, dynamic> map, {
+    ReminderOptionalFeatureUsage optionalFeatureUsage =
+        const ReminderOptionalFeatureUsage(),
+  }) {
+    final gentleChannelEnabled = _boolValue(
+      map['gentleChannelEnabled'],
+      fallback: true,
+    );
     return ReminderReliabilityStatus(
       notificationsAllowed: _boolValue(map['notificationsAllowed']),
       exactAlarmAllowed: _boolValue(map['exactAlarmAllowed']),
@@ -354,9 +580,29 @@ class ReminderReliabilityStatus {
         map['strongAlarmChannelEnabled'],
         fallback: true,
       ),
-      gentleChannelEnabled: _boolValue(
-        map['gentleChannelEnabled'],
-        fallback: true,
+      gentleChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'gentle',
+        fallbackHealthy: gentleChannelEnabled,
+      ),
+      prayerChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'prayer',
+        fallbackHealthy: gentleChannelEnabled,
+      ),
+      azkarChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'azkar',
+        fallbackHealthy: gentleChannelEnabled,
+      ),
+      jamaahChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'jamaah',
+        fallbackHealthy: gentleChannelEnabled,
+      ),
+      strongAlarmFallbackChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'strongAlarmFallback',
       ),
       silentChannelEnabled: _boolValue(
         map['silentChannelEnabled'],
@@ -370,6 +616,8 @@ class ReminderReliabilityStatus {
       canOpenManufacturerSettings: _boolValue(
         map['canOpenManufacturerSettings'],
       ),
+      hasEnabledAzkarReminders: optionalFeatureUsage.hasEnabledAzkarReminders,
+      hasEnabledJamaahReminders: optionalFeatureUsage.hasEnabledJamaahReminders,
     );
   }
 }
@@ -392,7 +640,12 @@ enum ReminderReliabilityIssueType {
   battery,
   fullScreen,
   strongChannel,
-  channels,
+  strongAlarmFallbackChannel,
+  gentleChannel,
+  prayerChannel,
+  azkarChannel,
+  jamaahChannel,
+  silentChannel,
   background,
   doNotDisturb,
   nativeBridge,
@@ -409,7 +662,11 @@ enum ReminderReliabilityAction {
   requestIgnoreBatteryOptimizations,
   openFullScreenIntentSettings,
   openStrongAlarmChannelSettings,
+  openStrongAlarmFallbackChannelSettings,
   openGentleChannelSettings,
+  openPrayerChannelSettings,
+  openAzkarChannelSettings,
+  openJamaahChannelSettings,
   openSilentChannelSettings,
   openManufacturerSettings,
 }

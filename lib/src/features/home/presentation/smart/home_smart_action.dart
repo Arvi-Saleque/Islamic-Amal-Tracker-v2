@@ -16,6 +16,7 @@ class HomeSmartAction {
     this.reasonCode,
     this.targetType,
     this.targetId,
+    this.targetTitleSnapshot,
   });
 
   final IconData icon;
@@ -29,4 +30,5 @@ class HomeSmartAction {
   final SmartReasonCode? reasonCode;
   final SmartItemType? targetType;
   final String? targetId;
+  final String? targetTitleSnapshot;
 }

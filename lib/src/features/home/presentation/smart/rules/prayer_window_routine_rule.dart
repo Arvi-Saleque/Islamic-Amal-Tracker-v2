@@ -101,6 +101,7 @@ class PrayerWindowRoutineRule extends HomeSmartRule {
               : SmartReasonCode.eveningWindow,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
       targetId: isAmal ? selectedAmal.id : selectedDhikr!.id,
+      targetTitleSnapshot: itemName,
     );
   }
 

@@ -4246,11 +4246,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderReliabilityStrongChannelTitle =>
-      'স্ট্রং অ্যালার্ম চ্যানেল';
+      'স্ট্রং অ্যালার্ম সার্ভিস চ্যানেল';
 
   @override
   String get reminderReliabilityStrongChannelMessage =>
-      'স্ট্রং অ্যালার্ম নোটিফিকেশনকে জরুরি, শব্দযুক্ত ও দৃশ্যমান রাখে।';
+      'অ্যালার্ম সার্ভিস শব্দ বাজানোর সময় ফুল-স্ক্রিন স্ট্রং অ্যালার্ম দৃশ্যমান রাখে।';
+
+  @override
+  String get reminderReliabilityStrongAlarmFallbackChannelTitle =>
+      'স্ট্রং অ্যালার্ম ফলব্যাক সাউন্ড';
+
+  @override
+  String get reminderReliabilityStrongAlarmFallbackChannelMessage =>
+      'নেটিভ স্ট্রং অ্যালার্ম সার্ভিস কাজ না করলে ব্যবহৃত শব্দযুক্ত নোটিফিকেশন ফলব্যাক নিয়ন্ত্রণ করে।';
 
   @override
   String get reminderReliabilityChannelsTitle => 'রিমাইন্ডার চ্যানেল';
@@ -4258,6 +4266,62 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderReliabilityChannelsMessage =>
       'জেন্টল ও সাইলেন্ট রিমাইন্ডার নোটিফিকেশন চ্যানেল চালু রাখে।';
+
+  @override
+  String get reminderReliabilityGentleChannelTitle =>
+      'জেন্টল রিমাইন্ডার সাউন্ড';
+
+  @override
+  String get reminderReliabilityGentleChannelMessage =>
+      'সাধারণ রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
+
+  @override
+  String get reminderReliabilityPrayerChannelTitle =>
+      'নামাজের অ্যালার্ট সাউন্ড';
+
+  @override
+  String get reminderReliabilityPrayerChannelMessage =>
+      'নামাজের রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
+
+  @override
+  String get reminderReliabilityAzkarChannelTitle => 'আজকার অ্যালার্ট সাউন্ড';
+
+  @override
+  String get reminderReliabilityAzkarChannelMessage =>
+      'আজকার ও যিকির রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
+
+  @override
+  String get reminderReliabilityJamaahChannelTitle => 'জামাআত অ্যালার্ট সাউন্ড';
+
+  @override
+  String get reminderReliabilityJamaahChannelMessage =>
+      'জামাআত রিমাইন্ডার নোটিফিকেশনের শব্দ ও ভাইব্রেশন নিয়ন্ত্রণ করে।';
+
+  @override
+  String get reminderReliabilitySilentChannelTitle => 'সাইলেন্ট রিমাইন্ডার';
+
+  @override
+  String get reminderReliabilitySilentChannelMessage =>
+      'শব্দ বা ভাইব্রেশন ছাড়া শুধু নোটিফিকেশন রিমাইন্ডার চালু রাখে।';
+
+  @override
+  String get reminderReliabilityChannelMissing =>
+      'Android নোটিফিকেশন চ্যানেলটি পাওয়া যাচ্ছে না।';
+
+  @override
+  String get reminderReliabilityChannelImportanceLow =>
+      'নোটিফিকেশনের অগ্রাধিকার খুব কম।';
+
+  @override
+  String get reminderReliabilityChannelSoundMissing => 'শব্দ বন্ধ করা আছে।';
+
+  @override
+  String get reminderReliabilityChannelVibrationDisabled =>
+      'ভাইব্রেশন বন্ধ করা আছে।';
+
+  @override
+  String get reminderReliabilityOptionalChannelMessage =>
+      'বর্তমানে চালু থাকা কোনো রিমাইন্ডার এই চ্যানেলের ওপর নির্ভর করে না।';
 
   @override
   String get reminderReliabilityBackgroundTitle => 'ব্যাকগ্রাউন্ড অ্যাক্টিভিটি';
@@ -4289,6 +4353,25 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderReliabilityTestAlarm =>
       '৩০ সেকেন্ড পরে স্ট্রং অ্যালার্ম টেস্ট করুন';
+
+  @override
+  String get reminderReliabilityTestGentleBeep => 'এখন জেন্টল বিপ টেস্ট করুন';
+
+  @override
+  String get reminderReliabilityGentleBeepTestTitle =>
+      'জেন্টল রিমাইন্ডার সাউন্ড টেস্ট';
+
+  @override
+  String get reminderReliabilityGentleBeepTestBody =>
+      'এই নোটিফিকেশনটি নিশ্চিত করে যে এই ডিভাইসে জেন্টল রিমাইন্ডারের শব্দ বাজতে পারে।';
+
+  @override
+  String get reminderReliabilityGentleBeepTestShown =>
+      'জেন্টল বিপ টেস্ট নোটিফিকেশন দেখানো হয়েছে।';
+
+  @override
+  String get reminderReliabilityGentleBeepTestFailed =>
+      'জেন্টল বিপ টেস্ট নোটিফিকেশন দেখানো যায়নি।';
 
   @override
   String get reminderReliabilityCancelTestAlarm => 'টেস্ট অ্যালার্ম বাতিল করুন';

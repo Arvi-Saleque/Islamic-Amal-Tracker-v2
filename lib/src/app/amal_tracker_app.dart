@@ -55,7 +55,8 @@ class _AmalTrackerAppState extends ConsumerState<AmalTrackerApp>
     final selectedLocale = ref.watch(localeControllerProvider);
     final onboardingCompleted = ref.watch(onboardingCompletedProvider);
 
-    // Trigger rolling-window prayer notification scheduling and core reminders verification on app start.
+    // Run reminder verification, channel migration, and rolling-window prayer
+    // scheduling globally without waiting for the Reminders screen to open.
     ref.watch(reminderStartupProvider);
     ref.watch(localeReminderRescheduleProvider);
     ref.watch(strongAlarmReadinessProvider);

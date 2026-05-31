@@ -61,12 +61,11 @@ class SmartRoutineSlotMatcher {
     return _doesKeywordMatchSlot(item.name, item.categoryName, slot);
   }
 
-  /// Determines if a Dhikr item matches a target slot using metadata first, then keyword fallback.
   static bool doesDhikrMatchSlot(HomeDhikrItem item, SmartRoutineSlot slot) {
     if (item.routineSlot != null) {
       return _doesRoutineSlotMatchSmartSlot(item.routineSlot!, slot);
     }
-    return _doesKeywordMatchSlot(item.name, item.categoryId, slot);
+    return _doesKeywordMatchSlot(item.name, item.categoryName, slot);
   }
 
   static bool _doesRoutineSlotMatchSmartSlot(RoutineSlot itemSlot, SmartRoutineSlot targetSlot) {

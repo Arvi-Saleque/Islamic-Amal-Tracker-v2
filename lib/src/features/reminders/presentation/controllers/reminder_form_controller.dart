@@ -151,7 +151,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
       }
     }
 
-    // 5. Resolve delivery modes, snooze, vibration
+    // 5. Resolve delivery mode, snooze, and the legacy persisted vibration flag.
     final deliveryMode = DeliveryMode.values.firstWhere(
       (e) => e.value == reminder?.deliveryMode,
       orElse: () => DeliveryMode.gentleBeep,
@@ -203,10 +203,6 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
 
   void setSnoozePolicy(SnoozePolicy snoozePolicy) {
     value = value.copyWith(snoozePolicy: snoozePolicy);
-  }
-
-  void setVibrationEnabled(bool vibrationEnabled) {
-    value = value.copyWith(vibrationEnabled: vibrationEnabled);
   }
 
   void setSaving(bool saving) {

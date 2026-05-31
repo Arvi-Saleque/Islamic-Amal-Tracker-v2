@@ -51,6 +51,7 @@ class RoutineSlotIntelligenceRule extends HomeSmartRule {
                   : SmartReasonCode.incompleteToday,
           targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
           targetId: isAmal ? selectedAmal.id : selectedDhikr!.id,
+          targetTitleSnapshot: itemName,
         );
       }
     }

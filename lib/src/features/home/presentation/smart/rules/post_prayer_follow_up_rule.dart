@@ -90,6 +90,7 @@ class PostPrayerFollowUpRule extends HomeSmartRule {
       reasonCode: SmartReasonCode.afterPrayer,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
       targetId: isAmal ? selectedAmal.id : selectedDhikr!.id,
+      targetTitleSnapshot: itemName,
     );
   }
 

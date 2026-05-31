@@ -68,6 +68,7 @@ class PrayerEndingUrgencyRule extends HomeSmartRule {
       reasonCode: SmartReasonCode.prayerEndingSoon,
       targetType: SmartItemType.prayer,
       targetId: activePrayerItem.type.name,
+      targetTitleSnapshot: prayerName,
     );
   }
 

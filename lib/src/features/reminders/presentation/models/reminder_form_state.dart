@@ -23,6 +23,9 @@ class ReminderFormState {
   final bool saving;
   final DeliveryMode deliveryMode;
   final SnoozePolicy snoozePolicy;
+  // Android 8+ controls notification vibration at channel level. This legacy
+  // field remains persisted for backward compatibility and must not be exposed
+  // as reliable per-reminder vibration control for beep notifications.
   final bool vibrationEnabled;
 
   ReminderFormState copyWith({

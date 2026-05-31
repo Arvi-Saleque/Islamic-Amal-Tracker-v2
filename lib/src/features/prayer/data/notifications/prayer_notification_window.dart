@@ -2,6 +2,25 @@ part of 'prayer_notification_scheduler.dart';
 
 const int prayerRelativeScheduleWindowDays = 7;
 
+class PrayerWindowScheduleResult {
+  const PrayerWindowScheduleResult({
+    required this.attemptedDays,
+    required this.scheduledDays,
+    required this.failedDays,
+  });
+
+  const PrayerWindowScheduleResult.skipped()
+    : attemptedDays = 0,
+      scheduledDays = 0,
+      failedDays = const [];
+
+  final int attemptedDays;
+  final int scheduledDays;
+  final List<DateTime> failedDays;
+
+  bool get isComplete => failedDays.isEmpty && scheduledDays == attemptedDays;
+}
+
 class PrayerRelativeReminderOccurrence {
   const PrayerRelativeReminderOccurrence({
     required this.date,
@@ -18,18 +37,22 @@ class PrayerRelativeReminderOccurrence {
   final int localNotificationId;
 }
 
-Future<void> _scheduleWindow(
+Future<PrayerWindowScheduleResult> _scheduleWindow(
   PrayerNotificationScheduler scheduler, {
   required PrayerTimeSettings settings,
   required DateTime from,
   required List<ReminderRule> prayerRelativeRules,
 }) async {
+  if (prayerRelativeRules.isEmpty) {
+    return const PrayerWindowScheduleResult.skipped();
+  }
+
   final jamaahRepo = JamaahSettingsRepository(database: scheduler._database);
   final jamaahSettings = await jamaahRepo.getJamaahSettings();
 
-  for (var i = 0; i < prayerRelativeScheduleWindowDays; i++) {
-    final date = from.add(Duration(days: i));
-    try {
+  return runPrayerWindowSchedulingAttempts(
+    from: from,
+    scheduleDay: (date) async {
       final times = await scheduler._service.fetchPrayerTimes(
         date: date,
         settings: settings,
@@ -54,10 +77,38 @@ Future<void> _scheduleWindow(
           date,
         );
       }
-    } catch (_) {
-      // Best-effort — continue even if one day fails
+    },
+  );
+}
+
+Future<PrayerWindowScheduleResult> runPrayerWindowSchedulingAttempts({
+  required DateTime from,
+  required Future<void> Function(DateTime date) scheduleDay,
+  int days = prayerRelativeScheduleWindowDays,
+}) async {
+  final failedDays = <DateTime>[];
+  var scheduledDays = 0;
+
+  for (var i = 0; i < days; i++) {
+    final date = _dateOnly(from.add(Duration(days: i)));
+    try {
+      await scheduleDay(date);
+      scheduledDays++;
+    } catch (error, stackTrace) {
+      failedDays.add(date);
+      debugPrint(
+        'Prayer reminder window scheduling failed for '
+        '${prayerNotifDateStr(date)}: $error',
+      );
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
+
+  return PrayerWindowScheduleResult(
+    attemptedDays: days,
+    scheduledDays: scheduledDays,
+    failedDays: List.unmodifiable(failedDays),
+  );
 }
 
 Future<void> _cancelWindow(

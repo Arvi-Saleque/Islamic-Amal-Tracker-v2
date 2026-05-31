@@ -9,31 +9,49 @@ extension PrayerNotificationSchedulerRescheduleExtension
   ///
   /// Pass [force] = true to bypass the once-per-day guard, e.g. after the
   /// user changes their prayer location or calculation settings.
-  Future<void> scheduleIfNeeded({
+  Future<PrayerWindowScheduleResult> scheduleIfNeeded({
     required PrayerTimeSettings settings,
     List<ReminderRule> prayerRelativeRules = const [],
     bool force = false,
   }) async {
-    if (!settings.hasLocation) return;
+    if (!settings.hasLocation) {
+      return const PrayerWindowScheduleResult.skipped();
+    }
     await _ensureInitialized();
 
     final today = _dateOnly(DateTime.now());
     final lastWindow = await _getLastWindowDay(_database);
 
-    if (!force && lastWindow != null && _dateOnly(lastWindow) == today) return;
+    if (!force && lastWindow != null && _dateOnly(lastWindow) == today) {
+      return const PrayerWindowScheduleResult.skipped();
+    }
 
     if (lastWindow != null) {
       await _cancelWindow(_plugin, lastWindow, prayerRelativeRules);
     }
 
-    await _scheduleWindow(
+    await clearPrayerWindowDayForRetry(_database);
+    final result = await _scheduleWindow(
       this,
       settings: settings,
       from: today,
       prayerRelativeRules: prayerRelativeRules,
     );
+    await savePrayerWindowDayIfComplete(
+      database: _database,
+      date: today,
+      result: result,
+    );
 
-    await _saveLastWindowDay(_database, today);
+    if (!result.isComplete) {
+      debugPrint(
+        'Prayer reminder window remains incomplete; '
+        'the daily success marker was not saved. Failed days: '
+        '${result.failedDays.map(prayerNotifDateStr).join(', ')}',
+      );
+    }
+
+    return result;
   }
 
   /// Schedule a single prayer-relative rule for [daysAhead] days starting
@@ -95,11 +113,11 @@ extension PrayerNotificationSchedulerRescheduleExtension
   }
 
   /// Reschedules all prayer-linked reminders.
-  Future<void> rescheduleAllPrayerLinked({
+  Future<PrayerWindowScheduleResult> rescheduleAllPrayerLinked({
     required PrayerTimeSettings settings,
     required List<ReminderRule> prayerRelativeRules,
-  }) async {
-    await scheduleIfNeeded(
+  }) {
+    return scheduleIfNeeded(
       settings: settings,
       prayerRelativeRules: prayerRelativeRules,
       force: true,
@@ -301,4 +319,19 @@ Future<void> _saveLastWindowDay(AppDatabase database, DateTime date) async {
           updatedAt: DateTime.now(),
         ),
       );
+}
+
+Future<void> clearPrayerWindowDayForRetry(AppDatabase database) async {
+  await (database.delete(
+    database.appSettings,
+  )..where((s) => s.key.equals(_kLastWindowDayKey))).go();
+}
+
+Future<void> savePrayerWindowDayIfComplete({
+  required AppDatabase database,
+  required DateTime date,
+  required PrayerWindowScheduleResult result,
+}) async {
+  if (!result.isComplete) return;
+  await _saveLastWindowDay(database, date);
 }

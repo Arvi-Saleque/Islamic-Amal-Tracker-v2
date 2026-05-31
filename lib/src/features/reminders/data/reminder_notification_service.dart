@@ -43,6 +43,9 @@ const _dismissActionId = 'dismiss';
 const _snoozeActionId = 'snooze';
 const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
 const int fixedStrongAlarmScheduleWindowOccurrences = 7;
+const _beepChannelMigrationV5SettingKey =
+    'reminder_beep_channel_migration_v5_done';
+const _gentleBeepTestNotificationId = 20260531;
 
 @pragma('vm:entry-point')
 void reminderNotificationBackgroundResponse(NotificationResponse response) {
@@ -123,11 +126,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ValueNotifier<String?>(null);
 
   static const String channelSoft = 'iam_soft_reminders_v4';
-  static const String channelGentle = 'iam_gentle_beep_v4';
-  static const String channelAlarm = 'iam_alarm_critical_v4';
-  static const String channelPrayerAlerts = 'iam_prayer_alerts_v4';
-  static const String channelAzkar = 'iam_azkar_v4';
-  static const String channelJamaah = 'iam_jamaah_v4';
+  static const String channelGentle = 'iam_gentle_beep_v5';
+  static const String channelPrayerAlerts = 'iam_prayer_alerts_v5';
+  static const String channelAzkar = 'iam_azkar_v5';
+  static const String channelJamaah = 'iam_jamaah_v5';
+  static const String channelStrongAlarmService = 'iam_strong_alarm_service_v5';
+  static const String channelStrongAlarmFallback =
+      'iam_strong_alarm_fallback_v5';
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -218,9 +223,20 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       await androidPlugin.createNotificationChannel(
         const AndroidNotificationChannel(
-          channelAlarm,
-          'Critical Alarms',
-          description: 'Loud alarms that demand attention',
+          channelStrongAlarmService,
+          'Strong Alarm Service',
+          description: 'Silent foreground notifications for active alarms',
+          importance: Importance.high,
+          playSound: false,
+          enableVibration: false,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelStrongAlarmFallback,
+          'Strong Alarm Fallback',
+          description: 'Audible fallback notifications for strong alarms',
           importance: Importance.max,
           playSound: true,
           sound: RawResourceAndroidNotificationSound('alarm'),
@@ -578,7 +594,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String? categoryId,
   }) {
     if (deliveryMode == DeliveryMode.strongAlarm.value) {
-      return channelAlarm;
+      return channelStrongAlarmFallback;
     }
     if (deliveryMode == DeliveryMode.silentNotification.value) {
       return channelSoft;
@@ -645,8 +661,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
               : Priority.high);
 
     final playSound = deliveryMode != DeliveryMode.silentNotification.value;
+    // Android 8+ applies vibration at channel level, so beep channels keep a
+    // stable vibration policy instead of pretending this is reliable per rule.
     final enableVibration =
         deliveryMode != DeliveryMode.silentNotification.value;
+    final sound = deliveryMode == DeliveryMode.silentNotification.value
+        ? null
+        : (deliveryMode == DeliveryMode.strongAlarm.value
+              ? const RawResourceAndroidNotificationSound('alarm')
+              : const RawResourceAndroidNotificationSound('beep'));
 
     final actions = deliveryMode == DeliveryMode.strongAlarm.value
         ? [
@@ -672,6 +695,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       importance: importance,
       priority: priority,
       playSound: playSound,
+      sound: sound,
       enableVibration: enableVibration,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
       vibrationPattern: deliveryMode == DeliveryMode.silentNotification.value
@@ -687,9 +711,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
       channelSoft => 'Soft Reminders',
       channelGentle => 'Gentle Reminders',
       channelPrayerAlerts => 'Prayer Alerts',
-      channelAlarm => 'Critical Alarms',
       channelAzkar => 'Azkar Reminders',
       channelJamaah => 'Jamaah Alerts',
+      channelStrongAlarmService => 'Strong Alarm Service',
+      channelStrongAlarmFallback => 'Strong Alarm Fallback',
       _ => 'Gentle Reminders',
     };
   }
@@ -699,9 +724,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
       channelSoft => 'Silent notifications without sound or vibration',
       channelGentle => 'Standard gentle notification alerts',
       channelPrayerAlerts => 'Alerts when it is time for prayer',
-      channelAlarm => 'Loud alarms that demand attention',
       channelAzkar => 'Reminders for morning and evening azkar/dhikr',
       channelJamaah => 'Alerts for jamaah congregation prayer times',
+      channelStrongAlarmService =>
+        'Silent foreground notifications for active alarms',
+      channelStrongAlarmFallback =>
+        'Audible fallback notifications for strong alarms',
       _ => 'Standard notification alerts',
     };
   }
@@ -811,6 +839,65 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<void> cancelNotificationById(int id) async {
     await initialize();
     await _plugin.cancel(id: id);
+  }
+
+  Future<bool> needsBeepChannelMigrationV5() async {
+    final db = _database;
+    if (db == null) return false;
+    final setting =
+        await (db.select(db.appSettings)..where(
+              (row) => row.key.equals(_beepChannelMigrationV5SettingKey),
+            ))
+            .getSingleOrNull();
+    return setting?.value != 'true';
+  }
+
+  Future<void> markBeepChannelMigrationV5Done() async {
+    final db = _database;
+    if (db == null) return;
+    await db
+        .into(db.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _beepChannelMigrationV5SettingKey,
+            value: 'true',
+            updatedAt: DateTime.now(),
+          ),
+        );
+  }
+
+  Future<void> cancelFixedTimeNotificationsForBeepChannelMigration(
+    List<ReminderRule> activeRules,
+  ) async {
+    for (final rule in activeRules) {
+      if (rule.scheduleType == ReminderScheduleType.fixedTime.value) {
+        await cancelReminder(rule);
+      }
+    }
+  }
+
+  Future<void> showGentleBeepTest({
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    final l10n = await loadL10n();
+    await _plugin.show(
+      id: _gentleBeepTestNotificationId,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: detailsForMode(
+          deliveryMode: DeliveryMode.gentleBeep.value,
+          targetType: ReminderTargetType.custom.value,
+          targetId: 'gentle_beep_test',
+          scheduleType: ReminderScheduleType.fixedTime.value,
+          categoryId: null,
+          l10n: l10n,
+        ),
+      ),
+      payload: 'reminder_gentle_beep_test',
+    );
   }
 
   List<DateTime> debugNextFixedReminderOccurrences(ReminderRule rule) {

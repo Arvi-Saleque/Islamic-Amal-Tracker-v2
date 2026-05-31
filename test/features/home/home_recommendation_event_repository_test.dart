@@ -183,7 +183,52 @@ void main() {
       );
 
       expect(id1, 'dup_test_1');
-      expect(id2, 'dup_test_1', reason: 'Should return existing id within window');
+      expect(
+        id2,
+        'dup_test_1',
+        reason: 'Should return existing id within window',
+      );
+    });
+
+    test('targetTitleSnapshot does not affect duplicate fingerprint', () async {
+      final shownAt = DateTime(2026, 5, 16, 6);
+      final id1 = await repository.recordShownOnce(
+        id: 'dup_test_1',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        targetTitleSnapshot: 'Old Title',
+        shownAt: shownAt,
+      );
+
+      final id2 = await repository.recordShownOnce(
+        id: 'dup_test_2',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        targetTitleSnapshot: 'New Translated Title',
+        shownAt: shownAt.add(const Duration(minutes: 5)),
+      );
+
+      expect(id1, 'dup_test_1');
+      expect(
+        id2,
+        'dup_test_1',
+        reason:
+            'Should return existing id despite different targetTitleSnapshot',
+      );
+
+      final recommendation = await database
+          .select(database.homeRecommendationEvents)
+          .getSingle();
+
+      expect(
+        recommendation.targetTitleSnapshot,
+        'Old Title',
+        reason: 'Should keep the first recorded snapshot',
+      );
     });
 
     test('creates new event if outside duplicate window', () async {
@@ -207,7 +252,11 @@ void main() {
       );
 
       expect(id1, 'dup_test_1');
-      expect(id2, 'dup_test_2', reason: 'Should create new event outside window');
+      expect(
+        id2,
+        'dup_test_2',
+        reason: 'Should create new event outside window',
+      );
     });
 
     test('creates new event if target differs', () async {
@@ -231,7 +280,11 @@ void main() {
       );
 
       expect(id1, 'dup_test_1');
-      expect(id2, 'dup_test_2', reason: 'Should create new event for different target');
+      expect(
+        id2,
+        'dup_test_2',
+        reason: 'Should create new event for different target',
+      );
     });
 
     test('creates new event if reason differs', () async {
@@ -255,7 +308,11 @@ void main() {
       );
 
       expect(id1, 'dup_test_1');
-      expect(id2, 'dup_test_2', reason: 'Should create new event for different reason');
+      expect(
+        id2,
+        'dup_test_2',
+        reason: 'Should create new event for different reason',
+      );
     });
   });
 }

@@ -26,7 +26,11 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "iam/native_alarm"
     private val WIDGET_CHANNEL = "iam/prayer_widget"
     private val RELIABILITY_TEST_ALARM_ID = "reminder_reliability_test_alarm"
-    private val CHANNEL_GENTLE = "iam_gentle_beep_v4"
+    private val CHANNEL_GENTLE = "iam_gentle_beep_v5"
+    private val CHANNEL_PRAYER = "iam_prayer_alerts_v5"
+    private val CHANNEL_AZKAR = "iam_azkar_v5"
+    private val CHANNEL_JAMAAH = "iam_jamaah_v5"
+    private val CHANNEL_STRONG_ALARM_FALLBACK = "iam_strong_alarm_fallback_v5"
     private val CHANNEL_SILENT = "iam_soft_reminders_v4"
     private var channel: MethodChannel? = null
 
@@ -234,7 +238,13 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun getReminderReliabilityStatus(): Map<String, Any?> {
-        return mapOf(
+        val gentle = getNotificationChannelHealth(CHANNEL_GENTLE)
+        val prayer = getNotificationChannelHealth(CHANNEL_PRAYER)
+        val azkar = getNotificationChannelHealth(CHANNEL_AZKAR)
+        val jamaah = getNotificationChannelHealth(CHANNEL_JAMAAH)
+        val strongAlarmFallback = getNotificationChannelHealth(CHANNEL_STRONG_ALARM_FALLBACK)
+
+        val status = mutableMapOf<String, Any?>(
             "notificationsAllowed" to areAppNotificationsAllowed(),
             "exactAlarmAllowed" to canScheduleExactAlarms(),
             "fullScreenIntentLikelyAllowed" to canUseFullScreenIntent(),
@@ -243,13 +253,19 @@ class MainActivity : FlutterActivity() {
                 AlarmForegroundService.CHANNEL_ID,
                 NotificationManager.IMPORTANCE_HIGH
             ),
-            "gentleChannelEnabled" to isNotificationChannelEnabled(CHANNEL_GENTLE),
+            "gentleChannelEnabled" to gentle.isHealthy,
             "silentChannelEnabled" to isNotificationChannelEnabled(CHANNEL_SILENT),
             "doNotDisturbMayBlock" to doNotDisturbMayBlock(),
             "nativeAlarmBridgeAvailable" to true,
             "manufacturer" to (Build.MANUFACTURER ?: ""),
             "canOpenManufacturerSettings" to knownManufacturerComponents().isNotEmpty()
         )
+        status.putAll(gentle.toMap("gentle"))
+        status.putAll(prayer.toMap("prayer"))
+        status.putAll(azkar.toMap("azkar"))
+        status.putAll(jamaah.toMap("jamaah"))
+        status.putAll(strongAlarmFallback.toMap("strongAlarmFallback"))
+        return status
     }
 
     private fun areAppNotificationsAllowed(): Boolean {
@@ -280,10 +296,37 @@ class MainActivity : FlutterActivity() {
         return try {
             val manager = getSystemService(NotificationManager::class.java)
             val channel = manager.getNotificationChannel(channelId)
-            channel == null || channel.importance >= minimumImportance
+            channel != null && channel.importance >= minimumImportance
         } catch (e: Exception) {
             Log.w("MainActivity", "Unable to check notification channel $channelId", e)
-            true
+            false
+        }
+    }
+
+    private fun getNotificationChannelHealth(channelId: String): NotificationChannelHealth {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            val enabled = areAppNotificationsAllowed()
+            return NotificationChannelHealth(
+                exists = enabled,
+                importanceOk = enabled,
+                hasSound = enabled,
+                vibrationOk = enabled
+            )
+        }
+
+        return try {
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = manager.getNotificationChannel(channelId)
+            NotificationChannelHealth(
+                exists = channel != null,
+                importanceOk = channel != null &&
+                    channel.importance >= NotificationManager.IMPORTANCE_DEFAULT,
+                hasSound = channel?.sound != null,
+                vibrationOk = channel?.shouldVibrate() == true
+            )
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to inspect notification channel $channelId", e)
+            NotificationChannelHealth.unhealthy()
         }
     }
 
@@ -563,5 +606,33 @@ class MainActivity : FlutterActivity() {
             AlarmForegroundService.isRinging = true
             channel?.invokeMethod("alarmTriggered", ruleId)
         }
+    }
+}
+
+private data class NotificationChannelHealth(
+    val exists: Boolean,
+    val importanceOk: Boolean,
+    val hasSound: Boolean,
+    val vibrationOk: Boolean
+) {
+    val isHealthy: Boolean
+        get() = exists && importanceOk && hasSound && vibrationOk
+
+    fun toMap(prefix: String): Map<String, Boolean> {
+        return mapOf(
+            "${prefix}ChannelExists" to exists,
+            "${prefix}ChannelImportanceOk" to importanceOk,
+            "${prefix}ChannelHasSound" to hasSound,
+            "${prefix}ChannelVibrationOk" to vibrationOk
+        )
+    }
+
+    companion object {
+        fun unhealthy() = NotificationChannelHealth(
+            exists = false,
+            importanceOk = false,
+            hasSound = false,
+            vibrationOk = false
+        )
     }
 }

@@ -10,7 +10,10 @@ void main() {
         fullScreenIntentLikelyAllowed: true,
         batteryOptimizationIgnored: true,
         strongAlarmChannelEnabled: true,
-        gentleChannelEnabled: true,
+        gentleChannel: ReminderChannelHealth.healthy,
+        prayerChannel: ReminderChannelHealth.healthy,
+        azkarChannel: ReminderChannelHealth.healthy,
+        jamaahChannel: ReminderChannelHealth.healthy,
         silentChannelEnabled: true,
         doNotDisturbMayBlock: false,
         nativeAlarmBridgeAvailable: true,
@@ -28,7 +31,10 @@ void main() {
         fullScreenIntentLikelyAllowed: true,
         batteryOptimizationIgnored: true,
         strongAlarmChannelEnabled: true,
-        gentleChannelEnabled: true,
+        gentleChannel: ReminderChannelHealth.healthy,
+        prayerChannel: ReminderChannelHealth.healthy,
+        azkarChannel: ReminderChannelHealth.healthy,
+        jamaahChannel: ReminderChannelHealth.healthy,
         silentChannelEnabled: true,
         doNotDisturbMayBlock: false,
         nativeAlarmBridgeAvailable: true,
@@ -59,7 +65,10 @@ void main() {
         fullScreenIntentLikelyAllowed: true,
         batteryOptimizationIgnored: true,
         strongAlarmChannelEnabled: true,
-        gentleChannelEnabled: true,
+        gentleChannel: ReminderChannelHealth.healthy,
+        prayerChannel: ReminderChannelHealth.healthy,
+        azkarChannel: ReminderChannelHealth.healthy,
+        jamaahChannel: ReminderChannelHealth.healthy,
         silentChannelEnabled: true,
         doNotDisturbMayBlock: false,
         nativeAlarmBridgeAvailable: true,
@@ -100,6 +109,177 @@ void main() {
       expect(status.silentChannelEnabled, isTrue);
       expect(status.doNotDisturbMayBlock, isNull);
       expect(status.nativeAlarmBridgeAvailable, isTrue);
+    });
+
+    test('muted prayer channel maps to its Android settings action', () {
+      const status = ReminderReliabilityStatus(
+        notificationsAllowed: true,
+        exactAlarmAllowed: true,
+        fullScreenIntentLikelyAllowed: true,
+        batteryOptimizationIgnored: true,
+        strongAlarmChannelEnabled: true,
+        gentleChannel: ReminderChannelHealth.healthy,
+        prayerChannel: ReminderChannelHealth(
+          exists: true,
+          importanceOk: true,
+          hasSound: false,
+          vibrationOk: true,
+        ),
+        azkarChannel: ReminderChannelHealth.healthy,
+        jamaahChannel: ReminderChannelHealth.healthy,
+        silentChannelEnabled: true,
+        doNotDisturbMayBlock: false,
+        nativeAlarmBridgeAvailable: true,
+      );
+
+      final issue = status.issues.singleWhere(
+        (issue) => issue.type == ReminderReliabilityIssueType.prayerChannel,
+      );
+
+      expect(status.isReady, isFalse);
+      expect(issue.severity, ReminderReliabilityIssueSeverity.warning);
+      expect(issue.action, ReminderReliabilityAction.openPrayerChannelSettings);
+    });
+
+    test(
+      'unused muted jamaah channel is informational and does not block readiness',
+      () {
+        const status = ReminderReliabilityStatus(
+          notificationsAllowed: true,
+          exactAlarmAllowed: true,
+          fullScreenIntentLikelyAllowed: true,
+          batteryOptimizationIgnored: true,
+          strongAlarmChannelEnabled: true,
+          gentleChannel: ReminderChannelHealth.healthy,
+          prayerChannel: ReminderChannelHealth.healthy,
+          azkarChannel: ReminderChannelHealth.healthy,
+          jamaahChannel: ReminderChannelHealth(
+            exists: true,
+            importanceOk: true,
+            hasSound: false,
+            vibrationOk: true,
+          ),
+          silentChannelEnabled: true,
+          doNotDisturbMayBlock: false,
+          nativeAlarmBridgeAvailable: true,
+        );
+
+        final issue = status.issues.singleWhere(
+          (issue) => issue.type == ReminderReliabilityIssueType.jamaahChannel,
+        );
+
+        expect(status.isReady, isTrue);
+        expect(status.attentionCount, 0);
+        expect(issue.severity, ReminderReliabilityIssueSeverity.info);
+        expect(
+          issue.action,
+          ReminderReliabilityAction.openJamaahChannelSettings,
+        );
+      },
+    );
+
+    test(
+      'enabled jamaah reminders make a muted jamaah channel block readiness',
+      () {
+        const status = ReminderReliabilityStatus(
+          notificationsAllowed: true,
+          exactAlarmAllowed: true,
+          fullScreenIntentLikelyAllowed: true,
+          batteryOptimizationIgnored: true,
+          strongAlarmChannelEnabled: true,
+          gentleChannel: ReminderChannelHealth.healthy,
+          prayerChannel: ReminderChannelHealth.healthy,
+          azkarChannel: ReminderChannelHealth.healthy,
+          jamaahChannel: ReminderChannelHealth(
+            exists: true,
+            importanceOk: true,
+            hasSound: false,
+            vibrationOk: true,
+          ),
+          silentChannelEnabled: true,
+          doNotDisturbMayBlock: false,
+          nativeAlarmBridgeAvailable: true,
+          hasEnabledJamaahReminders: true,
+        );
+
+        final issue = status.issues.singleWhere(
+          (issue) => issue.type == ReminderReliabilityIssueType.jamaahChannel,
+        );
+
+        expect(status.isReady, isFalse);
+        expect(status.attentionCount, 1);
+        expect(issue.severity, ReminderReliabilityIssueSeverity.warning);
+      },
+    );
+
+    test('muted strong alarm fallback is actionable and blocks readiness', () {
+      const status = ReminderReliabilityStatus(
+        notificationsAllowed: true,
+        exactAlarmAllowed: true,
+        fullScreenIntentLikelyAllowed: true,
+        batteryOptimizationIgnored: true,
+        strongAlarmChannelEnabled: true,
+        gentleChannel: ReminderChannelHealth.healthy,
+        prayerChannel: ReminderChannelHealth.healthy,
+        azkarChannel: ReminderChannelHealth.healthy,
+        jamaahChannel: ReminderChannelHealth.healthy,
+        strongAlarmFallbackChannel: ReminderChannelHealth(
+          exists: true,
+          importanceOk: true,
+          hasSound: false,
+          vibrationOk: true,
+        ),
+        silentChannelEnabled: true,
+        doNotDisturbMayBlock: false,
+        nativeAlarmBridgeAvailable: true,
+      );
+
+      final issue = status.issues.singleWhere(
+        (issue) =>
+            issue.type ==
+            ReminderReliabilityIssueType.strongAlarmFallbackChannel,
+      );
+
+      expect(status.isReady, isFalse);
+      expect(
+        issue.action,
+        ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings,
+      );
+    });
+
+    test('parses detailed audible channel health from native status map', () {
+      final status = ReminderReliabilityStatus.fromNativeMap({
+        'notificationsAllowed': true,
+        'exactAlarmAllowed': true,
+        'nativeAlarmBridgeAvailable': true,
+        'gentleChannelExists': true,
+        'gentleChannelImportanceOk': true,
+        'gentleChannelHasSound': true,
+        'gentleChannelVibrationOk': true,
+        'prayerChannelExists': true,
+        'prayerChannelImportanceOk': false,
+        'prayerChannelHasSound': false,
+        'prayerChannelVibrationOk': true,
+        'azkarChannelExists': true,
+        'azkarChannelImportanceOk': true,
+        'azkarChannelHasSound': true,
+        'azkarChannelVibrationOk': true,
+        'jamaahChannelExists': false,
+        'jamaahChannelImportanceOk': false,
+        'jamaahChannelHasSound': false,
+        'jamaahChannelVibrationOk': false,
+        'strongAlarmFallbackChannelExists': true,
+        'strongAlarmFallbackChannelImportanceOk': true,
+        'strongAlarmFallbackChannelHasSound': false,
+        'strongAlarmFallbackChannelVibrationOk': true,
+      });
+
+      expect(status.gentleChannel.isHealthy, isTrue);
+      expect(status.prayerChannel.isHealthy, isFalse);
+      expect(status.prayerChannel.importanceOk, isFalse);
+      expect(status.prayerChannel.hasSound, isFalse);
+      expect(status.jamaahChannel.exists, isFalse);
+      expect(status.strongAlarmFallbackChannel.hasSound, isFalse);
     });
   });
 }

@@ -349,7 +349,9 @@ final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
   return nextOccurence;
 });
 
-final upcomingRemindersProvider = FutureProvider<List<ReminderOccurrence>>((ref) async {
+final upcomingRemindersProvider = FutureProvider<List<ReminderOccurrence>>((
+  ref,
+) async {
   final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
   final activeRules = rules
       .where((r) => r.isEnabled && r.deletedAt == null)
@@ -598,24 +600,66 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       .read(reminderRepositoryProvider)
       .watchEnabledRules()
       .first;
+  final needsBeepChannelMigration = await service.needsBeepChannelMigrationV5();
 
   // 3. schedule fixed-time reminders
+  if (needsBeepChannelMigration) {
+    await service.cancelFixedTimeNotificationsForBeepChannelMigration(rules);
+  }
   await service.rescheduleAllActiveReminders(rules);
 
   // 4. trigger/reschedule prayer-linked reminder window if prayer settings have location
   final settings = await ref.watch(prayerTimeSettingsProvider.future);
+  List<ReminderRule> prayerRelativeRules = const [];
+  PrayerWindowScheduleResult? prayerWindowResult;
   if (settings.hasLocation) {
-    final scheduler = ref.read(prayerNotificationSchedulerProvider);
-    final prayerRelativeRules = await ref
+    prayerRelativeRules = await ref
         .read(reminderRepositoryProvider)
         .getPrayerRelativeRules();
-    await scheduler.scheduleIfNeeded(
-      settings: settings,
-      prayerRelativeRules: prayerRelativeRules,
-      force: didChange,
-    );
+    if (prayerRelativeRules.isNotEmpty) {
+      final scheduler = ref.read(prayerNotificationSchedulerProvider);
+      try {
+        prayerWindowResult = await scheduler.scheduleIfNeeded(
+          settings: settings,
+          prayerRelativeRules: prayerRelativeRules,
+          force: didChange || needsBeepChannelMigration,
+        );
+      } catch (error, stackTrace) {
+        debugPrint(
+          'Prayer reminder window scheduling failed during startup: $error',
+        );
+        debugPrintStack(stackTrace: stackTrace);
+      }
+    }
+  }
+  if (needsBeepChannelMigration) {
+    if (shouldMarkBeepChannelMigrationV5Done(
+      needsBeepChannelMigration: needsBeepChannelMigration,
+      hasPrayerLocation: settings.hasLocation,
+      hasEnabledPrayerRelativeRules: prayerRelativeRules.isNotEmpty,
+      prayerWindowResult: prayerWindowResult,
+    )) {
+      await service.markBeepChannelMigrationV5Done();
+    } else {
+      debugPrint(
+        'Reminder beep channel v5 migration remains pending because the '
+        'prayer-relative seven-day window is incomplete. The migration will '
+        'retry on next startup.',
+      );
+    }
   }
 });
+
+bool shouldMarkBeepChannelMigrationV5Done({
+  required bool needsBeepChannelMigration,
+  required bool hasPrayerLocation,
+  required bool hasEnabledPrayerRelativeRules,
+  required PrayerWindowScheduleResult? prayerWindowResult,
+}) {
+  if (!needsBeepChannelMigration) return false;
+  if (!hasPrayerLocation || !hasEnabledPrayerRelativeRules) return true;
+  return prayerWindowResult?.isComplete ?? false;
+}
 
 Future<void> _repairDuplicateReminderRulesOnStartup(Ref ref) async {
   final repository = ref.read(reminderRepositoryProvider);
