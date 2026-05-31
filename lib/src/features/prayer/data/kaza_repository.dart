@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,11 +9,14 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../../smart/data/smart_event_types.dart';
+import '../../tracker/data/tracker_action_event_repository.dart';
 
 final kazaRepositoryProvider = Provider<KazaRepository>((ref) {
   return KazaRepository(
     database: ref.watch(appDatabaseProvider),
     idGenerator: ref.watch(idGeneratorProvider),
+    actionEventRepository: ref.watch(trackerActionEventRepositoryProvider),
   );
 });
 
@@ -68,11 +73,19 @@ class KazaRepository {
   KazaRepository({
     required AppDatabase database,
     required IdGenerator idGenerator,
+    TrackerActionEventRepository? actionEventRepository,
   }) : _database = database,
-       _idGenerator = idGenerator;
+       _idGenerator = idGenerator,
+       _actionEventRepository =
+           actionEventRepository ??
+           TrackerActionEventRepository(
+             database: database,
+             idGenerator: idGenerator,
+           );
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
+  final TrackerActionEventRepository _actionEventRepository;
 
   static const _prayerOrder = [
     PrayerName.fajr,
@@ -157,16 +170,35 @@ class KazaRepository {
   Future<void> setPendingCount({
     required String prayerName,
     required int count,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final clamped = count < 0 ? 0 : count;
+    final tracker = await (_database.select(
+      _database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
+    if (tracker == null || tracker.pendingCount == clamped) return;
+    final now = DateTime.now();
     await (_database.update(
       _database.kazaTrackers,
     )..where((t) => t.prayerName.equals(prayerName))).write(
       KazaTrackersCompanion(
         pendingCount: Value(clamped),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
-        updatedAt: Value(DateTime.now()),
+        updatedAt: Value(now),
       ),
+    );
+    await _recordKazaAction(
+      tracker: tracker,
+      prayerName: prayerName,
+      actionType: clamped > tracker.pendingCount
+          ? SmartActionType.incremented
+          : SmartActionType.decremented,
+      source: source,
+      actionAt: actionAt ?? now,
+      valueBefore: tracker.pendingCount,
+      valueAfter: clamped,
+      operation: 'pending_count_adjusted',
     );
   }
 
@@ -189,6 +221,8 @@ class KazaRepository {
   Future<void> incrementKaza({
     required String prayerName,
     required DateTime date,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -199,6 +233,10 @@ class KazaRepository {
                   l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
             ))
             .getSingleOrNull();
+    final tracker = await (_database.select(
+      _database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
+    final kazaLogId = existing?.id ?? _idGenerator.newId();
 
     await _database.transaction(() async {
       if (existing == null) {
@@ -206,7 +244,7 @@ class KazaRepository {
             .into(_database.kazaLogs)
             .insert(
               KazaLogsCompanion.insert(
-                id: _idGenerator.newId(),
+                id: kazaLogId,
                 prayerName: prayerName,
                 logDate: logDate,
                 count: const Value(1),
@@ -228,9 +266,6 @@ class KazaRepository {
         );
       }
 
-      final tracker = await (_database.select(
-        _database.kazaTrackers,
-      )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
       if (tracker != null && tracker.pendingCount > 0) {
         await (_database.update(
           _database.kazaTrackers,
@@ -244,11 +279,24 @@ class KazaRepository {
         );
       }
     });
+    await _recordKazaAction(
+      tracker: tracker,
+      prayerName: prayerName,
+      actionType: SmartActionType.completed,
+      source: source,
+      actionAt: actionAt ?? now,
+      valueBefore: existing?.count ?? 0,
+      valueAfter: (existing?.count ?? 0) + 1,
+      operation: 'kaza_completed',
+      kazaLogId: kazaLogId,
+    );
   }
 
   Future<void> decrementKaza({
     required String prayerName,
     required DateTime date,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -261,6 +309,9 @@ class KazaRepository {
             .getSingleOrNull();
 
     if (existing == null || existing.count <= 0) return;
+    final tracker = await (_database.select(
+      _database.kazaTrackers,
+    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
 
     await _database.transaction(() async {
       await (_database.update(
@@ -274,9 +325,6 @@ class KazaRepository {
         ),
       );
 
-      final tracker = await (_database.select(
-        _database.kazaTrackers,
-      )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
       if (tracker != null) {
         final newCompleted = tracker.completedCount > 0
             ? tracker.completedCount - 1
@@ -293,6 +341,45 @@ class KazaRepository {
         );
       }
     });
+    await _recordKazaAction(
+      tracker: tracker,
+      prayerName: prayerName,
+      actionType: SmartActionType.uncompleted,
+      source: source,
+      actionAt: actionAt ?? now,
+      valueBefore: existing.count,
+      valueAfter: existing.count - 1,
+      operation: 'kaza_completion_adjusted',
+      kazaLogId: existing.id,
+    );
+  }
+
+  Future<void> _recordKazaAction({
+    required KazaTracker? tracker,
+    required String prayerName,
+    required SmartActionType actionType,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required int valueBefore,
+    required int valueAfter,
+    required String operation,
+    String? kazaLogId,
+  }) {
+    return _actionEventRepository.recordAction(
+      itemType: SmartItemType.kaza,
+      itemId: tracker?.id,
+      actionType: actionType,
+      actionAt: actionAt,
+      relatedPrayer: prayerName,
+      valueDelta: (valueAfter - valueBefore).toDouble(),
+      valueBefore: valueBefore.toDouble(),
+      valueAfter: valueAfter.toDouble(),
+      source: source,
+      metadataJson: jsonEncode({
+        'operation': operation,
+        'kazaLogId': ?kazaLogId,
+      }),
+    );
   }
 
   int computeDaysEstimate({

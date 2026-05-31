@@ -12,6 +12,7 @@ import '../../prayer/data/prayer_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../prayer/data/prayer_time_service.dart';
 import '../../prayer/domain/prayer_window_resolver.dart';
+import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_repository.dart';
 import '../models/widget_action_event.dart';
 import 'amal_widget_snapshot_service.dart';
@@ -152,6 +153,8 @@ class WidgetActionSyncService {
               .updateSunnahBeforeStatus(
                 prayerLogId: log.id,
                 status: SunnahStatus.prayed,
+                source: SmartEventSource.widget,
+                actionAt: actionTime,
               );
         }
         break;
@@ -163,6 +166,8 @@ class WidgetActionSyncService {
               .updateSunnahAfterStatus(
                 prayerLogId: log.id,
                 status: SunnahStatus.prayed,
+                source: SmartEventSource.widget,
+                actionAt: actionTime,
               );
         }
         break;
@@ -183,12 +188,15 @@ class WidgetActionSyncService {
     if (trackerItemId == null || trackerItemId.isEmpty) return;
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    final actionAt = DateTime.parse(event.createdAtIso);
     await _ref
         .read(trackerRepositoryProvider)
         .setDailyAmalCompletion(
           trackerItemId: trackerItemId,
           date: date,
           isCompleted: true,
+          source: SmartEventSource.widget,
+          actionAt: actionAt,
         );
   }
 
@@ -199,12 +207,15 @@ class WidgetActionSyncService {
     if (trackerItemId == null || trackerItemId.isEmpty) return;
 
     final date = AppDateUtils.dateOnly(DateTime.parse(event.dateIso));
+    final actionAt = DateTime.parse(event.createdAtIso);
     await _ref
         .read(trackerRepositoryProvider)
         .addDhikrCount(
           trackerItemId: trackerItemId,
           date: date,
           amount: 1,
+          source: SmartEventSource.widget,
+          actionAt: actionAt,
         );
   }
 
@@ -221,6 +232,8 @@ class WidgetActionSyncService {
           .updateJumuahStatus(
             prayerLogId: log.id,
             status: JumuahStatus.prayedJumuah,
+            source: SmartEventSource.widget,
+            actionAt: actionTime,
           );
       return;
     }
@@ -247,6 +260,8 @@ class WidgetActionSyncService {
             fardStatus: FardStatus.kaza,
             punctualityStatus: PunctualityStatus.notApplicable,
             jamaatStatus: JamaatStatus.notApplicable,
+            source: SmartEventSource.widget,
+            actionAt: actionTime,
           );
     } else {
       final fardStatus = FardStatus.prayed;
@@ -264,6 +279,8 @@ class WidgetActionSyncService {
             fardStatus: fardStatus,
             punctualityStatus: punctualityStatus,
             jamaatStatus: jamaatStatus,
+            source: SmartEventSource.widget,
+            actionAt: actionTime,
           );
     }
   }

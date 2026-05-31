@@ -13,6 +13,8 @@ class TrackerLogSnapshot {
     this.itemDescription,
     this.categoryIconKey,
     this.categoryColorToken,
+    this.userId,
+    this.routineSlot,
   });
 
   final String? itemTitle;
@@ -21,6 +23,8 @@ class TrackerLogSnapshot {
   final String? categoryName;
   final String? categoryIconKey;
   final String? categoryColorToken;
+  final String? userId;
+  final String? routineSlot;
   final String? iconKey;
   final String? colorToken;
   final String? trackerType;
@@ -47,6 +51,8 @@ Future<TrackerLogSnapshot> loadTrackerLogSnapshot(
     categoryName: category?.name,
     categoryIconKey: category?.iconKey,
     categoryColorToken: category?.colorToken,
+    userId: item.userId,
+    routineSlot: item.routineSlot,
     iconKey: item.iconKey,
     colorToken: item.colorToken,
     trackerType: item.trackerType,

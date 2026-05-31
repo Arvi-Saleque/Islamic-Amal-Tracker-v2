@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/kaza_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
 void main() {
   late AppDatabase database;
@@ -214,6 +215,44 @@ void main() {
 
     expect(tracker.pendingCount, 5);
     expect(tracker.completedCount, 0);
+  });
+
+  test('records kaza backlog adjustment, completion, and undo once', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensureKazaTrackersExist();
+
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: 2,
+    );
+    await repository.setPendingCount(
+      prayerName: PrayerName.fajr.value,
+      count: 2,
+    );
+    await repository.incrementKaza(
+      prayerName: PrayerName.fajr.value,
+      date: date,
+    );
+    await repository.decrementKaza(
+      prayerName: PrayerName.fajr.value,
+      date: date,
+    );
+
+    final events = await database.select(database.trackerActionEvents).get();
+
+    expect(events.map((event) => event.actionType), [
+      SmartActionType.incremented.value,
+      SmartActionType.completed.value,
+      SmartActionType.uncompleted.value,
+    ]);
+    expect(
+      events.every((event) => event.itemType == SmartItemType.kaza.value),
+      isTrue,
+    );
+    expect(
+      events.every((event) => event.relatedPrayer == PrayerName.fajr.value),
+      isTrue,
+    );
   });
 
   test('computeDaysEstimate returns 0 when no pending', () {

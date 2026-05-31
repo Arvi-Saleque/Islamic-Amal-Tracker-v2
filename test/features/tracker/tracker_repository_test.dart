@@ -6,6 +6,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 void main() {
@@ -74,6 +75,44 @@ void main() {
     expect(logs, hasLength(1));
     expect(logs.single.isCompleted, isTrue);
     expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+  });
+
+  test('records amal completion once and preserves widget source', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Widget amal',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    final actionAt = DateTime(2026, 5, 16, 7, 30);
+
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: true,
+      source: SmartEventSource.widget,
+      actionAt: actionAt,
+    );
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: true,
+      source: SmartEventSource.widget,
+      actionAt: actionAt,
+    );
+
+    final events = await database.select(database.trackerActionEvents).get();
+
+    expect(events, hasLength(1));
+    expect(events.single.itemType, SmartItemType.amal.value);
+    expect(events.single.actionType, SmartActionType.completed.value);
+    expect(events.single.actionAt, actionAt);
+    expect(events.single.source, SmartEventSource.widget.value);
   });
 
   test('sets daily amal partial progress with snapshots', () async {
@@ -233,6 +272,49 @@ void main() {
     expect(logs.single.targetCount, 100);
   });
 
+  test('records dhikr count changes, target completion, and reset', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dhikr,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dhikr,
+      categoryId: category.id,
+      title: 'Tasbih',
+      trackerType: TrackerType.counter,
+      iconKey: 'repeat',
+      colorToken: 'dhikr',
+    );
+
+    await repository.addDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      amount: 2,
+      targetCount: 3,
+    );
+    await repository.addDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      amount: 1,
+      targetCount: 3,
+    );
+    await repository.setDhikrCount(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      completedCount: 0,
+      targetCount: 3,
+    );
+
+    final events = await database.select(database.trackerActionEvents).get();
+
+    expect(events.map((event) => event.actionType), [
+      SmartActionType.incremented.value,
+      SmartActionType.incremented.value,
+      SmartActionType.completed.value,
+      SmartActionType.reset.value,
+    ]);
+    expect(events.last.valueDelta, -3);
+  });
+
   test('sets reading progress and clamps negative completed value', () async {
     final category = (await repository.getCategories(
       TrackerSection.reading,
@@ -304,6 +386,51 @@ void main() {
       expect(logs.single.targetValueSnapshot, 4);
       expect(logs.single.snapshotTargetValue, 4);
       expect(logs.single.completedAt, isNotNull);
+    },
+  );
+
+  test(
+    'records reading progress and target completion without duplicates',
+    () async {
+      final category = (await repository.getCategories(
+        TrackerSection.reading,
+      )).first;
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.reading,
+        categoryId: category.id,
+        title: 'Read Quran',
+        trackerType: TrackerType.readingProgress,
+        targetValue: 2,
+        unit: ReadingUnit.pages.value,
+        iconKey: 'menu_book',
+        colorToken: 'dua',
+      );
+
+      await repository.setReadingProgress(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        readingType: ReadingType.quran,
+        completedValue: 2,
+        unit: ReadingUnit.pages,
+      );
+      await repository.setReadingProgress(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        readingType: ReadingType.quran,
+        completedValue: 2,
+        unit: ReadingUnit.pages,
+      );
+
+      final events = await database.select(database.trackerActionEvents).get();
+
+      expect(events.map((event) => event.actionType), [
+        SmartActionType.incremented.value,
+        SmartActionType.completed.value,
+      ]);
+      expect(
+        events.every((event) => event.itemType == SmartItemType.reading.value),
+        isTrue,
+      );
     },
   );
 

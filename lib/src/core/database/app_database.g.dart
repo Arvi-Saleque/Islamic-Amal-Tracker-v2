@@ -18591,6 +18591,5038 @@ class PrayerTimeCachesCompanion extends UpdateCompanion<PrayerTimeCache> {
   }
 }
 
+class $TrackerActionEventsTable extends TrackerActionEvents
+    with TableInfo<$TrackerActionEventsTable, TrackerActionEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrackerActionEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _itemTypeMeta = const VerificationMeta(
+    'itemType',
+  );
+  @override
+  late final GeneratedColumn<String> itemType = GeneratedColumn<String>(
+    'item_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actionTypeMeta = const VerificationMeta(
+    'actionType',
+  );
+  @override
+  late final GeneratedColumn<String> actionType = GeneratedColumn<String>(
+    'action_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionAtMeta = const VerificationMeta(
+    'actionAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actionAt = GeneratedColumn<DateTime>(
+    'action_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionDateMeta = const VerificationMeta(
+    'actionDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actionDate = GeneratedColumn<DateTime>(
+    'action_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relatedPrayerMeta = const VerificationMeta(
+    'relatedPrayer',
+  );
+  @override
+  late final GeneratedColumn<String> relatedPrayer = GeneratedColumn<String>(
+    'related_prayer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routineSlotMeta = const VerificationMeta(
+    'routineSlot',
+  );
+  @override
+  late final GeneratedColumn<String> routineSlot = GeneratedColumn<String>(
+    'routine_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valueDeltaMeta = const VerificationMeta(
+    'valueDelta',
+  );
+  @override
+  late final GeneratedColumn<double> valueDelta = GeneratedColumn<double>(
+    'value_delta',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valueBeforeMeta = const VerificationMeta(
+    'valueBefore',
+  );
+  @override
+  late final GeneratedColumn<double> valueBefore = GeneratedColumn<double>(
+    'value_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _valueAfterMeta = const VerificationMeta(
+    'valueAfter',
+  );
+  @override
+  late final GeneratedColumn<double> valueAfter = GeneratedColumn<double>(
+    'value_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    itemType,
+    itemId,
+    actionType,
+    actionAt,
+    actionDate,
+    relatedPrayer,
+    routineSlot,
+    source,
+    valueDelta,
+    valueBefore,
+    valueAfter,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tracker_action_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TrackerActionEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('item_type')) {
+      context.handle(
+        _itemTypeMeta,
+        itemType.isAcceptableOrUnknown(data['item_type']!, _itemTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemTypeMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    }
+    if (data.containsKey('action_type')) {
+      context.handle(
+        _actionTypeMeta,
+        actionType.isAcceptableOrUnknown(data['action_type']!, _actionTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionTypeMeta);
+    }
+    if (data.containsKey('action_at')) {
+      context.handle(
+        _actionAtMeta,
+        actionAt.isAcceptableOrUnknown(data['action_at']!, _actionAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionAtMeta);
+    }
+    if (data.containsKey('action_date')) {
+      context.handle(
+        _actionDateMeta,
+        actionDate.isAcceptableOrUnknown(data['action_date']!, _actionDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionDateMeta);
+    }
+    if (data.containsKey('related_prayer')) {
+      context.handle(
+        _relatedPrayerMeta,
+        relatedPrayer.isAcceptableOrUnknown(
+          data['related_prayer']!,
+          _relatedPrayerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('routine_slot')) {
+      context.handle(
+        _routineSlotMeta,
+        routineSlot.isAcceptableOrUnknown(
+          data['routine_slot']!,
+          _routineSlotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('value_delta')) {
+      context.handle(
+        _valueDeltaMeta,
+        valueDelta.isAcceptableOrUnknown(data['value_delta']!, _valueDeltaMeta),
+      );
+    }
+    if (data.containsKey('value_before')) {
+      context.handle(
+        _valueBeforeMeta,
+        valueBefore.isAcceptableOrUnknown(
+          data['value_before']!,
+          _valueBeforeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('value_after')) {
+      context.handle(
+        _valueAfterMeta,
+        valueAfter.isAcceptableOrUnknown(data['value_after']!, _valueAfterMeta),
+      );
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrackerActionEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrackerActionEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      itemType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_type'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      ),
+      actionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action_type'],
+      )!,
+      actionAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}action_at'],
+      )!,
+      actionDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}action_date'],
+      )!,
+      relatedPrayer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}related_prayer'],
+      ),
+      routineSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_slot'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
+      valueDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value_delta'],
+      ),
+      valueBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value_before'],
+      ),
+      valueAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value_after'],
+      ),
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TrackerActionEventsTable createAlias(String alias) {
+    return $TrackerActionEventsTable(attachedDatabase, alias);
+  }
+}
+
+class TrackerActionEvent extends DataClass
+    implements Insertable<TrackerActionEvent> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String itemType;
+  final String? itemId;
+  final String actionType;
+  final DateTime actionAt;
+  final DateTime actionDate;
+  final String? relatedPrayer;
+  final String? routineSlot;
+  final String? source;
+  final double? valueDelta;
+  final double? valueBefore;
+  final double? valueAfter;
+  final String? metadataJson;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const TrackerActionEvent({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.itemType,
+    this.itemId,
+    required this.actionType,
+    required this.actionAt,
+    required this.actionDate,
+    this.relatedPrayer,
+    this.routineSlot,
+    this.source,
+    this.valueDelta,
+    this.valueBefore,
+    this.valueAfter,
+    this.metadataJson,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['item_type'] = Variable<String>(itemType);
+    if (!nullToAbsent || itemId != null) {
+      map['item_id'] = Variable<String>(itemId);
+    }
+    map['action_type'] = Variable<String>(actionType);
+    map['action_at'] = Variable<DateTime>(actionAt);
+    map['action_date'] = Variable<DateTime>(actionDate);
+    if (!nullToAbsent || relatedPrayer != null) {
+      map['related_prayer'] = Variable<String>(relatedPrayer);
+    }
+    if (!nullToAbsent || routineSlot != null) {
+      map['routine_slot'] = Variable<String>(routineSlot);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    if (!nullToAbsent || valueDelta != null) {
+      map['value_delta'] = Variable<double>(valueDelta);
+    }
+    if (!nullToAbsent || valueBefore != null) {
+      map['value_before'] = Variable<double>(valueBefore);
+    }
+    if (!nullToAbsent || valueAfter != null) {
+      map['value_after'] = Variable<double>(valueAfter);
+    }
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  TrackerActionEventsCompanion toCompanion(bool nullToAbsent) {
+    return TrackerActionEventsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      itemType: Value(itemType),
+      itemId: itemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(itemId),
+      actionType: Value(actionType),
+      actionAt: Value(actionAt),
+      actionDate: Value(actionDate),
+      relatedPrayer: relatedPrayer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relatedPrayer),
+      routineSlot: routineSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routineSlot),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
+      valueDelta: valueDelta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valueDelta),
+      valueBefore: valueBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valueBefore),
+      valueAfter: valueAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(valueAfter),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TrackerActionEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrackerActionEvent(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      itemType: serializer.fromJson<String>(json['itemType']),
+      itemId: serializer.fromJson<String?>(json['itemId']),
+      actionType: serializer.fromJson<String>(json['actionType']),
+      actionAt: serializer.fromJson<DateTime>(json['actionAt']),
+      actionDate: serializer.fromJson<DateTime>(json['actionDate']),
+      relatedPrayer: serializer.fromJson<String?>(json['relatedPrayer']),
+      routineSlot: serializer.fromJson<String?>(json['routineSlot']),
+      source: serializer.fromJson<String?>(json['source']),
+      valueDelta: serializer.fromJson<double?>(json['valueDelta']),
+      valueBefore: serializer.fromJson<double?>(json['valueBefore']),
+      valueAfter: serializer.fromJson<double?>(json['valueAfter']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'itemType': serializer.toJson<String>(itemType),
+      'itemId': serializer.toJson<String?>(itemId),
+      'actionType': serializer.toJson<String>(actionType),
+      'actionAt': serializer.toJson<DateTime>(actionAt),
+      'actionDate': serializer.toJson<DateTime>(actionDate),
+      'relatedPrayer': serializer.toJson<String?>(relatedPrayer),
+      'routineSlot': serializer.toJson<String?>(routineSlot),
+      'source': serializer.toJson<String?>(source),
+      'valueDelta': serializer.toJson<double?>(valueDelta),
+      'valueBefore': serializer.toJson<double?>(valueBefore),
+      'valueAfter': serializer.toJson<double?>(valueAfter),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  TrackerActionEvent copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? itemType,
+    Value<String?> itemId = const Value.absent(),
+    String? actionType,
+    DateTime? actionAt,
+    DateTime? actionDate,
+    Value<String?> relatedPrayer = const Value.absent(),
+    Value<String?> routineSlot = const Value.absent(),
+    Value<String?> source = const Value.absent(),
+    Value<double?> valueDelta = const Value.absent(),
+    Value<double?> valueBefore = const Value.absent(),
+    Value<double?> valueAfter = const Value.absent(),
+    Value<String?> metadataJson = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => TrackerActionEvent(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    itemType: itemType ?? this.itemType,
+    itemId: itemId.present ? itemId.value : this.itemId,
+    actionType: actionType ?? this.actionType,
+    actionAt: actionAt ?? this.actionAt,
+    actionDate: actionDate ?? this.actionDate,
+    relatedPrayer: relatedPrayer.present
+        ? relatedPrayer.value
+        : this.relatedPrayer,
+    routineSlot: routineSlot.present ? routineSlot.value : this.routineSlot,
+    source: source.present ? source.value : this.source,
+    valueDelta: valueDelta.present ? valueDelta.value : this.valueDelta,
+    valueBefore: valueBefore.present ? valueBefore.value : this.valueBefore,
+    valueAfter: valueAfter.present ? valueAfter.value : this.valueAfter,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TrackerActionEvent copyWithCompanion(TrackerActionEventsCompanion data) {
+    return TrackerActionEvent(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      itemType: data.itemType.present ? data.itemType.value : this.itemType,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      actionType: data.actionType.present
+          ? data.actionType.value
+          : this.actionType,
+      actionAt: data.actionAt.present ? data.actionAt.value : this.actionAt,
+      actionDate: data.actionDate.present
+          ? data.actionDate.value
+          : this.actionDate,
+      relatedPrayer: data.relatedPrayer.present
+          ? data.relatedPrayer.value
+          : this.relatedPrayer,
+      routineSlot: data.routineSlot.present
+          ? data.routineSlot.value
+          : this.routineSlot,
+      source: data.source.present ? data.source.value : this.source,
+      valueDelta: data.valueDelta.present
+          ? data.valueDelta.value
+          : this.valueDelta,
+      valueBefore: data.valueBefore.present
+          ? data.valueBefore.value
+          : this.valueBefore,
+      valueAfter: data.valueAfter.present
+          ? data.valueAfter.value
+          : this.valueAfter,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerActionEvent(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('actionType: $actionType, ')
+          ..write('actionAt: $actionAt, ')
+          ..write('actionDate: $actionDate, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('source: $source, ')
+          ..write('valueDelta: $valueDelta, ')
+          ..write('valueBefore: $valueBefore, ')
+          ..write('valueAfter: $valueAfter, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    remoteId,
+    userId,
+    itemType,
+    itemId,
+    actionType,
+    actionAt,
+    actionDate,
+    relatedPrayer,
+    routineSlot,
+    source,
+    valueDelta,
+    valueBefore,
+    valueAfter,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrackerActionEvent &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.itemType == this.itemType &&
+          other.itemId == this.itemId &&
+          other.actionType == this.actionType &&
+          other.actionAt == this.actionAt &&
+          other.actionDate == this.actionDate &&
+          other.relatedPrayer == this.relatedPrayer &&
+          other.routineSlot == this.routineSlot &&
+          other.source == this.source &&
+          other.valueDelta == this.valueDelta &&
+          other.valueBefore == this.valueBefore &&
+          other.valueAfter == this.valueAfter &&
+          other.metadataJson == this.metadataJson &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> itemType;
+  final Value<String?> itemId;
+  final Value<String> actionType;
+  final Value<DateTime> actionAt;
+  final Value<DateTime> actionDate;
+  final Value<String?> relatedPrayer;
+  final Value<String?> routineSlot;
+  final Value<String?> source;
+  final Value<double?> valueDelta;
+  final Value<double?> valueBefore;
+  final Value<double?> valueAfter;
+  final Value<String?> metadataJson;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const TrackerActionEventsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.itemType = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.actionType = const Value.absent(),
+    this.actionAt = const Value.absent(),
+    this.actionDate = const Value.absent(),
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.source = const Value.absent(),
+    this.valueDelta = const Value.absent(),
+    this.valueBefore = const Value.absent(),
+    this.valueAfter = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrackerActionEventsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String itemType,
+    this.itemId = const Value.absent(),
+    required String actionType,
+    required DateTime actionAt,
+    required DateTime actionDate,
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.source = const Value.absent(),
+    this.valueDelta = const Value.absent(),
+    this.valueBefore = const Value.absent(),
+    this.valueAfter = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       itemType = Value(itemType),
+       actionType = Value(actionType),
+       actionAt = Value(actionAt),
+       actionDate = Value(actionDate),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TrackerActionEvent> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? itemType,
+    Expression<String>? itemId,
+    Expression<String>? actionType,
+    Expression<DateTime>? actionAt,
+    Expression<DateTime>? actionDate,
+    Expression<String>? relatedPrayer,
+    Expression<String>? routineSlot,
+    Expression<String>? source,
+    Expression<double>? valueDelta,
+    Expression<double>? valueBefore,
+    Expression<double>? valueAfter,
+    Expression<String>? metadataJson,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (itemType != null) 'item_type': itemType,
+      if (itemId != null) 'item_id': itemId,
+      if (actionType != null) 'action_type': actionType,
+      if (actionAt != null) 'action_at': actionAt,
+      if (actionDate != null) 'action_date': actionDate,
+      if (relatedPrayer != null) 'related_prayer': relatedPrayer,
+      if (routineSlot != null) 'routine_slot': routineSlot,
+      if (source != null) 'source': source,
+      if (valueDelta != null) 'value_delta': valueDelta,
+      if (valueBefore != null) 'value_before': valueBefore,
+      if (valueAfter != null) 'value_after': valueAfter,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrackerActionEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? itemType,
+    Value<String?>? itemId,
+    Value<String>? actionType,
+    Value<DateTime>? actionAt,
+    Value<DateTime>? actionDate,
+    Value<String?>? relatedPrayer,
+    Value<String?>? routineSlot,
+    Value<String?>? source,
+    Value<double?>? valueDelta,
+    Value<double?>? valueBefore,
+    Value<double?>? valueAfter,
+    Value<String?>? metadataJson,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TrackerActionEventsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      itemType: itemType ?? this.itemType,
+      itemId: itemId ?? this.itemId,
+      actionType: actionType ?? this.actionType,
+      actionAt: actionAt ?? this.actionAt,
+      actionDate: actionDate ?? this.actionDate,
+      relatedPrayer: relatedPrayer ?? this.relatedPrayer,
+      routineSlot: routineSlot ?? this.routineSlot,
+      source: source ?? this.source,
+      valueDelta: valueDelta ?? this.valueDelta,
+      valueBefore: valueBefore ?? this.valueBefore,
+      valueAfter: valueAfter ?? this.valueAfter,
+      metadataJson: metadataJson ?? this.metadataJson,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (itemType.present) {
+      map['item_type'] = Variable<String>(itemType.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (actionType.present) {
+      map['action_type'] = Variable<String>(actionType.value);
+    }
+    if (actionAt.present) {
+      map['action_at'] = Variable<DateTime>(actionAt.value);
+    }
+    if (actionDate.present) {
+      map['action_date'] = Variable<DateTime>(actionDate.value);
+    }
+    if (relatedPrayer.present) {
+      map['related_prayer'] = Variable<String>(relatedPrayer.value);
+    }
+    if (routineSlot.present) {
+      map['routine_slot'] = Variable<String>(routineSlot.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (valueDelta.present) {
+      map['value_delta'] = Variable<double>(valueDelta.value);
+    }
+    if (valueBefore.present) {
+      map['value_before'] = Variable<double>(valueBefore.value);
+    }
+    if (valueAfter.present) {
+      map['value_after'] = Variable<double>(valueAfter.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrackerActionEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('itemType: $itemType, ')
+          ..write('itemId: $itemId, ')
+          ..write('actionType: $actionType, ')
+          ..write('actionAt: $actionAt, ')
+          ..write('actionDate: $actionDate, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('source: $source, ')
+          ..write('valueDelta: $valueDelta, ')
+          ..write('valueBefore: $valueBefore, ')
+          ..write('valueAfter: $valueAfter, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HomeRecommendationEventsTable extends HomeRecommendationEvents
+    with TableInfo<$HomeRecommendationEventsTable, HomeRecommendationEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HomeRecommendationEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shownAtMeta = const VerificationMeta(
+    'shownAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shownAt = GeneratedColumn<DateTime>(
+    'shown_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shownDateMeta = const VerificationMeta(
+    'shownDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shownDate = GeneratedColumn<DateTime>(
+    'shown_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recommendationTypeMeta =
+      const VerificationMeta('recommendationType');
+  @override
+  late final GeneratedColumn<String> recommendationType =
+      GeneratedColumn<String>(
+        'recommendation_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetTitleSnapshotMeta =
+      const VerificationMeta('targetTitleSnapshot');
+  @override
+  late final GeneratedColumn<String> targetTitleSnapshot =
+      GeneratedColumn<String>(
+        'target_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _reasonCodeMeta = const VerificationMeta(
+    'reasonCode',
+  );
+  @override
+  late final GeneratedColumn<String> reasonCode = GeneratedColumn<String>(
+    'reason_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<double> score = GeneratedColumn<double>(
+    'score',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priorityRankMeta = const VerificationMeta(
+    'priorityRank',
+  );
+  @override
+  late final GeneratedColumn<int> priorityRank = GeneratedColumn<int>(
+    'priority_rank',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tappedAtMeta = const VerificationMeta(
+    'tappedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> tappedAt = GeneratedColumn<DateTime>(
+    'tapped_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dismissedAtMeta = const VerificationMeta(
+    'dismissedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dismissedAt = GeneratedColumn<DateTime>(
+    'dismissed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAfterAtMeta = const VerificationMeta(
+    'completedAfterAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAfterAt =
+      GeneratedColumn<DateTime>(
+        'completed_after_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _completedWithinMinutesMeta =
+      const VerificationMeta('completedWithinMinutes');
+  @override
+  late final GeneratedColumn<int> completedWithinMinutes = GeneratedColumn<int>(
+    'completed_within_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _destinationMeta = const VerificationMeta(
+    'destination',
+  );
+  @override
+  late final GeneratedColumn<String> destination = GeneratedColumn<String>(
+    'destination',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceVersionMeta = const VerificationMeta(
+    'sourceVersion',
+  );
+  @override
+  late final GeneratedColumn<String> sourceVersion = GeneratedColumn<String>(
+    'source_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    shownAt,
+    shownDate,
+    recommendationType,
+    targetType,
+    targetId,
+    targetTitleSnapshot,
+    reasonCode,
+    score,
+    priorityRank,
+    tappedAt,
+    dismissedAt,
+    completedAfterAt,
+    completedWithinMinutes,
+    destination,
+    sourceVersion,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'home_recommendation_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HomeRecommendationEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('shown_at')) {
+      context.handle(
+        _shownAtMeta,
+        shownAt.isAcceptableOrUnknown(data['shown_at']!, _shownAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shownAtMeta);
+    }
+    if (data.containsKey('shown_date')) {
+      context.handle(
+        _shownDateMeta,
+        shownDate.isAcceptableOrUnknown(data['shown_date']!, _shownDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shownDateMeta);
+    }
+    if (data.containsKey('recommendation_type')) {
+      context.handle(
+        _recommendationTypeMeta,
+        recommendationType.isAcceptableOrUnknown(
+          data['recommendation_type']!,
+          _recommendationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recommendationTypeMeta);
+    }
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    }
+    if (data.containsKey('target_title_snapshot')) {
+      context.handle(
+        _targetTitleSnapshotMeta,
+        targetTitleSnapshot.isAcceptableOrUnknown(
+          data['target_title_snapshot']!,
+          _targetTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reason_code')) {
+      context.handle(
+        _reasonCodeMeta,
+        reasonCode.isAcceptableOrUnknown(data['reason_code']!, _reasonCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonCodeMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    }
+    if (data.containsKey('priority_rank')) {
+      context.handle(
+        _priorityRankMeta,
+        priorityRank.isAcceptableOrUnknown(
+          data['priority_rank']!,
+          _priorityRankMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tapped_at')) {
+      context.handle(
+        _tappedAtMeta,
+        tappedAt.isAcceptableOrUnknown(data['tapped_at']!, _tappedAtMeta),
+      );
+    }
+    if (data.containsKey('dismissed_at')) {
+      context.handle(
+        _dismissedAtMeta,
+        dismissedAt.isAcceptableOrUnknown(
+          data['dismissed_at']!,
+          _dismissedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_after_at')) {
+      context.handle(
+        _completedAfterAtMeta,
+        completedAfterAt.isAcceptableOrUnknown(
+          data['completed_after_at']!,
+          _completedAfterAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_within_minutes')) {
+      context.handle(
+        _completedWithinMinutesMeta,
+        completedWithinMinutes.isAcceptableOrUnknown(
+          data['completed_within_minutes']!,
+          _completedWithinMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('destination')) {
+      context.handle(
+        _destinationMeta,
+        destination.isAcceptableOrUnknown(
+          data['destination']!,
+          _destinationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_version')) {
+      context.handle(
+        _sourceVersionMeta,
+        sourceVersion.isAcceptableOrUnknown(
+          data['source_version']!,
+          _sourceVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HomeRecommendationEvent map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HomeRecommendationEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      shownAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shown_at'],
+      )!,
+      shownDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shown_date'],
+      )!,
+      recommendationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recommendation_type'],
+      )!,
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      ),
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      ),
+      targetTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_title_snapshot'],
+      ),
+      reasonCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason_code'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}score'],
+      ),
+      priorityRank: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority_rank'],
+      ),
+      tappedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tapped_at'],
+      ),
+      dismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dismissed_at'],
+      ),
+      completedAfterAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_after_at'],
+      ),
+      completedWithinMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_within_minutes'],
+      ),
+      destination: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destination'],
+      ),
+      sourceVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_version'],
+      ),
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $HomeRecommendationEventsTable createAlias(String alias) {
+    return $HomeRecommendationEventsTable(attachedDatabase, alias);
+  }
+}
+
+class HomeRecommendationEvent extends DataClass
+    implements Insertable<HomeRecommendationEvent> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final DateTime shownAt;
+  final DateTime shownDate;
+  final String recommendationType;
+  final String? targetType;
+  final String? targetId;
+  final String? targetTitleSnapshot;
+  final String reasonCode;
+  final double? score;
+  final int? priorityRank;
+  final DateTime? tappedAt;
+  final DateTime? dismissedAt;
+  final DateTime? completedAfterAt;
+  final int? completedWithinMinutes;
+  final String? destination;
+  final String? sourceVersion;
+  final String? metadataJson;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const HomeRecommendationEvent({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.shownAt,
+    required this.shownDate,
+    required this.recommendationType,
+    this.targetType,
+    this.targetId,
+    this.targetTitleSnapshot,
+    required this.reasonCode,
+    this.score,
+    this.priorityRank,
+    this.tappedAt,
+    this.dismissedAt,
+    this.completedAfterAt,
+    this.completedWithinMinutes,
+    this.destination,
+    this.sourceVersion,
+    this.metadataJson,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['shown_at'] = Variable<DateTime>(shownAt);
+    map['shown_date'] = Variable<DateTime>(shownDate);
+    map['recommendation_type'] = Variable<String>(recommendationType);
+    if (!nullToAbsent || targetType != null) {
+      map['target_type'] = Variable<String>(targetType);
+    }
+    if (!nullToAbsent || targetId != null) {
+      map['target_id'] = Variable<String>(targetId);
+    }
+    if (!nullToAbsent || targetTitleSnapshot != null) {
+      map['target_title_snapshot'] = Variable<String>(targetTitleSnapshot);
+    }
+    map['reason_code'] = Variable<String>(reasonCode);
+    if (!nullToAbsent || score != null) {
+      map['score'] = Variable<double>(score);
+    }
+    if (!nullToAbsent || priorityRank != null) {
+      map['priority_rank'] = Variable<int>(priorityRank);
+    }
+    if (!nullToAbsent || tappedAt != null) {
+      map['tapped_at'] = Variable<DateTime>(tappedAt);
+    }
+    if (!nullToAbsent || dismissedAt != null) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt);
+    }
+    if (!nullToAbsent || completedAfterAt != null) {
+      map['completed_after_at'] = Variable<DateTime>(completedAfterAt);
+    }
+    if (!nullToAbsent || completedWithinMinutes != null) {
+      map['completed_within_minutes'] = Variable<int>(completedWithinMinutes);
+    }
+    if (!nullToAbsent || destination != null) {
+      map['destination'] = Variable<String>(destination);
+    }
+    if (!nullToAbsent || sourceVersion != null) {
+      map['source_version'] = Variable<String>(sourceVersion);
+    }
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  HomeRecommendationEventsCompanion toCompanion(bool nullToAbsent) {
+    return HomeRecommendationEventsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      shownAt: Value(shownAt),
+      shownDate: Value(shownDate),
+      recommendationType: Value(recommendationType),
+      targetType: targetType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetType),
+      targetId: targetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetId),
+      targetTitleSnapshot: targetTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetTitleSnapshot),
+      reasonCode: Value(reasonCode),
+      score: score == null && nullToAbsent
+          ? const Value.absent()
+          : Value(score),
+      priorityRank: priorityRank == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priorityRank),
+      tappedAt: tappedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tappedAt),
+      dismissedAt: dismissedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dismissedAt),
+      completedAfterAt: completedAfterAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAfterAt),
+      completedWithinMinutes: completedWithinMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedWithinMinutes),
+      destination: destination == null && nullToAbsent
+          ? const Value.absent()
+          : Value(destination),
+      sourceVersion: sourceVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceVersion),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory HomeRecommendationEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HomeRecommendationEvent(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      shownAt: serializer.fromJson<DateTime>(json['shownAt']),
+      shownDate: serializer.fromJson<DateTime>(json['shownDate']),
+      recommendationType: serializer.fromJson<String>(
+        json['recommendationType'],
+      ),
+      targetType: serializer.fromJson<String?>(json['targetType']),
+      targetId: serializer.fromJson<String?>(json['targetId']),
+      targetTitleSnapshot: serializer.fromJson<String?>(
+        json['targetTitleSnapshot'],
+      ),
+      reasonCode: serializer.fromJson<String>(json['reasonCode']),
+      score: serializer.fromJson<double?>(json['score']),
+      priorityRank: serializer.fromJson<int?>(json['priorityRank']),
+      tappedAt: serializer.fromJson<DateTime?>(json['tappedAt']),
+      dismissedAt: serializer.fromJson<DateTime?>(json['dismissedAt']),
+      completedAfterAt: serializer.fromJson<DateTime?>(
+        json['completedAfterAt'],
+      ),
+      completedWithinMinutes: serializer.fromJson<int?>(
+        json['completedWithinMinutes'],
+      ),
+      destination: serializer.fromJson<String?>(json['destination']),
+      sourceVersion: serializer.fromJson<String?>(json['sourceVersion']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'shownAt': serializer.toJson<DateTime>(shownAt),
+      'shownDate': serializer.toJson<DateTime>(shownDate),
+      'recommendationType': serializer.toJson<String>(recommendationType),
+      'targetType': serializer.toJson<String?>(targetType),
+      'targetId': serializer.toJson<String?>(targetId),
+      'targetTitleSnapshot': serializer.toJson<String?>(targetTitleSnapshot),
+      'reasonCode': serializer.toJson<String>(reasonCode),
+      'score': serializer.toJson<double?>(score),
+      'priorityRank': serializer.toJson<int?>(priorityRank),
+      'tappedAt': serializer.toJson<DateTime?>(tappedAt),
+      'dismissedAt': serializer.toJson<DateTime?>(dismissedAt),
+      'completedAfterAt': serializer.toJson<DateTime?>(completedAfterAt),
+      'completedWithinMinutes': serializer.toJson<int?>(completedWithinMinutes),
+      'destination': serializer.toJson<String?>(destination),
+      'sourceVersion': serializer.toJson<String?>(sourceVersion),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  HomeRecommendationEvent copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    DateTime? shownAt,
+    DateTime? shownDate,
+    String? recommendationType,
+    Value<String?> targetType = const Value.absent(),
+    Value<String?> targetId = const Value.absent(),
+    Value<String?> targetTitleSnapshot = const Value.absent(),
+    String? reasonCode,
+    Value<double?> score = const Value.absent(),
+    Value<int?> priorityRank = const Value.absent(),
+    Value<DateTime?> tappedAt = const Value.absent(),
+    Value<DateTime?> dismissedAt = const Value.absent(),
+    Value<DateTime?> completedAfterAt = const Value.absent(),
+    Value<int?> completedWithinMinutes = const Value.absent(),
+    Value<String?> destination = const Value.absent(),
+    Value<String?> sourceVersion = const Value.absent(),
+    Value<String?> metadataJson = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => HomeRecommendationEvent(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    shownAt: shownAt ?? this.shownAt,
+    shownDate: shownDate ?? this.shownDate,
+    recommendationType: recommendationType ?? this.recommendationType,
+    targetType: targetType.present ? targetType.value : this.targetType,
+    targetId: targetId.present ? targetId.value : this.targetId,
+    targetTitleSnapshot: targetTitleSnapshot.present
+        ? targetTitleSnapshot.value
+        : this.targetTitleSnapshot,
+    reasonCode: reasonCode ?? this.reasonCode,
+    score: score.present ? score.value : this.score,
+    priorityRank: priorityRank.present ? priorityRank.value : this.priorityRank,
+    tappedAt: tappedAt.present ? tappedAt.value : this.tappedAt,
+    dismissedAt: dismissedAt.present ? dismissedAt.value : this.dismissedAt,
+    completedAfterAt: completedAfterAt.present
+        ? completedAfterAt.value
+        : this.completedAfterAt,
+    completedWithinMinutes: completedWithinMinutes.present
+        ? completedWithinMinutes.value
+        : this.completedWithinMinutes,
+    destination: destination.present ? destination.value : this.destination,
+    sourceVersion: sourceVersion.present
+        ? sourceVersion.value
+        : this.sourceVersion,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  HomeRecommendationEvent copyWithCompanion(
+    HomeRecommendationEventsCompanion data,
+  ) {
+    return HomeRecommendationEvent(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      shownAt: data.shownAt.present ? data.shownAt.value : this.shownAt,
+      shownDate: data.shownDate.present ? data.shownDate.value : this.shownDate,
+      recommendationType: data.recommendationType.present
+          ? data.recommendationType.value
+          : this.recommendationType,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      targetTitleSnapshot: data.targetTitleSnapshot.present
+          ? data.targetTitleSnapshot.value
+          : this.targetTitleSnapshot,
+      reasonCode: data.reasonCode.present
+          ? data.reasonCode.value
+          : this.reasonCode,
+      score: data.score.present ? data.score.value : this.score,
+      priorityRank: data.priorityRank.present
+          ? data.priorityRank.value
+          : this.priorityRank,
+      tappedAt: data.tappedAt.present ? data.tappedAt.value : this.tappedAt,
+      dismissedAt: data.dismissedAt.present
+          ? data.dismissedAt.value
+          : this.dismissedAt,
+      completedAfterAt: data.completedAfterAt.present
+          ? data.completedAfterAt.value
+          : this.completedAfterAt,
+      completedWithinMinutes: data.completedWithinMinutes.present
+          ? data.completedWithinMinutes.value
+          : this.completedWithinMinutes,
+      destination: data.destination.present
+          ? data.destination.value
+          : this.destination,
+      sourceVersion: data.sourceVersion.present
+          ? data.sourceVersion.value
+          : this.sourceVersion,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HomeRecommendationEvent(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('shownDate: $shownDate, ')
+          ..write('recommendationType: $recommendationType, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetTitleSnapshot: $targetTitleSnapshot, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('score: $score, ')
+          ..write('priorityRank: $priorityRank, ')
+          ..write('tappedAt: $tappedAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('completedAfterAt: $completedAfterAt, ')
+          ..write('completedWithinMinutes: $completedWithinMinutes, ')
+          ..write('destination: $destination, ')
+          ..write('sourceVersion: $sourceVersion, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    remoteId,
+    userId,
+    shownAt,
+    shownDate,
+    recommendationType,
+    targetType,
+    targetId,
+    targetTitleSnapshot,
+    reasonCode,
+    score,
+    priorityRank,
+    tappedAt,
+    dismissedAt,
+    completedAfterAt,
+    completedWithinMinutes,
+    destination,
+    sourceVersion,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HomeRecommendationEvent &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.shownAt == this.shownAt &&
+          other.shownDate == this.shownDate &&
+          other.recommendationType == this.recommendationType &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
+          other.targetTitleSnapshot == this.targetTitleSnapshot &&
+          other.reasonCode == this.reasonCode &&
+          other.score == this.score &&
+          other.priorityRank == this.priorityRank &&
+          other.tappedAt == this.tappedAt &&
+          other.dismissedAt == this.dismissedAt &&
+          other.completedAfterAt == this.completedAfterAt &&
+          other.completedWithinMinutes == this.completedWithinMinutes &&
+          other.destination == this.destination &&
+          other.sourceVersion == this.sourceVersion &&
+          other.metadataJson == this.metadataJson &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class HomeRecommendationEventsCompanion
+    extends UpdateCompanion<HomeRecommendationEvent> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<DateTime> shownAt;
+  final Value<DateTime> shownDate;
+  final Value<String> recommendationType;
+  final Value<String?> targetType;
+  final Value<String?> targetId;
+  final Value<String?> targetTitleSnapshot;
+  final Value<String> reasonCode;
+  final Value<double?> score;
+  final Value<int?> priorityRank;
+  final Value<DateTime?> tappedAt;
+  final Value<DateTime?> dismissedAt;
+  final Value<DateTime?> completedAfterAt;
+  final Value<int?> completedWithinMinutes;
+  final Value<String?> destination;
+  final Value<String?> sourceVersion;
+  final Value<String?> metadataJson;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const HomeRecommendationEventsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.shownAt = const Value.absent(),
+    this.shownDate = const Value.absent(),
+    this.recommendationType = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetTitleSnapshot = const Value.absent(),
+    this.reasonCode = const Value.absent(),
+    this.score = const Value.absent(),
+    this.priorityRank = const Value.absent(),
+    this.tappedAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.completedAfterAt = const Value.absent(),
+    this.completedWithinMinutes = const Value.absent(),
+    this.destination = const Value.absent(),
+    this.sourceVersion = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HomeRecommendationEventsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required DateTime shownAt,
+    required DateTime shownDate,
+    required String recommendationType,
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetTitleSnapshot = const Value.absent(),
+    required String reasonCode,
+    this.score = const Value.absent(),
+    this.priorityRank = const Value.absent(),
+    this.tappedAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.completedAfterAt = const Value.absent(),
+    this.completedWithinMinutes = const Value.absent(),
+    this.destination = const Value.absent(),
+    this.sourceVersion = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       shownAt = Value(shownAt),
+       shownDate = Value(shownDate),
+       recommendationType = Value(recommendationType),
+       reasonCode = Value(reasonCode),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<HomeRecommendationEvent> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<DateTime>? shownAt,
+    Expression<DateTime>? shownDate,
+    Expression<String>? recommendationType,
+    Expression<String>? targetType,
+    Expression<String>? targetId,
+    Expression<String>? targetTitleSnapshot,
+    Expression<String>? reasonCode,
+    Expression<double>? score,
+    Expression<int>? priorityRank,
+    Expression<DateTime>? tappedAt,
+    Expression<DateTime>? dismissedAt,
+    Expression<DateTime>? completedAfterAt,
+    Expression<int>? completedWithinMinutes,
+    Expression<String>? destination,
+    Expression<String>? sourceVersion,
+    Expression<String>? metadataJson,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (shownAt != null) 'shown_at': shownAt,
+      if (shownDate != null) 'shown_date': shownDate,
+      if (recommendationType != null) 'recommendation_type': recommendationType,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
+      if (targetTitleSnapshot != null)
+        'target_title_snapshot': targetTitleSnapshot,
+      if (reasonCode != null) 'reason_code': reasonCode,
+      if (score != null) 'score': score,
+      if (priorityRank != null) 'priority_rank': priorityRank,
+      if (tappedAt != null) 'tapped_at': tappedAt,
+      if (dismissedAt != null) 'dismissed_at': dismissedAt,
+      if (completedAfterAt != null) 'completed_after_at': completedAfterAt,
+      if (completedWithinMinutes != null)
+        'completed_within_minutes': completedWithinMinutes,
+      if (destination != null) 'destination': destination,
+      if (sourceVersion != null) 'source_version': sourceVersion,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HomeRecommendationEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<DateTime>? shownAt,
+    Value<DateTime>? shownDate,
+    Value<String>? recommendationType,
+    Value<String?>? targetType,
+    Value<String?>? targetId,
+    Value<String?>? targetTitleSnapshot,
+    Value<String>? reasonCode,
+    Value<double?>? score,
+    Value<int?>? priorityRank,
+    Value<DateTime?>? tappedAt,
+    Value<DateTime?>? dismissedAt,
+    Value<DateTime?>? completedAfterAt,
+    Value<int?>? completedWithinMinutes,
+    Value<String?>? destination,
+    Value<String?>? sourceVersion,
+    Value<String?>? metadataJson,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return HomeRecommendationEventsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      shownAt: shownAt ?? this.shownAt,
+      shownDate: shownDate ?? this.shownDate,
+      recommendationType: recommendationType ?? this.recommendationType,
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
+      targetTitleSnapshot: targetTitleSnapshot ?? this.targetTitleSnapshot,
+      reasonCode: reasonCode ?? this.reasonCode,
+      score: score ?? this.score,
+      priorityRank: priorityRank ?? this.priorityRank,
+      tappedAt: tappedAt ?? this.tappedAt,
+      dismissedAt: dismissedAt ?? this.dismissedAt,
+      completedAfterAt: completedAfterAt ?? this.completedAfterAt,
+      completedWithinMinutes:
+          completedWithinMinutes ?? this.completedWithinMinutes,
+      destination: destination ?? this.destination,
+      sourceVersion: sourceVersion ?? this.sourceVersion,
+      metadataJson: metadataJson ?? this.metadataJson,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (shownAt.present) {
+      map['shown_at'] = Variable<DateTime>(shownAt.value);
+    }
+    if (shownDate.present) {
+      map['shown_date'] = Variable<DateTime>(shownDate.value);
+    }
+    if (recommendationType.present) {
+      map['recommendation_type'] = Variable<String>(recommendationType.value);
+    }
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (targetTitleSnapshot.present) {
+      map['target_title_snapshot'] = Variable<String>(
+        targetTitleSnapshot.value,
+      );
+    }
+    if (reasonCode.present) {
+      map['reason_code'] = Variable<String>(reasonCode.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<double>(score.value);
+    }
+    if (priorityRank.present) {
+      map['priority_rank'] = Variable<int>(priorityRank.value);
+    }
+    if (tappedAt.present) {
+      map['tapped_at'] = Variable<DateTime>(tappedAt.value);
+    }
+    if (dismissedAt.present) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt.value);
+    }
+    if (completedAfterAt.present) {
+      map['completed_after_at'] = Variable<DateTime>(completedAfterAt.value);
+    }
+    if (completedWithinMinutes.present) {
+      map['completed_within_minutes'] = Variable<int>(
+        completedWithinMinutes.value,
+      );
+    }
+    if (destination.present) {
+      map['destination'] = Variable<String>(destination.value);
+    }
+    if (sourceVersion.present) {
+      map['source_version'] = Variable<String>(sourceVersion.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HomeRecommendationEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('shownDate: $shownDate, ')
+          ..write('recommendationType: $recommendationType, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetTitleSnapshot: $targetTitleSnapshot, ')
+          ..write('reasonCode: $reasonCode, ')
+          ..write('score: $score, ')
+          ..write('priorityRank: $priorityRank, ')
+          ..write('tappedAt: $tappedAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('completedAfterAt: $completedAfterAt, ')
+          ..write('completedWithinMinutes: $completedWithinMinutes, ')
+          ..write('destination: $destination, ')
+          ..write('sourceVersion: $sourceVersion, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HabitInsightCacheTable extends HabitInsightCache
+    with TableInfo<$HabitInsightCacheTable, HabitInsightCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitInsightCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _insightTypeMeta = const VerificationMeta(
+    'insightType',
+  );
+  @override
+  late final GeneratedColumn<String> insightType = GeneratedColumn<String>(
+    'insight_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetTitleSnapshotMeta =
+      const VerificationMeta('targetTitleSnapshot');
+  @override
+  late final GeneratedColumn<String> targetTitleSnapshot =
+      GeneratedColumn<String>(
+        'target_title_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _calculatedForDateMeta = const VerificationMeta(
+    'calculatedForDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> calculatedForDate =
+      GeneratedColumn<DateTime>(
+        'calculated_for_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _windowMeta = const VerificationMeta('window');
+  @override
+  late final GeneratedColumn<String> window = GeneratedColumn<String>(
+    'window',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _relatedPrayerMeta = const VerificationMeta(
+    'relatedPrayer',
+  );
+  @override
+  late final GeneratedColumn<String> relatedPrayer = GeneratedColumn<String>(
+    'related_prayer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routineSlotMeta = const VerificationMeta(
+    'routineSlot',
+  );
+  @override
+  late final GeneratedColumn<String> routineSlot = GeneratedColumn<String>(
+    'routine_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confidenceMeta = const VerificationMeta(
+    'confidence',
+  );
+  @override
+  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
+    'confidence',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<double> score = GeneratedColumn<double>(
+    'score',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countValueMeta = const VerificationMeta(
+    'countValue',
+  );
+  @override
+  late final GeneratedColumn<int> countValue = GeneratedColumn<int>(
+    'count_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rateValueMeta = const VerificationMeta(
+    'rateValue',
+  );
+  @override
+  late final GeneratedColumn<double> rateValue = GeneratedColumn<double>(
+    'rate_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastOccurredAtMeta = const VerificationMeta(
+    'lastOccurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastOccurredAt =
+      GeneratedColumn<DateTime>(
+        'last_occurred_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiresAt = GeneratedColumn<DateTime>(
+    'expires_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    insightType,
+    targetType,
+    targetId,
+    targetTitleSnapshot,
+    calculatedForDate,
+    window,
+    relatedPrayer,
+    routineSlot,
+    confidence,
+    score,
+    countValue,
+    rateValue,
+    lastOccurredAt,
+    metadataJson,
+    expiresAt,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habit_insight_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HabitInsightCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('insight_type')) {
+      context.handle(
+        _insightTypeMeta,
+        insightType.isAcceptableOrUnknown(
+          data['insight_type']!,
+          _insightTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_insightTypeMeta);
+    }
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    }
+    if (data.containsKey('target_title_snapshot')) {
+      context.handle(
+        _targetTitleSnapshotMeta,
+        targetTitleSnapshot.isAcceptableOrUnknown(
+          data['target_title_snapshot']!,
+          _targetTitleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calculated_for_date')) {
+      context.handle(
+        _calculatedForDateMeta,
+        calculatedForDate.isAcceptableOrUnknown(
+          data['calculated_for_date']!,
+          _calculatedForDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_calculatedForDateMeta);
+    }
+    if (data.containsKey('window')) {
+      context.handle(
+        _windowMeta,
+        window.isAcceptableOrUnknown(data['window']!, _windowMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_windowMeta);
+    }
+    if (data.containsKey('related_prayer')) {
+      context.handle(
+        _relatedPrayerMeta,
+        relatedPrayer.isAcceptableOrUnknown(
+          data['related_prayer']!,
+          _relatedPrayerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('routine_slot')) {
+      context.handle(
+        _routineSlotMeta,
+        routineSlot.isAcceptableOrUnknown(
+          data['routine_slot']!,
+          _routineSlotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confidence')) {
+      context.handle(
+        _confidenceMeta,
+        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
+      );
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    }
+    if (data.containsKey('count_value')) {
+      context.handle(
+        _countValueMeta,
+        countValue.isAcceptableOrUnknown(data['count_value']!, _countValueMeta),
+      );
+    }
+    if (data.containsKey('rate_value')) {
+      context.handle(
+        _rateValueMeta,
+        rateValue.isAcceptableOrUnknown(data['rate_value']!, _rateValueMeta),
+      );
+    }
+    if (data.containsKey('last_occurred_at')) {
+      context.handle(
+        _lastOccurredAtMeta,
+        lastOccurredAt.isAcceptableOrUnknown(
+          data['last_occurred_at']!,
+          _lastOccurredAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HabitInsightCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HabitInsightCacheData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      insightType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}insight_type'],
+      )!,
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      ),
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      ),
+      targetTitleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_title_snapshot'],
+      ),
+      calculatedForDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}calculated_for_date'],
+      )!,
+      window: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}window'],
+      )!,
+      relatedPrayer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}related_prayer'],
+      ),
+      routineSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_slot'],
+      ),
+      confidence: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}confidence'],
+      ),
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}score'],
+      ),
+      countValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count_value'],
+      ),
+      rateValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}rate_value'],
+      ),
+      lastOccurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_occurred_at'],
+      ),
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expires_at'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $HabitInsightCacheTable createAlias(String alias) {
+    return $HabitInsightCacheTable(attachedDatabase, alias);
+  }
+}
+
+class HabitInsightCacheData extends DataClass
+    implements Insertable<HabitInsightCacheData> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String insightType;
+  final String? targetType;
+  final String? targetId;
+  final String? targetTitleSnapshot;
+  final DateTime calculatedForDate;
+  final String window;
+  final String? relatedPrayer;
+  final String? routineSlot;
+  final double? confidence;
+  final double? score;
+  final int? countValue;
+  final double? rateValue;
+  final DateTime? lastOccurredAt;
+  final String? metadataJson;
+  final DateTime? expiresAt;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const HabitInsightCacheData({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    required this.insightType,
+    this.targetType,
+    this.targetId,
+    this.targetTitleSnapshot,
+    required this.calculatedForDate,
+    required this.window,
+    this.relatedPrayer,
+    this.routineSlot,
+    this.confidence,
+    this.score,
+    this.countValue,
+    this.rateValue,
+    this.lastOccurredAt,
+    this.metadataJson,
+    this.expiresAt,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['insight_type'] = Variable<String>(insightType);
+    if (!nullToAbsent || targetType != null) {
+      map['target_type'] = Variable<String>(targetType);
+    }
+    if (!nullToAbsent || targetId != null) {
+      map['target_id'] = Variable<String>(targetId);
+    }
+    if (!nullToAbsent || targetTitleSnapshot != null) {
+      map['target_title_snapshot'] = Variable<String>(targetTitleSnapshot);
+    }
+    map['calculated_for_date'] = Variable<DateTime>(calculatedForDate);
+    map['window'] = Variable<String>(window);
+    if (!nullToAbsent || relatedPrayer != null) {
+      map['related_prayer'] = Variable<String>(relatedPrayer);
+    }
+    if (!nullToAbsent || routineSlot != null) {
+      map['routine_slot'] = Variable<String>(routineSlot);
+    }
+    if (!nullToAbsent || confidence != null) {
+      map['confidence'] = Variable<double>(confidence);
+    }
+    if (!nullToAbsent || score != null) {
+      map['score'] = Variable<double>(score);
+    }
+    if (!nullToAbsent || countValue != null) {
+      map['count_value'] = Variable<int>(countValue);
+    }
+    if (!nullToAbsent || rateValue != null) {
+      map['rate_value'] = Variable<double>(rateValue);
+    }
+    if (!nullToAbsent || lastOccurredAt != null) {
+      map['last_occurred_at'] = Variable<DateTime>(lastOccurredAt);
+    }
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
+    }
+    if (!nullToAbsent || expiresAt != null) {
+      map['expires_at'] = Variable<DateTime>(expiresAt);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  HabitInsightCacheCompanion toCompanion(bool nullToAbsent) {
+    return HabitInsightCacheCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      insightType: Value(insightType),
+      targetType: targetType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetType),
+      targetId: targetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetId),
+      targetTitleSnapshot: targetTitleSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetTitleSnapshot),
+      calculatedForDate: Value(calculatedForDate),
+      window: Value(window),
+      relatedPrayer: relatedPrayer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relatedPrayer),
+      routineSlot: routineSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routineSlot),
+      confidence: confidence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(confidence),
+      score: score == null && nullToAbsent
+          ? const Value.absent()
+          : Value(score),
+      countValue: countValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countValue),
+      rateValue: rateValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rateValue),
+      lastOccurredAt: lastOccurredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastOccurredAt),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
+      expiresAt: expiresAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(expiresAt),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory HabitInsightCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HabitInsightCacheData(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      insightType: serializer.fromJson<String>(json['insightType']),
+      targetType: serializer.fromJson<String?>(json['targetType']),
+      targetId: serializer.fromJson<String?>(json['targetId']),
+      targetTitleSnapshot: serializer.fromJson<String?>(
+        json['targetTitleSnapshot'],
+      ),
+      calculatedForDate: serializer.fromJson<DateTime>(
+        json['calculatedForDate'],
+      ),
+      window: serializer.fromJson<String>(json['window']),
+      relatedPrayer: serializer.fromJson<String?>(json['relatedPrayer']),
+      routineSlot: serializer.fromJson<String?>(json['routineSlot']),
+      confidence: serializer.fromJson<double?>(json['confidence']),
+      score: serializer.fromJson<double?>(json['score']),
+      countValue: serializer.fromJson<int?>(json['countValue']),
+      rateValue: serializer.fromJson<double?>(json['rateValue']),
+      lastOccurredAt: serializer.fromJson<DateTime?>(json['lastOccurredAt']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
+      expiresAt: serializer.fromJson<DateTime?>(json['expiresAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'insightType': serializer.toJson<String>(insightType),
+      'targetType': serializer.toJson<String?>(targetType),
+      'targetId': serializer.toJson<String?>(targetId),
+      'targetTitleSnapshot': serializer.toJson<String?>(targetTitleSnapshot),
+      'calculatedForDate': serializer.toJson<DateTime>(calculatedForDate),
+      'window': serializer.toJson<String>(window),
+      'relatedPrayer': serializer.toJson<String?>(relatedPrayer),
+      'routineSlot': serializer.toJson<String?>(routineSlot),
+      'confidence': serializer.toJson<double?>(confidence),
+      'score': serializer.toJson<double?>(score),
+      'countValue': serializer.toJson<int?>(countValue),
+      'rateValue': serializer.toJson<double?>(rateValue),
+      'lastOccurredAt': serializer.toJson<DateTime?>(lastOccurredAt),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
+      'expiresAt': serializer.toJson<DateTime?>(expiresAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  HabitInsightCacheData copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? insightType,
+    Value<String?> targetType = const Value.absent(),
+    Value<String?> targetId = const Value.absent(),
+    Value<String?> targetTitleSnapshot = const Value.absent(),
+    DateTime? calculatedForDate,
+    String? window,
+    Value<String?> relatedPrayer = const Value.absent(),
+    Value<String?> routineSlot = const Value.absent(),
+    Value<double?> confidence = const Value.absent(),
+    Value<double?> score = const Value.absent(),
+    Value<int?> countValue = const Value.absent(),
+    Value<double?> rateValue = const Value.absent(),
+    Value<DateTime?> lastOccurredAt = const Value.absent(),
+    Value<String?> metadataJson = const Value.absent(),
+    Value<DateTime?> expiresAt = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => HabitInsightCacheData(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    insightType: insightType ?? this.insightType,
+    targetType: targetType.present ? targetType.value : this.targetType,
+    targetId: targetId.present ? targetId.value : this.targetId,
+    targetTitleSnapshot: targetTitleSnapshot.present
+        ? targetTitleSnapshot.value
+        : this.targetTitleSnapshot,
+    calculatedForDate: calculatedForDate ?? this.calculatedForDate,
+    window: window ?? this.window,
+    relatedPrayer: relatedPrayer.present
+        ? relatedPrayer.value
+        : this.relatedPrayer,
+    routineSlot: routineSlot.present ? routineSlot.value : this.routineSlot,
+    confidence: confidence.present ? confidence.value : this.confidence,
+    score: score.present ? score.value : this.score,
+    countValue: countValue.present ? countValue.value : this.countValue,
+    rateValue: rateValue.present ? rateValue.value : this.rateValue,
+    lastOccurredAt: lastOccurredAt.present
+        ? lastOccurredAt.value
+        : this.lastOccurredAt,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
+    expiresAt: expiresAt.present ? expiresAt.value : this.expiresAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  HabitInsightCacheData copyWithCompanion(HabitInsightCacheCompanion data) {
+    return HabitInsightCacheData(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      insightType: data.insightType.present
+          ? data.insightType.value
+          : this.insightType,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      targetTitleSnapshot: data.targetTitleSnapshot.present
+          ? data.targetTitleSnapshot.value
+          : this.targetTitleSnapshot,
+      calculatedForDate: data.calculatedForDate.present
+          ? data.calculatedForDate.value
+          : this.calculatedForDate,
+      window: data.window.present ? data.window.value : this.window,
+      relatedPrayer: data.relatedPrayer.present
+          ? data.relatedPrayer.value
+          : this.relatedPrayer,
+      routineSlot: data.routineSlot.present
+          ? data.routineSlot.value
+          : this.routineSlot,
+      confidence: data.confidence.present
+          ? data.confidence.value
+          : this.confidence,
+      score: data.score.present ? data.score.value : this.score,
+      countValue: data.countValue.present
+          ? data.countValue.value
+          : this.countValue,
+      rateValue: data.rateValue.present ? data.rateValue.value : this.rateValue,
+      lastOccurredAt: data.lastOccurredAt.present
+          ? data.lastOccurredAt.value
+          : this.lastOccurredAt,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitInsightCacheData(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('insightType: $insightType, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetTitleSnapshot: $targetTitleSnapshot, ')
+          ..write('calculatedForDate: $calculatedForDate, ')
+          ..write('window: $window, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('confidence: $confidence, ')
+          ..write('score: $score, ')
+          ..write('countValue: $countValue, ')
+          ..write('rateValue: $rateValue, ')
+          ..write('lastOccurredAt: $lastOccurredAt, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    remoteId,
+    userId,
+    insightType,
+    targetType,
+    targetId,
+    targetTitleSnapshot,
+    calculatedForDate,
+    window,
+    relatedPrayer,
+    routineSlot,
+    confidence,
+    score,
+    countValue,
+    rateValue,
+    lastOccurredAt,
+    metadataJson,
+    expiresAt,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HabitInsightCacheData &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.insightType == this.insightType &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
+          other.targetTitleSnapshot == this.targetTitleSnapshot &&
+          other.calculatedForDate == this.calculatedForDate &&
+          other.window == this.window &&
+          other.relatedPrayer == this.relatedPrayer &&
+          other.routineSlot == this.routineSlot &&
+          other.confidence == this.confidence &&
+          other.score == this.score &&
+          other.countValue == this.countValue &&
+          other.rateValue == this.rateValue &&
+          other.lastOccurredAt == this.lastOccurredAt &&
+          other.metadataJson == this.metadataJson &&
+          other.expiresAt == this.expiresAt &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class HabitInsightCacheCompanion
+    extends UpdateCompanion<HabitInsightCacheData> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String> insightType;
+  final Value<String?> targetType;
+  final Value<String?> targetId;
+  final Value<String?> targetTitleSnapshot;
+  final Value<DateTime> calculatedForDate;
+  final Value<String> window;
+  final Value<String?> relatedPrayer;
+  final Value<String?> routineSlot;
+  final Value<double?> confidence;
+  final Value<double?> score;
+  final Value<int?> countValue;
+  final Value<double?> rateValue;
+  final Value<DateTime?> lastOccurredAt;
+  final Value<String?> metadataJson;
+  final Value<DateTime?> expiresAt;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const HabitInsightCacheCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.insightType = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetTitleSnapshot = const Value.absent(),
+    this.calculatedForDate = const Value.absent(),
+    this.window = const Value.absent(),
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.score = const Value.absent(),
+    this.countValue = const Value.absent(),
+    this.rateValue = const Value.absent(),
+    this.lastOccurredAt = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HabitInsightCacheCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String insightType,
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetTitleSnapshot = const Value.absent(),
+    required DateTime calculatedForDate,
+    required String window,
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.confidence = const Value.absent(),
+    this.score = const Value.absent(),
+    this.countValue = const Value.absent(),
+    this.rateValue = const Value.absent(),
+    this.lastOccurredAt = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       insightType = Value(insightType),
+       calculatedForDate = Value(calculatedForDate),
+       window = Value(window),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<HabitInsightCacheData> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? insightType,
+    Expression<String>? targetType,
+    Expression<String>? targetId,
+    Expression<String>? targetTitleSnapshot,
+    Expression<DateTime>? calculatedForDate,
+    Expression<String>? window,
+    Expression<String>? relatedPrayer,
+    Expression<String>? routineSlot,
+    Expression<double>? confidence,
+    Expression<double>? score,
+    Expression<int>? countValue,
+    Expression<double>? rateValue,
+    Expression<DateTime>? lastOccurredAt,
+    Expression<String>? metadataJson,
+    Expression<DateTime>? expiresAt,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (insightType != null) 'insight_type': insightType,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
+      if (targetTitleSnapshot != null)
+        'target_title_snapshot': targetTitleSnapshot,
+      if (calculatedForDate != null) 'calculated_for_date': calculatedForDate,
+      if (window != null) 'window': window,
+      if (relatedPrayer != null) 'related_prayer': relatedPrayer,
+      if (routineSlot != null) 'routine_slot': routineSlot,
+      if (confidence != null) 'confidence': confidence,
+      if (score != null) 'score': score,
+      if (countValue != null) 'count_value': countValue,
+      if (rateValue != null) 'rate_value': rateValue,
+      if (lastOccurredAt != null) 'last_occurred_at': lastOccurredAt,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HabitInsightCacheCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String>? insightType,
+    Value<String?>? targetType,
+    Value<String?>? targetId,
+    Value<String?>? targetTitleSnapshot,
+    Value<DateTime>? calculatedForDate,
+    Value<String>? window,
+    Value<String?>? relatedPrayer,
+    Value<String?>? routineSlot,
+    Value<double?>? confidence,
+    Value<double?>? score,
+    Value<int?>? countValue,
+    Value<double?>? rateValue,
+    Value<DateTime?>? lastOccurredAt,
+    Value<String?>? metadataJson,
+    Value<DateTime?>? expiresAt,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return HabitInsightCacheCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      insightType: insightType ?? this.insightType,
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
+      targetTitleSnapshot: targetTitleSnapshot ?? this.targetTitleSnapshot,
+      calculatedForDate: calculatedForDate ?? this.calculatedForDate,
+      window: window ?? this.window,
+      relatedPrayer: relatedPrayer ?? this.relatedPrayer,
+      routineSlot: routineSlot ?? this.routineSlot,
+      confidence: confidence ?? this.confidence,
+      score: score ?? this.score,
+      countValue: countValue ?? this.countValue,
+      rateValue: rateValue ?? this.rateValue,
+      lastOccurredAt: lastOccurredAt ?? this.lastOccurredAt,
+      metadataJson: metadataJson ?? this.metadataJson,
+      expiresAt: expiresAt ?? this.expiresAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (insightType.present) {
+      map['insight_type'] = Variable<String>(insightType.value);
+    }
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (targetTitleSnapshot.present) {
+      map['target_title_snapshot'] = Variable<String>(
+        targetTitleSnapshot.value,
+      );
+    }
+    if (calculatedForDate.present) {
+      map['calculated_for_date'] = Variable<DateTime>(calculatedForDate.value);
+    }
+    if (window.present) {
+      map['window'] = Variable<String>(window.value);
+    }
+    if (relatedPrayer.present) {
+      map['related_prayer'] = Variable<String>(relatedPrayer.value);
+    }
+    if (routineSlot.present) {
+      map['routine_slot'] = Variable<String>(routineSlot.value);
+    }
+    if (confidence.present) {
+      map['confidence'] = Variable<double>(confidence.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<double>(score.value);
+    }
+    if (countValue.present) {
+      map['count_value'] = Variable<int>(countValue.value);
+    }
+    if (rateValue.present) {
+      map['rate_value'] = Variable<double>(rateValue.value);
+    }
+    if (lastOccurredAt.present) {
+      map['last_occurred_at'] = Variable<DateTime>(lastOccurredAt.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<DateTime>(expiresAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitInsightCacheCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('insightType: $insightType, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetTitleSnapshot: $targetTitleSnapshot, ')
+          ..write('calculatedForDate: $calculatedForDate, ')
+          ..write('window: $window, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('confidence: $confidence, ')
+          ..write('score: $score, ')
+          ..write('countValue: $countValue, ')
+          ..write('rateValue: $rateValue, ')
+          ..write('lastOccurredAt: $lastOccurredAt, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SmartReminderEventsTable extends SmartReminderEvents
+    with TableInfo<$SmartReminderEventsTable, SmartReminderEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SmartReminderEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderRuleIdMeta = const VerificationMeta(
+    'reminderRuleId',
+  );
+  @override
+  late final GeneratedColumn<String> reminderRuleId = GeneratedColumn<String>(
+    'reminder_rule_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES reminder_rules (id)',
+    ),
+  );
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reminderTypeMeta = const VerificationMeta(
+    'reminderType',
+  );
+  @override
+  late final GeneratedColumn<String> reminderType = GeneratedColumn<String>(
+    'reminder_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scheduledForMeta = const VerificationMeta(
+    'scheduledFor',
+  );
+  @override
+  late final GeneratedColumn<DateTime> scheduledFor = GeneratedColumn<DateTime>(
+    'scheduled_for',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firedAtMeta = const VerificationMeta(
+    'firedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> firedAt = GeneratedColumn<DateTime>(
+    'fired_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _snoozedAtMeta = const VerificationMeta(
+    'snoozedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snoozedAt = GeneratedColumn<DateTime>(
+    'snoozed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dismissedAtMeta = const VerificationMeta(
+    'dismissedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dismissedAt = GeneratedColumn<DateTime>(
+    'dismissed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAfterAtMeta = const VerificationMeta(
+    'completedAfterAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAfterAt =
+      GeneratedColumn<DateTime>(
+        'completed_after_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _completedWithinMinutesMeta =
+      const VerificationMeta('completedWithinMinutes');
+  @override
+  late final GeneratedColumn<int> completedWithinMinutes = GeneratedColumn<int>(
+    'completed_within_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actionTakenMeta = const VerificationMeta(
+    'actionTaken',
+  );
+  @override
+  late final GeneratedColumn<String> actionTaken = GeneratedColumn<String>(
+    'action_taken',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _relatedPrayerMeta = const VerificationMeta(
+    'relatedPrayer',
+  );
+  @override
+  late final GeneratedColumn<String> relatedPrayer = GeneratedColumn<String>(
+    'related_prayer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _routineSlotMeta = const VerificationMeta(
+    'routineSlot',
+  );
+  @override
+  late final GeneratedColumn<String> routineSlot = GeneratedColumn<String>(
+    'routine_slot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _effectivenessScoreMeta =
+      const VerificationMeta('effectivenessScore');
+  @override
+  late final GeneratedColumn<double> effectivenessScore =
+      GeneratedColumn<double>(
+        'effectiveness_score',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _sourceVersionMeta = const VerificationMeta(
+    'sourceVersion',
+  );
+  @override
+  late final GeneratedColumn<String> sourceVersion = GeneratedColumn<String>(
+    'source_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _metadataJsonMeta = const VerificationMeta(
+    'metadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> metadataJson = GeneratedColumn<String>(
+    'metadata_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.localOnly.value),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    remoteId,
+    userId,
+    reminderRuleId,
+    targetType,
+    targetId,
+    reminderType,
+    scheduledFor,
+    firedAt,
+    openedAt,
+    snoozedAt,
+    dismissedAt,
+    completedAfterAt,
+    completedWithinMinutes,
+    actionTaken,
+    relatedPrayer,
+    routineSlot,
+    effectivenessScore,
+    sourceVersion,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'smart_reminder_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SmartReminderEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('reminder_rule_id')) {
+      context.handle(
+        _reminderRuleIdMeta,
+        reminderRuleId.isAcceptableOrUnknown(
+          data['reminder_rule_id']!,
+          _reminderRuleIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetTypeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    }
+    if (data.containsKey('reminder_type')) {
+      context.handle(
+        _reminderTypeMeta,
+        reminderType.isAcceptableOrUnknown(
+          data['reminder_type']!,
+          _reminderTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reminderTypeMeta);
+    }
+    if (data.containsKey('scheduled_for')) {
+      context.handle(
+        _scheduledForMeta,
+        scheduledFor.isAcceptableOrUnknown(
+          data['scheduled_for']!,
+          _scheduledForMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scheduledForMeta);
+    }
+    if (data.containsKey('fired_at')) {
+      context.handle(
+        _firedAtMeta,
+        firedAt.isAcceptableOrUnknown(data['fired_at']!, _firedAtMeta),
+      );
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    }
+    if (data.containsKey('snoozed_at')) {
+      context.handle(
+        _snoozedAtMeta,
+        snoozedAt.isAcceptableOrUnknown(data['snoozed_at']!, _snoozedAtMeta),
+      );
+    }
+    if (data.containsKey('dismissed_at')) {
+      context.handle(
+        _dismissedAtMeta,
+        dismissedAt.isAcceptableOrUnknown(
+          data['dismissed_at']!,
+          _dismissedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_after_at')) {
+      context.handle(
+        _completedAfterAtMeta,
+        completedAfterAt.isAcceptableOrUnknown(
+          data['completed_after_at']!,
+          _completedAfterAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_within_minutes')) {
+      context.handle(
+        _completedWithinMinutesMeta,
+        completedWithinMinutes.isAcceptableOrUnknown(
+          data['completed_within_minutes']!,
+          _completedWithinMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('action_taken')) {
+      context.handle(
+        _actionTakenMeta,
+        actionTaken.isAcceptableOrUnknown(
+          data['action_taken']!,
+          _actionTakenMeta,
+        ),
+      );
+    }
+    if (data.containsKey('related_prayer')) {
+      context.handle(
+        _relatedPrayerMeta,
+        relatedPrayer.isAcceptableOrUnknown(
+          data['related_prayer']!,
+          _relatedPrayerMeta,
+        ),
+      );
+    }
+    if (data.containsKey('routine_slot')) {
+      context.handle(
+        _routineSlotMeta,
+        routineSlot.isAcceptableOrUnknown(
+          data['routine_slot']!,
+          _routineSlotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('effectiveness_score')) {
+      context.handle(
+        _effectivenessScoreMeta,
+        effectivenessScore.isAcceptableOrUnknown(
+          data['effectiveness_score']!,
+          _effectivenessScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_version')) {
+      context.handle(
+        _sourceVersionMeta,
+        sourceVersion.isAcceptableOrUnknown(
+          data['source_version']!,
+          _sourceVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('metadata_json')) {
+      context.handle(
+        _metadataJsonMeta,
+        metadataJson.isAcceptableOrUnknown(
+          data['metadata_json']!,
+          _metadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SmartReminderEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SmartReminderEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      reminderRuleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_rule_id'],
+      ),
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      ),
+      reminderType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder_type'],
+      )!,
+      scheduledFor: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}scheduled_for'],
+      )!,
+      firedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fired_at'],
+      ),
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      ),
+      snoozedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snoozed_at'],
+      ),
+      dismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dismissed_at'],
+      ),
+      completedAfterAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_after_at'],
+      ),
+      completedWithinMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_within_minutes'],
+      ),
+      actionTaken: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action_taken'],
+      ),
+      relatedPrayer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}related_prayer'],
+      ),
+      routineSlot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}routine_slot'],
+      ),
+      effectivenessScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}effectiveness_score'],
+      ),
+      sourceVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_version'],
+      ),
+      metadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metadata_json'],
+      ),
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $SmartReminderEventsTable createAlias(String alias) {
+    return $SmartReminderEventsTable(attachedDatabase, alias);
+  }
+}
+
+class SmartReminderEvent extends DataClass
+    implements Insertable<SmartReminderEvent> {
+  final String id;
+  final String? remoteId;
+  final String? userId;
+  final String? reminderRuleId;
+  final String targetType;
+  final String? targetId;
+  final String reminderType;
+  final DateTime scheduledFor;
+  final DateTime? firedAt;
+  final DateTime? openedAt;
+  final DateTime? snoozedAt;
+  final DateTime? dismissedAt;
+  final DateTime? completedAfterAt;
+  final int? completedWithinMinutes;
+  final String? actionTaken;
+  final String? relatedPrayer;
+  final String? routineSlot;
+  final double? effectivenessScore;
+  final String? sourceVersion;
+  final String? metadataJson;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const SmartReminderEvent({
+    required this.id,
+    this.remoteId,
+    this.userId,
+    this.reminderRuleId,
+    required this.targetType,
+    this.targetId,
+    required this.reminderType,
+    required this.scheduledFor,
+    this.firedAt,
+    this.openedAt,
+    this.snoozedAt,
+    this.dismissedAt,
+    this.completedAfterAt,
+    this.completedWithinMinutes,
+    this.actionTaken,
+    this.relatedPrayer,
+    this.routineSlot,
+    this.effectivenessScore,
+    this.sourceVersion,
+    this.metadataJson,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || reminderRuleId != null) {
+      map['reminder_rule_id'] = Variable<String>(reminderRuleId);
+    }
+    map['target_type'] = Variable<String>(targetType);
+    if (!nullToAbsent || targetId != null) {
+      map['target_id'] = Variable<String>(targetId);
+    }
+    map['reminder_type'] = Variable<String>(reminderType);
+    map['scheduled_for'] = Variable<DateTime>(scheduledFor);
+    if (!nullToAbsent || firedAt != null) {
+      map['fired_at'] = Variable<DateTime>(firedAt);
+    }
+    if (!nullToAbsent || openedAt != null) {
+      map['opened_at'] = Variable<DateTime>(openedAt);
+    }
+    if (!nullToAbsent || snoozedAt != null) {
+      map['snoozed_at'] = Variable<DateTime>(snoozedAt);
+    }
+    if (!nullToAbsent || dismissedAt != null) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt);
+    }
+    if (!nullToAbsent || completedAfterAt != null) {
+      map['completed_after_at'] = Variable<DateTime>(completedAfterAt);
+    }
+    if (!nullToAbsent || completedWithinMinutes != null) {
+      map['completed_within_minutes'] = Variable<int>(completedWithinMinutes);
+    }
+    if (!nullToAbsent || actionTaken != null) {
+      map['action_taken'] = Variable<String>(actionTaken);
+    }
+    if (!nullToAbsent || relatedPrayer != null) {
+      map['related_prayer'] = Variable<String>(relatedPrayer);
+    }
+    if (!nullToAbsent || routineSlot != null) {
+      map['routine_slot'] = Variable<String>(routineSlot);
+    }
+    if (!nullToAbsent || effectivenessScore != null) {
+      map['effectiveness_score'] = Variable<double>(effectivenessScore);
+    }
+    if (!nullToAbsent || sourceVersion != null) {
+      map['source_version'] = Variable<String>(sourceVersion);
+    }
+    if (!nullToAbsent || metadataJson != null) {
+      map['metadata_json'] = Variable<String>(metadataJson);
+    }
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  SmartReminderEventsCompanion toCompanion(bool nullToAbsent) {
+    return SmartReminderEventsCompanion(
+      id: Value(id),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      reminderRuleId: reminderRuleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminderRuleId),
+      targetType: Value(targetType),
+      targetId: targetId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetId),
+      reminderType: Value(reminderType),
+      scheduledFor: Value(scheduledFor),
+      firedAt: firedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firedAt),
+      openedAt: openedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openedAt),
+      snoozedAt: snoozedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozedAt),
+      dismissedAt: dismissedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dismissedAt),
+      completedAfterAt: completedAfterAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAfterAt),
+      completedWithinMinutes: completedWithinMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedWithinMinutes),
+      actionTaken: actionTaken == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actionTaken),
+      relatedPrayer: relatedPrayer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(relatedPrayer),
+      routineSlot: routineSlot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(routineSlot),
+      effectivenessScore: effectivenessScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effectivenessScore),
+      sourceVersion: sourceVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceVersion),
+      metadataJson: metadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(metadataJson),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory SmartReminderEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SmartReminderEvent(
+      id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      reminderRuleId: serializer.fromJson<String?>(json['reminderRuleId']),
+      targetType: serializer.fromJson<String>(json['targetType']),
+      targetId: serializer.fromJson<String?>(json['targetId']),
+      reminderType: serializer.fromJson<String>(json['reminderType']),
+      scheduledFor: serializer.fromJson<DateTime>(json['scheduledFor']),
+      firedAt: serializer.fromJson<DateTime?>(json['firedAt']),
+      openedAt: serializer.fromJson<DateTime?>(json['openedAt']),
+      snoozedAt: serializer.fromJson<DateTime?>(json['snoozedAt']),
+      dismissedAt: serializer.fromJson<DateTime?>(json['dismissedAt']),
+      completedAfterAt: serializer.fromJson<DateTime?>(
+        json['completedAfterAt'],
+      ),
+      completedWithinMinutes: serializer.fromJson<int?>(
+        json['completedWithinMinutes'],
+      ),
+      actionTaken: serializer.fromJson<String?>(json['actionTaken']),
+      relatedPrayer: serializer.fromJson<String?>(json['relatedPrayer']),
+      routineSlot: serializer.fromJson<String?>(json['routineSlot']),
+      effectivenessScore: serializer.fromJson<double?>(
+        json['effectivenessScore'],
+      ),
+      sourceVersion: serializer.fromJson<String?>(json['sourceVersion']),
+      metadataJson: serializer.fromJson<String?>(json['metadataJson']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
+      'reminderRuleId': serializer.toJson<String?>(reminderRuleId),
+      'targetType': serializer.toJson<String>(targetType),
+      'targetId': serializer.toJson<String?>(targetId),
+      'reminderType': serializer.toJson<String>(reminderType),
+      'scheduledFor': serializer.toJson<DateTime>(scheduledFor),
+      'firedAt': serializer.toJson<DateTime?>(firedAt),
+      'openedAt': serializer.toJson<DateTime?>(openedAt),
+      'snoozedAt': serializer.toJson<DateTime?>(snoozedAt),
+      'dismissedAt': serializer.toJson<DateTime?>(dismissedAt),
+      'completedAfterAt': serializer.toJson<DateTime?>(completedAfterAt),
+      'completedWithinMinutes': serializer.toJson<int?>(completedWithinMinutes),
+      'actionTaken': serializer.toJson<String?>(actionTaken),
+      'relatedPrayer': serializer.toJson<String?>(relatedPrayer),
+      'routineSlot': serializer.toJson<String?>(routineSlot),
+      'effectivenessScore': serializer.toJson<double?>(effectivenessScore),
+      'sourceVersion': serializer.toJson<String?>(sourceVersion),
+      'metadataJson': serializer.toJson<String?>(metadataJson),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  SmartReminderEvent copyWith({
+    String? id,
+    Value<String?> remoteId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<String?> reminderRuleId = const Value.absent(),
+    String? targetType,
+    Value<String?> targetId = const Value.absent(),
+    String? reminderType,
+    DateTime? scheduledFor,
+    Value<DateTime?> firedAt = const Value.absent(),
+    Value<DateTime?> openedAt = const Value.absent(),
+    Value<DateTime?> snoozedAt = const Value.absent(),
+    Value<DateTime?> dismissedAt = const Value.absent(),
+    Value<DateTime?> completedAfterAt = const Value.absent(),
+    Value<int?> completedWithinMinutes = const Value.absent(),
+    Value<String?> actionTaken = const Value.absent(),
+    Value<String?> relatedPrayer = const Value.absent(),
+    Value<String?> routineSlot = const Value.absent(),
+    Value<double?> effectivenessScore = const Value.absent(),
+    Value<String?> sourceVersion = const Value.absent(),
+    Value<String?> metadataJson = const Value.absent(),
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => SmartReminderEvent(
+    id: id ?? this.id,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    reminderRuleId: reminderRuleId.present
+        ? reminderRuleId.value
+        : this.reminderRuleId,
+    targetType: targetType ?? this.targetType,
+    targetId: targetId.present ? targetId.value : this.targetId,
+    reminderType: reminderType ?? this.reminderType,
+    scheduledFor: scheduledFor ?? this.scheduledFor,
+    firedAt: firedAt.present ? firedAt.value : this.firedAt,
+    openedAt: openedAt.present ? openedAt.value : this.openedAt,
+    snoozedAt: snoozedAt.present ? snoozedAt.value : this.snoozedAt,
+    dismissedAt: dismissedAt.present ? dismissedAt.value : this.dismissedAt,
+    completedAfterAt: completedAfterAt.present
+        ? completedAfterAt.value
+        : this.completedAfterAt,
+    completedWithinMinutes: completedWithinMinutes.present
+        ? completedWithinMinutes.value
+        : this.completedWithinMinutes,
+    actionTaken: actionTaken.present ? actionTaken.value : this.actionTaken,
+    relatedPrayer: relatedPrayer.present
+        ? relatedPrayer.value
+        : this.relatedPrayer,
+    routineSlot: routineSlot.present ? routineSlot.value : this.routineSlot,
+    effectivenessScore: effectivenessScore.present
+        ? effectivenessScore.value
+        : this.effectivenessScore,
+    sourceVersion: sourceVersion.present
+        ? sourceVersion.value
+        : this.sourceVersion,
+    metadataJson: metadataJson.present ? metadataJson.value : this.metadataJson,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  SmartReminderEvent copyWithCompanion(SmartReminderEventsCompanion data) {
+    return SmartReminderEvent(
+      id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      reminderRuleId: data.reminderRuleId.present
+          ? data.reminderRuleId.value
+          : this.reminderRuleId,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      reminderType: data.reminderType.present
+          ? data.reminderType.value
+          : this.reminderType,
+      scheduledFor: data.scheduledFor.present
+          ? data.scheduledFor.value
+          : this.scheduledFor,
+      firedAt: data.firedAt.present ? data.firedAt.value : this.firedAt,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      snoozedAt: data.snoozedAt.present ? data.snoozedAt.value : this.snoozedAt,
+      dismissedAt: data.dismissedAt.present
+          ? data.dismissedAt.value
+          : this.dismissedAt,
+      completedAfterAt: data.completedAfterAt.present
+          ? data.completedAfterAt.value
+          : this.completedAfterAt,
+      completedWithinMinutes: data.completedWithinMinutes.present
+          ? data.completedWithinMinutes.value
+          : this.completedWithinMinutes,
+      actionTaken: data.actionTaken.present
+          ? data.actionTaken.value
+          : this.actionTaken,
+      relatedPrayer: data.relatedPrayer.present
+          ? data.relatedPrayer.value
+          : this.relatedPrayer,
+      routineSlot: data.routineSlot.present
+          ? data.routineSlot.value
+          : this.routineSlot,
+      effectivenessScore: data.effectivenessScore.present
+          ? data.effectivenessScore.value
+          : this.effectivenessScore,
+      sourceVersion: data.sourceVersion.present
+          ? data.sourceVersion.value
+          : this.sourceVersion,
+      metadataJson: data.metadataJson.present
+          ? data.metadataJson.value
+          : this.metadataJson,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SmartReminderEvent(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('reminderRuleId: $reminderRuleId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('reminderType: $reminderType, ')
+          ..write('scheduledFor: $scheduledFor, ')
+          ..write('firedAt: $firedAt, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('snoozedAt: $snoozedAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('completedAfterAt: $completedAfterAt, ')
+          ..write('completedWithinMinutes: $completedWithinMinutes, ')
+          ..write('actionTaken: $actionTaken, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('effectivenessScore: $effectivenessScore, ')
+          ..write('sourceVersion: $sourceVersion, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    remoteId,
+    userId,
+    reminderRuleId,
+    targetType,
+    targetId,
+    reminderType,
+    scheduledFor,
+    firedAt,
+    openedAt,
+    snoozedAt,
+    dismissedAt,
+    completedAfterAt,
+    completedWithinMinutes,
+    actionTaken,
+    relatedPrayer,
+    routineSlot,
+    effectivenessScore,
+    sourceVersion,
+    metadataJson,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SmartReminderEvent &&
+          other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
+          other.reminderRuleId == this.reminderRuleId &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
+          other.reminderType == this.reminderType &&
+          other.scheduledFor == this.scheduledFor &&
+          other.firedAt == this.firedAt &&
+          other.openedAt == this.openedAt &&
+          other.snoozedAt == this.snoozedAt &&
+          other.dismissedAt == this.dismissedAt &&
+          other.completedAfterAt == this.completedAfterAt &&
+          other.completedWithinMinutes == this.completedWithinMinutes &&
+          other.actionTaken == this.actionTaken &&
+          other.relatedPrayer == this.relatedPrayer &&
+          other.routineSlot == this.routineSlot &&
+          other.effectivenessScore == this.effectivenessScore &&
+          other.sourceVersion == this.sourceVersion &&
+          other.metadataJson == this.metadataJson &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
+  final Value<String> id;
+  final Value<String?> remoteId;
+  final Value<String?> userId;
+  final Value<String?> reminderRuleId;
+  final Value<String> targetType;
+  final Value<String?> targetId;
+  final Value<String> reminderType;
+  final Value<DateTime> scheduledFor;
+  final Value<DateTime?> firedAt;
+  final Value<DateTime?> openedAt;
+  final Value<DateTime?> snoozedAt;
+  final Value<DateTime?> dismissedAt;
+  final Value<DateTime?> completedAfterAt;
+  final Value<int?> completedWithinMinutes;
+  final Value<String?> actionTaken;
+  final Value<String?> relatedPrayer;
+  final Value<String?> routineSlot;
+  final Value<double?> effectivenessScore;
+  final Value<String?> sourceVersion;
+  final Value<String?> metadataJson;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const SmartReminderEventsCompanion({
+    this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.reminderRuleId = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.reminderType = const Value.absent(),
+    this.scheduledFor = const Value.absent(),
+    this.firedAt = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.snoozedAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.completedAfterAt = const Value.absent(),
+    this.completedWithinMinutes = const Value.absent(),
+    this.actionTaken = const Value.absent(),
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.effectivenessScore = const Value.absent(),
+    this.sourceVersion = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SmartReminderEventsCompanion.insert({
+    required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.reminderRuleId = const Value.absent(),
+    required String targetType,
+    this.targetId = const Value.absent(),
+    required String reminderType,
+    required DateTime scheduledFor,
+    this.firedAt = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.snoozedAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.completedAfterAt = const Value.absent(),
+    this.completedWithinMinutes = const Value.absent(),
+    this.actionTaken = const Value.absent(),
+    this.relatedPrayer = const Value.absent(),
+    this.routineSlot = const Value.absent(),
+    this.effectivenessScore = const Value.absent(),
+    this.sourceVersion = const Value.absent(),
+    this.metadataJson = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       targetType = Value(targetType),
+       reminderType = Value(reminderType),
+       scheduledFor = Value(scheduledFor),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<SmartReminderEvent> custom({
+    Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
+    Expression<String>? reminderRuleId,
+    Expression<String>? targetType,
+    Expression<String>? targetId,
+    Expression<String>? reminderType,
+    Expression<DateTime>? scheduledFor,
+    Expression<DateTime>? firedAt,
+    Expression<DateTime>? openedAt,
+    Expression<DateTime>? snoozedAt,
+    Expression<DateTime>? dismissedAt,
+    Expression<DateTime>? completedAfterAt,
+    Expression<int>? completedWithinMinutes,
+    Expression<String>? actionTaken,
+    Expression<String>? relatedPrayer,
+    Expression<String>? routineSlot,
+    Expression<double>? effectivenessScore,
+    Expression<String>? sourceVersion,
+    Expression<String>? metadataJson,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
+      if (reminderRuleId != null) 'reminder_rule_id': reminderRuleId,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
+      if (reminderType != null) 'reminder_type': reminderType,
+      if (scheduledFor != null) 'scheduled_for': scheduledFor,
+      if (firedAt != null) 'fired_at': firedAt,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (snoozedAt != null) 'snoozed_at': snoozedAt,
+      if (dismissedAt != null) 'dismissed_at': dismissedAt,
+      if (completedAfterAt != null) 'completed_after_at': completedAfterAt,
+      if (completedWithinMinutes != null)
+        'completed_within_minutes': completedWithinMinutes,
+      if (actionTaken != null) 'action_taken': actionTaken,
+      if (relatedPrayer != null) 'related_prayer': relatedPrayer,
+      if (routineSlot != null) 'routine_slot': routineSlot,
+      if (effectivenessScore != null) 'effectiveness_score': effectivenessScore,
+      if (sourceVersion != null) 'source_version': sourceVersion,
+      if (metadataJson != null) 'metadata_json': metadataJson,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SmartReminderEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? remoteId,
+    Value<String?>? userId,
+    Value<String?>? reminderRuleId,
+    Value<String>? targetType,
+    Value<String?>? targetId,
+    Value<String>? reminderType,
+    Value<DateTime>? scheduledFor,
+    Value<DateTime?>? firedAt,
+    Value<DateTime?>? openedAt,
+    Value<DateTime?>? snoozedAt,
+    Value<DateTime?>? dismissedAt,
+    Value<DateTime?>? completedAfterAt,
+    Value<int?>? completedWithinMinutes,
+    Value<String?>? actionTaken,
+    Value<String?>? relatedPrayer,
+    Value<String?>? routineSlot,
+    Value<double?>? effectivenessScore,
+    Value<String?>? sourceVersion,
+    Value<String?>? metadataJson,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return SmartReminderEventsCompanion(
+      id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
+      reminderRuleId: reminderRuleId ?? this.reminderRuleId,
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
+      reminderType: reminderType ?? this.reminderType,
+      scheduledFor: scheduledFor ?? this.scheduledFor,
+      firedAt: firedAt ?? this.firedAt,
+      openedAt: openedAt ?? this.openedAt,
+      snoozedAt: snoozedAt ?? this.snoozedAt,
+      dismissedAt: dismissedAt ?? this.dismissedAt,
+      completedAfterAt: completedAfterAt ?? this.completedAfterAt,
+      completedWithinMinutes:
+          completedWithinMinutes ?? this.completedWithinMinutes,
+      actionTaken: actionTaken ?? this.actionTaken,
+      relatedPrayer: relatedPrayer ?? this.relatedPrayer,
+      routineSlot: routineSlot ?? this.routineSlot,
+      effectivenessScore: effectivenessScore ?? this.effectivenessScore,
+      sourceVersion: sourceVersion ?? this.sourceVersion,
+      metadataJson: metadataJson ?? this.metadataJson,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (reminderRuleId.present) {
+      map['reminder_rule_id'] = Variable<String>(reminderRuleId.value);
+    }
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (reminderType.present) {
+      map['reminder_type'] = Variable<String>(reminderType.value);
+    }
+    if (scheduledFor.present) {
+      map['scheduled_for'] = Variable<DateTime>(scheduledFor.value);
+    }
+    if (firedAt.present) {
+      map['fired_at'] = Variable<DateTime>(firedAt.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (snoozedAt.present) {
+      map['snoozed_at'] = Variable<DateTime>(snoozedAt.value);
+    }
+    if (dismissedAt.present) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt.value);
+    }
+    if (completedAfterAt.present) {
+      map['completed_after_at'] = Variable<DateTime>(completedAfterAt.value);
+    }
+    if (completedWithinMinutes.present) {
+      map['completed_within_minutes'] = Variable<int>(
+        completedWithinMinutes.value,
+      );
+    }
+    if (actionTaken.present) {
+      map['action_taken'] = Variable<String>(actionTaken.value);
+    }
+    if (relatedPrayer.present) {
+      map['related_prayer'] = Variable<String>(relatedPrayer.value);
+    }
+    if (routineSlot.present) {
+      map['routine_slot'] = Variable<String>(routineSlot.value);
+    }
+    if (effectivenessScore.present) {
+      map['effectiveness_score'] = Variable<double>(effectivenessScore.value);
+    }
+    if (sourceVersion.present) {
+      map['source_version'] = Variable<String>(sourceVersion.value);
+    }
+    if (metadataJson.present) {
+      map['metadata_json'] = Variable<String>(metadataJson.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SmartReminderEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
+          ..write('reminderRuleId: $reminderRuleId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('reminderType: $reminderType, ')
+          ..write('scheduledFor: $scheduledFor, ')
+          ..write('firedAt: $firedAt, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('snoozedAt: $snoozedAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('completedAfterAt: $completedAfterAt, ')
+          ..write('completedWithinMinutes: $completedWithinMinutes, ')
+          ..write('actionTaken: $actionTaken, ')
+          ..write('relatedPrayer: $relatedPrayer, ')
+          ..write('routineSlot: $routineSlot, ')
+          ..write('effectivenessScore: $effectivenessScore, ')
+          ..write('sourceVersion: $sourceVersion, ')
+          ..write('metadataJson: $metadataJson, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -18616,6 +23648,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PrayerTimeCachesTable prayerTimeCaches = $PrayerTimeCachesTable(
     this,
   );
+  late final $TrackerActionEventsTable trackerActionEvents =
+      $TrackerActionEventsTable(this);
+  late final $HomeRecommendationEventsTable homeRecommendationEvents =
+      $HomeRecommendationEventsTable(this);
+  late final $HabitInsightCacheTable habitInsightCache =
+      $HabitInsightCacheTable(this);
+  late final $SmartReminderEventsTable smartReminderEvents =
+      $SmartReminderEventsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -18638,6 +23678,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     kazaLogs,
     appSettings,
     prayerTimeCaches,
+    trackerActionEvents,
+    homeRecommendationEvents,
+    habitInsightCache,
+    smartReminderEvents,
   ];
 }
 
@@ -26278,6 +31322,42 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
+final class $$ReminderRulesTableReferences
+    extends BaseReferences<_$AppDatabase, $ReminderRulesTable, ReminderRule> {
+  $$ReminderRulesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $SmartReminderEventsTable,
+    List<SmartReminderEvent>
+  >
+  _smartReminderEventsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.smartReminderEvents,
+        aliasName: $_aliasNameGenerator(
+          db.reminderRules.id,
+          db.smartReminderEvents.reminderRuleId,
+        ),
+      );
+
+  $$SmartReminderEventsTableProcessedTableManager get smartReminderEventsRefs {
+    final manager = $$SmartReminderEventsTableTableManager(
+      $_db,
+      $_db.smartReminderEvents,
+    ).filter((f) => f.reminderRuleId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _smartReminderEventsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$ReminderRulesTableFilterComposer
     extends Composer<_$AppDatabase, $ReminderRulesTable> {
   $$ReminderRulesTableFilterComposer({
@@ -26446,6 +31526,31 @@ class $$ReminderRulesTableFilterComposer
     column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> smartReminderEventsRefs(
+    Expression<bool> Function($$SmartReminderEventsTableFilterComposer f) f,
+  ) {
+    final $$SmartReminderEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.smartReminderEvents,
+      getReferencedColumn: (t) => t.reminderRuleId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SmartReminderEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.smartReminderEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ReminderRulesTableOrderingComposer
@@ -26754,6 +31859,32 @@ class $$ReminderRulesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> smartReminderEventsRefs<T extends Object>(
+    Expression<T> Function($$SmartReminderEventsTableAnnotationComposer a) f,
+  ) {
+    final $$SmartReminderEventsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.smartReminderEvents,
+          getReferencedColumn: (t) => t.reminderRuleId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SmartReminderEventsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.smartReminderEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ReminderRulesTableTableManager
@@ -26767,12 +31898,9 @@ class $$ReminderRulesTableTableManager
           $$ReminderRulesTableAnnotationComposer,
           $$ReminderRulesTableCreateCompanionBuilder,
           $$ReminderRulesTableUpdateCompanionBuilder,
-          (
-            ReminderRule,
-            BaseReferences<_$AppDatabase, $ReminderRulesTable, ReminderRule>,
-          ),
+          (ReminderRule, $$ReminderRulesTableReferences),
           ReminderRule,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool smartReminderEventsRefs})
         > {
   $$ReminderRulesTableTableManager(_$AppDatabase db, $ReminderRulesTable table)
     : super(
@@ -26926,9 +32054,47 @@ class $$ReminderRulesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ReminderRulesTableReferences(db, table, e),
+                ),
+              )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({smartReminderEventsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (smartReminderEventsRefs) db.smartReminderEvents,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (smartReminderEventsRefs)
+                    await $_getPrefetchedData<
+                      ReminderRule,
+                      $ReminderRulesTable,
+                      SmartReminderEvent
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ReminderRulesTableReferences
+                          ._smartReminderEventsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ReminderRulesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).smartReminderEventsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.reminderRuleId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -26943,12 +32109,9 @@ typedef $$ReminderRulesTableProcessedTableManager =
       $$ReminderRulesTableAnnotationComposer,
       $$ReminderRulesTableCreateCompanionBuilder,
       $$ReminderRulesTableUpdateCompanionBuilder,
-      (
-        ReminderRule,
-        BaseReferences<_$AppDatabase, $ReminderRulesTable, ReminderRule>,
-      ),
+      (ReminderRule, $$ReminderRulesTableReferences),
       ReminderRule,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool smartReminderEventsRefs})
     >;
 typedef $$ReminderCategoriesTableCreateCompanionBuilder =
     ReminderCategoriesCompanion Function({
@@ -28327,6 +33490,2377 @@ typedef $$PrayerTimeCachesTableProcessedTableManager =
       PrayerTimeCache,
       PrefetchHooks Function()
     >;
+typedef $$TrackerActionEventsTableCreateCompanionBuilder =
+    TrackerActionEventsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String itemType,
+      Value<String?> itemId,
+      required String actionType,
+      required DateTime actionAt,
+      required DateTime actionDate,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<String?> source,
+      Value<double?> valueDelta,
+      Value<double?> valueBefore,
+      Value<double?> valueAfter,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TrackerActionEventsTableUpdateCompanionBuilder =
+    TrackerActionEventsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> itemType,
+      Value<String?> itemId,
+      Value<String> actionType,
+      Value<DateTime> actionAt,
+      Value<DateTime> actionDate,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<String?> source,
+      Value<double?> valueDelta,
+      Value<double?> valueBefore,
+      Value<double?> valueAfter,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$TrackerActionEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $TrackerActionEventsTable> {
+  $$TrackerActionEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actionAt => $composableBuilder(
+    column: $table.actionAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actionDate => $composableBuilder(
+    column: $table.actionDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get valueBefore => $composableBuilder(
+    column: $table.valueBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TrackerActionEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrackerActionEventsTable> {
+  $$TrackerActionEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemType => $composableBuilder(
+    column: $table.itemType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actionAt => $composableBuilder(
+    column: $table.actionAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actionDate => $composableBuilder(
+    column: $table.actionDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get valueBefore => $composableBuilder(
+    column: $table.valueBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TrackerActionEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrackerActionEventsTable> {
+  $$TrackerActionEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemType =>
+      $composableBuilder(column: $table.itemType, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get actionAt =>
+      $composableBuilder(column: $table.actionAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actionDate => $composableBuilder(
+    column: $table.actionDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<double> get valueDelta => $composableBuilder(
+    column: $table.valueDelta,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get valueBefore => $composableBuilder(
+    column: $table.valueBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get valueAfter => $composableBuilder(
+    column: $table.valueAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$TrackerActionEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TrackerActionEventsTable,
+          TrackerActionEvent,
+          $$TrackerActionEventsTableFilterComposer,
+          $$TrackerActionEventsTableOrderingComposer,
+          $$TrackerActionEventsTableAnnotationComposer,
+          $$TrackerActionEventsTableCreateCompanionBuilder,
+          $$TrackerActionEventsTableUpdateCompanionBuilder,
+          (
+            TrackerActionEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $TrackerActionEventsTable,
+              TrackerActionEvent
+            >,
+          ),
+          TrackerActionEvent,
+          PrefetchHooks Function()
+        > {
+  $$TrackerActionEventsTableTableManager(
+    _$AppDatabase db,
+    $TrackerActionEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrackerActionEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrackerActionEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$TrackerActionEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> itemType = const Value.absent(),
+                Value<String?> itemId = const Value.absent(),
+                Value<String> actionType = const Value.absent(),
+                Value<DateTime> actionAt = const Value.absent(),
+                Value<DateTime> actionDate = const Value.absent(),
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<double?> valueDelta = const Value.absent(),
+                Value<double?> valueBefore = const Value.absent(),
+                Value<double?> valueAfter = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerActionEventsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                itemType: itemType,
+                itemId: itemId,
+                actionType: actionType,
+                actionAt: actionAt,
+                actionDate: actionDate,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                source: source,
+                valueDelta: valueDelta,
+                valueBefore: valueBefore,
+                valueAfter: valueAfter,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String itemType,
+                Value<String?> itemId = const Value.absent(),
+                required String actionType,
+                required DateTime actionAt,
+                required DateTime actionDate,
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<double?> valueDelta = const Value.absent(),
+                Value<double?> valueBefore = const Value.absent(),
+                Value<double?> valueAfter = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TrackerActionEventsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                itemType: itemType,
+                itemId: itemId,
+                actionType: actionType,
+                actionAt: actionAt,
+                actionDate: actionDate,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                source: source,
+                valueDelta: valueDelta,
+                valueBefore: valueBefore,
+                valueAfter: valueAfter,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TrackerActionEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TrackerActionEventsTable,
+      TrackerActionEvent,
+      $$TrackerActionEventsTableFilterComposer,
+      $$TrackerActionEventsTableOrderingComposer,
+      $$TrackerActionEventsTableAnnotationComposer,
+      $$TrackerActionEventsTableCreateCompanionBuilder,
+      $$TrackerActionEventsTableUpdateCompanionBuilder,
+      (
+        TrackerActionEvent,
+        BaseReferences<
+          _$AppDatabase,
+          $TrackerActionEventsTable,
+          TrackerActionEvent
+        >,
+      ),
+      TrackerActionEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$HomeRecommendationEventsTableCreateCompanionBuilder =
+    HomeRecommendationEventsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required DateTime shownAt,
+      required DateTime shownDate,
+      required String recommendationType,
+      Value<String?> targetType,
+      Value<String?> targetId,
+      Value<String?> targetTitleSnapshot,
+      required String reasonCode,
+      Value<double?> score,
+      Value<int?> priorityRank,
+      Value<DateTime?> tappedAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> completedAfterAt,
+      Value<int?> completedWithinMinutes,
+      Value<String?> destination,
+      Value<String?> sourceVersion,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$HomeRecommendationEventsTableUpdateCompanionBuilder =
+    HomeRecommendationEventsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<DateTime> shownAt,
+      Value<DateTime> shownDate,
+      Value<String> recommendationType,
+      Value<String?> targetType,
+      Value<String?> targetId,
+      Value<String?> targetTitleSnapshot,
+      Value<String> reasonCode,
+      Value<double?> score,
+      Value<int?> priorityRank,
+      Value<DateTime?> tappedAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> completedAfterAt,
+      Value<int?> completedWithinMinutes,
+      Value<String?> destination,
+      Value<String?> sourceVersion,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$HomeRecommendationEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $HomeRecommendationEventsTable> {
+  $$HomeRecommendationEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shownDate => $composableBuilder(
+    column: $table.shownDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recommendationType => $composableBuilder(
+    column: $table.recommendationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priorityRank => $composableBuilder(
+    column: $table.priorityRank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get tappedAt => $composableBuilder(
+    column: $table.tappedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get destination => $composableBuilder(
+    column: $table.destination,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HomeRecommendationEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HomeRecommendationEventsTable> {
+  $$HomeRecommendationEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shownDate => $composableBuilder(
+    column: $table.shownDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recommendationType => $composableBuilder(
+    column: $table.recommendationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priorityRank => $composableBuilder(
+    column: $table.priorityRank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get tappedAt => $composableBuilder(
+    column: $table.tappedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get destination => $composableBuilder(
+    column: $table.destination,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HomeRecommendationEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HomeRecommendationEventsTable> {
+  $$HomeRecommendationEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get shownAt =>
+      $composableBuilder(column: $table.shownAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get shownDate =>
+      $composableBuilder(column: $table.shownDate, builder: (column) => column);
+
+  GeneratedColumn<String> get recommendationType => $composableBuilder(
+    column: $table.recommendationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reasonCode => $composableBuilder(
+    column: $table.reasonCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get priorityRank => $composableBuilder(
+    column: $table.priorityRank,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get tappedAt =>
+      $composableBuilder(column: $table.tappedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get destination => $composableBuilder(
+    column: $table.destination,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$HomeRecommendationEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HomeRecommendationEventsTable,
+          HomeRecommendationEvent,
+          $$HomeRecommendationEventsTableFilterComposer,
+          $$HomeRecommendationEventsTableOrderingComposer,
+          $$HomeRecommendationEventsTableAnnotationComposer,
+          $$HomeRecommendationEventsTableCreateCompanionBuilder,
+          $$HomeRecommendationEventsTableUpdateCompanionBuilder,
+          (
+            HomeRecommendationEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $HomeRecommendationEventsTable,
+              HomeRecommendationEvent
+            >,
+          ),
+          HomeRecommendationEvent,
+          PrefetchHooks Function()
+        > {
+  $$HomeRecommendationEventsTableTableManager(
+    _$AppDatabase db,
+    $HomeRecommendationEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HomeRecommendationEventsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$HomeRecommendationEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HomeRecommendationEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime> shownAt = const Value.absent(),
+                Value<DateTime> shownDate = const Value.absent(),
+                Value<String> recommendationType = const Value.absent(),
+                Value<String?> targetType = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String?> targetTitleSnapshot = const Value.absent(),
+                Value<String> reasonCode = const Value.absent(),
+                Value<double?> score = const Value.absent(),
+                Value<int?> priorityRank = const Value.absent(),
+                Value<DateTime?> tappedAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> completedAfterAt = const Value.absent(),
+                Value<int?> completedWithinMinutes = const Value.absent(),
+                Value<String?> destination = const Value.absent(),
+                Value<String?> sourceVersion = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HomeRecommendationEventsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                shownAt: shownAt,
+                shownDate: shownDate,
+                recommendationType: recommendationType,
+                targetType: targetType,
+                targetId: targetId,
+                targetTitleSnapshot: targetTitleSnapshot,
+                reasonCode: reasonCode,
+                score: score,
+                priorityRank: priorityRank,
+                tappedAt: tappedAt,
+                dismissedAt: dismissedAt,
+                completedAfterAt: completedAfterAt,
+                completedWithinMinutes: completedWithinMinutes,
+                destination: destination,
+                sourceVersion: sourceVersion,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required DateTime shownAt,
+                required DateTime shownDate,
+                required String recommendationType,
+                Value<String?> targetType = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String?> targetTitleSnapshot = const Value.absent(),
+                required String reasonCode,
+                Value<double?> score = const Value.absent(),
+                Value<int?> priorityRank = const Value.absent(),
+                Value<DateTime?> tappedAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> completedAfterAt = const Value.absent(),
+                Value<int?> completedWithinMinutes = const Value.absent(),
+                Value<String?> destination = const Value.absent(),
+                Value<String?> sourceVersion = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HomeRecommendationEventsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                shownAt: shownAt,
+                shownDate: shownDate,
+                recommendationType: recommendationType,
+                targetType: targetType,
+                targetId: targetId,
+                targetTitleSnapshot: targetTitleSnapshot,
+                reasonCode: reasonCode,
+                score: score,
+                priorityRank: priorityRank,
+                tappedAt: tappedAt,
+                dismissedAt: dismissedAt,
+                completedAfterAt: completedAfterAt,
+                completedWithinMinutes: completedWithinMinutes,
+                destination: destination,
+                sourceVersion: sourceVersion,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HomeRecommendationEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HomeRecommendationEventsTable,
+      HomeRecommendationEvent,
+      $$HomeRecommendationEventsTableFilterComposer,
+      $$HomeRecommendationEventsTableOrderingComposer,
+      $$HomeRecommendationEventsTableAnnotationComposer,
+      $$HomeRecommendationEventsTableCreateCompanionBuilder,
+      $$HomeRecommendationEventsTableUpdateCompanionBuilder,
+      (
+        HomeRecommendationEvent,
+        BaseReferences<
+          _$AppDatabase,
+          $HomeRecommendationEventsTable,
+          HomeRecommendationEvent
+        >,
+      ),
+      HomeRecommendationEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$HabitInsightCacheTableCreateCompanionBuilder =
+    HabitInsightCacheCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      required String insightType,
+      Value<String?> targetType,
+      Value<String?> targetId,
+      Value<String?> targetTitleSnapshot,
+      required DateTime calculatedForDate,
+      required String window,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<double?> confidence,
+      Value<double?> score,
+      Value<int?> countValue,
+      Value<double?> rateValue,
+      Value<DateTime?> lastOccurredAt,
+      Value<String?> metadataJson,
+      Value<DateTime?> expiresAt,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$HabitInsightCacheTableUpdateCompanionBuilder =
+    HabitInsightCacheCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String> insightType,
+      Value<String?> targetType,
+      Value<String?> targetId,
+      Value<String?> targetTitleSnapshot,
+      Value<DateTime> calculatedForDate,
+      Value<String> window,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<double?> confidence,
+      Value<double?> score,
+      Value<int?> countValue,
+      Value<double?> rateValue,
+      Value<DateTime?> lastOccurredAt,
+      Value<String?> metadataJson,
+      Value<DateTime?> expiresAt,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$HabitInsightCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $HabitInsightCacheTable> {
+  $$HabitInsightCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get insightType => $composableBuilder(
+    column: $table.insightType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get calculatedForDate => $composableBuilder(
+    column: $table.calculatedForDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get window => $composableBuilder(
+    column: $table.window,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get countValue => $composableBuilder(
+    column: $table.countValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get rateValue => $composableBuilder(
+    column: $table.rateValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastOccurredAt => $composableBuilder(
+    column: $table.lastOccurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HabitInsightCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $HabitInsightCacheTable> {
+  $$HabitInsightCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get insightType => $composableBuilder(
+    column: $table.insightType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get calculatedForDate => $composableBuilder(
+    column: $table.calculatedForDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get window => $composableBuilder(
+    column: $table.window,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get countValue => $composableBuilder(
+    column: $table.countValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get rateValue => $composableBuilder(
+    column: $table.rateValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastOccurredAt => $composableBuilder(
+    column: $table.lastOccurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HabitInsightCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HabitInsightCacheTable> {
+  $$HabitInsightCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get insightType => $composableBuilder(
+    column: $table.insightType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetTitleSnapshot => $composableBuilder(
+    column: $table.targetTitleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get calculatedForDate => $composableBuilder(
+    column: $table.calculatedForDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get window =>
+      $composableBuilder(column: $table.window, builder: (column) => column);
+
+  GeneratedColumn<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get confidence => $composableBuilder(
+    column: $table.confidence,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get countValue => $composableBuilder(
+    column: $table.countValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get rateValue =>
+      $composableBuilder(column: $table.rateValue, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastOccurredAt => $composableBuilder(
+    column: $table.lastOccurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$HabitInsightCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HabitInsightCacheTable,
+          HabitInsightCacheData,
+          $$HabitInsightCacheTableFilterComposer,
+          $$HabitInsightCacheTableOrderingComposer,
+          $$HabitInsightCacheTableAnnotationComposer,
+          $$HabitInsightCacheTableCreateCompanionBuilder,
+          $$HabitInsightCacheTableUpdateCompanionBuilder,
+          (
+            HabitInsightCacheData,
+            BaseReferences<
+              _$AppDatabase,
+              $HabitInsightCacheTable,
+              HabitInsightCacheData
+            >,
+          ),
+          HabitInsightCacheData,
+          PrefetchHooks Function()
+        > {
+  $$HabitInsightCacheTableTableManager(
+    _$AppDatabase db,
+    $HabitInsightCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitInsightCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitInsightCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitInsightCacheTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> insightType = const Value.absent(),
+                Value<String?> targetType = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String?> targetTitleSnapshot = const Value.absent(),
+                Value<DateTime> calculatedForDate = const Value.absent(),
+                Value<String> window = const Value.absent(),
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<double?> confidence = const Value.absent(),
+                Value<double?> score = const Value.absent(),
+                Value<int?> countValue = const Value.absent(),
+                Value<double?> rateValue = const Value.absent(),
+                Value<DateTime?> lastOccurredAt = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HabitInsightCacheCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                insightType: insightType,
+                targetType: targetType,
+                targetId: targetId,
+                targetTitleSnapshot: targetTitleSnapshot,
+                calculatedForDate: calculatedForDate,
+                window: window,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                confidence: confidence,
+                score: score,
+                countValue: countValue,
+                rateValue: rateValue,
+                lastOccurredAt: lastOccurredAt,
+                metadataJson: metadataJson,
+                expiresAt: expiresAt,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String insightType,
+                Value<String?> targetType = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String?> targetTitleSnapshot = const Value.absent(),
+                required DateTime calculatedForDate,
+                required String window,
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<double?> confidence = const Value.absent(),
+                Value<double?> score = const Value.absent(),
+                Value<int?> countValue = const Value.absent(),
+                Value<double?> rateValue = const Value.absent(),
+                Value<DateTime?> lastOccurredAt = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<DateTime?> expiresAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HabitInsightCacheCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                insightType: insightType,
+                targetType: targetType,
+                targetId: targetId,
+                targetTitleSnapshot: targetTitleSnapshot,
+                calculatedForDate: calculatedForDate,
+                window: window,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                confidence: confidence,
+                score: score,
+                countValue: countValue,
+                rateValue: rateValue,
+                lastOccurredAt: lastOccurredAt,
+                metadataJson: metadataJson,
+                expiresAt: expiresAt,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HabitInsightCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HabitInsightCacheTable,
+      HabitInsightCacheData,
+      $$HabitInsightCacheTableFilterComposer,
+      $$HabitInsightCacheTableOrderingComposer,
+      $$HabitInsightCacheTableAnnotationComposer,
+      $$HabitInsightCacheTableCreateCompanionBuilder,
+      $$HabitInsightCacheTableUpdateCompanionBuilder,
+      (
+        HabitInsightCacheData,
+        BaseReferences<
+          _$AppDatabase,
+          $HabitInsightCacheTable,
+          HabitInsightCacheData
+        >,
+      ),
+      HabitInsightCacheData,
+      PrefetchHooks Function()
+    >;
+typedef $$SmartReminderEventsTableCreateCompanionBuilder =
+    SmartReminderEventsCompanion Function({
+      required String id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String?> reminderRuleId,
+      required String targetType,
+      Value<String?> targetId,
+      required String reminderType,
+      required DateTime scheduledFor,
+      Value<DateTime?> firedAt,
+      Value<DateTime?> openedAt,
+      Value<DateTime?> snoozedAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> completedAfterAt,
+      Value<int?> completedWithinMinutes,
+      Value<String?> actionTaken,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<double?> effectivenessScore,
+      Value<String?> sourceVersion,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$SmartReminderEventsTableUpdateCompanionBuilder =
+    SmartReminderEventsCompanion Function({
+      Value<String> id,
+      Value<String?> remoteId,
+      Value<String?> userId,
+      Value<String?> reminderRuleId,
+      Value<String> targetType,
+      Value<String?> targetId,
+      Value<String> reminderType,
+      Value<DateTime> scheduledFor,
+      Value<DateTime?> firedAt,
+      Value<DateTime?> openedAt,
+      Value<DateTime?> snoozedAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> completedAfterAt,
+      Value<int?> completedWithinMinutes,
+      Value<String?> actionTaken,
+      Value<String?> relatedPrayer,
+      Value<String?> routineSlot,
+      Value<double?> effectivenessScore,
+      Value<String?> sourceVersion,
+      Value<String?> metadataJson,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$SmartReminderEventsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SmartReminderEventsTable,
+          SmartReminderEvent
+        > {
+  $$SmartReminderEventsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ReminderRulesTable _reminderRuleIdTable(_$AppDatabase db) =>
+      db.reminderRules.createAlias(
+        $_aliasNameGenerator(
+          db.smartReminderEvents.reminderRuleId,
+          db.reminderRules.id,
+        ),
+      );
+
+  $$ReminderRulesTableProcessedTableManager? get reminderRuleId {
+    final $_column = $_itemColumn<String>('reminder_rule_id');
+    if ($_column == null) return null;
+    final manager = $$ReminderRulesTableTableManager(
+      $_db,
+      $_db.reminderRules,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reminderRuleIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SmartReminderEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $SmartReminderEventsTable> {
+  $$SmartReminderEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reminderType => $composableBuilder(
+    column: $table.reminderType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get firedAt => $composableBuilder(
+    column: $table.firedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snoozedAt => $composableBuilder(
+    column: $table.snoozedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionTaken => $composableBuilder(
+    column: $table.actionTaken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get effectivenessScore => $composableBuilder(
+    column: $table.effectivenessScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ReminderRulesTableFilterComposer get reminderRuleId {
+    final $$ReminderRulesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderRuleId,
+      referencedTable: $db.reminderRules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderRulesTableFilterComposer(
+            $db: $db,
+            $table: $db.reminderRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SmartReminderEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SmartReminderEventsTable> {
+  $$SmartReminderEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reminderType => $composableBuilder(
+    column: $table.reminderType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get firedAt => $composableBuilder(
+    column: $table.firedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snoozedAt => $composableBuilder(
+    column: $table.snoozedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actionTaken => $composableBuilder(
+    column: $table.actionTaken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get effectivenessScore => $composableBuilder(
+    column: $table.effectivenessScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ReminderRulesTableOrderingComposer get reminderRuleId {
+    final $$ReminderRulesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderRuleId,
+      referencedTable: $db.reminderRules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderRulesTableOrderingComposer(
+            $db: $db,
+            $table: $db.reminderRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SmartReminderEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SmartReminderEventsTable> {
+  $$SmartReminderEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderType => $composableBuilder(
+    column: $table.reminderType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get scheduledFor => $composableBuilder(
+    column: $table.scheduledFor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get firedAt =>
+      $composableBuilder(column: $table.firedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get snoozedAt =>
+      $composableBuilder(column: $table.snoozedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get completedAfterAt => $composableBuilder(
+    column: $table.completedAfterAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedWithinMinutes => $composableBuilder(
+    column: $table.completedWithinMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get actionTaken => $composableBuilder(
+    column: $table.actionTaken,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get relatedPrayer => $composableBuilder(
+    column: $table.relatedPrayer,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get routineSlot => $composableBuilder(
+    column: $table.routineSlot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get effectivenessScore => $composableBuilder(
+    column: $table.effectivenessScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceVersion => $composableBuilder(
+    column: $table.sourceVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get metadataJson => $composableBuilder(
+    column: $table.metadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$ReminderRulesTableAnnotationComposer get reminderRuleId {
+    final $$ReminderRulesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reminderRuleId,
+      referencedTable: $db.reminderRules,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderRulesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminderRules,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SmartReminderEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SmartReminderEventsTable,
+          SmartReminderEvent,
+          $$SmartReminderEventsTableFilterComposer,
+          $$SmartReminderEventsTableOrderingComposer,
+          $$SmartReminderEventsTableAnnotationComposer,
+          $$SmartReminderEventsTableCreateCompanionBuilder,
+          $$SmartReminderEventsTableUpdateCompanionBuilder,
+          (SmartReminderEvent, $$SmartReminderEventsTableReferences),
+          SmartReminderEvent,
+          PrefetchHooks Function({bool reminderRuleId})
+        > {
+  $$SmartReminderEventsTableTableManager(
+    _$AppDatabase db,
+    $SmartReminderEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SmartReminderEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SmartReminderEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SmartReminderEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> reminderRuleId = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String?> targetId = const Value.absent(),
+                Value<String> reminderType = const Value.absent(),
+                Value<DateTime> scheduledFor = const Value.absent(),
+                Value<DateTime?> firedAt = const Value.absent(),
+                Value<DateTime?> openedAt = const Value.absent(),
+                Value<DateTime?> snoozedAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> completedAfterAt = const Value.absent(),
+                Value<int?> completedWithinMinutes = const Value.absent(),
+                Value<String?> actionTaken = const Value.absent(),
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<double?> effectivenessScore = const Value.absent(),
+                Value<String?> sourceVersion = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SmartReminderEventsCompanion(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                reminderRuleId: reminderRuleId,
+                targetType: targetType,
+                targetId: targetId,
+                reminderType: reminderType,
+                scheduledFor: scheduledFor,
+                firedAt: firedAt,
+                openedAt: openedAt,
+                snoozedAt: snoozedAt,
+                dismissedAt: dismissedAt,
+                completedAfterAt: completedAfterAt,
+                completedWithinMinutes: completedWithinMinutes,
+                actionTaken: actionTaken,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                effectivenessScore: effectivenessScore,
+                sourceVersion: sourceVersion,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> reminderRuleId = const Value.absent(),
+                required String targetType,
+                Value<String?> targetId = const Value.absent(),
+                required String reminderType,
+                required DateTime scheduledFor,
+                Value<DateTime?> firedAt = const Value.absent(),
+                Value<DateTime?> openedAt = const Value.absent(),
+                Value<DateTime?> snoozedAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> completedAfterAt = const Value.absent(),
+                Value<int?> completedWithinMinutes = const Value.absent(),
+                Value<String?> actionTaken = const Value.absent(),
+                Value<String?> relatedPrayer = const Value.absent(),
+                Value<String?> routineSlot = const Value.absent(),
+                Value<double?> effectivenessScore = const Value.absent(),
+                Value<String?> sourceVersion = const Value.absent(),
+                Value<String?> metadataJson = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SmartReminderEventsCompanion.insert(
+                id: id,
+                remoteId: remoteId,
+                userId: userId,
+                reminderRuleId: reminderRuleId,
+                targetType: targetType,
+                targetId: targetId,
+                reminderType: reminderType,
+                scheduledFor: scheduledFor,
+                firedAt: firedAt,
+                openedAt: openedAt,
+                snoozedAt: snoozedAt,
+                dismissedAt: dismissedAt,
+                completedAfterAt: completedAfterAt,
+                completedWithinMinutes: completedWithinMinutes,
+                actionTaken: actionTaken,
+                relatedPrayer: relatedPrayer,
+                routineSlot: routineSlot,
+                effectivenessScore: effectivenessScore,
+                sourceVersion: sourceVersion,
+                metadataJson: metadataJson,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SmartReminderEventsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({reminderRuleId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (reminderRuleId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.reminderRuleId,
+                                referencedTable:
+                                    $$SmartReminderEventsTableReferences
+                                        ._reminderRuleIdTable(db),
+                                referencedColumn:
+                                    $$SmartReminderEventsTableReferences
+                                        ._reminderRuleIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SmartReminderEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SmartReminderEventsTable,
+      SmartReminderEvent,
+      $$SmartReminderEventsTableFilterComposer,
+      $$SmartReminderEventsTableOrderingComposer,
+      $$SmartReminderEventsTableAnnotationComposer,
+      $$SmartReminderEventsTableCreateCompanionBuilder,
+      $$SmartReminderEventsTableUpdateCompanionBuilder,
+      (SmartReminderEvent, $$SmartReminderEventsTableReferences),
+      SmartReminderEvent,
+      PrefetchHooks Function({bool reminderRuleId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -28365,4 +35899,15 @@ class $AppDatabaseManager {
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$PrayerTimeCachesTableTableManager get prayerTimeCaches =>
       $$PrayerTimeCachesTableTableManager(_db, _db.prayerTimeCaches);
+  $$TrackerActionEventsTableTableManager get trackerActionEvents =>
+      $$TrackerActionEventsTableTableManager(_db, _db.trackerActionEvents);
+  $$HomeRecommendationEventsTableTableManager get homeRecommendationEvents =>
+      $$HomeRecommendationEventsTableTableManager(
+        _db,
+        _db.homeRecommendationEvents,
+      );
+  $$HabitInsightCacheTableTableManager get habitInsightCache =>
+      $$HabitInsightCacheTableTableManager(_db, _db.habitInsightCache);
+  $$SmartReminderEventsTableTableManager get smartReminderEvents =>
+      $$SmartReminderEventsTableTableManager(_db, _db.smartReminderEvents);
 }

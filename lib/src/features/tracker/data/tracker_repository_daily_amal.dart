@@ -13,11 +13,15 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     required String trackerItemId,
     required DateTime date,
     required bool isCompleted,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     await setDailyAmalProgress(
       trackerItemId: trackerItemId,
       date: date,
       completedValue: isCompleted ? 1.0 : 0.0,
+      source: source,
+      actionAt: actionAt,
     );
   }
 
@@ -28,6 +32,8 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     double? targetValue,
     String? unit,
     String? note,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -36,6 +42,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
     final effectiveTargetValue = targetValue ?? snapshot.targetValue;
     final effectiveUnit = unit ?? snapshot.unit;
     final normalizedNote = _blankToNull(note);
+    final resolvedActionAt = actionAt ?? now;
     final isCompleted = effectiveTargetValue != null && effectiveTargetValue > 0
         ? safeCompletedValue >= effectiveTargetValue
         : safeCompletedValue > 0;
@@ -83,6 +90,16 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               updatedAt: now,
             ),
           );
+      await _recordDailyAmalCompletionChange(
+        snapshot: snapshot,
+        trackerItemId: trackerItemId,
+        source: source,
+        actionAt: resolvedActionAt,
+        valueBefore: 0,
+        valueAfter: safeCompletedValue,
+        wasCompleted: false,
+        isCompleted: isCompleted,
+      );
       return;
     }
 
@@ -158,6 +175,42 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
+    );
+    await _recordDailyAmalCompletionChange(
+      snapshot: snapshot,
+      trackerItemId: trackerItemId,
+      source: source,
+      actionAt: resolvedActionAt,
+      valueBefore: existing.completedValue ?? 0,
+      valueAfter: safeCompletedValue,
+      wasCompleted: existing.isCompleted,
+      isCompleted: isCompleted,
+    );
+  }
+
+  Future<void> _recordDailyAmalCompletionChange({
+    required TrackerLogSnapshot snapshot,
+    required String trackerItemId,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required double valueBefore,
+    required double valueAfter,
+    required bool wasCompleted,
+    required bool isCompleted,
+  }) {
+    if (wasCompleted == isCompleted) return Future.value();
+    return _recordTrackerAction(
+      snapshot: snapshot,
+      itemType: SmartItemType.amal,
+      trackerItemId: trackerItemId,
+      actionType: isCompleted
+          ? SmartActionType.completed
+          : SmartActionType.uncompleted,
+      source: source,
+      actionAt: actionAt,
+      valueDelta: valueAfter - valueBefore,
+      valueBefore: valueBefore,
+      valueAfter: valueAfter,
     );
   }
 }

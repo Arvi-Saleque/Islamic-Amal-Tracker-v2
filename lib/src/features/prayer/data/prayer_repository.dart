@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,8 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../../smart/data/smart_event_types.dart';
+import '../../tracker/data/tracker_action_event_repository.dart';
 import '../domain/prayer_window_resolver.dart';
 import 'prayer_time_models.dart';
 
@@ -14,6 +18,7 @@ final prayerRepositoryProvider = Provider<PrayerRepository>((ref) {
   return PrayerRepository(
     database: ref.watch(appDatabaseProvider),
     idGenerator: ref.watch(idGeneratorProvider),
+    actionEventRepository: ref.watch(trackerActionEventRepositoryProvider),
   );
 });
 
@@ -21,11 +26,19 @@ class PrayerRepository {
   PrayerRepository({
     required AppDatabase database,
     required IdGenerator idGenerator,
+    TrackerActionEventRepository? actionEventRepository,
   }) : _database = database,
-       _idGenerator = idGenerator;
+       _idGenerator = idGenerator,
+       _actionEventRepository =
+           actionEventRepository ??
+           TrackerActionEventRepository(
+             database: database,
+             idGenerator: idGenerator,
+           );
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
+  final TrackerActionEventRepository _actionEventRepository;
 
   Stream<List<PrayerDefinition>> watchPrayerDefinitions() {
     final query = _database.select(_database.prayerDefinitions)
@@ -161,24 +174,43 @@ class PrayerRepository {
     required FardStatus fardStatus,
     PunctualityStatus? punctualityStatus,
     JamaatStatus? jamaatStatus,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final now = DateTime.now();
+    final existing = await _getPrayerLog(prayerLogId);
+    if (existing == null) return;
+    final resolvedPunctuality =
+        punctualityStatus?.value ?? PunctualityStatus.notApplicable.value;
+    final resolvedJamaat =
+        jamaatStatus?.value ?? JamaatStatus.notApplicable.value;
+    if (existing.fardStatus == fardStatus.value &&
+        existing.punctualityStatus == resolvedPunctuality &&
+        existing.jamaatStatus == resolvedJamaat) {
+      return;
+    }
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
       PrayerLogsCompanion(
         fardStatus: Value(fardStatus.value),
-        punctualityStatus: Value(
-          punctualityStatus?.value ?? PunctualityStatus.notApplicable.value,
-        ),
-        jamaatStatus: Value(
-          jamaatStatus?.value ?? JamaatStatus.notApplicable.value,
-        ),
+        punctualityStatus: Value(resolvedPunctuality),
+        jamaatStatus: Value(resolvedJamaat),
         loggedAt: Value(now),
         completedAt: Value(_isCompletedFardStatus(fardStatus) ? now : null),
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
+    );
+    await _recordPrayerAction(
+      log: existing,
+      actionType: _actionTypeForFardStatus(
+        fardStatus,
+        punctualityStatus: punctualityStatus,
+      ),
+      source: source,
+      actionAt: actionAt ?? now,
+      part: 'fard',
     );
   }
 
@@ -210,6 +242,7 @@ class PrayerRepository {
     );
 
     final updatedAt = DateTime.now();
+    final autoMissedLogs = <PrayerLog>[];
     await _database.batch((batch) {
       for (final log in elapsedLogs) {
         final companion = _missedCompanionForElapsedPendingParts(
@@ -217,6 +250,11 @@ class PrayerRepository {
           updatedAt,
         );
         if (companion == null) continue;
+        if ((!log.isJumuah && log.fardStatus == FardStatus.notMarked.value) ||
+            (log.isJumuah &&
+                log.jumuahStatus == JumuahStatus.notMarked.value)) {
+          autoMissedLogs.add(log);
+        }
 
         batch.update(
           _database.prayerLogs,
@@ -225,6 +263,15 @@ class PrayerRepository {
         );
       }
     });
+    for (final log in autoMissedLogs) {
+      await _recordPrayerAction(
+        log: log,
+        actionType: SmartActionType.markedMissed,
+        source: SmartEventSource.autoSync,
+        actionAt: now,
+        part: log.isJumuah ? 'jumuah' : 'fard',
+      );
+    }
   }
 
   PrayerLogsCompanion? _missedCompanionForElapsedPendingParts(
@@ -290,8 +337,12 @@ class PrayerRepository {
   Future<void> updateSunnahBeforeStatus({
     required String prayerLogId,
     required SunnahStatus status,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final now = DateTime.now();
+    final existing = await _getPrayerLog(prayerLogId);
+    if (existing == null || existing.sunnahBeforeStatus == status.value) return;
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
@@ -302,13 +353,25 @@ class PrayerRepository {
         updatedAt: Value(now),
       ),
     );
+    await _recordSunnahActionIfTracked(
+      log: existing,
+      previousStatus: existing.sunnahBeforeStatus,
+      status: status,
+      source: source,
+      actionAt: actionAt ?? now,
+      part: 'sunnah_before',
+    );
   }
 
   Future<void> updateSunnahAfterStatus({
     required String prayerLogId,
     required SunnahStatus status,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final now = DateTime.now();
+    final existing = await _getPrayerLog(prayerLogId);
+    if (existing == null || existing.sunnahAfterStatus == status.value) return;
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
@@ -318,6 +381,14 @@ class PrayerRepository {
         syncStatus: Value(SyncStatus.pendingUpdate.value),
         updatedAt: Value(now),
       ),
+    );
+    await _recordSunnahActionIfTracked(
+      log: existing,
+      previousStatus: existing.sunnahAfterStatus,
+      status: status,
+      source: source,
+      actionAt: actionAt ?? now,
+      part: 'sunnah_after',
     );
   }
 
@@ -360,8 +431,12 @@ class PrayerRepository {
   Future<void> updateJumuahStatus({
     required String prayerLogId,
     required JumuahStatus status,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final now = DateTime.now();
+    final existing = await _getPrayerLog(prayerLogId);
+    if (existing == null || existing.jumuahStatus == status.value) return;
     await (_database.update(
       _database.prayerLogs,
     )..where((log) => log.id.equals(prayerLogId))).write(
@@ -376,7 +451,90 @@ class PrayerRepository {
         updatedAt: Value(now),
       ),
     );
+    await _recordPrayerAction(
+      log: existing,
+      actionType: _actionTypeForJumuahStatus(status),
+      source: source,
+      actionAt: actionAt ?? now,
+      part: 'jumuah',
+    );
   }
+
+  Future<PrayerLog?> _getPrayerLog(String id) {
+    return (_database.select(
+      _database.prayerLogs,
+    )..where((log) => log.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<void> _recordSunnahActionIfTracked({
+    required PrayerLog log,
+    required String previousStatus,
+    required SunnahStatus status,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required String part,
+  }) {
+    if (status != SunnahStatus.prayed &&
+        !(previousStatus == SunnahStatus.prayed.value &&
+            status == SunnahStatus.notMarked)) {
+      return Future.value();
+    }
+    return _recordPrayerAction(
+      log: log,
+      actionType: status == SunnahStatus.prayed
+          ? SmartActionType.completed
+          : SmartActionType.uncompleted,
+      source: source,
+      actionAt: actionAt,
+      part: part,
+    );
+  }
+
+  Future<void> _recordPrayerAction({
+    required PrayerLog log,
+    required SmartActionType actionType,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required String part,
+  }) {
+    return _actionEventRepository.recordAction(
+      userId: log.userId,
+      itemType: SmartItemType.prayer,
+      itemId: log.id,
+      actionType: actionType,
+      actionAt: actionAt,
+      relatedPrayer: log.prayerName,
+      source: source,
+      metadataJson: jsonEncode({'part': part}),
+    );
+  }
+}
+
+SmartActionType _actionTypeForFardStatus(
+  FardStatus status, {
+  PunctualityStatus? punctualityStatus,
+}) {
+  if (status == FardStatus.prayed &&
+      punctualityStatus == PunctualityStatus.lateWithinTime) {
+    return SmartActionType.markedLate;
+  }
+  return switch (status) {
+    FardStatus.prayed => SmartActionType.markedPrayed,
+    FardStatus.missed => SmartActionType.markedMissed,
+    FardStatus.kaza => SmartActionType.markedKaza,
+    FardStatus.excused => SmartActionType.skipped,
+    FardStatus.notMarked => SmartActionType.uncompleted,
+  };
+}
+
+SmartActionType _actionTypeForJumuahStatus(JumuahStatus status) {
+  return switch (status) {
+    JumuahStatus.prayedJumuah ||
+    JumuahStatus.prayedDhuhrInstead => SmartActionType.markedPrayed,
+    JumuahStatus.missed => SmartActionType.markedMissed,
+    JumuahStatus.excused => SmartActionType.skipped,
+    JumuahStatus.notMarked => SmartActionType.uncompleted,
+  };
 }
 
 bool _isCompletedFardStatus(FardStatus status) {

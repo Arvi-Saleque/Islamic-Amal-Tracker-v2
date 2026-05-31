@@ -15,6 +15,7 @@ part 'tables/dua_tables.dart';
 part 'tables/reminder_tables.dart';
 part 'tables/kaza_tables.dart';
 part 'tables/settings_tables.dart';
+part 'tables/intelligence_tables.dart';
 
 @DriftDatabase(
   tables: [
@@ -35,6 +36,10 @@ part 'tables/settings_tables.dart';
     KazaLogs,
     AppSettings,
     PrayerTimeCaches,
+    TrackerActionEvents,
+    HomeRecommendationEvents,
+    HabitInsightCache,
+    SmartReminderEvents,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,13 +48,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await _createStatsIndexes();
+      await _createIntelligenceIndexes();
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
@@ -132,6 +138,10 @@ class AppDatabase extends _$AppDatabase {
               ELSE schedule_type
             END
         ''');
+      }
+      if (from < 15) {
+        await _createIntelligenceTablesIfMissing(migrator);
+        await _createIntelligenceIndexes();
       }
     },
   );
@@ -584,5 +594,76 @@ class AppDatabase extends _$AppDatabase {
     for (final statement in statements) {
       await customStatement(statement);
     }
+  }
+
+  Future<void> _createIntelligenceIndexes() async {
+    const statements = [
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_action_date ON tracker_action_events(action_date)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_action_at ON tracker_action_events(action_at)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_item ON tracker_action_events(item_type, item_id)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_item_action_at ON tracker_action_events(item_type, item_id, action_at)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_action_type ON tracker_action_events(action_type)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_related_prayer ON tracker_action_events(related_prayer)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_routine_slot ON tracker_action_events(routine_slot)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_source ON tracker_action_events(source)',
+      'CREATE INDEX IF NOT EXISTS idx_tracker_action_events_user_id ON tracker_action_events(user_id)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_shown_date ON home_recommendation_events(shown_date)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_shown_at ON home_recommendation_events(shown_at)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_recommendation_type ON home_recommendation_events(recommendation_type)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_reason_code ON home_recommendation_events(reason_code)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_target ON home_recommendation_events(target_type, target_id)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_tapped_at ON home_recommendation_events(tapped_at)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_completed_after_at ON home_recommendation_events(completed_after_at)',
+      'CREATE INDEX IF NOT EXISTS idx_home_recommendation_events_user_id ON home_recommendation_events(user_id)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_calculated_for_date ON habit_insight_cache(calculated_for_date)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_insight_type ON habit_insight_cache(insight_type)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_target ON habit_insight_cache(target_type, target_id)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_window ON habit_insight_cache(window)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_related_prayer ON habit_insight_cache(related_prayer)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_routine_slot ON habit_insight_cache(routine_slot)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_expires_at ON habit_insight_cache(expires_at)',
+      'CREATE INDEX IF NOT EXISTS idx_habit_insight_cache_user_id ON habit_insight_cache(user_id)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_scheduled_for ON smart_reminder_events(scheduled_for)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_fired_at ON smart_reminder_events(fired_at)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_target ON smart_reminder_events(target_type, target_id)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_reminder_type ON smart_reminder_events(reminder_type)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_action_taken ON smart_reminder_events(action_taken)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_related_prayer ON smart_reminder_events(related_prayer)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_routine_slot ON smart_reminder_events(routine_slot)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_completed_after_at ON smart_reminder_events(completed_after_at)',
+      'CREATE INDEX IF NOT EXISTS idx_smart_reminder_events_user_id ON smart_reminder_events(user_id)',
+    ];
+
+    for (final statement in statements) {
+      await customStatement(statement);
+    }
+  }
+
+  Future<void> _createIntelligenceTablesIfMissing(Migrator migrator) async {
+    if (!await _tableExists('tracker_action_events')) {
+      await migrator.createTable(trackerActionEvents);
+    }
+    if (!await _tableExists('home_recommendation_events')) {
+      await migrator.createTable(homeRecommendationEvents);
+    }
+    if (!await _tableExists('habit_insight_cache')) {
+      await migrator.createTable(habitInsightCache);
+    }
+    if (!await _tableExists('smart_reminder_events')) {
+      await migrator.createTable(smartReminderEvents);
+    }
+  }
+
+  Future<bool> _tableExists(String tableName) async {
+    final row = await customSelect(
+      '''
+      SELECT 1
+      FROM sqlite_master
+      WHERE type = 'table' AND name = ?
+      LIMIT 1
+      ''',
+      variables: [Variable<String>(tableName)],
+    ).getSingleOrNull();
+    return row != null;
   }
 }

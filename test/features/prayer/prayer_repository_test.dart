@@ -7,6 +7,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
+import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
 void main() {
   late AppDatabase database;
@@ -160,6 +161,37 @@ void main() {
     },
   );
 
+  test('records late fard once when repeated value is unchanged', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+    final dhuhr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+
+    await repository.updateFardStatus(
+      prayerLogId: dhuhr.id,
+      fardStatus: FardStatus.prayed,
+      punctualityStatus: PunctualityStatus.lateWithinTime,
+      jamaatStatus: JamaatStatus.alone,
+    );
+    await repository.updateFardStatus(
+      prayerLogId: dhuhr.id,
+      fardStatus: FardStatus.prayed,
+      punctualityStatus: PunctualityStatus.lateWithinTime,
+      jamaatStatus: JamaatStatus.alone,
+    );
+
+    final events = await database.select(database.trackerActionEvents).get();
+
+    expect(events, hasLength(1));
+    expect(events.single.itemType, SmartItemType.prayer.value);
+    expect(events.single.itemId, dhuhr.id);
+    expect(events.single.actionType, SmartActionType.markedLate.value);
+    expect(events.single.relatedPrayer, PrayerName.dhuhr.value);
+    expect(events.single.source, SmartEventSource.manual.value);
+  });
+
   test('can unmark fard status after accidental selection', () async {
     final date = DateTime(2026, 5, 16);
 
@@ -310,6 +342,11 @@ void main() {
 
       expect(secondFajr.fardStatus, FardStatus.missed.value);
       expect(secondFajr.updatedAt, firstFajr.updatedAt);
+
+      final events = await database.select(database.trackerActionEvents).get();
+      expect(events, hasLength(1));
+      expect(events.single.actionType, SmartActionType.markedMissed.value);
+      expect(events.single.source, SmartEventSource.autoSync.value);
     },
   );
 
@@ -484,6 +521,39 @@ void main() {
     expect(updated.witrStatus, WitrStatus.prayed.value);
     expect(updated.note, 'Prayed after returning home');
     expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+  });
+
+  test('records sunnah completion and undo without duplicate writes', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+    await repository.updateSunnahBeforeStatus(
+      prayerLogId: fajr.id,
+      status: SunnahStatus.prayed,
+    );
+    await repository.updateSunnahBeforeStatus(
+      prayerLogId: fajr.id,
+      status: SunnahStatus.prayed,
+    );
+    await repository.updateSunnahBeforeStatus(
+      prayerLogId: fajr.id,
+      status: SunnahStatus.notMarked,
+    );
+
+    final events = await database.select(database.trackerActionEvents).get();
+
+    expect(events.map((event) => event.actionType), [
+      SmartActionType.completed.value,
+      SmartActionType.uncompleted.value,
+    ]);
+    expect(
+      events.every((event) => event.metadataJson == '{"part":"sunnah_before"}'),
+      isTrue,
+    );
   });
 
   test('clears blank prayer notes', () async {

@@ -436,7 +436,6 @@ List<PrayerWidgetPrayerSnapshot> buildPrayerDaySnapshots({
 }) {
   final windows = const PrayerWindowResolver()
       .resolveWindows(times, tomorrowTimes)
-      .where((window) => window.isFard)
       .toList();
 
   return windows.map((window) {

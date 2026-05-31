@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show QueryRow, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -154,4 +154,360 @@ void main() {
     expect(log.targetCount, isNull);
     expect(log.completedCount, 33);
   });
+
+  test('creates behavioral intelligence tables with query indexes', () async {
+    final now = DateTime.now();
+    final localDate = DateTime(now.year, now.month, now.day);
+
+    await database
+        .into(database.trackerActionEvents)
+        .insert(
+          TrackerActionEventsCompanion.insert(
+            id: 'action_event_1',
+            itemType: 'amal',
+            actionType: 'completed',
+            actionAt: now,
+            actionDate: localDate,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await database
+        .into(database.homeRecommendationEvents)
+        .insert(
+          HomeRecommendationEventsCompanion.insert(
+            id: 'recommendation_event_1',
+            shownAt: now,
+            shownDate: localDate,
+            recommendationType: 'personal_habit',
+            targetType: const Value('amal'),
+            reasonCode: 'after_fajr_habit',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await database
+        .into(database.habitInsightCache)
+        .insert(
+          HabitInsightCacheCompanion.insert(
+            id: 'habit_insight_1',
+            insightType: 'item_usual_prayer_anchor',
+            targetType: const Value('reading'),
+            calculatedForDate: localDate,
+            window: '30d',
+            relatedPrayer: const Value('fajr'),
+            countValue: const Value(12),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await database
+        .into(database.smartReminderEvents)
+        .insert(
+          SmartReminderEventsCompanion.insert(
+            id: 'smart_reminder_event_1',
+            targetType: 'amal',
+            reminderType: 'fixed_time',
+            scheduledFor: now,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+
+    final actionEvent = await database
+        .select(database.trackerActionEvents)
+        .getSingle();
+    final insight = await database
+        .select(database.habitInsightCache)
+        .getSingle();
+    final indexes = await _intelligenceIndexes(database);
+
+    expect(actionEvent.syncStatus, SyncStatus.localOnly.value);
+    expect(insight.countValue, 12);
+    expect(insight.relatedPrayer, 'fajr');
+    expect(indexes, hasLength(34));
+  });
+
+  test('migrates schema 14 databases without changing existing data', () async {
+    await database.close();
+    database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (sqliteDatabase) {
+          sqliteDatabase.execute('PRAGMA user_version = 14');
+          sqliteDatabase.execute(
+            'CREATE TABLE legacy_sentinel (id TEXT NOT NULL PRIMARY KEY)',
+          );
+          sqliteDatabase.execute(
+            "INSERT INTO legacy_sentinel (id) VALUES ('keep_me')",
+          );
+        },
+      ),
+    );
+
+    await database.select(database.trackerActionEvents).get();
+
+    final sentinel = await database
+        .customSelect('SELECT id FROM legacy_sentinel')
+        .getSingle();
+    final version = await database
+        .customSelect('PRAGMA user_version')
+        .getSingle();
+    final newTables = await _intelligenceTables(database);
+
+    expect(sentinel.read<String>('id'), 'keep_me');
+    expect(version.read<int>('user_version'), 15);
+    expect(newTables, hasLength(4));
+  });
+
+  test('migration adds only missing smart tables and preserves rows', () async {
+    await database.close();
+    database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (sqliteDatabase) {
+          sqliteDatabase.execute('PRAGMA user_version = 14');
+          sqliteDatabase.execute('''
+            CREATE TABLE tracker_action_events (
+              id TEXT NOT NULL PRIMARY KEY,
+              remote_id TEXT,
+              user_id TEXT,
+              item_type TEXT NOT NULL,
+              item_id TEXT,
+              action_type TEXT NOT NULL,
+              action_at INTEGER NOT NULL,
+              action_date INTEGER NOT NULL,
+              related_prayer TEXT,
+              routine_slot TEXT,
+              source TEXT,
+              value_delta REAL,
+              value_before REAL,
+              value_after REAL,
+              metadata_json TEXT,
+              sync_status TEXT NOT NULL DEFAULT 'local_only',
+              created_at INTEGER NOT NULL,
+              updated_at INTEGER NOT NULL,
+              deleted_at INTEGER
+            )
+          ''');
+          sqliteDatabase.execute('''
+            INSERT INTO tracker_action_events (
+              id,
+              item_type,
+              action_type,
+              action_at,
+              action_date,
+              created_at,
+              updated_at
+            ) VALUES (
+              'existing_action',
+              'amal',
+              'completed',
+              100,
+              0,
+              100,
+              100
+            )
+          ''');
+        },
+      ),
+    );
+
+    final existingAction = await database
+        .select(database.trackerActionEvents)
+        .getSingle();
+    final version = await database
+        .customSelect('PRAGMA user_version')
+        .getSingle();
+    final smartTables = await _intelligenceTables(database);
+    final indexes = await _intelligenceIndexes(database);
+
+    expect(existingAction.id, 'existing_action');
+    expect(existingAction.itemType, 'amal');
+    expect(version.read<int>('user_version'), 15);
+    expect(smartTables, hasLength(4));
+    expect(indexes, hasLength(34));
+  });
+
+  test('migration preserves writable prayer, amal, and dhikr logs', () async {
+    await database.select(database.prayerLogs).get();
+    final logTableRows = await database.customSelect('''
+      SELECT name, sql
+      FROM sqlite_master
+      WHERE type = 'table'
+        AND name IN ('prayer_logs', 'daily_amal_logs', 'dhikr_logs')
+    ''').get();
+    final logTableSql = {
+      for (final row in logTableRows)
+        row.read<String>('name'): row.read<String>('sql'),
+    };
+
+    await database.close();
+    database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (sqliteDatabase) {
+          for (final tableName in [
+            'prayer_logs',
+            'daily_amal_logs',
+            'dhikr_logs',
+          ]) {
+            sqliteDatabase.execute(logTableSql[tableName]!);
+          }
+          sqliteDatabase.execute('''
+            INSERT INTO prayer_logs (
+              id,
+              prayer_date,
+              prayer_name,
+              fard_rakat,
+              created_at,
+              updated_at
+            ) VALUES (
+              'legacy_prayer',
+              100,
+              'fajr',
+              2,
+              100,
+              100
+            )
+          ''');
+          sqliteDatabase.execute('''
+            INSERT INTO daily_amal_logs (
+              id,
+              tracker_item_id,
+              log_date,
+              created_at,
+              updated_at
+            ) VALUES (
+              'legacy_amal',
+              'legacy_amal_item',
+              100,
+              100,
+              100
+            )
+          ''');
+          sqliteDatabase.execute('''
+            INSERT INTO dhikr_logs (
+              id,
+              tracker_item_id,
+              log_date,
+              created_at,
+              updated_at
+            ) VALUES (
+              'legacy_dhikr',
+              'legacy_dhikr_item',
+              100,
+              100,
+              100
+            )
+          ''');
+          sqliteDatabase.execute('PRAGMA user_version = 14');
+        },
+      ),
+    );
+
+    await database.select(database.trackerActionEvents).get();
+
+    final prayer = await database.select(database.prayerLogs).getSingle();
+    final amal = await database.select(database.dailyAmalLogs).getSingle();
+    final dhikr = await database.select(database.dhikrLogs).getSingle();
+
+    expect(prayer.id, 'legacy_prayer');
+    expect(amal.id, 'legacy_amal');
+    expect(dhikr.id, 'legacy_dhikr');
+
+    final now = DateTime(2026, 5, 16);
+    await (database.update(
+      database.prayerLogs,
+    )..where((table) => table.id.equals(prayer.id))).write(
+      PrayerLogsCompanion(
+        fardStatus: Value(FardStatus.prayed.value),
+        updatedAt: Value(now),
+      ),
+    );
+    await (database.update(
+      database.dailyAmalLogs,
+    )..where((table) => table.id.equals(amal.id))).write(
+      DailyAmalLogsCompanion(
+        isCompleted: const Value(true),
+        updatedAt: Value(now),
+      ),
+    );
+    await (database.update(
+      database.dhikrLogs,
+    )..where((table) => table.id.equals(dhikr.id))).write(
+      DhikrLogsCompanion(
+        completedCount: const Value(33),
+        updatedAt: Value(now),
+      ),
+    );
+
+    expect(
+      (await database.select(database.prayerLogs).getSingle()).fardStatus,
+      FardStatus.prayed.value,
+    );
+    expect(
+      (await database.select(database.dailyAmalLogs).getSingle()).isCompleted,
+      isTrue,
+    );
+    expect(
+      (await database.select(database.dhikrLogs).getSingle()).completedCount,
+      33,
+    );
+  });
+}
+
+Future<List<QueryRow>> _intelligenceTables(AppDatabase database) {
+  return database.customSelect('''
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'table'
+      AND name IN (
+        'tracker_action_events',
+        'home_recommendation_events',
+        'habit_insight_cache',
+        'smart_reminder_events'
+      )
+  ''').get();
+}
+
+Future<List<QueryRow>> _intelligenceIndexes(AppDatabase database) {
+  return database.customSelect('''
+    SELECT name
+    FROM sqlite_master
+    WHERE type = 'index'
+      AND name IN (
+        'idx_tracker_action_events_action_date',
+        'idx_tracker_action_events_action_at',
+        'idx_tracker_action_events_item',
+        'idx_tracker_action_events_item_action_at',
+        'idx_tracker_action_events_action_type',
+        'idx_tracker_action_events_related_prayer',
+        'idx_tracker_action_events_routine_slot',
+        'idx_tracker_action_events_source',
+        'idx_tracker_action_events_user_id',
+        'idx_home_recommendation_events_shown_date',
+        'idx_home_recommendation_events_shown_at',
+        'idx_home_recommendation_events_recommendation_type',
+        'idx_home_recommendation_events_reason_code',
+        'idx_home_recommendation_events_target',
+        'idx_home_recommendation_events_tapped_at',
+        'idx_home_recommendation_events_completed_after_at',
+        'idx_home_recommendation_events_user_id',
+        'idx_habit_insight_cache_calculated_for_date',
+        'idx_habit_insight_cache_insight_type',
+        'idx_habit_insight_cache_target',
+        'idx_habit_insight_cache_window',
+        'idx_habit_insight_cache_related_prayer',
+        'idx_habit_insight_cache_routine_slot',
+        'idx_habit_insight_cache_expires_at',
+        'idx_habit_insight_cache_user_id',
+        'idx_smart_reminder_events_scheduled_for',
+        'idx_smart_reminder_events_fired_at',
+        'idx_smart_reminder_events_target',
+        'idx_smart_reminder_events_reminder_type',
+        'idx_smart_reminder_events_action_taken',
+        'idx_smart_reminder_events_related_prayer',
+        'idx_smart_reminder_events_routine_slot',
+        'idx_smart_reminder_events_completed_after_at',
+        'idx_smart_reminder_events_user_id'
+      )
+  ''').get();
 }

@@ -14,11 +14,14 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     required DateTime date,
     required int amount,
     int? targetCount,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
     final insertedCompletedCount = amount < 0 ? 0 : amount;
+    final resolvedActionAt = actionAt ?? now;
     final existing =
         await (_database.select(_database.dhikrLogs)..where(
               (log) =>
@@ -69,6 +72,15 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               updatedAt: now,
             ),
           );
+      await _recordDhikrCountChange(
+        snapshot: snapshot,
+        trackerItemId: trackerItemId,
+        source: source,
+        actionAt: resolvedActionAt,
+        valueBefore: 0,
+        valueAfter: insertedCompletedCount,
+        targetCount: targetCount,
+      );
       return;
     }
 
@@ -166,6 +178,15 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         updatedAt: Value(now),
       ),
     );
+    await _recordDhikrCountChange(
+      snapshot: snapshot,
+      trackerItemId: trackerItemId,
+      source: source,
+      actionAt: resolvedActionAt,
+      valueBefore: existing.completedCount,
+      valueAfter: safeNextCount,
+      targetCount: effectiveTargetCount,
+    );
   }
 
   Future<void> setDhikrCount({
@@ -173,6 +194,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     required DateTime date,
     required int completedCount,
     int? targetCount,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -185,6 +208,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
             ))
             .getSingleOrNull();
     final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
+    final resolvedActionAt = actionAt ?? now;
 
     if (existing == null) {
       await _database
@@ -228,6 +252,16 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               updatedAt: now,
             ),
           );
+      await _recordDhikrCountChange(
+        snapshot: snapshot,
+        trackerItemId: trackerItemId,
+        source: source,
+        actionAt: resolvedActionAt,
+        valueBefore: 0,
+        valueAfter: safeCompletedCount,
+        targetCount: targetCount,
+        isReset: safeCompletedCount == 0,
+      );
       return;
     }
 
@@ -318,6 +352,66 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         updatedAt: Value(now),
       ),
     );
+    await _recordDhikrCountChange(
+      snapshot: snapshot,
+      trackerItemId: trackerItemId,
+      source: source,
+      actionAt: resolvedActionAt,
+      valueBefore: existing.completedCount,
+      valueAfter: safeCompletedCount,
+      targetCount: targetCount ?? existing.targetCount,
+      isReset: safeCompletedCount == 0,
+    );
+  }
+
+  Future<void> _recordDhikrCountChange({
+    required TrackerLogSnapshot snapshot,
+    required String trackerItemId,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required int valueBefore,
+    required int valueAfter,
+    required int? targetCount,
+    bool isReset = false,
+  }) async {
+    if (valueBefore == valueAfter) return;
+
+    await _recordTrackerAction(
+      snapshot: snapshot,
+      itemType: SmartItemType.dhikr,
+      trackerItemId: trackerItemId,
+      actionType: isReset && valueAfter == 0
+          ? SmartActionType.reset
+          : valueAfter > valueBefore
+          ? SmartActionType.incremented
+          : SmartActionType.decremented,
+      source: source,
+      actionAt: actionAt,
+      valueDelta: (valueAfter - valueBefore).toDouble(),
+      valueBefore: valueBefore.toDouble(),
+      valueAfter: valueAfter.toDouble(),
+    );
+
+    if (!_isCompletedCount(
+          completedCount: valueBefore,
+          targetCount: targetCount,
+        ) &&
+        _isCompletedCount(
+          completedCount: valueAfter,
+          targetCount: targetCount,
+        )) {
+      await _recordTrackerAction(
+        snapshot: snapshot,
+        itemType: SmartItemType.dhikr,
+        trackerItemId: trackerItemId,
+        actionType: SmartActionType.completed,
+        source: source,
+        actionAt: actionAt,
+        valueDelta: (valueAfter - valueBefore).toDouble(),
+        valueBefore: valueBefore.toDouble(),
+        valueAfter: valueAfter.toDouble(),
+      );
+    }
   }
 }
 

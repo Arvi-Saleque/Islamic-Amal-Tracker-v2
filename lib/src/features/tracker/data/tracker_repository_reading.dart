@@ -22,6 +22,8 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     String? endReference,
     int? durationMinutes,
     String? note,
+    SmartEventSource source = SmartEventSource.manual,
+    DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
@@ -37,6 +39,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     final effectiveTargetValue = clearTargetValue
         ? snapshot.targetValue
         : (targetValue ?? snapshot.targetValue);
+    final resolvedActionAt = actionAt ?? now;
 
     if (existing == null) {
       await _database
@@ -87,6 +90,15 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               updatedAt: now,
             ),
           );
+      await _recordReadingProgressChange(
+        snapshot: snapshot,
+        trackerItemId: trackerItemId,
+        source: source,
+        actionAt: resolvedActionAt,
+        valueBefore: 0,
+        valueAfter: safeCompletedValue,
+        targetValue: effectiveTargetValue,
+      );
       return;
     }
 
@@ -176,6 +188,62 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
         updatedAt: Value(now),
       ),
     );
+    await _recordReadingProgressChange(
+      snapshot: snapshot,
+      trackerItemId: trackerItemId,
+      source: source,
+      actionAt: resolvedActionAt,
+      valueBefore: existing.completedValue,
+      valueAfter: safeCompletedValue,
+      targetValue: effectiveTargetValue,
+    );
+  }
+
+  Future<void> _recordReadingProgressChange({
+    required TrackerLogSnapshot snapshot,
+    required String trackerItemId,
+    required SmartEventSource source,
+    required DateTime actionAt,
+    required double valueBefore,
+    required double valueAfter,
+    required double? targetValue,
+  }) async {
+    if (valueBefore == valueAfter) return;
+
+    await _recordTrackerAction(
+      snapshot: snapshot,
+      itemType: SmartItemType.reading,
+      trackerItemId: trackerItemId,
+      actionType: valueAfter > valueBefore
+          ? SmartActionType.incremented
+          : SmartActionType.decremented,
+      source: source,
+      actionAt: actionAt,
+      valueDelta: valueAfter - valueBefore,
+      valueBefore: valueBefore,
+      valueAfter: valueAfter,
+    );
+
+    if (!_isCompletedValue(
+          completedValue: valueBefore,
+          targetValue: targetValue,
+        ) &&
+        _isCompletedValue(
+          completedValue: valueAfter,
+          targetValue: targetValue,
+        )) {
+      await _recordTrackerAction(
+        snapshot: snapshot,
+        itemType: SmartItemType.reading,
+        trackerItemId: trackerItemId,
+        actionType: SmartActionType.completed,
+        source: source,
+        actionAt: actionAt,
+        valueDelta: valueAfter - valueBefore,
+        valueBefore: valueBefore,
+        valueAfter: valueAfter,
+      );
+    }
   }
 }
 
