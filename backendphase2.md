@@ -347,3 +347,14 @@ must read and write Drift through repositories.
 - **Test Construction:** Added `test/helpers/tracker_repository_test_factory.dart` so tracker-related tests use an in-memory device-id store and real outbox writer consistently.
 - **Scope Boundary:** Normal tracker item create/update/archive/routine-slot writes and reminder-flag routing remain for the next focused slice.
 - **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, and `flutter analyze` passed.
+
+### 7. Atomic Tracker Item Writes
+- **Item Upserts:** Refactored tracker item creation and details updates to mutate local Drift rows and enqueue mapped `tracker_items` upserts atomically.
+- **Explicit Reorder Surface:** Added `updateTrackerItemSortOrder` so reorder writes remain repository-owned and enqueue an upsert with the previous row version as `baseVersion`.
+- **Routine Slot Consolidation:** Routed both existing routine-slot update methods through the same atomic tracker item upsert path.
+- **Item Soft Delete:** Refactored item archive into a soft delete that sets `deletedAt`, marks the row pending, increments `version`, sets `sourceDeviceId`, and enqueues `SyncOutboxWriter.enqueueDelete`.
+- **Active Query Discipline:** Tracker item list queries now explicitly exclude rows where `deletedAt != null`.
+- **Rollback Coverage:** Added a forced outbox failure test proving item creation rolls back without leaving a local item or partial outbox operation.
+- **Version Coverage:** Added tests proving create uses `baseVersion = 0`, update uses the previous row version, and reorder increments the row version again.
+- **Scope Boundary:** Reminder saves still route their tracker-item reminder flag through a direct helper. That external runtime write path remains for the next focused slice.
+- **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, and `flutter analyze` passed.

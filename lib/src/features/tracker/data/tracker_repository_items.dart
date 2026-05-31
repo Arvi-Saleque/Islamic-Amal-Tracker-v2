@@ -5,7 +5,9 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     final query = _database.select(_database.trackerItems)
       ..where(
         (item) =>
-            item.section.equals(section.value) & item.isArchived.equals(false),
+            item.section.equals(section.value) &
+            item.isArchived.equals(false) &
+            item.deletedAt.isNull(),
       )
       ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
 
@@ -16,7 +18,9 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     final query = _database.select(_database.trackerItems)
       ..where(
         (item) =>
-            item.section.equals(section.value) & item.isArchived.equals(false),
+            item.section.equals(section.value) &
+            item.isArchived.equals(false) &
+            item.deletedAt.isNull(),
       )
       ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
 
@@ -35,35 +39,40 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     required String colorToken,
     String? metadataJson,
   }) async {
-    final now = DateTime.now();
-    final existingItems = await (_database.select(
-      _database.trackerItems,
-    )..where((item) => item.section.equals(section.value))).get();
-    final id = _idGenerator.newId();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
-    await _database
-        .into(_database.trackerItems)
-        .insert(
-          TrackerItemsCompanion.insert(
-            id: id,
-            section: section.value,
-            categoryId: categoryId,
-            title: title,
-            description: Value(description),
-            trackerType: trackerType.value,
-            targetValue: Value(targetValue),
-            unit: Value(unit),
-            iconKey: iconKey,
-            colorToken: colorToken,
-            metadataJson: Value(metadataJson),
-            sortOrder: existingItems.length + 1,
-            syncStatus: const Value('pending'),
-            createdAt: Value(now),
-            updatedAt: Value(now),
-          ),
-        );
+    return _syncTransaction.runSyncWrite(() async {
+      final now = DateTime.now().toUtc();
+      final existingItems = await getItems(section);
+      final id = _idGenerator.newId();
 
-    return id;
+      await _database
+          .into(_database.trackerItems)
+          .insert(
+            TrackerItemsCompanion.insert(
+              id: id,
+              section: section.value,
+              categoryId: categoryId,
+              title: title,
+              description: Value(description),
+              trackerType: trackerType.value,
+              targetValue: Value(targetValue),
+              unit: Value(unit),
+              iconKey: iconKey,
+              colorToken: colorToken,
+              metadataJson: Value(metadataJson),
+              sortOrder: existingItems.length + 1,
+              syncStatus: const Value(SyncRecordStatuses.pending),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              sourceDeviceId: Value(deviceId),
+            ),
+          );
+      final item = (await _getTrackerItem(id))!;
+      await _enqueueTrackerItemUpsert(item, baseVersion: 0);
+
+      return id;
+    });
   }
 
   Future<void> updateTrackerItem({
@@ -77,49 +86,80 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     required String colorToken,
     String? metadataJson,
   }) async {
-    await (_database.update(
-      _database.trackerItems,
-    )..where((item) => item.id.equals(trackerItemId))).write(
-      TrackerItemsCompanion(
-        categoryId: Value(categoryId),
-        title: Value(title),
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, deviceId) => existing.copyWith(
+        categoryId: categoryId,
+        title: title,
         description: Value(description),
         targetValue: Value(targetValue),
         unit: Value(unit),
-        iconKey: Value(iconKey),
-        colorToken: Value(colorToken),
+        iconKey: iconKey,
+        colorToken: colorToken,
         metadataJson: Value(metadataJson),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(DateTime.now()),
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
       ),
     );
   }
 
   Future<void> archiveTrackerItem(String trackerItemId) async {
-    await (_database.update(
-      _database.trackerItems,
-    )..where((item) => item.id.equals(trackerItemId))).write(
-      TrackerItemsCompanion(
-        isArchived: const Value(true),
-        deletedAt: Value(DateTime.now()),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(DateTime.now()),
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final item = await _getTrackerItem(trackerItemId);
+      if (item == null || item.deletedAt != null) return;
+
+      await _softDeleteTrackerItem(
+        item: item,
+        now: DateTime.now().toUtc(),
+        deviceId: deviceId,
+      );
+    });
+  }
+
+  Future<void> updateTrackerItemSortOrder({
+    required String trackerItemId,
+    required int sortOrder,
+  }) async {
+    if (sortOrder < 1) {
+      throw ArgumentError.value(sortOrder, 'sortOrder', 'Must be positive.');
+    }
+
+    await _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, deviceId) => existing.copyWith(
+        sortOrder: sortOrder,
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
       ),
     );
   }
 
-  Future<void> updateRoutineSlot(
-    String trackerItemId,
-    String? routineSlot,
-  ) async {
-    await (_database.update(
-      _database.trackerItems,
-    )..where((item) => item.id.equals(trackerItemId))).write(
-      TrackerItemsCompanion(
-        routineSlot: Value(routineSlot),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(DateTime.now()),
+  Future<void> updateTrackerItemReminderEnabled({
+    required String trackerItemId,
+    required bool enabled,
+  }) {
+    return _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, deviceId) => existing.copyWith(
+        reminderEnabled: enabled,
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
       ),
+    );
+  }
+
+  Future<void> updateRoutineSlot(String trackerItemId, String? routineSlot) {
+    return _updateTrackerItemRoutineSlot(
+      trackerItemId: trackerItemId,
+      routineSlot: routineSlot,
     );
   }
 }

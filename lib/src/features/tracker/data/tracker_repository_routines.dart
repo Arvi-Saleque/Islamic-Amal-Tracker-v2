@@ -4,15 +4,10 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
   Future<void> updateTrackerItemRoutineSlot({
     required String trackerItemId,
     required RoutineSlot? slot,
-  }) async {
-    await (_database.update(
-      _database.trackerItems,
-    )..where((item) => item.id.equals(trackerItemId))).write(
-      TrackerItemsCompanion(
-        routineSlot: Value(slot?.value),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(DateTime.now()),
-      ),
+  }) {
+    return _updateTrackerItemRoutineSlot(
+      trackerItemId: trackerItemId,
+      routineSlot: slot?.value,
     );
   }
 

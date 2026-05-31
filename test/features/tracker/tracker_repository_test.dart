@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
@@ -189,6 +190,167 @@ void main() {
       isFalse,
     );
     expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('creates tracker item and enqueues mapped upsert', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Read notes',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((row) => row.id == itemId);
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(item.version, 1);
+    expect(item.sourceDeviceId, isNotNull);
+    expect(operation.recordTableName, SyncTableNames.trackerItems);
+    expect(operation.recordRemoteId, item.remoteId);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.baseVersion, 0);
+    expect(payload['title'], 'Read notes');
+    expect(payload['version'], 1);
+    expect(payload['source_device_id'], item.sourceDeviceId);
+  });
+
+  test(
+    'updates and reorders tracker item with previous base versions',
+    () async {
+      final category = (await repository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Old title',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.updateTrackerItem(
+        trackerItemId: itemId,
+        categoryId: category.id,
+        title: 'New title',
+        iconKey: 'menu_book',
+        colorToken: 'dua',
+      );
+      await repository.updateTrackerItemSortOrder(
+        trackerItemId: itemId,
+        sortOrder: 7,
+      );
+
+      final item = (await database.select(database.trackerItems).get())
+          .singleWhere((row) => row.id == itemId);
+      final operations = await outboxDao.getPendingOperations();
+      final updatePayload =
+          jsonDecode(operations[1].payloadJson) as Map<String, dynamic>;
+      final reorderPayload =
+          jsonDecode(operations[2].payloadJson) as Map<String, dynamic>;
+
+      expect(item.title, 'New title');
+      expect(item.sortOrder, 7);
+      expect(item.version, 3);
+      expect(operations.map((operation) => operation.baseVersion), [0, 1, 2]);
+      expect(updatePayload['title'], 'New title');
+      expect(updatePayload['version'], 2);
+      expect(reorderPayload['sort_order'], 7);
+      expect(reorderPayload['version'], 3);
+    },
+  );
+
+  test(
+    'archives tracker item with soft delete and delete outbox operation',
+    () async {
+      final category = (await repository.getCategories(
+        TrackerSection.dailyAmal,
+      )).first;
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Temporary item',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.archiveTrackerItem(itemId);
+
+      final item = (await database.select(database.trackerItems).get())
+          .singleWhere((row) => row.id == itemId);
+      final operations = await outboxDao.getPendingOperations();
+      final deleteOperation = operations.last;
+
+      expect(item.isArchived, isTrue);
+      expect(item.deletedAt, isNotNull);
+      expect(item.syncStatus, SyncRecordStatuses.pending);
+      expect(item.version, 2);
+      expect(deleteOperation.recordTableName, SyncTableNames.trackerItems);
+      expect(deleteOperation.operationType, SyncOperationTypes.delete);
+      expect(deleteOperation.baseVersion, 1);
+    },
+  );
+
+  test('rolls back tracker item creation when outbox enqueue throws', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final failingRepository = buildTestTrackerRepository(
+      database: database,
+      outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+    );
+
+    await expectLater(
+      failingRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: category.id,
+        title: 'Never persisted',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      ),
+      throwsStateError,
+    );
+
+    final items = await database.select(database.trackerItems).get();
+    expect(items.any((item) => item.title == 'Never persisted'), isFalse);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test('active tracker item queries exclude soft-deleted rows', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Soft deleted',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+
+    await (database.update(
+      database.trackerItems,
+    )..where((item) => item.id.equals(itemId))).write(
+      TrackerItemsCompanion(
+        isArchived: const Value(false),
+        deletedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+
+    final activeItems = await repository.getItems(TrackerSection.dailyAmal);
+
+    expect(activeItems.map((item) => item.id), isNot(contains(itemId)));
   });
 
   test('marks daily amal completion for a date', () async {

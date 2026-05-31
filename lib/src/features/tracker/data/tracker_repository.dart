@@ -86,6 +86,66 @@ class TrackerRepository {
     );
   }
 
+  Future<TrackerItem?> _getTrackerItem(String trackerItemId) {
+    return (_database.select(
+      _database.trackerItems,
+    )..where((item) => item.id.equals(trackerItemId))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueTrackerItemUpsert(
+    TrackerItem item, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.trackerItems,
+      recordRemoteId: item.remoteId,
+      payloadJson: _syncMapper.itemToPayload(item),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _updateTrackerItemAndEnqueue({
+    required String trackerItemId,
+    required TrackerItem Function(
+      TrackerItem existing,
+      DateTime now,
+      String deviceId,
+    )
+    update,
+  }) async {
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _getTrackerItem(trackerItemId);
+      if (existing == null || existing.deletedAt != null) return;
+
+      final updatedItem = update(existing, DateTime.now().toUtc(), deviceId);
+      await _database
+          .into(_database.trackerItems)
+          .insertOnConflictUpdate(updatedItem);
+      await _enqueueTrackerItemUpsert(
+        updatedItem,
+        baseVersion: existing.version,
+      );
+    });
+  }
+
+  Future<void> _updateTrackerItemRoutineSlot({
+    required String trackerItemId,
+    required String? routineSlot,
+  }) {
+    return _updateTrackerItemAndEnqueue(
+      trackerItemId: trackerItemId,
+      update: (existing, now, deviceId) => existing.copyWith(
+        routineSlot: Value(routineSlot),
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
+      ),
+    );
+  }
+
   Future<void> _softDeleteTrackerCategory({
     required TrackerCategory category,
     required DateTime now,
