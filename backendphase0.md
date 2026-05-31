@@ -63,8 +63,9 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
 18. Added soft delete and explicit table resolution tests for `DefaultConflictPolicy` at `test/core/sync/domain/conflict_policy_test.dart`.
 19. Created repository boundary architectural rules and flows document at `lib/core/repositories/README.md`, clarifying that repositories act as the write boundary for future sync transactions and forbidding direct UI access to Drift DAOs or remote backend services.
 20. Documented the write boundary rule inside the existing `AuthRepository` core interface.
-21. Added the Phase 0 offline-first architecture guard test at `test/architecture/offline_first_architecture_test.dart`, scanning UI/presentation Dart files for direct Supabase/backend access patterns and failing with file, line, and matched-pattern details.
-22. Extended the offline-first architecture guard test to scan UI/presentation Dart files for direct DAO, DAO provider, and raw Drift database access, preserving the intended UI -> Riverpod Notifier/Controller -> Repository -> DAO -> Drift flow.
-23. Added the Phase 0 sync architecture smoke test at `test/core/sync/sync_architecture_test.dart`, verifying the permanent architecture constants and backend-read rule in automated checks.
+21. Created the formal Phase 0 backend/sync implementation checklist at `docs/backend-sync/phase-0-checklist.md` documenting completed Phase 0 items, explicitly mapping deferred features under the "Do Not Start Yet" section, and defining the formal "Definition of Done" for Phase 0.
+22. Added the Phase 0 offline-first architecture guard test at `test/architecture/offline_first_architecture_test.dart`, scanning UI/presentation Dart files for direct Supabase/backend access patterns and failing with file, line, and matched-pattern details.
+23. Extended the offline-first architecture guard test to scan UI/presentation Dart files for direct DAO, DAO provider, and raw Drift database access, preserving the intended UI -> Riverpod Notifier/Controller -> Repository -> DAO -> Drift flow.
+24. Added the Phase 0 sync architecture smoke test at `test/core/sync/sync_architecture_test.dart`, verifying the permanent architecture constants and backend-read rule in automated checks.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
