@@ -1,0 +1,16 @@
+# Backend Phase 3: Supabase Project Setup
+
+## Goal
+Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devices`, and RLS policies for a clean offline-first foundation.
+
+## Tasks Completed
+- [x] Inspected repository to ensure no conflicting Supabase setup existed.
+- [x] Created `supabase/migrations` directory structure.
+- [x] Created `supabase/README.md` explaining the workflow.
+- [x] Created `docs/backend/phase_3_supabase_setup.md` outlining the Phase 3 plan.
+
+## Architecture Rules
+- App remains offline-first and local-first (Drift is the only source of truth for the UI).
+- No Flutter UI/Controller reads directly from Supabase.
+- Only auth, backup, sync, and future dashboard features go to Supabase.
+- Local schema stays mostly unchanged.
