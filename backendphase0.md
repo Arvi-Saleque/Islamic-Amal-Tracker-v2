@@ -35,5 +35,7 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
    - `sync_enums.dart`: Stable wire-name enums for sync operation types, operation statuses, record statuses, directions, and syncable table identifiers.
    - `sync_ids.dart`: Immutable string value objects for remote IDs, operation IDs, device IDs, user IDs, and cursors with non-empty validation and safe string previews.
    - `sync_contracts.dart`: Abstract sync mapper, remote applier, and UTC clock interfaces only.
+9. Added the Phase 0 syncable table registry at `lib/core/sync/domain/syncable_table_registry.dart`, separating required backend MVP tables from optional later tables and marking sensitive-content and post-restore rebuild requirements.
+10. Added registry tests covering required MVP table coverage, duplicate wire-name protection, sensitive table flags, and reminder post-restore rebuild flags.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
