@@ -302,29 +302,19 @@ tz.TZDateTime? _resolveRuleNotifyTime(
 }
 
 Future<DateTime?> _getLastWindowDay(AppDatabase database) async {
-  final row = await (database.select(
-    database.appSettings,
-  )..where((s) => s.key.equals(_kLastWindowDayKey))).getSingleOrNull();
-  if (row == null) return null;
-  return DateTime.tryParse(row.value);
+  final value = await SyncMetadataDao(database).getValue(_kLastWindowDayKey);
+  if (value == null) return null;
+  return DateTime.tryParse(value);
 }
 
 Future<void> _saveLastWindowDay(AppDatabase database, DateTime date) async {
-  await database
-      .into(database.appSettings)
-      .insertOnConflictUpdate(
-        AppSettingsCompanion.insert(
-          key: _kLastWindowDayKey,
-          value: prayerNotifDateStr(date),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+  await SyncMetadataDao(
+    database,
+  ).setValue(_kLastWindowDayKey, prayerNotifDateStr(date));
 }
 
 Future<void> clearPrayerWindowDayForRetry(AppDatabase database) async {
-  await (database.delete(
-    database.appSettings,
-  )..where((s) => s.key.equals(_kLastWindowDayKey))).go();
+  await SyncMetadataDao(database).removeValue(_kLastWindowDayKey);
 }
 
 Future<void> savePrayerWindowDayIfComplete({

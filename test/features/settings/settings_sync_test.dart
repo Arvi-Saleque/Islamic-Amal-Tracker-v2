@@ -8,6 +8,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dar
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/features/onboarding/data/onboarding_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
 
 void main() {
@@ -38,66 +39,134 @@ void main() {
   });
 
   group('Settings Repository Sync & Transaction Tests', () {
-    test('1. Updating locale/theme/settings updates local row and enqueues upsert outbox operation', () async {
-      expect(await settingsRepository.getSettingValue('app.theme'), isNull);
+    test(
+      '1. Updating locale/theme/settings updates local row and enqueues upsert outbox operation',
+      () async {
+        expect(await settingsRepository.getSettingValue('app.theme'), isNull);
 
-      await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+        await settingsRepository.setSettingValue('app.theme', 'iam_dark');
 
-      expect(await settingsRepository.getSettingValue('app.theme'), 'iam_dark');
+        expect(
+          await settingsRepository.getSettingValue('app.theme'),
+          'iam_dark',
+        );
 
-      final ops = await outboxDao.getPendingOperations();
-      expect(ops, hasLength(1));
-      final op = ops.first;
-      expect(op.recordTableName, 'app_settings');
-      expect(op.operationType, 'upsert');
-      expect(op.baseVersion, 0);
+        final ops = await outboxDao.getPendingOperations();
+        expect(ops, hasLength(1));
+        final op = ops.first;
+        expect(op.recordTableName, 'app_settings');
+        expect(op.operationType, 'upsert');
+        expect(op.baseVersion, 0);
 
-      final payload = jsonDecode(op.payloadJson);
-      expect(payload['remote_id'], op.recordRemoteId);
-      expect(payload['updated_at'], isNotNull);
-      expect(payload['version'], 1);
-      expect(payload['source_device_id'], isNotNull);
-      expect(payload['key'], 'app.theme');
-      expect(payload['value'], 'iam_dark');
+        final payload = jsonDecode(op.payloadJson);
+        expect(payload['remote_id'], op.recordRemoteId);
+        expect(payload['updated_at'], isNotNull);
+        expect(payload['version'], 1);
+        expect(payload['source_device_id'], isNotNull);
+        expect(payload['key'], 'app.theme');
+        expect(payload['value'], 'iam_dark');
 
-      await settingsRepository.setSettingValue('app.theme', 'iam_light');
+        await settingsRepository.setSettingValue('app.theme', 'iam_light');
 
-      final ops2 = await outboxDao.getPendingOperations();
-      expect(ops2, hasLength(2));
-      final op2 = ops2.last;
-      expect(op2.baseVersion, 1);
-      
-      final payload2 = jsonDecode(op2.payloadJson);
-      expect(payload2['version'], 2);
-    });
+        final ops2 = await outboxDao.getPendingOperations();
+        expect(ops2, hasLength(2));
+        final op2 = ops2.last;
+        expect(op2.baseVersion, 1);
 
-    test('2. If enqueueUpsert throws, settings update rolls back completely', () async {
-      try {
-        await database.transaction(() async {
-          await database.into(database.appSettings).insertOnConflictUpdate(
-            AppSetting(
-              key: 'app.theme',
-              value: 'broken_state',
-              remoteId: '123e4567-e89b-42d3-a456-426614174000',
-              userId: null,
-              syncStatus: 'pending',
-              createdAt: DateTime.now().toUtc(),
-              updatedAt: DateTime.now().toUtc(),
-              version: 1,
-              sourceDeviceId: 'device_id',
-            ),
-          );
-          
-          await outboxWriter.enqueueUpsert(
-            tableName: ' ', 
-            recordRemoteId: '123e4567-e89b-42d3-a456-426614174000',
-            payloadJson: {'key': 'app.theme'},
-            baseVersion: 0,
-          );
-        });
-      } catch (_) {}
+        final payload2 = jsonDecode(op2.payloadJson);
+        expect(payload2['version'], 2);
+      },
+    );
 
-      expect(await settingsRepository.getSettingValue('app.theme'), isNull);
-    });
+    test(
+      '2. onboarding completed write enqueues app_settings outbox',
+      () async {
+        final onboardingRepository = OnboardingRepository(
+          database: database,
+          settingsRepository: settingsRepository,
+        );
+
+        await onboardingRepository.setCompleted(true);
+
+        expect(
+          await settingsRepository.getSettingValue(
+            onboardingCompletedSettingKey,
+          ),
+          'true',
+        );
+
+        final ops = await outboxDao.getPendingOperations();
+        expect(ops, hasLength(1));
+        expect(ops.single.recordTableName, 'app_settings');
+        expect(ops.single.operationType, 'upsert');
+
+        final payload = jsonDecode(ops.single.payloadJson);
+        expect(payload['key'], onboardingCompletedSettingKey);
+        expect(payload['value'], 'true');
+      },
+    );
+
+    test(
+      '3. batch settings save rolls back if an outbox enqueue fails',
+      () async {
+        await settingsRepository.setSettingValue('app.theme', 'iam_dark');
+        final original = await (database.select(
+          database.appSettings,
+        )..where((row) => row.key.equals('app.theme'))).getSingle();
+
+        final throwingRepository = SettingsRepository(
+          database: database,
+          outboxWriter: _ThrowOnNthUpsertOutboxWriter(outboxDao, throwOn: 2),
+          deviceIdService: deviceIdService,
+        );
+
+        await expectLater(
+          throwingRepository.setSettingValuesAtomic({
+            'app.theme': 'iam_light',
+            'app.locale': 'bn',
+          }),
+          throwsStateError,
+        );
+
+        final theme = await (database.select(
+          database.appSettings,
+        )..where((row) => row.key.equals('app.theme'))).getSingle();
+        final locale = await (database.select(
+          database.appSettings,
+        )..where((row) => row.key.equals('app.locale'))).getSingleOrNull();
+        final ops = await outboxDao.getPendingOperations();
+
+        expect(theme.value, original.value);
+        expect(theme.version, original.version);
+        expect(locale, isNull);
+        expect(ops, hasLength(1));
+      },
+    );
   });
+}
+
+class _ThrowOnNthUpsertOutboxWriter extends SyncOutboxWriter {
+  _ThrowOnNthUpsertOutboxWriter(super.outboxDao, {required this.throwOn});
+
+  final int throwOn;
+  int _upsertCount = 0;
+
+  @override
+  Future<void> enqueueUpsert({
+    required String tableName,
+    required String recordRemoteId,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
+  }) {
+    _upsertCount += 1;
+    if (_upsertCount == throwOn) {
+      throw StateError('simulated settings outbox failure');
+    }
+    return super.enqueueUpsert(
+      tableName: tableName,
+      recordRemoteId: recordRemoteId,
+      payloadJson: payloadJson,
+      baseVersion: baseVersion,
+    );
+  }
 }

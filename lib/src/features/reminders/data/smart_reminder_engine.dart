@@ -1,11 +1,12 @@
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:drift/drift.dart' as drift;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import 'reminder_presets.dart';
 import 'reminder_repository.dart';
@@ -55,45 +56,24 @@ class SmartReminderEngine {
 
   Future<String?> getSuggestionState(String id) async {
     final key = '$_statePrefix$id';
-    final query = _database.select(_database.appSettings)
-      ..where((s) => s.key.equals(key));
-    final row = await query.getSingleOrNull();
-    return row?.value;
+    return SyncMetadataDao(_database).getValue(key);
   }
 
   Future<void> setSuggestionState(String id, String state) async {
     final key = '$_statePrefix$id';
-    await _database
-        .into(_database.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: key,
-            value: state,
-            updatedAt: drift.Value(DateTime.now()),
-          ),
-        );
+    await SyncMetadataDao(_database).setValue(key, state);
   }
 
   Future<DateTime?> getRemindLaterUntil(String id) async {
     final key = '$_laterPrefix$id';
-    final query = _database.select(_database.appSettings)
-      ..where((s) => s.key.equals(key));
-    final row = await query.getSingleOrNull();
-    if (row == null) return null;
-    return DateTime.tryParse(row.value);
+    final value = await SyncMetadataDao(_database).getValue(key);
+    if (value == null) return null;
+    return DateTime.tryParse(value);
   }
 
   Future<void> setRemindLaterUntil(String id, DateTime until) async {
     final key = '$_laterPrefix$id';
-    await _database
-        .into(_database.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: key,
-            value: until.toIso8601String(),
-            updatedAt: drift.Value(DateTime.now()),
-          ),
-        );
+    await SyncMetadataDao(_database).setValue(key, until.toIso8601String());
   }
 
   Future<List<SmartSuggestion>> evaluateSuggestions(

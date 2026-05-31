@@ -33,6 +33,40 @@ void main() {
     }
   });
 
+  test('app_settings mutations stay behind SettingsRepository', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath) ||
+          _allowedAppSettingsMutationPaths.contains(normalizedPath)) {
+        continue;
+      }
+
+      final content = file.readAsStringSync();
+      for (final pattern in _appSettingsMutationPatterns) {
+        final match = pattern.firstMatch(content);
+        if (match == null) continue;
+
+        final lineNumber =
+            '\n'.allMatches(content.substring(0, match.start)).length + 1;
+        violations.add(
+          _ArchitectureViolation(
+            path: normalizedPath,
+            lineNumber: lineNumber,
+            pattern: pattern.pattern,
+            explanation:
+                'Runtime app_settings writes must go through SettingsRepository so setting mutations and sync_outbox enqueues commit atomically. Device-local flags belong in sync_metadata, not app_settings.',
+            sourceLine: file.readAsLinesSync()[lineNumber - 1].trim(),
+          ),
+        );
+        break;
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
+
   test('app screens never read directly from backend', () {
     final violations = <_ArchitectureViolation>[];
 
@@ -549,6 +583,29 @@ final _duaUserStateMutationPatterns = <RegExp>[
   RegExp(
     r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
     r'\s+dua_user_states\b',
+    caseSensitive: false,
+  ),
+];
+
+const _allowedAppSettingsMutationPaths = <String>{
+  'lib/src/core/database/app_database.dart',
+  'lib/src/features/settings/data/settings_repository.dart',
+};
+
+final _appSettingsMutationPatterns = <RegExp>[
+  RegExp(r'\.into\s*\(\s*[^)]*\.appSettings\s*\)'),
+  RegExp(
+    r'(?:batch\.)?(?:update|delete|replace|insert|insertOnConflictUpdate)'
+    r'\s*\(\s*[^,)]*\.appSettings',
+  ),
+  RegExp(
+    r'\.appSettings\s*\.\s*'
+    r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
+    r'\s*\(',
+  ),
+  RegExp(
+    r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
+    r'\s+app_settings\b',
     caseSensitive: false,
   ),
 ];

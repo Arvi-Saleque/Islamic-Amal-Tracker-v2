@@ -4,6 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../settings/data/settings_repository.dart';
 
 class JamaahSettings {
   final Map<String, TimeOfDay> regularTimes;
@@ -41,7 +46,10 @@ class JamaahSettings {
 final jamaahSettingsRepositoryProvider = Provider<JamaahSettingsRepository>((
   ref,
 ) {
-  return JamaahSettingsRepository(database: ref.watch(appDatabaseProvider));
+  return JamaahSettingsRepository(
+    database: ref.watch(appDatabaseProvider),
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  );
 });
 
 final jamaahSettingsProvider = StreamProvider<JamaahSettings>((ref) {
@@ -49,45 +57,46 @@ final jamaahSettingsProvider = StreamProvider<JamaahSettings>((ref) {
 });
 
 class JamaahSettingsRepository {
-  JamaahSettingsRepository({required AppDatabase database})
-    : _database = database;
+  JamaahSettingsRepository({
+    required AppDatabase database,
+    SettingsRepository? settingsRepository,
+  }) : _database = database,
+       _settingsRepository =
+           settingsRepository ??
+           SettingsRepository(
+             database: database,
+             outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+             deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+           );
 
   final AppDatabase _database;
+  final SettingsRepository _settingsRepository;
 
   static const String _regularPrefix = 'prayer.jamaah.time.';
   static const String _overridePrefix = 'prayer.jamaah.override.time.';
   static const String _overrideDateKey = 'prayer.jamaah.override.date';
 
   Stream<JamaahSettings> watchJamaahSettings() {
-    return _database
-        .select(_database.appSettings)
-        .watch()
-        .map((rows) => _settingsFromRows(rows));
+    final query = _database.select(_database.appSettings)
+      ..where((setting) => setting.deletedAt.isNull());
+    return query.watch().map((rows) => _settingsFromRows(rows));
   }
 
   Future<JamaahSettings> getJamaahSettings() async {
-    final rows = await _database.select(_database.appSettings).get();
+    final query = _database.select(_database.appSettings)
+      ..where((setting) => setting.deletedAt.isNull());
+    final rows = await query.get();
     return _settingsFromRows(rows);
   }
 
   Future<void> saveRegularTime(String prayer, TimeOfDay? time) async {
     final key = '$_regularPrefix$prayer';
     if (time == null) {
-      await (_database.delete(
-        _database.appSettings,
-      )..where((s) => s.key.equals(key))).go();
+      await _settingsRepository.clearSettingValue(key);
     } else {
       final value =
           '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-      await _database
-          .into(_database.appSettings)
-          .insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: key,
-              value: value,
-              updatedAt: Value(DateTime.now()),
-            ),
-          );
+      await _settingsRepository.setSettingValue(key, value);
     }
   }
 
@@ -102,46 +111,33 @@ class JamaahSettingsRepository {
         '${date.day.toString().padLeft(2, '0')}';
     final overrideKey = '$_overridePrefix$prayer';
 
-    await _database.transaction(() async {
-      await _database
-          .into(_database.appSettings)
-          .insertOnConflictUpdate(
-            AppSettingsCompanion.insert(
-              key: _overrideDateKey,
-              value: dateStr,
-              updatedAt: Value(DateTime.now()),
-            ),
-          );
+    final setValues = <String, String>{_overrideDateKey: dateStr};
+    final clearKeys = <String>[];
 
-      if (time == null) {
-        await (_database.delete(
-          _database.appSettings,
-        )..where((s) => s.key.equals(overrideKey))).go();
-      } else {
-        final value =
-            '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-        await _database
-            .into(_database.appSettings)
-            .insertOnConflictUpdate(
-              AppSettingsCompanion.insert(
-                key: overrideKey,
-                value: value,
-                updatedAt: Value(DateTime.now()),
-              ),
-            );
-      }
-    });
+    if (time == null) {
+      clearKeys.add(overrideKey);
+    } else {
+      setValues[overrideKey] =
+          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+    }
+
+    await _settingsRepository.updateSettingValuesAtomic(
+      setValues: setValues,
+      clearKeys: clearKeys,
+    );
   }
 
   Future<void> clearOverrides() async {
-    await _database.transaction(() async {
-      await (_database.delete(_database.appSettings)..where(
-            (s) =>
-                s.key.equals(_overrideDateKey) |
-                s.key.like('$_overridePrefix%'),
-          ))
-          .go();
-    });
+    final query = _database.select(_database.appSettings)
+      ..where(
+        (s) =>
+            (s.key.equals(_overrideDateKey) | s.key.like('$_overridePrefix%')) &
+            s.deletedAt.isNull(),
+      );
+    final rows = await query.get();
+    await _settingsRepository.clearSettingValuesAtomic(
+      rows.map((row) => row.key),
+    );
   }
 
   JamaahSettings _settingsFromRows(List<AppSetting> rows) {

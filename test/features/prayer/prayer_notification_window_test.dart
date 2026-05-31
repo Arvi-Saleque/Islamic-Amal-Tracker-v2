@@ -1,7 +1,7 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/notifications/prayer_notification_scheduler.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/providers/reminders_providers.dart';
 
@@ -66,15 +66,9 @@ void main() {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(database.close);
 
-      await database
-          .into(database.appSettings)
-          .insert(
-            AppSettingsCompanion.insert(
-              key: 'prayer.notify.last_window_day',
-              value: '2026-05-31',
-              updatedAt: Value(DateTime.now()),
-            ),
-          );
+      await SyncMetadataDao(
+        database,
+      ).setValue('prayer.notify.last_window_day', '2026-05-31');
 
       await clearPrayerWindowDayForRetry(database);
 
@@ -175,9 +169,5 @@ void main() {
 }
 
 Future<String?> _readLastWindowDay(AppDatabase database) async {
-  final setting =
-      await (database.select(database.appSettings)
-            ..where((row) => row.key.equals('prayer.notify.last_window_day')))
-          .getSingleOrNull();
-  return setting?.value;
+  return SyncMetadataDao(database).getValue('prayer.notify.last_window_day');
 }

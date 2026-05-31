@@ -11,13 +11,13 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:drift/drift.dart' as drift;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
 import 'reminder_repository.dart';
 import 'reminder_rule_id_utils.dart';
 import 'reminder_snooze_utils.dart';
@@ -1033,52 +1033,35 @@ class ReminderNotificationService with WidgetsBindingObserver {
   Future<bool> needsBeepChannelMigrationV5() async {
     final db = _database;
     if (db == null) return false;
-    final setting =
-        await (db.select(db.appSettings)..where(
-              (row) => row.key.equals(_beepChannelMigrationV5SettingKey),
-            ))
-            .getSingleOrNull();
-    return setting?.value != 'true';
+    final value = await SyncMetadataDao(
+      db,
+    ).getValue(_beepChannelMigrationV5SettingKey);
+    return value != 'true';
   }
 
   Future<void> markBeepChannelMigrationV5Done() async {
     final db = _database;
     if (db == null) return;
-    await db
-        .into(db.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: _beepChannelMigrationV5SettingKey,
-            value: 'true',
-            updatedAt: drift.Value(DateTime.now()),
-          ),
-        );
+    await SyncMetadataDao(
+      db,
+    ).setValue(_beepChannelMigrationV5SettingKey, 'true');
   }
 
   Future<bool> needsDefaultSoundChannelMigrationV6() async {
     final db = _database;
     if (db == null) return false;
-    final setting =
-        await (db.select(db.appSettings)..where(
-              (row) =>
-                  row.key.equals(_defaultSoundChannelMigrationV6SettingKey),
-            ))
-            .getSingleOrNull();
-    return setting?.value != 'true';
+    final value = await SyncMetadataDao(
+      db,
+    ).getValue(_defaultSoundChannelMigrationV6SettingKey);
+    return value != 'true';
   }
 
   Future<void> markDefaultSoundChannelMigrationV6Done() async {
     final db = _database;
     if (db == null) return;
-    await db
-        .into(db.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: _defaultSoundChannelMigrationV6SettingKey,
-            value: 'true',
-            updatedAt: drift.Value(DateTime.now()),
-          ),
-        );
+    await SyncMetadataDao(
+      db,
+    ).setValue(_defaultSoundChannelMigrationV6SettingKey, 'true');
   }
 
   Future<void> cancelFixedTimeNotificationsForBeepChannelMigration(

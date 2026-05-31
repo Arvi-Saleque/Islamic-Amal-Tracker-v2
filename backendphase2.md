@@ -488,3 +488,34 @@ must read and write Drift through repositories.
 - **Stable Internal Values:** Added checks that enum/status payload values use internal stored values like `fajr`, `prayed`, `on_time`, `reading_progress`, and `before_prayer_start`, not localized display labels.
 - **Reflection Privacy Guard:** Used placeholder private note text only, avoided printing/logging reflection payloads, and added a source scan proving `ReflectionSyncMapper` has no `print`, `debugPrint`, `log`, or `payloadJson` diagnostics.
 - **Verification status:** `flutter test test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/features`, and `flutter analyze` passed.
+
+### 21. Final App Settings Write Boundary Closeout
+- **Syncable Settings Policy:** Classified user-facing `app_settings` keys as syncable/restorable and routed them through `SettingsRepository`:
+  - `onboarding.completed`
+  - `onboarding.setup_mode`
+  - `prayer.jumuah_tracking_enabled`
+  - `prayer.time.latitude`
+  - `prayer.time.longitude`
+  - `prayer.time.location_label`
+  - `prayer.time.calculation_method`
+  - `prayer.time.madhab`
+  - `prayer.time.high_latitude_rule`
+  - `prayer.jamaah.time.<prayer>`
+  - `prayer.jamaah.override.date`
+  - `prayer.jamaah.override.time.<prayer>`
+- **Local-Only Settings Policy:** Moved device/internal scheduling and migration flags out of `app_settings` and into `sync_metadata`:
+  - `prayer.notify.last_window_day`
+  - `reminder_beep_channel_migration_v5_done`
+  - `reminder_default_sound_channel_migration_v6_done`
+  - `smart_suggestion.state.<id>`
+  - `smart_suggestion.later.<id>`
+- **SettingsRepository Batch API:** Added atomic batch methods for setting and clearing multiple settings:
+  - `setSettingValuesAtomic`
+  - `clearSettingValuesAtomic`
+  - `updateSettingValuesAtomic`
+- **Atomic Batch Discipline:** Each changed syncable setting now updates `syncStatus`, `updatedAt`, `version`, and `sourceDeviceId`, captures the previous row version as `baseVersion`, maps payloads with `SettingsSyncMapper`, and enqueues `app_settings` outbox operations in the same Drift transaction.
+- **Soft Delete Discipline:** Clearing a syncable setting now soft-deletes the row and enqueues `SyncOutboxWriter.enqueueDelete` instead of physically deleting or emitting an ambiguous upsert.
+- **Repository Refactors:** Routed onboarding, prayer time, Jumuah tracking, and Jama'ah setting writes through `SettingsRepository`. Prayer notification window markers, reminder notification channel migration flags, and smart reminder suggestion state now use `SyncMetadataDao`.
+- **Architecture Guard:** Added an all-`lib/` architecture test that rejects direct `appSettings` mutations outside `SettingsRepository` and schema/migration code.
+- **Test Coverage:** Added coverage for onboarding outbox writes, prayer-time batch outbox writes, Jama'ah outbox writes, Jama'ah soft-delete clearing, local-only reminder migration metadata, and settings batch rollback when a later outbox enqueue throws.
+- **Verification status:** `flutter analyze`, `flutter test test/features/settings`, `flutter test test/features/prayer`, `flutter test test/features/reminders`, `flutter test test/architecture`, full `flutter test`, and `git diff --check` passed.
