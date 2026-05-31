@@ -415,6 +415,7 @@ void main() {
       punctualityStatus: PunctualityStatus.onTime,
       jamaatStatus: JamaatStatus.congregation,
     );
+    await clearOutbox();
 
     await repository.markElapsedPendingPrayerPartsMissed(
       date: date,
@@ -441,7 +442,71 @@ void main() {
     expect(dhuhr.sunnahBeforeStatus, SunnahStatus.missed.value);
     expect(dhuhr.sunnahAfterStatus, SunnahStatus.missed.value);
     expect(asr.sunnahBeforeStatus, SunnahStatus.notApplicable.value);
+
+    final operations = await outboxDao.getPendingOperations();
+    final dhuhrOperation = operations.singleWhere((operation) {
+      final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+      return payload['prayer_key'] == PrayerName.dhuhr.value;
+    });
+    final payload =
+        jsonDecode(dhuhrOperation.payloadJson) as Map<String, dynamic>;
+
+    expect(dhuhr.version, 2);
+    expect(dhuhr.sourceDeviceId, isNotNull);
+    expect(dhuhrOperation.recordTableName, SyncTableNames.prayerLogs);
+    expect(dhuhrOperation.operationType, SyncOperationTypes.upsert);
+    expect(dhuhrOperation.baseVersion, 1);
+    expect(payload['local_date'], dhuhr.prayerDate.toIso8601String());
+    expect(payload['prayer_key'], PrayerName.dhuhr.value);
+    expect(payload['fard_status'], FardStatus.missed.value);
+    expect(payload['sunnah_before_status'], SunnahStatus.missed.value);
+    expect(payload['sunnah_after_status'], SunnahStatus.missed.value);
+    expect(payload['remote_id'], dhuhr.remoteId);
+    expect(payload['version'], 2);
+    expect(payload['updated_at'], isNotNull);
   });
+
+  test(
+    'rolls back elapsed missed updates when outbox enqueue throws',
+    () async {
+      final date = DateTime(2026, 5, 16);
+      final times = DailyPrayerTimes(
+        date: date,
+        fajr: const TimeOfDay(hour: 5, minute: 0),
+        sunrise: const TimeOfDay(hour: 6, minute: 0),
+        dhuhr: const TimeOfDay(hour: 12, minute: 0),
+        asr: const TimeOfDay(hour: 15, minute: 0),
+        maghrib: const TimeOfDay(hour: 18, minute: 0),
+        isha: const TimeOfDay(hour: 20, minute: 0),
+        timezone: 'Asia/Dhaka',
+        methodName: 'Test',
+      );
+
+      await repository.ensurePrayerLogsForDate(date);
+      await clearOutbox();
+      final failingRepository = buildTestPrayerRepository(
+        database: database,
+        outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+      );
+
+      await expectLater(
+        failingRepository.markElapsedPendingPrayerPartsMissed(
+          date: date,
+          times: times,
+          now: DateTime(2026, 5, 16, 7),
+        ),
+        throwsStateError,
+      );
+
+      final fajr = (await repository.getPrayerLogsForDate(
+        date,
+      )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+      expect(fajr.fardStatus, FardStatus.notMarked.value);
+      expect(fajr.sunnahBeforeStatus, SunnahStatus.notMarked.value);
+      expect(fajr.version, 1);
+      expect(await outboxDao.getPendingOperations(), isEmpty);
+    },
+  );
 
   test('marks elapsed pending Jumuah as missed', () async {
     final friday = DateTime(2026, 5, 15);
@@ -492,6 +557,7 @@ void main() {
       );
 
       await repository.ensurePrayerLogsForDate(date);
+      await clearOutbox();
       await repository.markElapsedPendingPrayerPartsMissed(
         date: date,
         times: times,
@@ -500,6 +566,7 @@ void main() {
       final firstFajr = (await repository.getPrayerLogsForDate(
         date,
       )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+      final firstOperationCount = await outboxDao.countPendingOperations();
 
       await Future<void>.delayed(const Duration(milliseconds: 2));
       await repository.markElapsedPendingPrayerPartsMissed(
@@ -513,6 +580,7 @@ void main() {
 
       expect(secondFajr.fardStatus, FardStatus.missed.value);
       expect(secondFajr.updatedAt, firstFajr.updatedAt);
+      expect(await outboxDao.countPendingOperations(), firstOperationCount);
 
       final events = await database.select(database.trackerActionEvents).get();
       expect(events, hasLength(1));

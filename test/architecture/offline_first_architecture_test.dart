@@ -77,7 +77,59 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test('prayer log mutations stay behind approved data boundaries', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath) ||
+          _allowedPrayerLogMutationPaths.contains(normalizedPath)) {
+        continue;
+      }
+
+      final content = file.readAsStringSync();
+      for (final pattern in _prayerLogMutationPatterns) {
+        final match = pattern.firstMatch(content);
+        if (match == null) continue;
+
+        final lineNumber =
+            '\n'.allMatches(content.substring(0, match.start)).length + 1;
+        violations.add(
+          _ArchitectureViolation(
+            path: normalizedPath,
+            lineNumber: lineNumber,
+            pattern: pattern.pattern,
+            explanation:
+                'Runtime prayer_logs writes must go through PrayerRepository so the local mutation and sync_outbox enqueue commit atomically.',
+            sourceLine: file.readAsLinesSync()[lineNumber - 1].trim(),
+          ),
+        );
+        break;
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
 }
+
+const _allowedPrayerLogMutationPaths = <String>{
+  'lib/src/features/prayer/data/prayer_repository.dart',
+  'lib/src/features/stats/data/april_2026_demo_seed.dart',
+};
+
+final _prayerLogMutationPatterns = <RegExp>[
+  RegExp(r'\.into\s*\(\s*[^)]*\.prayerLogs\s*\)'),
+  RegExp(
+    r'(?:batch\.)?(?:update|delete|replace|insert|insertOnConflictUpdate)'
+    r'\s*\(\s*[^,)]*\.prayerLogs',
+  ),
+  RegExp(
+    r'\.prayerLogs\s*\.\s*'
+    r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
+    r'\s*\(',
+  ),
+];
 
 final _forbiddenBackendPatterns = <_ForbiddenBackendPattern>[
   _ForbiddenBackendPattern.literal('supabase_flutter'),
@@ -150,9 +202,7 @@ String _failureMessage(List<_ArchitectureViolation> violations) {
   }
 
   final buffer = StringBuffer()
-    ..writeln(
-      'Architecture boundary violations found in UI/presentation files.',
-    )
+    ..writeln('Architecture boundary violations found.')
     ..writeln(
       'Architecture rule: App screens read through controllers/providers and repositories.',
     )

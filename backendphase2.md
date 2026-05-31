@@ -378,3 +378,11 @@ must read and write Drift through repositories.
 - **Test Construction:** Added `test/helpers/prayer_repository_test_factory.dart` for real in-memory outbox wiring and an in-memory device-id store.
 - **Scope Boundary:** Automatic elapsed-prayer missed marking still uses its previous batch update path. It remains for the next focused slice.
 - **Verification status:** `flutter test test/features/prayer`, `flutter test test/core/sync`, `flutter test test/features/sync/sync_mappers_test.dart`, and `flutter analyze` passed.
+
+### 10. Atomic Automatic Prayer Missed Updates
+- **Closed Automatic Write Bypass:** Refactored elapsed-prayer missed marking so automatic fard, Jumuah, Sunnah, and Witr status changes use the same repository sync transaction discipline as explicit prayer updates.
+- **Automatic Version Discipline:** Each changed `prayer_logs` row is re-read inside the transaction, stamped with pending sync metadata, incremented from its previous version, and paired with a `PrayerSyncMapper` outbox upsert using the captured previous version as `baseVersion`.
+- **Atomic Multi-Row Behavior:** Automatic updates for multiple elapsed prayers run in one Drift transaction. If any outbox enqueue throws, all prayer-log changes and any earlier outbox inserts from that transaction roll back.
+- **Idempotency:** Re-running elapsed-prayer marking after statuses are updated does not enqueue duplicate upserts.
+- **Architecture Guard:** Added a source scan test that rejects `prayer_logs` mutations outside approved data boundaries. The repository is the runtime owner; the existing April 2026 demo seed remains an explicit non-runtime exception.
+- **Verification status:** `flutter test test/features/prayer`, `flutter test test/architecture`, `flutter test test/core/sync`, and `flutter analyze` passed.
