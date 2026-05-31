@@ -5,10 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../core/utils/app_date_utils.dart';
-import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
 import '../../data/home_recommendation_event_repository.dart';
-import '../providers/home_dashboard_provider.dart';
+import '../providers/home_smart_context_provider.dart';
 import '../smart/home_smart_action.dart';
 import '../smart/home_smart_context.dart';
 import '../smart/home_smart_rule_engine.dart';
@@ -24,6 +23,7 @@ class HomeContinueTodayCard extends ConsumerStatefulWidget {
 class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
   String? _lastLoggedFingerprint;
   String? _currentEventId;
+  Future<String?>? _currentEventFuture;
 
   void _logRecommendationShown(
     HomeSmartAction action,
@@ -39,10 +39,11 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
 
     _lastLoggedFingerprint = fingerprint;
     _currentEventId = null;
+    _currentEventFuture = null;
 
-    ref
+    final future = ref
         .read(homeRecommendationEventRepositoryProvider)
-        .recordShown(
+        .recordShownOnce(
           recommendationType: action.recommendationType!,
           reasonCode: action.reasonCode!,
           targetType: action.targetType,
@@ -57,6 +58,10 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
       }
       return eventId;
     }).catchError((_) => '');
+    _currentEventFuture = future;
+    // ignore: discarded_futures
+    future;
+
   }
 
   void _handleTap(HomeSmartAction action) {
@@ -65,6 +70,16 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
           .read(homeRecommendationEventRepositoryProvider)
           .markTapped(_currentEventId!)
           .catchError((_) => false);
+    } else if (_currentEventFuture != null) {
+      // Await the future to obtain the event ID, then mark tapped.
+      _currentEventFuture!.then((eventId) {
+        if (eventId != null && eventId.isNotEmpty) {
+          ref
+              .read(homeRecommendationEventRepositoryProvider)
+              .markTapped(eventId)
+              .catchError((_) => false);
+        }
+      });
     }
     _openAction(context, action.destination);
   }
@@ -73,36 +88,21 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final prayerAsync = ref.watch(homePrayerSummaryProvider);
-    final amalAsync = ref.watch(homeAmalSummaryProvider);
-    final dhikrAsync = ref.watch(homeDhikrSummaryProvider);
-    final isLoading =
-        prayerAsync.isLoading || amalAsync.isLoading || dhikrAsync.isLoading;
-    if (isLoading) {
+    final smartContextAsync = ref.watch(homeSmartContextProvider);
+    if (smartContextAsync.isLoading) {
       return _SmartStatusCard(
         title: l10n.homeSmartLoadingTitle,
         subtitle: l10n.homeSmartLoadingSubtitle,
         isLoading: true,
       );
     }
-
-    final hasError =
-        prayerAsync.hasError || amalAsync.hasError || dhikrAsync.hasError;
-    if (hasError) {
+    if (smartContextAsync.hasError) {
       return _SmartStatusCard(
         title: l10n.homeSmartErrorTitle,
         subtitle: l10n.homeSmartErrorSubtitle,
       );
     }
-
-    final smartContext = HomeSmartContext(
-      prayer: prayerAsync.requireValue,
-      prayerHero: ref.watch(homePrayerHeroProvider),
-      amal: amalAsync.requireValue,
-      dhikr: dhikrAsync.requireValue,
-      now: ref.watch(minuteTickerProvider),
-      l10n: l10n,
-    );
+    final smartContext = smartContextAsync.requireValue;
     final action = HomeSmartRuleEngine().resolve(smartContext);
     final accent = _actionAccent(tokens, action.destination);
 

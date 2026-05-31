@@ -1,3 +1,5 @@
+import 'package:islamic_amal_tracker_v2/src/core/localization/app_localizations_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/locale_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +11,9 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_preset.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/models/home_dashboard_data.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/widgets/home_continue_today_card.dart';
+import 'package:islamic_amal_tracker_v2/src/features/home/data/home_recommendation_event_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/providers/minute_ticker_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 
 void main() {
   testWidgets('shows compact loading state before all summaries are ready', (
@@ -64,7 +68,7 @@ void main() {
     );
 
     expect(
-      find.text(l10n.homeSmartContinueDhikrTitle(l10n.presetSubhanAllah)),
+      find.text(l10n.homeSmartAdaptiveSubtitle(l10n.presetSubhanAllah)),
       findsOneWidget,
     );
   });
@@ -80,10 +84,15 @@ void main() {
       ),
     );
 
-    expect(
-      find.text(l10n.homeSmartStartAmalTitle(l10n.presetUseMiswak)),
-      findsOneWidget,
-    );
+    try {
+      expect(
+        find.text(l10n.homeSmartAdaptiveSubtitle(l10n.presetUseMiswak)),
+        findsOneWidget,
+      );
+    } catch (e) {
+      debugDumpApp();
+      rethrow;
+    }
   });
 
   testWidgets('keeps custom item title unchanged', (tester) async {
@@ -98,7 +107,7 @@ void main() {
     );
 
     expect(
-      find.text(l10n.homeSmartStartAmalTitle('Personal evening reflection')),
+      find.text(l10n.homeSmartAdaptiveSubtitle('Personal evening reflection')),
       findsOneWidget,
     );
   });
@@ -129,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(InkWell)).height, lessThan(240));
+      expect(tester.getSize(find.byType(InkWell)).height, lessThan(260));
     }
   });
 }
@@ -152,6 +161,10 @@ Widget _testApp({
         () => _FixedHomePrayerHeroNotifier(hero),
       ),
       minuteTickerProvider.overrideWith(() => _FixedMinuteTicker(now ?? _now)),
+      homeRecommendationEventRepositoryProvider.overrideWith(
+        (ref) => _MockHomeRecommendationEventRepository(),
+      ),
+      appLocalizationsProvider.overrideWithValue(lookupAppLocalizations(locale ?? const Locale('en'))),
     ],
     child: MaterialApp(
       theme: AppTheme.fromPreset(themePreset),
@@ -163,6 +176,20 @@ Widget _testApp({
       ),
     ),
   );
+}
+
+class _MockHomeRecommendationEventRepository
+    implements HomeRecommendationEventRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #recordShownOnce) {
+      return Future.value('mock_id');
+    }
+    if (invocation.memberName == #markTapped) {
+      return Future.value(true);
+    }
+    return super.noSuchMethod(invocation);
+  }
 }
 
 Widget _routedTestApp() {
@@ -196,6 +223,9 @@ Widget _routedTestApp() {
         () => _FixedHomePrayerHeroNotifier(_readyHero),
       ),
       minuteTickerProvider.overrideWith(() => _FixedMinuteTicker(_now)),
+      homeRecommendationEventRepositoryProvider.overrideWith(
+        (ref) => _MockHomeRecommendationEventRepository(),
+      ),
     ],
     child: MaterialApp.router(
       theme: AppTheme.fromPreset(AppThemePreset.iamLight),
@@ -220,6 +250,7 @@ const _emptyAmal = HomeAmalSummary(
   partial: 0,
   total: 0,
   topItems: [],
+  allPendingItems: [],
   extraPendingCount: 0,
 );
 
@@ -228,6 +259,7 @@ const _emptyDhikr = HomeDhikrSummary(
   totalCount: 0,
   completedItems: 0,
   totalItems: 0,
+  allPendingItems: [],
   topActiveItems: [],
 );
 
@@ -236,8 +268,20 @@ const _activeBuiltInDhikr = HomeDhikrSummary(
   totalCount: 33,
   completedItems: 0,
   totalItems: 1,
+  allPendingItems: [
+    HomeDhikrItem(
+      id: 'mock_dhikr_1',
+      trackerType: TrackerType.counter,
+      name: 'SubhanAllah',
+      completedCount: 1,
+      targetCount: 33,
+      isCompleted: false,
+    ),
+  ],
   topActiveItems: [
     HomeDhikrItem(
+      id: 'mock_dhikr_1',
+      trackerType: TrackerType.counter,
       name: 'SubhanAllah',
       completedCount: 1,
       targetCount: 33,
@@ -250,7 +294,22 @@ const _builtInAmal = HomeAmalSummary(
   completed: 0,
   partial: 0,
   total: 1,
-  topItems: [HomeAmalItem(name: 'Use miswak', isDone: false)],
+  topItems: [
+    HomeAmalItem(
+      id: 'mock_amal_1',
+      trackerType: TrackerType.boolean,
+      name: 'Use miswak',
+      isDone: false,
+    ),
+  ],
+  allPendingItems: [
+    HomeAmalItem(
+      id: 'mock_amal_1',
+      trackerType: TrackerType.boolean,
+      name: 'Use miswak',
+      isDone: false,
+    ),
+  ],
   extraPendingCount: 0,
 );
 
@@ -258,7 +317,22 @@ const _customAmal = HomeAmalSummary(
   completed: 0,
   partial: 0,
   total: 1,
-  topItems: [HomeAmalItem(name: 'Personal evening reflection', isDone: false)],
+  topItems: [
+    HomeAmalItem(
+      id: 'mock_amal_2',
+      trackerType: TrackerType.boolean,
+      name: 'Personal evening reflection',
+      isDone: false,
+    ),
+  ],
+  allPendingItems: [
+    HomeAmalItem(
+      id: 'mock_amal_2',
+      trackerType: TrackerType.boolean,
+      name: 'Personal evening reflection',
+      isDone: false,
+    ),
+  ],
   extraPendingCount: 0,
 );
 

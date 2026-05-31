@@ -213,6 +213,7 @@ enum RoutineSlot {
   morning('morning'),
   afterAsr('after_asr'),
   afterMaghrib('after_maghrib'),
+  afterIsha('after_isha'),
   beforeSleep('before_sleep'),
   friday('friday');
 

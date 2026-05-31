@@ -37,6 +37,7 @@ void main() {
           partial: 0,
           total: topAmalItems.length,
           topItems: topAmalItems,
+          allPendingItems: topAmalItems,
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -45,7 +46,10 @@ void main() {
           totalItems: topDhikrItems.length,
           completedItems: topDhikrItems.where((i) => i.isCompleted).length,
           topActiveItems: topDhikrItems,
+          allPendingItems: topDhikrItems,
         ),
+        pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
+        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
         now: now,
         l10n: mockL10n,
       );
@@ -57,7 +61,7 @@ void main() {
         now: now,
         windowType: PrayerWindowType.isha,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
         ],
       );
 
@@ -77,11 +81,11 @@ void main() {
           const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.prayed, isJumuah: false),
         ],
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Dhikr 1', completedCount: 5, targetCount: 100, isCompleted: false), // 95 left
-          const HomeDhikrItem(name: 'Dhikr 2', completedCount: 9, targetCount: 10, isCompleted: false),  // 1 left -> easiest
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 5, targetCount: 100, isCompleted: false), // 95 left
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 2', completedCount: 9, targetCount: 10, isCompleted: false),  // 1 left -> easiest
         ],
       );
 
@@ -98,7 +102,7 @@ void main() {
         now: now,
         windowType: PrayerWindowType.dhuhr,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
         ],
       );
 
@@ -145,7 +149,7 @@ void main() {
           const HomePrayerItem(type: HomePrayerType.asr, status: FardStatus.missed, isJumuah: false),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Dhikr 2', completedCount: 9, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 2', completedCount: 9, targetCount: 10, isCompleted: false),
         ],
       );
 

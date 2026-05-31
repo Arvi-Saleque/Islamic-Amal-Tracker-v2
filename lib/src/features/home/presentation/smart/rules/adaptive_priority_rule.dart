@@ -32,19 +32,19 @@ class AdaptivePriorityRule extends HomeSmartRule {
 
     HomeSmartActionDestination? destination;
     String? itemName;
-    bool isAmalPreferred = amalProgress <= dhikrProgress && context.incompleteAmalItems.isNotEmpty;
+    bool isAmalPreferred = amalProgress <= dhikrProgress && context.pendingAmalCandidates.isNotEmpty;
 
     if (isAmalPreferred) {
-      final pendingAmal = context.incompleteAmalItems.first;
+      final pendingAmal = context.pendingAmalCandidates.first;
       itemName = DailyAmalL10nHelper.localizeItemTitleWithL10n(context.l10n, pendingAmal.name);
       destination = HomeSmartActionDestination.amal;
-    } else if (context.incompleteDhikrItems.isNotEmpty) {
-      final pendingDhikr = context.incompleteDhikrItems.first;
+    } else if (context.pendingDhikrCandidates.isNotEmpty) {
+      final pendingDhikr = context.pendingDhikrCandidates.first;
       itemName = DhikrL10nHelper.localizeItemTitleWithL10n(context.l10n, pendingDhikr.name);
       destination = HomeSmartActionDestination.dhikr;
-    } else if (context.incompleteAmalItems.isNotEmpty) {
+    } else if (context.pendingAmalCandidates.isNotEmpty) {
       // Fallback if Amal wasn't preferred but Dhikr is empty
-      final pendingAmal = context.incompleteAmalItems.first;
+      final pendingAmal = context.pendingAmalCandidates.first;
       itemName = DailyAmalL10nHelper.localizeItemTitleWithL10n(context.l10n, pendingAmal.name);
       destination = HomeSmartActionDestination.amal;
     }
@@ -74,9 +74,9 @@ class AdaptivePriorityRule extends HomeSmartRule {
 
   String _getRawName(HomeSmartContext context, HomeSmartActionDestination dest, String localizedName) {
     if (dest == HomeSmartActionDestination.amal) {
-      return context.incompleteAmalItems.first.name;
+      return context.pendingAmalCandidates.first.name;
     } else {
-      return context.incompleteDhikrItems.first.name;
+      return context.pendingDhikrCandidates.first.name;
     }
   }
 }

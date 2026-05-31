@@ -21,6 +21,7 @@ import '../../../../core/utils/app_time_formatter.dart';
 import 'home_date_provider.dart';
 
 import '../../../prayer/data/prayer_location_service.dart';
+import '../../../../core/database/database_enums.dart';
 
 // ─── Prayer summary ───────────────────────────────────────────────────────────
 
@@ -466,6 +467,13 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
         partial++;
         partialItems.add(
           HomeAmalItem(
+            id: item.id,
+            trackerType: TrackerType.values.firstWhere(
+              (t) => t.value == item.trackerType,
+              orElse: () => TrackerType.boolean,
+            ),
+            routineSlot: RoutineSlot.fromValue(item.routineSlot),
+            categoryId: item.categoryId,
             name: item.title,
             isDone: false,
             isPartial: true,
@@ -475,6 +483,13 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
       } else {
         pendingItems.add(
           HomeAmalItem(
+            id: item.id,
+            trackerType: TrackerType.values.firstWhere(
+              (t) => t.value == item.trackerType,
+              orElse: () => TrackerType.boolean,
+            ),
+            routineSlot: RoutineSlot.fromValue(item.routineSlot),
+            categoryId: item.categoryId,
             name: item.title,
             isDone: false,
             categoryName: categoryName,
@@ -493,11 +508,17 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
       if (showPending.length < 3 && partialItems.isNotEmpty) partialItems.first,
     ];
 
+    final allPendingItems = <HomeAmalItem>[
+      ...pendingItems,
+      ...partialItems,
+    ];
+
     return HomeAmalSummary(
       completed: completed,
       partial: partial,
       total: items.length,
       topItems: topItems,
+      allPendingItems: allPendingItems,
       extraPendingCount: extraPendingCount,
     );
   });
@@ -530,6 +551,13 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
       if (isCompleted) completedItems++;
       allDhikrItems.add(
         HomeDhikrItem(
+          id: item.id,
+          trackerType: TrackerType.values.firstWhere(
+            (t) => t.value == item.trackerType,
+            orElse: () => TrackerType.counter,
+          ),
+          routineSlot: RoutineSlot.fromValue(item.routineSlot),
+          categoryId: item.categoryId,
           name: item.title,
           completedCount: done,
           targetCount: target,
@@ -556,12 +584,15 @@ final homeDhikrSummaryProvider = Provider<AsyncValue<HomeDhikrSummary>>((ref) {
       topActiveItems = notDone.take(2).toList();
     }
 
+    final allPendingItems = allDhikrItems.where((i) => !i.isCompleted).toList();
+
     return HomeDhikrSummary(
       completedCount: totalCompleted,
       totalCount: totalTarget,
       completedItems: completedItems,
       totalItems: items.length,
       topActiveItems: topActiveItems,
+      allPendingItems: allPendingItems,
     );
   });
 });

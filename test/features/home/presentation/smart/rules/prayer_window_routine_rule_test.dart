@@ -1,3 +1,4 @@
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +34,7 @@ void main() {
           total: topAmalItems.length,
           topItems: topAmalItems,
           extraPendingCount: 0,
+          allPendingItems: topAmalItems,
         ),
         dhikr: HomeDhikrSummary(
           completedCount: 0,
@@ -40,7 +42,10 @@ void main() {
           totalItems: topDhikrItems.length,
           completedItems: topDhikrItems.where((i) => i.isCompleted).length,
           topActiveItems: topDhikrItems,
+          allPendingItems: topDhikrItems,
         ),
+        pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
+        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
         now: mockNow,
         l10n: mockL10n,
       );
@@ -50,7 +55,7 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: false, categoryName: 'Morning Routine'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Morning Routine'),
         ],
       );
 
@@ -65,7 +70,7 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: true, categoryName: 'Morning Routine'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Morning Routine'),
         ],
       );
 
@@ -77,7 +82,7 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.asr,
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Evening Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Afternoon Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
         ],
       );
 
@@ -93,7 +98,7 @@ void main() {
       final contextAmal = createMockContext(
         currentWindowType: PrayerWindowType.isha,
         topAmalItems: [
-          const HomeAmalItem(name: 'Surah Mulk', isDone: false, categoryName: 'Before Sleep'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Surah Mulk', isDone: false, categoryName: 'Before Sleep'),
         ],
       );
       final actionAmal = rule.evaluate(contextAmal);
@@ -104,7 +109,7 @@ void main() {
       final contextDhikr = createMockContext(
         currentWindowType: PrayerWindowType.isha,
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Night Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Isha Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
         ],
       );
       final actionDhikr = rule.evaluate(contextDhikr);
@@ -116,10 +121,10 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(name: 'Unknown Item', isDone: false), // No category
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Unknown Item', isDone: false), // No category
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Unknown Dhikr', completedCount: 0, targetCount: 10, isCompleted: false), // Random name
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Unknown Dhikr', completedCount: 0, targetCount: 10, isCompleted: false), // Random name
         ]
       );
 

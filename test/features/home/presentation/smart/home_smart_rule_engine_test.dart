@@ -13,6 +13,8 @@ void main() {
     test('Returns unavailable when prayer hero is null', () {
       final engine = HomeSmartRuleEngine();
       final context = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: null,
         prayerHero: null,
         amal: null,
@@ -32,6 +34,8 @@ void main() {
     test('Returns setPrayerTimes when prayer hero is notConfigured', () {
       final engine = HomeSmartRuleEngine();
       final context = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: null,
         prayerHero: const HomePrayerHeroState(
           status: HomePrayerHeroStatus.notConfigured,

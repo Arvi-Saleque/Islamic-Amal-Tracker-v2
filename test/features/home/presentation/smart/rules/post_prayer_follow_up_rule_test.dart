@@ -34,6 +34,7 @@ void main() {
           partial: 0,
           total: topAmalItems.length,
           topItems: topAmalItems,
+          allPendingItems: topAmalItems,
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -42,7 +43,10 @@ void main() {
           totalItems: topDhikrItems.length,
           completedItems: topDhikrItems.where((i) => i.isCompleted).length,
           topActiveItems: topDhikrItems,
+          allPendingItems: topDhikrItems,
         ),
+        pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
+        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
         now: mockNow,
         l10n: mockL10n,
       );
@@ -59,7 +63,7 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
         ],
       );
 
@@ -81,7 +85,7 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
         ],
       );
 
@@ -100,7 +104,7 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(name: 'Morning Routine', isDone: true, categoryName: 'Morning'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: true, categoryName: 'Morning'),
         ],
       );
 
@@ -119,7 +123,7 @@ void main() {
           ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Evening Azkar', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Afternoon Azkar', completedCount: 0, targetCount: 10, isCompleted: false),
         ],
       );
 
@@ -139,7 +143,7 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
         ],
       );
 

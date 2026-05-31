@@ -37,6 +37,8 @@ void main() {
         ),
         amal: null,
         dhikr: null,
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         now: mockNow,
         l10n: mockL10n,
       );

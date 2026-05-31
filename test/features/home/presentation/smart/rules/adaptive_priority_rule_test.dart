@@ -1,3 +1,4 @@
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,7 +30,7 @@ void main() {
           completed: completedAmal,
           partial: 0,
           total: amalTotal,
-          topItems: topAmalItems,
+          topItems: topAmalItems, allPendingItems: topAmalItems,
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -37,9 +38,9 @@ void main() {
           totalCount: 0,
           totalItems: dhikrTotal,
           completedItems: completedDhikr,
-          topActiveItems: topDhikrItems,
+          topActiveItems: topDhikrItems, allPendingItems: topDhikrItems,
         ),
-        now: mockNow,
+        pendingAmalCandidates: topAmalItems, pendingDhikrCandidates: topDhikrItems, now: mockNow,
         l10n: mockL10n,
       );
     }
@@ -53,10 +54,10 @@ void main() {
         amalTotal: 10, // 0 completed
         dhikrTotal: 10, // 9 completed (simulated by having 1 incomplete dhikr below)
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
         ],
       );
 
@@ -74,10 +75,10 @@ void main() {
         amalTotal: 10,
         dhikrTotal: 10,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: true, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
         ],
       );
 
@@ -94,10 +95,10 @@ void main() {
         amalTotal: 1,
         dhikrTotal: 1,
         topAmalItems: [
-          const HomeAmalItem(name: 'Read Quran', isDone: true, categoryName: 'Daily'),
+          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(name: 'Dhikr 1', completedCount: 10, targetCount: 10, isCompleted: true),
+          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 10, targetCount: 10, isCompleted: true),
         ],
       );
 

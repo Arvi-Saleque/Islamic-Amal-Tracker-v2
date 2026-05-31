@@ -8,7 +8,7 @@ import '../../models/home_dashboard_data.dart';
 import '../home_smart_action.dart';
 import '../home_smart_context.dart';
 import '../home_smart_rule.dart';
-import '../smart_routine_slot_l10n_helper.dart';
+import '../smart_routine_slot_matcher.dart';
 
 class PrayerWindowRoutineRule extends HomeSmartRule {
   const PrayerWindowRoutineRule();
@@ -37,24 +37,43 @@ class PrayerWindowRoutineRule extends HomeSmartRule {
     final l10n = context.l10n;
 
     if (context.currentWindowType == PrayerWindowType.fajr || context.currentWindowType == PrayerWindowType.ishraq) {
-      selectedAmal = _findMatchingAmal(context.incompleteAmalItems, ['morning', 'fajr', 'am']);
-      selectedDhikr = _findMatchingDhikr(context.incompleteDhikrItems, ['morning', 'fajr', 'am']);
-      if (context.hasPendingMorningRoutine) {
-        routineSlotLabel = SmartRoutineSlotL10nHelper.localizeSlot(l10n, SmartRoutineSlot.morning);
+      selectedAmal = _findMatchingAmal(context.pendingAmalCandidates, SmartRoutineSlot.morning);
+      selectedDhikr = _findMatchingDhikr(context.pendingDhikrCandidates, SmartRoutineSlot.morning);
+      if (selectedAmal != null || selectedDhikr != null) {
+        routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(l10n, SmartRoutineSlot.morning);
       }
     } else if (context.currentWindowType == PrayerWindowType.asr || context.currentWindowType == PrayerWindowType.maghrib) {
-      selectedAmal = _findMatchingAmal(context.incompleteAmalItems, ['evening', 'asr', 'maghrib', 'pm']);
-      selectedDhikr = _findMatchingDhikr(context.incompleteDhikrItems, ['evening', 'asr', 'maghrib', 'pm']);
-      if (context.hasPendingEveningRoutine) {
-        routineSlotLabel = SmartRoutineSlotL10nHelper.localizeSlot(l10n, SmartRoutineSlot.afterAsr);
+      final asrAmal = _findMatchingAmal(context.pendingAmalCandidates, SmartRoutineSlot.afterAsr);
+      final asrDhikr = _findMatchingDhikr(context.pendingDhikrCandidates, SmartRoutineSlot.afterAsr);
+      
+      final maghribAmal = _findMatchingAmal(context.pendingAmalCandidates, SmartRoutineSlot.afterMaghrib);
+      final maghribDhikr = _findMatchingDhikr(context.pendingDhikrCandidates, SmartRoutineSlot.afterMaghrib);
+
+      if (asrAmal != null || asrDhikr != null) {
+        selectedAmal = asrAmal;
+        selectedDhikr = asrDhikr;
+        routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(l10n, SmartRoutineSlot.afterAsr);
+      } else if (maghribAmal != null || maghribDhikr != null) {
+        selectedAmal = maghribAmal;
+        selectedDhikr = maghribDhikr;
+        routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(l10n, SmartRoutineSlot.afterMaghrib);
       }
     } else if (context.currentWindowType == PrayerWindowType.isha) {
-      selectedAmal = _findMatchingAmal(context.incompleteAmalItems, ['sleep', 'isha', 'night']);
-      selectedDhikr = _findMatchingDhikr(context.incompleteDhikrItems, ['sleep', 'isha', 'night']);
-      if (context.hasPendingAfterIshaRoutine) {
-        routineSlotLabel = SmartRoutineSlotL10nHelper.localizeSlot(l10n, SmartRoutineSlot.afterIsha);
-      } else if (context.hasPendingBeforeSleepRoutine) {
-        routineSlotLabel = SmartRoutineSlotL10nHelper.localizeSlot(l10n, SmartRoutineSlot.beforeSleep);
+      // First check for after-isha specific items
+      final ishaAmal = _findMatchingAmal(context.pendingAmalCandidates, SmartRoutineSlot.afterIsha);
+      final ishaDhikr = _findMatchingDhikr(context.pendingDhikrCandidates, SmartRoutineSlot.afterIsha);
+      
+      final sleepAmal = _findMatchingAmal(context.pendingAmalCandidates, SmartRoutineSlot.beforeSleep);
+      final sleepDhikr = _findMatchingDhikr(context.pendingDhikrCandidates, SmartRoutineSlot.beforeSleep);
+
+      if (ishaAmal != null || ishaDhikr != null) {
+        selectedAmal = ishaAmal;
+        selectedDhikr = ishaDhikr;
+        routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(l10n, SmartRoutineSlot.afterIsha);
+      } else if (sleepAmal != null || sleepDhikr != null) {
+        selectedAmal = sleepAmal;
+        selectedDhikr = sleepDhikr;
+        routineSlotLabel = SmartRoutineSlotMatcher.getRoutineSlotLabel(l10n, SmartRoutineSlot.beforeSleep);
       }
     }
 
@@ -81,28 +100,22 @@ class PrayerWindowRoutineRule extends HomeSmartRule {
               ? SmartReasonCode.beforeSleepWindow 
               : SmartReasonCode.eveningWindow,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
-      targetId: isAmal ? selectedAmal.name : selectedDhikr!.name,
+      targetId: isAmal ? selectedAmal.id : selectedDhikr!.id,
     );
   }
 
-  HomeAmalItem? _findMatchingAmal(List<HomeAmalItem> items, List<String> keywords) {
+  HomeAmalItem? _findMatchingAmal(List<HomeAmalItem> items, SmartRoutineSlot slot) {
     for (final item in items) {
-      final nameLower = item.name.toLowerCase();
-      final catLower = item.categoryName?.toLowerCase() ?? '';
-      if (keywords.any((k) => nameLower.contains(k) || catLower.contains(k))) {
-        return item;
-      }
+      if (SmartRoutineSlotMatcher.doesAmalMatchSlot(item, slot)) return item;
     }
     return null;
   }
 
-  HomeDhikrItem? _findMatchingDhikr(List<HomeDhikrItem> items, List<String> keywords) {
+  HomeDhikrItem? _findMatchingDhikr(List<HomeDhikrItem> items, SmartRoutineSlot slot) {
     for (final item in items) {
-      final nameLower = item.name.toLowerCase();
-      if (keywords.any((k) => nameLower.contains(k))) {
-        return item;
-      }
+      if (SmartRoutineSlotMatcher.doesDhikrMatchSlot(item, slot)) return item;
     }
     return null;
   }
 }
+

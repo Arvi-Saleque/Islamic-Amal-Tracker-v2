@@ -107,7 +107,8 @@ enum SmartReasonCode implements SmartStoredValue {
   incompleteToday('incomplete_today'),
   afterPrayer('after_prayer'),
   beforeSleepWindow('before_sleep_window'),
-  eveningWindow('evening_window');
+  eveningWindow('evening_window'),
+  allCoreTasksComplete('all_core_tasks_complete');
 
   const SmartReasonCode(this.value);
 

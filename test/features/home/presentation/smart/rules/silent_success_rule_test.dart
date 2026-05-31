@@ -28,6 +28,8 @@ void main() {
           prayerHero: null,
           amal: null,
           dhikr: null,
+          pendingAmalCandidates: const [],
+          pendingDhikrCandidates: const [],
           now: mockNow,
           l10n: mockL10n,
         );
@@ -45,6 +47,7 @@ void main() {
           partial: 0,
           total: amalTotal,
           topItems: [],
+          allPendingItems: [],
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -53,7 +56,10 @@ void main() {
           totalItems: dhikrTotal,
           completedItems: dhikrCompleted,
           topActiveItems: [],
+          allPendingItems: [],
         ),
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         now: mockNow,
         l10n: mockL10n,
       );

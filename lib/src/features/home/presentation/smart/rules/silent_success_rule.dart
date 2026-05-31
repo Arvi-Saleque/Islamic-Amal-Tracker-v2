@@ -37,7 +37,7 @@ class SilentSuccessRule extends HomeSmartRule {
         ctaLabel: l10n.homeSmartViewProgressAction,
         destination: HomeSmartActionDestination.stats,
         recommendationType: SmartRecommendationType.statsProgress,
-        reasonCode: SmartReasonCode.incompleteToday, // or something like completedToday if available
+        reasonCode: SmartReasonCode.allCoreTasksComplete,
         targetType: SmartItemType.stats,
       );
     }

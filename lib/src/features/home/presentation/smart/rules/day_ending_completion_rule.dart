@@ -55,8 +55,8 @@ class DayEndingCompletionRule extends HomeSmartRule {
     }
 
     // 2. Check for Dhikr with lowest remaining count
-    if (itemName == null && context.incompleteDhikrItems.isNotEmpty) {
-      final easiestDhikr = _findEasiestDhikr(context.incompleteDhikrItems);
+    if (itemName == null && context.pendingDhikrCandidates.isNotEmpty) {
+      final easiestDhikr = _findEasiestDhikr(context.pendingDhikrCandidates);
       if (easiestDhikr != null) {
         itemName = DhikrL10nHelper.localizeItemTitleWithL10n(l10n, easiestDhikr.name);
         destination = HomeSmartActionDestination.dhikr;
@@ -68,8 +68,8 @@ class DayEndingCompletionRule extends HomeSmartRule {
     }
 
     // 3. Check for Amal
-    if (itemName == null && context.incompleteAmalItems.isNotEmpty) {
-      final easiestAmal = context.incompleteAmalItems.first;
+    if (itemName == null && context.pendingAmalCandidates.isNotEmpty) {
+      final easiestAmal = context.pendingAmalCandidates.first;
       itemName = DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, easiestAmal.name);
       destination = HomeSmartActionDestination.amal;
       recommendationType = SmartRecommendationType.reviewToday;

@@ -79,6 +79,7 @@ void main() {
       'after_prayer',
       'before_sleep_window',
       'evening_window',
+      'all_core_tasks_complete',
     ]);
     expect(SmartReminderType.values.map((value) => value.value), [
       'fixed_time',

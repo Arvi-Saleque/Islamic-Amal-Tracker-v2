@@ -9,8 +9,29 @@ void main() {
   group('HomeSmartContext helper getters', () {
     final mockDate = DateTime(2026, 5, 30, 10, 0);
 
-    test('isPrayerWindowEndingSoon returns true when < 45m', () {
+    test('isPrayerWindowEndingSoon returns true when < 20m', () {
       final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
+        prayer: null,
+        prayerHero: HomePrayerHeroState(
+          status: HomePrayerHeroStatus.ready,
+          summary: const HomePrayerSummary(completed: 0, total: 0, prayers: []),
+          currentWindowEnd: mockDate.add(const Duration(minutes: 15)),
+        ),
+        amal: null,
+        dhikr: null,
+        now: mockDate,
+        l10n: lookupAppLocalizations(const Locale('en')),
+      );
+
+      expect(ctx.isPrayerWindowEndingSoon, isTrue);
+    });
+
+    test('isPrayerWindowEndingSoon returns false when > 20m', () {
+      final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: null,
         prayerHero: HomePrayerHeroState(
           status: HomePrayerHeroStatus.ready,
@@ -23,28 +44,13 @@ void main() {
         l10n: lookupAppLocalizations(const Locale('en')),
       );
 
-      expect(ctx.isPrayerWindowEndingSoon, isTrue);
-    });
-
-    test('isPrayerWindowEndingSoon returns false when > 45m', () {
-      final ctx = HomeSmartContext(
-        prayer: null,
-        prayerHero: HomePrayerHeroState(
-          status: HomePrayerHeroStatus.ready,
-          summary: const HomePrayerSummary(completed: 0, total: 0, prayers: []),
-          currentWindowEnd: mockDate.add(const Duration(hours: 1)),
-        ),
-        amal: null,
-        dhikr: null,
-        now: mockDate,
-        l10n: lookupAppLocalizations(const Locale('en')),
-      );
-
       expect(ctx.isPrayerWindowEndingSoon, isFalse);
     });
 
     test('isFajrWindowActive returns true for Fajr', () {
       final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: null,
         prayerHero: const HomePrayerHeroState(
           status: HomePrayerHeroStatus.ready,
@@ -63,6 +69,8 @@ void main() {
 
     test('isDayEnding returns true for Isha', () {
       final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: null,
         prayerHero: const HomePrayerHeroState(
           status: HomePrayerHeroStatus.ready,
@@ -81,12 +89,14 @@ void main() {
 
     test('allCoreTasksComplete calculates based on all summaries', () {
       final ctx = HomeSmartContext(
+        pendingAmalCandidates: const [],
+        pendingDhikrCandidates: const [],
         prayer: const HomePrayerSummary(completed: 5, total: 5, prayers: []),
         prayerHero: null,
         amal: const HomeAmalSummary(
-            completed: 2, partial: 0, total: 2, topItems: [], extraPendingCount: 0),
+            completed: 2, partial: 0, total: 2, allPendingItems: [], topItems: [], extraPendingCount: 0),
         dhikr: const HomeDhikrSummary(
-            completedCount: 33, totalCount: 33, completedItems: 1, totalItems: 1, topActiveItems: []),
+            completedCount: 33, totalCount: 33, completedItems: 1, totalItems: 1, allPendingItems: [], topActiveItems: []),
         now: mockDate,
         l10n: lookupAppLocalizations(const Locale('en')),
       );

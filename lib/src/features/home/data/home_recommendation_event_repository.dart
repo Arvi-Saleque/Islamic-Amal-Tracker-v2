@@ -52,6 +52,35 @@ class HomeRecommendationEventRepository {
     );
     final now = DateTime.now();
 
+    // Repository-level duplicate protection (stable fingerprint: type, reason, target, date)
+    final duplicateQuery = _database.select(_database.homeRecommendationEvents)
+      ..where((event) {
+        var predicate = event.recommendationType.equals(recommendationType.value) &
+            event.reasonCode.equals(reasonCode.value) &
+            event.shownDate.equals(resolvedShownDate) &
+            event.deletedAt.isNull();
+
+        if (targetType != null) {
+          predicate = predicate & event.targetType.equals(targetType.value);
+        } else {
+          predicate = predicate & event.targetType.isNull();
+        }
+
+        if (targetId != null) {
+          predicate = predicate & event.targetId.equals(targetId);
+        } else {
+          predicate = predicate & event.targetId.isNull();
+        }
+
+        return predicate;
+      })
+      ..limit(1);
+
+    final existing = await duplicateQuery.getSingleOrNull();
+    if (existing != null) {
+      return existing.id;
+    }
+
     await _database
         .into(_database.homeRecommendationEvents)
         .insert(
@@ -78,6 +107,77 @@ class HomeRecommendationEventRepository {
         );
 
     return resolvedId;
+  }
+
+  Future<String> recordShownOnce({
+    String? id,
+    String? remoteId,
+    String? userId,
+    DateTime? shownAt,
+    DateTime? shownDate,
+    required SmartRecommendationType recommendationType,
+    SmartItemType? targetType,
+    String? targetId,
+    String? targetTitleSnapshot,
+    required SmartReasonCode reasonCode,
+    double? score,
+    int? priorityRank,
+    String? destination,
+    String? sourceVersion,
+    String? metadataJson,
+    String? syncStatus,
+    Duration duplicateWindow = const Duration(hours: 1),
+  }) async {
+    final resolvedShownAt = shownAt ?? DateTime.now();
+    final windowStart = resolvedShownAt.subtract(duplicateWindow);
+
+    final query = _database.select(_database.homeRecommendationEvents)
+      ..where((event) {
+        var predicate = event.recommendationType.equals(recommendationType.value) &
+            event.reasonCode.equals(reasonCode.value) &
+            event.shownAt.isBiggerOrEqualValue(windowStart) &
+            event.deletedAt.isNull();
+
+        if (targetType != null) {
+          predicate = predicate & event.targetType.equals(targetType.value);
+        } else {
+          predicate = predicate & event.targetType.isNull();
+        }
+
+        if (targetId != null) {
+          predicate = predicate & event.targetId.equals(targetId);
+        } else {
+          predicate = predicate & event.targetId.isNull();
+        }
+
+        return predicate;
+      })
+      ..orderBy([(t) => OrderingTerm.desc(t.shownAt)])
+      ..limit(1);
+
+    final existing = await query.getSingleOrNull();
+    if (existing != null) {
+      return existing.id;
+    }
+
+    return recordShown(
+      id: id,
+      remoteId: remoteId,
+      userId: userId,
+      shownAt: shownAt,
+      shownDate: shownDate,
+      recommendationType: recommendationType,
+      targetType: targetType,
+      targetId: targetId,
+      targetTitleSnapshot: targetTitleSnapshot,
+      reasonCode: reasonCode,
+      score: score,
+      priorityRank: priorityRank,
+      destination: destination,
+      sourceVersion: sourceVersion,
+      metadataJson: metadataJson,
+      syncStatus: syncStatus,
+    );
   }
 
   Future<bool> markTapped(String id, {DateTime? tappedAt}) {

@@ -134,6 +134,7 @@ class HomeAmalSummary {
     required this.partial,
     required this.total,
     required this.topItems,
+    required this.allPendingItems,
     required this.extraPendingCount,
   });
 
@@ -144,6 +145,9 @@ class HomeAmalSummary {
   /// Pending + up to 1 partial items to preview (max 3 total).
   final List<HomeAmalItem> topItems;
 
+  /// All incomplete and partial items for the day (used for Smart Rules).
+  final List<HomeAmalItem> allPendingItems;
+
   /// Pending items beyond the first 3 (for the "+ N more" label).
   final int extraPendingCount;
 
@@ -153,30 +157,46 @@ class HomeAmalSummary {
 
 class HomeAmalItem {
   const HomeAmalItem({
+    required this.id,
     required this.name,
     required this.isDone,
+    required this.trackerType,
     this.isPartial = false,
     this.categoryName,
+    this.routineSlot,
+    this.categoryId,
   });
 
+  final String id;
   final String name;
   final bool isDone;
+  final TrackerType trackerType;
   final bool isPartial;
   final String? categoryName;
+  final RoutineSlot? routineSlot;
+  final String? categoryId;
 }
 
 class HomeDhikrItem {
   const HomeDhikrItem({
+    required this.id,
     required this.name,
     required this.completedCount,
     required this.targetCount,
     required this.isCompleted,
+    required this.trackerType,
+    this.routineSlot,
+    this.categoryId,
   });
 
+  final String id;
   final String name;
   final int completedCount;
   final int targetCount;
   final bool isCompleted;
+  final TrackerType trackerType;
+  final RoutineSlot? routineSlot;
+  final String? categoryId;
 
   double get progress =>
       targetCount == 0 ? 0.0 : (completedCount / targetCount).clamp(0.0, 1.0);
@@ -189,6 +209,7 @@ class HomeDhikrSummary {
     required this.completedItems,
     required this.totalItems,
     required this.topActiveItems,
+    required this.allPendingItems,
   });
 
   final int completedCount;
@@ -200,6 +221,9 @@ class HomeDhikrSummary {
   /// lowest completion ratio when nothing is in-progress.
   /// Empty when all items are completed or there are no items.
   final List<HomeDhikrItem> topActiveItems;
+
+  /// All incomplete items for the day (used for Smart Rules).
+  final List<HomeDhikrItem> allPendingItems;
 
   double get progress =>
       totalCount == 0 ? 0.0 : (completedCount / totalCount).clamp(0.0, 1.0);

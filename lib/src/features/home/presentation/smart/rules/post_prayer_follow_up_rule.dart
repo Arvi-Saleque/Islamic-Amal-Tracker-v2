@@ -9,6 +9,7 @@ import '../home_smart_action.dart';
 import '../home_smart_config.dart';
 import '../home_smart_context.dart';
 import '../home_smart_rule.dart';
+import '../smart_routine_slot_matcher.dart';
 import '../../../../smart/data/smart_event_types.dart';
 
 class PostPrayerFollowUpRule extends HomeSmartRule {
@@ -34,29 +35,35 @@ class PostPrayerFollowUpRule extends HomeSmartRule {
       return null;
     }
 
-    // Determine keywords to look for based on completed prayer
-    final keywords = <String>[];
+    // Determine target slots to look for based on completed prayer
+    final targetSlots = <SmartRoutineSlot>[];
     switch (recentlyCompleted.type) {
       case HomePrayerType.fajr:
-        keywords.addAll(['morning', 'fajr', 'am']);
-        break;
-      case HomePrayerType.dhuhr:
-      case HomePrayerType.jumuah:
-        keywords.addAll(['dhuhr', 'noon', 'afternoon']);
+        targetSlots.addAll([SmartRoutineSlot.morning, SmartRoutineSlot.afterFajr]);
         break;
       case HomePrayerType.asr:
-        keywords.addAll(['evening', 'asr', 'pm']);
+        targetSlots.addAll([SmartRoutineSlot.afterAsr]);
         break;
       case HomePrayerType.maghrib:
-        keywords.addAll(['evening', 'maghrib', 'pm']);
+        targetSlots.addAll([SmartRoutineSlot.afterMaghrib]);
         break;
       case HomePrayerType.isha:
-        keywords.addAll(['sleep', 'isha', 'night']);
+        targetSlots.addAll([SmartRoutineSlot.afterIsha, SmartRoutineSlot.beforeSleep]);
+        break;
+      default:
         break;
     }
 
-    HomeAmalItem? selectedAmal = _findMatchingAmal(context.incompleteAmalItems, keywords);
-    HomeDhikrItem? selectedDhikr = _findMatchingDhikr(context.incompleteDhikrItems, keywords);
+    HomeAmalItem? selectedAmal;
+    HomeDhikrItem? selectedDhikr;
+
+    for (final slot in targetSlots) {
+      selectedAmal ??= _findMatchingAmal(context.pendingAmalCandidates, slot);
+      selectedDhikr ??= _findMatchingDhikr(context.pendingDhikrCandidates, slot);
+      if (selectedAmal != null || selectedDhikr != null) {
+        break;
+      }
+    }
 
     if (selectedAmal == null && selectedDhikr == null) return null;
 
@@ -82,27 +89,20 @@ class PostPrayerFollowUpRule extends HomeSmartRule {
       recommendationType: isAmal ? SmartRecommendationType.genericAmal : SmartRecommendationType.postPrayerDhikr,
       reasonCode: SmartReasonCode.afterPrayer,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
-      targetId: isAmal ? selectedAmal.name : selectedDhikr!.name,
+      targetId: isAmal ? selectedAmal.id : selectedDhikr!.id,
     );
   }
 
-  HomeAmalItem? _findMatchingAmal(List<HomeAmalItem> items, List<String> keywords) {
+  HomeAmalItem? _findMatchingAmal(List<HomeAmalItem> items, SmartRoutineSlot slot) {
     for (final item in items) {
-      final nameLower = item.name.toLowerCase();
-      final catLower = item.categoryName?.toLowerCase() ?? '';
-      if (keywords.any((k) => nameLower.contains(k) || catLower.contains(k))) {
-        return item;
-      }
+      if (SmartRoutineSlotMatcher.doesAmalMatchSlot(item, slot)) return item;
     }
     return null;
   }
 
-  HomeDhikrItem? _findMatchingDhikr(List<HomeDhikrItem> items, List<String> keywords) {
+  HomeDhikrItem? _findMatchingDhikr(List<HomeDhikrItem> items, SmartRoutineSlot slot) {
     for (final item in items) {
-      final nameLower = item.name.toLowerCase();
-      if (keywords.any((k) => nameLower.contains(k))) {
-        return item;
-      }
+      if (SmartRoutineSlotMatcher.doesDhikrMatchSlot(item, slot)) return item;
     }
     return null;
   }

@@ -160,6 +160,104 @@ void main() {
       isFalse,
     );
   });
+
+  group('recordShownOnce duplicate protection', () {
+    test('returns same id if logged within duplicate window', () async {
+      final shownAt = DateTime(2026, 5, 16, 6);
+      final id1 = await repository.recordShownOnce(
+        id: 'dup_test_1',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt,
+      );
+
+      final id2 = await repository.recordShownOnce(
+        id: 'dup_test_2',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt.add(const Duration(minutes: 30)),
+      );
+
+      expect(id1, 'dup_test_1');
+      expect(id2, 'dup_test_1', reason: 'Should return existing id within window');
+    });
+
+    test('creates new event if outside duplicate window', () async {
+      final shownAt = DateTime(2026, 5, 16, 6);
+      final id1 = await repository.recordShownOnce(
+        id: 'dup_test_1',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt,
+      );
+
+      final id2 = await repository.recordShownOnce(
+        id: 'dup_test_2',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt.add(const Duration(days: 1)),
+      );
+
+      expect(id1, 'dup_test_1');
+      expect(id2, 'dup_test_2', reason: 'Should create new event outside window');
+    });
+
+    test('creates new event if target differs', () async {
+      final shownAt = DateTime(2026, 5, 16, 6);
+      final id1 = await repository.recordShownOnce(
+        id: 'dup_test_1',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt,
+      );
+
+      final id2 = await repository.recordShownOnce(
+        id: 'dup_test_2',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_2',
+        shownAt: shownAt,
+      );
+
+      expect(id1, 'dup_test_1');
+      expect(id2, 'dup_test_2', reason: 'Should create new event for different target');
+    });
+
+    test('creates new event if reason differs', () async {
+      final shownAt = DateTime(2026, 5, 16, 6);
+      final id1 = await repository.recordShownOnce(
+        id: 'dup_test_1',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.afterFajrHabit,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt,
+      );
+
+      final id2 = await repository.recordShownOnce(
+        id: 'dup_test_2',
+        recommendationType: SmartRecommendationType.personalHabit,
+        reasonCode: SmartReasonCode.friday,
+        targetType: SmartItemType.amal,
+        targetId: 'amal_1',
+        shownAt: shownAt,
+      );
+
+      expect(id1, 'dup_test_1');
+      expect(id2, 'dup_test_2', reason: 'Should create new event for different reason');
+    });
+  });
 }
 
 Future<void> _insertRecommendation(

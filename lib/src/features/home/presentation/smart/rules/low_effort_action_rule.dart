@@ -23,8 +23,8 @@ class LowEffortActionRule extends HomeSmartRule {
       return null;
     }
 
-    final dhikr = _findEasiestDhikr(context.incompleteDhikrItems);
-    final amal = context.incompleteAmalItems.isNotEmpty ? context.incompleteAmalItems.first : null;
+    final dhikr = _findEasiestDhikr(context.pendingDhikrCandidates);
+    final amal = context.pendingAmalCandidates.isNotEmpty ? context.pendingAmalCandidates.first : null;
 
     if (dhikr == null && amal == null) {
       return null;
@@ -62,7 +62,7 @@ class LowEffortActionRule extends HomeSmartRule {
       recommendationType: isAmal ? SmartRecommendationType.genericAmal : SmartRecommendationType.genericDhikr,
       reasonCode: SmartReasonCode.incompleteToday,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
-      targetId: isAmal ? actualAmal!.name : actualDhikr!.name,
+      targetId: isAmal ? actualAmal!.id : actualDhikr!.id,
     );
   }
 

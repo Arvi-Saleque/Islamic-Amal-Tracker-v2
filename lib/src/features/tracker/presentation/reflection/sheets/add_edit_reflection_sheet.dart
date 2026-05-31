@@ -35,6 +35,7 @@ String _routineSlotLabel(AppLocalizations l10n, RoutineSlot? slot) {
     RoutineSlot.morning => l10n.routineSlotMorning,
     RoutineSlot.afterAsr => l10n.routineSlotAfterAsr,
     RoutineSlot.afterMaghrib => l10n.routineSlotAfterMaghrib,
+    RoutineSlot.afterIsha => l10n.routineSlotAfterIsha,
     RoutineSlot.beforeSleep => l10n.routineSlotBeforeSleep,
     RoutineSlot.friday => l10n.routineSlotFriday,
   };

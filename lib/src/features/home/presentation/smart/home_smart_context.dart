@@ -9,6 +9,8 @@ import 'home_smart_config.dart';
 
 class HomeSmartContext {
   const HomeSmartContext({
+    required this.pendingAmalCandidates,
+    required this.pendingDhikrCandidates,
     required this.prayer,
     required this.prayerHero,
     required this.amal,
@@ -17,6 +19,8 @@ class HomeSmartContext {
     required this.l10n,
   });
 
+  final List<HomeAmalItem> pendingAmalCandidates;
+  final List<HomeDhikrItem> pendingDhikrCandidates;
   final HomePrayerSummary? prayer;
   final HomePrayerHeroState? prayerHero;
   final HomeAmalSummary? amal;
@@ -45,19 +49,12 @@ class HomeSmartContext {
 
   bool get prayerTimesAvailable => prayerHero?.status == HomePrayerHeroStatus.ready;
 
-  // Trackers
-  List<HomeAmalItem> get incompleteAmalItems =>
-      amal?.topItems.where((i) => !i.isDone).toList() ?? [];
-
-  List<HomeDhikrItem> get incompleteDhikrItems =>
-      dhikr?.topActiveItems.where((i) => !i.isCompleted).toList() ?? [];
-
   // Completed logic
   bool get allCoreTasksComplete {
     final prayersDone = (prayer?.completed ?? 0) >= (prayer?.total ?? 1);
     final amalDone = (amal?.completed ?? 0) >= (amal?.total ?? 1);
-    final dhikrDone = dhikr?.allItemsCompleted == true || (dhikr?.totalItems == 0);
-    return prayersDone && amalDone && dhikrDone;
+    final isDhikrDone = (dhikr?.completedItems ?? 0) >= (dhikr?.totalItems ?? 1) || (dhikr?.totalItems == 0);
+    return prayersDone && amalDone && isDhikrDone;
   }
 
   int get pendingTotalCount =>
@@ -112,20 +109,41 @@ class HomeSmartContext {
 
 
   bool _hasPendingAmalInSlot(SmartRoutineSlot slot) {
-    // Basic slot string mapping for v1 until Amal items have strict enums
-    return incompleteAmalItems.any((item) {
+    return pendingAmalCandidates.any((item) {
+      if (item.routineSlot != null) {
+        if (slot == SmartRoutineSlot.morning || slot == SmartRoutineSlot.afterFajr) {
+          return item.routineSlot == RoutineSlot.morning || item.routineSlot == RoutineSlot.afterFajr;
+        }
+        if (slot == SmartRoutineSlot.afterAsr || slot == SmartRoutineSlot.afterMaghrib) {
+          return item.routineSlot == RoutineSlot.afterAsr || item.routineSlot == RoutineSlot.afterMaghrib;
+        }
+        if (slot == SmartRoutineSlot.afterIsha) {
+          return false;
+        }
+        if (slot == SmartRoutineSlot.beforeSleep) {
+          return item.routineSlot == RoutineSlot.beforeSleep;
+        }
+        if (slot == SmartRoutineSlot.friday) {
+          return item.routineSlot == RoutineSlot.friday;
+        }
+        return false;
+      }
+
       final cat = item.categoryName?.toLowerCase() ?? '';
+      final name = item.name.toLowerCase();
+      final text = '$cat $name';
+      
       switch (slot) {
         case SmartRoutineSlot.morning:
         case SmartRoutineSlot.afterFajr:
-          return cat.contains('morning') || cat.contains('fajr') || cat.contains('am');
+          return text.contains('morning') || text.contains('fajr') || text.contains('am') || text.contains('সকাল') || text.contains('ফজর');
         case SmartRoutineSlot.afterAsr:
         case SmartRoutineSlot.afterMaghrib:
-          return cat.contains('evening') || cat.contains('asr') || cat.contains('maghrib') || cat.contains('pm');
+          return text.contains('evening') || text.contains('asr') || text.contains('maghrib') || text.contains('pm') || text.contains('সন্ধ্যা') || text.contains('আসর') || text.contains('মাগরিব');
         case SmartRoutineSlot.afterIsha:
-          return cat.contains('isha');
+          return text.contains('isha') || text.contains('এশা');
         case SmartRoutineSlot.beforeSleep:
-          return cat.contains('sleep') || cat.contains('night');
+          return text.contains('sleep') || text.contains('night') || text.contains('রাত') || text.contains('ঘুমা');
         default:
           return false;
       }
