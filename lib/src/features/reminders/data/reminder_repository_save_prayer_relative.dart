@@ -59,11 +59,10 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
               ),
             );
         await _setTrackerItemReminderFlag(
-          _database,
+          _trackerRepository,
           targetType,
           targetId,
           true,
-          now,
         );
       } else {
         await _softDeleteDuplicateReminderRules(
@@ -107,11 +106,10 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
           ),
         );
         await _setTrackerItemReminderFlag(
-          _database,
+          _trackerRepository,
           targetType,
           targetId,
           true,
-          now,
         );
       }
 

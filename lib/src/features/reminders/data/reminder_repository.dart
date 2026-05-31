@@ -8,6 +8,7 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../../tracker/data/tracker_repository.dart';
 
 part 'reminder_repository_queries.dart';
 part 'reminder_repository_save_fixed_time.dart';
@@ -20,6 +21,7 @@ final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
   return ReminderRepository(
     database: ref.watch(appDatabaseProvider),
     idGenerator: ref.watch(idGeneratorProvider),
+    trackerRepository: ref.watch(trackerRepositoryProvider),
   );
 });
 
@@ -27,11 +29,14 @@ class ReminderRepository {
   ReminderRepository({
     required AppDatabase database,
     required IdGenerator idGenerator,
+    required TrackerRepository trackerRepository,
   }) : _database = database,
-       _idGenerator = idGenerator;
+       _idGenerator = idGenerator,
+       _trackerRepository = trackerRepository;
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
+  final TrackerRepository _trackerRepository;
 }
 
 List<int> decodeReminderDaysOfWeek(String? value) {

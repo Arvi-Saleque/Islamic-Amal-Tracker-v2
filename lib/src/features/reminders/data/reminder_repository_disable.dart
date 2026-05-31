@@ -33,11 +33,10 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
             );
       }
       await _setTrackerItemReminderFlag(
-        _database,
+        _trackerRepository,
         targetType,
         targetId,
         false,
-        now,
       );
     });
   }

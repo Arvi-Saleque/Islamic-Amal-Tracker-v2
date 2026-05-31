@@ -1,6 +1,14 @@
 part of 'tracker_repository.dart';
 
 extension TrackerRepositoryItemsExtension on TrackerRepository {
+  Stream<List<TrackerItem>> watchAllActiveTrackerItems() {
+    final query = _database.select(_database.trackerItems)
+      ..where((item) => item.isArchived.equals(false) & item.deletedAt.isNull())
+      ..orderBy([(item) => OrderingTerm.asc(item.sortOrder)]);
+
+    return query.watch();
+  }
+
   Stream<List<TrackerItem>> watchItems(TrackerSection section) {
     final query = _database.select(_database.trackerItems)
       ..where(

@@ -12,9 +12,10 @@ import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_rep
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 
+import '../../helpers/tracker_repository_test_factory.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
 
   late AppDatabase database;
   late ReminderRepository repository;
@@ -25,9 +26,18 @@ void main() {
   final List<Map<String, dynamic>> mockPendingNotifications = [];
 
   setUp(() async {
-    FlutterLocalNotificationsPlatform.instance = AndroidFlutterLocalNotificationsPlugin();
+    FlutterLocalNotificationsPlatform.instance =
+        AndroidFlutterLocalNotificationsPlugin();
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    repository = ReminderRepository(database: database, idGenerator: IdGenerator());
+    final idGenerator = IdGenerator();
+    repository = ReminderRepository(
+      database: database,
+      idGenerator: idGenerator,
+      trackerRepository: buildTestTrackerRepository(
+        database: database,
+        idGenerator: idGenerator,
+      ),
+    );
 
     nativeAlarmCalls.clear();
     localNotificationCalls.clear();
@@ -36,28 +46,27 @@ void main() {
 
     // Mock Method Channels
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('iam/native_alarm'),
-          (MethodCall call) async {
-            nativeAlarmCalls.add(call);
-            if (call.method == 'scheduleStrongAlarm') {
-              return true;
-            }
-            if (call.method == 'cancelStrongAlarm') {
-              return true;
-            }
-            if (call.method == 'scheduleStandardWake') {
-              return true;
-            }
-            if (call.method == 'cancelStandardWake') {
-              return true;
-            }
-            if (call.method == 'getNativeAlarmDiagnostics') {
-              return mockNativeAlarms;
-            }
-            return null;
-          },
-        );
+        .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
+          MethodCall call,
+        ) async {
+          nativeAlarmCalls.add(call);
+          if (call.method == 'scheduleStrongAlarm') {
+            return true;
+          }
+          if (call.method == 'cancelStrongAlarm') {
+            return true;
+          }
+          if (call.method == 'scheduleStandardWake') {
+            return true;
+          }
+          if (call.method == 'cancelStandardWake') {
+            return true;
+          }
+          if (call.method == 'getNativeAlarmDiagnostics') {
+            return mockNativeAlarms;
+          }
+          return null;
+        });
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -82,13 +91,15 @@ void main() {
         appDatabaseProvider.overrideWithValue(database),
         reminderRepositoryProvider.overrideWithValue(repository),
         prayerTimeSettingsProvider.overrideWith((ref) {
-          return Stream.value(const PrayerTimeSettings(
-            latitude: 23.8103,
-            longitude: 90.4125,
-            calculationMethod: PrayerCalculationMethod.muslimWorldLeague,
-            madhab: PrayerMadhab.hanafi,
-            highLatitudeRule: HighLatitudeRule.middleOfNight,
-          ));
+          return Stream.value(
+            const PrayerTimeSettings(
+              latitude: 23.8103,
+              longitude: 90.4125,
+              calculationMethod: PrayerCalculationMethod.muslimWorldLeague,
+              madhab: PrayerMadhab.hanafi,
+              highLatitudeRule: HighLatitudeRule.middleOfNight,
+            ),
+          );
         }),
       ],
     );
@@ -98,7 +109,10 @@ void main() {
     await database.close();
     container.dispose();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), null);
+        .setMockMethodCallHandler(
+          const MethodChannel('iam/native_alarm'),
+          null,
+        );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('dexterous.com/flutter/local_notifications'),
@@ -107,40 +121,43 @@ void main() {
   });
 
   group('Custom Reminders Integration Tests', () {
-    test('custom fixed-time silent reminder schedules a notification', () async {
-      final service = container.read(reminderNotificationServiceProvider);
+    test(
+      'custom fixed-time silent reminder schedules a notification',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
 
-      final rule = await repository.saveFixedTimeReminder(
-        targetType: ReminderTargetType.custom,
-        targetId: 'custom_silent_test',
-        title: 'Test Silent',
-        hour: 10,
-        minute: 0,
-        daysOfWeek: const [1], // Monday
-        deliveryMode: DeliveryMode.silentNotification,
-      );
+        final rule = await repository.saveFixedTimeReminder(
+          targetType: ReminderTargetType.custom,
+          targetId: 'custom_silent_test',
+          title: 'Test Silent',
+          hour: 10,
+          minute: 0,
+          daysOfWeek: const [1], // Monday
+          deliveryMode: DeliveryMode.silentNotification,
+        );
 
-      mockPendingNotifications.add({
-        'id': service.getNotificationIdFor(rule.id) + 1,
-        'title': 'Test Silent',
-        'body': 'Notification body',
-        'payload': 'payload',
-      });
+        mockPendingNotifications.add({
+          'id': service.getNotificationIdFor(rule.id) + 1,
+          'title': 'Test Silent',
+          'body': 'Notification body',
+          'payload': 'payload',
+        });
 
-      await service.scheduleReminder(rule);
+        await service.scheduleReminder(rule);
 
-      final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
-      expect(isVerified, isTrue);
+        final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
+        expect(isVerified, isTrue);
 
-      final wakeCall = nativeAlarmCalls.firstWhere(
-        (call) => call.method == 'scheduleStandardWake',
-      );
-      expect(wakeCall.arguments['ruleId'], rule.id);
-      expect(
-        wakeCall.arguments['notificationId'],
-        service.getNotificationIdFor(rule.id) + 1,
-      );
-    });
+        final wakeCall = nativeAlarmCalls.firstWhere(
+          (call) => call.method == 'scheduleStandardWake',
+        );
+        expect(wakeCall.arguments['ruleId'], rule.id);
+        expect(
+          wakeCall.arguments['notificationId'],
+          service.getNotificationIdFor(rule.id) + 1,
+        );
+      },
+    );
 
     test(
       'custom fixed-time gentle reminder schedules on v6 default-sound channel',
@@ -232,49 +249,65 @@ void main() {
       expect(isVerified, isTrue);
     });
 
-    test('scheduleStandardWake false causes silent fixed-time scheduling failure', () async {
-      final service = container.read(reminderNotificationServiceProvider);
+    test(
+      'scheduleStandardWake false causes silent fixed-time scheduling failure',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
 
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (MethodCall call) async {
-        if (call.method == 'scheduleStandardWake') return false;
-        return null;
-      });
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
+              MethodCall call,
+            ) async {
+              if (call.method == 'scheduleStandardWake') return false;
+              return null;
+            });
 
-      final rule = await repository.saveFixedTimeReminder(
-        targetType: ReminderTargetType.custom,
-        targetId: 'custom_silent_fail',
-        title: 'Test Silent Fail',
-        hour: 10,
-        minute: 0,
-        daysOfWeek: const [1],
-        deliveryMode: DeliveryMode.silentNotification,
-      );
+        final rule = await repository.saveFixedTimeReminder(
+          targetType: ReminderTargetType.custom,
+          targetId: 'custom_silent_fail',
+          title: 'Test Silent Fail',
+          hour: 10,
+          minute: 0,
+          daysOfWeek: const [1],
+          deliveryMode: DeliveryMode.silentNotification,
+        );
 
-      expect(() => service.scheduleReminder(rule), throwsA(isA<ReminderStandardWakeScheduleException>()));
-    });
+        expect(
+          () => service.scheduleReminder(rule),
+          throwsA(isA<ReminderStandardWakeScheduleException>()),
+        );
+      },
+    );
 
-    test('scheduleStandardWake false causes gentle fixed-time scheduling failure', () async {
-      final service = container.read(reminderNotificationServiceProvider);
+    test(
+      'scheduleStandardWake false causes gentle fixed-time scheduling failure',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
 
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (MethodCall call) async {
-        if (call.method == 'scheduleStandardWake') return false;
-        return null;
-      });
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
+              MethodCall call,
+            ) async {
+              if (call.method == 'scheduleStandardWake') return false;
+              return null;
+            });
 
-      final rule = await repository.saveFixedTimeReminder(
-        targetType: ReminderTargetType.custom,
-        targetId: 'custom_gentle_fail',
-        title: 'Test Gentle Fail',
-        hour: 12,
-        minute: 30,
-        daysOfWeek: const [2],
-        deliveryMode: DeliveryMode.gentleBeep,
-      );
+        final rule = await repository.saveFixedTimeReminder(
+          targetType: ReminderTargetType.custom,
+          targetId: 'custom_gentle_fail',
+          title: 'Test Gentle Fail',
+          hour: 12,
+          minute: 30,
+          daysOfWeek: const [2],
+          deliveryMode: DeliveryMode.gentleBeep,
+        );
 
-      expect(() => service.scheduleReminder(rule), throwsA(isA<ReminderStandardWakeScheduleException>()));
-    });
+        expect(
+          () => service.scheduleReminder(rule),
+          throwsA(isA<ReminderStandardWakeScheduleException>()),
+        );
+      },
+    );
 
     test(
       'saving an existing custom reminder cancels previous scheduled instances',

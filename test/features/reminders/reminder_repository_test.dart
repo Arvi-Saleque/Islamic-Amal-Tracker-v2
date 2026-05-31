@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
@@ -25,6 +26,7 @@ void main() {
     reminderRepository = ReminderRepository(
       database: database,
       idGenerator: idGenerator,
+      trackerRepository: trackerRepository,
     );
     await database.seedInitialData();
   });
@@ -58,6 +60,16 @@ void main() {
 
     final item = (await database.select(database.trackerItems).get())
         .singleWhere((item) => item.id == itemId);
+    final trackerItemOperations =
+        (await database.select(database.syncOutbox).get())
+            .where(
+              (operation) =>
+                  operation.recordTableName == SyncTableNames.trackerItems,
+            )
+            .toList();
+    final reminderFlagOperation = trackerItemOperations.singleWhere(
+      (operation) => operation.baseVersion == 1,
+    );
 
     expect(rule.targetType, ReminderTargetType.trackerItem.value);
     expect(rule.scheduleType, ReminderScheduleType.fixedTime.value);
@@ -68,6 +80,10 @@ void main() {
     expect(rule.isEnabled, isTrue);
     expect(rule.syncStatus, SyncStatus.pending.value);
     expect(item.reminderEnabled, isTrue);
+    expect(item.version, 2);
+    expect(item.sourceDeviceId, isNotNull);
+    expect(trackerItemOperations, hasLength(2));
+    expect(reminderFlagOperation.operationType, SyncOperationTypes.upsert);
   });
 
   test('updates an existing reminder instead of duplicating it', () async {

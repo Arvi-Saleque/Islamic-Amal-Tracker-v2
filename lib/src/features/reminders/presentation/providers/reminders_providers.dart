@@ -18,12 +18,10 @@ import '../../data/reminder_category_repository.dart';
 import '../../data/reminder_presets.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../data/smart_reminder_engine.dart';
+import '../../../tracker/data/tracker_repository.dart';
 
 final activeTrackerItemsProvider = StreamProvider<List<TrackerItem>>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  return (db.select(
-    db.trackerItems,
-  )..where((t) => t.isArchived.equals(false))).watch();
+  return ref.watch(trackerRepositoryProvider).watchAllActiveTrackerItems();
 });
 
 final activeDuaEntriesProvider = StreamProvider<List<DuaEntry>>((ref) {
@@ -601,8 +599,8 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       .watchEnabledRules()
       .first;
   final needsBeepChannelMigration = await service.needsBeepChannelMigrationV5();
-  final needsDefaultSoundMigration =
-      await service.needsDefaultSoundChannelMigrationV6();
+  final needsDefaultSoundMigration = await service
+      .needsDefaultSoundChannelMigrationV6();
 
   // 3. schedule fixed-time reminders
   if (needsBeepChannelMigration || needsDefaultSoundMigration) {
@@ -624,7 +622,8 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
         prayerWindowResult = await scheduler.scheduleIfNeeded(
           settings: settings,
           prayerRelativeRules: prayerRelativeRules,
-          force: didChange ||
+          force:
+              didChange ||
               needsBeepChannelMigration ||
               needsDefaultSoundMigration,
         );

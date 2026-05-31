@@ -63,11 +63,10 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
               ),
             );
         await _setTrackerItemReminderFlag(
-          _database,
+          _trackerRepository,
           targetType,
           targetId,
           true,
-          now,
         );
 
         return (await getRuleForTarget(
@@ -113,11 +112,10 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
         ),
       );
       await _setTrackerItemReminderFlag(
-        _database,
+        _trackerRepository,
         targetType,
         targetId,
         true,
-        now,
       );
 
       return (await getRuleForTarget(

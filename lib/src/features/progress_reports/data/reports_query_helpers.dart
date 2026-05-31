@@ -2,8 +2,9 @@ part of 'reports_repository.dart';
 
 mixin _QueryHelpersMixin on _ReportsRepositoryBase {
   Future<List<TrackerItem>> _activeTrackerItems() {
-    final query = _database.select(_database.trackerItems)
-      ..where((item) => item.isArchived.equals(false));
+    final query = _database.select(
+      _database.trackerItems,
+    )..where((item) => item.isArchived.equals(false) & item.deletedAt.isNull());
 
     return query.get();
   }

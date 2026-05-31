@@ -338,9 +338,11 @@ class SmartReminderEngine {
       );
       if (now.hour >= 18 && !streakEnabled) {
         // Count active non-archived checklist trackers
-        final trackersCountList = await (_database.select(
-          _database.trackerItems,
-        )..where((t) => t.isArchived.equals(false))).get();
+        final trackersCountList =
+            await (_database.select(_database.trackerItems)..where(
+                  (t) => t.isArchived.equals(false) & t.deletedAt.isNull(),
+                ))
+                .get();
         final totalChecklists = trackersCountList.length;
 
         final completedCountList =

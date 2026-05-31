@@ -358,3 +358,12 @@ must read and write Drift through repositories.
 - **Version Coverage:** Added tests proving create uses `baseVersion = 0`, update uses the previous row version, and reorder increments the row version again.
 - **Scope Boundary:** Reminder saves still route their tracker-item reminder flag through a direct helper. That external runtime write path remains for the next focused slice.
 - **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, and `flutter analyze` passed.
+
+### 8. Tracker Item Reminder Flags & Active Read Cleanup
+- **Closed Runtime Bypass:** Refactored `ReminderRepository` so tracker-item reminder flags delegate to `TrackerRepository.updateTrackerItemReminderEnabled` instead of mutating `tracker_items` directly.
+- **Atomic Reminder Flags:** Enabling or disabling a tracker-item reminder now increments the item version, marks it pending, sets `sourceDeviceId`, and enqueues a mapped `tracker_items` upsert inside the repository sync transaction.
+- **Repository-Backed UI Read:** Replaced the reminder presentation provider's direct active tracker-item Drift read with `TrackerRepository.watchAllActiveTrackerItems`.
+- **Deleted Row Filtering:** Added explicit `deletedAt IS NULL` guards to active tracker-item reads used by reminder UI, smart reminder counts, and progress-report active item queries.
+- **Integration Coverage:** Extended reminder repository tests to verify that enabling a tracker reminder increments the item version and creates the expected `tracker_items` outbox upsert.
+- **Conservative Non-Runtime Boundary:** Left the existing tracker category seed and April 2026 demo seed writes unchanged. They are bootstrap/demo paths, not user-owned runtime mutations, and remain documented for later explicit seed policy handling.
+- **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/features/reminders test/features/progress_reports`, `flutter analyze`, and full `flutter test` passed. Full suite total: 279 tests.
