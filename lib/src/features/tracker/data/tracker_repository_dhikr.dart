@@ -20,173 +20,276 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final insertedCompletedCount = amount < 0 ? 0 : amount;
-    final resolvedActionAt = actionAt ?? now;
-    final existing =
-        await (_database.select(_database.dhikrLogs)..where(
-              (log) =>
-                  log.trackerItemId.equals(trackerItemId) &
-                  log.logDate.equals(logDate),
-            ))
-            .getSingleOrNull();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
-    if (existing == null) {
-      await _database
-          .into(_database.dhikrLogs)
-          .insert(
-            DhikrLogsCompanion.insert(
-              id: _idGenerator.newId(),
-              trackerItemId: trackerItemId,
-              logDate: logDate,
-              snapshotItemTitle: Value(snapshot.itemTitle),
-              snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.categoryId),
-              snapshotItemCategoryName: Value(snapshot.categoryName),
-              snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
-              snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
-              snapshotTrackerType: Value(snapshot.trackerType),
-              snapshotTargetValue: Value(snapshot.targetValue),
-              snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.iconKey),
-              snapshotItemColorToken: Value(snapshot.colorToken),
-              itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.categoryName),
-              iconKeySnapshot: Value(snapshot.iconKey),
-              colorTokenSnapshot: Value(snapshot.colorToken),
-              unitSnapshot: Value(snapshot.unit ?? 'times'),
-              trackerTypeSnapshot: Value(snapshot.trackerType),
-              loggedAt: Value(now),
-              completedAt: Value(
-                _isCompletedCount(
-                      completedCount: insertedCompletedCount,
-                      targetCount: targetCount,
-                    )
-                    ? now
-                    : null,
-              ),
-              targetCount: Value(targetCount),
-              completedCount: Value(insertedCompletedCount),
-              sessionCount: Value(amount > 0 ? 1 : 0),
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-      await _recordDhikrCountChange(
-        snapshot: snapshot,
-        trackerItemId: trackerItemId,
-        source: source,
-        actionAt: resolvedActionAt,
-        valueBefore: 0,
-        valueAfter: insertedCompletedCount,
-        targetCount: targetCount,
-      );
-      return;
-    }
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await (_database.select(_database.dhikrLogs)
+        ..where((log) => log.trackerItemId.equals(trackerItemId) & log.logDate.equals(logDate)))
+        .getSingleOrNull();
 
-    final nextCount = existing.completedCount + amount;
-    final safeNextCount = nextCount < 0 ? 0 : nextCount;
-    final effectiveTargetCount = targetCount ?? existing.targetCount;
+      if (existing == null) {
+        final remoteId = const Uuid().v4();
+        final logId = _idGenerator.newId();
+        final insertedCompletedCount = amount < 0 ? 0 : amount;
+        final resolvedActionAt = actionAt ?? now;
 
-    await (_database.update(
-      _database.dhikrLogs,
-    )..where((log) => log.id.equals(existing.id))).write(
-      DhikrLogsCompanion(
-        snapshotItemTitle: _snapshotValueIfMissing(
-          existing.snapshotItemTitle,
-          snapshot.itemTitle,
-        ),
-        snapshotItemDescription: _snapshotValueIfMissing(
-          existing.snapshotItemDescription,
-          snapshot.itemDescription,
-        ),
-        snapshotItemCategoryId: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryId,
-          snapshot.categoryId,
-        ),
-        snapshotItemCategoryName: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryName,
-          snapshot.categoryName,
-        ),
-        snapshotCategoryIconKey: _snapshotValueIfMissing(
-          existing.snapshotCategoryIconKey,
-          snapshot.categoryIconKey,
-        ),
-        snapshotCategoryColorToken: _snapshotValueIfMissing(
-          existing.snapshotCategoryColorToken,
-          snapshot.categoryColorToken,
-        ),
-        snapshotTrackerType: _snapshotValueIfMissing(
-          existing.snapshotTrackerType,
-          snapshot.trackerType,
-        ),
-        snapshotTargetValue: _snapshotValueIfMissing(
-          existing.snapshotTargetValue,
-          snapshot.targetValue,
-        ),
-        snapshotUnit: _snapshotValueIfMissing(
-          existing.snapshotUnit,
-          snapshot.unit,
-        ),
-        snapshotItemIconKey: _snapshotValueIfMissing(
-          existing.snapshotItemIconKey,
-          snapshot.iconKey,
-        ),
-        snapshotItemColorToken: _snapshotValueIfMissing(
-          existing.snapshotItemColorToken,
-          snapshot.colorToken,
-        ),
-        itemTitleSnapshot: _snapshotValueIfMissing(
-          existing.itemTitleSnapshot,
-          snapshot.itemTitle,
-        ),
-        categoryNameSnapshot: _snapshotValueIfMissing(
-          existing.categoryNameSnapshot,
-          snapshot.categoryName,
-        ),
-        iconKeySnapshot: _snapshotValueIfMissing(
-          existing.iconKeySnapshot,
-          snapshot.iconKey,
-        ),
-        colorTokenSnapshot: _snapshotValueIfMissing(
-          existing.colorTokenSnapshot,
-          snapshot.colorToken,
-        ),
-        unitSnapshot: _snapshotValueIfMissing(
-          existing.unitSnapshot,
-          snapshot.unit ?? 'times',
-        ),
-        trackerTypeSnapshot: _snapshotValueIfMissing(
-          existing.trackerTypeSnapshot,
-          snapshot.trackerType,
-        ),
-        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
-        completedAt: Value(
-          _isCompletedCount(
+        final newLog = DhikrLogsCompanion.insert(
+          id: logId,
+          remoteId: Value(remoteId),
+          trackerItemId: trackerItemId,
+          logDate: logDate,
+          snapshotItemTitle: Value(snapshot.itemTitle),
+          snapshotItemDescription: Value(snapshot.itemDescription),
+          snapshotItemCategoryId: Value(snapshot.categoryId),
+          snapshotItemCategoryName: Value(snapshot.categoryName),
+          snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
+          snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
+          snapshotTrackerType: Value(snapshot.trackerType),
+          snapshotTargetValue: Value(snapshot.targetValue),
+          snapshotUnit: Value(snapshot.unit),
+          snapshotItemIconKey: Value(snapshot.iconKey),
+          snapshotItemColorToken: Value(snapshot.colorToken),
+          itemTitleSnapshot: Value(snapshot.itemTitle),
+          categoryNameSnapshot: Value(snapshot.categoryName),
+          iconKeySnapshot: Value(snapshot.iconKey),
+          colorTokenSnapshot: Value(snapshot.colorToken),
+          unitSnapshot: Value(snapshot.unit ?? 'times'),
+          trackerTypeSnapshot: Value(snapshot.trackerType),
+          loggedAt: Value(now),
+          completedAt: Value(
+            _isCompletedCount(
+                  completedCount: insertedCompletedCount,
+                  targetCount: targetCount,
+                )
+                ? now
+                : null,
+          ),
+          targetCount: Value(targetCount),
+          completedCount: Value(insertedCompletedCount),
+          sessionCount: Value(amount > 0 ? 1 : 0),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+          version: const Value(1),
+          sourceDeviceId: Value(deviceId),
+        );
+
+        await _database.into(_database.dhikrLogs).insert(newLog);
+
+        final mappedLog = DhikrLog(
+          id: logId,
+          remoteId: remoteId,
+          userId: null,
+          trackerItemId: trackerItemId,
+          logDate: logDate,
+          snapshotItemTitle: snapshot.itemTitle,
+          snapshotItemDescription: snapshot.itemDescription,
+          snapshotItemCategoryId: snapshot.categoryId,
+          snapshotItemCategoryName: snapshot.categoryName,
+          snapshotCategoryIconKey: snapshot.categoryIconKey,
+          snapshotCategoryColorToken: snapshot.categoryColorToken,
+          snapshotTrackerType: snapshot.trackerType,
+          snapshotTargetValue: snapshot.targetValue,
+          snapshotUnit: snapshot.unit,
+          snapshotItemIconKey: snapshot.iconKey,
+          snapshotItemColorToken: snapshot.colorToken,
+          itemTitleSnapshot: snapshot.itemTitle,
+          categoryNameSnapshot: snapshot.categoryName,
+          iconKeySnapshot: snapshot.iconKey,
+          colorTokenSnapshot: snapshot.colorToken,
+          unitSnapshot: snapshot.unit ?? 'times',
+          trackerTypeSnapshot: snapshot.trackerType,
+          loggedAt: now,
+          completedAt: _isCompletedCount(
+                completedCount: insertedCompletedCount,
+                targetCount: targetCount,
+              )
+              ? now
+              : null,
+          targetCount: targetCount,
+          completedCount: insertedCompletedCount,
+          sessionCount: amount > 0 ? 1 : 0,
+          syncStatus: SyncRecordStatuses.pending,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: deviceId,
+        );
+
+        await _outboxWriter.enqueueUpsert(
+          tableName: SyncTableNames.dhikrLogs,
+          recordRemoteId: remoteId,
+          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
+          baseVersion: 0,
+        );
+
+        await _recordDhikrCountChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: source,
+          actionAt: resolvedActionAt,
+          valueBefore: 0,
+          valueAfter: insertedCompletedCount,
+          targetCount: targetCount,
+        );
+      } else {
+        final nextCount = existing.completedCount + amount;
+        final safeNextCount = nextCount < 0 ? 0 : nextCount;
+        final effectiveTargetCount = targetCount ?? existing.targetCount;
+        final previousVersion = existing.version;
+        final newVersion = previousVersion + 1;
+        final resolvedActionAt = actionAt ?? now;
+
+        final updatedCompanion = DhikrLogsCompanion(
+          snapshotItemTitle: _snapshotValueIfMissing(
+            existing.snapshotItemTitle,
+            snapshot.itemTitle,
+          ),
+          snapshotItemDescription: _snapshotValueIfMissing(
+            existing.snapshotItemDescription,
+            snapshot.itemDescription,
+          ),
+          snapshotItemCategoryId: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryId,
+            snapshot.categoryId,
+          ),
+          snapshotItemCategoryName: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryName,
+            snapshot.categoryName,
+          ),
+          snapshotCategoryIconKey: _snapshotValueIfMissing(
+            existing.snapshotCategoryIconKey,
+            snapshot.categoryIconKey,
+          ),
+          snapshotCategoryColorToken: _snapshotValueIfMissing(
+            existing.snapshotCategoryColorToken,
+            snapshot.categoryColorToken,
+          ),
+          snapshotTrackerType: _snapshotValueIfMissing(
+            existing.snapshotTrackerType,
+            snapshot.trackerType,
+          ),
+          snapshotTargetValue: _snapshotValueIfMissing(
+            existing.snapshotTargetValue,
+            snapshot.targetValue,
+          ),
+          snapshotUnit: _snapshotValueIfMissing(
+            existing.snapshotUnit,
+            snapshot.unit,
+          ),
+          snapshotItemIconKey: _snapshotValueIfMissing(
+            existing.snapshotItemIconKey,
+            snapshot.iconKey,
+          ),
+          snapshotItemColorToken: _snapshotValueIfMissing(
+            existing.snapshotItemColorToken,
+            snapshot.colorToken,
+          ),
+          itemTitleSnapshot: _snapshotValueIfMissing(
+            existing.itemTitleSnapshot,
+            snapshot.itemTitle,
+          ),
+          categoryNameSnapshot: _snapshotValueIfMissing(
+            existing.categoryNameSnapshot,
+            snapshot.categoryName,
+          ),
+          iconKeySnapshot: _snapshotValueIfMissing(
+            existing.iconKeySnapshot,
+            snapshot.iconKey,
+          ),
+          colorTokenSnapshot: _snapshotValueIfMissing(
+            existing.colorTokenSnapshot,
+            snapshot.colorToken,
+          ),
+          unitSnapshot: _snapshotValueIfMissing(
+            existing.unitSnapshot,
+            snapshot.unit ?? 'times',
+          ),
+          trackerTypeSnapshot: _snapshotValueIfMissing(
+            existing.trackerTypeSnapshot,
+            snapshot.trackerType,
+          ),
+          loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+          completedAt: Value(
+            _isCompletedCount(
+                  completedCount: safeNextCount,
+                  targetCount: effectiveTargetCount,
+                )
+                ? existing.completedAt ?? now
+                : null,
+          ),
+          targetCount: Value(effectiveTargetCount),
+          completedCount: Value(safeNextCount),
+          sessionCount: Value(
+            amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
+          ),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          updatedAt: Value(now),
+          version: Value(newVersion),
+          sourceDeviceId: Value(deviceId),
+        );
+
+        await (_database.update(_database.dhikrLogs)
+          ..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
+
+        final mappedLog = DhikrLog(
+          id: existing.id,
+          remoteId: existing.remoteId,
+          userId: existing.userId,
+          trackerItemId: existing.trackerItemId,
+          logDate: existing.logDate,
+          snapshotItemTitle: existing.snapshotItemTitle ?? snapshot.itemTitle,
+          snapshotItemDescription: existing.snapshotItemDescription ?? snapshot.itemDescription,
+          snapshotItemCategoryId: existing.snapshotItemCategoryId ?? snapshot.categoryId,
+          snapshotItemCategoryName: existing.snapshotItemCategoryName ?? snapshot.categoryName,
+          snapshotCategoryIconKey: existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
+          snapshotCategoryColorToken: existing.snapshotCategoryColorToken ?? snapshot.categoryColorToken,
+          snapshotTrackerType: existing.snapshotTrackerType ?? snapshot.trackerType,
+          snapshotTargetValue: existing.snapshotTargetValue ?? snapshot.targetValue,
+          snapshotUnit: existing.snapshotUnit ?? snapshot.unit,
+          snapshotItemIconKey: existing.snapshotItemIconKey ?? snapshot.iconKey,
+          snapshotItemColorToken: existing.snapshotItemColorToken ?? snapshot.colorToken,
+          itemTitleSnapshot: existing.itemTitleSnapshot ?? snapshot.itemTitle,
+          categoryNameSnapshot: existing.categoryNameSnapshot ?? snapshot.categoryName,
+          iconKeySnapshot: existing.iconKeySnapshot ?? snapshot.iconKey,
+          colorTokenSnapshot: existing.colorTokenSnapshot ?? snapshot.colorToken,
+          unitSnapshot: existing.unitSnapshot ?? snapshot.unit ?? 'times',
+          trackerTypeSnapshot: existing.trackerTypeSnapshot ?? snapshot.trackerType,
+          loggedAt: existing.loggedAt ?? now,
+          completedAt: _isCompletedCount(
                 completedCount: safeNextCount,
                 targetCount: effectiveTargetCount,
               )
               ? existing.completedAt ?? now
               : null,
-        ),
-        targetCount: Value(effectiveTargetCount),
-        completedCount: Value(safeNextCount),
-        sessionCount: Value(
-          amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
-        ),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-      ),
-    );
-    await _recordDhikrCountChange(
-      snapshot: snapshot,
-      trackerItemId: trackerItemId,
-      source: source,
-      actionAt: resolvedActionAt,
-      valueBefore: existing.completedCount,
-      valueAfter: safeNextCount,
-      targetCount: effectiveTargetCount,
-    );
+          targetCount: effectiveTargetCount,
+          completedCount: safeNextCount,
+          sessionCount: amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
+          syncStatus: SyncRecordStatuses.pending,
+          createdAt: existing.createdAt,
+          updatedAt: now,
+          version: newVersion,
+          sourceDeviceId: deviceId,
+        );
+
+        await _outboxWriter.enqueueUpsert(
+          tableName: SyncTableNames.dhikrLogs,
+          recordRemoteId: existing.remoteId,
+          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
+          baseVersion: previousVersion,
+        );
+
+        await _recordDhikrCountChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: source,
+          actionAt: resolvedActionAt,
+          valueBefore: existing.completedCount,
+          valueAfter: safeNextCount,
+          targetCount: effectiveTargetCount,
+        );
+      }
+    });
   }
 
   Future<void> setDhikrCount({
@@ -200,168 +303,271 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final existing =
-        await (_database.select(_database.dhikrLogs)..where(
-              (log) =>
-                  log.trackerItemId.equals(trackerItemId) &
-                  log.logDate.equals(logDate),
-            ))
-            .getSingleOrNull();
-    final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
-    final resolvedActionAt = actionAt ?? now;
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
-    if (existing == null) {
-      await _database
-          .into(_database.dhikrLogs)
-          .insert(
-            DhikrLogsCompanion.insert(
-              id: _idGenerator.newId(),
-              trackerItemId: trackerItemId,
-              logDate: logDate,
-              snapshotItemTitle: Value(snapshot.itemTitle),
-              snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.categoryId),
-              snapshotItemCategoryName: Value(snapshot.categoryName),
-              snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
-              snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
-              snapshotTrackerType: Value(snapshot.trackerType),
-              snapshotTargetValue: Value(snapshot.targetValue),
-              snapshotUnit: Value(snapshot.unit),
-              snapshotItemIconKey: Value(snapshot.iconKey),
-              snapshotItemColorToken: Value(snapshot.colorToken),
-              itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.categoryName),
-              iconKeySnapshot: Value(snapshot.iconKey),
-              colorTokenSnapshot: Value(snapshot.colorToken),
-              unitSnapshot: Value(snapshot.unit ?? 'times'),
-              trackerTypeSnapshot: Value(snapshot.trackerType),
-              loggedAt: Value(now),
-              completedAt: Value(
-                _isCompletedCount(
-                      completedCount: safeCompletedCount,
-                      targetCount: targetCount,
-                    )
-                    ? now
-                    : null,
-              ),
-              targetCount: Value(targetCount),
-              completedCount: Value(safeCompletedCount),
-              sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-      await _recordDhikrCountChange(
-        snapshot: snapshot,
-        trackerItemId: trackerItemId,
-        source: source,
-        actionAt: resolvedActionAt,
-        valueBefore: 0,
-        valueAfter: safeCompletedCount,
-        targetCount: targetCount,
-        isReset: safeCompletedCount == 0,
-      );
-      return;
-    }
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await (_database.select(_database.dhikrLogs)
+        ..where((log) => log.trackerItemId.equals(trackerItemId) & log.logDate.equals(logDate)))
+        .getSingleOrNull();
+      final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
+      final resolvedActionAt = actionAt ?? now;
 
-    await (_database.update(
-      _database.dhikrLogs,
-    )..where((log) => log.id.equals(existing.id))).write(
-      DhikrLogsCompanion(
-        snapshotItemTitle: _snapshotValueIfMissing(
-          existing.snapshotItemTitle,
-          snapshot.itemTitle,
-        ),
-        snapshotItemDescription: _snapshotValueIfMissing(
-          existing.snapshotItemDescription,
-          snapshot.itemDescription,
-        ),
-        snapshotItemCategoryId: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryId,
-          snapshot.categoryId,
-        ),
-        snapshotItemCategoryName: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryName,
-          snapshot.categoryName,
-        ),
-        snapshotCategoryIconKey: _snapshotValueIfMissing(
-          existing.snapshotCategoryIconKey,
-          snapshot.categoryIconKey,
-        ),
-        snapshotCategoryColorToken: _snapshotValueIfMissing(
-          existing.snapshotCategoryColorToken,
-          snapshot.categoryColorToken,
-        ),
-        snapshotTrackerType: _snapshotValueIfMissing(
-          existing.snapshotTrackerType,
-          snapshot.trackerType,
-        ),
-        snapshotTargetValue: _snapshotValueIfMissing(
-          existing.snapshotTargetValue,
-          snapshot.targetValue,
-        ),
-        snapshotUnit: _snapshotValueIfMissing(
-          existing.snapshotUnit,
-          snapshot.unit,
-        ),
-        snapshotItemIconKey: _snapshotValueIfMissing(
-          existing.snapshotItemIconKey,
-          snapshot.iconKey,
-        ),
-        snapshotItemColorToken: _snapshotValueIfMissing(
-          existing.snapshotItemColorToken,
-          snapshot.colorToken,
-        ),
-        itemTitleSnapshot: _snapshotValueIfMissing(
-          existing.itemTitleSnapshot,
-          snapshot.itemTitle,
-        ),
-        categoryNameSnapshot: _snapshotValueIfMissing(
-          existing.categoryNameSnapshot,
-          snapshot.categoryName,
-        ),
-        iconKeySnapshot: _snapshotValueIfMissing(
-          existing.iconKeySnapshot,
-          snapshot.iconKey,
-        ),
-        colorTokenSnapshot: _snapshotValueIfMissing(
-          existing.colorTokenSnapshot,
-          snapshot.colorToken,
-        ),
-        unitSnapshot: _snapshotValueIfMissing(
-          existing.unitSnapshot,
-          snapshot.unit ?? 'times',
-        ),
-        trackerTypeSnapshot: _snapshotValueIfMissing(
-          existing.trackerTypeSnapshot,
-          snapshot.trackerType,
-        ),
-        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
-        completedAt: Value(
-          _isCompletedCount(
+      if (existing == null) {
+        final remoteId = const Uuid().v4();
+        final logId = _idGenerator.newId();
+
+        final newLog = DhikrLogsCompanion.insert(
+          id: logId,
+          remoteId: Value(remoteId),
+          trackerItemId: trackerItemId,
+          logDate: logDate,
+          snapshotItemTitle: Value(snapshot.itemTitle),
+          snapshotItemDescription: Value(snapshot.itemDescription),
+          snapshotItemCategoryId: Value(snapshot.categoryId),
+          snapshotItemCategoryName: Value(snapshot.categoryName),
+          snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
+          snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
+          snapshotTrackerType: Value(snapshot.trackerType),
+          snapshotTargetValue: Value(snapshot.targetValue),
+          snapshotUnit: Value(snapshot.unit),
+          snapshotItemIconKey: Value(snapshot.iconKey),
+          snapshotItemColorToken: Value(snapshot.colorToken),
+          itemTitleSnapshot: Value(snapshot.itemTitle),
+          categoryNameSnapshot: Value(snapshot.categoryName),
+          iconKeySnapshot: Value(snapshot.iconKey),
+          colorTokenSnapshot: Value(snapshot.colorToken),
+          unitSnapshot: Value(snapshot.unit ?? 'times'),
+          trackerTypeSnapshot: Value(snapshot.trackerType),
+          loggedAt: Value(now),
+          completedAt: Value(
+            _isCompletedCount(
+                  completedCount: safeCompletedCount,
+                  targetCount: targetCount,
+                )
+                ? now
+                : null,
+          ),
+          targetCount: Value(targetCount),
+          completedCount: Value(safeCompletedCount),
+          sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+          version: const Value(1),
+          sourceDeviceId: Value(deviceId),
+        );
+
+        await _database.into(_database.dhikrLogs).insert(newLog);
+
+        final mappedLog = DhikrLog(
+          id: logId,
+          remoteId: remoteId,
+          userId: null,
+          trackerItemId: trackerItemId,
+          logDate: logDate,
+          snapshotItemTitle: snapshot.itemTitle,
+          snapshotItemDescription: snapshot.itemDescription,
+          snapshotItemCategoryId: snapshot.categoryId,
+          snapshotItemCategoryName: snapshot.categoryName,
+          snapshotCategoryIconKey: snapshot.categoryIconKey,
+          snapshotCategoryColorToken: snapshot.categoryColorToken,
+          snapshotTrackerType: snapshot.trackerType,
+          snapshotTargetValue: snapshot.targetValue,
+          snapshotUnit: snapshot.unit,
+          snapshotItemIconKey: snapshot.iconKey,
+          snapshotItemColorToken: snapshot.colorToken,
+          itemTitleSnapshot: snapshot.itemTitle,
+          categoryNameSnapshot: snapshot.categoryName,
+          iconKeySnapshot: snapshot.iconKey,
+          colorTokenSnapshot: snapshot.colorToken,
+          unitSnapshot: snapshot.unit ?? 'times',
+          trackerTypeSnapshot: snapshot.trackerType,
+          loggedAt: now,
+          completedAt: _isCompletedCount(
+                completedCount: safeCompletedCount,
+                targetCount: targetCount,
+            )
+            ? now
+            : null,
+          targetCount: targetCount,
+          completedCount: safeCompletedCount,
+          sessionCount: safeCompletedCount > 0 ? 1 : 0,
+          syncStatus: SyncRecordStatuses.pending,
+          createdAt: now,
+          updatedAt: now,
+          version: 1,
+          sourceDeviceId: deviceId,
+        );
+
+        await _outboxWriter.enqueueUpsert(
+          tableName: SyncTableNames.dhikrLogs,
+          recordRemoteId: remoteId,
+          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
+          baseVersion: 0,
+        );
+
+        await _recordDhikrCountChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: source,
+          actionAt: resolvedActionAt,
+          valueBefore: 0,
+          valueAfter: safeCompletedCount,
+          targetCount: targetCount,
+          isReset: safeCompletedCount == 0,
+        );
+      } else {
+        final previousVersion = existing.version;
+        final newVersion = previousVersion + 1;
+
+        final updatedCompanion = DhikrLogsCompanion(
+          snapshotItemTitle: _snapshotValueIfMissing(
+            existing.snapshotItemTitle,
+            snapshot.itemTitle,
+          ),
+          snapshotItemDescription: _snapshotValueIfMissing(
+            existing.snapshotItemDescription,
+            snapshot.itemDescription,
+          ),
+          snapshotItemCategoryId: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryId,
+            snapshot.categoryId,
+          ),
+          snapshotItemCategoryName: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryName,
+            snapshot.categoryName,
+          ),
+          snapshotCategoryIconKey: _snapshotValueIfMissing(
+            existing.snapshotCategoryIconKey,
+            snapshot.categoryIconKey,
+          ),
+          snapshotCategoryColorToken: _snapshotValueIfMissing(
+            existing.snapshotCategoryColorToken,
+            snapshot.categoryColorToken,
+          ),
+          snapshotTrackerType: _snapshotValueIfMissing(
+            existing.snapshotTrackerType,
+            snapshot.trackerType,
+          ),
+          snapshotTargetValue: _snapshotValueIfMissing(
+            existing.snapshotTargetValue,
+            snapshot.targetValue,
+          ),
+          snapshotUnit: _snapshotValueIfMissing(
+            existing.snapshotUnit,
+            snapshot.unit,
+          ),
+          snapshotItemIconKey: _snapshotValueIfMissing(
+            existing.snapshotItemIconKey,
+            snapshot.iconKey,
+          ),
+          snapshotItemColorToken: _snapshotValueIfMissing(
+            existing.snapshotItemColorToken,
+            snapshot.colorToken,
+          ),
+          itemTitleSnapshot: _snapshotValueIfMissing(
+            existing.itemTitleSnapshot,
+            snapshot.itemTitle,
+          ),
+          categoryNameSnapshot: _snapshotValueIfMissing(
+            existing.categoryNameSnapshot,
+            snapshot.categoryName,
+          ),
+          iconKeySnapshot: _snapshotValueIfMissing(
+            existing.iconKeySnapshot,
+            snapshot.iconKey,
+          ),
+          colorTokenSnapshot: _snapshotValueIfMissing(
+            existing.colorTokenSnapshot,
+            snapshot.colorToken,
+          ),
+          unitSnapshot: _snapshotValueIfMissing(
+            existing.unitSnapshot,
+            snapshot.unit ?? 'times',
+          ),
+          trackerTypeSnapshot: _snapshotValueIfMissing(
+            existing.trackerTypeSnapshot,
+            snapshot.trackerType,
+          ),
+          loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+          completedAt: Value(
+            _isCompletedCount(
+                  completedCount: safeCompletedCount,
+                  targetCount: targetCount ?? existing.targetCount,
+                )
+                ? existing.completedAt ?? now
+                : null,
+          ),
+          targetCount: Value(targetCount ?? existing.targetCount),
+          completedCount: Value(safeCompletedCount),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          updatedAt: Value(now),
+          version: Value(newVersion),
+          sourceDeviceId: Value(deviceId),
+        );
+
+        await (_database.update(_database.dhikrLogs)
+          ..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
+
+        final mappedLog = DhikrLog(
+          id: existing.id,
+          remoteId: existing.remoteId,
+          userId: existing.userId,
+          trackerItemId: existing.trackerItemId,
+          logDate: existing.logDate,
+          snapshotItemTitle: existing.snapshotItemTitle ?? snapshot.itemTitle,
+          snapshotItemDescription: existing.snapshotItemDescription ?? snapshot.itemDescription,
+          snapshotItemCategoryId: existing.snapshotItemCategoryId ?? snapshot.categoryId,
+          snapshotItemCategoryName: existing.snapshotItemCategoryName ?? snapshot.categoryName,
+          snapshotCategoryIconKey: existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
+          snapshotCategoryColorToken: existing.snapshotCategoryColorToken ?? snapshot.categoryColorToken,
+          snapshotTrackerType: existing.snapshotTrackerType ?? snapshot.trackerType,
+          snapshotTargetValue: existing.snapshotTargetValue ?? snapshot.targetValue,
+          snapshotUnit: existing.snapshotUnit ?? snapshot.unit,
+          snapshotItemIconKey: existing.snapshotItemIconKey ?? snapshot.iconKey,
+          snapshotItemColorToken: existing.snapshotItemColorToken ?? snapshot.colorToken,
+          itemTitleSnapshot: existing.itemTitleSnapshot ?? snapshot.itemTitle,
+          categoryNameSnapshot: existing.categoryNameSnapshot ?? snapshot.categoryName,
+          iconKeySnapshot: existing.iconKeySnapshot ?? snapshot.iconKey,
+          colorTokenSnapshot: existing.colorTokenSnapshot ?? snapshot.colorToken,
+          unitSnapshot: existing.unitSnapshot ?? snapshot.unit ?? 'times',
+          trackerTypeSnapshot: existing.trackerTypeSnapshot ?? snapshot.trackerType,
+          loggedAt: existing.loggedAt ?? now,
+          completedAt: _isCompletedCount(
                 completedCount: safeCompletedCount,
                 targetCount: targetCount ?? existing.targetCount,
               )
               ? existing.completedAt ?? now
               : null,
-        ),
-        targetCount: Value(targetCount ?? existing.targetCount),
-        completedCount: Value(safeCompletedCount),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-      ),
-    );
-    await _recordDhikrCountChange(
-      snapshot: snapshot,
-      trackerItemId: trackerItemId,
-      source: source,
-      actionAt: resolvedActionAt,
-      valueBefore: existing.completedCount,
-      valueAfter: safeCompletedCount,
-      targetCount: targetCount ?? existing.targetCount,
-      isReset: safeCompletedCount == 0,
-    );
+          targetCount: targetCount ?? existing.targetCount,
+          completedCount: safeCompletedCount,
+          sessionCount: existing.sessionCount,
+          syncStatus: SyncRecordStatuses.pending,
+          createdAt: existing.createdAt,
+          updatedAt: now,
+          version: newVersion,
+          sourceDeviceId: deviceId,
+        );
+
+        await _outboxWriter.enqueueUpsert(
+          tableName: SyncTableNames.dhikrLogs,
+          recordRemoteId: existing.remoteId,
+          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
+          baseVersion: previousVersion,
+        );
+
+        await _recordDhikrCountChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: source,
+          actionAt: resolvedActionAt,
+          valueBefore: existing.completedCount,
+          valueAfter: safeCompletedCount,
+          targetCount: targetCount ?? existing.targetCount,
+          isReset: safeCompletedCount == 0,
+        );
+      }
+    });
   }
 
   Future<void> _recordDhikrCountChange({

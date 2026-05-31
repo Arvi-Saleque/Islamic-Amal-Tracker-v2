@@ -18,8 +18,11 @@ import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'log_snapshot_helper.dart';
 import 'sync/daily_amal_sync_mapper.dart';
+import 'sync/dhikr_sync_mapper.dart';
 import 'sync/tracker_sync_mapper.dart';
 import 'tracker_action_event_repository.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/sync/local_sync_table_mapping.dart';
 
 part 'tracker_repository_categories.dart';
 part 'tracker_repository_items.dart';
@@ -98,10 +101,15 @@ class TrackerRepository {
     TrackerItem item, {
     required int baseVersion,
   }) {
+    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(item.section);
+    final payloadJson = tableName == SyncTableNames.dhikrItems
+        ? const DhikrSyncMapper().itemToPayload(item)
+        : _syncMapper.itemToPayload(item);
+
     return _outboxWriter.enqueueUpsert(
-      tableName: SyncTableNames.trackerItems,
+      tableName: tableName,
       recordRemoteId: item.remoteId,
-      payloadJson: _syncMapper.itemToPayload(item),
+      payloadJson: payloadJson,
       baseVersion: baseVersion,
     );
   }
@@ -218,10 +226,16 @@ class TrackerRepository {
     await _database
         .into(_database.trackerItems)
         .insertOnConflictUpdate(deletedItem);
+
+    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(deletedItem.section);
+    final payloadJson = tableName == SyncTableNames.dhikrItems
+        ? const DhikrSyncMapper().itemToPayload(deletedItem)
+        : _syncMapper.itemToPayload(deletedItem);
+
     await _outboxWriter.enqueueDelete(
-      tableName: SyncTableNames.trackerItems,
+      tableName: tableName,
       recordRemoteId: deletedItem.remoteId,
-      payloadJson: _syncMapper.itemToPayload(deletedItem),
+      payloadJson: payloadJson,
       baseVersion: item.version,
     );
   }
