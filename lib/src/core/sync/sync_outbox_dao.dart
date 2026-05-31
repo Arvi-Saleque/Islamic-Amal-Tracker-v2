@@ -42,6 +42,13 @@ class SyncOutboxDao {
     if (recordRemoteId.trim().isEmpty) {
       throw ArgumentError.value(recordRemoteId, 'recordRemoteId', 'Must not be empty.');
     }
+    if (!_uuidPattern.hasMatch(recordRemoteId)) {
+      throw ArgumentError.value(
+        recordRemoteId,
+        'recordRemoteId',
+        'Must be a valid UUID.',
+      );
+    }
     if (!SyncOperationTypes.allowed.contains(operationType)) {
       throw ArgumentError.value(
         operationType,
@@ -121,5 +128,47 @@ class SyncOutboxDao {
       ..where(_database.syncOutbox.status.equals(status));
     final row = await query.getSingle();
     return row.read(countExpression) ?? 0;
+  }
+
+  Future<void> updateOperationStatus({
+    required String operationId,
+    required String status,
+    String? errorMessage,
+    DateTime? lastAttemptAt,
+    bool incrementAttempt = false,
+  }) async {
+    if (operationId.trim().isEmpty) {
+      throw ArgumentError.value(operationId, 'operationId', 'Must not be empty.');
+    }
+    if (!_uuidPattern.hasMatch(operationId)) {
+      throw ArgumentError.value(operationId, 'operationId', 'Must be a valid UUID.');
+    }
+    if (!SyncOutboxStatuses.allowed.contains(status)) {
+      throw ArgumentError.value(
+        status,
+        'status',
+        'Must be one of ${SyncOutboxStatuses.allowed.join(', ')}.',
+      );
+    }
+
+    final query = _database.select(_database.syncOutbox)
+      ..where((tbl) => tbl.operationId.equals(operationId));
+    final existing = await query.getSingleOrNull();
+    if (existing == null) {
+      throw ArgumentError.value(operationId, 'operationId', 'Operation not found.');
+    }
+
+    final newAttemptCount = incrementAttempt ? existing.attemptCount + 1 : existing.attemptCount;
+
+    await (_database.update(_database.syncOutbox)
+          ..where((tbl) => tbl.operationId.equals(operationId)))
+        .write(
+      SyncOutboxCompanion(
+        status: Value(status),
+        errorMessage: Value(errorMessage),
+        lastAttemptAt: Value(lastAttemptAt),
+        attemptCount: Value(newAttemptCount),
+      ),
+    );
   }
 }

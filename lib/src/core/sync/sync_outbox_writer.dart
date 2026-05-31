@@ -12,8 +12,8 @@ class SyncOutboxWriter {
   Future<void> enqueueUpsert({
     required String tableName,
     required String recordRemoteId,
-    required Map<String, dynamic> payload,
-    int? baseVersion,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
   }) {
     if (!SyncTableNames.isAllowed(tableName)) {
       throw ArgumentError.value(
@@ -22,14 +22,19 @@ class SyncOutboxWriter {
         'Table "$tableName" is not allowed for sync.',
       );
     }
-    if (payload.isEmpty) {
-      throw ArgumentError.value(payload, 'payload', 'Must not be empty for an upsert.');
+    if (payloadJson.isEmpty) {
+      throw ArgumentError.value(
+        payloadJson,
+        'payloadJson',
+        'Must not be empty for an upsert.',
+      );
     }
+
     return _outboxDao.insertOperation(
       tableName: tableName,
       recordRemoteId: recordRemoteId,
       operationType: SyncOperationTypes.upsert,
-      payloadJson: jsonEncode(payload),
+      payloadJson: jsonEncode(payloadJson),
       baseVersion: baseVersion,
     );
   }
@@ -37,7 +42,8 @@ class SyncOutboxWriter {
   Future<void> enqueueDelete({
     required String tableName,
     required String recordRemoteId,
-    int? baseVersion,
+    required int baseVersion,
+    Map<String, dynamic>? payloadJson,
   }) {
     if (!SyncTableNames.isAllowed(tableName)) {
       throw ArgumentError.value(
@@ -46,16 +52,45 @@ class SyncOutboxWriter {
         'Table "$tableName" is not allowed for sync.',
       );
     }
+
+    final Map<String, dynamic> finalPayload = payloadJson ?? {
+      'remoteId': recordRemoteId,
+      'deleted': true,
+    };
+
     return _outboxDao.insertOperation(
       tableName: tableName,
       recordRemoteId: recordRemoteId,
       operationType: SyncOperationTypes.delete,
-      payloadJson: jsonEncode({
-        'remoteId': recordRemoteId,
-        'deleted': true,
-      }),
+      payloadJson: jsonEncode(finalPayload),
       baseVersion: baseVersion,
     );
   }
-}
 
+  Future<void> markSynced(String operationId) {
+    return _outboxDao.updateOperationStatus(
+      operationId: operationId,
+      status: SyncOutboxStatuses.synced,
+    );
+  }
+
+  Future<void> markFailed(String operationId, String error) {
+    return _outboxDao.updateOperationStatus(
+      operationId: operationId,
+      status: SyncOutboxStatuses.failed,
+      errorMessage: error,
+      lastAttemptAt: DateTime.now().toUtc(),
+      incrementAttempt: true,
+    );
+  }
+
+  Future<void> markConflict(String operationId, String conflictData) {
+    return _outboxDao.updateOperationStatus(
+      operationId: operationId,
+      status: SyncOutboxStatuses.conflict,
+      errorMessage: conflictData,
+      lastAttemptAt: DateTime.now().toUtc(),
+      incrementAttempt: true,
+    );
+  }
+}

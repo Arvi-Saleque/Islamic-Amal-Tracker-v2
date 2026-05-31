@@ -267,8 +267,24 @@ must read and write Drift through repositories.
   - `dua_user_states`
   - `app_settings`
 - **Utility Methods:** Added `SyncTableNames.all` Set and `SyncTableNames.isAllowed(String tableName)` to validate table name syncability.
-- **DAO & Writer Validation Hardening:**
-  - Integrated `SyncTableNames.isAllowed` check directly into `SyncOutboxDao.insertOperation` to prevent raw database insertions of unsupported or unsafe table names.
-  - Integrated validation into `SyncOutboxWriter.enqueueUpsert` and `SyncOutboxWriter.enqueueDelete` to catch invalid writes at the API boundary.
 - **Verification Tests:** Added comprehensive tests inside `test/core/sync/sync_foundation_test.dart` checking that all constants are present, validation behaves correctly, and invalid writes properly throw `ArgumentError`. All tests passed successfully.
+
+### 2. Strengthened SyncOutboxWriter for Consistent Repository Enqueuing
+- **Low-Level Schema Operations:** Added `updateOperationStatus` to `SyncOutboxDao` to handle updating operations with explicit error messaging, logging attempt times, and incrementing `attemptCount` safely.
+- **Improved API Signatures:**
+  - Standardized `enqueueUpsert` parameter signature with `required Map<String, dynamic> payloadJson` and `required int baseVersion`.
+  - Standardized `enqueueDelete` parameter signature with `required int baseVersion` and optional custom `payloadJson` fallback (which saves default identifier meta if left null).
+- **Outbox Management Operations:** Added standard transactional state-transition methods to `SyncOutboxWriter`:
+  - `markSynced(String operationId)`
+  - `markFailed(String operationId, String error)`
+  - `markConflict(String operationId, String conflictData)`
+- **UUID Hardening:** Integrated UUID regex validation directly into `SyncOutboxDao.insertOperation` and `updateOperationStatus` to enforce that `recordRemoteId` and `operationId` conform to correct format rules.
+- **Robust Test Coverage:** Added or updated tests in `test/core/sync/sync_foundation_test.dart` validating:
+  - Upsert/delete pending entries creation
+  - Multi-level parameter constraints and format exceptions
+  - Success transitions to `synced`
+  - Failure/conflict metadata capturing and retry attempt increments
+  - Perfect transactional isolation and rollback capabilities within Drift transactions
+- **Verification status:** Both `flutter test` and `flutter analyze` verified perfectly green with zero warnings.
+
 
