@@ -58,8 +58,8 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
             metadataJson: Value(metadataJson),
             sortOrder: existingItems.length + 1,
             syncStatus: Value(SyncStatus.pendingCreate.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 

@@ -93,8 +93,8 @@ List<TrackerCategoriesCompanion> _categorySet({
         colorToken: colorToken,
         sortOrder: index + 1,
         isDefault: const Value(true),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
   ];
 }

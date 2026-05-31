@@ -2,7 +2,7 @@ part of '../app_database.dart';
 
 class TrackerActionEvents extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get itemType => text()();
   TextColumn get itemId => text().nullable()();
@@ -17,10 +17,15 @@ class TrackerActionEvents extends Table {
   RealColumn get valueAfter => real().nullable()();
   TextColumn get metadataJson => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -28,7 +33,7 @@ class TrackerActionEvents extends Table {
 
 class HomeRecommendationEvents extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   DateTimeColumn get shownAt => dateTime()();
   DateTimeColumn get shownDate => dateTime()();
@@ -47,10 +52,15 @@ class HomeRecommendationEvents extends Table {
   TextColumn get sourceVersion => text().nullable()();
   TextColumn get metadataJson => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -58,7 +68,7 @@ class HomeRecommendationEvents extends Table {
 
 class HabitInsightCache extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get insightType => text()();
   TextColumn get targetType => text().nullable()();
@@ -76,10 +86,15 @@ class HabitInsightCache extends Table {
   TextColumn get metadataJson => text().nullable()();
   DateTimeColumn get expiresAt => dateTime().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -87,7 +102,7 @@ class HabitInsightCache extends Table {
 
 class SmartReminderEvents extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get reminderRuleId =>
       text().nullable().references(ReminderRules, #id)();
@@ -108,10 +123,15 @@ class SmartReminderEvents extends Table {
   TextColumn get sourceVersion => text().nullable()();
   TextColumn get metadataJson => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

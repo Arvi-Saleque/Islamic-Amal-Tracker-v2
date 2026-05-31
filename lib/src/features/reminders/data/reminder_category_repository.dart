@@ -65,8 +65,8 @@ class ReminderCategoryRepository {
             colorToken: Value(colorToken),
             isDefault: Value(isDefault),
             sortOrder: Value(sortOrder),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 

@@ -108,8 +108,8 @@ class KazaRepository {
           KazaTrackersCompanion.insert(
             id: _idGenerator.newId(),
             prayerName: prayer.value,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
       }
@@ -249,8 +249,8 @@ class KazaRepository {
                 logDate: logDate,
                 count: const Value(1),
                 loggedAt: Value(now),
-                createdAt: now,
-                updatedAt: now,
+                createdAt: Value(now),
+                updatedAt: Value(now),
               ),
             );
       } else {

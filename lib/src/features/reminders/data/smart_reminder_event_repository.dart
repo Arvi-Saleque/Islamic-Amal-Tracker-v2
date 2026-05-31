@@ -50,7 +50,7 @@ class SmartReminderEventRepository {
         .insert(
           SmartReminderEventsCompanion.insert(
             id: eventId,
-            remoteId: Value(remoteId),
+            remoteId: remoteId == null ? const Value.absent() : Value(remoteId),
             userId: Value(userId),
             reminderRuleId: Value(reminderRuleId),
             targetType: targetType.value,
@@ -63,8 +63,8 @@ class SmartReminderEventRepository {
             sourceVersion: Value(sourceVersion),
             metadataJson: Value(metadataJson),
             syncStatus: Value(syncStatus ?? SyncStatus.pendingCreate.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
     return eventId;

@@ -2,7 +2,7 @@ part of '../app_database.dart';
 
 class TrackerCategories extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get section => text()();
   TextColumn get name => text()();
@@ -13,10 +13,15 @@ class TrackerCategories extends Table {
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -24,7 +29,7 @@ class TrackerCategories extends Table {
 
 class TrackerItems extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get section => text()();
   TextColumn get categoryId => text().references(TrackerCategories, #id)();
@@ -44,10 +49,15 @@ class TrackerItems extends Table {
   TextColumn get routineSlot => text().nullable()();
   TextColumn get metadataJson => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -55,7 +65,7 @@ class TrackerItems extends Table {
 
 class DailyAmalLogs extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
   DateTimeColumn get logDate => dateTime()();
@@ -83,10 +93,15 @@ class DailyAmalLogs extends Table {
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -97,7 +112,7 @@ class DailyAmalLogs extends Table {
 
 class DhikrLogs extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
   DateTimeColumn get logDate => dateTime()();
@@ -125,10 +140,15 @@ class DhikrLogs extends Table {
   IntColumn get sessionCount => integer().withDefault(const Constant(0))();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -139,7 +159,7 @@ class DhikrLogs extends Table {
 
 class ReadingLogs extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
   DateTimeColumn get logDate => dateTime()();
@@ -175,10 +195,15 @@ class ReadingLogs extends Table {
   IntColumn get durationMinutes => integer().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -189,7 +214,7 @@ class ReadingLogs extends Table {
 
 class GunahLogs extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get trackerItemId => text().references(TrackerItems, #id)();
   DateTimeColumn get logDate => dateTime()();
@@ -217,10 +242,15 @@ class GunahLogs extends Table {
   TextColumn get note => text().nullable()();
   BoolColumn get isPrivate => boolean().withDefault(const Constant(true))();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

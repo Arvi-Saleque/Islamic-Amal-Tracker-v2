@@ -36,16 +36,21 @@ class DuaEntries extends Table {
 
 class DuaUserStates extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get duaId => text().references(DuaEntries, #id)();
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   TextColumn get personalNote => text().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

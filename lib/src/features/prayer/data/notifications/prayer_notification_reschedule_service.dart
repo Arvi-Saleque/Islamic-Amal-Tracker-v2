@@ -316,7 +316,7 @@ Future<void> _saveLastWindowDay(AppDatabase database, DateTime date) async {
         AppSettingsCompanion.insert(
           key: _kLastWindowDayKey,
           value: prayerNotifDateStr(date),
-          updatedAt: DateTime.now(),
+          updatedAt: Value(DateTime.now()),
         ),
       );
 }

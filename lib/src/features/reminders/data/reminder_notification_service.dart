@@ -307,8 +307,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-
-
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
           channelGentleV6,
@@ -319,8 +317,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
           enableVibration: true,
         ),
       );
-
-
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -356,8 +352,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-
-
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
           channelAzkarV6,
@@ -368,8 +362,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
           enableVibration: true,
         ),
       );
-
-
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -581,11 +573,12 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required int triggerAtMillis,
   }) async {
     try {
-      final success = await _nativeAlarmChannel.invokeMethod<bool>('scheduleStandardWake', {
-        'ruleId': ruleId,
-        'notificationId': notificationId,
-        'triggerAtMillis': triggerAtMillis,
-      });
+      final success = await _nativeAlarmChannel
+          .invokeMethod<bool>('scheduleStandardWake', {
+            'ruleId': ruleId,
+            'notificationId': notificationId,
+            'triggerAtMillis': triggerAtMillis,
+          });
       return success ?? false;
     } catch (e) {
       debugPrint('Error scheduling standard wake: $e');
@@ -1004,13 +997,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     } else {
       try {
         final pending = await _plugin.pendingNotificationRequests();
-        final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+        final days = decodeReminderDaysOfWeek(
+          rule.repeatDays ?? rule.daysOfWeek,
+        );
         final baseId = _notificationIdFor(rule.id);
 
         if (days.isEmpty) {
           final exists = pending.any((req) => req.id == baseId);
           if (!exists) {
-            debugPrint('Verification FAILED: Expected local notification $baseId not found.');
+            debugPrint(
+              'Verification FAILED: Expected local notification $baseId not found.',
+            );
             return false;
           }
         } else {
@@ -1058,7 +1055,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           AppSettingsCompanion.insert(
             key: _beepChannelMigrationV5SettingKey,
             value: 'true',
-            updatedAt: DateTime.now(),
+            updatedAt: drift.Value(DateTime.now()),
           ),
         );
   }
@@ -1068,7 +1065,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
     if (db == null) return false;
     final setting =
         await (db.select(db.appSettings)..where(
-              (row) => row.key.equals(_defaultSoundChannelMigrationV6SettingKey),
+              (row) =>
+                  row.key.equals(_defaultSoundChannelMigrationV6SettingKey),
             ))
             .getSingleOrNull();
     return setting?.value != 'true';
@@ -1083,7 +1081,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           AppSettingsCompanion.insert(
             key: _defaultSoundChannelMigrationV6SettingKey,
             value: 'true',
-            updatedAt: DateTime.now(),
+            updatedAt: drift.Value(DateTime.now()),
           ),
         );
   }
@@ -1098,15 +1096,15 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-
-
   Future<void> showSilentTest({
     required String title,
     required String body,
   }) async {
     await initialize();
     final l10n = await loadL10n();
-    final scheduledDate = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+    final scheduledDate = tz.TZDateTime.now(
+      tz.local,
+    ).add(const Duration(seconds: 10));
 
     final wakeSuccess = await scheduleStandardWake(
       ruleId: 'silent_test',
@@ -1147,7 +1145,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
   }) async {
     await initialize();
     final l10n = await loadL10n();
-    final scheduledDate = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+    final scheduledDate = tz.TZDateTime.now(
+      tz.local,
+    ).add(const Duration(seconds: 10));
 
     final wakeSuccess = await scheduleStandardWake(
       ruleId: 'gentle_test',
@@ -1720,8 +1720,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
                   canDisable: const drift.Value(false),
                   isEnabled: const drift.Value(true),
                   deliveryMode: drift.Value(C.deliveryMode),
-                  createdAt: now,
-                  updatedAt: now,
+                  createdAt: drift.Value(now),
+                  updatedAt: drift.Value(now),
                 ),
               );
           changed = true;
@@ -2211,7 +2211,7 @@ Future<String> _safeMigratedTargetId(
             ))
             .getSingleOrNull();
     if (existing == null) return candidate;
-}
+  }
   return '${targetId}_migrated_${DateTime.now().microsecondsSinceEpoch}';
 }
 

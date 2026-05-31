@@ -93,8 +93,8 @@ void main() {
             prayerDate: DateTime(now.year, now.month, now.day),
             prayerName: PrayerName.fajr.value,
             fardRakat: 2,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -104,7 +104,7 @@ void main() {
     expect(log.punctualityStatus, PunctualityStatus.notApplicable.value);
     expect(log.jamaatStatus, JamaatStatus.notApplicable.value);
     expect(log.jumuahStatus, JumuahStatus.notMarked.value);
-    expect(log.syncStatus, SyncStatus.localOnly.value);
+    expect(log.syncStatus, SyncStatus.pending.value);
     expect(log.isArchived, isFalse);
   });
 
@@ -132,8 +132,8 @@ void main() {
             iconKey: 'repeat',
             colorToken: 'dhikr',
             sortOrder: 1,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
     await database
@@ -144,8 +144,8 @@ void main() {
             trackerItemId: 'tracker_item_open_dhikr',
             logDate: DateTime(now.year, now.month, now.day),
             completedCount: const Value(33),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -168,8 +168,8 @@ void main() {
             actionType: 'completed',
             actionAt: now,
             actionDate: localDate,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
     await database
@@ -182,8 +182,8 @@ void main() {
             recommendationType: 'personal_habit',
             targetType: const Value('amal'),
             reasonCode: 'after_fajr_habit',
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
     await database
@@ -197,8 +197,8 @@ void main() {
             window: '30d',
             relatedPrayer: const Value('fajr'),
             countValue: const Value(12),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
     await database
@@ -209,8 +209,8 @@ void main() {
             targetType: 'amal',
             reminderType: 'fixed_time',
             scheduledFor: now,
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -222,7 +222,7 @@ void main() {
         .getSingle();
     final indexes = await _intelligenceIndexes(database);
 
-    expect(actionEvent.syncStatus, SyncStatus.localOnly.value);
+    expect(actionEvent.syncStatus, SyncStatus.pending.value);
     expect(insight.countValue, 12);
     expect(insight.relatedPrayer, 'fajr');
     expect(indexes, hasLength(34));
@@ -255,7 +255,7 @@ void main() {
     final newTables = await _intelligenceTables(database);
 
     expect(sentinel.read<String>('id'), 'keep_me');
-    expect(version.read<int>('user_version'), 15);
+    expect(version.read<int>('user_version'), 16);
     expect(newTables, hasLength(4));
   });
 
@@ -322,7 +322,7 @@ void main() {
 
     expect(existingAction.id, 'existing_action');
     expect(existingAction.itemType, 'amal');
-    expect(version.read<int>('user_version'), 15);
+    expect(version.read<int>('user_version'), 16);
     expect(smartTables, hasLength(4));
     expect(indexes, hasLength(34));
   });
@@ -349,7 +349,16 @@ void main() {
             'daily_amal_logs',
             'dhikr_logs',
           ]) {
-            sqliteDatabase.execute(logTableSql[tableName]!);
+            sqliteDatabase.execute(
+              logTableSql[tableName]!
+                  .replaceAll('remote_id TEXT NOT NULL', 'remote_id TEXT')
+                  .replaceAll('"remote_id" TEXT NOT NULL', '"remote_id" TEXT')
+                  .replaceAll('sync_status TEXT NOT NULL', 'sync_status TEXT')
+                  .replaceAll(
+                    '"sync_status" TEXT NOT NULL',
+                    '"sync_status" TEXT',
+                  ),
+            );
           }
           sqliteDatabase.execute('''
             INSERT INTO prayer_logs (

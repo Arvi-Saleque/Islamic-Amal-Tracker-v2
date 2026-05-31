@@ -83,8 +83,8 @@ class DuaRepository {
               isFavorite: isFavorite.present ? isFavorite : const Value(false),
               personalNote: personalNote,
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       return;

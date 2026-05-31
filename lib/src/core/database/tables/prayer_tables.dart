@@ -23,7 +23,7 @@ class PrayerDefinitions extends Table {
 
 class PrayerLogs extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   DateTimeColumn get prayerDate => dateTime()();
   TextColumn get prayerName => text()();
@@ -50,10 +50,15 @@ class PrayerLogs extends Table {
   DateTimeColumn get loggedAt => dateTime().nullable()();
   DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 
   @override

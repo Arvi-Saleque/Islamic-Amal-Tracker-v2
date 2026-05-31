@@ -86,8 +86,8 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               durationMinutes: Value(durationMinutes),
               note: Value(_blankToNull(note)),
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await _recordReadingProgressChange(

@@ -1,14 +1,32 @@
 enum SyncStatus {
+  pending('pending'),
+  syncing('syncing'),
   localOnly('local_only'),
   pendingCreate('pending_create'),
   pendingUpdate('pending_update'),
   pendingDelete('pending_delete'),
   synced('synced'),
+  failed('failed'),
   conflict('conflict');
 
   const SyncStatus(this.value);
 
   final String value;
+}
+
+class SyncOperationTypes {
+  static const upsert = 'upsert';
+  static const delete = 'delete';
+}
+
+class SyncMetadataKeys {
+  static const deviceId = 'device_id';
+  static const currentUserId = 'current_user_id';
+  static const lastPullCursor = 'last_pull_cursor';
+  static const lastFullRestoreAt = 'last_full_restore_at';
+  static const lastPushAt = 'last_push_at';
+  static const lastSyncSuccessAt = 'last_sync_success_at';
+  static const schemaVersion = 'schema_version';
 }
 
 enum PrayerName {

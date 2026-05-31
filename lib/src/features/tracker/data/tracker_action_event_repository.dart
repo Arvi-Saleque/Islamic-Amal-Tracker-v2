@@ -57,7 +57,7 @@ class TrackerActionEventRepository {
         .insert(
           TrackerActionEventsCompanion.insert(
             id: resolvedId,
-            remoteId: Value(remoteId),
+            remoteId: remoteId == null ? const Value.absent() : Value(remoteId),
             userId: Value(userId),
             itemType: itemType.value,
             itemId: Value(itemId),
@@ -72,8 +72,8 @@ class TrackerActionEventRepository {
             source: Value(source?.value),
             metadataJson: Value(metadataJson),
             syncStatus: Value(syncStatus ?? SyncStatus.pendingCreate.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 

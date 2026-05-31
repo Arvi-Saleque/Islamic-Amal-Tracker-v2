@@ -80,8 +80,8 @@ class April2026DemoSeed {
         iconKey: 'self_improvement',
         colorToken: 'amal',
         sortOrder: 1,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemFajrSunnah,
@@ -92,8 +92,8 @@ class April2026DemoSeed {
         iconKey: 'star',
         colorToken: 'prayer',
         sortOrder: 2,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemCharity,
@@ -104,8 +104,8 @@ class April2026DemoSeed {
         iconKey: 'volunteer_activism',
         colorToken: 'amal',
         sortOrder: 3,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemSubhAllah,
@@ -117,8 +117,8 @@ class April2026DemoSeed {
         iconKey: 'repeat',
         colorToken: 'dhikr',
         sortOrder: 1,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemIstighfar,
@@ -130,8 +130,8 @@ class April2026DemoSeed {
         iconKey: 'favorite',
         colorToken: 'dhikr',
         sortOrder: 2,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemDurood,
@@ -143,8 +143,8 @@ class April2026DemoSeed {
         iconKey: 'auto_awesome',
         colorToken: 'dhikr',
         sortOrder: 3,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemQuranReading,
@@ -157,8 +157,8 @@ class April2026DemoSeed {
         iconKey: 'menu_book',
         colorToken: 'reading',
         sortOrder: 1,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemHadithReading,
@@ -171,8 +171,8 @@ class April2026DemoSeed {
         iconKey: 'auto_stories',
         colorToken: 'reading',
         sortOrder: 2,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemAngerControl,
@@ -183,8 +183,8 @@ class April2026DemoSeed {
         iconKey: 'lock',
         colorToken: 'reflection',
         sortOrder: 1,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       TrackerItemsCompanion.insert(
         id: _itemSocialMedia,
@@ -195,8 +195,8 @@ class April2026DemoSeed {
         iconKey: 'phone_locked',
         colorToken: 'reflection',
         sortOrder: 2,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
     ];
 
@@ -216,8 +216,8 @@ class April2026DemoSeed {
               prayerName: prayer,
               pendingCount: const Value(12),
               completedCount: const Value(3),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -408,8 +408,8 @@ class April2026DemoSeed {
               jumuahStatus: Value(jumuahStatus),
               loggedAt: Value(logTs),
               completedAt: Value(prayed ? logTs : null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -441,8 +441,8 @@ class April2026DemoSeed {
             colorTokenSnapshot: const Value('amal'),
             loggedAt: Value(logTs),
             completedAt: Value(miswakDone ? logTs : null),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -464,8 +464,8 @@ class April2026DemoSeed {
             colorTokenSnapshot: const Value('prayer'),
             loggedAt: Value(logTs),
             completedAt: Value(fajrNaflDone ? logTs : null),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -487,8 +487,8 @@ class April2026DemoSeed {
             colorTokenSnapshot: const Value('amal'),
             loggedAt: Value(logTs),
             completedAt: Value(charityDone ? logTs : null),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
   }
@@ -527,8 +527,8 @@ class April2026DemoSeed {
               trackerTypeSnapshot: const Value('counter'),
               loggedAt: Value(logTs),
               completedAt: Value(subhCompleted ? logTs : null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -558,8 +558,8 @@ class April2026DemoSeed {
               trackerTypeSnapshot: const Value('counter'),
               loggedAt: Value(logTs),
               completedAt: Value(ighCompleted ? logTs : null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -582,8 +582,8 @@ class April2026DemoSeed {
               trackerTypeSnapshot: const Value('counter'),
               loggedAt: Value(logTs),
               completedAt: Value(logTs),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -626,8 +626,8 @@ class April2026DemoSeed {
               colorTokenSnapshot: const Value('reading'),
               loggedAt: Value(logTs),
               completedAt: Value(quranDone ? logTs : null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -655,8 +655,8 @@ class April2026DemoSeed {
               colorTokenSnapshot: const Value('reading'),
               loggedAt: Value(logTs),
               completedAt: Value(hadithDone ? logTs : null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -702,8 +702,8 @@ class April2026DemoSeed {
             completedAt: Value(
               angerStatus == GunahStatus.cleanDay.value ? logTs : null,
             ),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -730,8 +730,8 @@ class April2026DemoSeed {
               trackerTypeSnapshot: const Value('reflection'),
               loggedAt: Value(logTs),
               completedAt: const Value(null),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
     }
@@ -756,8 +756,8 @@ class April2026DemoSeed {
             logDate: date,
             count: const Value(1),
             loggedAt: Value(logTs),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
   }

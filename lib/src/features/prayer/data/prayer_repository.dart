@@ -161,8 +161,8 @@ class PrayerRepository {
             ),
             isJumuah: Value(shouldUseJumuah),
             jumuahStatus: Value(JumuahStatus.notMarked.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
       }

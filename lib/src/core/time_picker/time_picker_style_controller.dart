@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
@@ -40,7 +41,7 @@ class TimePickerStyleSettingsRepository {
           AppSettingsCompanion.insert(
             key: timePickerStyleSettingKey,
             value: style.storageKey,
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now().toUtc()),
           ),
         );
   }

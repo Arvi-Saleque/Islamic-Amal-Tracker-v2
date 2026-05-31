@@ -68,8 +68,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               completedCount: Value(insertedCompletedCount),
               sessionCount: Value(amount > 0 ? 1 : 0),
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await _recordDhikrCountChange(
@@ -248,8 +248,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               completedCount: Value(safeCompletedCount),
               sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await _recordDhikrCountChange(

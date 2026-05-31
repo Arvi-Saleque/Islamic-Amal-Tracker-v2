@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -33,7 +34,7 @@ class OnboardingRepository {
           AppSettingsCompanion.insert(
             key: onboardingCompletedSettingKey,
             value: completed ? 'true' : 'false',
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now().toUtc()),
           ),
         );
   }
@@ -45,7 +46,7 @@ class OnboardingRepository {
           AppSettingsCompanion.insert(
             key: onboardingSetupModeSettingKey,
             value: setupMode,
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now().toUtc()),
           ),
         );
   }

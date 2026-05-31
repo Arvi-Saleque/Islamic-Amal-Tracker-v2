@@ -85,7 +85,7 @@ class JamaahSettingsRepository {
             AppSettingsCompanion.insert(
               key: key,
               value: value,
-              updatedAt: DateTime.now(),
+              updatedAt: Value(DateTime.now()),
             ),
           );
     }
@@ -109,7 +109,7 @@ class JamaahSettingsRepository {
             AppSettingsCompanion.insert(
               key: _overrideDateKey,
               value: dateStr,
-              updatedAt: DateTime.now(),
+              updatedAt: Value(DateTime.now()),
             ),
           );
 
@@ -126,7 +126,7 @@ class JamaahSettingsRepository {
               AppSettingsCompanion.insert(
                 key: overrideKey,
                 value: value,
-                updatedAt: DateTime.now(),
+                updatedAt: Value(DateTime.now()),
               ),
             );
       }

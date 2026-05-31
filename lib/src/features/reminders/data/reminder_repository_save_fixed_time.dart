@@ -58,8 +58,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
                 syncStatus: Value(SyncStatus.pendingCreate.value),
-                createdAt: now,
-                updatedAt: now,
+                createdAt: Value(now),
+                updatedAt: Value(now),
               ),
             );
         await _setTrackerItemReminderFlag(

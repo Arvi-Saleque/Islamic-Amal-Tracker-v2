@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class LocaleSettingsRepository {
           AppSettingsCompanion.insert(
             key: appLocaleSettingKey,
             value: localeCode,
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now().toUtc()),
           ),
         );
   }

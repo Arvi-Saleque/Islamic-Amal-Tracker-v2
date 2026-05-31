@@ -69,7 +69,7 @@ class SmartReminderEngine {
           AppSettingsCompanion.insert(
             key: key,
             value: state,
-            updatedAt: DateTime.now(),
+            updatedAt: drift.Value(DateTime.now()),
           ),
         );
   }
@@ -91,7 +91,7 @@ class SmartReminderEngine {
           AppSettingsCompanion.insert(
             key: key,
             value: until.toIso8601String(),
-            updatedAt: DateTime.now(),
+            updatedAt: drift.Value(DateTime.now()),
           ),
         );
   }

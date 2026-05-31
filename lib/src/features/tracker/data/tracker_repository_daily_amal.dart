@@ -86,8 +86,8 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               isCompleted: Value(isCompleted),
               note: Value(normalizedNote),
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await _recordDailyAmalCompletionChange(

@@ -286,8 +286,8 @@ void main() {
               prayerName: PrayerName.dhuhr.value,
               fardRakat: 4,
               fardStatus: Value(FardStatus.missed.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       await database
@@ -299,8 +299,8 @@ void main() {
               prayerName: PrayerName.asr.value,
               fardRakat: 4,
               fardStatus: Value(FardStatus.kaza.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
 

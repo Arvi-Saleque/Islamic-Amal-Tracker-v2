@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 import 'database_enums.dart';
 
@@ -16,6 +17,7 @@ part 'tables/reminder_tables.dart';
 part 'tables/kaza_tables.dart';
 part 'tables/settings_tables.dart';
 part 'tables/intelligence_tables.dart';
+part 'tables/sync_tables.dart';
 
 @DriftDatabase(
   tables: [
@@ -40,6 +42,8 @@ part 'tables/intelligence_tables.dart';
     HomeRecommendationEvents,
     HabitInsightCache,
     SmartReminderEvents,
+    SyncOutbox,
+    SyncMetadata,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -48,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -142,6 +146,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 15) {
         await _createIntelligenceTablesIfMissing(migrator);
         await _createIntelligenceIndexes();
+      }
+      if (from < 16) {
+        await _createSyncFoundationTablesIfMissing(migrator);
+        await _addSyncFoundationColumns();
+        await _backfillSyncFoundationRows();
       }
     },
   );
@@ -568,6 +577,160 @@ class AppDatabase extends _$AppDatabase {
     ''');
   }
 
+  Future<void> _createSyncFoundationTablesIfMissing(Migrator migrator) async {
+    if (!await _tableExists('sync_outbox')) {
+      await migrator.createTable(syncOutbox);
+    }
+    if (!await _tableExists('sync_metadata')) {
+      await migrator.createTable(syncMetadata);
+    }
+  }
+
+  Future<void> _addSyncFoundationColumns() async {
+    for (final tableName in _syncFoundationTableNames) {
+      if (!await _tableExists(tableName)) continue;
+
+      await _addColumnIfMissing(tableName, 'remote_id', 'TEXT');
+      await _addColumnIfMissing(tableName, 'user_id', 'TEXT');
+      await _addColumnIfMissing(
+        tableName,
+        'sync_status',
+        "TEXT NOT NULL DEFAULT 'pending'",
+      );
+      await _addColumnIfMissing(tableName, 'created_at', 'INTEGER');
+      await _addColumnIfMissing(tableName, 'updated_at', 'INTEGER');
+      await _addColumnIfMissing(tableName, 'deleted_at', 'INTEGER');
+      await _addColumnIfMissing(
+        tableName,
+        'version',
+        'INTEGER NOT NULL DEFAULT 1',
+      );
+      await _addColumnIfMissing(tableName, 'last_synced_at', 'INTEGER');
+      await _addColumnIfMissing(tableName, 'source_device_id', 'TEXT');
+    }
+  }
+
+  Future<void> _backfillSyncFoundationRows() async {
+    final now = DateTime.now().toUtc();
+    final deviceId = await _getOrCreateMigrationDeviceId(now);
+
+    for (final tableName in _syncFoundationTableNames) {
+      if (!await _tableExists(tableName)) continue;
+
+      await _backfillRemoteIds(tableName);
+      await customUpdate(
+        '''
+        UPDATE $tableName
+        SET sync_status = ?
+        WHERE sync_status IS NULL
+          OR TRIM(sync_status) = ''
+          OR sync_status IN (
+            'local_only',
+            'pending_create',
+            'pending_update',
+            'pending_delete'
+          )
+        ''',
+        variables: [Variable<String>(SyncStatus.pending.value)],
+      );
+      await customUpdate(
+        '''
+        UPDATE $tableName
+        SET created_at = ?
+        WHERE created_at IS NULL
+        ''',
+        variables: [Variable<DateTime>(now)],
+      );
+      await customUpdate(
+        '''
+        UPDATE $tableName
+        SET updated_at = ?
+        WHERE updated_at IS NULL
+        ''',
+        variables: [Variable<DateTime>(now)],
+      );
+      await customUpdate('''
+        UPDATE $tableName
+        SET version = 1
+        WHERE version IS NULL OR version < 1
+        ''');
+      await customUpdate(
+        '''
+        UPDATE $tableName
+        SET source_device_id = ?
+        WHERE source_device_id IS NULL OR TRIM(source_device_id) = ''
+        ''',
+        variables: [Variable<String>(deviceId)],
+      );
+    }
+  }
+
+  Future<String> _getOrCreateMigrationDeviceId(DateTime now) async {
+    if (!await _tableExists('sync_metadata')) {
+      return const Uuid().v4();
+    }
+
+    final existing = await customSelect(
+      '''
+      SELECT value FROM sync_metadata
+      WHERE key = ?
+      LIMIT 1
+      ''',
+      variables: const [Variable<String>(SyncMetadataKeys.deviceId)],
+    ).getSingleOrNull();
+    final existingValue = existing?.readNullable<String>('value');
+    if (existingValue != null && existingValue.trim().isNotEmpty) {
+      return existingValue;
+    }
+
+    final deviceId = const Uuid().v4();
+    await customUpdate(
+      '''
+      INSERT OR REPLACE INTO sync_metadata (key, value, updated_at)
+      VALUES (?, ?, ?)
+      ''',
+      variables: [
+        const Variable<String>(SyncMetadataKeys.deviceId),
+        Variable<String>(deviceId),
+        Variable<DateTime>(now),
+      ],
+    );
+    return deviceId;
+  }
+
+  Future<void> _backfillRemoteIds(String tableName) async {
+    final rows = await customSelect('''
+      SELECT rowid
+      FROM $tableName
+      WHERE remote_id IS NULL OR TRIM(remote_id) = ''
+    ''').get();
+
+    for (final row in rows) {
+      await customUpdate(
+        '''
+        UPDATE $tableName
+        SET remote_id = ?
+        WHERE rowid = ?
+        ''',
+        variables: [
+          Variable<String>(const Uuid().v4()),
+          Variable<int>(row.read<int>('rowid')),
+        ],
+      );
+    }
+  }
+
+  Future<void> _addColumnIfMissing(
+    String tableName,
+    String columnName,
+    String definition,
+  ) async {
+    if (await _columnExists(tableName, columnName)) return;
+    await customStatement(
+      'ALTER TABLE $tableName ADD COLUMN $columnName $definition',
+    );
+  }
+
   Future<void> _createStatsIndexes() async {
     const statements = [
       'CREATE INDEX IF NOT EXISTS idx_prayer_logs_prayer_date ON prayer_logs(prayer_date)',
@@ -666,4 +829,29 @@ class AppDatabase extends _$AppDatabase {
     ).getSingleOrNull();
     return row != null;
   }
+
+  Future<bool> _columnExists(String tableName, String columnName) async {
+    final rows = await customSelect('PRAGMA table_info($tableName)').get();
+    return rows.any((row) => row.read<String>('name') == columnName);
+  }
+
+  static const _syncFoundationTableNames = [
+    'prayer_logs',
+    'tracker_categories',
+    'tracker_items',
+    'daily_amal_logs',
+    'dhikr_logs',
+    'reading_logs',
+    'gunah_logs',
+    'kaza_trackers',
+    'kaza_logs',
+    'reminder_categories',
+    'reminder_rules',
+    'dua_user_states',
+    'app_settings',
+    'tracker_action_events',
+    'home_recommendation_events',
+    'habit_insight_cache',
+    'smart_reminder_events',
+  ];
 }

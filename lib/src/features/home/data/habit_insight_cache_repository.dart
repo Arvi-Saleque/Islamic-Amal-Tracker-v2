@@ -61,7 +61,9 @@ class HabitInsightCacheRepository {
         .insertOnConflictUpdate(
           HabitInsightCacheCompanion.insert(
             id: resolvedId,
-            remoteId: Value(remoteId ?? existing?.remoteId),
+            remoteId: remoteId == null && existing == null
+                ? const Value.absent()
+                : Value(remoteId ?? existing!.remoteId),
             userId: Value(userId ?? existing?.userId),
             insightType: insightType,
             targetType: Value(targetType?.value),
@@ -81,8 +83,8 @@ class HabitInsightCacheRepository {
             syncStatus: Value(
               syncStatus ?? _syncStatusForUpsert(existing?.syncStatus),
             ),
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
+            createdAt: Value(existing?.createdAt ?? now),
+            updatedAt: Value(now),
           ),
         );
 

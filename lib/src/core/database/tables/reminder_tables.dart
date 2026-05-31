@@ -2,7 +2,7 @@ part of '../app_database.dart';
 
 class ReminderRules extends Table {
   TextColumn get id => text()();
-  TextColumn get remoteId => text().nullable()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
   TextColumn get userId => text().nullable()();
   TextColumn get targetType => text()();
   TextColumn get targetId => text()();
@@ -39,12 +39,17 @@ class ReminderRules extends Table {
       text().withDefault(Constant(ReminderTone.gentle.value))();
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
   TextColumn get syncStatus =>
-      text().withDefault(Constant(SyncStatus.localOnly.value))();
+      text().clientDefault(() => SyncStatus.pending.value)();
   TextColumn get note => text().nullable()();
   TextColumn get categoryId => text().nullable()();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -52,14 +57,23 @@ class ReminderRules extends Table {
 
 class ReminderCategories extends Table {
   TextColumn get id => text()();
+  TextColumn get remoteId => text().clientDefault(() => const Uuid().v4())();
+  TextColumn get userId => text().nullable()();
   TextColumn get name => text()();
   TextColumn get iconKey => text().nullable()();
   TextColumn get colorToken => text().nullable()();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
-  DateTimeColumn get createdAt => dateTime()();
-  DateTimeColumn get updatedAt => dateTime()();
+  TextColumn get syncStatus =>
+      text().clientDefault(() => SyncStatus.pending.value)();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get updatedAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  TextColumn get sourceDeviceId => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

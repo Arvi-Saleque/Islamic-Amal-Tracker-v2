@@ -64,8 +64,8 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
               note: Value(_blankToNull(note)),
               isPrivate: Value(isPrivate),
               syncStatus: Value(SyncStatus.pendingCreate.value),
-              createdAt: now,
-              updatedAt: now,
+              createdAt: Value(now),
+              updatedAt: Value(now),
             ),
           );
       return;

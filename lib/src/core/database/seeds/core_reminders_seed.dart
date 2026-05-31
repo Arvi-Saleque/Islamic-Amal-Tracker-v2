@@ -21,8 +21,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.gentleBeep.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 2. Dhuhr: fixed 2:00 PM
       ReminderRulesCompanion.insert(
@@ -39,8 +39,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.gentleBeep.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 3. Asr: 30 minutes after Asr start
       ReminderRulesCompanion.insert(
@@ -56,8 +56,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.gentleBeep.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 4. Maghrib: 10 minutes after Maghrib start
       ReminderRulesCompanion.insert(
@@ -73,8 +73,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.gentleBeep.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 5. Isha: 30 minutes after Isha start
       ReminderRulesCompanion.insert(
@@ -90,8 +90,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.gentleBeep.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 6. Morning Azkar: 30 minutes before sunrise
       ReminderRulesCompanion.insert(
@@ -109,8 +109,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.silentNotification.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 7. Evening Dhikr: 30 minutes after Maghrib start
       ReminderRulesCompanion.insert(
@@ -126,8 +126,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.silentNotification.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
       // 8. Night Amal Completion: fixed 10:00 PM
       ReminderRulesCompanion.insert(
@@ -142,8 +142,8 @@ extension CoreRemindersSeed on AppDatabase {
         canDisable: const Value(false),
         isEnabled: const Value(true),
         deliveryMode: Value(DeliveryMode.silentNotification.value),
-        createdAt: now,
-        updatedAt: now,
+        createdAt: Value(now),
+        updatedAt: Value(now),
       ),
     ];
 

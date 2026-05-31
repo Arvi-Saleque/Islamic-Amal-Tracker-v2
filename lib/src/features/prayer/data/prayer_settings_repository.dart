@@ -57,7 +57,7 @@ class PrayerSettingsRepository {
           AppSettingsCompanion.insert(
             key: _jumuahTrackingEnabledKey,
             value: enabled ? 'true' : 'false',
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now()),
           ),
         );
   }
@@ -92,7 +92,7 @@ class PrayerSettingsRepository {
           AppSettingsCompanion.insert(
             key: entry.key,
             value: entry.value,
-            updatedAt: now,
+            updatedAt: Value(now),
           ),
           mode: InsertMode.insertOrReplace,
         );
@@ -119,7 +119,7 @@ class PrayerSettingsRepository {
           AppSettingsCompanion.insert(
             key: entry.key,
             value: entry.value,
-            updatedAt: now,
+            updatedAt: Value(now),
           ),
           mode: InsertMode.insertOrReplace,
         );

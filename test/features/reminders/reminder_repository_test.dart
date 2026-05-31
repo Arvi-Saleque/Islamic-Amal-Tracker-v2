@@ -140,8 +140,8 @@ void main() {
               hour: const drift.Value(8),
               minute: const drift.Value(0),
               scheduleType: drift.Value(ReminderScheduleType.fixedTime.value),
-              createdAt: first.createdAt.add(const Duration(minutes: 1)),
-              updatedAt: first.updatedAt.add(const Duration(minutes: 1)),
+              createdAt: drift.Value(first.createdAt.add(const Duration(minutes: 1))),
+              updatedAt: drift.Value(first.updatedAt.add(const Duration(minutes: 1))),
             ),
           );
 
@@ -203,8 +203,8 @@ void main() {
                 hour: drift.Value(7 + i),
                 minute: const drift.Value(0),
                 scheduleType: drift.Value(ReminderScheduleType.fixedTime.value),
-                createdAt: now.add(Duration(minutes: i)),
-                updatedAt: now.add(Duration(minutes: i)),
+                createdAt: drift.Value(now.add(Duration(minutes: i))),
+                updatedAt: drift.Value(now.add(Duration(minutes: i))),
               ),
             );
       }
@@ -243,8 +243,8 @@ void main() {
               ),
               anchorPrayer: const drift.Value('dhuhr'),
               anchorOffset: drift.Value(i),
-              createdAt: now.add(Duration(minutes: i)),
-              updatedAt: now.add(Duration(minutes: i)),
+              createdAt: drift.Value(now.add(Duration(minutes: i))),
+              updatedAt: drift.Value(now.add(Duration(minutes: i))),
             ),
           );
     }

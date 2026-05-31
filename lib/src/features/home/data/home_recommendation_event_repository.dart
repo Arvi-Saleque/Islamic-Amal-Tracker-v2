@@ -55,7 +55,8 @@ class HomeRecommendationEventRepository {
     // Repository-level duplicate protection (stable fingerprint: type, reason, target, date)
     final duplicateQuery = _database.select(_database.homeRecommendationEvents)
       ..where((event) {
-        var predicate = event.recommendationType.equals(recommendationType.value) &
+        var predicate =
+            event.recommendationType.equals(recommendationType.value) &
             event.reasonCode.equals(reasonCode.value) &
             event.shownDate.equals(resolvedShownDate) &
             event.deletedAt.isNull();
@@ -86,7 +87,7 @@ class HomeRecommendationEventRepository {
         .insert(
           HomeRecommendationEventsCompanion.insert(
             id: resolvedId,
-            remoteId: Value(remoteId),
+            remoteId: remoteId == null ? const Value.absent() : Value(remoteId),
             userId: Value(userId),
             shownAt: resolvedShownAt,
             shownDate: resolvedShownDate,
@@ -101,8 +102,8 @@ class HomeRecommendationEventRepository {
             sourceVersion: Value(sourceVersion),
             metadataJson: Value(metadataJson),
             syncStatus: Value(syncStatus ?? SyncStatus.pendingCreate.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 
@@ -133,7 +134,8 @@ class HomeRecommendationEventRepository {
 
     final query = _database.select(_database.homeRecommendationEvents)
       ..where((event) {
-        var predicate = event.recommendationType.equals(recommendationType.value) &
+        var predicate =
+            event.recommendationType.equals(recommendationType.value) &
             event.reasonCode.equals(reasonCode.value) &
             event.shownAt.isBiggerOrEqualValue(windowStart) &
             event.deletedAt.isNull();

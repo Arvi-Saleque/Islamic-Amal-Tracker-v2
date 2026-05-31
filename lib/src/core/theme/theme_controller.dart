@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/app_database.dart';
@@ -38,7 +39,7 @@ class ThemeSettingsRepository {
           AppSettingsCompanion.insert(
             key: appThemeSettingKey,
             value: themeName,
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now().toUtc()),
           ),
         );
   }

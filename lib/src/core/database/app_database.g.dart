@@ -752,9 +752,10 @@ class $PrayerLogsTable extends PrayerLogs
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -976,7 +977,7 @@ class $PrayerLogsTable extends PrayerLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -987,7 +988,8 @@ class $PrayerLogsTable extends PrayerLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -998,7 +1000,8 @@ class $PrayerLogsTable extends PrayerLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -1009,6 +1012,40 @@ class $PrayerLogsTable extends PrayerLogs
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _isArchivedMeta = const VerificationMeta(
@@ -1052,6 +1089,9 @@ class $PrayerLogsTable extends PrayerLogs
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
     isArchived,
   ];
   @override
@@ -1226,21 +1266,41 @@ class $PrayerLogsTable extends PrayerLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     if (data.containsKey('is_archived')) {
@@ -1265,7 +1325,7 @@ class $PrayerLogsTable extends PrayerLogs
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -1354,6 +1414,18 @@ class $PrayerLogsTable extends PrayerLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
       isArchived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
@@ -1369,7 +1441,7 @@ class $PrayerLogsTable extends PrayerLogs
 
 class PrayerLog extends DataClass implements Insertable<PrayerLog> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final DateTime prayerDate;
   final String prayerName;
@@ -1392,10 +1464,13 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   final bool isArchived;
   const PrayerLog({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.prayerDate,
     required this.prayerName,
@@ -1418,15 +1493,16 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
     required this.isArchived,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -1459,6 +1535,13 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     map['is_archived'] = Variable<bool>(isArchived);
     return map;
   }
@@ -1466,9 +1549,7 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
   PrayerLogsCompanion toCompanion(bool nullToAbsent) {
     return PrayerLogsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -1499,6 +1580,13 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
       isArchived: Value(isArchived),
     );
   }
@@ -1510,7 +1598,7 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PrayerLog(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       prayerDate: serializer.fromJson<DateTime>(json['prayerDate']),
       prayerName: serializer.fromJson<String>(json['prayerName']),
@@ -1535,6 +1623,9 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
     );
   }
@@ -1543,7 +1634,7 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'prayerDate': serializer.toJson<DateTime>(prayerDate),
       'prayerName': serializer.toJson<String>(prayerName),
@@ -1566,13 +1657,16 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
       'isArchived': serializer.toJson<bool>(isArchived),
     };
   }
 
   PrayerLog copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     DateTime? prayerDate,
     String? prayerName,
@@ -1595,10 +1689,13 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
     bool? isArchived,
   }) => PrayerLog(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     prayerDate: prayerDate ?? this.prayerDate,
     prayerName: prayerName ?? this.prayerName,
@@ -1621,6 +1718,11 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
     isArchived: isArchived ?? this.isArchived,
   );
   PrayerLog copyWithCompanion(PrayerLogsCompanion data) {
@@ -1675,6 +1777,13 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
@@ -1708,6 +1817,9 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('isArchived: $isArchived')
           ..write(')'))
         .toString();
@@ -1739,6 +1851,9 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
     isArchived,
   ]);
   @override
@@ -1769,12 +1884,15 @@ class PrayerLog extends DataClass implements Insertable<PrayerLog> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId &&
           other.isArchived == this.isArchived);
 }
 
 class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<DateTime> prayerDate;
   final Value<String> prayerName;
@@ -1797,6 +1915,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<bool> isArchived;
   final Value<int> rowid;
   const PrayerLogsCompanion({
@@ -1824,6 +1945,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1849,17 +1973,18 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     this.loggedAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        prayerDate = Value(prayerDate),
        prayerName = Value(prayerName),
-       fardRakat = Value(fardRakat),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       fardRakat = Value(fardRakat);
   static Insertable<PrayerLog> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -1885,6 +2010,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<bool>? isArchived,
     Expression<int>? rowid,
   }) {
@@ -1914,6 +2042,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (isArchived != null) 'is_archived': isArchived,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1921,7 +2052,7 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
 
   PrayerLogsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<DateTime>? prayerDate,
     Value<String>? prayerName,
@@ -1944,6 +2075,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<bool>? isArchived,
     Value<int>? rowid,
   }) {
@@ -1972,6 +2106,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       isArchived: isArchived ?? this.isArchived,
       rowid: rowid ?? this.rowid,
     );
@@ -2052,6 +2189,15 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
@@ -2088,6 +2234,9 @@ class PrayerLogsCompanion extends UpdateCompanion<PrayerLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('isArchived: $isArchived, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2117,9 +2266,10 @@ class $TrackerCategoriesTable extends TrackerCategories
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -2234,7 +2384,7 @@ class $TrackerCategoriesTable extends TrackerCategories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -2245,7 +2395,8 @@ class $TrackerCategoriesTable extends TrackerCategories
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -2256,7 +2407,8 @@ class $TrackerCategoriesTable extends TrackerCategories
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -2267,6 +2419,40 @@ class $TrackerCategoriesTable extends TrackerCategories
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -2286,6 +2472,9 @@ class $TrackerCategoriesTable extends TrackerCategories
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2388,21 +2577,41 @@ class $TrackerCategoriesTable extends TrackerCategories
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -2421,7 +2630,7 @@ class $TrackerCategoriesTable extends TrackerCategories
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -2474,6 +2683,18 @@ class $TrackerCategoriesTable extends TrackerCategories
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -2485,7 +2706,7 @@ class $TrackerCategoriesTable extends TrackerCategories
 
 class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String section;
   final String name;
@@ -2499,9 +2720,12 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const TrackerCategory({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.section,
     required this.name,
@@ -2515,14 +2739,15 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -2542,15 +2767,20 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   TrackerCategoriesCompanion toCompanion(bool nullToAbsent) {
     return TrackerCategoriesCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -2570,6 +2800,13 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -2580,7 +2817,7 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackerCategory(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       section: serializer.fromJson<String>(json['section']),
       name: serializer.fromJson<String>(json['name']),
@@ -2594,6 +2831,9 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -2601,7 +2841,7 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'section': serializer.toJson<String>(section),
       'name': serializer.toJson<String>(name),
@@ -2615,12 +2855,15 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   TrackerCategory copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? section,
     String? name,
@@ -2634,9 +2877,12 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => TrackerCategory(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     section: section ?? this.section,
     name: name ?? this.name,
@@ -2650,6 +2896,11 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   TrackerCategory copyWithCompanion(TrackerCategoriesCompanion data) {
     return TrackerCategory(
@@ -2676,6 +2927,13 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -2696,7 +2954,10 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -2718,6 +2979,9 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2737,12 +3001,15 @@ class TrackerCategory extends DataClass implements Insertable<TrackerCategory> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> section;
   final Value<String> name;
@@ -2756,6 +3023,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const TrackerCategoriesCompanion({
     this.id = const Value.absent(),
@@ -2773,6 +3043,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TrackerCategoriesCompanion.insert({
@@ -2788,18 +3061,19 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
     this.isDefault = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        section = Value(section),
        name = Value(name),
        iconKey = Value(iconKey),
        colorToken = Value(colorToken),
-       sortOrder = Value(sortOrder),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       sortOrder = Value(sortOrder);
   static Insertable<TrackerCategory> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -2816,6 +3090,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2834,13 +3111,16 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   TrackerCategoriesCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? section,
     Value<String>? name,
@@ -2854,6 +3134,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return TrackerCategoriesCompanion(
@@ -2872,6 +3155,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2924,6 +3210,15 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2948,6 +3243,9 @@ class TrackerCategoriesCompanion extends UpdateCompanion<TrackerCategory> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2976,9 +3274,10 @@ class $TrackerItemsTable extends TrackerItems
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -3190,7 +3489,7 @@ class $TrackerItemsTable extends TrackerItems
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -3201,7 +3500,8 @@ class $TrackerItemsTable extends TrackerItems
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -3212,7 +3512,8 @@ class $TrackerItemsTable extends TrackerItems
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -3223,6 +3524,40 @@ class $TrackerItemsTable extends TrackerItems
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -3250,6 +3585,9 @@ class $TrackerItemsTable extends TrackerItems
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3419,21 +3757,41 @@ class $TrackerItemsTable extends TrackerItems
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -3452,7 +3810,7 @@ class $TrackerItemsTable extends TrackerItems
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -3537,6 +3895,18 @@ class $TrackerItemsTable extends TrackerItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -3548,7 +3918,7 @@ class $TrackerItemsTable extends TrackerItems
 
 class TrackerItem extends DataClass implements Insertable<TrackerItem> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String section;
   final String categoryId;
@@ -3570,9 +3940,12 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const TrackerItem({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.section,
     required this.categoryId,
@@ -3594,14 +3967,15 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -3637,15 +4011,20 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   TrackerItemsCompanion toCompanion(bool nullToAbsent) {
     return TrackerItemsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -3679,6 +4058,13 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -3689,7 +4075,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackerItem(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       section: serializer.fromJson<String>(json['section']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
@@ -3711,6 +4097,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -3718,7 +4107,7 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'section': serializer.toJson<String>(section),
       'categoryId': serializer.toJson<String>(categoryId),
@@ -3740,12 +4129,15 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   TrackerItem copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? section,
     String? categoryId,
@@ -3767,9 +4159,12 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => TrackerItem(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     section: section ?? this.section,
     categoryId: categoryId ?? this.categoryId,
@@ -3791,6 +4186,11 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   TrackerItem copyWithCompanion(TrackerItemsCompanion data) {
     return TrackerItem(
@@ -3839,6 +4239,13 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -3867,7 +4274,10 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -3897,6 +4307,9 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3924,12 +4337,15 @@ class TrackerItem extends DataClass implements Insertable<TrackerItem> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> section;
   final Value<String> categoryId;
@@ -3951,6 +4367,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const TrackerItemsCompanion({
     this.id = const Value.absent(),
@@ -3976,6 +4395,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TrackerItemsCompanion.insert({
@@ -3999,9 +4421,12 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     this.routineSlot = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        section = Value(section),
@@ -4010,9 +4435,7 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
        trackerType = Value(trackerType),
        iconKey = Value(iconKey),
        colorToken = Value(colorToken),
-       sortOrder = Value(sortOrder),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       sortOrder = Value(sortOrder);
   static Insertable<TrackerItem> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -4037,6 +4460,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4063,13 +4489,16 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   TrackerItemsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? section,
     Value<String>? categoryId,
@@ -4091,6 +4520,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return TrackerItemsCompanion(
@@ -4117,6 +4549,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4193,6 +4628,15 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4225,6 +4669,9 @@ class TrackerItemsCompanion extends UpdateCompanion<TrackerItem> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4253,9 +4700,10 @@ class $DailyAmalLogsTable extends DailyAmalLogs
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -4558,7 +5006,7 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -4569,7 +5017,8 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -4580,7 +5029,8 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -4591,6 +5041,40 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -4627,6 +5111,9 @@ class $DailyAmalLogsTable extends DailyAmalLogs
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4888,21 +5375,41 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -4921,7 +5428,7 @@ class $DailyAmalLogsTable extends DailyAmalLogs
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -5042,6 +5549,18 @@ class $DailyAmalLogsTable extends DailyAmalLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -5053,7 +5572,7 @@ class $DailyAmalLogsTable extends DailyAmalLogs
 
 class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String trackerItemId;
   final DateTime logDate;
@@ -5084,9 +5603,12 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const DailyAmalLog({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.trackerItemId,
     required this.logDate,
@@ -5117,14 +5639,15 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -5215,15 +5738,20 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   DailyAmalLogsCompanion toCompanion(bool nullToAbsent) {
     return DailyAmalLogsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -5301,6 +5829,13 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -5311,7 +5846,7 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyAmalLog(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
@@ -5372,6 +5907,9 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -5379,7 +5917,7 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'trackerItemId': serializer.toJson<String>(trackerItemId),
       'logDate': serializer.toJson<DateTime>(logDate),
@@ -5422,12 +5960,15 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   DailyAmalLog copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? trackerItemId,
     DateTime? logDate,
@@ -5458,9 +5999,12 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => DailyAmalLog(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     trackerItemId: trackerItemId ?? this.trackerItemId,
     logDate: logDate ?? this.logDate,
@@ -5525,6 +6069,11 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   DailyAmalLog copyWithCompanion(DailyAmalLogsCompanion data) {
     return DailyAmalLog(
@@ -5606,6 +6155,13 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -5643,7 +6199,10 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -5682,6 +6241,9 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -5718,12 +6280,15 @@ class DailyAmalLog extends DataClass implements Insertable<DailyAmalLog> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> trackerItemId;
   final Value<DateTime> logDate;
@@ -5754,6 +6319,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const DailyAmalLogsCompanion({
     this.id = const Value.absent(),
@@ -5788,6 +6356,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DailyAmalLogsCompanion.insert({
@@ -5820,15 +6391,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     this.isCompleted = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        trackerItemId = Value(trackerItemId),
-       logDate = Value(logDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       logDate = Value(logDate);
   static Insertable<DailyAmalLog> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -5862,6 +6434,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5910,13 +6485,16 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   DailyAmalLogsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? trackerItemId,
     Value<DateTime>? logDate,
@@ -5947,6 +6525,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return DailyAmalLogsCompanion(
@@ -5988,6 +6569,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6115,6 +6699,15 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6156,6 +6749,9 @@ class DailyAmalLogsCompanion extends UpdateCompanion<DailyAmalLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6184,9 +6780,10 @@ class $DhikrLogsTable extends DhikrLogs
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -6487,7 +7084,7 @@ class $DhikrLogsTable extends DhikrLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -6498,7 +7095,8 @@ class $DhikrLogsTable extends DhikrLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -6509,7 +7107,8 @@ class $DhikrLogsTable extends DhikrLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -6520,6 +7119,40 @@ class $DhikrLogsTable extends DhikrLogs
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -6556,6 +7189,9 @@ class $DhikrLogsTable extends DhikrLogs
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6817,21 +7453,41 @@ class $DhikrLogsTable extends DhikrLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -6850,7 +7506,7 @@ class $DhikrLogsTable extends DhikrLogs
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -6971,6 +7627,18 @@ class $DhikrLogsTable extends DhikrLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -6982,7 +7650,7 @@ class $DhikrLogsTable extends DhikrLogs
 
 class DhikrLog extends DataClass implements Insertable<DhikrLog> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String trackerItemId;
   final DateTime logDate;
@@ -7013,9 +7681,12 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const DhikrLog({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.trackerItemId,
     required this.logDate,
@@ -7046,14 +7717,15 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -7142,15 +7814,20 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   DhikrLogsCompanion toCompanion(bool nullToAbsent) {
     return DhikrLogsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -7226,6 +7903,13 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -7236,7 +7920,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DhikrLog(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
@@ -7295,6 +7979,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -7302,7 +7989,7 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'trackerItemId': serializer.toJson<String>(trackerItemId),
       'logDate': serializer.toJson<DateTime>(logDate),
@@ -7345,12 +8032,15 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   DhikrLog copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? trackerItemId,
     DateTime? logDate,
@@ -7381,9 +8071,12 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => DhikrLog(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     trackerItemId: trackerItemId ?? this.trackerItemId,
     logDate: logDate ?? this.logDate,
@@ -7444,6 +8137,11 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   DhikrLog copyWithCompanion(DhikrLogsCompanion data) {
     return DhikrLog(
@@ -7525,6 +8223,13 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -7562,7 +8267,10 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -7601,6 +8309,9 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -7637,12 +8348,15 @@ class DhikrLog extends DataClass implements Insertable<DhikrLog> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> trackerItemId;
   final Value<DateTime> logDate;
@@ -7673,6 +8387,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const DhikrLogsCompanion({
     this.id = const Value.absent(),
@@ -7707,6 +8424,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DhikrLogsCompanion.insert({
@@ -7739,15 +8459,16 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     this.sessionCount = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        trackerItemId = Value(trackerItemId),
-       logDate = Value(logDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       logDate = Value(logDate);
   static Insertable<DhikrLog> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -7781,6 +8502,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7828,13 +8552,16 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   DhikrLogsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? trackerItemId,
     Value<DateTime>? logDate,
@@ -7865,6 +8592,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return DhikrLogsCompanion(
@@ -7906,6 +8636,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8031,6 +8764,15 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8072,6 +8814,9 @@ class DhikrLogsCompanion extends UpdateCompanion<DhikrLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8100,9 +8845,10 @@ class $ReadingLogsTable extends ReadingLogs
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -8468,7 +9214,7 @@ class $ReadingLogsTable extends ReadingLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -8479,7 +9225,8 @@ class $ReadingLogsTable extends ReadingLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -8490,7 +9237,8 @@ class $ReadingLogsTable extends ReadingLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -8501,6 +9249,40 @@ class $ReadingLogsTable extends ReadingLogs
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -8543,6 +9325,9 @@ class $ReadingLogsTable extends ReadingLogs
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8852,21 +9637,41 @@ class $ReadingLogsTable extends ReadingLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -8885,7 +9690,7 @@ class $ReadingLogsTable extends ReadingLogs
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -9030,6 +9835,18 @@ class $ReadingLogsTable extends ReadingLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -9041,7 +9858,7 @@ class $ReadingLogsTable extends ReadingLogs
 
 class ReadingLog extends DataClass implements Insertable<ReadingLog> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String trackerItemId;
   final DateTime logDate;
@@ -9078,9 +9895,12 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const ReadingLog({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.trackerItemId,
     required this.logDate,
@@ -9117,14 +9937,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -9229,15 +10050,20 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   ReadingLogsCompanion toCompanion(bool nullToAbsent) {
     return ReadingLogsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -9329,6 +10155,13 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -9339,7 +10172,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReadingLog(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
@@ -9406,6 +10239,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -9413,7 +10249,7 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'trackerItemId': serializer.toJson<String>(trackerItemId),
       'logDate': serializer.toJson<DateTime>(logDate),
@@ -9462,12 +10298,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   ReadingLog copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? trackerItemId,
     DateTime? logDate,
@@ -9504,9 +10343,12 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => ReadingLog(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     trackerItemId: trackerItemId ?? this.trackerItemId,
     logDate: logDate ?? this.logDate,
@@ -9579,6 +10421,11 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   ReadingLog copyWithCompanion(ReadingLogsCompanion data) {
     return ReadingLog(
@@ -9676,6 +10523,13 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -9719,7 +10573,10 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -9764,6 +10621,9 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -9806,12 +10666,15 @@ class ReadingLog extends DataClass implements Insertable<ReadingLog> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> trackerItemId;
   final Value<DateTime> logDate;
@@ -9848,6 +10711,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const ReadingLogsCompanion({
     this.id = const Value.absent(),
@@ -9888,6 +10754,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReadingLogsCompanion.insert({
@@ -9926,15 +10795,16 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     this.durationMinutes = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        trackerItemId = Value(trackerItemId),
-       logDate = Value(logDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       logDate = Value(logDate);
   static Insertable<ReadingLog> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -9974,6 +10844,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10028,13 +10901,16 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReadingLogsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? trackerItemId,
     Value<DateTime>? logDate,
@@ -10071,6 +10947,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return ReadingLogsCompanion(
@@ -10118,6 +10997,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10263,6 +11145,15 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -10310,6 +11201,9 @@ class ReadingLogsCompanion extends UpdateCompanion<ReadingLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10338,9 +11232,10 @@ class $GunahLogsTable extends GunahLogs
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -10631,7 +11526,7 @@ class $GunahLogsTable extends GunahLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -10642,7 +11537,8 @@ class $GunahLogsTable extends GunahLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -10653,7 +11549,8 @@ class $GunahLogsTable extends GunahLogs
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -10664,6 +11561,40 @@ class $GunahLogsTable extends GunahLogs
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -10699,6 +11630,9 @@ class $GunahLogsTable extends GunahLogs
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10945,21 +11879,41 @@ class $GunahLogsTable extends GunahLogs
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -10978,7 +11932,7 @@ class $GunahLogsTable extends GunahLogs
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -11095,6 +12049,18 @@ class $GunahLogsTable extends GunahLogs
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -11106,7 +12072,7 @@ class $GunahLogsTable extends GunahLogs
 
 class GunahLog extends DataClass implements Insertable<GunahLog> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String trackerItemId;
   final DateTime logDate;
@@ -11136,9 +12102,12 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const GunahLog({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.trackerItemId,
     required this.logDate,
@@ -11168,14 +12137,15 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -11261,15 +12231,20 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   GunahLogsCompanion toCompanion(bool nullToAbsent) {
     return GunahLogsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -11342,6 +12317,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -11352,7 +12334,7 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return GunahLog(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       trackerItemId: serializer.fromJson<String>(json['trackerItemId']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
@@ -11410,6 +12392,9 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -11417,7 +12402,7 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'trackerItemId': serializer.toJson<String>(trackerItemId),
       'logDate': serializer.toJson<DateTime>(logDate),
@@ -11459,12 +12444,15 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   GunahLog copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? trackerItemId,
     DateTime? logDate,
@@ -11494,9 +12482,12 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => GunahLog(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     trackerItemId: trackerItemId ?? this.trackerItemId,
     logDate: logDate ?? this.logDate,
@@ -11558,6 +12549,11 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   GunahLog copyWithCompanion(GunahLogsCompanion data) {
     return GunahLog(
@@ -11632,6 +12628,13 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -11668,7 +12671,10 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -11706,6 +12712,9 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -11741,12 +12750,15 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> trackerItemId;
   final Value<DateTime> logDate;
@@ -11776,6 +12788,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const GunahLogsCompanion({
     this.id = const Value.absent(),
@@ -11809,6 +12824,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GunahLogsCompanion.insert({
@@ -11840,15 +12858,16 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.note = const Value.absent(),
     this.isPrivate = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        trackerItemId = Value(trackerItemId),
-       logDate = Value(logDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       logDate = Value(logDate);
   static Insertable<GunahLog> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -11881,6 +12900,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11927,13 +12949,16 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   GunahLogsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? trackerItemId,
     Value<DateTime>? logDate,
@@ -11963,6 +12988,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return GunahLogsCompanion(
@@ -12003,6 +13031,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -12125,6 +13156,15 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -12165,6 +13205,9 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -13550,9 +14593,10 @@ class $DuaUserStatesTable extends DuaUserStates
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -13611,7 +14655,7 @@ class $DuaUserStatesTable extends DuaUserStates
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -13622,7 +14666,8 @@ class $DuaUserStatesTable extends DuaUserStates
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -13633,7 +14678,8 @@ class $DuaUserStatesTable extends DuaUserStates
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -13644,6 +14690,40 @@ class $DuaUserStatesTable extends DuaUserStates
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -13658,6 +14738,9 @@ class $DuaUserStatesTable extends DuaUserStates
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -13722,21 +14805,41 @@ class $DuaUserStatesTable extends DuaUserStates
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -13755,7 +14858,7 @@ class $DuaUserStatesTable extends DuaUserStates
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -13788,6 +14891,18 @@ class $DuaUserStatesTable extends DuaUserStates
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -13799,7 +14914,7 @@ class $DuaUserStatesTable extends DuaUserStates
 
 class DuaUserState extends DataClass implements Insertable<DuaUserState> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String duaId;
   final bool isFavorite;
@@ -13808,9 +14923,12 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const DuaUserState({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.duaId,
     required this.isFavorite,
@@ -13819,14 +14937,15 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -13841,15 +14960,20 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   DuaUserStatesCompanion toCompanion(bool nullToAbsent) {
     return DuaUserStatesCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -13864,6 +14988,13 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -13874,7 +15005,7 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DuaUserState(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       duaId: serializer.fromJson<String>(json['duaId']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
@@ -13883,6 +15014,9 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -13890,7 +15024,7 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'duaId': serializer.toJson<String>(duaId),
       'isFavorite': serializer.toJson<bool>(isFavorite),
@@ -13899,12 +15033,15 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   DuaUserState copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? duaId,
     bool? isFavorite,
@@ -13913,9 +15050,12 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => DuaUserState(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     duaId: duaId ?? this.duaId,
     isFavorite: isFavorite ?? this.isFavorite,
@@ -13924,6 +15064,11 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   DuaUserState copyWithCompanion(DuaUserStatesCompanion data) {
     return DuaUserState(
@@ -13943,6 +15088,13 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -13958,7 +15110,10 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -13975,6 +15130,9 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   );
   @override
   bool operator ==(Object other) =>
@@ -13989,12 +15147,15 @@ class DuaUserState extends DataClass implements Insertable<DuaUserState> {
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> duaId;
   final Value<bool> isFavorite;
@@ -14003,6 +15164,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const DuaUserStatesCompanion({
     this.id = const Value.absent(),
@@ -14015,6 +15179,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DuaUserStatesCompanion.insert({
@@ -14025,14 +15192,15 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
     this.isFavorite = const Value.absent(),
     this.personalNote = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       duaId = Value(duaId),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       duaId = Value(duaId);
   static Insertable<DuaUserState> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -14044,6 +15212,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -14057,13 +15228,16 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   DuaUserStatesCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? duaId,
     Value<bool>? isFavorite,
@@ -14072,6 +15246,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return DuaUserStatesCompanion(
@@ -14085,6 +15262,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -14122,6 +15302,15 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -14141,6 +15330,9 @@ class DuaUserStatesCompanion extends UpdateCompanion<DuaUserState> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14169,9 +15361,10 @@ class $ReminderRulesTable extends ReminderRules
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -14455,7 +15648,7 @@ class $ReminderRulesTable extends ReminderRules
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
@@ -14486,7 +15679,8 @@ class $ReminderRulesTable extends ReminderRules
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -14497,7 +15691,8 @@ class $ReminderRulesTable extends ReminderRules
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -14508,6 +15703,40 @@ class $ReminderRulesTable extends ReminderRules
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -14544,6 +15773,9 @@ class $ReminderRulesTable extends ReminderRules
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -14771,21 +16003,41 @@ class $ReminderRulesTable extends ReminderRules
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -14804,7 +16056,7 @@ class $ReminderRulesTable extends ReminderRules
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -14925,6 +16177,18 @@ class $ReminderRulesTable extends ReminderRules
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -14936,7 +16200,7 @@ class $ReminderRulesTable extends ReminderRules
 
 class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String targetType;
   final String targetId;
@@ -14967,9 +16231,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const ReminderRule({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.targetType,
     required this.targetId,
@@ -15000,14 +16267,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -15070,15 +16338,20 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   ReminderRulesCompanion toCompanion(bool nullToAbsent) {
     return ReminderRulesCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -15137,6 +16410,13 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -15147,7 +16427,7 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReminderRule(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       targetType: serializer.fromJson<String>(json['targetType']),
       targetId: serializer.fromJson<String>(json['targetId']),
@@ -15178,6 +16458,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -15185,7 +16468,7 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'targetType': serializer.toJson<String>(targetType),
       'targetId': serializer.toJson<String>(targetId),
@@ -15216,12 +16499,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   ReminderRule copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? targetType,
     String? targetId,
@@ -15252,9 +16538,12 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => ReminderRule(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     targetType: targetType ?? this.targetType,
     targetId: targetId ?? this.targetId,
@@ -15291,6 +16580,11 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   ReminderRule copyWithCompanion(ReminderRulesCompanion data) {
     return ReminderRule(
@@ -15358,6 +16652,13 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -15395,7 +16696,10 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           ..write('categoryId: $categoryId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -15434,6 +16738,9 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -15470,12 +16777,15 @@ class ReminderRule extends DataClass implements Insertable<ReminderRule> {
           other.categoryId == this.categoryId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> targetType;
   final Value<String> targetId;
@@ -15506,6 +16816,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const ReminderRulesCompanion({
     this.id = const Value.absent(),
@@ -15540,6 +16853,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReminderRulesCompanion.insert({
@@ -15572,16 +16888,17 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     this.syncStatus = const Value.absent(),
     this.note = const Value.absent(),
     this.categoryId = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        targetType = Value(targetType),
        targetId = Value(targetId),
-       title = Value(title),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       title = Value(title);
   static Insertable<ReminderRule> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -15615,6 +16932,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15650,13 +16970,16 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReminderRulesCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? targetType,
     Value<String>? targetId,
@@ -15687,6 +17010,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return ReminderRulesCompanion(
@@ -15722,6 +17048,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15825,6 +17154,15 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -15866,6 +17204,9 @@ class ReminderRulesCompanion extends UpdateCompanion<ReminderRule> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15886,6 +17227,27 @@ class $ReminderCategoriesTable extends ReminderCategories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -15945,6 +17307,18 @@ class $ReminderCategoriesTable extends ReminderCategories
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => SyncStatus.pending.value,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -15954,7 +17328,8 @@ class $ReminderCategoriesTable extends ReminderCategories
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -15965,7 +17340,8 @@ class $ReminderCategoriesTable extends ReminderCategories
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -15978,17 +17354,57 @@ class $ReminderCategoriesTable extends ReminderCategories
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    remoteId,
+    userId,
     name,
     iconKey,
     colorToken,
     isDefault,
     sortOrder,
+    syncStatus,
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -16006,6 +17422,18 @@ class $ReminderCategoriesTable extends ReminderCategories
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -16039,26 +17467,52 @@ class $ReminderCategoriesTable extends ReminderCategories
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -16074,6 +17528,14 @@ class $ReminderCategoriesTable extends ReminderCategories
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -16094,6 +17556,10 @@ class $ReminderCategoriesTable extends ReminderCategories
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -16105,6 +17571,18 @@ class $ReminderCategoriesTable extends ReminderCategories
       deletedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
       ),
     );
   }
@@ -16118,29 +17596,45 @@ class $ReminderCategoriesTable extends ReminderCategories
 class ReminderCategory extends DataClass
     implements Insertable<ReminderCategory> {
   final String id;
+  final String remoteId;
+  final String? userId;
   final String name;
   final String? iconKey;
   final String? colorToken;
   final bool isDefault;
   final int sortOrder;
+  final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const ReminderCategory({
     required this.id,
+    required this.remoteId,
+    this.userId,
     required this.name,
     this.iconKey,
     this.colorToken,
     required this.isDefault,
     required this.sortOrder,
+    required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['remote_id'] = Variable<String>(remoteId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || iconKey != null) {
       map['icon_key'] = Variable<String>(iconKey);
@@ -16150,10 +17644,18 @@ class ReminderCategory extends DataClass
     }
     map['is_default'] = Variable<bool>(isDefault);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
     }
     return map;
   }
@@ -16161,6 +17663,10 @@ class ReminderCategory extends DataClass
   ReminderCategoriesCompanion toCompanion(bool nullToAbsent) {
     return ReminderCategoriesCompanion(
       id: Value(id),
+      remoteId: Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       name: Value(name),
       iconKey: iconKey == null && nullToAbsent
           ? const Value.absent()
@@ -16170,11 +17676,19 @@ class ReminderCategory extends DataClass
           : Value(colorToken),
       isDefault: Value(isDefault),
       sortOrder: Value(sortOrder),
+      syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -16185,14 +17699,20 @@ class ReminderCategory extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReminderCategory(
       id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
       name: serializer.fromJson<String>(json['name']),
       iconKey: serializer.fromJson<String?>(json['iconKey']),
       colorToken: serializer.fromJson<String?>(json['colorToken']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -16200,41 +17720,63 @@ class ReminderCategory extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
       'name': serializer.toJson<String>(name),
       'iconKey': serializer.toJson<String?>(iconKey),
       'colorToken': serializer.toJson<String?>(colorToken),
       'isDefault': serializer.toJson<bool>(isDefault),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   ReminderCategory copyWith({
     String? id,
+    String? remoteId,
+    Value<String?> userId = const Value.absent(),
     String? name,
     Value<String?> iconKey = const Value.absent(),
     Value<String?> colorToken = const Value.absent(),
     bool? isDefault,
     int? sortOrder,
+    String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => ReminderCategory(
     id: id ?? this.id,
+    remoteId: remoteId ?? this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
     name: name ?? this.name,
     iconKey: iconKey.present ? iconKey.value : this.iconKey,
     colorToken: colorToken.present ? colorToken.value : this.colorToken,
     isDefault: isDefault ?? this.isDefault,
     sortOrder: sortOrder ?? this.sortOrder,
+    syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   ReminderCategory copyWithCompanion(ReminderCategoriesCompanion data) {
     return ReminderCategory(
       id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
       name: data.name.present ? data.name.value : this.name,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       colorToken: data.colorToken.present
@@ -16242,9 +17784,19 @@ class ReminderCategory extends DataClass
           : this.colorToken,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -16252,14 +17804,20 @@ class ReminderCategory extends DataClass
   String toString() {
     return (StringBuffer('ReminderCategory(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('name: $name, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
           ..write('isDefault: $isDefault, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -16267,116 +17825,168 @@ class ReminderCategory extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
+    remoteId,
+    userId,
     name,
     iconKey,
     colorToken,
     isDefault,
     sortOrder,
+    syncStatus,
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReminderCategory &&
           other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
           other.name == this.name &&
           other.iconKey == this.iconKey &&
           other.colorToken == this.colorToken &&
           other.isDefault == this.isDefault &&
           other.sortOrder == this.sortOrder &&
+          other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
   final Value<String> id;
+  final Value<String> remoteId;
+  final Value<String?> userId;
   final Value<String> name;
   final Value<String?> iconKey;
   final Value<String?> colorToken;
   final Value<bool> isDefault;
   final Value<int> sortOrder;
+  final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const ReminderCategoriesCompanion({
     this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     this.name = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.colorToken = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReminderCategoriesCompanion.insert({
     required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     required String name,
     this.iconKey = const Value.absent(),
     this.colorToken = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.sortOrder = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       name = Value(name),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       name = Value(name);
   static Insertable<ReminderCategory> custom({
     Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
     Expression<String>? name,
     Expression<String>? iconKey,
     Expression<String>? colorToken,
     Expression<bool>? isDefault,
     Expression<int>? sortOrder,
+    Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
       if (name != null) 'name': name,
       if (iconKey != null) 'icon_key': iconKey,
       if (colorToken != null) 'color_token': colorToken,
       if (isDefault != null) 'is_default': isDefault,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ReminderCategoriesCompanion copyWith({
     Value<String>? id,
+    Value<String>? remoteId,
+    Value<String?>? userId,
     Value<String>? name,
     Value<String?>? iconKey,
     Value<String?>? colorToken,
     Value<bool>? isDefault,
     Value<int>? sortOrder,
+    Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return ReminderCategoriesCompanion(
       id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
       name: name ?? this.name,
       iconKey: iconKey ?? this.iconKey,
       colorToken: colorToken ?? this.colorToken,
       isDefault: isDefault ?? this.isDefault,
       sortOrder: sortOrder ?? this.sortOrder,
+      syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -16386,6 +17996,12 @@ class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -16402,6 +18018,9 @@ class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -16410,6 +18029,15 @@ class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
     }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -16421,14 +18049,20 @@ class ReminderCategoriesCompanion extends UpdateCompanion<ReminderCategory> {
   String toString() {
     return (StringBuffer('ReminderCategoriesCompanion(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('name: $name, ')
           ..write('iconKey: $iconKey, ')
           ..write('colorToken: $colorToken, ')
           ..write('isDefault: $isDefault, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16449,6 +18083,27 @@ class $KazaTrackersTable extends KazaTrackers
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _prayerNameMeta = const VerificationMeta(
     'prayerName',
@@ -16506,7 +18161,7 @@ class $KazaTrackersTable extends KazaTrackers
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -16517,7 +18172,8 @@ class $KazaTrackersTable extends KazaTrackers
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -16528,11 +18184,59 @@ class $KazaTrackersTable extends KazaTrackers
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    remoteId,
+    userId,
     prayerName,
     pendingCount,
     completedCount,
@@ -16540,6 +18244,10 @@ class $KazaTrackersTable extends KazaTrackers
     syncStatus,
     createdAt,
     updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -16557,6 +18265,18 @@ class $KazaTrackersTable extends KazaTrackers
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('prayer_name')) {
       context.handle(
@@ -16604,16 +18324,42 @@ class $KazaTrackersTable extends KazaTrackers
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
     }
     return context;
   }
@@ -16628,6 +18374,14 @@ class $KazaTrackersTable extends KazaTrackers
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       prayerName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}prayer_name'],
@@ -16656,6 +18410,22 @@ class $KazaTrackersTable extends KazaTrackers
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -16667,6 +18437,8 @@ class $KazaTrackersTable extends KazaTrackers
 
 class KazaTracker extends DataClass implements Insertable<KazaTracker> {
   final String id;
+  final String remoteId;
+  final String? userId;
   final String prayerName;
   final int pendingCount;
   final int completedCount;
@@ -16674,8 +18446,14 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
   final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const KazaTracker({
     required this.id,
+    required this.remoteId,
+    this.userId,
     required this.prayerName,
     required this.pendingCount,
     required this.completedCount,
@@ -16683,11 +18461,19 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['remote_id'] = Variable<String>(remoteId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['prayer_name'] = Variable<String>(prayerName);
     map['pending_count'] = Variable<int>(pendingCount);
     map['completed_count'] = Variable<int>(completedCount);
@@ -16697,12 +18483,26 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   KazaTrackersCompanion toCompanion(bool nullToAbsent) {
     return KazaTrackersCompanion(
       id: Value(id),
+      remoteId: Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       prayerName: Value(prayerName),
       pendingCount: Value(pendingCount),
       completedCount: Value(completedCount),
@@ -16712,6 +18512,16 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -16722,6 +18532,8 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return KazaTracker(
       id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
       prayerName: serializer.fromJson<String>(json['prayerName']),
       pendingCount: serializer.fromJson<int>(json['pendingCount']),
       completedCount: serializer.fromJson<int>(json['completedCount']),
@@ -16729,6 +18541,10 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -16736,6 +18552,8 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
       'prayerName': serializer.toJson<String>(prayerName),
       'pendingCount': serializer.toJson<int>(pendingCount),
       'completedCount': serializer.toJson<int>(completedCount),
@@ -16743,11 +18561,17 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   KazaTracker copyWith({
     String? id,
+    String? remoteId,
+    Value<String?> userId = const Value.absent(),
     String? prayerName,
     int? pendingCount,
     int? completedCount,
@@ -16755,8 +18579,14 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => KazaTracker(
     id: id ?? this.id,
+    remoteId: remoteId ?? this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
     prayerName: prayerName ?? this.prayerName,
     pendingCount: pendingCount ?? this.pendingCount,
     completedCount: completedCount ?? this.completedCount,
@@ -16764,10 +18594,18 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   KazaTracker copyWithCompanion(KazaTrackersCompanion data) {
     return KazaTracker(
       id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
       prayerName: data.prayerName.present
           ? data.prayerName.value
           : this.prayerName,
@@ -16785,6 +18623,14 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
           : this.syncStatus,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -16792,13 +18638,19 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
   String toString() {
     return (StringBuffer('KazaTracker(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('prayerName: $prayerName, ')
           ..write('pendingCount: $pendingCount, ')
           ..write('completedCount: $completedCount, ')
           ..write('dailyTarget: $dailyTarget, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -16806,6 +18658,8 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
   @override
   int get hashCode => Object.hash(
     id,
+    remoteId,
+    userId,
     prayerName,
     pendingCount,
     completedCount,
@@ -16813,23 +18667,35 @@ class KazaTracker extends DataClass implements Insertable<KazaTracker> {
     syncStatus,
     createdAt,
     updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is KazaTracker &&
           other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
           other.prayerName == this.prayerName &&
           other.pendingCount == this.pendingCount &&
           other.completedCount == this.completedCount &&
           other.dailyTarget == this.dailyTarget &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
   final Value<String> id;
+  final Value<String> remoteId;
+  final Value<String?> userId;
   final Value<String> prayerName;
   final Value<int> pendingCount;
   final Value<int> completedCount;
@@ -16837,9 +18703,15 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const KazaTrackersCompanion({
     this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     this.prayerName = const Value.absent(),
     this.pendingCount = const Value.absent(),
     this.completedCount = const Value.absent(),
@@ -16847,24 +18719,34 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   KazaTrackersCompanion.insert({
     required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     required String prayerName,
     this.pendingCount = const Value.absent(),
     this.completedCount = const Value.absent(),
     this.dailyTarget = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       prayerName = Value(prayerName),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       prayerName = Value(prayerName);
   static Insertable<KazaTracker> custom({
     Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
     Expression<String>? prayerName,
     Expression<int>? pendingCount,
     Expression<int>? completedCount,
@@ -16872,10 +18754,16 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
       if (prayerName != null) 'prayer_name': prayerName,
       if (pendingCount != null) 'pending_count': pendingCount,
       if (completedCount != null) 'completed_count': completedCount,
@@ -16883,12 +18771,18 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   KazaTrackersCompanion copyWith({
     Value<String>? id,
+    Value<String>? remoteId,
+    Value<String?>? userId,
     Value<String>? prayerName,
     Value<int>? pendingCount,
     Value<int>? completedCount,
@@ -16896,10 +18790,16 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return KazaTrackersCompanion(
       id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
       prayerName: prayerName ?? this.prayerName,
       pendingCount: pendingCount ?? this.pendingCount,
       completedCount: completedCount ?? this.completedCount,
@@ -16907,6 +18807,10 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -16916,6 +18820,12 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (prayerName.present) {
       map['prayer_name'] = Variable<String>(prayerName.value);
@@ -16938,6 +18848,18 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -16948,6 +18870,8 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
   String toString() {
     return (StringBuffer('KazaTrackersCompanion(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('prayerName: $prayerName, ')
           ..write('pendingCount: $pendingCount, ')
           ..write('completedCount: $completedCount, ')
@@ -16955,6 +18879,10 @@ class KazaTrackersCompanion extends UpdateCompanion<KazaTracker> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16974,6 +18902,27 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _prayerNameMeta = const VerificationMeta(
     'prayerName',
@@ -17037,7 +18986,7 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -17048,7 +18997,8 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -17059,11 +19009,59 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    remoteId,
+    userId,
     prayerName,
     logDate,
     count,
@@ -17072,6 +19070,10 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
     syncStatus,
     createdAt,
     updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -17089,6 +19091,18 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('prayer_name')) {
       context.handle(
@@ -17135,16 +19149,42 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
     }
     return context;
   }
@@ -17159,6 +19199,14 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       prayerName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}prayer_name'],
@@ -17191,6 +19239,22 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -17202,6 +19266,8 @@ class $KazaLogsTable extends KazaLogs with TableInfo<$KazaLogsTable, KazaLog> {
 
 class KazaLog extends DataClass implements Insertable<KazaLog> {
   final String id;
+  final String remoteId;
+  final String? userId;
   final String prayerName;
   final DateTime logDate;
   final int count;
@@ -17210,8 +19276,14 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
   final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const KazaLog({
     required this.id,
+    required this.remoteId,
+    this.userId,
     required this.prayerName,
     required this.logDate,
     required this.count,
@@ -17220,11 +19292,19 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['remote_id'] = Variable<String>(remoteId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['prayer_name'] = Variable<String>(prayerName);
     map['log_date'] = Variable<DateTime>(logDate);
     map['count'] = Variable<int>(count);
@@ -17237,12 +19317,26 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   KazaLogsCompanion toCompanion(bool nullToAbsent) {
     return KazaLogsCompanion(
       id: Value(id),
+      remoteId: Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       prayerName: Value(prayerName),
       logDate: Value(logDate),
       count: Value(count),
@@ -17253,6 +19347,16 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -17263,6 +19367,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return KazaLog(
       id: serializer.fromJson<String>(json['id']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
       prayerName: serializer.fromJson<String>(json['prayerName']),
       logDate: serializer.fromJson<DateTime>(json['logDate']),
       count: serializer.fromJson<int>(json['count']),
@@ -17271,6 +19377,10 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -17278,6 +19388,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'remoteId': serializer.toJson<String>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
       'prayerName': serializer.toJson<String>(prayerName),
       'logDate': serializer.toJson<DateTime>(logDate),
       'count': serializer.toJson<int>(count),
@@ -17286,11 +19398,17 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   KazaLog copyWith({
     String? id,
+    String? remoteId,
+    Value<String?> userId = const Value.absent(),
     String? prayerName,
     DateTime? logDate,
     int? count,
@@ -17299,8 +19417,14 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => KazaLog(
     id: id ?? this.id,
+    remoteId: remoteId ?? this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
     prayerName: prayerName ?? this.prayerName,
     logDate: logDate ?? this.logDate,
     count: count ?? this.count,
@@ -17309,10 +19433,18 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   KazaLog copyWithCompanion(KazaLogsCompanion data) {
     return KazaLog(
       id: data.id.present ? data.id.value : this.id,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
       prayerName: data.prayerName.present
           ? data.prayerName.value
           : this.prayerName,
@@ -17325,6 +19457,14 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           : this.syncStatus,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -17332,6 +19472,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
   String toString() {
     return (StringBuffer('KazaLog(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('prayerName: $prayerName, ')
           ..write('logDate: $logDate, ')
           ..write('count: $count, ')
@@ -17339,7 +19481,11 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           ..write('note: $note, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -17347,6 +19493,8 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
   @override
   int get hashCode => Object.hash(
     id,
+    remoteId,
+    userId,
     prayerName,
     logDate,
     count,
@@ -17355,12 +19503,18 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
     syncStatus,
     createdAt,
     updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is KazaLog &&
           other.id == this.id &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
           other.prayerName == this.prayerName &&
           other.logDate == this.logDate &&
           other.count == this.count &&
@@ -17368,11 +19522,17 @@ class KazaLog extends DataClass implements Insertable<KazaLog> {
           other.note == this.note &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
   final Value<String> id;
+  final Value<String> remoteId;
+  final Value<String?> userId;
   final Value<String> prayerName;
   final Value<DateTime> logDate;
   final Value<int> count;
@@ -17381,9 +19541,15 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const KazaLogsCompanion({
     this.id = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     this.prayerName = const Value.absent(),
     this.logDate = const Value.absent(),
     this.count = const Value.absent(),
@@ -17392,26 +19558,36 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   KazaLogsCompanion.insert({
     required String id,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     required String prayerName,
     required DateTime logDate,
     this.count = const Value.absent(),
     this.loggedAt = const Value.absent(),
     this.note = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        prayerName = Value(prayerName),
-       logDate = Value(logDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       logDate = Value(logDate);
   static Insertable<KazaLog> custom({
     Expression<String>? id,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
     Expression<String>? prayerName,
     Expression<DateTime>? logDate,
     Expression<int>? count,
@@ -17420,10 +19596,16 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
       if (prayerName != null) 'prayer_name': prayerName,
       if (logDate != null) 'log_date': logDate,
       if (count != null) 'count': count,
@@ -17432,12 +19614,18 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   KazaLogsCompanion copyWith({
     Value<String>? id,
+    Value<String>? remoteId,
+    Value<String?>? userId,
     Value<String>? prayerName,
     Value<DateTime>? logDate,
     Value<int>? count,
@@ -17446,10 +19634,16 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return KazaLogsCompanion(
       id: id ?? this.id,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
       prayerName: prayerName ?? this.prayerName,
       logDate: logDate ?? this.logDate,
       count: count ?? this.count,
@@ -17458,6 +19652,10 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -17467,6 +19665,12 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (prayerName.present) {
       map['prayer_name'] = Variable<String>(prayerName.value);
@@ -17492,6 +19696,18 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -17502,6 +19718,8 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
   String toString() {
     return (StringBuffer('KazaLogsCompanion(')
           ..write('id: $id, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('prayerName: $prayerName, ')
           ..write('logDate: $logDate, ')
           ..write('count: $count, ')
@@ -17510,6 +19728,10 @@ class KazaLogsCompanion extends UpdateCompanion<KazaLog> {
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17531,6 +19753,27 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _valueMeta = const VerificationMeta('value');
   @override
   late final GeneratedColumn<String> value = GeneratedColumn<String>(
@@ -17539,6 +19782,30 @@ class $AppSettingsTable extends AppSettings
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => SyncStatus.pending.value,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -17549,10 +19816,68 @@ class $AppSettingsTable extends AppSettings
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
   );
   @override
-  List<GeneratedColumn> get $columns => [key, value, updatedAt];
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    key,
+    remoteId,
+    userId,
+    value,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -17573,6 +19898,18 @@ class $AppSettingsTable extends AppSettings
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
     if (data.containsKey('value')) {
       context.handle(
         _valueMeta,
@@ -17581,13 +19918,53 @@ class $AppSettingsTable extends AppSettings
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
+      );
     }
     return context;
   }
@@ -17602,14 +19979,46 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}key'],
       )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       value: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}value'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
       )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -17621,27 +20030,75 @@ class $AppSettingsTable extends AppSettings
 
 class AppSetting extends DataClass implements Insertable<AppSetting> {
   final String key;
+  final String remoteId;
+  final String? userId;
   final String value;
+  final String syncStatus;
+  final DateTime createdAt;
   final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const AppSetting({
     required this.key,
+    required this.remoteId,
+    this.userId,
     required this.value,
+    required this.syncStatus,
+    required this.createdAt,
     required this.updatedAt,
+    this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['key'] = Variable<String>(key);
+    map['remote_id'] = Variable<String>(remoteId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['value'] = Variable<String>(value);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   AppSettingsCompanion toCompanion(bool nullToAbsent) {
     return AppSettingsCompanion(
       key: Value(key),
+      remoteId: Value(remoteId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       value: Value(value),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -17652,8 +20109,16 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AppSetting(
       key: serializer.fromJson<String>(json['key']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
+      userId: serializer.fromJson<String?>(json['userId']),
       value: serializer.fromJson<String>(json['value']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -17661,22 +20126,65 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'key': serializer.toJson<String>(key),
+      'remoteId': serializer.toJson<String>(remoteId),
+      'userId': serializer.toJson<String?>(userId),
       'value': serializer.toJson<String>(value),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
-  AppSetting copyWith({String? key, String? value, DateTime? updatedAt}) =>
-      AppSetting(
-        key: key ?? this.key,
-        value: value ?? this.value,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  AppSetting copyWith({
+    String? key,
+    String? remoteId,
+    Value<String?> userId = const Value.absent(),
+    String? value,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
+  }) => AppSetting(
+    key: key ?? this.key,
+    remoteId: remoteId ?? this.remoteId,
+    userId: userId.present ? userId.value : this.userId,
+    value: value ?? this.value,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
+  );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
       key: data.key.present ? data.key.value : this.key,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      userId: data.userId.present ? data.userId.value : this.userId,
       value: data.value.present ? data.value.value : this.value,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -17684,66 +20192,149 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   String toString() {
     return (StringBuffer('AppSetting(')
           ..write('key: $key, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('value: $value, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(key, value, updatedAt);
+  int get hashCode => Object.hash(
+    key,
+    remoteId,
+    userId,
+    value,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AppSetting &&
           other.key == this.key &&
+          other.remoteId == this.remoteId &&
+          other.userId == this.userId &&
           other.value == this.value &&
-          other.updatedAt == this.updatedAt);
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<String> key;
+  final Value<String> remoteId;
+  final Value<String?> userId;
   final Value<String> value;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const AppSettingsCompanion({
     this.key = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     this.value = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     required String key,
+    this.remoteId = const Value.absent(),
+    this.userId = const Value.absent(),
     required String value,
-    required DateTime updatedAt,
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : key = Value(key),
-       value = Value(value),
-       updatedAt = Value(updatedAt);
+       value = Value(value);
   static Insertable<AppSetting> custom({
     Expression<String>? key,
+    Expression<String>? remoteId,
+    Expression<String>? userId,
     Expression<String>? value,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (key != null) 'key': key,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (userId != null) 'user_id': userId,
       if (value != null) 'value': value,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   AppSettingsCompanion copyWith({
     Value<String>? key,
+    Value<String>? remoteId,
+    Value<String?>? userId,
     Value<String>? value,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return AppSettingsCompanion(
       key: key ?? this.key,
+      remoteId: remoteId ?? this.remoteId,
+      userId: userId ?? this.userId,
       value: value ?? this.value,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -17754,11 +20345,35 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (key.present) {
       map['key'] = Variable<String>(key.value);
     }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
     if (value.present) {
       map['value'] = Variable<String>(value.value);
     }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -17770,8 +20385,16 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   String toString() {
     return (StringBuffer('AppSettingsCompanion(')
           ..write('key: $key, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('userId: $userId, ')
           ..write('value: $value, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -18613,9 +21236,10 @@ class $TrackerActionEventsTable extends TrackerActionEvents
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -18764,7 +21388,7 @@ class $TrackerActionEventsTable extends TrackerActionEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -18775,7 +21399,8 @@ class $TrackerActionEventsTable extends TrackerActionEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -18786,7 +21411,8 @@ class $TrackerActionEventsTable extends TrackerActionEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -18797,6 +21423,40 @@ class $TrackerActionEventsTable extends TrackerActionEvents
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -18820,6 +21480,9 @@ class $TrackerActionEventsTable extends TrackerActionEvents
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -18953,21 +21616,41 @@ class $TrackerActionEventsTable extends TrackerActionEvents
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -18986,7 +21669,7 @@ class $TrackerActionEventsTable extends TrackerActionEvents
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -19055,6 +21738,18 @@ class $TrackerActionEventsTable extends TrackerActionEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -19067,7 +21762,7 @@ class $TrackerActionEventsTable extends TrackerActionEvents
 class TrackerActionEvent extends DataClass
     implements Insertable<TrackerActionEvent> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String itemType;
   final String? itemId;
@@ -19085,9 +21780,12 @@ class TrackerActionEvent extends DataClass
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const TrackerActionEvent({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.itemType,
     this.itemId,
@@ -19105,14 +21803,15 @@ class TrackerActionEvent extends DataClass
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -19150,15 +21849,20 @@ class TrackerActionEvent extends DataClass
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   TrackerActionEventsCompanion toCompanion(bool nullToAbsent) {
     return TrackerActionEventsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -19196,6 +21900,13 @@ class TrackerActionEvent extends DataClass
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -19206,7 +21917,7 @@ class TrackerActionEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TrackerActionEvent(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       itemType: serializer.fromJson<String>(json['itemType']),
       itemId: serializer.fromJson<String?>(json['itemId']),
@@ -19224,6 +21935,9 @@ class TrackerActionEvent extends DataClass
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -19231,7 +21945,7 @@ class TrackerActionEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'itemType': serializer.toJson<String>(itemType),
       'itemId': serializer.toJson<String?>(itemId),
@@ -19249,12 +21963,15 @@ class TrackerActionEvent extends DataClass
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   TrackerActionEvent copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? itemType,
     Value<String?> itemId = const Value.absent(),
@@ -19272,9 +21989,12 @@ class TrackerActionEvent extends DataClass
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => TrackerActionEvent(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     itemType: itemType ?? this.itemType,
     itemId: itemId.present ? itemId.value : this.itemId,
@@ -19294,6 +22014,11 @@ class TrackerActionEvent extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   TrackerActionEvent copyWithCompanion(TrackerActionEventsCompanion data) {
     return TrackerActionEvent(
@@ -19334,6 +22059,13 @@ class TrackerActionEvent extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -19358,13 +22090,16 @@ class TrackerActionEvent extends DataClass
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     remoteId,
     userId,
@@ -19384,7 +22119,10 @@ class TrackerActionEvent extends DataClass
     createdAt,
     updatedAt,
     deletedAt,
-  );
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -19407,12 +22145,15 @@ class TrackerActionEvent extends DataClass
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> itemType;
   final Value<String?> itemId;
@@ -19430,6 +22171,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const TrackerActionEventsCompanion({
     this.id = const Value.absent(),
@@ -19451,6 +22195,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TrackerActionEventsCompanion.insert({
@@ -19470,17 +22217,18 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
     this.valueAfter = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        itemType = Value(itemType),
        actionType = Value(actionType),
        actionAt = Value(actionAt),
-       actionDate = Value(actionDate),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       actionDate = Value(actionDate);
   static Insertable<TrackerActionEvent> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -19501,6 +22249,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -19523,13 +22274,16 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   TrackerActionEventsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? itemType,
     Value<String?>? itemId,
@@ -19547,6 +22301,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return TrackerActionEventsCompanion(
@@ -19569,6 +22326,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -19633,6 +22393,15 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -19661,6 +22430,9 @@ class TrackerActionEventsCompanion extends UpdateCompanion<TrackerActionEvent> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19689,9 +22461,10 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -19886,7 +22659,7 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -19897,7 +22670,8 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -19908,7 +22682,8 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -19919,6 +22694,40 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -19946,6 +22755,9 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -20118,21 +22930,41 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -20154,7 +22986,7 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -20239,6 +23071,18 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -20251,7 +23095,7 @@ class $HomeRecommendationEventsTable extends HomeRecommendationEvents
 class HomeRecommendationEvent extends DataClass
     implements Insertable<HomeRecommendationEvent> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final DateTime shownAt;
   final DateTime shownDate;
@@ -20273,9 +23117,12 @@ class HomeRecommendationEvent extends DataClass
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const HomeRecommendationEvent({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.shownAt,
     required this.shownDate,
@@ -20297,14 +23144,15 @@ class HomeRecommendationEvent extends DataClass
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -20354,15 +23202,20 @@ class HomeRecommendationEvent extends DataClass
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   HomeRecommendationEventsCompanion toCompanion(bool nullToAbsent) {
     return HomeRecommendationEventsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -20412,6 +23265,13 @@ class HomeRecommendationEvent extends DataClass
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -20422,7 +23282,7 @@ class HomeRecommendationEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return HomeRecommendationEvent(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       shownAt: serializer.fromJson<DateTime>(json['shownAt']),
       shownDate: serializer.fromJson<DateTime>(json['shownDate']),
@@ -20452,6 +23312,9 @@ class HomeRecommendationEvent extends DataClass
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -20459,7 +23322,7 @@ class HomeRecommendationEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'shownAt': serializer.toJson<DateTime>(shownAt),
       'shownDate': serializer.toJson<DateTime>(shownDate),
@@ -20481,12 +23344,15 @@ class HomeRecommendationEvent extends DataClass
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   HomeRecommendationEvent copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     DateTime? shownAt,
     DateTime? shownDate,
@@ -20508,9 +23374,12 @@ class HomeRecommendationEvent extends DataClass
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => HomeRecommendationEvent(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     shownAt: shownAt ?? this.shownAt,
     shownDate: shownDate ?? this.shownDate,
@@ -20540,6 +23409,11 @@ class HomeRecommendationEvent extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   HomeRecommendationEvent copyWithCompanion(
     HomeRecommendationEventsCompanion data,
@@ -20592,6 +23466,13 @@ class HomeRecommendationEvent extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -20620,7 +23501,10 @@ class HomeRecommendationEvent extends DataClass
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -20650,6 +23534,9 @@ class HomeRecommendationEvent extends DataClass
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -20677,13 +23564,16 @@ class HomeRecommendationEvent extends DataClass
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class HomeRecommendationEventsCompanion
     extends UpdateCompanion<HomeRecommendationEvent> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<DateTime> shownAt;
   final Value<DateTime> shownDate;
@@ -20705,6 +23595,9 @@ class HomeRecommendationEventsCompanion
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const HomeRecommendationEventsCompanion({
     this.id = const Value.absent(),
@@ -20730,6 +23623,9 @@ class HomeRecommendationEventsCompanion
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HomeRecommendationEventsCompanion.insert({
@@ -20753,17 +23649,18 @@ class HomeRecommendationEventsCompanion
     this.sourceVersion = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        shownAt = Value(shownAt),
        shownDate = Value(shownDate),
        recommendationType = Value(recommendationType),
-       reasonCode = Value(reasonCode),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       reasonCode = Value(reasonCode);
   static Insertable<HomeRecommendationEvent> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -20788,6 +23685,9 @@ class HomeRecommendationEventsCompanion
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -20816,13 +23716,16 @@ class HomeRecommendationEventsCompanion
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   HomeRecommendationEventsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<DateTime>? shownAt,
     Value<DateTime>? shownDate,
@@ -20844,6 +23747,9 @@ class HomeRecommendationEventsCompanion
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return HomeRecommendationEventsCompanion(
@@ -20871,6 +23777,9 @@ class HomeRecommendationEventsCompanion
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -20951,6 +23860,15 @@ class HomeRecommendationEventsCompanion
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -20983,6 +23901,9 @@ class HomeRecommendationEventsCompanion
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -21011,9 +23932,10 @@ class $HabitInsightCacheTable extends HabitInsightCache
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -21197,7 +24119,7 @@ class $HabitInsightCacheTable extends HabitInsightCache
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -21208,7 +24130,8 @@ class $HabitInsightCacheTable extends HabitInsightCache
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -21219,7 +24142,8 @@ class $HabitInsightCacheTable extends HabitInsightCache
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -21230,6 +24154,40 @@ class $HabitInsightCacheTable extends HabitInsightCache
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -21256,6 +24214,9 @@ class $HabitInsightCacheTable extends HabitInsightCache
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -21414,21 +24375,41 @@ class $HabitInsightCacheTable extends HabitInsightCache
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -21447,7 +24428,7 @@ class $HabitInsightCacheTable extends HabitInsightCache
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -21528,6 +24509,18 @@ class $HabitInsightCacheTable extends HabitInsightCache
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -21540,7 +24533,7 @@ class $HabitInsightCacheTable extends HabitInsightCache
 class HabitInsightCacheData extends DataClass
     implements Insertable<HabitInsightCacheData> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String insightType;
   final String? targetType;
@@ -21561,9 +24554,12 @@ class HabitInsightCacheData extends DataClass
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const HabitInsightCacheData({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     required this.insightType,
     this.targetType,
@@ -21584,14 +24580,15 @@ class HabitInsightCacheData extends DataClass
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -21640,15 +24637,20 @@ class HabitInsightCacheData extends DataClass
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   HabitInsightCacheCompanion toCompanion(bool nullToAbsent) {
     return HabitInsightCacheCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -21697,6 +24699,13 @@ class HabitInsightCacheData extends DataClass
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -21707,7 +24716,7 @@ class HabitInsightCacheData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return HabitInsightCacheData(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       insightType: serializer.fromJson<String>(json['insightType']),
       targetType: serializer.fromJson<String?>(json['targetType']),
@@ -21732,6 +24741,9 @@ class HabitInsightCacheData extends DataClass
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -21739,7 +24751,7 @@ class HabitInsightCacheData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'insightType': serializer.toJson<String>(insightType),
       'targetType': serializer.toJson<String?>(targetType),
@@ -21760,12 +24772,15 @@ class HabitInsightCacheData extends DataClass
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   HabitInsightCacheData copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     String? insightType,
     Value<String?> targetType = const Value.absent(),
@@ -21786,9 +24801,12 @@ class HabitInsightCacheData extends DataClass
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => HabitInsightCacheData(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     insightType: insightType ?? this.insightType,
     targetType: targetType.present ? targetType.value : this.targetType,
@@ -21815,6 +24833,11 @@ class HabitInsightCacheData extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   HabitInsightCacheData copyWithCompanion(HabitInsightCacheCompanion data) {
     return HabitInsightCacheData(
@@ -21862,6 +24885,13 @@ class HabitInsightCacheData extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -21889,7 +24919,10 @@ class HabitInsightCacheData extends DataClass
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -21918,6 +24951,9 @@ class HabitInsightCacheData extends DataClass
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -21944,13 +24980,16 @@ class HabitInsightCacheData extends DataClass
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class HabitInsightCacheCompanion
     extends UpdateCompanion<HabitInsightCacheData> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String> insightType;
   final Value<String?> targetType;
@@ -21971,6 +25010,9 @@ class HabitInsightCacheCompanion
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const HabitInsightCacheCompanion({
     this.id = const Value.absent(),
@@ -21995,6 +25037,9 @@ class HabitInsightCacheCompanion
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   HabitInsightCacheCompanion.insert({
@@ -22017,16 +25062,17 @@ class HabitInsightCacheCompanion
     this.metadataJson = const Value.absent(),
     this.expiresAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        insightType = Value(insightType),
        calculatedForDate = Value(calculatedForDate),
-       window = Value(window),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       window = Value(window);
   static Insertable<HabitInsightCacheData> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -22050,6 +25096,9 @@ class HabitInsightCacheCompanion
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -22076,13 +25125,16 @@ class HabitInsightCacheCompanion
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   HabitInsightCacheCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String>? insightType,
     Value<String?>? targetType,
@@ -22103,6 +25155,9 @@ class HabitInsightCacheCompanion
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return HabitInsightCacheCompanion(
@@ -22128,6 +25183,9 @@ class HabitInsightCacheCompanion
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -22203,6 +25261,15 @@ class HabitInsightCacheCompanion
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -22234,6 +25301,9 @@ class HabitInsightCacheCompanion
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -22262,9 +25332,10 @@ class $SmartReminderEventsTable extends SmartReminderEvents
   late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
     'remote_id',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
@@ -22475,7 +25546,7 @@ class $SmartReminderEventsTable extends SmartReminderEvents
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.localOnly.value),
+    clientDefault: () => SyncStatus.pending.value,
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -22486,7 +25557,8 @@ class $SmartReminderEventsTable extends SmartReminderEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -22497,7 +25569,8 @@ class $SmartReminderEventsTable extends SmartReminderEvents
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
   );
   static const VerificationMeta _deletedAtMeta = const VerificationMeta(
     'deletedAt',
@@ -22508,6 +25581,40 @@ class $SmartReminderEventsTable extends SmartReminderEvents
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceDeviceIdMeta = const VerificationMeta(
+    'sourceDeviceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDeviceId = GeneratedColumn<String>(
+    'source_device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -22536,6 +25643,9 @@ class $SmartReminderEventsTable extends SmartReminderEvents
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -22721,21 +25831,41 @@ class $SmartReminderEventsTable extends SmartReminderEvents
         _createdAtMeta,
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
     }
     if (data.containsKey('deleted_at')) {
       context.handle(
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_device_id')) {
+      context.handle(
+        _sourceDeviceIdMeta,
+        sourceDeviceId.isAcceptableOrUnknown(
+          data['source_device_id']!,
+          _sourceDeviceIdMeta,
+        ),
       );
     }
     return context;
@@ -22754,7 +25884,7 @@ class $SmartReminderEventsTable extends SmartReminderEvents
       remoteId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}remote_id'],
-      ),
+      )!,
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
@@ -22843,6 +25973,18 @@ class $SmartReminderEventsTable extends SmartReminderEvents
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      sourceDeviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_device_id'],
+      ),
     );
   }
 
@@ -22855,7 +25997,7 @@ class $SmartReminderEventsTable extends SmartReminderEvents
 class SmartReminderEvent extends DataClass
     implements Insertable<SmartReminderEvent> {
   final String id;
-  final String? remoteId;
+  final String remoteId;
   final String? userId;
   final String? reminderRuleId;
   final String targetType;
@@ -22878,9 +26020,12 @@ class SmartReminderEvent extends DataClass
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final int version;
+  final DateTime? lastSyncedAt;
+  final String? sourceDeviceId;
   const SmartReminderEvent({
     required this.id,
-    this.remoteId,
+    required this.remoteId,
     this.userId,
     this.reminderRuleId,
     required this.targetType,
@@ -22903,14 +26048,15 @@ class SmartReminderEvent extends DataClass
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    required this.version,
+    this.lastSyncedAt,
+    this.sourceDeviceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    if (!nullToAbsent || remoteId != null) {
-      map['remote_id'] = Variable<String>(remoteId);
-    }
+    map['remote_id'] = Variable<String>(remoteId);
     if (!nullToAbsent || userId != null) {
       map['user_id'] = Variable<String>(userId);
     }
@@ -22965,15 +26111,20 @@ class SmartReminderEvent extends DataClass
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    if (!nullToAbsent || sourceDeviceId != null) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId);
+    }
     return map;
   }
 
   SmartReminderEventsCompanion toCompanion(bool nullToAbsent) {
     return SmartReminderEventsCompanion(
       id: Value(id),
-      remoteId: remoteId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(remoteId),
+      remoteId: Value(remoteId),
       userId: userId == null && nullToAbsent
           ? const Value.absent()
           : Value(userId),
@@ -23028,6 +26179,13 @@ class SmartReminderEvent extends DataClass
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(deletedAt),
+      version: Value(version),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      sourceDeviceId: sourceDeviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceDeviceId),
     );
   }
 
@@ -23038,7 +26196,7 @@ class SmartReminderEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SmartReminderEvent(
       id: serializer.fromJson<String>(json['id']),
-      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
       userId: serializer.fromJson<String?>(json['userId']),
       reminderRuleId: serializer.fromJson<String?>(json['reminderRuleId']),
       targetType: serializer.fromJson<String>(json['targetType']),
@@ -23067,6 +26225,9 @@ class SmartReminderEvent extends DataClass
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      version: serializer.fromJson<int>(json['version']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      sourceDeviceId: serializer.fromJson<String?>(json['sourceDeviceId']),
     );
   }
   @override
@@ -23074,7 +26235,7 @@ class SmartReminderEvent extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'remoteId': serializer.toJson<String?>(remoteId),
+      'remoteId': serializer.toJson<String>(remoteId),
       'userId': serializer.toJson<String?>(userId),
       'reminderRuleId': serializer.toJson<String?>(reminderRuleId),
       'targetType': serializer.toJson<String>(targetType),
@@ -23097,12 +26258,15 @@ class SmartReminderEvent extends DataClass
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'version': serializer.toJson<int>(version),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'sourceDeviceId': serializer.toJson<String?>(sourceDeviceId),
     };
   }
 
   SmartReminderEvent copyWith({
     String? id,
-    Value<String?> remoteId = const Value.absent(),
+    String? remoteId,
     Value<String?> userId = const Value.absent(),
     Value<String?> reminderRuleId = const Value.absent(),
     String? targetType,
@@ -23125,9 +26289,12 @@ class SmartReminderEvent extends DataClass
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    int? version,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<String?> sourceDeviceId = const Value.absent(),
   }) => SmartReminderEvent(
     id: id ?? this.id,
-    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    remoteId: remoteId ?? this.remoteId,
     userId: userId.present ? userId.value : this.userId,
     reminderRuleId: reminderRuleId.present
         ? reminderRuleId.value
@@ -23162,6 +26329,11 @@ class SmartReminderEvent extends DataClass
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    version: version ?? this.version,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    sourceDeviceId: sourceDeviceId.present
+        ? sourceDeviceId.value
+        : this.sourceDeviceId,
   );
   SmartReminderEvent copyWithCompanion(SmartReminderEventsCompanion data) {
     return SmartReminderEvent(
@@ -23217,6 +26389,13 @@ class SmartReminderEvent extends DataClass
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      version: data.version.present ? data.version.value : this.version,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      sourceDeviceId: data.sourceDeviceId.present
+          ? data.sourceDeviceId.value
+          : this.sourceDeviceId,
     );
   }
 
@@ -23246,7 +26425,10 @@ class SmartReminderEvent extends DataClass
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId')
           ..write(')'))
         .toString();
   }
@@ -23277,6 +26459,9 @@ class SmartReminderEvent extends DataClass
     createdAt,
     updatedAt,
     deletedAt,
+    version,
+    lastSyncedAt,
+    sourceDeviceId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -23305,12 +26490,15 @@ class SmartReminderEvent extends DataClass
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.deletedAt == this.deletedAt &&
+          other.version == this.version &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.sourceDeviceId == this.sourceDeviceId);
 }
 
 class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
   final Value<String> id;
-  final Value<String?> remoteId;
+  final Value<String> remoteId;
   final Value<String?> userId;
   final Value<String?> reminderRuleId;
   final Value<String> targetType;
@@ -23333,6 +26521,9 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<int> version;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<String?> sourceDeviceId;
   final Value<int> rowid;
   const SmartReminderEventsCompanion({
     this.id = const Value.absent(),
@@ -23359,6 +26550,9 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SmartReminderEventsCompanion.insert({
@@ -23383,16 +26577,17 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
     this.sourceVersion = const Value.absent(),
     this.metadataJson = const Value.absent(),
     this.syncStatus = const Value.absent(),
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.sourceDeviceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        targetType = Value(targetType),
        reminderType = Value(reminderType),
-       scheduledFor = Value(scheduledFor),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       scheduledFor = Value(scheduledFor);
   static Insertable<SmartReminderEvent> custom({
     Expression<String>? id,
     Expression<String>? remoteId,
@@ -23418,6 +26613,9 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<int>? version,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<String>? sourceDeviceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -23446,13 +26644,16 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (version != null) 'version': version,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (sourceDeviceId != null) 'source_device_id': sourceDeviceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   SmartReminderEventsCompanion copyWith({
     Value<String>? id,
-    Value<String?>? remoteId,
+    Value<String>? remoteId,
     Value<String?>? userId,
     Value<String?>? reminderRuleId,
     Value<String>? targetType,
@@ -23475,6 +26676,9 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<int>? version,
+    Value<DateTime?>? lastSyncedAt,
+    Value<String?>? sourceDeviceId,
     Value<int>? rowid,
   }) {
     return SmartReminderEventsCompanion(
@@ -23503,6 +26707,9 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      version: version ?? this.version,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -23584,6 +26791,15 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (sourceDeviceId.present) {
+      map['source_device_id'] = Variable<String>(sourceDeviceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -23617,6 +26833,1021 @@ class SmartReminderEventsCompanion extends UpdateCompanion<SmartReminderEvent> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('version: $version, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('sourceDeviceId: $sourceDeviceId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncOutboxTable extends SyncOutbox
+    with TableInfo<$SyncOutboxTable, SyncOutboxData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncOutboxTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _recordTableNameMeta = const VerificationMeta(
+    'recordTableName',
+  );
+  @override
+  late final GeneratedColumn<String> recordTableName = GeneratedColumn<String>(
+    'table_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordRemoteIdMeta = const VerificationMeta(
+    'recordRemoteId',
+  );
+  @override
+  late final GeneratedColumn<String> recordRemoteId = GeneratedColumn<String>(
+    'record_remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operationTypeMeta = const VerificationMeta(
+    'operationType',
+  );
+  @override
+  late final GeneratedColumn<String> operationType = GeneratedColumn<String>(
+    'operation_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
+    'baseVersion',
+  );
+  @override
+  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
+    'base_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _attemptCountMeta = const VerificationMeta(
+    'attemptCount',
+  );
+  @override
+  late final GeneratedColumn<int> attemptCount = GeneratedColumn<int>(
+    'attempt_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastAttemptAtMeta = const VerificationMeta(
+    'lastAttemptAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastAttemptAt =
+      GeneratedColumn<DateTime>(
+        'last_attempt_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(SyncStatus.pending.value),
+  );
+  static const VerificationMeta _errorMessageMeta = const VerificationMeta(
+    'errorMessage',
+  );
+  @override
+  late final GeneratedColumn<String> errorMessage = GeneratedColumn<String>(
+    'error_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    operationId,
+    recordTableName,
+    recordRemoteId,
+    operationType,
+    payloadJson,
+    baseVersion,
+    createdAt,
+    attemptCount,
+    lastAttemptAt,
+    status,
+    errorMessage,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_outbox';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncOutboxData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('table_name')) {
+      context.handle(
+        _recordTableNameMeta,
+        recordTableName.isAcceptableOrUnknown(
+          data['table_name']!,
+          _recordTableNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordTableNameMeta);
+    }
+    if (data.containsKey('record_remote_id')) {
+      context.handle(
+        _recordRemoteIdMeta,
+        recordRemoteId.isAcceptableOrUnknown(
+          data['record_remote_id']!,
+          _recordRemoteIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordRemoteIdMeta);
+    }
+    if (data.containsKey('operation_type')) {
+      context.handle(
+        _operationTypeMeta,
+        operationType.isAcceptableOrUnknown(
+          data['operation_type']!,
+          _operationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationTypeMeta);
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadJsonMeta);
+    }
+    if (data.containsKey('base_version')) {
+      context.handle(
+        _baseVersionMeta,
+        baseVersion.isAcceptableOrUnknown(
+          data['base_version']!,
+          _baseVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('attempt_count')) {
+      context.handle(
+        _attemptCountMeta,
+        attemptCount.isAcceptableOrUnknown(
+          data['attempt_count']!,
+          _attemptCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_attempt_at')) {
+      context.handle(
+        _lastAttemptAtMeta,
+        lastAttemptAt.isAcceptableOrUnknown(
+          data['last_attempt_at']!,
+          _lastAttemptAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('error_message')) {
+      context.handle(
+        _errorMessageMeta,
+        errorMessage.isAcceptableOrUnknown(
+          data['error_message']!,
+          _errorMessageMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {operationId},
+  ];
+  @override
+  SyncOutboxData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncOutboxData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      )!,
+      recordTableName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}table_name'],
+      )!,
+      recordRemoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_remote_id'],
+      )!,
+      operationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_type'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      )!,
+      baseVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_version'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      attemptCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt_count'],
+      )!,
+      lastAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_attempt_at'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      errorMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_message'],
+      ),
+    );
+  }
+
+  @override
+  $SyncOutboxTable createAlias(String alias) {
+    return $SyncOutboxTable(attachedDatabase, alias);
+  }
+}
+
+class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
+  final String id;
+  final String operationId;
+  final String recordTableName;
+  final String recordRemoteId;
+  final String operationType;
+  final String payloadJson;
+  final int? baseVersion;
+  final DateTime createdAt;
+  final int attemptCount;
+  final DateTime? lastAttemptAt;
+  final String status;
+  final String? errorMessage;
+  const SyncOutboxData({
+    required this.id,
+    required this.operationId,
+    required this.recordTableName,
+    required this.recordRemoteId,
+    required this.operationType,
+    required this.payloadJson,
+    this.baseVersion,
+    required this.createdAt,
+    required this.attemptCount,
+    this.lastAttemptAt,
+    required this.status,
+    this.errorMessage,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['operation_id'] = Variable<String>(operationId);
+    map['table_name'] = Variable<String>(recordTableName);
+    map['record_remote_id'] = Variable<String>(recordRemoteId);
+    map['operation_type'] = Variable<String>(operationType);
+    map['payload_json'] = Variable<String>(payloadJson);
+    if (!nullToAbsent || baseVersion != null) {
+      map['base_version'] = Variable<int>(baseVersion);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['attempt_count'] = Variable<int>(attemptCount);
+    if (!nullToAbsent || lastAttemptAt != null) {
+      map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || errorMessage != null) {
+      map['error_message'] = Variable<String>(errorMessage);
+    }
+    return map;
+  }
+
+  SyncOutboxCompanion toCompanion(bool nullToAbsent) {
+    return SyncOutboxCompanion(
+      id: Value(id),
+      operationId: Value(operationId),
+      recordTableName: Value(recordTableName),
+      recordRemoteId: Value(recordRemoteId),
+      operationType: Value(operationType),
+      payloadJson: Value(payloadJson),
+      baseVersion: baseVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseVersion),
+      createdAt: Value(createdAt),
+      attemptCount: Value(attemptCount),
+      lastAttemptAt: lastAttemptAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastAttemptAt),
+      status: Value(status),
+      errorMessage: errorMessage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorMessage),
+    );
+  }
+
+  factory SyncOutboxData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncOutboxData(
+      id: serializer.fromJson<String>(json['id']),
+      operationId: serializer.fromJson<String>(json['operationId']),
+      recordTableName: serializer.fromJson<String>(json['recordTableName']),
+      recordRemoteId: serializer.fromJson<String>(json['recordRemoteId']),
+      operationType: serializer.fromJson<String>(json['operationType']),
+      payloadJson: serializer.fromJson<String>(json['payloadJson']),
+      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      attemptCount: serializer.fromJson<int>(json['attemptCount']),
+      lastAttemptAt: serializer.fromJson<DateTime?>(json['lastAttemptAt']),
+      status: serializer.fromJson<String>(json['status']),
+      errorMessage: serializer.fromJson<String?>(json['errorMessage']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'operationId': serializer.toJson<String>(operationId),
+      'recordTableName': serializer.toJson<String>(recordTableName),
+      'recordRemoteId': serializer.toJson<String>(recordRemoteId),
+      'operationType': serializer.toJson<String>(operationType),
+      'payloadJson': serializer.toJson<String>(payloadJson),
+      'baseVersion': serializer.toJson<int?>(baseVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'attemptCount': serializer.toJson<int>(attemptCount),
+      'lastAttemptAt': serializer.toJson<DateTime?>(lastAttemptAt),
+      'status': serializer.toJson<String>(status),
+      'errorMessage': serializer.toJson<String?>(errorMessage),
+    };
+  }
+
+  SyncOutboxData copyWith({
+    String? id,
+    String? operationId,
+    String? recordTableName,
+    String? recordRemoteId,
+    String? operationType,
+    String? payloadJson,
+    Value<int?> baseVersion = const Value.absent(),
+    DateTime? createdAt,
+    int? attemptCount,
+    Value<DateTime?> lastAttemptAt = const Value.absent(),
+    String? status,
+    Value<String?> errorMessage = const Value.absent(),
+  }) => SyncOutboxData(
+    id: id ?? this.id,
+    operationId: operationId ?? this.operationId,
+    recordTableName: recordTableName ?? this.recordTableName,
+    recordRemoteId: recordRemoteId ?? this.recordRemoteId,
+    operationType: operationType ?? this.operationType,
+    payloadJson: payloadJson ?? this.payloadJson,
+    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
+    createdAt: createdAt ?? this.createdAt,
+    attemptCount: attemptCount ?? this.attemptCount,
+    lastAttemptAt: lastAttemptAt.present
+        ? lastAttemptAt.value
+        : this.lastAttemptAt,
+    status: status ?? this.status,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+  );
+  SyncOutboxData copyWithCompanion(SyncOutboxCompanion data) {
+    return SyncOutboxData(
+      id: data.id.present ? data.id.value : this.id,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      recordTableName: data.recordTableName.present
+          ? data.recordTableName.value
+          : this.recordTableName,
+      recordRemoteId: data.recordRemoteId.present
+          ? data.recordRemoteId.value
+          : this.recordRemoteId,
+      operationType: data.operationType.present
+          ? data.operationType.value
+          : this.operationType,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      baseVersion: data.baseVersion.present
+          ? data.baseVersion.value
+          : this.baseVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      attemptCount: data.attemptCount.present
+          ? data.attemptCount.value
+          : this.attemptCount,
+      lastAttemptAt: data.lastAttemptAt.present
+          ? data.lastAttemptAt.value
+          : this.lastAttemptAt,
+      status: data.status.present ? data.status.value : this.status,
+      errorMessage: data.errorMessage.present
+          ? data.errorMessage.value
+          : this.errorMessage,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOutboxData(')
+          ..write('id: $id, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordTableName: $recordTableName, ')
+          ..write('recordRemoteId: $recordRemoteId, ')
+          ..write('operationType: $operationType, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('attemptCount: $attemptCount, ')
+          ..write('lastAttemptAt: $lastAttemptAt, ')
+          ..write('status: $status, ')
+          ..write('errorMessage: $errorMessage')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    operationId,
+    recordTableName,
+    recordRemoteId,
+    operationType,
+    payloadJson,
+    baseVersion,
+    createdAt,
+    attemptCount,
+    lastAttemptAt,
+    status,
+    errorMessage,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncOutboxData &&
+          other.id == this.id &&
+          other.operationId == this.operationId &&
+          other.recordTableName == this.recordTableName &&
+          other.recordRemoteId == this.recordRemoteId &&
+          other.operationType == this.operationType &&
+          other.payloadJson == this.payloadJson &&
+          other.baseVersion == this.baseVersion &&
+          other.createdAt == this.createdAt &&
+          other.attemptCount == this.attemptCount &&
+          other.lastAttemptAt == this.lastAttemptAt &&
+          other.status == this.status &&
+          other.errorMessage == this.errorMessage);
+}
+
+class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
+  final Value<String> id;
+  final Value<String> operationId;
+  final Value<String> recordTableName;
+  final Value<String> recordRemoteId;
+  final Value<String> operationType;
+  final Value<String> payloadJson;
+  final Value<int?> baseVersion;
+  final Value<DateTime> createdAt;
+  final Value<int> attemptCount;
+  final Value<DateTime?> lastAttemptAt;
+  final Value<String> status;
+  final Value<String?> errorMessage;
+  final Value<int> rowid;
+  const SyncOutboxCompanion({
+    this.id = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.recordTableName = const Value.absent(),
+    this.recordRemoteId = const Value.absent(),
+    this.operationType = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.attemptCount = const Value.absent(),
+    this.lastAttemptAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncOutboxCompanion.insert({
+    this.id = const Value.absent(),
+    this.operationId = const Value.absent(),
+    required String recordTableName,
+    required String recordRemoteId,
+    required String operationType,
+    required String payloadJson,
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.attemptCount = const Value.absent(),
+    this.lastAttemptAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.errorMessage = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : recordTableName = Value(recordTableName),
+       recordRemoteId = Value(recordRemoteId),
+       operationType = Value(operationType),
+       payloadJson = Value(payloadJson);
+  static Insertable<SyncOutboxData> custom({
+    Expression<String>? id,
+    Expression<String>? operationId,
+    Expression<String>? recordTableName,
+    Expression<String>? recordRemoteId,
+    Expression<String>? operationType,
+    Expression<String>? payloadJson,
+    Expression<int>? baseVersion,
+    Expression<DateTime>? createdAt,
+    Expression<int>? attemptCount,
+    Expression<DateTime>? lastAttemptAt,
+    Expression<String>? status,
+    Expression<String>? errorMessage,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (operationId != null) 'operation_id': operationId,
+      if (recordTableName != null) 'table_name': recordTableName,
+      if (recordRemoteId != null) 'record_remote_id': recordRemoteId,
+      if (operationType != null) 'operation_type': operationType,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (baseVersion != null) 'base_version': baseVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (attemptCount != null) 'attempt_count': attemptCount,
+      if (lastAttemptAt != null) 'last_attempt_at': lastAttemptAt,
+      if (status != null) 'status': status,
+      if (errorMessage != null) 'error_message': errorMessage,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncOutboxCompanion copyWith({
+    Value<String>? id,
+    Value<String>? operationId,
+    Value<String>? recordTableName,
+    Value<String>? recordRemoteId,
+    Value<String>? operationType,
+    Value<String>? payloadJson,
+    Value<int?>? baseVersion,
+    Value<DateTime>? createdAt,
+    Value<int>? attemptCount,
+    Value<DateTime?>? lastAttemptAt,
+    Value<String>? status,
+    Value<String?>? errorMessage,
+    Value<int>? rowid,
+  }) {
+    return SyncOutboxCompanion(
+      id: id ?? this.id,
+      operationId: operationId ?? this.operationId,
+      recordTableName: recordTableName ?? this.recordTableName,
+      recordRemoteId: recordRemoteId ?? this.recordRemoteId,
+      operationType: operationType ?? this.operationType,
+      payloadJson: payloadJson ?? this.payloadJson,
+      baseVersion: baseVersion ?? this.baseVersion,
+      createdAt: createdAt ?? this.createdAt,
+      attemptCount: attemptCount ?? this.attemptCount,
+      lastAttemptAt: lastAttemptAt ?? this.lastAttemptAt,
+      status: status ?? this.status,
+      errorMessage: errorMessage ?? this.errorMessage,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (recordTableName.present) {
+      map['table_name'] = Variable<String>(recordTableName.value);
+    }
+    if (recordRemoteId.present) {
+      map['record_remote_id'] = Variable<String>(recordRemoteId.value);
+    }
+    if (operationType.present) {
+      map['operation_type'] = Variable<String>(operationType.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (baseVersion.present) {
+      map['base_version'] = Variable<int>(baseVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (attemptCount.present) {
+      map['attempt_count'] = Variable<int>(attemptCount.value);
+    }
+    if (lastAttemptAt.present) {
+      map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (errorMessage.present) {
+      map['error_message'] = Variable<String>(errorMessage.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOutboxCompanion(')
+          ..write('id: $id, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordTableName: $recordTableName, ')
+          ..write('recordRemoteId: $recordRemoteId, ')
+          ..write('operationType: $operationType, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('attemptCount: $attemptCount, ')
+          ..write('lastAttemptAt: $lastAttemptAt, ')
+          ..write('status: $status, ')
+          ..write('errorMessage: $errorMessage, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncMetadataTable extends SyncMetadata
+    with TableInfo<$SyncMetadataTable, SyncMetadataData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncMetadataTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_metadata';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncMetadataData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SyncMetadataData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncMetadataData(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncMetadataTable createAlias(String alias) {
+    return $SyncMetadataTable(attachedDatabase, alias);
+  }
+}
+
+class SyncMetadataData extends DataClass
+    implements Insertable<SyncMetadataData> {
+  final String key;
+  final String? value;
+  final DateTime updatedAt;
+  const SyncMetadataData({
+    required this.key,
+    this.value,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SyncMetadataCompanion toCompanion(bool nullToAbsent) {
+    return SyncMetadataCompanion(
+      key: Value(key),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SyncMetadataData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncMetadataData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String?>(json['value']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String?>(value),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SyncMetadataData copyWith({
+    String? key,
+    Value<String?> value = const Value.absent(),
+    DateTime? updatedAt,
+  }) => SyncMetadataData(
+    key: key ?? this.key,
+    value: value.present ? value.value : this.value,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SyncMetadataData copyWithCompanion(SyncMetadataCompanion data) {
+    return SyncMetadataData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncMetadataData(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncMetadataData &&
+          other.key == this.key &&
+          other.value == this.value &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
+  final Value<String> key;
+  final Value<String?> value;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SyncMetadataCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncMetadataCompanion.insert({
+    required String key,
+    this.value = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key);
+  static Insertable<SyncMetadataData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncMetadataCompanion copyWith({
+    Value<String>? key,
+    Value<String?>? value,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncMetadataCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncMetadataCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -23656,6 +27887,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $HabitInsightCacheTable(this);
   late final $SmartReminderEventsTable smartReminderEvents =
       $SmartReminderEventsTable(this);
+  late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
+  late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -23682,6 +27915,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     homeRecommendationEvents,
     habitInsightCache,
     smartReminderEvents,
+    syncOutbox,
+    syncMetadata,
   ];
 }
 
@@ -24044,7 +28279,7 @@ typedef $$PrayerDefinitionsTableProcessedTableManager =
 typedef $$PrayerLogsTableCreateCompanionBuilder =
     PrayerLogsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required DateTime prayerDate,
       required String prayerName,
@@ -24064,16 +28299,19 @@ typedef $$PrayerLogsTableCreateCompanionBuilder =
       Value<DateTime?> loggedAt,
       Value<DateTime?> completedAt,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<bool> isArchived,
       Value<int> rowid,
     });
 typedef $$PrayerLogsTableUpdateCompanionBuilder =
     PrayerLogsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<DateTime> prayerDate,
       Value<String> prayerName,
@@ -24096,6 +28334,9 @@ typedef $$PrayerLogsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<bool> isArchived,
       Value<int> rowid,
     });
@@ -24226,6 +28467,21 @@ class $$PrayerLogsTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24364,6 +28620,21 @@ class $$PrayerLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
     builder: (column) => ColumnOrderings(column),
@@ -24477,6 +28748,19 @@ class $$PrayerLogsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
     builder: (column) => column,
@@ -24515,7 +28799,7 @@ class $$PrayerLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<DateTime> prayerDate = const Value.absent(),
                 Value<String> prayerName = const Value.absent(),
@@ -24538,6 +28822,9 @@ class $$PrayerLogsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PrayerLogsCompanion(
@@ -24565,13 +28852,16 @@ class $$PrayerLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 isArchived: isArchived,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required DateTime prayerDate,
                 required String prayerName,
@@ -24591,9 +28881,12 @@ class $$PrayerLogsTableTableManager
                 Value<DateTime?> loggedAt = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PrayerLogsCompanion.insert(
@@ -24621,6 +28914,9 @@ class $$PrayerLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 isArchived: isArchived,
                 rowid: rowid,
               ),
@@ -24649,7 +28945,7 @@ typedef $$PrayerLogsTableProcessedTableManager =
 typedef $$TrackerCategoriesTableCreateCompanionBuilder =
     TrackerCategoriesCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String section,
       required String name,
@@ -24660,15 +28956,18 @@ typedef $$TrackerCategoriesTableCreateCompanionBuilder =
       Value<bool> isDefault,
       Value<bool> isArchived,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$TrackerCategoriesTableUpdateCompanionBuilder =
     TrackerCategoriesCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> section,
       Value<String> name,
@@ -24682,6 +28981,9 @@ typedef $$TrackerCategoriesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -24804,6 +29106,21 @@ class $$TrackerCategoriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> trackerItemsRefs(
     Expression<bool> Function($$TrackerItemsTableFilterComposer f) f,
   ) {
@@ -24913,6 +29230,21 @@ class $$TrackerCategoriesTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TrackerCategoriesTableAnnotationComposer
@@ -24977,6 +29309,19 @@ class $$TrackerCategoriesTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   Expression<T> trackerItemsRefs<T extends Object>(
     Expression<T> Function($$TrackerItemsTableAnnotationComposer a) f,
   ) {
@@ -25037,7 +29382,7 @@ class $$TrackerCategoriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> section = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -25051,6 +29396,9 @@ class $$TrackerCategoriesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerCategoriesCompanion(
                 id: id,
@@ -25068,12 +29416,15 @@ class $$TrackerCategoriesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String section,
                 required String name,
@@ -25084,9 +29435,12 @@ class $$TrackerCategoriesTableTableManager
                 Value<bool> isDefault = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerCategoriesCompanion.insert(
                 id: id,
@@ -25104,6 +29458,9 @@ class $$TrackerCategoriesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -25165,7 +29522,7 @@ typedef $$TrackerCategoriesTableProcessedTableManager =
 typedef $$TrackerItemsTableCreateCompanionBuilder =
     TrackerItemsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String section,
       required String categoryId,
@@ -25184,15 +29541,18 @@ typedef $$TrackerItemsTableCreateCompanionBuilder =
       Value<String?> routineSlot,
       Value<String?> metadataJson,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$TrackerItemsTableUpdateCompanionBuilder =
     TrackerItemsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> section,
       Value<String> categoryId,
@@ -25214,6 +29574,9 @@ typedef $$TrackerItemsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -25444,6 +29807,21 @@ class $$TrackerItemsTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25690,6 +30068,21 @@ class $$TrackerItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrackerCategoriesTableOrderingComposer get categoryId {
     final $$TrackerCategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -25808,6 +30201,19 @@ class $$TrackerItemsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 
   $$TrackerCategoriesTableAnnotationComposer get categoryId {
     final $$TrackerCategoriesTableAnnotationComposer composer =
@@ -25969,7 +30375,7 @@ class $$TrackerItemsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> section = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
@@ -25991,6 +30397,9 @@ class $$TrackerItemsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerItemsCompanion(
                 id: id,
@@ -26016,12 +30425,15 @@ class $$TrackerItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String section,
                 required String categoryId,
@@ -26040,9 +30452,12 @@ class $$TrackerItemsTableTableManager
                 Value<String?> routineSlot = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerItemsCompanion.insert(
                 id: id,
@@ -26068,6 +30483,9 @@ class $$TrackerItemsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -26245,7 +30663,7 @@ typedef $$TrackerItemsTableProcessedTableManager =
 typedef $$DailyAmalLogsTableCreateCompanionBuilder =
     DailyAmalLogsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String trackerItemId,
       required DateTime logDate,
@@ -26273,15 +30691,18 @@ typedef $$DailyAmalLogsTableCreateCompanionBuilder =
       Value<bool> isCompleted,
       Value<String?> note,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$DailyAmalLogsTableUpdateCompanionBuilder =
     DailyAmalLogsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> trackerItemId,
       Value<DateTime> logDate,
@@ -26312,6 +30733,9 @@ typedef $$DailyAmalLogsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -26510,6 +30934,21 @@ class $$DailyAmalLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TrackerItemsTableFilterComposer get trackerItemId {
     final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -26698,6 +31137,21 @@ class $$DailyAmalLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrackerItemsTableOrderingComposer get trackerItemId {
     final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -26868,6 +31322,19 @@ class $$DailyAmalLogsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$TrackerItemsTableAnnotationComposer get trackerItemId {
     final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -26921,7 +31388,7 @@ class $$DailyAmalLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> trackerItemId = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
@@ -26953,6 +31420,9 @@ class $$DailyAmalLogsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyAmalLogsCompanion(
                 id: id,
@@ -26987,12 +31457,15 @@ class $$DailyAmalLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String trackerItemId,
                 required DateTime logDate,
@@ -27021,9 +31494,12 @@ class $$DailyAmalLogsTableTableManager
                 Value<bool> isCompleted = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyAmalLogsCompanion.insert(
                 id: id,
@@ -27058,6 +31534,9 @@ class $$DailyAmalLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -27130,7 +31609,7 @@ typedef $$DailyAmalLogsTableProcessedTableManager =
 typedef $$DhikrLogsTableCreateCompanionBuilder =
     DhikrLogsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String trackerItemId,
       required DateTime logDate,
@@ -27158,15 +31637,18 @@ typedef $$DhikrLogsTableCreateCompanionBuilder =
       Value<int> sessionCount,
       Value<String?> note,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$DhikrLogsTableUpdateCompanionBuilder =
     DhikrLogsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> trackerItemId,
       Value<DateTime> logDate,
@@ -27197,6 +31679,9 @@ typedef $$DhikrLogsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -27388,6 +31873,21 @@ class $$DhikrLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TrackerItemsTableFilterComposer get trackerItemId {
     final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -27576,6 +32076,21 @@ class $$DhikrLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrackerItemsTableOrderingComposer get trackerItemId {
     final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -27746,6 +32261,19 @@ class $$DhikrLogsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$TrackerItemsTableAnnotationComposer get trackerItemId {
     final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -27799,7 +32327,7 @@ class $$DhikrLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> trackerItemId = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
@@ -27831,6 +32359,9 @@ class $$DhikrLogsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DhikrLogsCompanion(
                 id: id,
@@ -27865,12 +32396,15 @@ class $$DhikrLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String trackerItemId,
                 required DateTime logDate,
@@ -27899,9 +32433,12 @@ class $$DhikrLogsTableTableManager
                 Value<int> sessionCount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DhikrLogsCompanion.insert(
                 id: id,
@@ -27936,6 +32473,9 @@ class $$DhikrLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -28008,7 +32548,7 @@ typedef $$DhikrLogsTableProcessedTableManager =
 typedef $$ReadingLogsTableCreateCompanionBuilder =
     ReadingLogsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String trackerItemId,
       required DateTime logDate,
@@ -28042,15 +32582,18 @@ typedef $$ReadingLogsTableCreateCompanionBuilder =
       Value<int?> durationMinutes,
       Value<String?> note,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$ReadingLogsTableUpdateCompanionBuilder =
     ReadingLogsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> trackerItemId,
       Value<DateTime> logDate,
@@ -28087,6 +32630,9 @@ typedef $$ReadingLogsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -28308,6 +32854,21 @@ class $$ReadingLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TrackerItemsTableFilterComposer get trackerItemId {
     final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -28526,6 +33087,21 @@ class $$ReadingLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrackerItemsTableOrderingComposer get trackerItemId {
     final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -28724,6 +33300,19 @@ class $$ReadingLogsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$TrackerItemsTableAnnotationComposer get trackerItemId {
     final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -28777,7 +33366,7 @@ class $$ReadingLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> trackerItemId = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
@@ -28815,6 +33404,9 @@ class $$ReadingLogsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingLogsCompanion(
                 id: id,
@@ -28855,12 +33447,15 @@ class $$ReadingLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String trackerItemId,
                 required DateTime logDate,
@@ -28895,9 +33490,12 @@ class $$ReadingLogsTableTableManager
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReadingLogsCompanion.insert(
                 id: id,
@@ -28938,6 +33536,9 @@ class $$ReadingLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -29010,7 +33611,7 @@ typedef $$ReadingLogsTableProcessedTableManager =
 typedef $$GunahLogsTableCreateCompanionBuilder =
     GunahLogsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String trackerItemId,
       required DateTime logDate,
@@ -29037,15 +33638,18 @@ typedef $$GunahLogsTableCreateCompanionBuilder =
       Value<String?> note,
       Value<bool> isPrivate,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$GunahLogsTableUpdateCompanionBuilder =
     GunahLogsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> trackerItemId,
       Value<DateTime> logDate,
@@ -29075,6 +33679,9 @@ typedef $$GunahLogsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -29261,6 +33868,21 @@ class $$GunahLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TrackerItemsTableFilterComposer get trackerItemId {
     final $$TrackerItemsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -29444,6 +34066,21 @@ class $$GunahLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrackerItemsTableOrderingComposer get trackerItemId {
     final $$TrackerItemsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -29605,6 +34242,19 @@ class $$GunahLogsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$TrackerItemsTableAnnotationComposer get trackerItemId {
     final $$TrackerItemsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -29658,7 +34308,7 @@ class $$GunahLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> trackerItemId = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
@@ -29689,6 +34339,9 @@ class $$GunahLogsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GunahLogsCompanion(
                 id: id,
@@ -29722,12 +34375,15 @@ class $$GunahLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String trackerItemId,
                 required DateTime logDate,
@@ -29755,9 +34411,12 @@ class $$GunahLogsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<bool> isPrivate = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GunahLogsCompanion.insert(
                 id: id,
@@ -29791,6 +34450,9 @@ class $$GunahLogsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -30828,21 +35490,24 @@ typedef $$DuaEntriesTableProcessedTableManager =
 typedef $$DuaUserStatesTableCreateCompanionBuilder =
     DuaUserStatesCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String duaId,
       Value<bool> isFavorite,
       Value<String?> personalNote,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$DuaUserStatesTableUpdateCompanionBuilder =
     DuaUserStatesCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> duaId,
       Value<bool> isFavorite,
@@ -30851,6 +35516,9 @@ typedef $$DuaUserStatesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -30936,6 +35604,21 @@ class $$DuaUserStatesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$DuaEntriesTableFilterComposer get duaId {
     final $$DuaEntriesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -31014,6 +35697,21 @@ class $$DuaUserStatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DuaEntriesTableOrderingComposer get duaId {
     final $$DuaEntriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -31080,6 +35778,19 @@ class $$DuaUserStatesTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$DuaEntriesTableAnnotationComposer get duaId {
     final $$DuaEntriesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -31133,7 +35844,7 @@ class $$DuaUserStatesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> duaId = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
@@ -31142,6 +35853,9 @@ class $$DuaUserStatesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DuaUserStatesCompanion(
                 id: id,
@@ -31154,20 +35868,26 @@ class $$DuaUserStatesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String duaId,
                 Value<bool> isFavorite = const Value.absent(),
                 Value<String?> personalNote = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DuaUserStatesCompanion.insert(
                 id: id,
@@ -31180,6 +35900,9 @@ class $$DuaUserStatesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -31252,7 +35975,7 @@ typedef $$DuaUserStatesTableProcessedTableManager =
 typedef $$ReminderRulesTableCreateCompanionBuilder =
     ReminderRulesCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String targetType,
       required String targetId,
@@ -31280,15 +36003,18 @@ typedef $$ReminderRulesTableCreateCompanionBuilder =
       Value<String> syncStatus,
       Value<String?> note,
       Value<String?> categoryId,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$ReminderRulesTableUpdateCompanionBuilder =
     ReminderRulesCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> targetType,
       Value<String> targetId,
@@ -31319,6 +36045,9 @@ typedef $$ReminderRulesTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -31527,6 +36256,21 @@ class $$ReminderRulesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> smartReminderEventsRefs(
     Expression<bool> Function($$SmartReminderEventsTableFilterComposer f) f,
   ) {
@@ -31721,6 +36465,21 @@ class $$ReminderRulesTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ReminderRulesTableAnnotationComposer
@@ -31860,6 +36619,19 @@ class $$ReminderRulesTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   Expression<T> smartReminderEventsRefs<T extends Object>(
     Expression<T> Function($$SmartReminderEventsTableAnnotationComposer a) f,
   ) {
@@ -31916,7 +36688,7 @@ class $$ReminderRulesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> targetType = const Value.absent(),
                 Value<String> targetId = const Value.absent(),
@@ -31947,6 +36719,9 @@ class $$ReminderRulesTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReminderRulesCompanion(
                 id: id,
@@ -31981,12 +36756,15 @@ class $$ReminderRulesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String targetType,
                 required String targetId,
@@ -32014,9 +36792,12 @@ class $$ReminderRulesTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String?> categoryId = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReminderRulesCompanion.insert(
                 id: id,
@@ -32051,6 +36832,9 @@ class $$ReminderRulesTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -32116,27 +36900,39 @@ typedef $$ReminderRulesTableProcessedTableManager =
 typedef $$ReminderCategoriesTableCreateCompanionBuilder =
     ReminderCategoriesCompanion Function({
       required String id,
+      Value<String> remoteId,
+      Value<String?> userId,
       required String name,
       Value<String?> iconKey,
       Value<String?> colorToken,
       Value<bool> isDefault,
       Value<int> sortOrder,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$ReminderCategoriesTableUpdateCompanionBuilder =
     ReminderCategoriesCompanion Function({
       Value<String> id,
+      Value<String> remoteId,
+      Value<String?> userId,
       Value<String> name,
       Value<String?> iconKey,
       Value<String?> colorToken,
       Value<bool> isDefault,
       Value<int> sortOrder,
+      Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -32151,6 +36947,16 @@ class $$ReminderCategoriesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -32179,6 +36985,11 @@ class $$ReminderCategoriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -32191,6 +37002,21 @@ class $$ReminderCategoriesTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -32206,6 +37032,16 @@ class $$ReminderCategoriesTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -32234,6 +37070,11 @@ class $$ReminderCategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -32246,6 +37087,21 @@ class $$ReminderCategoriesTableOrderingComposer
 
   ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -32261,6 +37117,12 @@ class $$ReminderCategoriesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -32279,6 +37141,11 @@ class $$ReminderCategoriesTableAnnotationComposer
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -32287,6 +37154,19 @@ class $$ReminderCategoriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$ReminderCategoriesTableTableManager
@@ -32330,49 +37210,73 @@ class $$ReminderCategoriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
                 Value<String?> colorToken = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReminderCategoriesCompanion(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 name: name,
                 iconKey: iconKey,
                 colorToken: colorToken,
                 isDefault: isDefault,
                 sortOrder: sortOrder,
+                syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 required String name,
                 Value<String?> iconKey = const Value.absent(),
                 Value<String?> colorToken = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReminderCategoriesCompanion.insert(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 name: name,
                 iconKey: iconKey,
                 colorToken: colorToken,
                 isDefault: isDefault,
                 sortOrder: sortOrder,
+                syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -32407,18 +37311,26 @@ typedef $$ReminderCategoriesTableProcessedTableManager =
 typedef $$KazaTrackersTableCreateCompanionBuilder =
     KazaTrackersCompanion Function({
       required String id,
+      Value<String> remoteId,
+      Value<String?> userId,
       required String prayerName,
       Value<int> pendingCount,
       Value<int> completedCount,
       Value<int?> dailyTarget,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$KazaTrackersTableUpdateCompanionBuilder =
     KazaTrackersCompanion Function({
       Value<String> id,
+      Value<String> remoteId,
+      Value<String?> userId,
       Value<String> prayerName,
       Value<int> pendingCount,
       Value<int> completedCount,
@@ -32426,6 +37338,10 @@ typedef $$KazaTrackersTableUpdateCompanionBuilder =
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -32440,6 +37356,16 @@ class $$KazaTrackersTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -32477,6 +37403,26 @@ class $$KazaTrackersTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$KazaTrackersTableOrderingComposer
@@ -32490,6 +37436,16 @@ class $$KazaTrackersTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -32527,6 +37483,26 @@ class $$KazaTrackersTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$KazaTrackersTableAnnotationComposer
@@ -32540,6 +37516,12 @@ class $$KazaTrackersTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get prayerName => $composableBuilder(
     column: $table.prayerName,
@@ -32571,6 +37553,22 @@ class $$KazaTrackersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$KazaTrackersTableTableManager
@@ -32605,6 +37603,8 @@ class $$KazaTrackersTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> prayerName = const Value.absent(),
                 Value<int> pendingCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
@@ -32612,9 +37612,15 @@ class $$KazaTrackersTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KazaTrackersCompanion(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 prayerName: prayerName,
                 pendingCount: pendingCount,
                 completedCount: completedCount,
@@ -32622,21 +37628,33 @@ class $$KazaTrackersTableTableManager
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 required String prayerName,
                 Value<int> pendingCount = const Value.absent(),
                 Value<int> completedCount = const Value.absent(),
                 Value<int?> dailyTarget = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KazaTrackersCompanion.insert(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 prayerName: prayerName,
                 pendingCount: pendingCount,
                 completedCount: completedCount,
@@ -32644,6 +37662,10 @@ class $$KazaTrackersTableTableManager
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -32674,19 +37696,27 @@ typedef $$KazaTrackersTableProcessedTableManager =
 typedef $$KazaLogsTableCreateCompanionBuilder =
     KazaLogsCompanion Function({
       required String id,
+      Value<String> remoteId,
+      Value<String?> userId,
       required String prayerName,
       required DateTime logDate,
       Value<int> count,
       Value<DateTime?> loggedAt,
       Value<String?> note,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$KazaLogsTableUpdateCompanionBuilder =
     KazaLogsCompanion Function({
       Value<String> id,
+      Value<String> remoteId,
+      Value<String?> userId,
       Value<String> prayerName,
       Value<DateTime> logDate,
       Value<int> count,
@@ -32695,6 +37725,10 @@ typedef $$KazaLogsTableUpdateCompanionBuilder =
       Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -32709,6 +37743,16 @@ class $$KazaLogsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -32751,6 +37795,26 @@ class $$KazaLogsTableFilterComposer
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$KazaLogsTableOrderingComposer
@@ -32764,6 +37828,16 @@ class $$KazaLogsTableOrderingComposer
   });
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -32806,6 +37880,26 @@ class $$KazaLogsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$KazaLogsTableAnnotationComposer
@@ -32819,6 +37913,12 @@ class $$KazaLogsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get prayerName => $composableBuilder(
     column: $table.prayerName,
@@ -32847,6 +37947,22 @@ class $$KazaLogsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$KazaLogsTableTableManager
@@ -32878,6 +37994,8 @@ class $$KazaLogsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> prayerName = const Value.absent(),
                 Value<DateTime> logDate = const Value.absent(),
                 Value<int> count = const Value.absent(),
@@ -32886,9 +38004,15 @@ class $$KazaLogsTableTableManager
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KazaLogsCompanion(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 prayerName: prayerName,
                 logDate: logDate,
                 count: count,
@@ -32897,22 +38021,34 @@ class $$KazaLogsTableTableManager
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 required String prayerName,
                 required DateTime logDate,
                 Value<int> count = const Value.absent(),
                 Value<DateTime?> loggedAt = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => KazaLogsCompanion.insert(
                 id: id,
+                remoteId: remoteId,
+                userId: userId,
                 prayerName: prayerName,
                 logDate: logDate,
                 count: count,
@@ -32921,6 +38057,10 @@ class $$KazaLogsTableTableManager
                 syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -32948,15 +38088,31 @@ typedef $$KazaLogsTableProcessedTableManager =
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
       required String key,
+      Value<String> remoteId,
+      Value<String?> userId,
       required String value,
-      required DateTime updatedAt,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
       Value<String> key,
+      Value<String> remoteId,
+      Value<String?> userId,
       Value<String> value,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -32974,13 +38130,53 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get value => $composableBuilder(
     column: $table.value,
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -32999,13 +38195,53 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get value => $composableBuilder(
     column: $table.value,
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -33022,11 +38258,41 @@ class $$AppSettingsTableAnnotationComposer
   GeneratedColumn<String> get key =>
       $composableBuilder(column: $table.key, builder: (column) => column);
 
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
   GeneratedColumn<String> get value =>
       $composableBuilder(column: $table.value, builder: (column) => column);
 
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -33061,25 +38327,57 @@ class $$AppSettingsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> key = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> value = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion(
                 key: key,
+                remoteId: remoteId,
+                userId: userId,
                 value: value,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String key,
+                Value<String> remoteId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 required String value,
-                required DateTime updatedAt,
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 key: key,
+                remoteId: remoteId,
+                userId: userId,
                 value: value,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
                 updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -33493,7 +38791,7 @@ typedef $$PrayerTimeCachesTableProcessedTableManager =
 typedef $$TrackerActionEventsTableCreateCompanionBuilder =
     TrackerActionEventsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String itemType,
       Value<String?> itemId,
@@ -33508,15 +38806,18 @@ typedef $$TrackerActionEventsTableCreateCompanionBuilder =
       Value<double?> valueAfter,
       Value<String?> metadataJson,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$TrackerActionEventsTableUpdateCompanionBuilder =
     TrackerActionEventsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> itemType,
       Value<String?> itemId,
@@ -33534,6 +38835,9 @@ typedef $$TrackerActionEventsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -33638,6 +38942,21 @@ class $$TrackerActionEventsTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -33745,6 +39064,21 @@ class $$TrackerActionEventsTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TrackerActionEventsTableAnnotationComposer
@@ -33830,6 +39164,19 @@ class $$TrackerActionEventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$TrackerActionEventsTableTableManager
@@ -33876,7 +39223,7 @@ class $$TrackerActionEventsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> itemType = const Value.absent(),
                 Value<String?> itemId = const Value.absent(),
@@ -33894,6 +39241,9 @@ class $$TrackerActionEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerActionEventsCompanion(
                 id: id,
@@ -33915,12 +39265,15 @@ class $$TrackerActionEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String itemType,
                 Value<String?> itemId = const Value.absent(),
@@ -33935,9 +39288,12 @@ class $$TrackerActionEventsTableTableManager
                 Value<double?> valueAfter = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TrackerActionEventsCompanion.insert(
                 id: id,
@@ -33959,6 +39315,9 @@ class $$TrackerActionEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -33993,7 +39352,7 @@ typedef $$TrackerActionEventsTableProcessedTableManager =
 typedef $$HomeRecommendationEventsTableCreateCompanionBuilder =
     HomeRecommendationEventsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required DateTime shownAt,
       required DateTime shownDate,
@@ -34012,15 +39371,18 @@ typedef $$HomeRecommendationEventsTableCreateCompanionBuilder =
       Value<String?> sourceVersion,
       Value<String?> metadataJson,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$HomeRecommendationEventsTableUpdateCompanionBuilder =
     HomeRecommendationEventsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<DateTime> shownAt,
       Value<DateTime> shownDate,
@@ -34042,6 +39404,9 @@ typedef $$HomeRecommendationEventsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -34166,6 +39531,21 @@ class $$HomeRecommendationEventsTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -34293,6 +39673,21 @@ class $$HomeRecommendationEventsTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HomeRecommendationEventsTableAnnotationComposer
@@ -34396,6 +39791,19 @@ class $$HomeRecommendationEventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$HomeRecommendationEventsTableTableManager
@@ -34445,7 +39853,7 @@ class $$HomeRecommendationEventsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<DateTime> shownAt = const Value.absent(),
                 Value<DateTime> shownDate = const Value.absent(),
@@ -34467,6 +39875,9 @@ class $$HomeRecommendationEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HomeRecommendationEventsCompanion(
                 id: id,
@@ -34492,12 +39903,15 @@ class $$HomeRecommendationEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required DateTime shownAt,
                 required DateTime shownDate,
@@ -34516,9 +39930,12 @@ class $$HomeRecommendationEventsTableTableManager
                 Value<String?> sourceVersion = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HomeRecommendationEventsCompanion.insert(
                 id: id,
@@ -34544,6 +39961,9 @@ class $$HomeRecommendationEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -34578,7 +39998,7 @@ typedef $$HomeRecommendationEventsTableProcessedTableManager =
 typedef $$HabitInsightCacheTableCreateCompanionBuilder =
     HabitInsightCacheCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       required String insightType,
       Value<String?> targetType,
@@ -34596,15 +40016,18 @@ typedef $$HabitInsightCacheTableCreateCompanionBuilder =
       Value<String?> metadataJson,
       Value<DateTime?> expiresAt,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$HabitInsightCacheTableUpdateCompanionBuilder =
     HabitInsightCacheCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String> insightType,
       Value<String?> targetType,
@@ -34625,6 +40048,9 @@ typedef $$HabitInsightCacheTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -34744,6 +40170,21 @@ class $$HabitInsightCacheTableFilterComposer
 
   ColumnFilters<DateTime> get deletedAt => $composableBuilder(
     column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -34866,6 +40307,21 @@ class $$HabitInsightCacheTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$HabitInsightCacheTableAnnotationComposer
@@ -34964,6 +40420,19 @@ class $$HabitInsightCacheTableAnnotationComposer
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 }
 
 class $$HabitInsightCacheTableTableManager
@@ -35007,7 +40476,7 @@ class $$HabitInsightCacheTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String> insightType = const Value.absent(),
                 Value<String?> targetType = const Value.absent(),
@@ -35028,6 +40497,9 @@ class $$HabitInsightCacheTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitInsightCacheCompanion(
                 id: id,
@@ -35052,12 +40524,15 @@ class $$HabitInsightCacheTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 required String insightType,
                 Value<String?> targetType = const Value.absent(),
@@ -35075,9 +40550,12 @@ class $$HabitInsightCacheTableTableManager
                 Value<String?> metadataJson = const Value.absent(),
                 Value<DateTime?> expiresAt = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HabitInsightCacheCompanion.insert(
                 id: id,
@@ -35102,6 +40580,9 @@ class $$HabitInsightCacheTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -35136,7 +40617,7 @@ typedef $$HabitInsightCacheTableProcessedTableManager =
 typedef $$SmartReminderEventsTableCreateCompanionBuilder =
     SmartReminderEventsCompanion Function({
       required String id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String?> reminderRuleId,
       required String targetType,
@@ -35156,15 +40637,18 @@ typedef $$SmartReminderEventsTableCreateCompanionBuilder =
       Value<String?> sourceVersion,
       Value<String?> metadataJson,
       Value<String> syncStatus,
-      required DateTime createdAt,
-      required DateTime updatedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 typedef $$SmartReminderEventsTableUpdateCompanionBuilder =
     SmartReminderEventsCompanion Function({
       Value<String> id,
-      Value<String?> remoteId,
+      Value<String> remoteId,
       Value<String?> userId,
       Value<String?> reminderRuleId,
       Value<String> targetType,
@@ -35187,6 +40671,9 @@ typedef $$SmartReminderEventsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
+      Value<int> version,
+      Value<DateTime?> lastSyncedAt,
+      Value<String?> sourceDeviceId,
       Value<int> rowid,
     });
 
@@ -35350,6 +40837,21 @@ class $$SmartReminderEventsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$ReminderRulesTableFilterComposer get reminderRuleId {
     final $$ReminderRulesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -35498,6 +41000,21 @@ class $$SmartReminderEventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ReminderRulesTableOrderingComposer get reminderRuleId {
     final $$ReminderRulesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -35626,6 +41143,19 @@ class $$SmartReminderEventsTableAnnotationComposer
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
+
   $$ReminderRulesTableAnnotationComposer get reminderRuleId {
     final $$ReminderRulesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -35687,7 +41217,7 @@ class $$SmartReminderEventsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String?> reminderRuleId = const Value.absent(),
                 Value<String> targetType = const Value.absent(),
@@ -35710,6 +41240,9 @@ class $$SmartReminderEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SmartReminderEventsCompanion(
                 id: id,
@@ -35736,12 +41269,15 @@ class $$SmartReminderEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
-                Value<String?> remoteId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
                 Value<String?> userId = const Value.absent(),
                 Value<String?> reminderRuleId = const Value.absent(),
                 required String targetType,
@@ -35761,9 +41297,12 @@ class $$SmartReminderEventsTableTableManager
                 Value<String?> sourceVersion = const Value.absent(),
                 Value<String?> metadataJson = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
-                required DateTime createdAt,
-                required DateTime updatedAt,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<String?> sourceDeviceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SmartReminderEventsCompanion.insert(
                 id: id,
@@ -35790,6 +41329,9 @@ class $$SmartReminderEventsTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                version: version,
+                lastSyncedAt: lastSyncedAt,
+                sourceDeviceId: sourceDeviceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -35861,6 +41403,519 @@ typedef $$SmartReminderEventsTableProcessedTableManager =
       SmartReminderEvent,
       PrefetchHooks Function({bool reminderRuleId})
     >;
+typedef $$SyncOutboxTableCreateCompanionBuilder =
+    SyncOutboxCompanion Function({
+      Value<String> id,
+      Value<String> operationId,
+      required String recordTableName,
+      required String recordRemoteId,
+      required String operationType,
+      required String payloadJson,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<int> attemptCount,
+      Value<DateTime?> lastAttemptAt,
+      Value<String> status,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+typedef $$SyncOutboxTableUpdateCompanionBuilder =
+    SyncOutboxCompanion Function({
+      Value<String> id,
+      Value<String> operationId,
+      Value<String> recordTableName,
+      Value<String> recordRemoteId,
+      Value<String> operationType,
+      Value<String> payloadJson,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<int> attemptCount,
+      Value<DateTime?> lastAttemptAt,
+      Value<String> status,
+      Value<String?> errorMessage,
+      Value<int> rowid,
+    });
+
+class $$SyncOutboxTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncOutboxTable> {
+  $$SyncOutboxTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastAttemptAt => $composableBuilder(
+    column: $table.lastAttemptAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncOutboxTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncOutboxTable> {
+  $$SyncOutboxTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastAttemptAt => $composableBuilder(
+    column: $table.lastAttemptAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncOutboxTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncOutboxTable> {
+  $$SyncOutboxTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastAttemptAt => $composableBuilder(
+    column: $table.lastAttemptAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get errorMessage => $composableBuilder(
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncOutboxTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncOutboxTable,
+          SyncOutboxData,
+          $$SyncOutboxTableFilterComposer,
+          $$SyncOutboxTableOrderingComposer,
+          $$SyncOutboxTableAnnotationComposer,
+          $$SyncOutboxTableCreateCompanionBuilder,
+          $$SyncOutboxTableUpdateCompanionBuilder,
+          (
+            SyncOutboxData,
+            BaseReferences<_$AppDatabase, $SyncOutboxTable, SyncOutboxData>,
+          ),
+          SyncOutboxData,
+          PrefetchHooks Function()
+        > {
+  $$SyncOutboxTableTableManager(_$AppDatabase db, $SyncOutboxTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncOutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncOutboxTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncOutboxTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                Value<String> recordTableName = const Value.absent(),
+                Value<String> recordRemoteId = const Value.absent(),
+                Value<String> operationType = const Value.absent(),
+                Value<String> payloadJson = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> attemptCount = const Value.absent(),
+                Value<DateTime?> lastAttemptAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncOutboxCompanion(
+                id: id,
+                operationId: operationId,
+                recordTableName: recordTableName,
+                recordRemoteId: recordRemoteId,
+                operationType: operationType,
+                payloadJson: payloadJson,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                attemptCount: attemptCount,
+                lastAttemptAt: lastAttemptAt,
+                status: status,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                required String recordTableName,
+                required String recordRemoteId,
+                required String operationType,
+                required String payloadJson,
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> attemptCount = const Value.absent(),
+                Value<DateTime?> lastAttemptAt = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncOutboxCompanion.insert(
+                id: id,
+                operationId: operationId,
+                recordTableName: recordTableName,
+                recordRemoteId: recordRemoteId,
+                operationType: operationType,
+                payloadJson: payloadJson,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                attemptCount: attemptCount,
+                lastAttemptAt: lastAttemptAt,
+                status: status,
+                errorMessage: errorMessage,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncOutboxTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncOutboxTable,
+      SyncOutboxData,
+      $$SyncOutboxTableFilterComposer,
+      $$SyncOutboxTableOrderingComposer,
+      $$SyncOutboxTableAnnotationComposer,
+      $$SyncOutboxTableCreateCompanionBuilder,
+      $$SyncOutboxTableUpdateCompanionBuilder,
+      (
+        SyncOutboxData,
+        BaseReferences<_$AppDatabase, $SyncOutboxTable, SyncOutboxData>,
+      ),
+      SyncOutboxData,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncMetadataTableCreateCompanionBuilder =
+    SyncMetadataCompanion Function({
+      required String key,
+      Value<String?> value,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncMetadataTableUpdateCompanionBuilder =
+    SyncMetadataCompanion Function({
+      Value<String> key,
+      Value<String?> value,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncMetadataTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncMetadataTable> {
+  $$SyncMetadataTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncMetadataTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncMetadataTable> {
+  $$SyncMetadataTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncMetadataTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncMetadataTable> {
+  $$SyncMetadataTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SyncMetadataTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncMetadataTable,
+          SyncMetadataData,
+          $$SyncMetadataTableFilterComposer,
+          $$SyncMetadataTableOrderingComposer,
+          $$SyncMetadataTableAnnotationComposer,
+          $$SyncMetadataTableCreateCompanionBuilder,
+          $$SyncMetadataTableUpdateCompanionBuilder,
+          (
+            SyncMetadataData,
+            BaseReferences<_$AppDatabase, $SyncMetadataTable, SyncMetadataData>,
+          ),
+          SyncMetadataData,
+          PrefetchHooks Function()
+        > {
+  $$SyncMetadataTableTableManager(_$AppDatabase db, $SyncMetadataTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncMetadataTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncMetadataTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncMetadataTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String?> value = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncMetadataCompanion(
+                key: key,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<String?> value = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncMetadataCompanion.insert(
+                key: key,
+                value: value,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncMetadataTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncMetadataTable,
+      SyncMetadataData,
+      $$SyncMetadataTableFilterComposer,
+      $$SyncMetadataTableOrderingComposer,
+      $$SyncMetadataTableAnnotationComposer,
+      $$SyncMetadataTableCreateCompanionBuilder,
+      $$SyncMetadataTableUpdateCompanionBuilder,
+      (
+        SyncMetadataData,
+        BaseReferences<_$AppDatabase, $SyncMetadataTable, SyncMetadataData>,
+      ),
+      SyncMetadataData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -35910,4 +41965,8 @@ class $AppDatabaseManager {
       $$HabitInsightCacheTableTableManager(_db, _db.habitInsightCache);
   $$SmartReminderEventsTableTableManager get smartReminderEvents =>
       $$SmartReminderEventsTableTableManager(_db, _db.smartReminderEvents);
+  $$SyncOutboxTableTableManager get syncOutbox =>
+      $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
+  $$SyncMetadataTableTableManager get syncMetadata =>
+      $$SyncMetadataTableTableManager(_db, _db.syncMetadata);
 }

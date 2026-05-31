@@ -48,8 +48,8 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
             colorToken: colorToken,
             sortOrder: existingCategories.length + 1,
             syncStatus: Value(SyncStatus.pendingCreate.value),
-            createdAt: now,
-            updatedAt: now,
+            createdAt: Value(now),
+            updatedAt: Value(now),
           ),
         );
 

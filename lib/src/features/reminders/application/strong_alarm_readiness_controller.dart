@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -113,7 +114,7 @@ class StrongAlarmReliabilityPreferencesController
           AppSettingsCompanion.insert(
             key: key,
             value: value ? 'true' : 'false',
-            updatedAt: DateTime.now(),
+            updatedAt: Value(DateTime.now()),
           ),
         );
     state = await AsyncValue.guard(_load);

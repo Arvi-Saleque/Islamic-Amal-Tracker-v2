@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -71,7 +72,7 @@ void main() {
             AppSettingsCompanion.insert(
               key: 'prayer.notify.last_window_day',
               value: '2026-05-31',
-              updatedAt: DateTime.now(),
+              updatedAt: Value(DateTime.now()),
             ),
           );
 
