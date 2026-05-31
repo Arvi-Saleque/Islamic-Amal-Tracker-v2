@@ -232,6 +232,50 @@ void main() {
       expect(isVerified, isTrue);
     });
 
+    test('scheduleStandardWake false causes silent fixed-time scheduling failure', () async {
+      final service = container.read(reminderNotificationServiceProvider);
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (MethodCall call) async {
+        if (call.method == 'scheduleStandardWake') return false;
+        return null;
+      });
+
+      final rule = await repository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.custom,
+        targetId: 'custom_silent_fail',
+        title: 'Test Silent Fail',
+        hour: 10,
+        minute: 0,
+        daysOfWeek: const [1],
+        deliveryMode: DeliveryMode.silentNotification,
+      );
+
+      expect(() => service.scheduleReminder(rule), throwsA(isA<ReminderStandardWakeScheduleException>()));
+    });
+
+    test('scheduleStandardWake false causes gentle fixed-time scheduling failure', () async {
+      final service = container.read(reminderNotificationServiceProvider);
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (MethodCall call) async {
+        if (call.method == 'scheduleStandardWake') return false;
+        return null;
+      });
+
+      final rule = await repository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.custom,
+        targetId: 'custom_gentle_fail',
+        title: 'Test Gentle Fail',
+        hour: 12,
+        minute: 30,
+        daysOfWeek: const [2],
+        deliveryMode: DeliveryMode.gentleBeep,
+      );
+
+      expect(() => service.scheduleReminder(rule), throwsA(isA<ReminderStandardWakeScheduleException>()));
+    });
+
     test(
       'saving an existing custom reminder cancels previous scheduled instances',
       () async {

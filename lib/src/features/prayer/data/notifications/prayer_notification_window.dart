@@ -256,11 +256,18 @@ Future<void> _scheduleDayRule(
 
   final notifId = prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date));
   if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-    await scheduler._notificationService.scheduleStandardWake(
+    final wakeSuccess = await scheduler._notificationService.scheduleStandardWake(
       ruleId: rule.id,
       notificationId: notifId,
       triggerAtMillis: notifyTime.millisecondsSinceEpoch,
     );
+    if (!wakeSuccess) {
+      throw ReminderStandardWakeScheduleException(
+        ruleId: rule.id,
+        notificationId: notifId,
+        triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+      );
+    }
   }
 
   await scheduler._plugin.zonedSchedule(

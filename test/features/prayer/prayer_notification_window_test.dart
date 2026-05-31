@@ -136,6 +136,41 @@ void main() {
       );
     });
   });
+
+  group('reminder default sound channel v6 migration gate', () {
+    test('does not mark v6 migration done after a partial prayer window', () {
+      final shouldMark = shouldMarkDefaultSoundChannelMigrationV6Done(
+        needsDefaultSoundMigration: true,
+        hasPrayerLocation: true,
+        hasEnabledPrayerRelativeRules: true,
+        prayerWindowResult: PrayerWindowScheduleResult(
+          attemptedDays: prayerRelativeScheduleWindowDays,
+          scheduledDays: prayerRelativeScheduleWindowDays - 1,
+          failedDays: [DateTime(2026, 6, 2)],
+        ),
+      );
+
+      expect(shouldMark, isFalse);
+    });
+
+    test('marks v6 migration done after a complete prayer window', () {
+      const completeResult = PrayerWindowScheduleResult(
+        attemptedDays: prayerRelativeScheduleWindowDays,
+        scheduledDays: prayerRelativeScheduleWindowDays,
+        failedDays: [],
+      );
+
+      expect(
+        shouldMarkDefaultSoundChannelMigrationV6Done(
+          needsDefaultSoundMigration: true,
+          hasPrayerLocation: true,
+          hasEnabledPrayerRelativeRules: true,
+          prayerWindowResult: completeResult,
+        ),
+        isTrue,
+      );
+    });
+  });
 }
 
 Future<String?> _readLastWindowDay(AppDatabase database) async {

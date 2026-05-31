@@ -78,14 +78,7 @@ class ReminderReliabilityStatusController
     return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
   }
 
-  Future<bool> showGentleReminderTest({
-    required String title,
-    required String body,
-  }) {
-    return ref
-        .read(reminderReliabilityServiceProvider)
-        .showGentleReminderTest(title: title, body: body);
-  }
+
 
   Future<bool> showSilentTest({
     required String title,
@@ -289,17 +282,7 @@ class ReminderReliabilityService {
     }
   }
 
-  Future<bool> showGentleReminderTest({
-    required String title,
-    required String body,
-  }) async {
-    try {
-      await _notificationService.showGentleReminderTest(title: title, body: body);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
+
 
   Future<bool> showSilentTest({
     required String title,

@@ -58,10 +58,14 @@ class ReminderSheetSubmitController {
         snoozePolicy: form.snoozePolicy,
         vibrationEnabled: form.vibrationEnabled,
       );
-      await service.scheduleReminder(rule);
-
-      // Verify scheduling succeeded
-      final isScheduled = await service.verifyFixedTimeReminderScheduled(rule);
+      bool isScheduled = false;
+      try {
+        await service.scheduleReminder(rule);
+        isScheduled = await service.verifyFixedTimeReminderScheduled(rule);
+      } on ReminderStandardWakeScheduleException catch (e) {
+        debugPrint('Standard wake scheduling failed: $e');
+        isScheduled = false;
+      }
 
       // Debug logging
       final hasExact = await service.canScheduleExactAlarms();

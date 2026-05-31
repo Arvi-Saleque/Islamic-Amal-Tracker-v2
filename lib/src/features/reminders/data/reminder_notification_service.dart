@@ -47,7 +47,7 @@ const _beepChannelMigrationV5SettingKey =
     'reminder_beep_channel_migration_v5_done';
 const _defaultSoundChannelMigrationV6SettingKey =
     'reminder_default_sound_channel_migration_v6_done';
-const _gentleBeepTestNotificationId = 20260531;
+
 const _silentTestNotificationId = 20260532;
 const _gentleTestNotificationId = 20260533;
 
@@ -307,17 +307,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          channelGentle,
-          labels.gentleName,
-          description: labels.gentleDescription,
-          importance: Importance.high,
-          playSound: true,
-          sound: const RawResourceAndroidNotificationSound('beep'),
-          enableVibration: true,
-        ),
-      );
+
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -330,17 +320,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          channelPrayerAlerts,
-          labels.prayerName,
-          description: labels.prayerDescription,
-          importance: Importance.high,
-          playSound: true,
-          sound: const RawResourceAndroidNotificationSound('beep'),
-          enableVibration: true,
-        ),
-      );
+
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -376,17 +356,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          channelAzkar,
-          labels.azkarName,
-          description: labels.azkarDescription,
-          importance: Importance.high,
-          playSound: true,
-          sound: const RawResourceAndroidNotificationSound('beep'),
-          enableVibration: true,
-        ),
-      );
+
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -399,17 +369,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       );
 
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          channelJamaah,
-          labels.jamaahName,
-          description: labels.jamaahDescription,
-          importance: Importance.high,
-          playSound: true,
-          sound: const RawResourceAndroidNotificationSound('beep'),
-          enableVibration: true,
-        ),
-      );
+
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
@@ -1138,29 +1098,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> showGentleReminderTest({
-    required String title,
-    required String body,
-  }) async {
-    await initialize();
-    final l10n = await loadL10n();
-    await _plugin.show(
-      id: _gentleBeepTestNotificationId,
-      title: title,
-      body: body,
-      notificationDetails: NotificationDetails(
-        android: detailsForMode(
-          deliveryMode: DeliveryMode.gentleBeep.value,
-          targetType: ReminderTargetType.custom.value,
-          targetId: 'gentle_beep_test',
-          scheduleType: ReminderScheduleType.fixedTime.value,
-          categoryId: null,
-          l10n: l10n,
-        ),
-      ),
-      payload: 'reminder_gentle_beep_test',
-    );
-  }
+
 
   Future<void> showSilentTest({
     required String title,
@@ -1176,7 +1114,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
     );
     if (!wakeSuccess) {
-      debugPrint('Warning: Failed to schedule standard wake for silent_test');
+      throw ReminderStandardWakeScheduleException(
+        ruleId: 'silent_test',
+        notificationId: _silentTestNotificationId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+      );
     }
 
     await _plugin.zonedSchedule(
@@ -1213,7 +1155,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
     );
     if (!wakeSuccess) {
-      debugPrint('Warning: Failed to schedule standard wake for gentle_test');
+      throw ReminderStandardWakeScheduleException(
+        ruleId: 'gentle_test',
+        notificationId: _gentleTestNotificationId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+      );
     }
 
     await _plugin.zonedSchedule(
@@ -1487,7 +1433,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         triggerAtMillis: time.millisecondsSinceEpoch,
       );
       if (!wakeSuccess) {
-        debugPrint('Warning: Failed to schedule standard wake for snooze of ${rule.id}');
+        throw ReminderStandardWakeScheduleException(
+          ruleId: rule.id,
+          notificationId: snoozeId,
+          triggerAtMillis: time.millisecondsSinceEpoch,
+        );
       }
     }
 
@@ -1534,7 +1484,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
       );
       if (!wakeSuccess) {
-        debugPrint('Warning: Failed to schedule standard wake for daily reminder ${rule.id}');
+        throw ReminderStandardWakeScheduleException(
+          ruleId: rule.id,
+          notificationId: notifId,
+          triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        );
       }
     }
 
@@ -1586,7 +1540,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
       );
       if (!wakeSuccess) {
-        debugPrint('Warning: Failed to schedule standard wake for weekly reminder ${rule.id}');
+        throw ReminderStandardWakeScheduleException(
+          ruleId: rule.id,
+          notificationId: notifId,
+          triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        );
       }
     }
 
@@ -2253,6 +2211,22 @@ Future<String> _safeMigratedTargetId(
             ))
             .getSingleOrNull();
     if (existing == null) return candidate;
-  }
+}
   return '${targetId}_migrated_${DateTime.now().microsecondsSinceEpoch}';
+}
+
+class ReminderStandardWakeScheduleException implements Exception {
+  ReminderStandardWakeScheduleException({
+    required this.ruleId,
+    required this.notificationId,
+    required this.triggerAtMillis,
+  });
+
+  final String ruleId;
+  final int notificationId;
+  final int triggerAtMillis;
+
+  @override
+  String toString() =>
+      'Failed to schedule standard wake for rule=$ruleId notification=$notificationId trigger=$triggerAtMillis';
 }
