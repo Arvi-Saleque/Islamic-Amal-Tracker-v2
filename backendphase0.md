@@ -63,6 +63,6 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
 18. Added soft delete and explicit table resolution tests for `DefaultConflictPolicy` at `test/core/sync/domain/conflict_policy_test.dart`.
 19. Created repository boundary architectural rules and flows document at `lib/core/repositories/README.md`, clarifying that repositories act as the write boundary for future sync transactions and forbidding direct UI access to Drift DAOs or remote backend services.
 20. Documented the write boundary rule inside the existing `AuthRepository` core interface.
+21. Added the Phase 0 offline-first architecture guard test at `test/architecture/offline_first_architecture_test.dart`, scanning UI/presentation Dart files for direct Supabase/backend access patterns and failing with file, line, and matched-pattern details.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
-
