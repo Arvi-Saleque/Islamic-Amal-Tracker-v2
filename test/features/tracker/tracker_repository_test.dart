@@ -2,22 +2,28 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
-import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
+import '../../helpers/tracker_repository_test_factory.dart';
+
 void main() {
   late AppDatabase database;
+  late SyncOutboxDao outboxDao;
   late TrackerRepository repository;
 
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    repository = TrackerRepository(
+    outboxDao = SyncOutboxDao(database);
+    repository = buildTestTrackerRepository(
       database: database,
-      idGenerator: IdGenerator(),
+      outboxWriter: SyncOutboxWriter(outboxDao),
     );
     await database.seedInitialData();
   });
@@ -49,6 +55,140 @@ void main() {
     expect(item.title, 'Read Islamic notes');
     expect(item.syncStatus, SyncRecordStatuses.pending);
     expect(item.isArchived, isFalse);
+  });
+
+  test(
+    'creates category and enqueues mapped upsert with base version zero',
+    () async {
+      final categoryId = await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Study',
+        iconKey: 'school',
+        colorToken: 'amal',
+      );
+
+      final category = (await database.select(database.trackerCategories).get())
+          .singleWhere((row) => row.id == categoryId);
+      final operations = await outboxDao.getPendingOperations();
+      final operation = operations.single;
+      final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+      expect(category.version, 1);
+      expect(category.sourceDeviceId, isNotNull);
+      expect(operation.recordTableName, SyncTableNames.trackerCategories);
+      expect(operation.recordRemoteId, category.remoteId);
+      expect(operation.operationType, SyncOperationTypes.upsert);
+      expect(operation.baseVersion, 0);
+      expect(payload['name'], 'Study');
+      expect(payload['version'], 1);
+      expect(payload['source_device_id'], category.sourceDeviceId);
+    },
+  );
+
+  test(
+    'updates category and enqueues upsert with previous base version',
+    () async {
+      final categoryId = await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Old name',
+        iconKey: 'school',
+        colorToken: 'amal',
+      );
+
+      await repository.updateCategory(
+        categoryId: categoryId,
+        name: 'New name',
+        iconKey: 'menu_book',
+        colorToken: 'dua',
+      );
+
+      final category = (await database.select(database.trackerCategories).get())
+          .singleWhere((row) => row.id == categoryId);
+      final operations = await outboxDao.getPendingOperations();
+      final operation = operations.last;
+      final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+      expect(category.version, 2);
+      expect(operation.recordTableName, SyncTableNames.trackerCategories);
+      expect(operation.operationType, SyncOperationTypes.upsert);
+      expect(operation.baseVersion, 1);
+      expect(payload['name'], 'New name');
+      expect(payload['version'], 2);
+    },
+  );
+
+  test(
+    'archives category and enqueues delete for it and its child item',
+    () async {
+      final categoryId = await repository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Temporary',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+      final itemId = await repository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'Temporary amal',
+        trackerType: TrackerType.boolean,
+        iconKey: 'checklist',
+        colorToken: 'amal',
+      );
+
+      await repository.archiveCategory(categoryId);
+
+      final category = (await database.select(database.trackerCategories).get())
+          .singleWhere((row) => row.id == categoryId);
+      final item = (await database.select(database.trackerItems).get())
+          .singleWhere((row) => row.id == itemId);
+      final operations = await outboxDao.getPendingOperations();
+      final deleteOperations = operations
+          .where(
+            (operation) => operation.operationType == SyncOperationTypes.delete,
+          )
+          .toList();
+
+      expect(category.deletedAt, isNotNull);
+      expect(category.version, 2);
+      expect(item.deletedAt, isNotNull);
+      expect(item.version, 2);
+      expect(deleteOperations, hasLength(2));
+      expect(
+        deleteOperations.map((operation) => operation.recordTableName),
+        containsAll([
+          SyncTableNames.trackerCategories,
+          SyncTableNames.trackerItems,
+        ]),
+      );
+      expect(
+        deleteOperations.every((operation) => operation.baseVersion == 1),
+        isTrue,
+      );
+    },
+  );
+
+  test('rolls back category creation when outbox enqueue throws', () async {
+    final failingRepository = buildTestTrackerRepository(
+      database: database,
+      outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+    );
+
+    await expectLater(
+      failingRepository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Never persisted',
+        iconKey: 'school',
+        colorToken: 'amal',
+      ),
+      throwsStateError,
+    );
+
+    final categories = await database.select(database.trackerCategories).get();
+    expect(
+      categories.any((category) => category.name == 'Never persisted'),
+      isFalse,
+    );
+    expect(await outboxDao.getPendingOperations(), isEmpty);
   });
 
   test('marks daily amal completion for a date', () async {
@@ -589,4 +729,18 @@ void main() {
       expect(logs, hasLength(1));
     },
   );
+}
+
+class _ThrowingSyncOutboxWriter extends SyncOutboxWriter {
+  const _ThrowingSyncOutboxWriter(super.outboxDao);
+
+  @override
+  Future<void> enqueueUpsert({
+    required String tableName,
+    required String recordRemoteId,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
+  }) async {
+    throw StateError('forced outbox failure');
+  }
 }

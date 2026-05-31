@@ -9,13 +9,15 @@ import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/widgets/services/amal_widget_snapshot_service.dart';
 
+import '../../helpers/tracker_repository_test_factory.dart';
+
 void main() {
   late AppDatabase database;
   late TrackerRepository repository;
 
   setUp(() {
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    repository = TrackerRepository(
+    repository = buildTestTrackerRepository(
       database: database,
       idGenerator: IdGenerator(),
     );

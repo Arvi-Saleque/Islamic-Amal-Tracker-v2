@@ -336,3 +336,14 @@ must read and write Drift through repositories.
 - **Rollback Guarantee:** Completely rolls back the settings update if the outbox enqueue throws an error, tested thoroughly.
 - **Testing & Verification:** Added `test/features/settings/settings_sync_test.dart` and updated widget/unit tests across the codebase (`time_picker_style_controller_test.dart`, `time_picker_style_settings_card_test.dart`, `app_time_picker_test.dart`) to construct repositories using the new dependency structure.
 - **Verification status:** Ran `flutter analyze` and `flutter test` - all 270 tests compiled and passed perfectly with zero analyze warnings or errors.
+
+### 6. Atomic Tracker Category Writes
+- **Repository Dependencies:** Wired `TrackerRepository` with `SyncOutboxWriter`, `SyncDeviceIdService`, and `SyncRepositoryTransaction`.
+- **Category Upserts:** Refactored category creation and updates to mutate local Drift rows and enqueue mapped `tracker_categories` upserts atomically.
+- **Version Discipline:** Category writes now capture `baseVersion`, increment local `version`, set `syncStatus = pending`, update `updatedAt`, and set `sourceDeviceId`.
+- **Conservative Category Removal:** Preserved the existing category archive cascade. Archiving a category soft-deletes each live child `tracker_items` row and the category row, then enqueues one delete operation per affected row in the same transaction.
+- **Active Query Discipline:** Category list queries now explicitly exclude rows where `deletedAt != null`.
+- **Rollback Coverage:** Added a forced outbox failure test proving category creation rolls back without leaving a local category or partial outbox operation.
+- **Test Construction:** Added `test/helpers/tracker_repository_test_factory.dart` so tracker-related tests use an in-memory device-id store and real outbox writer consistently.
+- **Scope Boundary:** Normal tracker item create/update/archive/routine-slot writes and reminder-flag routing remain for the next focused slice.
+- **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, and `flutter analyze` passed.

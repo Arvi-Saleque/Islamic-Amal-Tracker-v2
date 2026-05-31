@@ -8,6 +8,8 @@ import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
+import '../../helpers/tracker_repository_test_factory.dart';
+
 void main() {
   late AppDatabase database;
   late TrackerRepository trackerRepository;
@@ -16,7 +18,7 @@ void main() {
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
     final idGenerator = IdGenerator();
-    trackerRepository = TrackerRepository(
+    trackerRepository = buildTestTrackerRepository(
       database: database,
       idGenerator: idGenerator,
     );
@@ -140,8 +142,12 @@ void main() {
               hour: const drift.Value(8),
               minute: const drift.Value(0),
               scheduleType: drift.Value(ReminderScheduleType.fixedTime.value),
-              createdAt: drift.Value(first.createdAt.add(const Duration(minutes: 1))),
-              updatedAt: drift.Value(first.updatedAt.add(const Duration(minutes: 1))),
+              createdAt: drift.Value(
+                first.createdAt.add(const Duration(minutes: 1)),
+              ),
+              updatedAt: drift.Value(
+                first.updatedAt.add(const Duration(minutes: 1)),
+              ),
             ),
           );
 
