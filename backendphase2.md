@@ -367,3 +367,14 @@ must read and write Drift through repositories.
 - **Integration Coverage:** Extended reminder repository tests to verify that enabling a tracker reminder increments the item version and creates the expected `tracker_items` outbox upsert.
 - **Conservative Non-Runtime Boundary:** Left the existing tracker category seed and April 2026 demo seed writes unchanged. They are bootstrap/demo paths, not user-owned runtime mutations, and remain documented for later explicit seed policy handling.
 - **Verification status:** `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/features/reminders test/features/progress_reports`, `flutter analyze`, and full `flutter test` passed. Full suite total: 279 tests.
+
+### 9. Atomic Prayer Log Bootstrap & Explicit Status Writes
+- **Repository Dependencies:** Wired `PrayerRepository` with `SyncOutboxWriter`, `SyncDeviceIdService`, and `SyncRepositoryTransaction`.
+- **Prayer Bootstrap:** Refactored runtime prayer-log creation and Jumuah-mode conversion so each changed `prayer_logs` row is persisted with pending sync metadata and a mapped outbox upsert inside the same Drift transaction.
+- **Explicit Prayer Updates:** Refactored fard, Jumuah, Sunnah-before, Sunnah-after, Witr, and note updates through a shared prayer-log mutation path.
+- **Version Discipline:** Each explicit mutation re-reads the current row inside the transaction, captures `baseVersion`, increments `version`, updates `updatedAt`, sets `sourceDeviceId`, and enqueues `SyncOutboxWriter.enqueueUpsert`.
+- **Prayer Payload Contract:** Updated `PrayerSyncMapper` wire fields from local-storage names to backend contract names: `local_date` and `prayer_key`.
+- **Rollback Coverage:** Added a forced outbox failure test proving a fard status update rolls back without changing the local row or leaving an outbox operation.
+- **Test Construction:** Added `test/helpers/prayer_repository_test_factory.dart` for real in-memory outbox wiring and an in-memory device-id store.
+- **Scope Boundary:** Automatic elapsed-prayer missed marking still uses its previous batch update path. It remains for the next focused slice.
+- **Verification status:** `flutter test test/features/prayer`, `flutter test test/core/sync`, `flutter test test/features/sync/sync_mappers_test.dart`, and `flutter analyze` passed.

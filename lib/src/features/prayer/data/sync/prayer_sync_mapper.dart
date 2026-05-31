@@ -15,8 +15,8 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
       'version': row.version,
       'source_device_id': row.sourceDeviceId,
 
-      'prayer_date': row.prayerDate.toIso8601String(),
-      'prayer_name': row.prayerName,
+      'local_date': row.prayerDate.toIso8601String(),
+      'prayer_key': row.prayerName,
       'fard_rakat': row.fardRakat,
       'fard_status': row.fardStatus,
       'punctuality_status': row.punctualityStatus,

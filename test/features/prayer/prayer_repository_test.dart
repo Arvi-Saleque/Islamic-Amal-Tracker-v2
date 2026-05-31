@@ -1,26 +1,36 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
-import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
+import '../../helpers/prayer_repository_test_factory.dart';
+
 void main() {
   late AppDatabase database;
+  late SyncOutboxDao outboxDao;
   late PrayerRepository repository;
 
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
-    repository = PrayerRepository(
+    outboxDao = SyncOutboxDao(database);
+    repository = buildTestPrayerRepository(
       database: database,
-      idGenerator: IdGenerator(),
+      outboxWriter: SyncOutboxWriter(outboxDao),
     );
     await database.seedInitialData();
   });
+
+  Future<void> clearOutbox() => database.delete(database.syncOutbox).go();
 
   tearDown(() async {
     await database.close();
@@ -40,6 +50,167 @@ void main() {
     expect(logs, hasLength(5));
     expect(isha.witrRakat, 3);
     expect(isha.witrStatus, WitrStatus.notMarked.value);
+  });
+
+  test('bootstraps prayer logs with mapped outbox upserts', () async {
+    final date = DateTime(2026, 5, 16);
+
+    await repository.ensurePrayerLogsForDate(date);
+
+    final logs = await repository.getPrayerLogsForDate(date);
+    final operations = await outboxDao.getPendingOperations();
+
+    expect(operations, hasLength(5));
+    expect(
+      operations.every(
+        (operation) =>
+            operation.recordTableName == SyncTableNames.prayerLogs &&
+            operation.operationType == SyncOperationTypes.upsert &&
+            operation.baseVersion == 0,
+      ),
+      isTrue,
+    );
+    expect(logs.every((log) => log.sourceDeviceId != null), isTrue);
+  });
+
+  test('marks fard done and enqueues complete mapped payload', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensurePrayerLogsForDate(date);
+    await clearOutbox();
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+
+    await repository.updateFardStatus(
+      prayerLogId: fajr.id,
+      fardStatus: FardStatus.prayed,
+      punctualityStatus: PunctualityStatus.onTime,
+      jamaatStatus: JamaatStatus.congregation,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == fajr.id);
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(updated.fardStatus, FardStatus.prayed.value);
+    expect(updated.version, 2);
+    expect(updated.sourceDeviceId, isNotNull);
+    expect(operation.recordTableName, SyncTableNames.prayerLogs);
+    expect(operation.recordRemoteId, updated.remoteId);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.baseVersion, 1);
+    expect(payload['local_date'], updated.prayerDate.toIso8601String());
+    expect(payload['prayer_key'], PrayerName.fajr.value);
+    expect(payload['fard_status'], FardStatus.prayed.value);
+    expect(payload['punctuality_status'], PunctualityStatus.onTime.value);
+    expect(payload['jamaat_status'], JamaatStatus.congregation.value);
+    expect(payload['sunnah_before_status'], updated.sunnahBeforeStatus);
+    expect(payload['sunnah_after_status'], updated.sunnahAfterStatus);
+    expect(payload['witr_status'], updated.witrStatus);
+    expect(payload['jumuah_status'], updated.jumuahStatus);
+    expect(payload['remote_id'], updated.remoteId);
+    expect(payload['version'], 2);
+    final payloadUpdatedAt = DateTime.parse(payload['updated_at'] as String);
+    expect(
+      payloadUpdatedAt.toUtc().difference(updated.updatedAt.toUtc()).abs(),
+      lessThan(const Duration(seconds: 1)),
+    );
+  });
+
+  test('marks missed and kaza with previous base versions', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensurePrayerLogsForDate(date);
+    await clearOutbox();
+    final dhuhr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+
+    await repository.updateFardStatus(
+      prayerLogId: dhuhr.id,
+      fardStatus: FardStatus.missed,
+    );
+    await repository.updateFardStatus(
+      prayerLogId: dhuhr.id,
+      fardStatus: FardStatus.kaza,
+    );
+
+    final updated = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == dhuhr.id);
+    final operations = await outboxDao.getPendingOperations();
+
+    expect(updated.fardStatus, FardStatus.kaza.value);
+    expect(updated.version, 3);
+    expect(operations.map((operation) => operation.baseVersion), [1, 2]);
+  });
+
+  test('updates sunnah before, sunnah after, and witr with upserts', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensurePrayerLogsForDate(date);
+    await clearOutbox();
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+    final isha = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.isha.value);
+
+    await repository.updateSunnahBeforeStatus(
+      prayerLogId: fajr.id,
+      status: SunnahStatus.prayed,
+    );
+    await repository.updateSunnahAfterStatus(
+      prayerLogId: isha.id,
+      status: SunnahStatus.prayed,
+    );
+    await repository.updateWitrStatus(
+      prayerLogId: isha.id,
+      status: WitrStatus.prayed,
+    );
+
+    final operations = await outboxDao.getPendingOperations();
+    final payloads = operations
+        .map(
+          (operation) =>
+              jsonDecode(operation.payloadJson) as Map<String, dynamic>,
+        )
+        .toList();
+
+    expect(operations, hasLength(3));
+    expect(payloads[0]['sunnah_before_status'], SunnahStatus.prayed.value);
+    expect(payloads[1]['sunnah_after_status'], SunnahStatus.prayed.value);
+    expect(payloads[2]['witr_status'], WitrStatus.prayed.value);
+    expect(payloads[2]['version'], 3);
+  });
+
+  test('rolls back fard status when outbox enqueue throws', () async {
+    final date = DateTime(2026, 5, 16);
+    await repository.ensurePrayerLogsForDate(date);
+    await clearOutbox();
+    final fajr = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
+    final failingRepository = buildTestPrayerRepository(
+      database: database,
+      outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+    );
+
+    await expectLater(
+      failingRepository.updateFardStatus(
+        prayerLogId: fajr.id,
+        fardStatus: FardStatus.prayed,
+      ),
+      throwsStateError,
+    );
+
+    final unchanged = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.id == fajr.id);
+    expect(unchanged.fardStatus, FardStatus.notMarked.value);
+    expect(unchanged.version, 1);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
   });
 
   test('uses Jumuah in place of Friday Dhuhr when enabled', () async {
@@ -572,4 +743,18 @@ void main() {
 
     expect(updated.note, isNull);
   });
+}
+
+class _ThrowingSyncOutboxWriter extends SyncOutboxWriter {
+  const _ThrowingSyncOutboxWriter(super.outboxDao);
+
+  @override
+  Future<void> enqueueUpsert({
+    required String tableName,
+    required String recordRemoteId,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
+  }) async {
+    throw StateError('forced outbox failure');
+  }
 }

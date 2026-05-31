@@ -9,6 +9,7 @@ import 'package:islamic_amal_tracker_v2/src/features/progress_reports/data/repor
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
+import '../../helpers/prayer_repository_test_factory.dart';
 
 void main() {
   late AppDatabase database;
@@ -19,7 +20,7 @@ void main() {
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
     final idGenerator = IdGenerator();
-    prayerRepository = PrayerRepository(
+    prayerRepository = buildTestPrayerRepository(
       database: database,
       idGenerator: idGenerator,
     );

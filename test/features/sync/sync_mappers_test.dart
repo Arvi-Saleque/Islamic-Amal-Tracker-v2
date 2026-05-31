@@ -46,8 +46,8 @@ void main() {
       expect(payload['created_at'], now.toIso8601String());
       expect(payload['updated_at'], now.toIso8601String());
       expect(payload['deleted_at'], isNull);
-      expect(payload['prayer_date'], now.toIso8601String());
-      expect(payload['prayer_name'], 'fajr');
+      expect(payload['local_date'], now.toIso8601String());
+      expect(payload['prayer_key'], 'fajr');
       expect(payload['fard_rakat'], 2);
     });
 
