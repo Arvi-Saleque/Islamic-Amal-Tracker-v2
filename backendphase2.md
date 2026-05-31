@@ -397,3 +397,15 @@ must read and write Drift through repositories.
 - **Local-Only Repair Boundary:** Left `StatsSnapshotBackfillService` unchanged because it repairs derived snapshot/cache columns that are intentionally absent from the sync payload. The April 2026 demo seed remains an explicit non-runtime fixture boundary.
 - **Architecture Guard:** Added a source scan test that rejects `daily_amal_logs` mutations outside the approved repository, schema migration, local-only snapshot repair, and demo-fixture boundaries.
 - **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, `flutter analyze`, and full `flutter test` passed. Full suite total: 289 tests.
+
+### 12. Atomic Dhikr Sync Writes
+- **Repository-Owned Runtime Writes:** Refactored `addDhikrCount` and `setDhikrCount` so all dhikr count increments, decrements, and resets mutate `dhikr_logs` through `TrackerRepository`.
+- **Dhikr Items Section Isolation:** Enforced section-aware outbox routing. When a tracker item belongs to the `'dhikr'` section, its creation, updates, and soft deletes use `SyncTableNames.dhikrItems` and `DhikrSyncMapper` instead of general `tracker_items`.
+- **Atomic Outbox Discipline:** Each mutation is wrapped inside a single Drift transaction that updates the local row and enqueues a mapped outbox operation:
+  - Enqueues `SyncOutboxWriter.enqueueUpsert` for create/update/reorder with the previous version as `baseVersion`.
+  - Enqueues `SyncOutboxWriter.enqueueDelete` for soft delete/archive of dhikr items.
+  - Newly created `dhikr_logs` are generated with a client-side UUID as `remoteId` which is correctly serialized in both the local row and the outbox payload.
+- **Dhikr Mapper Integration:** Extended `DhikrSyncMapper` to map both `DhikrLog` rows and logical `TrackerItem` rows cleanly into snake_case payloads.
+- **Rollback Coverage:** Added transaction rollback testing verifying that any outbox failure rolls back the local dhikr log and item updates completely.
+- **Verification status:** Created `test/features/tracker/dhikr_sync_test.dart` containing 5 comprehensive tests, and verified that all 294 tests across the codebase compile and pass perfectly with zero static analysis issues.
+
