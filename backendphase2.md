@@ -317,4 +317,22 @@ must read and write Drift through repositories.
 - **Scope Boundary:** Feature repositories have not been refactored to use the helper yet. That remains a later Phase 2 write-path migration step.
 - **Verification status:** `flutter test` passed all 268 tests and `flutter analyze` completed with zero issues.
 
-
+### 5. Atomicity & Outbox Enqueuing for App Settings Writes
+- **Generic Settings Repository:** Designed and built `lib/src/features/settings/data/settings_repository.dart` exposing generic, transaction-safe `getSettingValue`, `setSettingValue`, and `clearSettingValue` methods.
+- **Atomic Operations:** Each setting mutation (including theme, locale, time picker style) is executed inside a single Drift transaction:
+  - Updates/inserts the local `app_settings` row.
+  - Generates the payload JSON using `SettingsSyncMapper`.
+  - Atomically enqueues a `SyncOutboxWriter.enqueueUpsert` operation.
+- **Metadata Management:** Correctly tracks:
+  - version (`previousVersion + 1`)
+  - baseVersion (previous row version, or `0` if missing initial row)
+  - syncStatus = `pending`
+  - sourceDeviceId = current stable `deviceId`
+  - updatedAt = `now`
+- **Feature Repositories Refactoring:**
+  - `ThemeSettingsRepository` inside `theme_controller.dart` refactored to delegate reads and writes through the unified `SettingsRepository`.
+  - `LocaleSettingsRepository` inside `locale_controller.dart` refactored to delegate reads, writes, and clears.
+  - `TimePickerStyleSettingsRepository` inside `time_picker_style_controller.dart` refactored to delegate reads and writes.
+- **Rollback Guarantee:** Completely rolls back the settings update if the outbox enqueue throws an error, tested thoroughly.
+- **Testing & Verification:** Added `test/features/settings/settings_sync_test.dart` and updated widget/unit tests across the codebase (`time_picker_style_controller_test.dart`, `time_picker_style_settings_card_test.dart`, `app_time_picker_test.dart`) to construct repositories using the new dependency structure.
+- **Verification status:** Ran `flutter analyze` and `flutter test` - all 270 tests compiled and passed perfectly with zero analyze warnings or errors.
