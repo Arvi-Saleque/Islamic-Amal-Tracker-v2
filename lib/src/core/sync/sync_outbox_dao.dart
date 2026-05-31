@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../database/app_database.dart';
 import '../database/database_enums.dart';
@@ -30,6 +31,13 @@ class SyncOutboxDao {
   }) {
     if (tableName.trim().isEmpty) {
       throw ArgumentError.value(tableName, 'tableName', 'Must not be empty.');
+    }
+    if (!SyncTableNames.isAllowed(tableName)) {
+      throw ArgumentError.value(
+        tableName,
+        'tableName',
+        'Table "$tableName" is not allowed for sync.',
+      );
     }
     if (recordRemoteId.trim().isEmpty) {
       throw ArgumentError.value(recordRemoteId, 'recordRemoteId', 'Must not be empty.');

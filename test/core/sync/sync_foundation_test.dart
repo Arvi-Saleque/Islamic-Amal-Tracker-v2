@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/syncable_table_registry.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/local_sync_table_mapping.dart';
@@ -629,6 +630,82 @@ void main() {
       // allRequiredMappings check
       final all = LocalSyncTableMappings.allRequiredMappings;
       expect(all.length, wireNames.length);
+    });
+
+    test('5. Centralized Sync Table Names validation', () async {
+      final expectedNames = {
+        'prayer_logs',
+        'tracker_categories',
+        'tracker_items',
+        'daily_amal_logs',
+        'dhikr_items',
+        'dhikr_logs',
+        'reading_items',
+        'reading_logs',
+        'reflection_logs',
+        'kaza_trackers',
+        'kaza_logs',
+        'reminder_categories',
+        'reminder_rules',
+        'dua_user_states',
+        'app_settings',
+      };
+
+      expect(SyncTableNames.all, expectedNames);
+      expect(SyncTableNames.prayerLogs, 'prayer_logs');
+      expect(SyncTableNames.trackerCategories, 'tracker_categories');
+      expect(SyncTableNames.trackerItems, 'tracker_items');
+      expect(SyncTableNames.dailyAmalLogs, 'daily_amal_logs');
+      expect(SyncTableNames.dhikrItems, 'dhikr_items');
+      expect(SyncTableNames.dhikrLogs, 'dhikr_logs');
+      expect(SyncTableNames.readingItems, 'reading_items');
+      expect(SyncTableNames.readingLogs, 'reading_logs');
+      expect(SyncTableNames.reflectionLogs, 'reflection_logs');
+      expect(SyncTableNames.kazaTrackers, 'kaza_trackers');
+      expect(SyncTableNames.kazaLogs, 'kaza_logs');
+      expect(SyncTableNames.reminderCategories, 'reminder_categories');
+      expect(SyncTableNames.reminderRules, 'reminder_rules');
+      expect(SyncTableNames.duaUserStates, 'dua_user_states');
+      expect(SyncTableNames.appSettings, 'app_settings');
+
+      for (final table in expectedNames) {
+        expect(SyncTableNames.isAllowed(table), isTrue);
+      }
+
+      expect(SyncTableNames.isAllowed('unknown_table'), isFalse);
+      expect(SyncTableNames.isAllowed(''), isFalse);
+      expect(SyncTableNames.isAllowed(' '), isFalse);
+      expect(SyncTableNames.isAllowed('prayer_time_cache'), isFalse);
+
+      final outboxDao = SyncOutboxDao(database);
+      final writer = SyncOutboxWriter(outboxDao);
+
+      expect(
+        () => writer.enqueueUpsert(
+          tableName: 'unsafe_table',
+          recordRemoteId: _uuid(),
+          payload: {'test': 1},
+        ),
+        throwsArgumentError,
+      );
+
+      expect(
+        () => writer.enqueueDelete(
+          tableName: 'unsafe_table',
+          recordRemoteId: _uuid(),
+        ),
+        throwsArgumentError,
+      );
+
+      expect(
+        () => outboxDao.insertOperation(
+          tableName: 'unsafe_table',
+          recordRemoteId: _uuid(),
+          operationType: 'upsert',
+          payloadJson: '{"test": 1}',
+        ),
+        throwsArgumentError,
+      );
     });
   });
 }

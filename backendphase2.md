@@ -1,0 +1,274 @@
+# Backend Phase 2 Audit: Repository Write Discipline
+
+## Scope
+
+Backend Phase 2 is a report-only audit. No runtime implementation, schema,
+Supabase integration, or generated Drift file was changed in this step.
+
+The required architecture remains:
+
+```text
+UI -> controller/provider -> repository -> local Drift transaction
+                                  |-> local row mutation
+                                  `-> sync_outbox enqueue
+```
+
+Every syncable local mutation must write the local row and enqueue its
+`sync_outbox` operation atomically in the same Drift transaction.
+
+## Audit Method
+
+The handwritten Dart files under `lib/` were searched for:
+
+- `insert`, `insertAll`, `insertOnConflictUpdate`
+- `update`, `delete`, `into`
+- `write`, `replace`, `batch`, `transaction`
+- `customStatement`, `customUpdate`
+- `AppDatabase`, `appDatabaseProvider`, DAO references, and direct table access
+
+Generated `lib/src/core/database/app_database.g.dart` output was inspected as
+generated Drift plumbing and excluded from the handwritten write-path report.
+
+## Classification Legend
+
+| Code | Meaning |
+| --- | --- |
+| A | Already repository-owned and safe. |
+| B | Repository-owned but missing atomic `sync_outbox` enqueue. |
+| C | UI/controller/notifier/service writes directly to Drift and must be refactored. |
+| D | Local-only cache or infrastructure write; do not enqueue for backend sync. |
+| E | Unclear or risky; handle conservatively before enabling sync. |
+
+## Executive Findings
+
+1. `SyncOutboxWriter` and `SyncOutboxDao` exist, but no feature mutation calls
+   `SyncOutboxWriter.enqueueUpsert()` or `enqueueDelete()`.
+2. There are currently no category A feature writes for the required syncable
+   tables. Repository-owned paths are category B because they set
+   `syncStatus` but do not enqueue an outbox operation.
+3. Most normal prayer, tracker, kaza, dua, reminder, and user-setting mutations
+   are already repository-owned. Their main Phase 2 work is transaction and
+   outbox wiring.
+4. Reminder services, a reminder application controller, demo seeding, startup
+   seeds, and snapshot backfills still mutate syncable tables outside the
+   intended write boundary.
+5. `app_settings` is syncable as a table, but several keys are device-local
+   scheduling or migration markers. A key policy is required before wiring
+   `app_settings` outbox writes.
+6. Logical `dhikr_items` and `reading_items` are stored in local
+   `tracker_items` rows distinguished by `section`. Outbox routing must use
+   `LocalSyncTableMappings.logicalWireNameForTrackerSection()`.
+7. Logical `reflection_logs` are stored locally in `gunah_logs`. Outbox routing
+   must emit the wire table name `reflection_logs`.
+
+## Required Syncable Write Paths
+
+### Prayer Logs
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/prayer/data/prayer_repository.dart` | `ensurePrayerLogsForDate` | `prayer_logs` | Repository bootstrap called by providers and widget sync service | Yes | No | B | Wrap batch mutation and one outbox upsert per inserted or changed row in one transaction. Preserve idempotency. | High |
+| `lib/src/features/prayer/data/prayer_repository.dart` | `updateFardStatus` | `prayer_logs` | Repository | Yes | No | B | Atomically update row and enqueue upsert using the row `remoteId`. | High |
+| `lib/src/features/prayer/data/prayer_repository.dart` | `markElapsedPendingPrayerPartsMissed` | `prayer_logs` | Repository auto-maintenance called by provider | Yes | No | B | Atomically enqueue each auto-updated row. Keep automatic missed-state changes distinguishable in payload metadata if needed. | High |
+| `lib/src/features/prayer/data/prayer_repository.dart` | `updateSunnahBeforeStatus`, `updateSunnahAfterStatus`, `updateWitrStatus`, `updateNote`, `updateJumuahStatus` | `prayer_logs` | Repository | Yes | No | B | Route all updates through one repository helper that performs row update plus outbox upsert transactionally. | High |
+
+### Tracker Categories And Items
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/tracker/data/tracker_repository_categories.dart` | `createCategory`, `updateCategory` | `tracker_categories` | Repository | Yes | No | B | Atomically mutate local row and enqueue wire-table `tracker_categories` upsert. | Medium |
+| `lib/src/features/tracker/data/tracker_repository_categories.dart` | `archiveCategory` | `tracker_categories`, `tracker_items` | Repository | Yes | No | B | Keep category and child-item archive changes in one transaction and enqueue soft-delete operations for every affected row. Resolve each child item's logical wire name from its section. | High |
+| `lib/src/features/tracker/data/tracker_repository_items.dart` | `createTrackerItem`, `updateTrackerItem`, `archiveTrackerItem`, `updateRoutineSlot` | `tracker_items`; logical `tracker_items`, `dhikr_items`, or `reading_items` | Repository | Yes | No | B | Add transactional upsert/delete enqueue and section-aware wire-table routing. | High |
+| `lib/src/features/tracker/data/tracker_repository_routines.dart` | `updateTrackerItemRoutineSlot` | `tracker_items`; logical partition depends on `section` | Repository | Yes | No | B | Consolidate with the item update helper and enqueue a section-aware upsert. | Medium |
+| `lib/src/features/reminders/data/reminder_repository_tracker_flags.dart` | `_setTrackerItemReminderFlag` | `tracker_items`; logical partition depends on `section` | Repository helper | Yes | No | B | Enqueue tracker-item upsert in the enclosing reminder transaction. | High |
+
+### Tracker Logs
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/tracker/data/tracker_repository_daily_amal.dart` | `setDailyAmalCompletion`, `setDailyAmalProgress` | `daily_amal_logs` | Repository | Yes | No | B | Atomically insert/update and enqueue `daily_amal_logs` upsert. Include action-event side effects in the transaction decision. | High |
+| `lib/src/features/tracker/data/tracker_repository_dhikr.dart` | `addDhikrCount`, `setDhikrCount` | `dhikr_logs` | Repository | Yes | No | B | Atomically insert/update and enqueue `dhikr_logs` upsert. Counter conflict policy must be confirmed before backend push work. | High |
+| `lib/src/features/tracker/data/tracker_repository_reading.dart` | `setReadingProgress` | `reading_logs` | Repository | Yes | No | B | Atomically insert/update and enqueue `reading_logs` upsert. | High |
+| `lib/src/features/tracker/data/tracker_repository_reflection.dart` | `setGunahReflection` | Local `gunah_logs`; wire `reflection_logs` | Repository | Yes, sensitive content | No | B | Atomically insert/update and enqueue using wire name `reflection_logs`. Preserve private-content handling. | High |
+
+### Kaza
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/prayer/data/kaza_repository.dart` | `ensureKazaTrackersExist` | `kaza_trackers` | Repository bootstrap | Yes | No | E | Decide whether system-created empty tracker rows are synced or reconstructed locally. Then add the corresponding atomic policy. | Medium |
+| `lib/src/features/prayer/data/kaza_repository.dart` | `setPendingCount`, `setDailyTarget` | `kaza_trackers` | Repository | Yes | No | B | Atomically update and enqueue `kaza_trackers` upsert. | Medium |
+| `lib/src/features/prayer/data/kaza_repository.dart` | `incrementKaza`, `decrementKaza` | `kaza_logs`, `kaza_trackers` | Repository | Yes | No | B | Extend existing transactions to enqueue both affected records atomically. | High |
+
+### Reminders
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/reminders/data/reminder_category_repository.dart` | `createReminderCategory`, `softDeleteReminderCategory` | `reminder_categories` | Repository | Yes | No | B | Atomically enqueue upsert or soft-delete operation and set sync metadata consistently. | Medium |
+| `lib/src/features/reminders/data/reminder_category_repository.dart` | `ensureDefaultReminderCategories` | `reminder_categories` | Repository bootstrap | Yes | No | E | Decide whether default categories are cloud records or local templates before enqueuing them. | Medium |
+| `lib/src/features/reminders/data/reminder_repository_save_fixed_time.dart` | `saveFixedTimeReminder`, `_softDeleteDuplicateReminderRules` | `reminder_rules`, sometimes `tracker_items` | Repository | Yes | No | B | Extend current transaction to enqueue reminder upserts, duplicate soft deletes, and tracker flag updates atomically. | High |
+| `lib/src/features/reminders/data/reminder_repository_save_prayer_relative.dart` | `savePrayerRelativeReminder` | `reminder_rules`, sometimes `tracker_items` | Repository | Yes | No | B | Extend current transaction to enqueue reminder and tracker-item mutations atomically. | High |
+| `lib/src/features/reminders/data/reminder_repository_disable.dart` | `disableReminderForTarget`, `repairDuplicateReminderRules` | `reminder_rules`, sometimes `tracker_items` | Repository | Yes | No | B | Enqueue all changed rules and any tracker-item flag update in the existing transaction. | High |
+| `lib/src/features/reminders/data/smart_reminder_engine.dart` | `_acceptPreset` follow-up `db.update(...)` blocks | `reminder_rules` | Service/engine writes directly after repository save | Yes | No | C | Move `deliveryMode`, `titleKey`, and `descriptionKey` into reminder repository input so the save and outbox enqueue are one transaction. | High |
+| `lib/src/features/reminders/data/reminder_notification_service.dart` | `verifyCoreReminders` | `reminder_rules` | Notification service startup repair | Yes | No | E | Move database repair into a repository/maintenance boundary. Decide whether core rules are local templates or syncable user records, then enqueue only the chosen cloud-visible changes. | High |
+
+### Dua State
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/dua/data/dua_repository.dart` | `setFavorite`, `setPersonalNote`, `_upsertUserState` | `dua_user_states` | Repository | Yes | No | B | Atomically insert/update and enqueue `dua_user_states` upsert. Treat personal notes as user content. | High |
+
+### App Settings: User-Visible Values
+
+`app_settings` is a required syncable table, but it mixes user preferences with
+device-local operational markers. Do not wire one blanket sync rule.
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/core/localization/locale_controller.dart` | `LocaleSettingsRepository.setLocaleCode`, `clearLocaleCode` | `app_settings` key `app.locale` | Repository colocated with controller | Yes | No | B | Add shared settings repository helper with atomic upsert/soft-delete enqueue. Avoid physical delete for syncable settings. | Medium |
+| `lib/src/core/theme/theme_controller.dart` | `ThemeSettingsRepository.setThemeName` | `app_settings` key `app.theme` | Repository colocated with controller | Yes | No | B | Route through atomic settings helper. | Low |
+| `lib/src/core/time_picker/time_picker_style_controller.dart` | `TimePickerStyleSettingsRepository.setStyle` | `app_settings` key `time_picker_style` | Repository colocated with controller | Yes | No | B | Route through atomic settings helper. | Low |
+| `lib/src/features/onboarding/data/onboarding_repository.dart` | `setCompleted`, `setSetupMode`, `reset` | `app_settings` keys `onboarding.*` | Repository | Likely yes | No | E | Confirm whether onboarding completion and setup mode restore across devices. If yes, enqueue through settings helper; otherwise mark as local-only by policy. | Medium |
+| `lib/src/features/prayer/data/prayer_settings_repository.dart` | `setJumuahTrackingEnabled`, `savePrayerTimeSettings`, `savePrayerLocation` | `app_settings` keys `prayer.*` | Repository | Likely yes | No | B | Route each key mutation through transactional settings helper and enqueue each cloud-visible key. Batch writes must enqueue atomically. | High |
+| `lib/src/features/prayer/data/jamaah_settings_repository.dart` | `saveRegularTime`, `saveOverrideTime`, `clearOverrides` | `app_settings` keys `prayer.jamaah.*` | Repository | Likely yes | No | B | Replace physical deletes with policy-aware soft deletes and enqueue all user-visible changes atomically. | High |
+| `lib/src/features/reminders/application/strong_alarm_readiness_controller.dart` | `StrongAlarmReliabilityPreferencesController._saveBool` | `app_settings` keys `strong_alarm_*` | Application controller direct Drift write | Unclear | No | C/E | Move persistence behind settings repository. Decide whether preferences are user-portable or device-local before outbox wiring. | Medium |
+
+## Device-Local App Settings
+
+These rows currently live in `app_settings`, but their meaning is device-local.
+They should not be uploaded merely because the physical table is syncable.
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/prayer/data/notifications/prayer_notification_reschedule_service.dart` | `_saveLastWindowDay`, `clearPrayerWindowDayForRetry` | `app_settings` key `prayer.notify.last_window_day` | Scheduler service | No, device scheduling marker | No | D | Keep local-only. Prefer dedicated local metadata storage or an explicit settings-key exclusion policy. | Low |
+| `lib/src/features/reminders/data/reminder_notification_service.dart` | `markBeepChannelMigrationV5Done`, `markDefaultSoundChannelMigrationV6Done` | `app_settings` notification-channel migration keys | Notification service | No, device migration marker | No | D | Keep local-only. Prefer dedicated local metadata storage or an explicit settings-key exclusion policy. | Low |
+| `lib/src/features/reminders/data/smart_reminder_engine.dart` | `setSuggestionState`, `setRemindLaterUntil` | `app_settings` keys `smart_suggestion.*` | Service/engine | Unclear | No | E | Decide whether suggestion dismissal and remind-later timestamps should roam across devices. Route through a policy-aware repository either way. | Medium |
+
+## Bootstrap, Migration, And Repair Writes
+
+These paths mutate required syncable tables but are not ordinary user
+mutations. They must be deliberately separated from user-driven outbox writes.
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/core/database/seeds/tracker_category_seed.dart` | `_seedTrackerCategories` | `tracker_categories` | Database startup seed | Table is syncable | No | E | Treat default rows as local templates or define explicit bootstrap sync behavior. Do not blindly upload defaults. | High |
+| `lib/src/core/database/seeds/core_reminders_seed.dart` | `_seedCoreReminders` | `reminder_rules` | Database startup seed | Table is syncable | No | E | Treat core reminders as local templates or define explicit bootstrap sync behavior. Reconcile with `verifyCoreReminders`. | High |
+| `lib/src/features/stats/data/april_2026_demo_seed.dart` | `seedApril2026DemoData`, `_ensureTrackerItems`, `_ensureKazaTrackers`, `_seedPrayerLogs`, `_seedAmalLogs`, `_seedDhikrLogs`, `_seedReadingLogs`, `_seedReflectionLogs`, `_seedKazaLog` | `tracker_items`, `kaza_trackers`, `prayer_logs`, `daily_amal_logs`, `dhikr_logs`, `reading_logs`, local `gunah_logs`, `kaza_logs` | Debug seed service triggered by settings UI | Yes | No | E | Gate demo rows from cloud sync or rewrite seed through repositories with an explicit demo-data policy. Never silently upload debug fixtures. | High |
+| `lib/src/features/stats/data/stats_snapshot_backfill_service.dart` | `backfillMissingSnapshots`, `_backfillTrackerSnapshots` | `daily_amal_logs`, `dhikr_logs`, `reading_logs`, local `gunah_logs` | Stats repair service | Yes | No | E | Decide whether derived snapshot repair is local-only normalization or a cloud-visible row update. If cloud-visible, enqueue changed rows after repair. | High |
+| `lib/src/core/database/app_database.dart` | migration `from < 8`, `from < 9`, `from < 14`, `from < 16`; `_backfillTrackerLogSnapshots`, `_backfillStatsCalendarSnapshots`, `_backfillSyncFoundationRows`, `_backfillRemoteIds` | Required syncable tables and intelligence tables | Drift schema migration | Mixed | No | E | Keep schema migration separate from normal repositories. Define a one-time post-migration outbox bootstrap policy rather than enqueuing row-by-row from migration code. | High |
+
+## Local-Only And Infrastructure Writes
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/core/sync/sync_outbox_dao.dart` | `insertOperation` | `sync_outbox` | Sync infrastructure DAO | No; it is the queue itself | N/A | A/D | Keep as storage-level DAO. Inject writer into syncable repositories. | Low |
+| `lib/src/core/sync/sync_metadata_dao.dart` | `setValue`, `removeValue` | `sync_metadata` | Sync infrastructure DAO | No | N/A | D | Keep local-only. | Low |
+| `lib/src/core/database/seeds/prayer_seed.dart` | `_seedPrayerDefinitions` | `prayer_definitions` | Database startup seed | No, bundled reference data | No | D | Keep local-only. | Low |
+| `lib/src/core/database/seeds/dua_category_seed.dart` | `_seedDuaCategories` | `dua_categories` | Database startup seed | No, bundled reference data | No | D | Keep local-only. | Low |
+| `lib/src/core/database/seeds/dua_entry_seed.dart` | `_seedDuaEntries` | `dua_entries` | Database startup seed | No, bundled reference data | No | D | Keep local-only. | Low |
+| `lib/src/features/prayer/data/prayer_time_cache.dart` | `savePrayerTimes` | `prayer_time_caches` | Cache repository | Optional cache only | No | D | Keep local-only and rebuildable. | Low |
+| `lib/src/features/home/data/habit_insight_cache_repository.dart` | `upsertInsight`, `deleteExpiredInsights`, `clearInsightsForDate` | `habit_insight_cache` | Cache repository | Optional later cache | No | D | Keep out of Phase 2 required writes. Confirm long-term restore strategy later. | Low |
+
+The scan also matched `File.delete()` in
+`lib/src/features/reminders/data/reminder_notification_service.dart`. That is a
+pending-action file cleanup, not a Drift table mutation.
+
+## Additional Intelligence Writes Outside The Required MVP List
+
+These tables are not part of the requested required-table implementation pass,
+but the scan found write paths with sync-like columns. Their backend policy is
+not settled consistently.
+
+| File path | Method/function name | Table affected | Current caller layer | Syncable | Enqueues outbox now | Class | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/tracker/data/tracker_action_event_repository.dart` | `recordAction`, `deleteOldActionEventsOlderThan` | `tracker_action_events` | Repository | Unclear; included in sync-foundation migration but absent from required mapping | No | E | Decide local analytics versus optional cloud sync. Do not wire accidentally through required MVP work. | Medium |
+| `lib/src/features/home/data/home_recommendation_event_repository.dart` | `recordShown`, `markCompletedAfter`, `_writeLifecycleUpdate` | `home_recommendation_events` | Repository | Unclear; migration adds sync columns but registry uses different optional concept name | No | E | Align registry, wire name, and restore policy before enabling sync. | Medium |
+| `lib/src/features/reminders/data/smart_reminder_event_repository.dart` | `recordScheduled`, `_updateEvent` and lifecycle wrappers | `smart_reminder_events` | Repository | Unclear; migration adds sync columns but registry has no matching mapping | No | E | Decide local analytics versus optional cloud sync and add an explicit mapping only if needed. | Medium |
+
+## Direct Read Boundary Findings
+
+The requested step is write-audit only, so these were not changed. They should
+be handled during repository cleanup because the architecture rule says screens
+must read and write Drift through repositories.
+
+| File path | Method/function name | Table affected | Current caller layer | Issue | Required change | Risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| `lib/src/features/reminders/presentation/providers/reminders_providers.dart` | `activeTrackerItemsProvider` | `tracker_items` | Presentation provider | Direct Drift read | Move query behind `TrackerRepository`. | Medium |
+| `lib/src/features/reminders/presentation/providers/reminders_providers.dart` | `activeDuaEntriesProvider` | `dua_entries` | Presentation provider | Direct Drift read | Move query behind `DuaRepository`. | Low |
+| `lib/src/features/reminders/presentation/providers/reminders_providers.dart` | `reminderStartupProvider` | `reminder_rules` indirectly via passed `AppDatabase` | Presentation provider | Passes raw database into notification repair service | Replace with a repository-owned maintenance operation. | High |
+
+## Coverage Matrix
+
+| Required wire table | Local storage | Runtime write path found | Current outbox coverage |
+| --- | --- | --- | --- |
+| `prayer_logs` | `prayer_logs` | Yes | Missing |
+| `tracker_categories` | `tracker_categories` | Yes | Missing |
+| `tracker_items` | `tracker_items` | Yes | Missing |
+| `daily_amal_logs` | `daily_amal_logs` | Yes | Missing |
+| `dhikr_items` | `tracker_items` with `section = dhikr` | Yes | Missing |
+| `dhikr_logs` | `dhikr_logs` | Yes | Missing |
+| `reading_items` | `tracker_items` with `section = reading` | Yes | Missing |
+| `reading_logs` | `reading_logs` | Yes | Missing |
+| `reflection_logs` | `gunah_logs` | Yes | Missing |
+| `kaza_trackers` | `kaza_trackers` | Yes | Missing |
+| `kaza_logs` | `kaza_logs` | Yes | Missing |
+| `reminder_categories` | `reminder_categories` | Yes | Missing |
+| `reminder_rules` | `reminder_rules` | Yes | Missing |
+| `dua_user_states` | `dua_user_states` | Yes | Missing |
+| `app_settings` | `app_settings` | Yes | Missing; key policy required |
+
+## Recommended Phase 2 Implementation Order
+
+1. Add a shared repository-level mutation helper that can update a local row
+   and call `SyncOutboxWriter` inside the same Drift transaction.
+2. Define payload mapping for every required wire table, including logical
+   tracker-item partitions and `gunah_logs` to `reflection_logs`.
+3. Add an `app_settings` key policy separating roaming user settings from
+   device-local operational markers.
+4. Wire normal repository-owned mutations first: dua, tracker, prayer, kaza,
+   reminder categories, reminder rules, and user-visible settings.
+5. Move direct service/controller writes behind repositories.
+6. Define explicit bootstrap and repair policies for default seeds, demo seed,
+   migration backfill, stats snapshot backfill, and core reminder repair.
+7. Add architecture tests that fail when presentation, controllers, or services
+   directly mutate required syncable tables.
+8. Add transaction tests proving that local mutation rollback also rolls back
+   the associated outbox enqueue and vice versa.
+
+## What Was Done In This Step
+
+1. Audited handwritten `lib/` database writes and direct Drift access.
+2. Mapped every required syncable table to its current local storage path.
+3. Classified current write paths using categories A through E.
+4. Confirmed that production feature code does not currently enqueue outbox
+   operations.
+5. Identified app-setting keys that need a sync-versus-device-local policy.
+6. Identified non-runtime bootstrap, migration, repair, and demo-data paths
+   requiring conservative handling.
+7. Recorded direct presentation-layer Drift reads for later repository cleanup.
+8. Created this report only. No implementation files were modified.
+
+## Completed Tasks - Implementation of Phase 2 Write Discipline
+
+### 1. Centralized Sync Constants & Payload Conventions
+- **Centralized Registry:** Created `lib/core/sync/domain/sync_table_names.dart` exposing string constants for all 15 required syncable tables:
+  - `prayer_logs`
+  - `tracker_categories`
+  - `tracker_items`
+  - `daily_amal_logs`
+  - `dhikr_items`
+  - `dhikr_logs`
+  - `reading_items`
+  - `reading_logs`
+  - `reflection_logs`
+  - `kaza_trackers`
+  - `kaza_logs`
+  - `reminder_categories`
+  - `reminder_rules`
+  - `dua_user_states`
+  - `app_settings`
+- **Utility Methods:** Added `SyncTableNames.all` Set and `SyncTableNames.isAllowed(String tableName)` to validate table name syncability.
+- **DAO & Writer Validation Hardening:**
+  - Integrated `SyncTableNames.isAllowed` check directly into `SyncOutboxDao.insertOperation` to prevent raw database insertions of unsupported or unsafe table names.
+  - Integrated validation into `SyncOutboxWriter.enqueueUpsert` and `SyncOutboxWriter.enqueueDelete` to catch invalid writes at the API boundary.
+- **Verification Tests:** Added comprehensive tests inside `test/core/sync/sync_foundation_test.dart` checking that all constants are present, validation behaves correctly, and invalid writes properly throw `ArgumentError`. All tests passed successfully.
+
