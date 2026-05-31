@@ -1,0 +1,39 @@
+# Backend Phase 0 Implementation Notes
+
+In this phase, we explicitly **froze the offline-first sync architecture decision** and **established the folder structure scaffolding** for the future offline-first sync, auth, and restore modules without modifying any application behavior or introducing new dependencies.
+
+### What has been done:
+1. Created the Architecture Decision Record (ADR) file at `docs/architecture/adr/0001-offline-first-sync-architecture.md`.
+2. Formalized the permanent sync architecture including:
+   - Drift / SQLite for local, Supabase for cloud
+   - Offline-first, local-first style
+   - Outbox + incremental pull for synchronization
+   - Soft deletes and version-based conflict resolution
+3. Documented mandatory architectural constraints to guarantee UI responsiveness, explicitly forbidding direct UI-to-Cloud communication for application state.
+4. Documented clear data flows with diagrams for both accepted and forbidden patterns.
+5. Added the dependency-free code representation of the Phase 0 architecture decision at `lib/core/sync/sync_architecture.dart`.
+6. Added immutable enums/constants for the selected local database, cloud database, auth provider, sync style, sync method, delete method, cloud identity strategy, conflict strategy, restore strategy, and backend-read rule.
+7. Created the full module and clean architecture folder scaffolding with dedicated `README.md` files defining architectural rules and responsibilities:
+   - **Sync Module (`lib/core/sync/`)**:
+     - `lib/core/sync/`: Owns contracts and orchestration (Drift/outbox to backend and back). No direct UI usage.
+     - `lib/core/sync/domain/`: Pure sync models/interfaces. No Flutter or Supabase imports.
+     - `lib/core/sync/data/`: Drift-backed outbox and metadata persistence.
+     - `lib/core/sync/application/`: SyncEngine orchestration and retry policies.
+     - `lib/core/sync/infrastructure/`: Supabase client and backend integrations.
+     - `lib/core/sync/debug/`: Diagnostic controller helpers (avoids logging sensitive payloads).
+   - **Auth Module (`lib/core/auth/`)**:
+     - `lib/core/auth/`: Auth abstraction boundary. Supabase Auth will be hidden behind `AuthRepository`.
+     - `lib/core/auth/domain/`: Pure domain contracts and entities.
+     - `lib/core/auth/data/`: Session tokens and storage persistence.
+     - `lib/core/auth/application/`: Session state coordination and cross-module notifications.
+   - **Restore Module (`lib/core/restore/`)**:
+     - `lib/core/restore/`: Bootstrap restore contracts and orchestration for loading cloud backups into Drift.
+     - `lib/core/restore/domain/`: Pure restore domain interfaces.
+     - `lib/core/restore/application/`: Backup archive feeding and local database seeding workflows.
+     - `lib/core/restore/infrastructure/`: Remote storage backup client endpoints.
+8. Added Phase 0 core sync domain types under `lib/core/sync/domain/`:
+   - `sync_enums.dart`: Stable wire-name enums for sync operation types, operation statuses, record statuses, directions, and syncable table identifiers.
+   - `sync_ids.dart`: Immutable string value objects for remote IDs, operation IDs, device IDs, user IDs, and cursors with non-empty validation and safe string previews.
+   - `sync_contracts.dart`: Abstract sync mapper, remote applier, and UTC clock interfaces only.
+
+No existing runtime behavior, generated files, dependencies, or feature modules were modified.
