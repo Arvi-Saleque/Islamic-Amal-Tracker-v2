@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../database/app_database.dart';
-import '../database/database_provider.dart';
+import '../../features/settings/data/settings_repository.dart';
 import '../enums/time_picker_style.dart';
 
 const timePickerStyleSettingKey = 'time_picker_style';
@@ -12,7 +10,7 @@ const timePickerStyleSettingKey = 'time_picker_style';
 final timePickerStyleSettingsRepositoryProvider =
     Provider<TimePickerStyleSettingsRepository>((ref) {
       return TimePickerStyleSettingsRepository(
-        database: ref.watch(appDatabaseProvider),
+        settingsRepository: ref.watch(settingsRepositoryProvider),
       );
     });
 
@@ -22,28 +20,18 @@ final timePickerStyleControllerProvider =
     );
 
 class TimePickerStyleSettingsRepository {
-  TimePickerStyleSettingsRepository({required AppDatabase database})
-    : _database = database;
+  TimePickerStyleSettingsRepository({required SettingsRepository settingsRepository})
+    : _settingsRepository = settingsRepository;
 
-  final AppDatabase _database;
+  final SettingsRepository _settingsRepository;
 
   Future<TimePickerStyle> getStyle() async {
-    final query = _database.select(_database.appSettings)
-      ..where((setting) => setting.key.equals(timePickerStyleSettingKey));
-    final storageKey = (await query.getSingleOrNull())?.value;
+    final storageKey = await _settingsRepository.getSettingValue(timePickerStyleSettingKey);
     return timePickerStyleFromStorageKey(storageKey);
   }
 
   Future<void> setStyle(TimePickerStyle style) {
-    return _database
-        .into(_database.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: timePickerStyleSettingKey,
-            value: style.storageKey,
-            updatedAt: Value(DateTime.now().toUtc()),
-          ),
-        );
+    return _settingsRepository.setSettingValue(timePickerStyleSettingKey, style.storageKey);
   }
 }
 

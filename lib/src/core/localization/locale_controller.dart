@@ -1,18 +1,16 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../database/app_database.dart';
-import '../database/database_provider.dart';
+import '../../features/settings/data/settings_repository.dart';
 
 const appLocaleSettingKey = 'app.locale';
 
 final localeSettingsRepositoryProvider = Provider<LocaleSettingsRepository>((
   ref,
 ) {
-  return LocaleSettingsRepository(database: ref.watch(appDatabaseProvider));
+  return LocaleSettingsRepository(settingsRepository: ref.watch(settingsRepositoryProvider));
 });
 
 final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(
@@ -20,33 +18,21 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(
 );
 
 class LocaleSettingsRepository {
-  LocaleSettingsRepository({required AppDatabase database})
-    : _database = database;
+  LocaleSettingsRepository({required SettingsRepository settingsRepository})
+    : _settingsRepository = settingsRepository;
 
-  final AppDatabase _database;
+  final SettingsRepository _settingsRepository;
 
-  Future<String?> getLocaleCode() async {
-    final query = _database.select(_database.appSettings)
-      ..where((setting) => setting.key.equals(appLocaleSettingKey));
-    return (await query.getSingleOrNull())?.value;
+  Future<String?> getLocaleCode() {
+    return _settingsRepository.getSettingValue(appLocaleSettingKey);
   }
 
   Future<void> setLocaleCode(String localeCode) {
-    return _database
-        .into(_database.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: appLocaleSettingKey,
-            value: localeCode,
-            updatedAt: Value(DateTime.now().toUtc()),
-          ),
-        );
+    return _settingsRepository.setSettingValue(appLocaleSettingKey, localeCode);
   }
 
   Future<void> clearLocaleCode() {
-    return (_database.delete(
-      _database.appSettings,
-    )..where((setting) => setting.key.equals(appLocaleSettingKey))).go();
+    return _settingsRepository.clearSettingValue(appLocaleSettingKey);
   }
 }
 

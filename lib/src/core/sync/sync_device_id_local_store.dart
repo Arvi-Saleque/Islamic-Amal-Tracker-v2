@@ -35,3 +35,17 @@ class FileSyncDeviceIdLocalStore implements SyncDeviceIdLocalStore {
     return File(p.join(dir.path, 'sync', 'device_id.txt'));
   }
 }
+
+class MemorySyncDeviceIdLocalStore implements SyncDeviceIdLocalStore {
+  MemorySyncDeviceIdLocalStore([this.value]);
+
+  String? value;
+
+  @override
+  Future<String?> readDeviceId() async => value;
+
+  @override
+  Future<void> writeDeviceId(String deviceId) async {
+    value = deviceId;
+  }
+}

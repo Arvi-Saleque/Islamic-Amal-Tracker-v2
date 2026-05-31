@@ -11,6 +11,27 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/core/time_picker/time_picker_style_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widgets/time_picker_style_settings_card.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/digital_time_picker.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
+
+TimePickerStyleSettingsRepository _createRepository(AppDatabase database) {
+  final outboxDao = SyncOutboxDao(database);
+  final outboxWriter = SyncOutboxWriter(outboxDao);
+  final deviceIdService = SyncDeviceIdService(
+    SyncMetadataDao(database),
+    localStore: MemorySyncDeviceIdLocalStore(),
+  );
+  final settingsRepository = SettingsRepository(
+    database: database,
+    outboxWriter: outboxWriter,
+    deviceIdService: deviceIdService,
+  );
+  return TimePickerStyleSettingsRepository(settingsRepository: settingsRepository);
+}
 
 void main() {
   testWidgets('shows localized time picker style options', (tester) async {
@@ -35,7 +56,7 @@ void main() {
     await tester.tap(find.text('Select').last);
     await tester.pumpAndSettle();
 
-    final repository = TimePickerStyleSettingsRepository(database: database);
+    final repository = _createRepository(database);
     expect(await repository.getStyle(), TimePickerStyle.digital);
     expect(find.text('Selected'), findsOneWidget);
   });
@@ -46,7 +67,7 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
 
-    final repository = TimePickerStyleSettingsRepository(database: database);
+    final repository = _createRepository(database);
     await repository.setStyle(TimePickerStyle.digital);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
@@ -63,9 +84,7 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
 
-    await TimePickerStyleSettingsRepository(
-      database: database,
-    ).setStyle(TimePickerStyle.digital);
+    await _createRepository(database).setStyle(TimePickerStyle.digital);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
     await tester.pumpAndSettle();
@@ -94,7 +113,7 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
 
-    final repository = TimePickerStyleSettingsRepository(database: database);
+    final repository = _createRepository(database);
     expect(await repository.getStyle(), TimePickerStyle.analog);
   });
 
@@ -104,9 +123,7 @@ void main() {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
 
-    await TimePickerStyleSettingsRepository(
-      database: database,
-    ).setStyle(TimePickerStyle.digital);
+    await _createRepository(database).setStyle(TimePickerStyle.digital);
 
     await tester.pumpWidget(_SettingsCardTestApp(database: database));
     await tester.pumpAndSettle();
@@ -118,7 +135,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    final repository = TimePickerStyleSettingsRepository(database: database);
+    final repository = _createRepository(database);
     expect(await repository.getStyle(), TimePickerStyle.digital);
   });
 }
@@ -130,8 +147,23 @@ class _SettingsCardTestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final outboxDao = SyncOutboxDao(database);
+    final outboxWriter = SyncOutboxWriter(outboxDao);
+    final deviceIdService = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
+    final settingsRepository = SettingsRepository(
+      database: database,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+
     return ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(database)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        settingsRepositoryProvider.overrideWithValue(settingsRepository),
+      ],
       child: MaterialApp(
         theme: AppTheme.fromPreset(AppThemePreset.iamLight),
         supportedLocales: AppLocalizations.supportedLocales,

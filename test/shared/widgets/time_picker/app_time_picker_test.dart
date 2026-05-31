@@ -11,6 +11,26 @@ import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/core/time_picker/time_picker_style_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/app_time_picker.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/time_picker/digital_time_picker.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
+
+SettingsRepository _createSettingsRepository(AppDatabase database) {
+  final outboxDao = SyncOutboxDao(database);
+  final outboxWriter = SyncOutboxWriter(outboxDao);
+  final deviceIdService = SyncDeviceIdService(
+    SyncMetadataDao(database),
+    localStore: MemorySyncDeviceIdLocalStore(),
+  );
+  return SettingsRepository(
+    database: database,
+    outboxWriter: outboxWriter,
+    deviceIdService: deviceIdService,
+  );
+}
 
 void main() {
   testWidgets('opens analog picker when analog override is provided', (
@@ -60,10 +80,14 @@ void main() {
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
+    final settingsRepo = _createSettingsRepository(database);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
         child: const _ControllerTimePickerTestApp(),
       ),
     );
@@ -81,14 +105,18 @@ void main() {
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
+    final settingsRepo = _createSettingsRepository(database);
 
     await TimePickerStyleSettingsRepository(
-      database: database,
+      settingsRepository: settingsRepo,
     ).setStyle(TimePickerStyle.digital);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
         child: const _ControllerTimePickerTestApp(),
       ),
     );
@@ -108,10 +136,14 @@ void main() {
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
+    final settingsRepo = _createSettingsRepository(database);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
         child: _TimePickerTestApp(
           onPressed: (context) {
             return AppTimePicker.show(
