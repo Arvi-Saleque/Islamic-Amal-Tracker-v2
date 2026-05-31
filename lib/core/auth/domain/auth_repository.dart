@@ -10,6 +10,9 @@ import 'auth_user.dart';
 /// boundary. They must not call Supabase or any backend auth SDK directly.
 ///
 /// Non-auth feature screens must not call backend/auth directly.
+///
+/// Like all repositories, implementations of [AuthRepository] act as the write
+/// boundary for future sync.
 abstract interface class AuthRepository {
   Stream<AuthState> authStateChanges();
 

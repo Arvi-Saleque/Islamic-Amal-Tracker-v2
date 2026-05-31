@@ -61,5 +61,8 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
      - `reminder_rules` defaults to `acceptServer` as a placeholder.
      - Unknown tables default to `manualReview`.
 18. Added soft delete and explicit table resolution tests for `DefaultConflictPolicy` at `test/core/sync/domain/conflict_policy_test.dart`.
+19. Created repository boundary architectural rules and flows document at `lib/core/repositories/README.md`, clarifying that repositories act as the write boundary for future sync transactions and forbidding direct UI access to Drift DAOs or remote backend services.
+20. Documented the write boundary rule inside the existing `AuthRepository` core interface.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
+
