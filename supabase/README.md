@@ -14,6 +14,5 @@ This directory contains the Supabase setup and migrations for the Islamic Amal T
 We are currently at **Phase 3**, focusing purely on:
 - Infrastructure setup
   - `0001_core_helpers.sql`: Creates the reusable `set_updated_at()` trigger function in the `public` schema. This helper is utilized by `user_profiles`, `user_devices`, and future syncable tables to automatically update the `updated_at` column.
-- `user_profiles` table
+  - `0002_user_profiles.sql`: Creates `public.user_profiles` (id references `auth.users.id`) for account-level app metadata (not app feature/tracking data). Data remains local-first until sync phases. Implements strict RLS policies ensuring users can only access their own profiles.
 - `user_devices` table
-- Strict Row Level Security (RLS)
