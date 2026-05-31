@@ -49,5 +49,7 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
    - `lib/core/restore/domain/bootstrap_restore_service.dart`: Abstract `BootstrapRestoreService` for reinstall/new-device bootstrap restore into local Drift.
    - `lib/core/restore/domain/restore_result.dart`: Immutable restore summary containing success state, server cursor, restored table/record counts, restored table names, warnings, and error message.
 14. Added the Phase 0 post-restore rebuild contract at `lib/core/restore/domain/post_restore_rebuilder.dart`, defining a future rebuild handoff for dashboard cache, habit insights, reminder schedules, prayer-relative alarms, Android widgets, and provider/app state reloads after restored rows are written to Drift.
+15. Added the Phase 0 soft delete policy contract at `lib/core/sync/domain/soft_delete_policy.dart`, backed by `SyncableTableRegistry`, with required backend MVP tables using `deleted_at`/`deletedAt` soft-delete semantics and optional cache tables not requiring soft delete by default.
+16. Added soft delete policy tests covering prayer logs, tracker items, reminder rules, explicit `app_settings` soft-delete behavior, and optional cache table defaults.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
