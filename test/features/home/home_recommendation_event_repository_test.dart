@@ -55,7 +55,7 @@ void main() {
     expect(recommendation.tappedAt, tappedAt);
     expect(recommendation.completedAfterAt, completedAt);
     expect(recommendation.completedWithinMinutes, 8);
-    expect(recommendation.syncStatus, SyncStatus.pendingCreate.value);
+    expect(recommendation.syncStatus, SyncStatus.pending.value);
   });
 
   test('queries recommendation history and calculates stats by type', () async {

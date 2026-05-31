@@ -85,7 +85,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
               endReference: Value(_blankToNull(endReference)),
               durationMinutes: Value(durationMinutes),
               note: Value(_blankToNull(note)),
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -184,7 +184,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
         endReference: Value(_blankToNull(endReference)),
         durationMinutes: Value(durationMinutes),
         note: Value(_blankToNull(note)),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

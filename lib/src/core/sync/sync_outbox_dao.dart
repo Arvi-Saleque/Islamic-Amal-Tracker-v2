@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
@@ -13,6 +14,11 @@ class SyncOutboxDao {
   final AppDatabase _database;
   final SyncIdGenerator _idGenerator;
 
+  static final _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-'
+    r'[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
+  );
+
   Future<void> insertOperation({
     required String tableName,
     required String recordRemoteId,
@@ -20,13 +26,43 @@ class SyncOutboxDao {
     required String payloadJson,
     int? baseVersion,
     String? operationId,
+    String? status,
   }) {
+    if (tableName.trim().isEmpty) {
+      throw ArgumentError.value(tableName, 'tableName', 'Must not be empty.');
+    }
+    if (recordRemoteId.trim().isEmpty) {
+      throw ArgumentError.value(recordRemoteId, 'recordRemoteId', 'Must not be empty.');
+    }
     if (!SyncOperationTypes.allowed.contains(operationType)) {
       throw ArgumentError.value(
         operationType,
         'operationType',
         'Must be one of ${SyncOperationTypes.allowed.join(', ')}.',
       );
+    }
+    final resolvedStatus = status ?? SyncOutboxStatuses.pending;
+    if (!SyncOutboxStatuses.allowed.contains(resolvedStatus)) {
+      throw ArgumentError.value(
+        resolvedStatus,
+        'status',
+        'Must be one of ${SyncOutboxStatuses.allowed.join(', ')}.',
+      );
+    }
+    if (operationId != null && !_uuidPattern.hasMatch(operationId)) {
+      throw ArgumentError.value(operationId, 'operationId', 'Must be a valid UUID v4.');
+    }
+    if (baseVersion != null && baseVersion < 0) {
+      throw ArgumentError.value(baseVersion, 'baseVersion', 'Must be non-negative.');
+    }
+
+    try {
+      final decoded = jsonDecode(payloadJson);
+      if (decoded is! Map<String, dynamic>) {
+        throw ArgumentError.value(payloadJson, 'payloadJson', 'Must decode to a JSON object.');
+      }
+    } catch (e) {
+      throw ArgumentError.value(payloadJson, 'payloadJson', 'Must be a valid JSON string: $e');
     }
 
     final resolvedOperationId = operationId ?? _idGenerator.newOperationId();
@@ -42,7 +78,7 @@ class SyncOutboxDao {
             payloadJson: payloadJson,
             baseVersion: Value(baseVersion),
             createdAt: Value(DateTime.now().toUtc()),
-            status: const Value(SyncOutboxStatuses.pending),
+            status: Value(resolvedStatus),
           ),
         );
   }

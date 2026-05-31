@@ -1,10 +1,10 @@
 enum SyncStatus {
-  pending('pending'),
-  syncing('syncing'),
   localOnly('local_only'),
   pendingCreate('pending_create'),
   pendingUpdate('pending_update'),
   pendingDelete('pending_delete'),
+  pending('pending'),
+  syncing('syncing'),
   synced('synced'),
   failed('failed'),
   conflict('conflict');
@@ -33,13 +33,18 @@ class SyncOutboxStatuses {
 
 class SyncRecordStatuses {
   static const pending = 'pending';
-  static const syncing = 'syncing';
   static const synced = 'synced';
   static const failed = 'failed';
   static const conflict = 'conflict';
 
-  static const allowed = {pending, syncing, synced, failed, conflict};
+  static const allowed = {
+    pending,
+    synced,
+    failed,
+    conflict,
+  };
 }
+
 
 class SyncMetadataKeys {
   static const deviceId = 'device_id';

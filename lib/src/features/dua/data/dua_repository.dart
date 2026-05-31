@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/database/database_enums.dart';
+
 import '../../../core/database/database_provider.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
@@ -82,7 +82,7 @@ class DuaRepository {
               duaId: duaId,
               isFavorite: isFavorite.present ? isFavorite : const Value(false),
               personalNote: personalNote,
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -96,7 +96,7 @@ class DuaRepository {
       DuaUserStatesCompanion(
         isFavorite: isFavorite,
         personalNote: personalNote,
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

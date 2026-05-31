@@ -85,7 +85,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               completedAt: Value(isCompleted ? now : null),
               isCompleted: Value(isCompleted),
               note: Value(normalizedNote),
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -172,7 +172,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
         completedAt: Value(isCompleted ? existing.completedAt ?? now : null),
         isCompleted: Value(isCompleted),
         note: note == null ? const Value.absent() : Value(normalizedNote),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

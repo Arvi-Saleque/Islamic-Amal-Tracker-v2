@@ -64,7 +64,7 @@ void main() {
     expect(rule.daysOfWeek, '1,5');
     expect(rule.tone, ReminderTone.normal.value);
     expect(rule.isEnabled, isTrue);
-    expect(rule.syncStatus, SyncStatus.pendingCreate.value);
+    expect(rule.syncStatus, SyncStatus.pending.value);
     expect(item.reminderEnabled, isTrue);
   });
 
@@ -104,7 +104,7 @@ void main() {
     expect(updated.title, 'Morning azkar after Fajr');
     expect(updated.hour, 6);
     expect(updated.minute, 30);
-    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(updated.syncStatus, SyncStatus.pending.value);
   });
 
   test(
@@ -300,7 +300,7 @@ void main() {
 
     expect(rule, isNotNull);
     expect(rule!.isEnabled, isFalse);
-    expect(rule.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(rule.syncStatus, SyncStatus.pending.value);
     expect(item.reminderEnabled, isFalse);
   });
 

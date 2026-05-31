@@ -105,7 +105,7 @@ void main() {
     expect(updated.fardRakat, 2);
     expect(updated.fardStatus, FardStatus.notMarked.value);
     expect(updated.jumuahStatus, JumuahStatus.notMarked.value);
-    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(updated.syncStatus, SyncStatus.pending.value);
   });
 
   test('updates Jumuah status', () async {
@@ -130,7 +130,7 @@ void main() {
 
     expect(updated.jumuahStatus, JumuahStatus.prayedJumuah.value);
     expect(updated.fardStatus, FardStatus.notMarked.value);
-    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(updated.syncStatus, SyncStatus.pending.value);
   });
 
   test(
@@ -157,7 +157,7 @@ void main() {
       expect(updated.fardStatus, FardStatus.prayed.value);
       expect(updated.punctualityStatus, PunctualityStatus.lateWithinTime.value);
       expect(updated.jamaatStatus, JamaatStatus.alone.value);
-      expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+      expect(updated.syncStatus, SyncStatus.pending.value);
     },
   );
 
@@ -520,7 +520,7 @@ void main() {
     expect(updated.sunnahAfterStatus, SunnahStatus.prayed.value);
     expect(updated.witrStatus, WitrStatus.prayed.value);
     expect(updated.note, 'Prayed after returning home');
-    expect(updated.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(updated.syncStatus, SyncStatus.pending.value);
   });
 
   test('records sunnah completion and undo without duplicate writes', () async {

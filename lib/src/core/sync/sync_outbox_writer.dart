@@ -14,6 +14,9 @@ class SyncOutboxWriter {
     required Map<String, dynamic> payload,
     int? baseVersion,
   }) {
+    if (payload.isEmpty) {
+      throw ArgumentError.value(payload, 'payload', 'Must not be empty for an upsert.');
+    }
     return _outboxDao.insertOperation(
       tableName: tableName,
       recordRemoteId: recordRemoteId,
@@ -32,7 +35,10 @@ class SyncOutboxWriter {
       tableName: tableName,
       recordRemoteId: recordRemoteId,
       operationType: SyncOperationTypes.delete,
-      payloadJson: const JsonEncoder().convert({'deleted': true}),
+      payloadJson: jsonEncode({
+        'remoteId': recordRemoteId,
+        'deleted': true,
+      }),
       baseVersion: baseVersion,
     );
   }

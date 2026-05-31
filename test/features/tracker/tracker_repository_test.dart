@@ -47,7 +47,7 @@ void main() {
     final item = items.singleWhere((item) => item.id == itemId);
 
     expect(item.title, 'Read Islamic notes');
-    expect(item.syncStatus, SyncStatus.pendingCreate.value);
+    expect(item.syncStatus, SyncRecordStatuses.pending);
     expect(item.isArchived, isFalse);
   });
 
@@ -74,7 +74,7 @@ void main() {
 
     expect(logs, hasLength(1));
     expect(logs.single.isCompleted, isTrue);
-    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
   });
 
   test('records amal completion once and preserves widget source', () async {
@@ -147,7 +147,7 @@ void main() {
     expect(logs.single.isCompleted, isFalse);
     expect(logs.single.completedAt, isNull);
     expect(logs.single.note, 'After Fajr');
-    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
 
     await repository.setDailyAmalProgress(
       trackerItemId: itemId,
@@ -161,7 +161,7 @@ void main() {
     expect(logs.single.isCompleted, isTrue);
     expect(logs.single.completedAt, isNotNull);
     expect(logs.single.note, 'After Fajr');
-    expect(logs.single.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
   });
 
   test('adds a dua to Daily Amal with source metadata', () async {
@@ -243,7 +243,7 @@ void main() {
     expect(logs.single.completedCount, 11);
     expect(logs.single.sessionCount, 2);
     expect(logs.single.targetCount, 33);
-    expect(logs.single.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
   });
 
   test('sets dhikr count and clamps negative values', () async {
@@ -353,7 +353,7 @@ void main() {
     expect(logs.single.unit, ReadingUnit.pages.value);
     expect(logs.single.sourceName, 'Quran');
     expect(logs.single.note, isNull);
-    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
   });
 
   test(
@@ -463,7 +463,7 @@ void main() {
     expect(logs.single.resistanceCount, 0);
     expect(logs.single.note, 'Stayed careful.');
     expect(logs.single.isPrivate, isTrue);
-    expect(logs.single.syncStatus, SyncStatus.pendingCreate.value);
+    expect(logs.single.syncStatus, SyncRecordStatuses.pending);
   });
 
   test('gets only active tracker items for a section', () async {
@@ -521,7 +521,7 @@ void main() {
 
     expect(item.isArchived, isTrue);
     expect(item.deletedAt, isNotNull);
-    expect(item.syncStatus, SyncStatus.pendingDelete.value);
+    expect(item.syncStatus, SyncRecordStatuses.pending);
     expect(logs, hasLength(1));
   });
 
@@ -550,7 +550,7 @@ void main() {
     expect(item.title, 'New title');
     expect(item.categoryId, categories.last.id);
     expect(item.iconKey, 'menu_book');
-    expect(item.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(item.syncStatus, SyncRecordStatuses.pending);
   });
 
   test(

@@ -57,7 +57,7 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 vibrationEnabled: vibrationEnabled != null
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
-                syncStatus: Value(SyncStatus.pendingCreate.value),
+                syncStatus: const Value('pending'),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -107,7 +107,7 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
           vibrationEnabled: vibrationEnabled != null
               ? Value(vibrationEnabled)
               : const Value.absent(),
-          syncStatus: Value(SyncStatus.pendingUpdate.value),
+          syncStatus: const Value('pending'),
           updatedAt: Value(now),
           deletedAt: const Value(null),
         ),
@@ -141,7 +141,7 @@ Future<void> _softDeleteDuplicateReminderRules({
     )..where((rule) => rule.id.equals(duplicate.id))).write(
       ReminderRulesCompanion(
         isEnabled: const Value(false),
-        syncStatus: Value(SyncStatus.pendingDelete.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
         deletedAt: Value(now),
       ),

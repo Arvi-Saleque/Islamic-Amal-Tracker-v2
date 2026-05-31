@@ -67,7 +67,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               targetCount: Value(targetCount),
               completedCount: Value(insertedCompletedCount),
               sessionCount: Value(amount > 0 ? 1 : 0),
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -174,7 +174,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         sessionCount: Value(
           amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
         ),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -247,7 +247,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               targetCount: Value(targetCount),
               completedCount: Value(safeCompletedCount),
               sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -348,7 +348,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
         ),
         targetCount: Value(targetCount ?? existing.targetCount),
         completedCount: Value(safeCompletedCount),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

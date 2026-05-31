@@ -16,7 +16,7 @@ Future<void> _setTrackerItemReminderFlag(
   )..where((item) => item.id.equals(targetId))).write(
     TrackerItemsCompanion(
       reminderEnabled: Value(enabled),
-      syncStatus: Value(SyncStatus.pendingUpdate.value),
+      syncStatus: const Value('pending'),
       updatedAt: Value(updatedAt),
     ),
   );

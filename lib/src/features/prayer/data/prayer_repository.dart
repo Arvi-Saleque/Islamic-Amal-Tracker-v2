@@ -121,7 +121,7 @@ class PrayerRepository {
                 ),
                 isJumuah: Value(shouldUseJumuah),
                 jumuahStatus: Value(JumuahStatus.notMarked.value),
-                syncStatus: Value(SyncStatus.pendingUpdate.value),
+                syncStatus: const Value('pending'),
                 updatedAt: Value(now),
               ),
               where: (log) => log.id.equals(existingLog.id),
@@ -198,7 +198,7 @@ class PrayerRepository {
         jamaatStatus: Value(resolvedJamaat),
         loggedAt: Value(now),
         completedAt: Value(_isCompletedFardStatus(fardStatus) ? now : null),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -329,7 +329,7 @@ class PrayerRepository {
       sunnahAfterStatus: sunnahAfterStatus,
       witrStatus: witrStatus,
       loggedAt: Value(updatedAt),
-      syncStatus: Value(SyncStatus.pendingUpdate.value),
+      syncStatus: const Value('pending'),
       updatedAt: Value(updatedAt),
     );
   }
@@ -349,7 +349,7 @@ class PrayerRepository {
       PrayerLogsCompanion(
         sunnahBeforeStatus: Value(status.value),
         loggedAt: Value(now),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -378,7 +378,7 @@ class PrayerRepository {
       PrayerLogsCompanion(
         sunnahAfterStatus: Value(status.value),
         loggedAt: Value(now),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -403,7 +403,7 @@ class PrayerRepository {
       PrayerLogsCompanion(
         witrStatus: Value(status.value),
         loggedAt: Value(now),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -422,7 +422,7 @@ class PrayerRepository {
         note: Value(
           trimmedNote == null || trimmedNote.isEmpty ? null : trimmedNote,
         ),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -447,7 +447,7 @@ class PrayerRepository {
         jamaatStatus: Value(JamaatStatus.notApplicable.value),
         loggedAt: Value(now),
         completedAt: Value(_isCompletedJumuahStatus(status) ? now : null),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

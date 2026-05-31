@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1757,7 +1756,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
                 targetId: drift.Value(migratedTargetId),
                 isCore: const drift.Value(false),
                 canDisable: const drift.Value(true),
-                syncStatus: drift.Value(SyncStatus.pendingUpdate.value),
+                syncStatus: const drift.Value('pending'),
                 updatedAt: drift.Value(now),
               ),
             );

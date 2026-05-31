@@ -10,7 +10,7 @@ extension TrackerRepositoryRoutinesExtension on TrackerRepository {
     )..where((item) => item.id.equals(trackerItemId))).write(
       TrackerItemsCompanion(
         routineSlot: Value(slot?.value),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );

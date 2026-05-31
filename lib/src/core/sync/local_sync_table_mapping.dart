@@ -2,81 +2,88 @@ import '../database/database_enums.dart';
 
 final class LocalSyncTableMapping {
   const LocalSyncTableMapping({
-    required this.wireName,
+    required this.wireTableName,
     required this.localTableName,
-    this.localSectionValue,
+    this.discriminatorField,
+    this.discriminatorValue,
   });
 
-  final String wireName;
+  final String wireTableName;
   final String localTableName;
-  final String? localSectionValue;
+  final String? discriminatorField;
+  final String? discriminatorValue;
 
-  bool get requiresSectionFilter => localSectionValue != null;
+  // Getters for compatibility with Phase 1 tests/usage
+  String get wireName => wireTableName;
+  String? get localSectionValue => discriminatorValue;
+  bool get requiresSectionFilter => discriminatorValue != null;
 }
 
 final class LocalSyncTableMappings {
   const LocalSyncTableMappings._();
 
   static const appSettings = LocalSyncTableMapping(
-    wireName: 'app_settings',
+    wireTableName: 'app_settings',
     localTableName: 'app_settings',
   );
   static const prayerLogs = LocalSyncTableMapping(
-    wireName: 'prayer_logs',
+    wireTableName: 'prayer_logs',
     localTableName: 'prayer_logs',
   );
   static const trackerCategories = LocalSyncTableMapping(
-    wireName: 'tracker_categories',
+    wireTableName: 'tracker_categories',
     localTableName: 'tracker_categories',
   );
   static const trackerItems = LocalSyncTableMapping(
-    wireName: 'tracker_items',
+    wireTableName: 'tracker_items',
     localTableName: 'tracker_items',
   );
   static const dailyAmalLogs = LocalSyncTableMapping(
-    wireName: 'daily_amal_logs',
+    wireTableName: 'daily_amal_logs',
     localTableName: 'daily_amal_logs',
   );
   static const dhikrItems = LocalSyncTableMapping(
-    wireName: 'dhikr_items',
+    wireTableName: 'dhikr_items',
     localTableName: 'tracker_items',
-    localSectionValue: 'dhikr',
+    discriminatorField: 'section',
+    discriminatorValue: 'dhikr',
   );
   static const dhikrLogs = LocalSyncTableMapping(
-    wireName: 'dhikr_logs',
+    wireTableName: 'dhikr_logs',
     localTableName: 'dhikr_logs',
   );
   static const readingItems = LocalSyncTableMapping(
-    wireName: 'reading_items',
+    wireTableName: 'reading_items',
     localTableName: 'tracker_items',
-    localSectionValue: 'reading',
+    discriminatorField: 'section',
+    discriminatorValue: 'reading',
   );
   static const readingLogs = LocalSyncTableMapping(
-    wireName: 'reading_logs',
+    wireTableName: 'reading_logs',
     localTableName: 'reading_logs',
   );
   static const reflectionLogs = LocalSyncTableMapping(
-    wireName: 'reflection_logs',
+    wireTableName: 'reflection_logs',
     localTableName: 'gunah_logs',
   );
   static const kazaTrackers = LocalSyncTableMapping(
-    wireName: 'kaza_trackers',
+    wireTableName: 'kaza_trackers',
     localTableName: 'kaza_trackers',
   );
   static const kazaLogs = LocalSyncTableMapping(
-    wireName: 'kaza_logs',
+    wireTableName: 'kaza_logs',
     localTableName: 'kaza_logs',
   );
   static const reminderCategories = LocalSyncTableMapping(
-    wireName: 'reminder_categories',
+    wireTableName: 'reminder_categories',
     localTableName: 'reminder_categories',
   );
   static const reminderRules = LocalSyncTableMapping(
-    wireName: 'reminder_rules',
+    wireTableName: 'reminder_rules',
     localTableName: 'reminder_rules',
   );
   static const duaUserStates = LocalSyncTableMapping(
-    wireName: 'dua_user_states',
+    wireTableName: 'dua_user_states',
     localTableName: 'dua_user_states',
   );
 
@@ -98,36 +105,52 @@ final class LocalSyncTableMappings {
     appSettings,
   ];
 
+  static List<LocalSyncTableMapping> get allRequiredMappings => requiredMappings;
+
   static final Map<String, LocalSyncTableMapping> _byWireName =
       Map.unmodifiable({
-        for (final mapping in requiredMappings) mapping.wireName: mapping,
+        for (final mapping in requiredMappings) mapping.wireTableName: mapping,
       });
 
-  static LocalSyncTableMapping byWireName(String wireName) {
-    final mapping = _byWireName[wireName];
+  static LocalSyncTableMapping? resolve(String wireTableName) {
+    return _byWireName[wireTableName];
+  }
+
+  static bool supports(String wireTableName) {
+    return _byWireName.containsKey(wireTableName);
+  }
+
+  static LocalSyncTableMapping requireResolve(String wireTableName) {
+    final mapping = resolve(wireTableName);
     if (mapping == null) {
       throw ArgumentError.value(
-        wireName,
-        'wireName',
+        wireTableName,
+        'wireTableName',
         'Unknown local sync table wire name.',
       );
     }
     return mapping;
   }
 
+  // Compatibility helper matching requireResolve
+  static LocalSyncTableMapping byWireName(String wireName) {
+    return requireResolve(wireName);
+  }
+
   static bool trackerItemMatchesWireName({
     required String wireName,
     required String section,
   }) {
-    final mapping = byWireName(wireName);
-    final localSectionValue = mapping.localSectionValue;
+    final mapping = resolve(wireName);
+    if (mapping == null) return false;
+    final localSectionValue = mapping.discriminatorValue;
     if (localSectionValue == null) return true;
     return section == localSectionValue;
   }
 
   static String logicalWireNameForTrackerSection(String section) {
-    if (section == TrackerSection.dhikr.value) return dhikrItems.wireName;
-    if (section == TrackerSection.reading.value) return readingItems.wireName;
-    return trackerItems.wireName;
+    if (section == TrackerSection.dhikr.value) return dhikrItems.wireTableName;
+    if (section == TrackerSection.reading.value) return readingItems.wireTableName;
+    return trackerItems.wireTableName;
   }
 }

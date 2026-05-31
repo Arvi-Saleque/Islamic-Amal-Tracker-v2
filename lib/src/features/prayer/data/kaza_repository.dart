@@ -184,7 +184,7 @@ class KazaRepository {
     )..where((t) => t.prayerName.equals(prayerName))).write(
       KazaTrackersCompanion(
         pendingCount: Value(clamped),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );
@@ -212,7 +212,7 @@ class KazaRepository {
     )..where((t) => t.prayerName.equals(prayerName))).write(
       KazaTrackersCompanion(
         dailyTarget: Value(target),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -260,7 +260,7 @@ class KazaRepository {
           KazaLogsCompanion(
             count: Value(existing.count + 1),
             loggedAt: Value(now),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            syncStatus: const Value('pending'),
             updatedAt: Value(now),
           ),
         );
@@ -273,7 +273,7 @@ class KazaRepository {
           KazaTrackersCompanion(
             pendingCount: Value(tracker.pendingCount - 1),
             completedCount: Value(tracker.completedCount + 1),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            syncStatus: const Value('pending'),
             updatedAt: Value(now),
           ),
         );
@@ -320,7 +320,7 @@ class KazaRepository {
         KazaLogsCompanion(
           count: Value(existing.count - 1),
           loggedAt: Value(now),
-          syncStatus: Value(SyncStatus.pendingUpdate.value),
+          syncStatus: const Value('pending'),
           updatedAt: Value(now),
         ),
       );
@@ -335,7 +335,7 @@ class KazaRepository {
           KazaTrackersCompanion(
             pendingCount: Value(tracker.pendingCount + 1),
             completedCount: Value(newCompleted),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            syncStatus: const Value('pending'),
             updatedAt: Value(now),
           ),
         );

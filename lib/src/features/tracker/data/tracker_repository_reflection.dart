@@ -63,7 +63,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
               resistanceCount: Value(safeResistanceCount),
               note: Value(_blankToNull(note)),
               isPrivate: Value(isPrivate),
-              syncStatus: Value(SyncStatus.pendingCreate.value),
+              syncStatus: const Value('pending'),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -147,7 +147,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
         resistanceCount: Value(safeResistanceCount),
         note: Value(_blankToNull(note)),
         isPrivate: Value(isPrivate),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(now),
       ),
     );

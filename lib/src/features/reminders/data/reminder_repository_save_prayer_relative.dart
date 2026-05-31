@@ -53,7 +53,7 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
                 vibrationEnabled: vibrationEnabled != null
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
-                syncStatus: Value(SyncStatus.pendingCreate.value),
+                syncStatus: const Value('pending'),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -101,7 +101,7 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             vibrationEnabled: vibrationEnabled != null
                 ? Value(vibrationEnabled)
                 : const Value.absent(),
-            syncStatus: Value(SyncStatus.pendingUpdate.value),
+            syncStatus: const Value('pending'),
             updatedAt: Value(now),
             deletedAt: const Value(null),
           ),

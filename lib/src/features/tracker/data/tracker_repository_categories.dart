@@ -47,7 +47,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
             iconKey: iconKey,
             colorToken: colorToken,
             sortOrder: existingCategories.length + 1,
-            syncStatus: Value(SyncStatus.pendingCreate.value),
+            syncStatus: const Value('pending'),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -71,7 +71,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
         description: Value(description),
         iconKey: Value(iconKey),
         colorToken: Value(colorToken),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -87,7 +87,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
         TrackerCategoriesCompanion(
           isArchived: const Value(true),
           deletedAt: Value(now),
-          syncStatus: Value(SyncStatus.pendingDelete.value),
+          syncStatus: const Value('pending'),
           updatedAt: Value(now),
         ),
       );
@@ -98,7 +98,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
         TrackerItemsCompanion(
           isArchived: const Value(true),
           deletedAt: Value(now),
-          syncStatus: Value(SyncStatus.pendingDelete.value),
+          syncStatus: const Value('pending'),
           updatedAt: Value(now),
         ),
       );

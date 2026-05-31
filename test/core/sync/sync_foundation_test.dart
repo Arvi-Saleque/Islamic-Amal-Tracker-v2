@@ -11,6 +11,8 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_field_factory.dart';
 
 void main() {
   late AppDatabase database;
@@ -398,6 +400,237 @@ void main() {
       expect(setting.sourceDeviceId, deviceId);
     },
   );
+
+  group('Phase 1 Sync Foundation Hardening', () {
+    test('1. Sync Status Model constraints and sets validation', () {
+      expect(SyncRecordStatuses.allowed, {
+        'pending',
+        'synced',
+        'failed',
+        'conflict',
+      });
+      expect(
+        SyncRecordStatuses.allowed.intersection({
+          'local_only',
+          'pending_create',
+          'pending_update',
+          'pending_delete',
+        }),
+        isEmpty,
+      );
+
+      expect(SyncOutboxStatuses.allowed, {
+        'pending',
+        'syncing',
+        'synced',
+        'failed',
+        'conflict',
+      });
+      expect(
+        SyncOutboxStatuses.allowed.intersection({
+          'local_only',
+          'pending_create',
+          'pending_update',
+          'pending_delete',
+        }),
+        isEmpty,
+      );
+
+      expect(SyncOperationTypes.allowed, {
+        'upsert',
+        'delete',
+      });
+    });
+
+    test('2. Validated outbox writes inside SyncOutboxDao / SyncOutboxWriter', () async {
+      final outboxDao = SyncOutboxDao(database);
+      final writer = SyncOutboxWriter(outboxDao);
+
+      // enqueueUpsert creates pending upsert operation
+      await writer.enqueueUpsert(
+        tableName: 'tracker_items',
+        recordRemoteId: _uuid(),
+        payload: {'title': 'Upserted task'},
+        baseVersion: 2,
+      );
+
+      final ops1 = await outboxDao.getPendingOperations();
+      expect(ops1, hasLength(1));
+      final op1 = ops1.first;
+      expect(_isUuid(op1.operationId), isTrue);
+      expect(op1.operationType, 'upsert');
+      expect(op1.status, 'pending');
+      expect(op1.attemptCount, 0);
+      expect(jsonDecode(op1.payloadJson), {'title': 'Upserted task'});
+      expect(op1.baseVersion, 2);
+
+      // enqueueDelete creates pending delete operation with minimal JSON payload
+      await writer.enqueueDelete(
+        tableName: 'prayer_logs',
+        recordRemoteId: _uuid(),
+        baseVersion: 0,
+      );
+
+      final ops2 = await outboxDao.getPendingOperations();
+      expect(ops2, hasLength(2));
+      final op2 = ops2.firstWhere((op) => op.operationType == 'delete');
+      expect(_isUuid(op2.operationId), isTrue);
+      expect(op2.status, 'pending');
+      expect(op2.attemptCount, 0);
+      expect(jsonDecode(op2.payloadJson)['deleted'], isTrue);
+      expect(op2.baseVersion, 0);
+
+      // Validation exceptions:
+      // Empty tableName throws
+      expect(
+        () => writer.enqueueUpsert(
+          tableName: ' ',
+          recordRemoteId: _uuid(),
+          payload: {'a': 1},
+        ),
+        throwsArgumentError,
+      );
+
+      // Empty recordRemoteId throws
+      expect(
+        () => writer.enqueueUpsert(
+          tableName: 'tracker_items',
+          recordRemoteId: '',
+          payload: {'a': 1},
+        ),
+        throwsArgumentError,
+      );
+
+      // Invalid operation type throws if low-level insert is called directly
+      expect(
+        () => outboxDao.insertOperation(
+          tableName: 'tracker_items',
+          recordRemoteId: _uuid(),
+          operationType: 'invalid_op',
+          payloadJson: '{}',
+        ),
+        throwsArgumentError,
+      );
+
+      // Invalid outbox status throws if low-level insert is called directly
+      expect(
+        () => outboxDao.insertOperation(
+          tableName: 'tracker_items',
+          recordRemoteId: _uuid(),
+          operationType: 'upsert',
+          payloadJson: '{}',
+          status: 'invalid_status',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('3. SyncFieldFactory behaves correctly', () {
+      final stableDeviceId = _uuid();
+      final factory = SyncFieldFactory(sourceDeviceId: stableDeviceId);
+
+      // createInsertFields checks
+      final insert = factory.createInsertFields(userId: 'user_123');
+      expect(_isUuid(insert.remoteId), isTrue);
+      expect(insert.userId, 'user_123');
+      expect(insert.syncStatus, 'pending');
+      expect(insert.version, 1);
+      expect(insert.createdAt.isUtc, isTrue);
+      expect(insert.updatedAt.isUtc, isTrue);
+      expect(insert.deletedAt, isNull);
+      expect(insert.lastSyncedAt, isNull);
+      expect(insert.sourceDeviceId, stableDeviceId);
+
+      // createUpdateFields checks
+      final update = factory.createUpdateFields(currentVersion: 5, userId: 'user_123');
+      expect(update.userId, 'user_123');
+      expect(update.syncStatus, 'pending');
+      expect(update.version, 6);
+      expect(update.updatedAt.isUtc, isTrue);
+      expect(update.sourceDeviceId, stableDeviceId);
+
+      // createDeleteFields checks
+      final delete = factory.createDeleteFields(currentVersion: 2, userId: 'user_123');
+      expect(delete.syncStatus, 'pending');
+      expect(delete.version, 3);
+      expect(delete.updatedAt.isUtc, isTrue);
+      expect(delete.deletedAt.isUtc, isTrue);
+      expect(delete.sourceDeviceId, stableDeviceId);
+
+      // Invalid negative currentVersion throws
+      expect(
+        () => factory.createUpdateFields(currentVersion: -1),
+        throwsArgumentError,
+      );
+      expect(
+        () => factory.createDeleteFields(currentVersion: -5),
+        throwsArgumentError,
+      );
+
+      // Empty sourceDeviceId throws
+      expect(
+        () => SyncFieldFactory(sourceDeviceId: ' '),
+        throwsArgumentError,
+      );
+    });
+
+    test('4. Strengthened logical sync table mapping', () {
+      // Known required wire names resolve successfully
+      final wireNames = [
+        'prayer_logs',
+        'tracker_categories',
+        'tracker_items',
+        'daily_amal_logs',
+        'dhikr_items',
+        'dhikr_logs',
+        'reading_items',
+        'reading_logs',
+        'reflection_logs',
+        'kaza_trackers',
+        'kaza_logs',
+        'reminder_categories',
+        'reminder_rules',
+        'dua_user_states',
+        'app_settings',
+      ];
+
+      for (final wire in wireNames) {
+        expect(LocalSyncTableMappings.supports(wire), isTrue);
+        final resolved = LocalSyncTableMappings.resolve(wire);
+        expect(resolved, isNotNull);
+        expect(LocalSyncTableMappings.requireResolve(wire), isNotNull);
+      }
+
+      // Special mappings check
+      // dhikr_items -> tracker_items with section = dhikr
+      final dhikr = LocalSyncTableMappings.resolve('dhikr_items')!;
+      expect(dhikr.localTableName, 'tracker_items');
+      expect(dhikr.discriminatorField, 'section');
+      expect(dhikr.discriminatorValue, 'dhikr');
+
+      // reading_items -> tracker_items with section = reading
+      final reading = LocalSyncTableMappings.resolve('reading_items')!;
+      expect(reading.localTableName, 'tracker_items');
+      expect(reading.discriminatorField, 'section');
+      expect(reading.discriminatorValue, 'reading');
+
+      // reflection_logs -> gunah_logs
+      final reflection = LocalSyncTableMappings.resolve('reflection_logs')!;
+      expect(reflection.localTableName, 'gunah_logs');
+
+      // Unknown name behavior
+      expect(LocalSyncTableMappings.supports('unknown_table'), isFalse);
+      expect(LocalSyncTableMappings.resolve('unknown_table'), isNull);
+      expect(
+        () => LocalSyncTableMappings.requireResolve('unknown_table'),
+        throwsArgumentError,
+      );
+
+      // allRequiredMappings check
+      final all = LocalSyncTableMappings.allRequiredMappings;
+      expect(all.length, wireNames.length);
+    });
+  });
 }
 
 void _expectSyncDefaults(dynamic row) {

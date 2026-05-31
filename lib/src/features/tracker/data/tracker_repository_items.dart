@@ -57,7 +57,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
             colorToken: colorToken,
             metadataJson: Value(metadataJson),
             sortOrder: existingItems.length + 1,
-            syncStatus: Value(SyncStatus.pendingCreate.value),
+            syncStatus: const Value('pending'),
             createdAt: Value(now),
             updatedAt: Value(now),
           ),
@@ -89,7 +89,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         iconKey: Value(iconKey),
         colorToken: Value(colorToken),
         metadataJson: Value(metadataJson),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -102,7 +102,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
       TrackerItemsCompanion(
         isArchived: const Value(true),
         deletedAt: Value(DateTime.now()),
-        syncStatus: Value(SyncStatus.pendingDelete.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -117,7 +117,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     )..where((item) => item.id.equals(trackerItemId))).write(
       TrackerItemsCompanion(
         routineSlot: Value(routineSlot),
-        syncStatus: Value(SyncStatus.pendingUpdate.value),
+        syncStatus: const Value('pending'),
         updatedAt: Value(DateTime.now()),
       ),
     );

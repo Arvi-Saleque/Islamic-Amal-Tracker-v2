@@ -48,7 +48,7 @@ void main() {
 
     expect(state.isFavorite, isTrue);
     expect(state.personalNote, 'Read before study.');
-    expect(state.syncStatus, SyncStatus.pendingUpdate.value);
+    expect(state.syncStatus, SyncStatus.pending.value);
   });
 
   test('clears blank personal note without removing favorite state', () async {

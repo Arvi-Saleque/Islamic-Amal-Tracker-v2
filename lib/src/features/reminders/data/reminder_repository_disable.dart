@@ -27,7 +27,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
             .write(
               ReminderRulesCompanion(
                 isEnabled: const Value(false),
-                syncStatus: Value(SyncStatus.pendingUpdate.value),
+                syncStatus: const Value('pending'),
                 updatedAt: Value(now),
               ),
             );
@@ -57,7 +57,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
           )..where((rule) => rule.id.equals(duplicate.id))).write(
             ReminderRulesCompanion(
               isEnabled: const Value(false),
-              syncStatus: Value(SyncStatus.pendingDelete.value),
+              syncStatus: const Value('pending'),
               updatedAt: Value(now),
               deletedAt: Value(now),
             ),

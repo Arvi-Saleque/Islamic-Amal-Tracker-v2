@@ -58,7 +58,7 @@ void main() {
     expect(insights.single.calculatedForDate, DateTime(2026, 5, 16));
     expect(insights.single.confidence, 0.9);
     expect(insights.single.countValue, 10);
-    expect(insights.single.syncStatus, SyncStatus.pendingCreate.value);
+    expect(insights.single.syncStatus, SyncStatus.pending.value);
   });
 
   test(

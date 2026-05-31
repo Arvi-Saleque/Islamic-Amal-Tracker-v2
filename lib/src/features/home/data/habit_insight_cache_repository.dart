@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
-import '../../../core/database/database_enums.dart';
+
 import '../../../core/database/database_provider.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
@@ -210,13 +210,7 @@ class HabitInsightCacheRepository {
   }
 
   String _syncStatusForUpsert(String? current) {
-    if (current == null || current == SyncStatus.localOnly.value) {
-      return SyncStatus.pendingCreate.value;
-    }
-    if (current == SyncStatus.pendingCreate.value) {
-      return current;
-    }
-    return SyncStatus.pendingUpdate.value;
+    return 'pending';
   }
 
   void _validateUnitInterval(double? value, String name) {
