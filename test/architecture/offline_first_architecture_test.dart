@@ -29,6 +29,45 @@ void main() {
               path: normalizedPath,
               lineNumber: index + 1,
               pattern: pattern.description,
+              explanation: pattern.explanation,
+              sourceLine: line.trim(),
+            ),
+          );
+        }
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
+
+  test('app screens never access DAOs or Drift database directly', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (!_isUiOrPresentationPath(normalizedPath)) {
+        continue;
+      }
+      if (_isGeneratedFile(normalizedPath) ||
+          _isDebugToolPath(normalizedPath) ||
+          _isTestPath(normalizedPath)) {
+        continue;
+      }
+
+      final lines = file.readAsLinesSync();
+      for (var index = 0; index < lines.length; index += 1) {
+        final line = lines[index];
+        for (final pattern in _forbiddenDirectDataPatterns) {
+          if (!pattern.matches(line)) {
+            continue;
+          }
+
+          violations.add(
+            _ArchitectureViolation(
+              path: normalizedPath,
+              lineNumber: index + 1,
+              pattern: pattern.description,
+              explanation: pattern.explanation,
               sourceLine: line.trim(),
             ),
           );
@@ -51,6 +90,26 @@ final _forbiddenBackendPatterns = <_ForbiddenBackendPattern>[
   _ForbiddenBackendPattern.literal('auth.signOut'),
 ];
 
+final _forbiddenDirectDataPatterns = <_ForbiddenDirectDataPattern>[
+  _ForbiddenDirectDataPattern.importPathContainingDao(),
+  _ForbiddenDirectDataPattern.daoClassName(),
+  _ForbiddenDirectDataPattern.daoProviderUsage(),
+  _ForbiddenDirectDataPattern.literal(
+    'AppDatabase',
+    explanation: 'UI must not depend on the Drift database type directly.',
+  ),
+  _ForbiddenDirectDataPattern.literal(
+    'databaseProvider',
+    explanation:
+        'UI must use controllers/providers/repositories, not the raw database provider.',
+  ),
+  _ForbiddenDirectDataPattern.literal(
+    'driftDatabaseProvider',
+    explanation:
+        'UI must use controllers/providers/repositories, not the raw Drift database provider.',
+  ),
+];
+
 Iterable<File> _dartFilesUnderLib() {
   return Directory('lib')
       .listSync(recursive: true)
@@ -69,6 +128,14 @@ bool _isGeneratedFile(String path) {
   return path.endsWith('.g.dart') || path.endsWith('.freezed.dart');
 }
 
+bool _isDebugToolPath(String path) {
+  return path.contains('/debug/');
+}
+
+bool _isTestPath(String path) {
+  return path.contains('/test/');
+}
+
 bool _isAuthPresentationPath(String path) {
   return path.contains('/auth/');
 }
@@ -83,9 +150,11 @@ String _failureMessage(List<_ArchitectureViolation> violations) {
   }
 
   final buffer = StringBuffer()
-    ..writeln('Direct backend usage is not allowed in UI/presentation files.')
     ..writeln(
-      'Architecture rule: App screens never read directly from backend.',
+      'Architecture boundary violations found in UI/presentation files.',
+    )
+    ..writeln(
+      'Architecture rule: App screens read through controllers/providers and repositories.',
     )
     ..writeln()
     ..writeln('Violations:');
@@ -93,7 +162,8 @@ String _failureMessage(List<_ArchitectureViolation> violations) {
   for (final violation in violations) {
     buffer.writeln(
       '- ${violation.path}:${violation.lineNumber} matched '
-      '"${violation.pattern}": ${violation.sourceLine}',
+      '"${violation.pattern}": ${violation.sourceLine}\n'
+      '  ${violation.explanation}',
     );
   }
 
@@ -103,16 +173,74 @@ String _failureMessage(List<_ArchitectureViolation> violations) {
 final class _ForbiddenBackendPattern {
   _ForbiddenBackendPattern._({
     required this.description,
+    required this.explanation,
     required bool Function(String line) matches,
   }) : _matches = matches;
 
   _ForbiddenBackendPattern.literal(String pattern)
-    : this._(description: pattern, matches: _containsLiteral(pattern));
+    : this._(
+        description: pattern,
+        explanation:
+            'Direct backend access belongs behind app auth/sync/repository boundaries.',
+        matches: _containsLiteral(pattern),
+      );
 
   _ForbiddenBackendPattern.fromCall()
-    : this._(description: '.from(', matches: _containsBackendFromCall);
+    : this._(
+        description: '.from(',
+        explanation: 'Supabase table access must stay out of UI code.',
+        matches: _containsBackendFromCall,
+      );
 
   final String description;
+  final String explanation;
+  final bool Function(String line) _matches;
+
+  bool matches(String line) => _matches(line);
+}
+
+final class _ForbiddenDirectDataPattern {
+  _ForbiddenDirectDataPattern._({
+    required this.description,
+    required this.explanation,
+    required bool Function(String line) matches,
+  }) : _matches = matches;
+
+  _ForbiddenDirectDataPattern.literal(
+    String pattern, {
+    required String explanation,
+  }) : this._(
+         description: pattern,
+         explanation: explanation,
+         matches: _containsLiteral(pattern),
+       );
+
+  _ForbiddenDirectDataPattern.importPathContainingDao()
+    : this._(
+        description: 'import path containing /dao',
+        explanation:
+            'UI must not import DAO files. Route through a controller/notifier and repository.',
+        matches: _containsDaoImportPath,
+      );
+
+  _ForbiddenDirectDataPattern.daoClassName()
+    : this._(
+        description: 'class/type name ending with Dao',
+        explanation:
+            'UI must not reference DAO classes directly. Intended flow: UI -> Riverpod Notifier/Controller -> Repository -> DAO -> Drift.',
+        matches: _containsDaoClassName,
+      );
+
+  _ForbiddenDirectDataPattern.daoProviderUsage()
+    : this._(
+        description: 'provider usage exposing Dao directly',
+        explanation:
+            'UI providers should expose controller/repository state, not DAO instances.',
+        matches: _containsDaoProviderUsage,
+      );
+
+  final String description;
+  final String explanation;
   final bool Function(String line) _matches;
 
   bool matches(String line) => _matches(line);
@@ -123,12 +251,14 @@ final class _ArchitectureViolation {
     required this.path,
     required this.lineNumber,
     required this.pattern,
+    required this.explanation,
     required this.sourceLine,
   });
 
   final String path;
   final int lineNumber;
   final String pattern;
+  final String explanation;
   final String sourceLine;
 }
 
@@ -146,4 +276,17 @@ bool _containsBackendFromCall(String line) {
 
 bool _isDartCollectionFromConstructor(String line) {
   return RegExp(r'\b(?:List|Map|Set)<[^;]*>\.from\(').hasMatch(line);
+}
+
+bool _containsDaoImportPath(String line) {
+  return RegExp(r'''^\s*import\s+['"][^'"]*/dao[^'"]*['"]''').hasMatch(line);
+}
+
+bool _containsDaoClassName(String line) {
+  return RegExp(r'\b[A-Z][A-Za-z0-9_]*Dao\b').hasMatch(line);
+}
+
+bool _containsDaoProviderUsage(String line) {
+  return RegExp(r'\b[A-Za-z0-9_]*DaoProvider\b').hasMatch(line) ||
+      RegExp(r'\bref\.(?:watch|read|listen)\([^)]*Dao[^)]*\)').hasMatch(line);
 }
