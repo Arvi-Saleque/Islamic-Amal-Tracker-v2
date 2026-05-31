@@ -19,6 +19,7 @@ import '../../smart/data/smart_event_types.dart';
 import 'log_snapshot_helper.dart';
 import 'sync/daily_amal_sync_mapper.dart';
 import 'sync/dhikr_sync_mapper.dart';
+import 'sync/reading_sync_mapper.dart';
 import 'sync/tracker_sync_mapper.dart';
 import 'tracker_action_event_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -72,6 +73,7 @@ class TrackerRepository {
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = TrackerSyncMapper();
   static const _dailyAmalSyncMapper = DailyAmalSyncMapper();
+  static const _readingSyncMapper = ReadingSyncMapper();
 
   Future<TrackerCategory?> _getTrackerCategory(String categoryId) {
     return (_database.select(
@@ -101,10 +103,14 @@ class TrackerRepository {
     TrackerItem item, {
     required int baseVersion,
   }) {
-    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(item.section);
-    final payloadJson = tableName == SyncTableNames.dhikrItems
-        ? const DhikrSyncMapper().itemToPayload(item)
-        : _syncMapper.itemToPayload(item);
+    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(
+      item.section,
+    );
+    final payloadJson = switch (tableName) {
+      SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(item),
+      SyncTableNames.readingItems => _readingSyncMapper.itemToPayload(item),
+      _ => _syncMapper.itemToPayload(item),
+    };
 
     return _outboxWriter.enqueueUpsert(
       tableName: tableName,
@@ -138,6 +144,24 @@ class TrackerRepository {
         log,
         trackerItemRemoteId: trackerItem?.remoteId,
       ),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<ReadingLog?> _getReadingLog(String readingLogId) {
+    return (_database.select(
+      _database.readingLogs,
+    )..where((log) => log.id.equals(readingLogId))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueReadingLogUpsert(
+    ReadingLog log, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.readingLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _readingSyncMapper.toPayload(log),
       baseVersion: baseVersion,
     );
   }
@@ -227,10 +251,18 @@ class TrackerRepository {
         .into(_database.trackerItems)
         .insertOnConflictUpdate(deletedItem);
 
-    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(deletedItem.section);
-    final payloadJson = tableName == SyncTableNames.dhikrItems
-        ? const DhikrSyncMapper().itemToPayload(deletedItem)
-        : _syncMapper.itemToPayload(deletedItem);
+    final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(
+      deletedItem.section,
+    );
+    final payloadJson = switch (tableName) {
+      SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(
+        deletedItem,
+      ),
+      SyncTableNames.readingItems => _readingSyncMapper.itemToPayload(
+        deletedItem,
+      ),
+      _ => _syncMapper.itemToPayload(deletedItem),
+    };
 
     await _outboxWriter.enqueueDelete(
       tableName: tableName,

@@ -4,7 +4,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
   Stream<List<ReadingLog>> watchReadingLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     final query = _database.select(_database.readingLogs)
-      ..where((log) => log.logDate.equals(logDate));
+      ..where((log) => log.logDate.equals(logDate) & log.deletedAt.isNull());
 
     return query.watch();
   }
@@ -26,177 +26,199 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
     DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
-    final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final existing =
-        await (_database.select(_database.readingLogs)..where(
-              (log) =>
-                  log.trackerItemId.equals(trackerItemId) &
-                  log.logDate.equals(logDate),
-            ))
-            .getSingleOrNull();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
     final effectiveTargetValue = clearTargetValue
         ? snapshot.targetValue
         : (targetValue ?? snapshot.targetValue);
-    final resolvedActionAt = actionAt ?? now;
 
-    if (existing == null) {
-      await _database
-          .into(_database.readingLogs)
-          .insert(
-            ReadingLogsCompanion.insert(
-              id: _idGenerator.newId(),
-              trackerItemId: trackerItemId,
-              logDate: logDate,
-              snapshotItemTitle: Value(snapshot.itemTitle),
-              snapshotItemDescription: Value(snapshot.itemDescription),
-              snapshotItemCategoryId: Value(snapshot.categoryId),
-              snapshotItemCategoryName: Value(snapshot.categoryName),
-              snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
-              snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
-              snapshotTrackerType: Value(snapshot.trackerType),
-              snapshotTargetValue: Value(effectiveTargetValue),
-              snapshotUnit: Value(unit.value),
-              snapshotItemIconKey: Value(snapshot.iconKey),
-              snapshotItemColorToken: Value(snapshot.colorToken),
-              itemTitleSnapshot: Value(snapshot.itemTitle),
-              categoryNameSnapshot: Value(snapshot.categoryName),
-              iconKeySnapshot: Value(snapshot.iconKey),
-              colorTokenSnapshot: Value(snapshot.colorToken),
-              targetValueSnapshot: Value(effectiveTargetValue),
-              unitSnapshot: Value(unit.value),
-              trackerTypeSnapshot: Value(snapshot.trackerType),
-              loggedAt: Value(now),
-              completedAt: Value(
-                _isCompletedValue(
-                      completedValue: safeCompletedValue,
-                      targetValue: effectiveTargetValue,
-                    )
-                    ? now
-                    : null,
+    await _syncTransaction.runSyncWrite(() async {
+      final now = DateTime.now().toUtc();
+      final resolvedActionAt = actionAt ?? now;
+      final existing =
+          await (_database.select(_database.readingLogs)..where(
+                (log) =>
+                    log.trackerItemId.equals(trackerItemId) &
+                    log.logDate.equals(logDate) &
+                    log.deletedAt.isNull(),
+              ))
+              .getSingleOrNull();
+
+      if (existing == null) {
+        final logId = _idGenerator.newId();
+        final remoteId = const Uuid().v4();
+
+        await _database
+            .into(_database.readingLogs)
+            .insert(
+              ReadingLogsCompanion.insert(
+                id: logId,
+                remoteId: Value(remoteId),
+                trackerItemId: trackerItemId,
+                logDate: logDate,
+                snapshotItemTitle: Value(snapshot.itemTitle),
+                snapshotItemDescription: Value(snapshot.itemDescription),
+                snapshotItemCategoryId: Value(snapshot.categoryId),
+                snapshotItemCategoryName: Value(snapshot.categoryName),
+                snapshotCategoryIconKey: Value(snapshot.categoryIconKey),
+                snapshotCategoryColorToken: Value(snapshot.categoryColorToken),
+                snapshotTrackerType: Value(snapshot.trackerType),
+                snapshotTargetValue: Value(effectiveTargetValue),
+                snapshotUnit: Value(unit.value),
+                snapshotItemIconKey: Value(snapshot.iconKey),
+                snapshotItemColorToken: Value(snapshot.colorToken),
+                itemTitleSnapshot: Value(snapshot.itemTitle),
+                categoryNameSnapshot: Value(snapshot.categoryName),
+                iconKeySnapshot: Value(snapshot.iconKey),
+                colorTokenSnapshot: Value(snapshot.colorToken),
+                targetValueSnapshot: Value(effectiveTargetValue),
+                unitSnapshot: Value(unit.value),
+                trackerTypeSnapshot: Value(snapshot.trackerType),
+                loggedAt: Value(now),
+                completedAt: Value(
+                  _isCompletedValue(
+                        completedValue: safeCompletedValue,
+                        targetValue: effectiveTargetValue,
+                      )
+                      ? now
+                      : null,
+                ),
+                readingType: Value(readingType.value),
+                targetValue: Value(clearTargetValue ? null : targetValue),
+                completedValue: Value(safeCompletedValue),
+                unit: Value(unit.value),
+                sourceName: Value(_blankToNull(sourceName)),
+                startReference: Value(_blankToNull(startReference)),
+                endReference: Value(_blankToNull(endReference)),
+                durationMinutes: Value(durationMinutes),
+                note: Value(_blankToNull(note)),
+                syncStatus: const Value(SyncRecordStatuses.pending),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                version: const Value(1),
+                sourceDeviceId: Value(deviceId),
               ),
-              readingType: Value(readingType.value),
-              targetValue: Value(clearTargetValue ? null : targetValue),
-              completedValue: Value(safeCompletedValue),
-              unit: Value(unit.value),
-              sourceName: Value(_blankToNull(sourceName)),
-              startReference: Value(_blankToNull(startReference)),
-              endReference: Value(_blankToNull(endReference)),
-              durationMinutes: Value(durationMinutes),
-              note: Value(_blankToNull(note)),
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
+            );
+
+        final inserted = (await _getReadingLog(logId))!;
+        await _enqueueReadingLogUpsert(inserted, baseVersion: 0);
+        await _recordReadingProgressChange(
+          snapshot: snapshot,
+          trackerItemId: trackerItemId,
+          source: source,
+          actionAt: resolvedActionAt,
+          valueBefore: 0,
+          valueAfter: safeCompletedValue,
+          targetValue: effectiveTargetValue,
+        );
+        return;
+      }
+
+      final previousVersion = existing.version;
+      final newVersion = previousVersion + 1;
+
+      await (_database.update(
+        _database.readingLogs,
+      )..where((log) => log.id.equals(existing.id))).write(
+        ReadingLogsCompanion(
+          snapshotItemTitle: _snapshotValueIfMissing(
+            existing.snapshotItemTitle,
+            snapshot.itemTitle,
+          ),
+          snapshotItemDescription: _snapshotValueIfMissing(
+            existing.snapshotItemDescription,
+            snapshot.itemDescription,
+          ),
+          snapshotItemCategoryId: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryId,
+            snapshot.categoryId,
+          ),
+          snapshotItemCategoryName: _snapshotValueIfMissing(
+            existing.snapshotItemCategoryName,
+            snapshot.categoryName,
+          ),
+          snapshotCategoryIconKey: _snapshotValueIfMissing(
+            existing.snapshotCategoryIconKey,
+            snapshot.categoryIconKey,
+          ),
+          snapshotCategoryColorToken: _snapshotValueIfMissing(
+            existing.snapshotCategoryColorToken,
+            snapshot.categoryColorToken,
+          ),
+          snapshotTrackerType: _snapshotValueIfMissing(
+            existing.snapshotTrackerType,
+            snapshot.trackerType,
+          ),
+          snapshotTargetValue: Value(effectiveTargetValue),
+          snapshotUnit: Value(unit.value),
+          snapshotItemIconKey: _snapshotValueIfMissing(
+            existing.snapshotItemIconKey,
+            snapshot.iconKey,
+          ),
+          snapshotItemColorToken: _snapshotValueIfMissing(
+            existing.snapshotItemColorToken,
+            snapshot.colorToken,
+          ),
+          itemTitleSnapshot: _snapshotValueIfMissing(
+            existing.itemTitleSnapshot,
+            snapshot.itemTitle,
+          ),
+          categoryNameSnapshot: _snapshotValueIfMissing(
+            existing.categoryNameSnapshot,
+            snapshot.categoryName,
+          ),
+          iconKeySnapshot: _snapshotValueIfMissing(
+            existing.iconKeySnapshot,
+            snapshot.iconKey,
+          ),
+          colorTokenSnapshot: _snapshotValueIfMissing(
+            existing.colorTokenSnapshot,
+            snapshot.colorToken,
+          ),
+          targetValueSnapshot: Value(effectiveTargetValue),
+          unitSnapshot: Value(unit.value),
+          trackerTypeSnapshot: _snapshotValueIfMissing(
+            existing.trackerTypeSnapshot,
+            snapshot.trackerType,
+          ),
+          loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
+          completedAt: Value(
+            _isCompletedValue(
+                  completedValue: safeCompletedValue,
+                  targetValue: effectiveTargetValue,
+                )
+                ? existing.completedAt ?? now
+                : null,
+          ),
+          readingType: Value(readingType.value),
+          targetValue: Value(clearTargetValue ? null : targetValue),
+          completedValue: Value(safeCompletedValue),
+          unit: Value(unit.value),
+          sourceName: Value(_blankToNull(sourceName)),
+          startReference: Value(_blankToNull(startReference)),
+          endReference: Value(_blankToNull(endReference)),
+          durationMinutes: Value(durationMinutes),
+          note: Value(_blankToNull(note)),
+          syncStatus: const Value(SyncRecordStatuses.pending),
+          updatedAt: Value(now),
+          version: Value(newVersion),
+          sourceDeviceId: Value(deviceId),
+        ),
+      );
+
+      final updated = (await _getReadingLog(existing.id))!;
+      await _enqueueReadingLogUpsert(updated, baseVersion: previousVersion);
       await _recordReadingProgressChange(
         snapshot: snapshot,
         trackerItemId: trackerItemId,
         source: source,
         actionAt: resolvedActionAt,
-        valueBefore: 0,
+        valueBefore: existing.completedValue,
         valueAfter: safeCompletedValue,
         targetValue: effectiveTargetValue,
       );
-      return;
-    }
-
-    await (_database.update(
-      _database.readingLogs,
-    )..where((log) => log.id.equals(existing.id))).write(
-      ReadingLogsCompanion(
-        snapshotItemTitle: _snapshotValueIfMissing(
-          existing.snapshotItemTitle,
-          snapshot.itemTitle,
-        ),
-        snapshotItemDescription: _snapshotValueIfMissing(
-          existing.snapshotItemDescription,
-          snapshot.itemDescription,
-        ),
-        snapshotItemCategoryId: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryId,
-          snapshot.categoryId,
-        ),
-        snapshotItemCategoryName: _snapshotValueIfMissing(
-          existing.snapshotItemCategoryName,
-          snapshot.categoryName,
-        ),
-        snapshotCategoryIconKey: _snapshotValueIfMissing(
-          existing.snapshotCategoryIconKey,
-          snapshot.categoryIconKey,
-        ),
-        snapshotCategoryColorToken: _snapshotValueIfMissing(
-          existing.snapshotCategoryColorToken,
-          snapshot.categoryColorToken,
-        ),
-        snapshotTrackerType: _snapshotValueIfMissing(
-          existing.snapshotTrackerType,
-          snapshot.trackerType,
-        ),
-        snapshotTargetValue: Value(effectiveTargetValue),
-        snapshotUnit: Value(unit.value),
-        snapshotItemIconKey: _snapshotValueIfMissing(
-          existing.snapshotItemIconKey,
-          snapshot.iconKey,
-        ),
-        snapshotItemColorToken: _snapshotValueIfMissing(
-          existing.snapshotItemColorToken,
-          snapshot.colorToken,
-        ),
-        itemTitleSnapshot: _snapshotValueIfMissing(
-          existing.itemTitleSnapshot,
-          snapshot.itemTitle,
-        ),
-        categoryNameSnapshot: _snapshotValueIfMissing(
-          existing.categoryNameSnapshot,
-          snapshot.categoryName,
-        ),
-        iconKeySnapshot: _snapshotValueIfMissing(
-          existing.iconKeySnapshot,
-          snapshot.iconKey,
-        ),
-        colorTokenSnapshot: _snapshotValueIfMissing(
-          existing.colorTokenSnapshot,
-          snapshot.colorToken,
-        ),
-        targetValueSnapshot: Value(effectiveTargetValue),
-        unitSnapshot: Value(unit.value),
-        trackerTypeSnapshot: _snapshotValueIfMissing(
-          existing.trackerTypeSnapshot,
-          snapshot.trackerType,
-        ),
-        loggedAt: _snapshotValueIfMissing(existing.loggedAt, now),
-        completedAt: Value(
-          _isCompletedValue(
-                completedValue: safeCompletedValue,
-                targetValue: effectiveTargetValue,
-              )
-              ? existing.completedAt ?? now
-              : null,
-        ),
-        readingType: Value(readingType.value),
-        targetValue: Value(clearTargetValue ? null : targetValue),
-        completedValue: Value(safeCompletedValue),
-        unit: Value(unit.value),
-        sourceName: Value(_blankToNull(sourceName)),
-        startReference: Value(_blankToNull(startReference)),
-        endReference: Value(_blankToNull(endReference)),
-        durationMinutes: Value(durationMinutes),
-        note: Value(_blankToNull(note)),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-      ),
-    );
-    await _recordReadingProgressChange(
-      snapshot: snapshot,
-      trackerItemId: trackerItemId,
-      source: source,
-      actionAt: resolvedActionAt,
-      valueBefore: existing.completedValue,
-      valueAfter: safeCompletedValue,
-      targetValue: effectiveTargetValue,
-    );
+    });
   }
 
   Future<void> _recordReadingProgressChange({

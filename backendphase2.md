@@ -409,3 +409,13 @@ must read and write Drift through repositories.
 - **Rollback Coverage:** Added transaction rollback testing verifying that any outbox failure rolls back the local dhikr log and item updates completely.
 - **Verification status:** Created `test/features/tracker/dhikr_sync_test.dart` containing 5 comprehensive tests, and verified that all 294 tests across the codebase compile and pass perfectly with zero static analysis issues.
 
+### 13. Atomic Reading Item And Reading Log Writes
+- **Reading Items Section Isolation:** Enforced logical `reading_items` outbox routing for `tracker_items` rows with `section = reading`. Create, update, reorder, and soft delete now enqueue with `SyncTableNames.readingItems`.
+- **Reading Mapper Integration:** Extended `ReadingSyncMapper` so it maps both `ReadingLog` rows and logical reading `TrackerItem` rows into the sync payload. Reading item upsert/delete payloads no longer fall back to the generic tracker mapper.
+- **Reading Log Atomic Writes:** Refactored `setReadingProgress` so lazy create, progress updates, and completion updates run inside `SyncRepositoryTransaction`.
+- **Version Discipline:** Reading log writes now capture the previous row version, increment `version`, set `syncStatus = pending`, stamp `updatedAt`, set `sourceDeviceId`, and enqueue `SyncOutboxWriter.enqueueUpsert` with `SyncTableNames.readingLogs`.
+- **Stable Remote Identity:** New reading logs are created with a client-side UUID `remoteId`, re-read after insertion, and enqueued with that same stable remote ID.
+- **Active Read Cleanup:** `watchReadingLogsForDate` now excludes soft-deleted rows with `deletedAt IS NULL`.
+- **Rollback Coverage:** Added `test/features/reading/reading_sync_test.dart` covering reading item create/update/reorder/delete outbox routing, reading progress/completion outbox upserts, stable reading log `remoteId`, and rollback when outbox enqueue fails.
+- **Architecture Guard:** Added a source scan test that rejects `reading_logs` mutations outside approved data, migration, demo-fixture, and local-only snapshot repair boundaries.
+- **Verification status:** `flutter test test/features/reading`, `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
