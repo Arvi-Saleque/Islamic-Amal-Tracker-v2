@@ -1,209 +1,717 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/sync/prayer_sync_mapper.dart';
-import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
-import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/sync/reminder_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/sync/settings_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/dhikr_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/reading_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/reflection_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/tracker_sync_mapper.dart';
+
+const _remoteId = '123e4567-e89b-42d3-a456-426614174000';
+const _otherRemoteId = '223e4567-e89b-42d3-a456-426614174000';
+const _userId = 'user_1';
+const _deviceId = 'device_xyz';
+final _createdAt = DateTime.utc(2026, 5, 16, 4, 30);
+final _updatedAt = DateTime.utc(2026, 5, 16, 5, 45);
+final _deletedAt = DateTime.utc(2026, 5, 17, 6);
+final _logDate = DateTime.utc(2026, 5, 16);
 
 void main() {
-  group('Sync Mappers Unit Tests', () {
-    test('1. PrayerSyncMapper maps correctly', () {
-      final now = DateTime.now().toUtc();
+  group('sync mapper payload contracts', () {
+    test('PrayerSyncMapper emits stable backend payload fields', () {
       final log = PrayerLog(
-        id: '1',
-        remoteId: '123e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        prayerDate: now,
-        prayerName: 'fajr',
+        id: 'local_prayer_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        prayerDate: _logDate,
+        prayerName: PrayerName.fajr.value,
         fardRakat: 2,
-        fardStatus: 'prayed',
-        punctualityStatus: 'on_time',
-        jamaatStatus: 'alone',
+        fardStatus: FardStatus.prayed.value,
+        punctualityStatus: PunctualityStatus.onTime.value,
+        jamaatStatus: JamaatStatus.alone.value,
         sunnahBeforeRakat: 2,
-        sunnahBeforeStatus: 'prayed',
+        sunnahBeforeStatus: SunnahStatus.prayed.value,
         sunnahAfterRakat: 0,
-        sunnahAfterStatus: 'not_applicable',
+        sunnahAfterStatus: SunnahStatus.notApplicable.value,
         witrRakat: 0,
-        witrStatus: 'not_applicable',
+        witrStatus: WitrStatus.notApplicable.value,
         isJumuah: false,
-        jumuahStatus: 'not_marked',
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
+        jumuahStatus: JumuahStatus.notMarked.value,
+        note: 'short user note',
+        loggedAt: _updatedAt,
+        completedAt: _updatedAt,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
         version: 5,
-        sourceDeviceId: 'device_xyz',
+        sourceDeviceId: _deviceId,
         isArchived: false,
       );
 
       const mapper = PrayerSyncMapper();
       final payload = mapper.toPayload(log);
 
-      expect(payload['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
-      expect(payload['user_id'], 'user_1');
-      expect(payload['version'], 5);
-      expect(payload['source_device_id'], 'device_xyz');
-      expect(payload['created_at'], now.toIso8601String());
-      expect(payload['updated_at'], now.toIso8601String());
-      expect(payload['deleted_at'], isNull);
-      expect(payload['local_date'], now.toIso8601String());
-      expect(payload['prayer_key'], 'fajr');
-      expect(payload['fard_rakat'], 2);
+      _expectCommonPayload(payload, version: 5);
+      _expectStableRemoteId(mapper.toPayload(log), payload);
+      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('prayer_key', PrayerName.fajr.value));
+      expect(payload, containsPair('fard_status', FardStatus.prayed.value));
+      expect(
+        payload,
+        containsPair('punctuality_status', PunctualityStatus.onTime.value),
+      );
+      expect(payload, containsPair('jamaat_status', JamaatStatus.alone.value));
+      expect(
+        payload,
+        containsPair('sunnah_before_status', SunnahStatus.prayed.value),
+      );
+      expect(
+        payload,
+        containsPair('sunnah_after_status', SunnahStatus.notApplicable.value),
+      );
+      expect(
+        payload,
+        containsPair('witr_status', WitrStatus.notApplicable.value),
+      );
+      expect(
+        payload,
+        containsPair('jumuah_status', JumuahStatus.notMarked.value),
+      );
+      expect(payload, containsPair('fard_rakat', 2));
+      expect(payload, containsPair('is_archived', false));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Fajr', 'Prayed', 'On time']);
     });
 
-    test('2. DailyAmalSyncMapper maps correctly', () {
-      final now = DateTime.now().toUtc();
+    test('DailyAmalSyncMapper omits snapshot cache fields', () {
       final log = DailyAmalLog(
-        id: '1',
-        remoteId: '123e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        trackerItemId: 'item_1',
-        logDate: now,
+        id: 'local_daily_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        trackerItemId: 'local_item_1',
+        logDate: _logDate,
+        snapshotItemTitle: 'Cached title',
+        snapshotItemDescription: 'Cached description',
+        snapshotItemCategoryId: 'cached_category',
+        snapshotItemCategoryName: 'Cached category',
+        snapshotCategoryIconKey: 'cached_icon',
+        snapshotCategoryColorToken: 'cached_color',
+        snapshotTrackerType: TrackerType.boolean.value,
+        snapshotTargetValue: 1,
+        snapshotUnit: 'day',
+        snapshotItemIconKey: 'cached_item_icon',
+        snapshotItemColorToken: 'cached_item_color',
+        completedValue: 1,
+        targetValueSnapshot: 1,
+        unitSnapshot: 'day',
+        trackerTypeSnapshot: TrackerType.boolean.value,
+        itemTitleSnapshot: 'Computed item title',
+        categoryNameSnapshot: 'Computed category',
+        iconKeySnapshot: 'computed_icon',
+        colorTokenSnapshot: 'computed_color',
+        loggedAt: _updatedAt,
+        completedAt: _updatedAt,
         isCompleted: true,
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-        version: 1,
-        sourceDeviceId: 'device_xyz',
+        note: 'brief note',
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 2,
+        sourceDeviceId: _deviceId,
       );
 
       const mapper = DailyAmalSyncMapper();
       final payload = mapper.toPayload(
         log,
-        trackerItemRemoteId: '123e4567-e89b-42d3-a456-426614174001',
+        trackerItemRemoteId: _otherRemoteId,
       );
 
-      expect(payload['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
-      expect(payload['user_id'], 'user_1');
-      expect(payload['version'], 1);
-      expect(payload['source_device_id'], 'device_xyz');
-      expect(payload['created_at'], now.toIso8601String());
-      expect(payload['updated_at'], now.toIso8601String());
-      expect(payload['deleted_at'], isNull);
-      expect(
-        payload['tracker_item_id'],
-        '123e4567-e89b-42d3-a456-426614174001',
-      );
-      expect(payload['tracker_item_local_id'], 'item_1');
-      expect(
-        payload['tracker_item_remote_id'],
-        '123e4567-e89b-42d3-a456-426614174001',
-      );
-      expect(payload['local_date'], now.toIso8601String());
+      _expectCommonPayload(payload, version: 2);
+      _expectStableRemoteId(mapper.toPayload(log), payload);
+      expect(payload, containsPair('tracker_item_id', _otherRemoteId));
+      expect(payload, containsPair('tracker_item_local_id', 'local_item_1'));
+      expect(payload, containsPair('tracker_item_remote_id', _otherRemoteId));
+      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('completed_value', 1));
+      expect(payload, containsPair('is_completed', true));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoCacheSnapshotFields(payload);
+      _expectNoLocalizedUiLeak(payload);
     });
 
-    test('3. DhikrSyncMapper maps correctly', () {
-      final now = DateTime.now().toUtc();
+    test('DhikrSyncMapper maps log payload using internal values only', () {
       final log = DhikrLog(
-        id: '1',
-        remoteId: '123e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        trackerItemId: 'item_1',
-        logDate: now,
+        id: 'local_dhikr_log_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        trackerItemId: 'local_dhikr_item_1',
+        logDate: _logDate,
+        snapshotItemTitle: 'Cached dhikr title',
+        snapshotTrackerType: TrackerType.counter.value,
+        itemTitleSnapshot: 'Computed dhikr title',
+        unitSnapshot: 'count',
+        trackerTypeSnapshot: TrackerType.counter.value,
+        loggedAt: _updatedAt,
+        completedAt: _updatedAt,
+        targetCount: 33,
         completedCount: 33,
-        sessionCount: 1,
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-        version: 2,
-        sourceDeviceId: 'device_xyz',
+        sessionCount: 3,
+        note: 'brief note',
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 3,
+        sourceDeviceId: _deviceId,
       );
 
       const mapper = DhikrSyncMapper();
       final payload = mapper.toPayload(log);
 
-      expect(payload['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
-      expect(payload['user_id'], 'user_1');
-      expect(payload['version'], 2);
-      expect(payload['source_device_id'], 'device_xyz');
-      expect(payload['created_at'], now.toIso8601String());
-      expect(payload['updated_at'], now.toIso8601String());
-      expect(payload['deleted_at'], isNull);
-      expect(payload['completed_count'], 33);
+      _expectCommonPayload(payload, version: 3);
+      _expectStableRemoteId(mapper.toPayload(log), payload);
+      expect(payload, containsPair('tracker_item_id', 'local_dhikr_item_1'));
+      expect(payload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('target_count', 33));
+      expect(payload, containsPair('completed_count', 33));
+      expect(payload, containsPair('session_count', 3));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoCacheSnapshotFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Counter', 'Completed']);
     });
 
-    test('4. ReminderSyncMapper maps correctly', () {
-      final now = DateTime.now().toUtc();
+    test('DhikrSyncMapper maps dhikr item payload without display labels', () {
+      final item = _trackerItem(
+        section: TrackerSection.dhikr.value,
+        trackerType: TrackerType.counter.value,
+        unit: 'count',
+      );
+
+      const mapper = DhikrSyncMapper();
+      final payload = mapper.itemToPayload(item);
+
+      _expectCommonPayload(payload, version: 7);
+      _expectTrackerItemPayload(payload, item);
+      _expectNoLocalOnlyFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Dhikr', 'Counter']);
+    });
+
+    test('ReadingSyncMapper maps reading log payload without cache fields', () {
+      final log = ReadingLog(
+        id: 'local_reading_log_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        trackerItemId: 'local_reading_item_1',
+        logDate: _logDate,
+        snapshotItemTitle: 'Cached reading title',
+        snapshotTrackerType: TrackerType.readingProgress.value,
+        itemTitleSnapshot: 'Computed reading title',
+        categoryNameSnapshot: 'Computed category',
+        iconKeySnapshot: 'computed_icon',
+        colorTokenSnapshot: 'computed_color',
+        targetValueSnapshot: 10,
+        unitSnapshot: ReadingUnit.pages.value,
+        trackerTypeSnapshot: TrackerType.readingProgress.value,
+        loggedAt: _updatedAt,
+        completedAt: null,
+        readingType: ReadingType.quran.value,
+        targetValue: 10,
+        completedValue: 4,
+        unit: ReadingUnit.pages.value,
+        sourceName: 'source slug',
+        startReference: '1',
+        endReference: '4',
+        durationMinutes: 20,
+        note: 'brief note',
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 4,
+        sourceDeviceId: _deviceId,
+      );
+
+      const mapper = ReadingSyncMapper();
+      final payload = mapper.toPayload(log);
+
+      _expectCommonPayload(payload, version: 4);
+      _expectStableRemoteId(mapper.toPayload(log), payload);
+      expect(payload, containsPair('tracker_item_id', 'local_reading_item_1'));
+      expect(payload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('reading_type', ReadingType.quran.value));
+      expect(payload, containsPair('unit', ReadingUnit.pages.value));
+      expect(payload, containsPair('completed_value', 4));
+      expect(payload, containsPair('duration_minutes', 20));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoCacheSnapshotFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Quran', 'Pages']);
+    });
+
+    test('ReadingSyncMapper maps reading item payload with stable enums', () {
+      final item = _trackerItem(
+        section: TrackerSection.reading.value,
+        trackerType: TrackerType.readingProgress.value,
+        unit: ReadingUnit.pages.value,
+      );
+
+      const mapper = ReadingSyncMapper();
+      final payload = mapper.itemToPayload(item);
+
+      _expectCommonPayload(payload, version: 7);
+      _expectTrackerItemPayload(payload, item);
+      expect(payload, containsPair('unit', ReadingUnit.pages.value));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Reading', 'Reading Progress', 'Pages']);
+    });
+
+    test('ReflectionSyncMapper maps private payload without logging it', () {
+      final log = GunahLog(
+        id: 'local_reflection_log_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        trackerItemId: 'local_reflection_item_1',
+        logDate: _logDate,
+        snapshotItemTitle: 'Cached reflection title',
+        snapshotTrackerType: TrackerType.reflection.value,
+        itemTitleSnapshot: 'Computed reflection title',
+        trackerTypeSnapshot: TrackerType.reflection.value,
+        loggedAt: _updatedAt,
+        completedAt: null,
+        status: GunahStatus.repented.value,
+        resistanceCount: 1,
+        note: 'private-placeholder-note',
+        isPrivate: true,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 6,
+        sourceDeviceId: _deviceId,
+      );
+
+      const mapper = ReflectionSyncMapper();
+      final payload = mapper.toPayload(log);
+
+      _expectCommonPayload(payload, version: 6);
+      _expectStableRemoteId(mapper.toPayload(log), payload);
+      expect(
+        payload,
+        containsPair('tracker_item_id', 'local_reflection_item_1'),
+      );
+      expect(payload, containsPair('status', GunahStatus.repented.value));
+      expect(payload, containsPair('resistance_count', 1));
+      expect(payload, containsPair('is_private', true));
+      expect(payload, containsPair('note', 'private-placeholder-note'));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoCacheSnapshotFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Repented', 'Private']);
+    });
+
+    test('ReflectionSyncMapper does not contain payload debug logging', () {
+      final source = File(
+        'lib/src/features/tracker/data/sync/reflection_sync_mapper.dart',
+      ).readAsStringSync();
+
+      expect(source, isNot(contains('print(')));
+      expect(source, isNot(contains('debugPrint(')));
+      expect(source, isNot(contains('log(')));
+      expect(source, isNot(contains('payloadJson')));
+    });
+
+    test('KazaSyncMapper maps tracker and log payloads', () {
+      final tracker = KazaTracker(
+        id: 'local_kaza_tracker_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        prayerName: PrayerName.asr.value,
+        pendingCount: 5,
+        completedCount: 2,
+        dailyTarget: 1,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        deletedAt: _deletedAt,
+        version: 8,
+        sourceDeviceId: _deviceId,
+      );
+      final log = KazaLog(
+        id: 'local_kaza_log_1',
+        remoteId: _otherRemoteId,
+        userId: _userId,
+        prayerName: PrayerName.asr.value,
+        logDate: _logDate,
+        count: 1,
+        loggedAt: _updatedAt,
+        note: 'brief note',
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 2,
+        sourceDeviceId: _deviceId,
+      );
+
+      const mapper = KazaSyncMapper();
+      final trackerPayload = mapper.trackerToPayload(tracker);
+      final logPayload = mapper.logToPayload(log);
+
+      _expectCommonPayload(trackerPayload, version: 8, deletedAt: _deletedAt);
+      _expectStableRemoteId(mapper.trackerToPayload(tracker), trackerPayload);
+      expect(trackerPayload, containsPair('prayer_name', PrayerName.asr.value));
+      expect(trackerPayload, containsPair('pending_count', 5));
+      expect(trackerPayload, containsPair('completed_count', 2));
+      expect(trackerPayload, containsPair('daily_target', 1));
+      _expectNoLocalOnlyFields(trackerPayload);
+      _expectNoLocalizedUiLeak(trackerPayload);
+
+      _expectCommonPayload(logPayload, remoteId: _otherRemoteId, version: 2);
+      expect(logPayload, containsPair('prayer_name', PrayerName.asr.value));
+      expect(logPayload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(logPayload, containsPair('count', 1));
+      expect(
+        logPayload,
+        containsPair('logged_at', _updatedAt.toIso8601String()),
+      );
+      _expectNoLocalOnlyFields(logPayload);
+      _expectNoLocalizedUiLeak(logPayload);
+      _expectNoValues(logPayload, const ['Asr']);
+    });
+
+    test('ReminderSyncMapper maps rule and category payloads', () {
       final rule = ReminderRule(
-        id: '1',
-        remoteId: '123e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        targetType: 'prayer',
-        targetId: 'fajr',
-        title: 'Fajr Reminder',
-        isCore: false,
+        id: 'local_reminder_rule_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        targetType: ReminderTargetType.prayer.value,
+        targetId: PrayerName.fajr.value,
+        title: 'user reminder title',
+        titleKey: 'reminder.core.fajr.title',
+        descriptionKey: 'reminder.core.fajr.description',
+        isCore: true,
         canDisable: true,
-        deliveryMode: 'gentle_beep',
-        snoozePolicy: 'disabled',
+        deliveryMode: DeliveryMode.gentleBeep.value,
+        prayerName: PrayerName.fajr.value,
+        fixedTimeMinutes: 300,
+        offsetMinutes: -10,
+        repeatDays: '1,5',
+        snoozePolicy: SnoozePolicy.fiveMinutes.value,
         vibrationEnabled: true,
-        scheduleType: 'fixed_time',
-        tone: 'gentle',
+        soundKey: 'soft_chime',
+        scheduleType: ReminderScheduleType.beforePrayerStart.value,
+        hour: 5,
+        minute: 0,
+        daysOfWeek: '1,5',
+        anchorPrayer: PrayerName.fajr.value,
+        anchorOffset: -10,
+        tone: ReminderTone.gentle.value,
         isEnabled: true,
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: now,
-        version: 3,
-        sourceDeviceId: 'device_xyz',
+        syncStatus: SyncRecordStatuses.pending,
+        note: 'brief note',
+        categoryId: 'category_remote_or_local',
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 9,
+        sourceDeviceId: _deviceId,
+      );
+      final category = ReminderCategory(
+        id: 'local_reminder_category_1',
+        remoteId: _otherRemoteId,
+        userId: _userId,
+        name: 'user category name',
+        iconKey: 'alarm',
+        colorToken: 'reminder',
+        isDefault: false,
+        sortOrder: 3,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        deletedAt: _deletedAt,
+        version: 4,
+        sourceDeviceId: _deviceId,
       );
 
       const mapper = ReminderSyncMapper();
-      final payloadRule = mapper.ruleToPayload(rule);
+      final rulePayload = mapper.ruleToPayload(rule);
+      final categoryPayload = mapper.categoryToPayload(category);
 
-      expect(payloadRule['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
-      expect(payloadRule['user_id'], 'user_1');
-      expect(payloadRule['version'], 3);
-      expect(payloadRule['source_device_id'], 'device_xyz');
-      expect(payloadRule['created_at'], now.toIso8601String());
-      expect(payloadRule['updated_at'], now.toIso8601String());
-      expect(payloadRule['deleted_at'], now.toIso8601String());
-      expect(payloadRule['title'], 'Fajr Reminder');
-
-      final category = ReminderCategory(
-        id: 'cat_1',
-        remoteId: '223e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        name: 'Islamic',
-        isDefault: false,
-        sortOrder: 0,
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-        version: 1,
-        sourceDeviceId: 'device_xyz',
+      _expectCommonPayload(rulePayload, version: 9);
+      _expectStableRemoteId(mapper.ruleToPayload(rule), rulePayload);
+      expect(
+        rulePayload,
+        containsPair('target_type', ReminderTargetType.prayer.value),
       );
+      expect(rulePayload, containsPair('target_id', PrayerName.fajr.value));
+      expect(
+        rulePayload,
+        containsPair('title_key', 'reminder.core.fajr.title'),
+      );
+      expect(
+        rulePayload,
+        containsPair('description_key', 'reminder.core.fajr.description'),
+      );
+      expect(
+        rulePayload,
+        containsPair('delivery_mode', DeliveryMode.gentleBeep.value),
+      );
+      expect(
+        rulePayload,
+        containsPair('snooze_policy', SnoozePolicy.fiveMinutes.value),
+      );
+      expect(
+        rulePayload,
+        containsPair(
+          'schedule_type',
+          ReminderScheduleType.beforePrayerStart.value,
+        ),
+      );
+      expect(rulePayload, containsPair('tone', ReminderTone.gentle.value));
+      _expectNoLocalOnlyFields(rulePayload);
+      _expectNoLocalizedUiLeak(rulePayload);
+      _expectNoValues(rulePayload, const [
+        'Prayer',
+        'Gentle beep',
+        'Fajr prayer',
+      ]);
 
-      final payloadCat = mapper.categoryToPayload(category);
-      expect(payloadCat['remote_id'], '223e4567-e89b-42d3-a456-426614174000');
-      expect(payloadCat['name'], 'Islamic');
+      _expectCommonPayload(
+        categoryPayload,
+        remoteId: _otherRemoteId,
+        version: 4,
+        deletedAt: _deletedAt,
+      );
+      expect(categoryPayload, containsPair('name', 'user category name'));
+      expect(categoryPayload, containsPair('icon_key', 'alarm'));
+      expect(categoryPayload, containsPair('color_token', 'reminder'));
+      expect(categoryPayload, containsPair('sort_order', 3));
+      _expectNoLocalOnlyFields(categoryPayload);
+      _expectNoLocalizedUiLeak(categoryPayload);
     });
 
-    test('5. SettingsSyncMapper maps correctly', () {
-      final now = DateTime.now().toUtc();
+    test('SettingsSyncMapper maps portable setting payload fields', () {
       final setting = AppSetting(
         key: 'app.theme',
-        value: 'dark',
-        remoteId: '123e4567-e89b-42d3-a456-426614174000',
-        userId: 'user_1',
-        syncStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-        version: 1,
-        sourceDeviceId: 'device_xyz',
+        value: 'iam_dark',
+        remoteId: _remoteId,
+        userId: _userId,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        deletedAt: _deletedAt,
+        version: 10,
+        sourceDeviceId: _deviceId,
       );
 
       const mapper = SettingsSyncMapper();
       final payload = mapper.toPayload(setting);
 
-      expect(payload['key'], 'app.theme');
-      expect(payload['value'], 'dark');
-      expect(payload['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
-      expect(payload['user_id'], 'user_1');
-      expect(payload['version'], 1);
-      expect(payload['source_device_id'], 'device_xyz');
-      expect(payload['created_at'], now.toIso8601String());
-      expect(payload['updated_at'], now.toIso8601String());
-      expect(payload['deleted_at'], isNull);
+      _expectCommonPayload(payload, version: 10, deletedAt: _deletedAt);
+      _expectStableRemoteId(mapper.toPayload(setting), payload);
+      expect(payload, containsPair('key', 'app.theme'));
+      expect(payload, containsPair('value', 'iam_dark'));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoLocalizedUiLeak(payload);
+      _expectNoValues(payload, const ['Dark', 'Theme']);
+    });
+
+    test('TrackerSyncMapper maps category and item payloads', () {
+      final category = TrackerCategory(
+        id: 'local_tracker_category_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        section: TrackerSection.dailyAmal.value,
+        name: 'user category name',
+        description: 'user description',
+        iconKey: 'checklist',
+        colorToken: 'amal',
+        sortOrder: 2,
+        isDefault: false,
+        isArchived: false,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 11,
+        sourceDeviceId: _deviceId,
+      );
+      final item = _trackerItem();
+
+      const mapper = TrackerSyncMapper();
+      final categoryPayload = mapper.categoryToPayload(category);
+      final itemPayload = mapper.itemToPayload(item);
+
+      _expectCommonPayload(categoryPayload, version: 11);
+      _expectStableRemoteId(
+        mapper.categoryToPayload(category),
+        categoryPayload,
+      );
+      expect(
+        categoryPayload,
+        containsPair('section', TrackerSection.dailyAmal.value),
+      );
+      expect(categoryPayload, containsPair('name', 'user category name'));
+      expect(categoryPayload, containsPair('icon_key', 'checklist'));
+      expect(categoryPayload, containsPair('color_token', 'amal'));
+      expect(categoryPayload, containsPair('sort_order', 2));
+      expect(categoryPayload, containsPair('is_archived', false));
+      _expectNoLocalOnlyFields(categoryPayload);
+      _expectNoLocalizedUiLeak(categoryPayload);
+      _expectNoValues(categoryPayload, const ['Daily Amal']);
+
+      _expectCommonPayload(itemPayload, version: 7);
+      _expectTrackerItemPayload(itemPayload, item);
+      _expectNoLocalOnlyFields(itemPayload);
+      _expectNoLocalizedUiLeak(itemPayload);
+      _expectNoValues(itemPayload, const ['Daily Amal', 'Boolean']);
+    });
+
+    test('DuaUserStateSyncMapper maps user-specific dua state only', () {
+      final state = DuaUserState(
+        id: 'local_dua_state_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        duaId: 'dua_entry_1',
+        isFavorite: true,
+        personalNote: 'personal placeholder note',
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 12,
+        sourceDeviceId: _deviceId,
+      );
+
+      const mapper = DuaUserStateSyncMapper();
+      final payload = mapper.toPayload(state);
+
+      _expectCommonPayload(payload, version: 12);
+      _expectStableRemoteId(mapper.toPayload(state), payload);
+      expect(payload, containsPair('dua_id', 'dua_entry_1'));
+      expect(payload, containsPair('is_favorite', true));
+      expect(
+        payload,
+        containsPair('personal_note', 'personal placeholder note'),
+      );
+      expect(payload, isNot(contains('dua_title')));
+      expect(payload, isNot(contains('arabic_text')));
+      expect(payload, isNot(contains('translation')));
+      expect(payload, isNot(contains('transliteration')));
+      _expectNoLocalOnlyFields(payload);
+      _expectNoLocalizedUiLeak(payload);
     });
   });
+}
+
+TrackerItem _trackerItem({
+  String section = 'daily_amal',
+  String trackerType = 'boolean',
+  String? unit,
+}) {
+  return TrackerItem(
+    id: 'local_tracker_item_1',
+    remoteId: _remoteId,
+    userId: _userId,
+    section: section,
+    categoryId: 'local_category_1',
+    title: 'user item title',
+    description: 'user item description',
+    trackerType: trackerType,
+    targetValue: 1,
+    unit: unit,
+    iconKey: 'checklist',
+    colorToken: 'amal',
+    sortOrder: 4,
+    isDefault: false,
+    isFavorite: true,
+    isArchived: false,
+    reminderEnabled: true,
+    routineSlot: RoutineSlot.afterFajr.value,
+    metadataJson: '{"source":"test"}',
+    syncStatus: SyncRecordStatuses.pending,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    version: 7,
+    sourceDeviceId: _deviceId,
+  );
+}
+
+void _expectCommonPayload(
+  Map<String, dynamic> payload, {
+  String remoteId = _remoteId,
+  int version = 1,
+  DateTime? deletedAt,
+}) {
+  expect(payload, containsPair('remote_id', remoteId));
+  expect(payload, containsPair('user_id', _userId));
+  expect(payload, containsPair('created_at', _createdAt.toIso8601String()));
+  expect(payload, containsPair('updated_at', _updatedAt.toIso8601String()));
+  expect(payload, containsPair('deleted_at', deletedAt?.toIso8601String()));
+  expect(payload, containsPair('version', version));
+  expect(payload, containsPair('source_device_id', _deviceId));
+  expect(DateTime.parse(payload['created_at'] as String), _createdAt);
+  expect(DateTime.parse(payload['updated_at'] as String), _updatedAt);
+  final deletedAtValue = payload['deleted_at'];
+  if (deletedAtValue != null) {
+    expect(DateTime.parse(deletedAtValue as String), deletedAt);
+  }
+}
+
+void _expectStableRemoteId(
+  Map<String, dynamic> repeatedPayload,
+  Map<String, dynamic> originalPayload,
+) {
+  expect(repeatedPayload['remote_id'], originalPayload['remote_id']);
+}
+
+void _expectTrackerItemPayload(Map<String, dynamic> payload, TrackerItem item) {
+  expect(payload, containsPair('section', item.section));
+  expect(payload, containsPair('category_id', item.categoryId));
+  expect(payload, containsPair('title', item.title));
+  expect(payload, containsPair('description', item.description));
+  expect(payload, containsPair('tracker_type', item.trackerType));
+  expect(payload, containsPair('target_value', item.targetValue));
+  expect(payload, containsPair('icon_key', item.iconKey));
+  expect(payload, containsPair('color_token', item.colorToken));
+  expect(payload, containsPair('sort_order', item.sortOrder));
+  expect(payload, containsPair('is_default', item.isDefault));
+  expect(payload, containsPair('is_favorite', item.isFavorite));
+  expect(payload, containsPair('is_archived', item.isArchived));
+  expect(payload, containsPair('reminder_enabled', item.reminderEnabled));
+  expect(payload, containsPair('routine_slot', RoutineSlot.afterFajr.value));
+  expect(payload, containsPair('metadata_json', item.metadataJson));
+}
+
+void _expectNoLocalOnlyFields(Map<String, dynamic> payload) {
+  expect(payload, isNot(contains('id')));
+  expect(payload, isNot(contains('sync_status')));
+  expect(payload, isNot(contains('last_synced_at')));
+}
+
+void _expectNoCacheSnapshotFields(Map<String, dynamic> payload) {
+  for (final key in payload.keys) {
+    expect(key, isNot(contains('snapshot')));
+  }
+}
+
+void _expectNoLocalizedUiLeak(Map<String, dynamic> payload) {
+  for (final key in payload.keys) {
+    expect(key, isNot(contains('display')));
+    expect(key, isNot(contains('localized')));
+    expect(key, isNot(contains('label')));
+    expect(key, isNot(contains('l10n')));
+  }
+}
+
+void _expectNoValues(Map<String, dynamic> payload, List<String> forbidden) {
+  for (final value in payload.values.whereType<String>()) {
+    for (final forbiddenValue in forbidden) {
+      expect(value, isNot(forbiddenValue));
+    }
+  }
 }

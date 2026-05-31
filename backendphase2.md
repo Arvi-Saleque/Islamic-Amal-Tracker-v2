@@ -479,3 +479,12 @@ must read and write Drift through repositories.
 - **Reminder Rollback And Scheduling Boundary:** Added coverage proving an existing `reminder_rules` update rolls back on enqueue failure and a follow-up scheduling callback is not run.
 - **Kaza Multi-Row Rollback:** Added coverage proving a kaza completion that inserts a `kaza_logs` row and updates a `kaza_trackers` row rolls back both local changes and the earlier outbox insert when the second enqueue fails.
 - **Verification status:** `flutter test test/core/sync`, `flutter test test/features`, and `flutter analyze` passed.
+
+### 20. Comprehensive Sync Mapper Payload Contract Tests
+- **Expanded Mapper Coverage:** Reworked `test/features/sync/sync_mappers_test.dart` into a contract suite covering `PrayerSyncMapper`, `DailyAmalSyncMapper`, `DhikrSyncMapper`, `ReadingSyncMapper`, `ReflectionSyncMapper`, `KazaSyncMapper`, `ReminderSyncMapper`, `SettingsSyncMapper`, `TrackerSyncMapper`, and `DuaUserStateSyncMapper`.
+- **Common Sync Fields:** Added shared assertions that mapper payloads include stable `remote_id`, optional `user_id`, ISO-8601 `created_at`, `updated_at`, and nullable `deleted_at`, plus `version` and optional `source_device_id`.
+- **Backend-Ready Domain Fields:** Added table-specific field assertions for prayer status, tracker category/item metadata, daily amal progress, dhikr counts, reading progress, reflection status, kaza tracker/log counts, reminder rule/category scheduling fields, settings keys, and per-user dua state.
+- **No Local-Only Payload Leakage:** Added checks that mapper payloads omit local-only sync plumbing such as local `id`, `sync_status`, and `last_synced_at`, and that tracker-log mappers omit computed snapshot/cache fields.
+- **Stable Internal Values:** Added checks that enum/status payload values use internal stored values like `fajr`, `prayed`, `on_time`, `reading_progress`, and `before_prayer_start`, not localized display labels.
+- **Reflection Privacy Guard:** Used placeholder private note text only, avoided printing/logging reflection payloads, and added a source scan proving `ReflectionSyncMapper` has no `print`, `debugPrint`, `log`, or `payloadJson` diagnostics.
+- **Verification status:** `flutter test test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/features`, and `flutter analyze` passed.
