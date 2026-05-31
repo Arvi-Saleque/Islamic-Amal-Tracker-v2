@@ -385,4 +385,5 @@ must read and write Drift through repositories.
 - **Atomic Multi-Row Behavior:** Automatic updates for multiple elapsed prayers run in one Drift transaction. If any outbox enqueue throws, all prayer-log changes and any earlier outbox inserts from that transaction roll back.
 - **Idempotency:** Re-running elapsed-prayer marking after statuses are updated does not enqueue duplicate upserts.
 - **Architecture Guard:** Added a source scan test that rejects `prayer_logs` mutations outside approved data boundaries. The repository is the runtime owner; the existing April 2026 demo seed remains an explicit non-runtime exception.
+- **Provider Integration Test Wiring:** Updated the home prayer summary provider test to inject the in-memory prayer repository factory now that prayer writes require outbox and device-id dependencies.
 - **Verification status:** `flutter test test/features/prayer`, `flutter test test/architecture`, `flutter test test/core/sync`, and `flutter analyze` passed.

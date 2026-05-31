@@ -7,10 +7,13 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/providers/today_dashboard_providers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_elapsed_sync_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_service.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/providers/minute_ticker_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+
+import '../../helpers/prayer_repository_test_factory.dart';
 
 void main() {
   test(
@@ -19,9 +22,11 @@ void main() {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
       final now = DateTime(2026, 5, 16, 7);
       final today = DateTime(2026, 5, 16);
+      final prayerRepository = buildTestPrayerRepository(database: database);
       final container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          prayerRepositoryProvider.overrideWithValue(prayerRepository),
           minuteTickerProvider.overrideWith(() => _FixedMinuteTicker(now)),
           prayerTimesProvider.overrideWith((ref, date) async {
             return PrayerTimesLoadResult(
