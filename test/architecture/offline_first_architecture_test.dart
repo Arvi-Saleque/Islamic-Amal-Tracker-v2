@@ -111,6 +111,40 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test('daily amal log mutations stay behind approved data boundaries', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath) ||
+          _allowedDailyAmalLogMutationPaths.contains(normalizedPath)) {
+        continue;
+      }
+
+      final content = file.readAsStringSync();
+      for (final pattern in _dailyAmalLogMutationPatterns) {
+        final match = pattern.firstMatch(content);
+        if (match == null) continue;
+
+        final lineNumber =
+            '\n'.allMatches(content.substring(0, match.start)).length + 1;
+        violations.add(
+          _ArchitectureViolation(
+            path: normalizedPath,
+            lineNumber: lineNumber,
+            pattern: pattern.pattern,
+            explanation:
+                'Runtime daily_amal_logs writes must go through TrackerRepository so the local mutation and sync_outbox enqueue commit atomically.',
+            sourceLine: file.readAsLinesSync()[lineNumber - 1].trim(),
+          ),
+        );
+        break;
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
 }
 
 const _allowedPrayerLogMutationPaths = <String>{
@@ -128,6 +162,31 @@ final _prayerLogMutationPatterns = <RegExp>[
     r'\.prayerLogs\s*\.\s*'
     r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
     r'\s*\(',
+  ),
+];
+
+const _allowedDailyAmalLogMutationPaths = <String>{
+  'lib/src/core/database/app_database.dart',
+  'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
+  'lib/src/features/tracker/data/tracker_repository_daily_amal.dart',
+};
+
+final _dailyAmalLogMutationPatterns = <RegExp>[
+  RegExp(r'\.into\s*\(\s*[^)]*\.dailyAmalLogs\s*\)'),
+  RegExp(
+    r'(?:batch\.)?(?:update|delete|replace|insert|insertOnConflictUpdate)'
+    r'\s*\(\s*[^,)]*\.dailyAmalLogs',
+  ),
+  RegExp(
+    r'\.dailyAmalLogs\s*\.\s*'
+    r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
+    r'\s*\(',
+  ),
+  RegExp(
+    r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
+    r'\s+daily_amal_logs\b',
+    caseSensitive: false,
   ),
 ];
 

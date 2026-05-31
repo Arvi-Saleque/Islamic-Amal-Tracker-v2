@@ -395,4 +395,5 @@ must read and write Drift through repositories.
 - **Payload Contract:** Daily-amal payloads now use `local_date` and include the tracker-item local identity plus resolved tracker-item remote reference.
 - **Completion Events:** Preserved existing smart completion-event behavior after the atomic row/outbox commit.
 - **Local-Only Repair Boundary:** Left `StatsSnapshotBackfillService` unchanged because it repairs derived snapshot/cache columns that are intentionally absent from the sync payload. The April 2026 demo seed remains an explicit non-runtime fixture boundary.
-- **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, and `flutter analyze` passed.
+- **Architecture Guard:** Added a source scan test that rejects `daily_amal_logs` mutations outside the approved repository, schema migration, local-only snapshot repair, and demo-fixture boundaries.
+- **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
