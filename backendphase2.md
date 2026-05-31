@@ -470,3 +470,12 @@ must read and write Drift through repositories.
 - **No Allowlist Added:** A current application-layer `app_settings` bypass in `StrongAlarmReliabilityPreferencesController` was routed through `SettingsRepository` instead of allowlisting the violation.
 - **Existing Guards Preserved:** Kept all table-specific mutation boundary tests in place and did not weaken their repository/migration/demo-fixture allowlists.
 - **Verification status:** `flutter test test/architecture` and `flutter analyze` passed.
+
+### 19. Focused Syncable Repository Atomicity Tests
+- **Dedicated Atomicity Suite:** Added `test/core/sync/syncable_repository_atomicity_test.dart` as a focused cross-repository rollback suite for syncable writes.
+- **Settings Rollback:** Added coverage proving an existing `app_settings` row remains unchanged and no outbox row is inserted when `SettingsRepository.setSettingValue` fails during `enqueueUpsert`.
+- **Prayer Rollback:** Added coverage proving `PrayerRepository.updateFardStatus` rolls back an existing `prayer_logs` row when the outbox enqueue throws.
+- **Daily Amal Rollback:** Added coverage proving `TrackerRepository.setDailyAmalCompletion` does not leave a new `daily_amal_logs` row or outbox entry when enqueue fails.
+- **Reminder Rollback And Scheduling Boundary:** Added coverage proving an existing `reminder_rules` update rolls back on enqueue failure and a follow-up scheduling callback is not run.
+- **Kaza Multi-Row Rollback:** Added coverage proving a kaza completion that inserts a `kaza_logs` row and updates a `kaza_trackers` row rolls back both local changes and the earlier outbox insert when the second enqueue fails.
+- **Verification status:** `flutter test test/core/sync`, `flutter test test/features`, and `flutter analyze` passed.
