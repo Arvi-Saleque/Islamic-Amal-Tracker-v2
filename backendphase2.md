@@ -430,3 +430,14 @@ must read and write Drift through repositories.
 - **Privacy Guard:** Added reflection-focused tests that use redacted placeholder note text and scan source logging calls to prevent debug output of reflection note/payload content.
 - **Architecture Guard:** Added a source scan test that rejects `gunah_logs` runtime mutations outside approved repository, migration, demo-fixture, and local-only snapshot repair boundaries.
 - **Verification status:** `flutter test test/features/reflection`, `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+
+### 15. Atomic Kaza Tracker And Kaza Log Writes
+- **Repository Dependencies:** Wired `KazaRepository` with `SyncOutboxWriter`, `SyncDeviceIdService`, and `SyncRepositoryTransaction`.
+- **Kaza Tracker Upserts:** Refactored `ensureKazaTrackersExist`, `setPendingCount`, and `setDailyTarget` so tracker creates and updates stamp sync metadata and enqueue `SyncTableNames.kazaTrackers` upserts through `KazaSyncMapper`.
+- **Kaza Log Upserts:** Refactored `incrementKaza` and `decrementKaza` so kaza log creates and count updates stamp sync metadata and enqueue `SyncTableNames.kazaLogs` upserts through `KazaSyncMapper`.
+- **Multi-Row Atomicity:** Kaza completion and undo actions now update both `kaza_logs` and `kaza_trackers` plus both outbox operations inside one Drift transaction when both rows change.
+- **Soft Delete Surface:** Added `deleteKazaTracker` and `deleteKazaLog` to set `deletedAt`, mark rows pending, increment `version`, set `sourceDeviceId`, and enqueue delete outbox operations.
+- **Active Read Cleanup:** Kaza tracker and date-log streams now exclude rows where `deletedAt IS NOT NULL`.
+- **Rollback Coverage:** Added `test/features/kaza/kaza_sync_test.dart` covering tracker upsert enqueue, completion log plus tracker upserts, soft delete outbox operations, required identity/sync payload fields, and rollback when the second outbox enqueue fails.
+- **Architecture Guard:** Added a source scan test that rejects `kaza_trackers` and `kaza_logs` runtime mutations outside approved repository, migration, and demo-fixture boundaries.
+- **Verification status:** `flutter test test/features/kaza`, `flutter test test/features/prayer/kaza_repository_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.

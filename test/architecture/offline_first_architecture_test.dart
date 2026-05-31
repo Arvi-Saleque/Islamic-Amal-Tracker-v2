@@ -213,6 +213,40 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test('kaza mutations stay behind approved data boundaries', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath) ||
+          _allowedKazaMutationPaths.contains(normalizedPath)) {
+        continue;
+      }
+
+      final content = file.readAsStringSync();
+      for (final pattern in _kazaMutationPatterns) {
+        final match = pattern.firstMatch(content);
+        if (match == null) continue;
+
+        final lineNumber =
+            '\n'.allMatches(content.substring(0, match.start)).length + 1;
+        violations.add(
+          _ArchitectureViolation(
+            path: normalizedPath,
+            lineNumber: lineNumber,
+            pattern: pattern.pattern,
+            explanation:
+                'Runtime kaza_trackers and kaza_logs writes must go through KazaRepository so all local mutations and sync_outbox enqueues commit atomically.',
+            sourceLine: file.readAsLinesSync()[lineNumber - 1].trim(),
+          ),
+        );
+        break;
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
 }
 
 const _allowedPrayerLogMutationPaths = <String>{
@@ -304,6 +338,30 @@ final _reflectionLogMutationPatterns = <RegExp>[
   RegExp(
     r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
     r'\s+gunah_logs\b',
+    caseSensitive: false,
+  ),
+];
+
+const _allowedKazaMutationPaths = <String>{
+  'lib/src/core/database/app_database.dart',
+  'lib/src/features/prayer/data/kaza_repository.dart',
+  'lib/src/features/stats/data/april_2026_demo_seed.dart',
+};
+
+final _kazaMutationPatterns = <RegExp>[
+  RegExp(r'\.into\s*\(\s*[^)]*\.(?:kazaTrackers|kazaLogs)\s*\)'),
+  RegExp(
+    r'(?:batch\.)?(?:update|delete|replace|insert|insertOnConflictUpdate)'
+    r'\s*\(\s*[^,)]*\.(?:kazaTrackers|kazaLogs)',
+  ),
+  RegExp(
+    r'\.(?:kazaTrackers|kazaLogs)\s*\.\s*'
+    r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
+    r'\s*\(',
+  ),
+  RegExp(
+    r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
+    r'\s+kaza_(?:trackers|logs)\b',
     caseSensitive: false,
   ),
 ];

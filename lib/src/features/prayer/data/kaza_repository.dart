@@ -2,21 +2,31 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
 import '../../tracker/data/tracker_action_event_repository.dart';
+import 'sync/kaza_sync_mapper.dart';
 
 final kazaRepositoryProvider = Provider<KazaRepository>((ref) {
+  final database = ref.watch(appDatabaseProvider);
   return KazaRepository(
-    database: ref.watch(appDatabaseProvider),
+    database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     actionEventRepository: ref.watch(trackerActionEventRepositoryProvider),
+    outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+    deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
   );
 });
 
@@ -73,9 +83,16 @@ class KazaRepository {
   KazaRepository({
     required AppDatabase database,
     required IdGenerator idGenerator,
+    SyncOutboxWriter? outboxWriter,
+    SyncDeviceIdService? deviceIdService,
     TrackerActionEventRepository? actionEventRepository,
   }) : _database = database,
        _idGenerator = idGenerator,
+       _outboxWriter =
+           outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
+       _deviceIdService =
+           deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
            TrackerActionEventRepository(
@@ -85,7 +102,11 @@ class KazaRepository {
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
+  final SyncOutboxWriter _outboxWriter;
+  final SyncDeviceIdService _deviceIdService;
+  final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
+  static const _syncMapper = KazaSyncMapper();
 
   static const _prayerOrder = [
     PrayerName.fajr,
@@ -95,36 +116,164 @@ class KazaRepository {
     PrayerName.isha,
   ];
 
-  Future<void> ensureKazaTrackersExist() async {
-    final existing = await _database.select(_database.kazaTrackers).get();
-    final existingNames = existing.map((t) => t.prayerName).toSet();
-    final now = DateTime.now();
+  Future<KazaTracker?> _getKazaTrackerByPrayerName(String prayerName) {
+    return (_database.select(_database.kazaTrackers)
+          ..where((tracker) => tracker.prayerName.equals(prayerName)))
+        .getSingleOrNull();
+  }
 
-    await _database.batch((batch) {
+  Future<KazaLog?> _getKazaLog({
+    required String prayerName,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.kazaLogs)..where(
+          (log) =>
+              log.prayerName.equals(prayerName) & log.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
+  }
+
+  Future<KazaLog?> _getKazaLogById(String id) {
+    return (_database.select(
+      _database.kazaLogs,
+    )..where((log) => log.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueTrackerUpsert(
+    KazaTracker tracker, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.kazaTrackers,
+      recordRemoteId: tracker.remoteId,
+      payloadJson: _syncMapper.trackerToPayload(tracker),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueTrackerDelete(
+    KazaTracker tracker, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueDelete(
+      tableName: SyncTableNames.kazaTrackers,
+      recordRemoteId: tracker.remoteId,
+      payloadJson: _syncMapper.trackerToPayload(tracker),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueLogUpsert(KazaLog log, {required int baseVersion}) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.kazaLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _syncMapper.logToPayload(log),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueLogDelete(KazaLog log, {required int baseVersion}) {
+    return _outboxWriter.enqueueDelete(
+      tableName: SyncTableNames.kazaLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _syncMapper.logToPayload(log),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> ensureKazaTrackersExist() async {
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _database.select(_database.kazaTrackers).get();
+      final existingNames = existing
+          .map((tracker) => tracker.prayerName)
+          .toSet();
+      final now = DateTime.now().toUtc();
+
       for (final prayer in _prayerOrder) {
         if (existingNames.contains(prayer.value)) continue;
-        batch.insert(
-          _database.kazaTrackers,
-          KazaTrackersCompanion.insert(
-            id: _idGenerator.newId(),
-            prayerName: prayer.value,
-            createdAt: Value(now),
-            updatedAt: Value(now),
-          ),
-        );
+
+        await _database
+            .into(_database.kazaTrackers)
+            .insert(
+              KazaTrackersCompanion.insert(
+                id: _idGenerator.newId(),
+                prayerName: prayer.value,
+                syncStatus: const Value(SyncRecordStatuses.pending),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                version: const Value(1),
+                sourceDeviceId: Value(deviceId),
+              ),
+            );
+
+        final inserted = (await _getKazaTrackerByPrayerName(prayer.value))!;
+        await _enqueueTrackerUpsert(inserted, baseVersion: 0);
       }
     });
   }
 
+  Future<void> deleteKazaTracker({required String prayerName}) async {
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final tracker = await _getKazaTrackerByPrayerName(prayerName);
+      if (tracker == null || tracker.deletedAt != null) return;
+
+      final now = DateTime.now().toUtc();
+      final deleted = tracker.copyWith(
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: tracker.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database
+          .into(_database.kazaTrackers)
+          .insertOnConflictUpdate(deleted);
+      await _enqueueTrackerDelete(deleted, baseVersion: tracker.version);
+    });
+  }
+
+  Future<void> deleteKazaLog({
+    required String prayerName,
+    required DateTime date,
+  }) async {
+    final logDate = AppDateUtils.dateOnly(date);
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final log = await _getKazaLog(prayerName: prayerName, logDate: logDate);
+      if (log == null || log.deletedAt != null) return;
+
+      final now = DateTime.now().toUtc();
+      final deleted = log.copyWith(
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: log.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database.into(_database.kazaLogs).insertOnConflictUpdate(deleted);
+      await _enqueueLogDelete(deleted, baseVersion: log.version);
+    });
+  }
+
   Stream<List<KazaTracker>> watchKazaTrackers() {
-    return (_database.select(_database.kazaTrackers)).watch();
+    return (_database.select(
+      _database.kazaTrackers,
+    )..where((tracker) => tracker.deletedAt.isNull())).watch();
   }
 
   Stream<List<KazaLog>> watchKazaLogsForDate(DateTime date) {
     final logDate = AppDateUtils.dateOnly(date);
     return (_database.select(
-      _database.kazaLogs,
-    )..where((l) => l.logDate.equals(logDate))).watch();
+          _database.kazaLogs,
+        )..where((log) => log.logDate.equals(logDate) & log.deletedAt.isNull()))
+        .watch();
   }
 
   Stream<KazaDashboardData> watchKazaDashboard(DateTime selectedDate) {
@@ -174,20 +323,38 @@ class KazaRepository {
     DateTime? actionAt,
   }) async {
     final clamped = count < 0 ? 0 : count;
-    final tracker = await (_database.select(
-      _database.kazaTrackers,
-    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
-    if (tracker == null || tracker.pendingCount == clamped) return;
-    final now = DateTime.now();
-    await (_database.update(
-      _database.kazaTrackers,
-    )..where((t) => t.prayerName.equals(prayerName))).write(
-      KazaTrackersCompanion(
-        pendingCount: Value(clamped),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-      ),
-    );
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    KazaTracker? trackerBefore;
+    DateTime? changedAt;
+
+    await _syncTransaction.runSyncWrite(() async {
+      final tracker = await _getKazaTrackerByPrayerName(prayerName);
+      if (tracker == null ||
+          tracker.deletedAt != null ||
+          tracker.pendingCount == clamped) {
+        return;
+      }
+
+      final now = DateTime.now().toUtc();
+      final updated = tracker.copyWith(
+        pendingCount: clamped,
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: tracker.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database
+          .into(_database.kazaTrackers)
+          .insertOnConflictUpdate(updated);
+      await _enqueueTrackerUpsert(updated, baseVersion: tracker.version);
+      trackerBefore = tracker;
+      changedAt = now;
+    });
+
+    final tracker = trackerBefore;
+    if (tracker == null || changedAt == null) return;
+
     await _recordKazaAction(
       tracker: tracker,
       prayerName: prayerName,
@@ -195,7 +362,7 @@ class KazaRepository {
           ? SmartActionType.incremented
           : SmartActionType.decremented,
       source: source,
-      actionAt: actionAt ?? now,
+      actionAt: actionAt ?? changedAt!,
       valueBefore: tracker.pendingCount,
       valueAfter: clamped,
       operation: 'pending_count_adjusted',
@@ -207,15 +374,30 @@ class KazaRepository {
     required int? dailyTarget,
   }) async {
     final target = dailyTarget != null && dailyTarget <= 0 ? null : dailyTarget;
-    await (_database.update(
-      _database.kazaTrackers,
-    )..where((t) => t.prayerName.equals(prayerName))).write(
-      KazaTrackersCompanion(
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final tracker = await _getKazaTrackerByPrayerName(prayerName);
+      if (tracker == null ||
+          tracker.deletedAt != null ||
+          tracker.dailyTarget == target) {
+        return;
+      }
+
+      final now = DateTime.now().toUtc();
+      final updated = tracker.copyWith(
         dailyTarget: Value(target),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: tracker.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database
+          .into(_database.kazaTrackers)
+          .insertOnConflictUpdate(updated);
+      await _enqueueTrackerUpsert(updated, baseVersion: tracker.version);
+    });
   }
 
   Future<void> incrementKaza({
@@ -225,20 +407,21 @@ class KazaRepository {
     DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
-    final now = DateTime.now();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    KazaTracker? trackerBefore;
+    KazaLog? logBefore;
+    late String kazaLogId;
+    DateTime? changedAt;
 
-    final existing =
-        await (_database.select(_database.kazaLogs)..where(
-              (l) =>
-                  l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
-            ))
-            .getSingleOrNull();
-    final tracker = await (_database.select(
-      _database.kazaTrackers,
-    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
-    final kazaLogId = existing?.id ?? _idGenerator.newId();
+    await _syncTransaction.runSyncWrite(() async {
+      final now = DateTime.now().toUtc();
+      final existing = await _getKazaLog(
+        prayerName: prayerName,
+        logDate: logDate,
+      );
+      final tracker = await _getKazaTrackerByPrayerName(prayerName);
+      kazaLogId = existing?.id ?? _idGenerator.newId();
 
-    await _database.transaction(() async {
       if (existing == null) {
         await _database
             .into(_database.kazaLogs)
@@ -249,44 +432,64 @@ class KazaRepository {
                 logDate: logDate,
                 count: const Value(1),
                 loggedAt: Value(now),
+                syncStatus: const Value(SyncRecordStatuses.pending),
                 createdAt: Value(now),
                 updatedAt: Value(now),
+                version: const Value(1),
+                sourceDeviceId: Value(deviceId),
               ),
             );
+        final inserted = (await _getKazaLogById(kazaLogId))!;
+        await _enqueueLogUpsert(inserted, baseVersion: 0);
       } else {
-        await (_database.update(
-          _database.kazaLogs,
-        )..where((l) => l.id.equals(existing.id))).write(
-          KazaLogsCompanion(
-            count: Value(existing.count + 1),
-            loggedAt: Value(now),
-            syncStatus: const Value('pending'),
-            updatedAt: Value(now),
-          ),
+        final updated = existing.copyWith(
+          count: existing.count + 1,
+          loggedAt: Value(now),
+          syncStatus: SyncRecordStatuses.pending,
+          updatedAt: now,
+          deletedAt: const Value(null),
+          version: existing.version + 1,
+          sourceDeviceId: Value(deviceId),
+        );
+        await _database
+            .into(_database.kazaLogs)
+            .insertOnConflictUpdate(updated);
+        await _enqueueLogUpsert(updated, baseVersion: existing.version);
+      }
+
+      if (tracker != null &&
+          tracker.deletedAt == null &&
+          tracker.pendingCount > 0) {
+        final updatedTracker = tracker.copyWith(
+          pendingCount: tracker.pendingCount - 1,
+          completedCount: tracker.completedCount + 1,
+          syncStatus: SyncRecordStatuses.pending,
+          updatedAt: now,
+          version: tracker.version + 1,
+          sourceDeviceId: Value(deviceId),
+        );
+        await _database
+            .into(_database.kazaTrackers)
+            .insertOnConflictUpdate(updatedTracker);
+        await _enqueueTrackerUpsert(
+          updatedTracker,
+          baseVersion: tracker.version,
         );
       }
 
-      if (tracker != null && tracker.pendingCount > 0) {
-        await (_database.update(
-          _database.kazaTrackers,
-        )..where((t) => t.prayerName.equals(prayerName))).write(
-          KazaTrackersCompanion(
-            pendingCount: Value(tracker.pendingCount - 1),
-            completedCount: Value(tracker.completedCount + 1),
-            syncStatus: const Value('pending'),
-            updatedAt: Value(now),
-          ),
-        );
-      }
+      trackerBefore = tracker;
+      logBefore = existing;
+      changedAt = now;
     });
+
     await _recordKazaAction(
-      tracker: tracker,
+      tracker: trackerBefore,
       prayerName: prayerName,
       actionType: SmartActionType.completed,
       source: source,
-      actionAt: actionAt ?? now,
-      valueBefore: existing?.count ?? 0,
-      valueAfter: (existing?.count ?? 0) + 1,
+      actionAt: actionAt ?? changedAt!,
+      valueBefore: logBefore?.count ?? 0,
+      valueAfter: (logBefore?.count ?? 0) + 1,
       operation: 'kaza_completed',
       kazaLogId: kazaLogId,
     );
@@ -299,54 +502,73 @@ class KazaRepository {
     DateTime? actionAt,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
-    final now = DateTime.now();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    KazaTracker? trackerBefore;
+    KazaLog? logBefore;
+    DateTime? changedAt;
 
-    final existing =
-        await (_database.select(_database.kazaLogs)..where(
-              (l) =>
-                  l.prayerName.equals(prayerName) & l.logDate.equals(logDate),
-            ))
-            .getSingleOrNull();
-
-    if (existing == null || existing.count <= 0) return;
-    final tracker = await (_database.select(
-      _database.kazaTrackers,
-    )..where((t) => t.prayerName.equals(prayerName))).getSingleOrNull();
-
-    await _database.transaction(() async {
-      await (_database.update(
-        _database.kazaLogs,
-      )..where((l) => l.id.equals(existing.id))).write(
-        KazaLogsCompanion(
-          count: Value(existing.count - 1),
-          loggedAt: Value(now),
-          syncStatus: const Value('pending'),
-          updatedAt: Value(now),
-        ),
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _getKazaLog(
+        prayerName: prayerName,
+        logDate: logDate,
       );
 
-      if (tracker != null) {
+      if (existing == null ||
+          existing.deletedAt != null ||
+          existing.count <= 0) {
+        return;
+      }
+
+      final now = DateTime.now().toUtc();
+      final tracker = await _getKazaTrackerByPrayerName(prayerName);
+      final updatedLog = existing.copyWith(
+        count: existing.count - 1,
+        loggedAt: Value(now),
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+      await _database
+          .into(_database.kazaLogs)
+          .insertOnConflictUpdate(updatedLog);
+      await _enqueueLogUpsert(updatedLog, baseVersion: existing.version);
+
+      if (tracker != null && tracker.deletedAt == null) {
         final newCompleted = tracker.completedCount > 0
             ? tracker.completedCount - 1
             : 0;
-        await (_database.update(
-          _database.kazaTrackers,
-        )..where((t) => t.prayerName.equals(prayerName))).write(
-          KazaTrackersCompanion(
-            pendingCount: Value(tracker.pendingCount + 1),
-            completedCount: Value(newCompleted),
-            syncStatus: const Value('pending'),
-            updatedAt: Value(now),
-          ),
+        final updatedTracker = tracker.copyWith(
+          pendingCount: tracker.pendingCount + 1,
+          completedCount: newCompleted,
+          syncStatus: SyncRecordStatuses.pending,
+          updatedAt: now,
+          version: tracker.version + 1,
+          sourceDeviceId: Value(deviceId),
+        );
+        await _database
+            .into(_database.kazaTrackers)
+            .insertOnConflictUpdate(updatedTracker);
+        await _enqueueTrackerUpsert(
+          updatedTracker,
+          baseVersion: tracker.version,
         );
       }
+
+      trackerBefore = tracker;
+      logBefore = existing;
+      changedAt = now;
     });
+
+    final existing = logBefore;
+    if (existing == null || changedAt == null) return;
+
     await _recordKazaAction(
-      tracker: tracker,
+      tracker: trackerBefore,
       prayerName: prayerName,
       actionType: SmartActionType.uncompleted,
       source: source,
-      actionAt: actionAt ?? now,
+      actionAt: actionAt ?? changedAt!,
       valueBefore: existing.count,
       valueAfter: existing.count - 1,
       operation: 'kaza_completion_adjusted',
