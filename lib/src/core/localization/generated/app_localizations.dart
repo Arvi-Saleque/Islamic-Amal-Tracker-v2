@@ -4863,7 +4863,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSmartOpenPrayerAction.
   ///
   /// In en, this message translates to:
-  /// **'Open prayer'**
+  /// **'Open Prayer'**
   String get homeSmartOpenPrayerAction;
 
   /// No description provided for @homeSmartOpenKazaAction.
@@ -8033,6 +8033,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remaining'**
   String get widgetTimeRemainingPrefix;
+
+  /// No description provided for @homeSmartPrayerEndingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{prayerName} time is almost ending'**
+  String homeSmartPrayerEndingTitle(String prayerName);
+
+  /// No description provided for @homeSmartPrayerEndingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark your prayer before the time ends.'**
+  String get homeSmartPrayerEndingSubtitle;
+
+  /// No description provided for @homeSmartPrayerEndingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because the current prayer window is close to ending.'**
+  String get homeSmartPrayerEndingReason;
+
+  /// No description provided for @homeSmartPrayerWindowRoutineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your {routineSlotLabel} routine'**
+  String homeSmartPrayerWindowRoutineTitle(String routineSlotLabel);
+
+  /// No description provided for @homeSmartPrayerWindowRoutineSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is still pending.'**
+  String homeSmartPrayerWindowRoutineSubtitle(String itemName);
+
+  /// No description provided for @homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because this routine matches the current prayer time.'**
+  String get homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8;
+
+  /// No description provided for @homeSmartPostPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue after your prayer'**
+  String get homeSmartPostPrayerTitle;
+
+  /// No description provided for @homeSmartPostPrayerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is still pending.'**
+  String homeSmartPostPrayerSubtitle(String itemName);
+
+  /// No description provided for @homeSmartPostPrayerReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because you recently completed {prayerName}.'**
+  String homeSmartPostPrayerReason(String prayerName);
+
+  /// No description provided for @homeSmartRoutineSlotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {routineSlotLabel} routine is pending'**
+  String homeSmartRoutineSlotTitle(String routineSlotLabel);
+
+  /// No description provided for @homeSmartRoutineSlotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is still incomplete.'**
+  String homeSmartRoutineSlotSubtitle(String itemName);
+
+  /// No description provided for @homeSmartRoutineSlotReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because this routine fits the current time.'**
+  String get homeSmartRoutineSlotReason;
+
+  /// No description provided for @homeSmartDayEndingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One small step before the day ends'**
+  String get homeSmartDayEndingTitle;
+
+  /// No description provided for @homeSmartDayEndingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is still pending.'**
+  String homeSmartDayEndingSubtitle(String itemName);
+
+  /// No description provided for @homeSmartDayEndingReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because the day is close to ending.'**
+  String get homeSmartDayEndingReason;
+
+  /// No description provided for @homeSmartCompleteNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete now'**
+  String get homeSmartCompleteNowAction;
+
+  /// No description provided for @homeSmartLowEffortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with one small action'**
+  String get homeSmartLowEffortTitle;
+
+  /// No description provided for @homeSmartLowEffortSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} can keep today moving.'**
+  String homeSmartLowEffortSubtitle(String itemName);
+
+  /// No description provided for @homeSmartLowEffortReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because several items are pending and this one is easy to start.'**
+  String get homeSmartLowEffortReason;
+
+  /// No description provided for @homeSmartAdaptiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next best action'**
+  String get homeSmartAdaptiveTitle;
+
+  /// No description provided for @homeSmartAdaptiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemName} is still pending.'**
+  String homeSmartAdaptiveSubtitle(String itemName);
+
+  /// No description provided for @homeSmartAdaptiveReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears based on today\'s current progress.'**
+  String get homeSmartAdaptiveReason;
+
+  /// No description provided for @homeSmartSilentSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your main routine is complete today'**
+  String get homeSmartSilentSuccessTitle;
+
+  /// No description provided for @homeSmartSilentSuccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on track for today.'**
+  String get homeSmartSilentSuccessSubtitle;
+
+  /// No description provided for @homeSmartSilentSuccessReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This appears because your main tracked items are completed.'**
+  String get homeSmartSilentSuccessReason;
+
+  /// No description provided for @routineSlotAfterIsha.
+  ///
+  /// In en, this message translates to:
+  /// **'After Isha'**
+  String get routineSlotAfterIsha;
+
+  /// No description provided for @routineSlotCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get routineSlotCustom;
 }
 
 class _AppLocalizationsDelegate

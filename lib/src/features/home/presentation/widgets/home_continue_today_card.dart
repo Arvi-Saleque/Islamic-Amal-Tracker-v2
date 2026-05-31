@@ -4,21 +4,73 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../core/utils/app_time_formatter.dart';
-import '../../../../core/utils/prayer_name_localizer.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../../prayer/presentation/kaza_screen.dart';
-import '../../../tracker/presentation/daily_amal/utils/daily_amal_l10n_helper.dart';
-import '../../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
-import '../models/home_dashboard_data.dart';
+import '../../data/home_recommendation_event_repository.dart';
 import '../providers/home_dashboard_provider.dart';
-import '../utils/home_smart_action_resolver.dart';
+import '../smart/home_smart_action.dart';
+import '../smart/home_smart_context.dart';
+import '../smart/home_smart_rule_engine.dart';
 
-class HomeContinueTodayCard extends ConsumerWidget {
+class HomeContinueTodayCard extends ConsumerStatefulWidget {
   const HomeContinueTodayCard({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeContinueTodayCard> createState() =>
+      _HomeContinueTodayCardState();
+}
+
+class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
+  String? _lastLoggedFingerprint;
+  String? _currentEventId;
+
+  void _logRecommendationShown(
+    HomeSmartAction action,
+    HomeSmartContext context,
+  ) {
+    if (action.recommendationType == null || action.reasonCode == null) return;
+
+    final todayStr = AppDateUtils.dateOnly(context.now).toIso8601String();
+    final fingerprint =
+        '${action.recommendationType!.value}_${action.reasonCode!.value}_${action.targetType?.value}_${action.targetId}_$todayStr';
+
+    if (_lastLoggedFingerprint == fingerprint) return;
+
+    _lastLoggedFingerprint = fingerprint;
+    _currentEventId = null;
+
+    ref
+        .read(homeRecommendationEventRepositoryProvider)
+        .recordShown(
+          recommendationType: action.recommendationType!,
+          reasonCode: action.reasonCode!,
+          targetType: action.targetType,
+          targetId: action.targetId,
+          destination: action.destination.name,
+          shownAt: DateTime.now(),
+          shownDate: context.now,
+        )
+        .then((eventId) {
+      if (mounted && _lastLoggedFingerprint == fingerprint) {
+        _currentEventId = eventId;
+      }
+      return eventId;
+    }).catchError((_) => '');
+  }
+
+  void _handleTap(HomeSmartAction action) {
+    if (_currentEventId != null) {
+      ref
+          .read(homeRecommendationEventRepositoryProvider)
+          .markTapped(_currentEventId!)
+          .catchError((_) => false);
+    }
+    _openAction(context, action.destination);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final prayerAsync = ref.watch(homePrayerSummaryProvider);
@@ -43,21 +95,27 @@ class HomeContinueTodayCard extends ConsumerWidget {
       );
     }
 
-    final action = _resolveAction(
-      context,
-      prayerAsync.requireValue,
-      ref.watch(homePrayerHeroProvider),
-      amalAsync.requireValue,
-      dhikrAsync.requireValue,
-      l10n,
-      ref.watch(minuteTickerProvider),
+    final smartContext = HomeSmartContext(
+      prayer: prayerAsync.requireValue,
+      prayerHero: ref.watch(homePrayerHeroProvider),
+      amal: amalAsync.requireValue,
+      dhikr: dhikrAsync.requireValue,
+      now: ref.watch(minuteTickerProvider),
+      l10n: l10n,
     );
+    final action = HomeSmartRuleEngine().resolve(smartContext);
     final accent = _actionAccent(tokens, action.destination);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _logRecommendationShown(action, smartContext);
+      }
+    });
 
     return Material(
       color: tokens.cardBackground.withValues(alpha: 0),
       child: InkWell(
-        onTap: () => _openAction(context, action.destination),
+        onTap: () => _handleTap(action),
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         child: Ink(
           decoration: BoxDecoration(
@@ -429,175 +487,7 @@ class _DecorativeHalo extends StatelessWidget {
   }
 }
 
-class _ContinueAction {
-  const _ContinueAction({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.reason,
-    required this.ctaLabel,
-    required this.destination,
-  });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String reason;
-  final String ctaLabel;
-  final HomeSmartActionDestination destination;
-}
-
-_ContinueAction _resolveAction(
-  BuildContext context,
-  HomePrayerSummary prayer,
-  HomePrayerHeroState prayerHero,
-  HomeAmalSummary amal,
-  HomeDhikrSummary dhikr,
-  AppLocalizations l10n,
-  DateTime now,
-) {
-  final resolved = HomeSmartActionResolver.resolve(
-    prayer: prayer,
-    prayerHero: prayerHero,
-    amal: amal,
-    dhikr: dhikr,
-    now: now,
-  );
-
-  switch (resolved.kind) {
-    case HomeSmartActionKind.unavailable:
-      return _ContinueAction(
-        icon: Icons.sync_problem_outlined,
-        title: l10n.homeSmartUnavailableTitle,
-        subtitle: l10n.homeSmartUnavailableSubtitle,
-        reason: l10n.homeSmartUnavailableReason,
-        ctaLabel: l10n.homeSmartUnavailableAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.setPrayerTimes:
-      return _ContinueAction(
-        icon: Icons.location_on_outlined,
-        title: l10n.homeSmartSetPrayerTimesTitle,
-        subtitle: l10n.homeSmartSetPrayerTimesSubtitle,
-        reason: l10n.homeSmartSetPrayerTimesReason,
-        ctaLabel: l10n.homeSmartSetPrayerTimesAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.activePrayer:
-      final prayerName = _localizePrayer(context, resolved.prayerItem!);
-      return _ContinueAction(
-        icon: Icons.mosque_outlined,
-        title: l10n.homeSmartCompletePrayerTitle(prayerName),
-        subtitle: l10n.homeSmartCompletePrayerSubtitle,
-        reason: l10n.homeSmartCompletePrayerReason(prayerName),
-        ctaLabel: l10n.homeSmartOpenPrayerAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.missedPrayer:
-      final prayerName = _localizePrayer(context, resolved.prayerItem!);
-      return _ContinueAction(
-        icon: Icons.event_repeat_rounded,
-        title: l10n.homeSmartMissedPrayerTitle(prayerName),
-        subtitle: l10n.homeSmartMissedPrayerSubtitle,
-        reason: l10n.homeSmartMissedPrayerReason,
-        ctaLabel: l10n.homeSmartOpenKazaAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.missedJumuah:
-      return _ContinueAction(
-        icon: Icons.event_repeat_rounded,
-        title: l10n.homeSmartMissedJumuahTitle,
-        subtitle: l10n.homeSmartMissedJumuahSubtitle,
-        reason: l10n.homeSmartMissedJumuahReason,
-        ctaLabel: l10n.homeSmartOpenPrayerAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.upcomingPrayer:
-      final prayerName = PrayerNameLocalizer.localizeWindowType(
-        context,
-        resolved.prayerWindowType!,
-      );
-      final countdown = AppTimeFormatter.formatCountdown(
-        l10n,
-        resolved.prayerTime!,
-        now,
-      );
-      return _ContinueAction(
-        icon: Icons.notifications_active_outlined,
-        title: l10n.homeSmartUpcomingPrayerTitle(prayerName, countdown),
-        subtitle: l10n.homeSmartUpcomingPrayerSubtitle,
-        reason: l10n.homeSmartUpcomingPrayerReason,
-        ctaLabel: l10n.homeSmartPrepareAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.continueDhikr:
-      final dhikrName = DhikrL10nHelper.localizeItemTitleWithL10n(
-        l10n,
-        resolved.dhikrItem!.name,
-      );
-      return _ContinueAction(
-        icon: Icons.track_changes_outlined,
-        title: l10n.homeSmartContinueDhikrTitle(dhikrName),
-        subtitle: l10n.homeSmartContinueDhikrSubtitle,
-        reason: l10n.homeSmartContinueDhikrReason,
-        ctaLabel: l10n.homeSmartContinueAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.amal:
-      final amalItem = resolved.amalItem!;
-      final amalName = DailyAmalL10nHelper.localizeItemTitleWithL10n(
-        l10n,
-        amalItem.name,
-      );
-      return _ContinueAction(
-        icon: Icons.checklist_rounded,
-        title: amalItem.isPartial
-            ? l10n.homeSmartContinueAmalTitle(amalName)
-            : l10n.homeSmartStartAmalTitle(amalName),
-        subtitle: l10n.homeSmartAmalSubtitle,
-        reason: l10n.homeSmartAmalReason,
-        ctaLabel: amalItem.isPartial
-            ? l10n.homeSmartContinueAction
-            : l10n.homeSmartStartAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.dhikr:
-      final dhikrName = DhikrL10nHelper.localizeItemTitleWithL10n(
-        l10n,
-        resolved.dhikrItem!.name,
-      );
-      return _ContinueAction(
-        icon: Icons.track_changes_outlined,
-        title: l10n.homeSmartStartDhikrTitle(dhikrName),
-        subtitle: l10n.homeSmartStartDhikrSubtitle,
-        reason: l10n.homeSmartStartDhikrReason,
-        ctaLabel: l10n.homeSmartStartAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.review:
-      return _ContinueAction(
-        icon: Icons.fact_check_outlined,
-        title: l10n.homeSmartReviewTodayTitle,
-        subtitle: l10n.homeSmartReviewTodaySubtitle,
-        reason: l10n.homeSmartReviewTodayReason,
-        ctaLabel: l10n.homeSmartReviewAction,
-        destination: resolved.destination,
-      );
-    case HomeSmartActionKind.done:
-      return _ContinueAction(
-        icon: Icons.workspace_premium_outlined,
-        title: l10n.homeSmartDoneTitle,
-        subtitle: l10n.homeSmartDoneSubtitle,
-        reason: l10n.homeSmartDoneReason,
-        ctaLabel: l10n.homeSmartViewProgressAction,
-        destination: resolved.destination,
-      );
-  }
-}
-
-String _localizePrayer(BuildContext context, HomePrayerItem item) {
-  return PrayerNameLocalizer.localize(context, item.type.name);
-}
 
 Color _actionAccent(
   AppThemeTokens tokens,

@@ -2160,4 +2160,112 @@
     }
   },
   "widgetTimeRemainingPrefix": "বাকি"
+,
+  "homeSmartPrayerEndingTitle": "{prayerName} এর সময় প্রায় শেষ",
+  "@homeSmartPrayerEndingTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPrayerEndingSubtitle": "সময় শেষ হওয়ার আগে আপনার নামাজ আদায় করুন।",
+  "homeSmartPrayerEndingReason": "বর্তমানের নামাজের সময় প্রায় শেষ হওয়ার কারণে এটি দেখাচ্ছে।",
+  "homeSmartOpenPrayerAction": "নামাজ খুলুন",
+  "homeSmartPrayerWindowRoutineTitle": "আপনার {routineSlotLabel} রুটিন সম্পন্ন করুন",
+  "@homeSmartPrayerWindowRoutineTitle": {
+    "placeholders": {
+      "routineSlotLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPrayerWindowRoutineSubtitle": "{itemName} এখনও বাকি আছে।",
+  "@homeSmartPrayerWindowRoutineSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8": "এই রুটিনটি বর্তমান নামাজের সময়ের সাথে মিলে যায় বলে এটি দেখাচ্ছে।",
+  "homeSmartContinueAction": "চালিয়ে যান",
+  "homeSmartStartAction": "শুরু করুন",
+  "homeSmartPostPrayerTitle": "নামাজের পর চালিয়ে যান",
+  "homeSmartPostPrayerSubtitle": "{itemName} এখনও বাকি আছে।",
+  "@homeSmartPostPrayerSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPostPrayerReason": "আপনি সম্প্রতি {prayerName} আদায় করেছেন বলে এটি দেখাচ্ছে।",
+  "@homeSmartPostPrayerReason": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotTitle": "আপনার {routineSlotLabel} রুটিন বাকি আছে",
+  "@homeSmartRoutineSlotTitle": {
+    "placeholders": {
+      "routineSlotLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotSubtitle": "{itemName} এখনও অসম্পূর্ণ।",
+  "@homeSmartRoutineSlotSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotReason": "এই রুটিনটি বর্তমান সময়ের সাথে মানানসই বলে এটি দেখাচ্ছে।",
+  "homeSmartDayEndingTitle": "দিন শেষ হওয়ার আগে ছোট্ট একটি পদক্ষেপ",
+  "homeSmartDayEndingSubtitle": "{itemName} এখনও বাকি আছে।",
+  "@homeSmartDayEndingSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartDayEndingReason": "দিন প্রায় শেষ হওয়ার কারণে এটি দেখাচ্ছে।",
+  "homeSmartCompleteNowAction": "এখনই সম্পন্ন করুন",
+  "homeSmartLowEffortTitle": "ছোট একটি কাজ দিয়ে শুরু করুন",
+  "homeSmartLowEffortSubtitle": "{itemName} দিয়ে আজকের দিনটি সচল রাখতে পারেন।",
+  "@homeSmartLowEffortSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartLowEffortReason": "অনেকগুলো কাজ বাকি আছে এবং এটি শুরু করা সহজ বলে এটি দেখাচ্ছে।",
+  "homeSmartAdaptiveTitle": "আপনার পরবর্তী সেরা পদক্ষেপ",
+  "homeSmartAdaptiveSubtitle": "{itemName} এখনও বাকি আছে।",
+  "@homeSmartAdaptiveSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartAdaptiveReason": "আজকের বর্তমান অগ্রগতির ওপর ভিত্তি করে এটি দেখাচ্ছে।",
+  "homeSmartSilentSuccessTitle": "আজকের মূল রুটিন সম্পন্ন হয়েছে",
+  "homeSmartSilentSuccessSubtitle": "আপনি আজকের জন্য সঠিক পথে আছেন।",
+  "homeSmartSilentSuccessReason": "আপনার মূল ট্র্যাক করা আইটেমগুলো সম্পন্ন হয়েছে বলে এটি দেখাচ্ছে।",
+  "homeSmartViewProgressAction": "অগ্রগতি দেখুন",
+  "routineSlotMorning": "সকাল",
+  "routineSlotAfterFajr": "ফজরের পর",
+  "routineSlotAfterAsr": "আসরের পর",
+  "routineSlotAfterMaghrib": "মাগরিবের পর",
+  "routineSlotAfterIsha": "এশার পর",
+  "routineSlotBeforeSleep": "ঘুমানোর আগে",
+  "routineSlotFriday": "শুক্রবার",
+  "routineSlotCustom": "কাস্টম"
 }

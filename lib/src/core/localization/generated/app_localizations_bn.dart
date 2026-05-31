@@ -1812,22 +1812,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get routineSlotNone => 'কোনোটি নয়';
 
   @override
-  String get routineSlotAfterFajr => 'ফজরের পরে';
+  String get routineSlotAfterFajr => 'ফজরের পর';
 
   @override
   String get routineSlotMorning => 'সকাল';
 
   @override
-  String get routineSlotAfterAsr => 'আসরের পরে';
+  String get routineSlotAfterAsr => 'আসরের পর';
 
   @override
-  String get routineSlotAfterMaghrib => 'মাগরিবের পরে';
+  String get routineSlotAfterMaghrib => 'মাগরিবের পর';
 
   @override
   String get routineSlotBeforeSleep => 'ঘুমানোর আগে';
 
   @override
-  String get routineSlotFriday => 'জুমার দিন';
+  String get routineSlotFriday => 'শুক্রবার';
 
   @override
   String get assignToRoutine => 'রুটিনে যোগ করুন';
@@ -4479,4 +4479,113 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get widgetTimeRemainingPrefix => 'বাকি';
+
+  @override
+  String homeSmartPrayerEndingTitle(String prayerName) {
+    return '$prayerName এর সময় প্রায় শেষ';
+  }
+
+  @override
+  String get homeSmartPrayerEndingSubtitle =>
+      'সময় শেষ হওয়ার আগে আপনার নামাজ আদায় করুন।';
+
+  @override
+  String get homeSmartPrayerEndingReason =>
+      'বর্তমানের নামাজের সময় প্রায় শেষ হওয়ার কারণে এটি দেখাচ্ছে।';
+
+  @override
+  String homeSmartPrayerWindowRoutineTitle(String routineSlotLabel) {
+    return 'আপনার $routineSlotLabel রুটিন সম্পন্ন করুন';
+  }
+
+  @override
+  String homeSmartPrayerWindowRoutineSubtitle(String itemName) {
+    return '$itemName এখনও বাকি আছে।';
+  }
+
+  @override
+  String get homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'এই রুটিনটি বর্তমান নামাজের সময়ের সাথে মিলে যায় বলে এটি দেখাচ্ছে।';
+
+  @override
+  String get homeSmartPostPrayerTitle => 'নামাজের পর চালিয়ে যান';
+
+  @override
+  String homeSmartPostPrayerSubtitle(String itemName) {
+    return '$itemName এখনও বাকি আছে।';
+  }
+
+  @override
+  String homeSmartPostPrayerReason(String prayerName) {
+    return 'আপনি সম্প্রতি $prayerName আদায় করেছেন বলে এটি দেখাচ্ছে।';
+  }
+
+  @override
+  String homeSmartRoutineSlotTitle(String routineSlotLabel) {
+    return 'আপনার $routineSlotLabel রুটিন বাকি আছে';
+  }
+
+  @override
+  String homeSmartRoutineSlotSubtitle(String itemName) {
+    return '$itemName এখনও অসম্পূর্ণ।';
+  }
+
+  @override
+  String get homeSmartRoutineSlotReason =>
+      'এই রুটিনটি বর্তমান সময়ের সাথে মানানসই বলে এটি দেখাচ্ছে।';
+
+  @override
+  String get homeSmartDayEndingTitle => 'দিন শেষ হওয়ার আগে ছোট্ট একটি পদক্ষেপ';
+
+  @override
+  String homeSmartDayEndingSubtitle(String itemName) {
+    return '$itemName এখনও বাকি আছে।';
+  }
+
+  @override
+  String get homeSmartDayEndingReason =>
+      'দিন প্রায় শেষ হওয়ার কারণে এটি দেখাচ্ছে।';
+
+  @override
+  String get homeSmartCompleteNowAction => 'এখনই সম্পন্ন করুন';
+
+  @override
+  String get homeSmartLowEffortTitle => 'ছোট একটি কাজ দিয়ে শুরু করুন';
+
+  @override
+  String homeSmartLowEffortSubtitle(String itemName) {
+    return '$itemName দিয়ে আজকের দিনটি সচল রাখতে পারেন।';
+  }
+
+  @override
+  String get homeSmartLowEffortReason =>
+      'অনেকগুলো কাজ বাকি আছে এবং এটি শুরু করা সহজ বলে এটি দেখাচ্ছে।';
+
+  @override
+  String get homeSmartAdaptiveTitle => 'আপনার পরবর্তী সেরা পদক্ষেপ';
+
+  @override
+  String homeSmartAdaptiveSubtitle(String itemName) {
+    return '$itemName এখনও বাকি আছে।';
+  }
+
+  @override
+  String get homeSmartAdaptiveReason =>
+      'আজকের বর্তমান অগ্রগতির ওপর ভিত্তি করে এটি দেখাচ্ছে।';
+
+  @override
+  String get homeSmartSilentSuccessTitle => 'আজকের মূল রুটিন সম্পন্ন হয়েছে';
+
+  @override
+  String get homeSmartSilentSuccessSubtitle => 'আপনি আজকের জন্য সঠিক পথে আছেন।';
+
+  @override
+  String get homeSmartSilentSuccessReason =>
+      'আপনার মূল ট্র্যাক করা আইটেমগুলো সম্পন্ন হয়েছে বলে এটি দেখাচ্ছে।';
+
+  @override
+  String get routineSlotAfterIsha => 'এশার পর';
+
+  @override
+  String get routineSlotCustom => 'কাস্টম';
 }

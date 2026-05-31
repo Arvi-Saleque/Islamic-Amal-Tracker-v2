@@ -2718,7 +2718,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The section pauses recommendations when today\'s records are temporarily unavailable.';
 
   @override
-  String get homeSmartOpenPrayerAction => 'Open prayer';
+  String get homeSmartOpenPrayerAction => 'Open Prayer';
 
   @override
   String get homeSmartOpenKazaAction => 'Open kaza plan';
@@ -4507,4 +4507,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetTimeRemainingPrefix => 'Remaining';
+
+  @override
+  String homeSmartPrayerEndingTitle(String prayerName) {
+    return '$prayerName time is almost ending';
+  }
+
+  @override
+  String get homeSmartPrayerEndingSubtitle =>
+      'Mark your prayer before the time ends.';
+
+  @override
+  String get homeSmartPrayerEndingReason =>
+      'This appears because the current prayer window is close to ending.';
+
+  @override
+  String homeSmartPrayerWindowRoutineTitle(String routineSlotLabel) {
+    return 'Complete your $routineSlotLabel routine';
+  }
+
+  @override
+  String homeSmartPrayerWindowRoutineSubtitle(String itemName) {
+    return '$itemName is still pending.';
+  }
+
+  @override
+  String get homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 =>
+      'This appears because this routine matches the current prayer time.';
+
+  @override
+  String get homeSmartPostPrayerTitle => 'Continue after your prayer';
+
+  @override
+  String homeSmartPostPrayerSubtitle(String itemName) {
+    return '$itemName is still pending.';
+  }
+
+  @override
+  String homeSmartPostPrayerReason(String prayerName) {
+    return 'This appears because you recently completed $prayerName.';
+  }
+
+  @override
+  String homeSmartRoutineSlotTitle(String routineSlotLabel) {
+    return 'Your $routineSlotLabel routine is pending';
+  }
+
+  @override
+  String homeSmartRoutineSlotSubtitle(String itemName) {
+    return '$itemName is still incomplete.';
+  }
+
+  @override
+  String get homeSmartRoutineSlotReason =>
+      'This appears because this routine fits the current time.';
+
+  @override
+  String get homeSmartDayEndingTitle => 'One small step before the day ends';
+
+  @override
+  String homeSmartDayEndingSubtitle(String itemName) {
+    return '$itemName is still pending.';
+  }
+
+  @override
+  String get homeSmartDayEndingReason =>
+      'This appears because the day is close to ending.';
+
+  @override
+  String get homeSmartCompleteNowAction => 'Complete now';
+
+  @override
+  String get homeSmartLowEffortTitle => 'Start with one small action';
+
+  @override
+  String homeSmartLowEffortSubtitle(String itemName) {
+    return '$itemName can keep today moving.';
+  }
+
+  @override
+  String get homeSmartLowEffortReason =>
+      'This appears because several items are pending and this one is easy to start.';
+
+  @override
+  String get homeSmartAdaptiveTitle => 'Your next best action';
+
+  @override
+  String homeSmartAdaptiveSubtitle(String itemName) {
+    return '$itemName is still pending.';
+  }
+
+  @override
+  String get homeSmartAdaptiveReason =>
+      'This appears based on today\'s current progress.';
+
+  @override
+  String get homeSmartSilentSuccessTitle =>
+      'Your main routine is complete today';
+
+  @override
+  String get homeSmartSilentSuccessSubtitle => 'You are on track for today.';
+
+  @override
+  String get homeSmartSilentSuccessReason =>
+      'This appears because your main tracked items are completed.';
+
+  @override
+  String get routineSlotAfterIsha => 'After Isha';
+
+  @override
+  String get routineSlotCustom => 'Custom';
 }

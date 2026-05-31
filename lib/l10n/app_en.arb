@@ -2240,4 +2240,113 @@
     }
   },
   "widgetTimeRemainingPrefix": "Remaining"
+,
+  "homeSmartPrayerEndingTitle": "{prayerName} time is almost ending",
+  "@homeSmartPrayerEndingTitle": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPrayerEndingSubtitle": "Mark your prayer before the time ends.",
+  "homeSmartPrayerEndingReason": "This appears because the current prayer window is close to ending.",
+  "homeSmartOpenPrayerAction": "Open Prayer",
+  "homeSmartPrayerWindowRoutineTitle": "Complete your {routineSlotLabel} routine",
+  "@homeSmartPrayerWindowRoutineTitle": {
+    "placeholders": {
+      "routineSlotLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPrayerWindowRoutineSubtitle": "{itemName} is still pending.",
+  "@homeSmartPrayerWindowRoutineSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8": "This appears because this routine matches the current prayer time.",
+  "homeSmartContinueAction": "Continue",
+  "homeSmartStartAction": "Start",
+  "homeSmartPostPrayerTitle": "Continue after your prayer",
+  "homeSmartPostPrayerSubtitle": "{itemName} is still pending.",
+  "@homeSmartPostPrayerSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartPostPrayerReason": "This appears because you recently completed {prayerName}.",
+  "@homeSmartPostPrayerReason": {
+    "placeholders": {
+      "prayerName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotTitle": "Your {routineSlotLabel} routine is pending",
+  "@homeSmartRoutineSlotTitle": {
+    "placeholders": {
+      "routineSlotLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotSubtitle": "{itemName} is still incomplete.",
+  "@homeSmartRoutineSlotSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartRoutineSlotReason": "This appears because this routine fits the current time."
+,
+  "homeSmartDayEndingTitle": "One small step before the day ends",
+  "homeSmartDayEndingSubtitle": "{itemName} is still pending.",
+  "@homeSmartDayEndingSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartDayEndingReason": "This appears because the day is close to ending.",
+  "homeSmartCompleteNowAction": "Complete now",
+  "homeSmartLowEffortTitle": "Start with one small action",
+  "homeSmartLowEffortSubtitle": "{itemName} can keep today moving.",
+  "@homeSmartLowEffortSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartLowEffortReason": "This appears because several items are pending and this one is easy to start.",
+  "homeSmartAdaptiveTitle": "Your next best action",
+  "homeSmartAdaptiveSubtitle": "{itemName} is still pending.",
+  "@homeSmartAdaptiveSubtitle": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSmartAdaptiveReason": "This appears based on today's current progress.",
+  "homeSmartSilentSuccessTitle": "Your main routine is complete today",
+  "homeSmartSilentSuccessSubtitle": "You are on track for today.",
+  "homeSmartSilentSuccessReason": "This appears because your main tracked items are completed.",
+  "homeSmartViewProgressAction": "View progress",
+  "routineSlotMorning": "Morning",
+  "routineSlotAfterFajr": "After Fajr",
+  "routineSlotAfterAsr": "After Asr",
+  "routineSlotAfterMaghrib": "After Maghrib",
+  "routineSlotAfterIsha": "After Isha",
+  "routineSlotBeforeSleep": "Before Sleep",
+  "routineSlotFriday": "Friday",
+  "routineSlotCustom": "Custom"
 }

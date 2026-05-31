@@ -77,6 +77,13 @@ object PrayerWidgetRenderer {
             views.setTextViewText(R.id.tv_current_prayer, activePrayer.prayerLabel)
             views.setTextViewText(R.id.tv_time_range, "$remainingPrefix: $timeStr")
 
+            if (activePrayer.prayerKey.startsWith("forbidden", ignoreCase = true)) {
+                val redColor = android.graphics.Color.parseColor(if (isDark) "#EF5350" else "#D32F2F")
+                views.setTextColor(R.id.tv_current_prayer, redColor)
+            } else {
+                views.setTextColor(R.id.tv_current_prayer, primaryTextColor)
+            }
+
             // Fard Row rendering
             renderFardButtons(context, views, widgetId, activePrayer, isDark)
 

@@ -4,8 +4,10 @@ import '../localization/generated/app_localizations.dart';
 
 class PrayerNameLocalizer {
   static String localize(BuildContext context, String rawName) {
-    final l10n = AppLocalizations.of(context);
+    return localizeWithL10n(AppLocalizations.of(context), rawName);
+  }
 
+  static String localizeWithL10n(AppLocalizations l10n, String rawName) {
     switch (rawName.toLowerCase()) {
       case 'tahajjud (best time)':
         return l10n.prayerWindowTahajjudBest;
@@ -42,7 +44,13 @@ class PrayerNameLocalizer {
     BuildContext context,
     PrayerWindowType type,
   ) {
-    final l10n = AppLocalizations.of(context);
+    return localizeWindowTypeWithL10n(AppLocalizations.of(context), type);
+  }
+
+  static String localizeWindowTypeWithL10n(
+    AppLocalizations l10n,
+    PrayerWindowType type,
+  ) {
 
     switch (type) {
       case PrayerWindowType.fajr:

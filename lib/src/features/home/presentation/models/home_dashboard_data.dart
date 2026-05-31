@@ -68,11 +68,13 @@ class HomePrayerItem {
     required this.type,
     required this.status,
     required this.isJumuah,
+    this.completedAt,
   });
 
   final HomePrayerType type;
   final FardStatus status;
   final bool isJumuah;
+  final DateTime? completedAt;
 }
 
 enum HomePrayerHeroStatus {

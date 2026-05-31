@@ -419,7 +419,12 @@ HomePrayerSummary _homePrayerSummaryFromLogs(List<PrayerLog> logs) {
       completed++;
     }
     prayers.add(
-      HomePrayerItem(type: type, status: status, isJumuah: log.isJumuah),
+      HomePrayerItem(
+        type: type,
+        status: status,
+        isJumuah: log.isJumuah,
+        completedAt: log.completedAt ?? log.loggedAt,
+      ),
     );
   }
 
