@@ -45,5 +45,8 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
    - `lib/core/auth/domain/auth_user.dart`: Immutable `AppAuthUser` model.
    - `lib/core/auth/domain/auth_state.dart`: Sealed auth state model for unknown, signed out, signed in, loading, and error states.
    - `lib/core/auth/domain/auth_repository.dart`: Abstract `AuthRepository` interface documenting that feature code must use this boundary and must not call Supabase/auth backends directly.
+13. Added the Phase 0 bootstrap restore boundary without implementation:
+   - `lib/core/restore/domain/bootstrap_restore_service.dart`: Abstract `BootstrapRestoreService` for reinstall/new-device bootstrap restore into local Drift.
+   - `lib/core/restore/domain/restore_result.dart`: Immutable restore summary containing success state, server cursor, restored table/record counts, restored table names, warnings, and error message.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
