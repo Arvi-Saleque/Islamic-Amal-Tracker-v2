@@ -601,9 +601,11 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       .watchEnabledRules()
       .first;
   final needsBeepChannelMigration = await service.needsBeepChannelMigrationV5();
+  final needsDefaultSoundMigration =
+      await service.needsDefaultSoundChannelMigrationV6();
 
   // 3. schedule fixed-time reminders
-  if (needsBeepChannelMigration) {
+  if (needsBeepChannelMigration || needsDefaultSoundMigration) {
     await service.cancelFixedTimeNotificationsForBeepChannelMigration(rules);
   }
   await service.rescheduleAllActiveReminders(rules);
@@ -622,7 +624,9 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
         prayerWindowResult = await scheduler.scheduleIfNeeded(
           settings: settings,
           prayerRelativeRules: prayerRelativeRules,
-          force: didChange || needsBeepChannelMigration,
+          force: didChange ||
+              needsBeepChannelMigration ||
+              needsDefaultSoundMigration,
         );
       } catch (error, stackTrace) {
         debugPrint(
@@ -632,6 +636,8 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       }
     }
   }
+
+  // 5. Mark migrations done
   if (needsBeepChannelMigration) {
     if (shouldMarkBeepChannelMigrationV5Done(
       needsBeepChannelMigration: needsBeepChannelMigration,
@@ -648,6 +654,23 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
       );
     }
   }
+
+  if (needsDefaultSoundMigration) {
+    if (shouldMarkDefaultSoundChannelMigrationV6Done(
+      needsDefaultSoundMigration: needsDefaultSoundMigration,
+      hasPrayerLocation: settings.hasLocation,
+      hasEnabledPrayerRelativeRules: prayerRelativeRules.isNotEmpty,
+      prayerWindowResult: prayerWindowResult,
+    )) {
+      await service.markDefaultSoundChannelMigrationV6Done();
+    } else {
+      debugPrint(
+        'Reminder default sound channel v6 migration remains pending because the '
+        'prayer-relative seven-day window is incomplete. The migration will '
+        'retry on next startup.',
+      );
+    }
+  }
 });
 
 bool shouldMarkBeepChannelMigrationV5Done({
@@ -657,6 +680,31 @@ bool shouldMarkBeepChannelMigrationV5Done({
   required PrayerWindowScheduleResult? prayerWindowResult,
 }) {
   if (!needsBeepChannelMigration) return false;
+  if (!hasPrayerLocation || !hasEnabledPrayerRelativeRules) return true;
+  return prayerWindowResult?.isComplete ?? false;
+}
+
+bool shouldMarkBeepChannelMigrationV6Done({
+  required bool needsDefaultSoundMigration,
+  required bool hasPrayerLocation,
+  required bool hasEnabledPrayerRelativeRules,
+  required PrayerWindowScheduleResult? prayerWindowResult,
+}) {
+  return shouldMarkDefaultSoundChannelMigrationV6Done(
+    needsDefaultSoundMigration: needsDefaultSoundMigration,
+    hasPrayerLocation: hasPrayerLocation,
+    hasEnabledPrayerRelativeRules: hasEnabledPrayerRelativeRules,
+    prayerWindowResult: prayerWindowResult,
+  );
+}
+
+bool shouldMarkDefaultSoundChannelMigrationV6Done({
+  required bool needsDefaultSoundMigration,
+  required bool hasPrayerLocation,
+  required bool hasEnabledPrayerRelativeRules,
+  required PrayerWindowScheduleResult? prayerWindowResult,
+}) {
+  if (!needsDefaultSoundMigration) return false;
   if (!hasPrayerLocation || !hasEnabledPrayerRelativeRules) return true;
   return prayerWindowResult?.isComplete ?? false;
 }

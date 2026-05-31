@@ -1125,8 +1125,28 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       );
       return;
     }
+    if (result == ReminderSubmitResult.missingLocation) {
+      _formController.setSaving(false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).prayerRelativeReminderLocationWarning,
+          ),
+        ),
+      );
+      return;
+    }
+    if (result == ReminderSubmitResult.schedulingFailed) {
+      _formController.setSaving(false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).errorLoadingReminders),
+        ),
+      );
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).reminderSaved)),
+      SnackBar(content: Text(AppLocalizations.of(context).reminderSavedSuccess)),
     );
     Navigator.of(context).pop();
   }

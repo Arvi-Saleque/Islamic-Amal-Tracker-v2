@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../data/reminder_diagnostics_service.dart';
+import '../data/reminder_notification_service.dart';
 
 class ReminderDiagnosticsScreen extends ConsumerStatefulWidget {
   const ReminderDiagnosticsScreen({super.key});
@@ -166,10 +167,14 @@ class _ActiveAlarmSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SectionCard(
-      title: 'Active Alarm',
+      title: 'Active Alarm & System Status',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _KeyValueRow(
+            label: 'Exact Alarm Allowed',
+            value: snapshot.exactAlarmAllowed ? 'Yes (Exact)' : 'No (Inexact)',
+          ),
           _KeyValueRow(
             label: 'Native ID',
             value: snapshot.activeNativeAlarmId ?? 'none',
@@ -277,6 +282,16 @@ class _RuleDetails extends StatelessWidget {
         _KeyValueRow(label: 'Target', value: '${r.targetType}:${r.targetId}'),
         _KeyValueRow(label: 'Schedule', value: r.scheduleType),
         _KeyValueRow(label: 'Delivery', value: r.deliveryMode),
+        _KeyValueRow(
+          label: 'Channel ID',
+          value: ReminderNotificationService.getChannelId(
+            deliveryMode: r.deliveryMode,
+            targetType: r.targetType,
+            targetId: r.targetId,
+            scheduleType: r.scheduleType,
+            categoryId: r.categoryId,
+          ),
+        ),
         _KeyValueRow(label: 'Fixed Time', value: '${r.hour}:${r.minute}'),
         _KeyValueRow(
           label: 'Prayer',

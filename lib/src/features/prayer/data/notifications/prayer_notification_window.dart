@@ -138,6 +138,7 @@ Future<void> _cancelPrayerRelativeRuleInstance(
   ReminderRule rule,
   String dateStr,
 ) async {
+  final notifId = prayerRelativeRuleNotificationId(rule.id, dateStr);
   if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
     final nativeRuleId = '${rule.id}_$dateStr';
     try {
@@ -146,8 +147,15 @@ Future<void> _cancelPrayerRelativeRuleInstance(
     } catch (e) {
       debugPrint('Error cancelling native strong alarm $nativeRuleId: $e');
     }
+  } else {
+    try {
+      const channel = MethodChannel('iam/native_alarm');
+      await channel.invokeMethod('cancelStandardWake', {'notificationId': notifId});
+    } catch (e) {
+      debugPrint('Error cancelling standard wake alarm for $notifId: $e');
+    }
   }
-  await plugin.cancel(id: prayerRelativeRuleNotificationId(rule.id, dateStr));
+  await plugin.cancel(id: notifId);
 }
 
 Future<bool> _checkExactAlarmPermission(
@@ -246,8 +254,17 @@ Future<void> _scheduleDayRule(
     );
   }
 
+  final notifId = prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date));
+  if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+    await scheduler._notificationService.scheduleStandardWake(
+      ruleId: rule.id,
+      notificationId: notifId,
+      triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+    );
+  }
+
   await scheduler._plugin.zonedSchedule(
-    id: prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date)),
+    id: notifId,
     title: titleText,
     body: bodyText,
     scheduledDate: notifyTime,

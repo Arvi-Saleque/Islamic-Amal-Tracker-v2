@@ -266,4 +266,83 @@ object NativeAlarmScheduler {
             }
         }
     }
+
+    fun scheduleStandardWake(
+        context: Context,
+        ruleId: String,
+        notificationId: Int,
+        triggerAtMillis: Long
+    ): Boolean {
+        Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        
+        val intent = Intent(context, StandardReminderReceiver::class.java).apply {
+            putExtra("ruleId", ruleId)
+            putExtra("notificationId", notificationId)
+        }
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            notificationId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val success = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAtMillis,
+                    pendingIntent
+                )
+            }
+            true
+        } catch (e: Exception) {
+            Log.e("NativeAlarmScheduler", "Exception scheduling standard wake: ${e.message}")
+            false
+        }
+        return success
+    }
+
+    fun cancelStandardWake(context: Context, notificationId: Int): Boolean {
+        Log.d("NativeAlarmScheduler", "Canceling standard wake for id $notificationId")
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        try {
+            val intent = Intent(context, StandardReminderReceiver::class.java)
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId,
+                intent,
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            )
+            if (pendingIntent != null) {
+                alarmManager.cancel(pendingIntent)
+                pendingIntent.cancel()
+            }
+            return true
+        } catch (e: Exception) {
+            Log.e("NativeAlarmScheduler", "Error canceling standard wake for id $notificationId: ${e.message}")
+            return false
+        }
+    }
 }

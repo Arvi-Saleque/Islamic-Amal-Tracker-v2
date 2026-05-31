@@ -3076,6 +3076,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Prayer-time reminders need prayer time settings.';
 
   @override
+  String get prayerRelativeReminderLocationWarning =>
+      'Prayer-relative reminders need prayer location settings before they can be scheduled.';
+
+  @override
   String get prayerSettings => 'Prayer Settings';
 
   @override
@@ -4379,6 +4383,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReliabilityRequestPermission => 'Allow';
+
+  @override
+  String get testSilentReminder => 'Test Silent Reminder';
+
+  @override
+  String get testSilentReminderBody =>
+      'Silent test reminder is active. If your screen is off, it should wake the screen.';
+
+  @override
+  String get testGentleReminder => 'Test Gentle Reminder';
+
+  @override
+  String get testGentleReminderBody =>
+      'Gentle test reminder is active. Plays default device sound and wakes screen if locked.';
+
+  @override
+  String get testStrongAlarm => 'Test Strong Alarm';
+
+  @override
+  String get testSilentReminderScheduled =>
+      'Silent test reminder scheduled for 10 seconds from now.';
+
+  @override
+  String get testGentleReminderScheduled =>
+      'Gentle test reminder scheduled for 10 seconds from now.';
 
   @override
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';

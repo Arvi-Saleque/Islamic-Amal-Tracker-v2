@@ -2,7 +2,7 @@ package com.amaltracker.app
 
 import android.Manifest
 import android.app.AlarmManager
-import android.app.KeyguardManager
+
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -15,7 +15,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import android.view.WindowManager
+
 import androidx.core.app.NotificationManagerCompat
 import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
 import io.flutter.embedding.android.FlutterActivity
@@ -26,10 +26,10 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL = "iam/native_alarm"
     private val WIDGET_CHANNEL = "iam/prayer_widget"
     private val RELIABILITY_TEST_ALARM_ID = "reminder_reliability_test_alarm"
-    private val CHANNEL_GENTLE = "iam_gentle_beep_v5"
-    private val CHANNEL_PRAYER = "iam_prayer_alerts_v5"
-    private val CHANNEL_AZKAR = "iam_azkar_v5"
-    private val CHANNEL_JAMAAH = "iam_jamaah_v5"
+    private val CHANNEL_GENTLE = "iam_gentle_default_v6"
+    private val CHANNEL_PRAYER = "iam_prayer_alerts_default_v6"
+    private val CHANNEL_AZKAR = "iam_azkar_default_v6"
+    private val CHANNEL_JAMAAH = "iam_jamaah_default_v6"
     private val CHANNEL_STRONG_ALARM_FALLBACK = "iam_strong_alarm_fallback_v5"
     private val CHANNEL_SILENT = "iam_soft_reminders_v4"
     private var channel: MethodChannel? = null
@@ -57,6 +57,28 @@ class MainActivity : FlutterActivity() {
                         result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId or triggerAtMillis is invalid", null)
+                    }
+                }
+                "scheduleStandardWake" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    val notificationId = call.argument<Number>("notificationId")?.toInt() ?: 0
+                    val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
+                    if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L) {
+                        val success = NativeAlarmScheduler.scheduleStandardWake(
+                            this, ruleId, notificationId, triggerAtMillis
+                        )
+                        result.success(success)
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "ruleId, notificationId, or triggerAtMillis is invalid", null)
+                    }
+                }
+                "cancelStandardWake" -> {
+                    val notificationId = call.argument<Number>("notificationId")?.toInt() ?: 0
+                    if (notificationId > 0) {
+                        val success = NativeAlarmScheduler.cancelStandardWake(this, notificationId)
+                        result.success(success)
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "notificationId is invalid", null)
                     }
                 }
                 "cancelStrongAlarm" -> {
@@ -343,38 +365,16 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        applyAlarmWindowFlags()
         handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        applyAlarmWindowFlags()
         handleIntent(intent)
     }
 
-    private fun applyAlarmWindowFlags() {
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-            try {
-                val keyguardManager = getSystemService(KeyguardManager::class.java)
-                keyguardManager.requestDismissKeyguard(this, null)
-            } catch (e: Exception) {
-                Log.w("MainActivity", "Unable to request keyguard dismissal", e)
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
-                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-            )
-        }
-    }
+
 
     private fun canUseFullScreenIntent(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {

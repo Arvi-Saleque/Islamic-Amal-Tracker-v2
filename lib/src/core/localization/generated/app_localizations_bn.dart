@@ -3030,6 +3030,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'নামাজের সময়ের রিমাইন্ডারের জন্য নামাজের সময় সেটিংস প্রয়োজন।';
 
   @override
+  String get prayerRelativeReminderLocationWarning =>
+      'প্রার্থনা-সংক্রান্ত রিমাইন্ডার শিডিউল করার আগে প্রার্থনার লোকেশন সেটিংস প্রয়োজন।';
+
+  @override
   String get prayerSettings => 'নামাজের সেটিংস';
 
   @override
@@ -4349,6 +4353,31 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderReliabilityRequestPermission => 'অনুমতি দিন';
+
+  @override
+  String get testSilentReminder => 'নীরব রিমাইন্ডার পরীক্ষা করুন';
+
+  @override
+  String get testSilentReminderBody =>
+      'নীরব টেস্ট রিমাইন্ডার সক্রিয় আছে। আপনার স্ক্রিন বন্ধ থাকলে এটি স্ক্রিন চালু করবে।';
+
+  @override
+  String get testGentleReminder => 'মৃদু রিমাইন্ডার পরীক্ষা করুন';
+
+  @override
+  String get testGentleReminderBody =>
+      'মৃদু টেস্ট রিমাইন্ডার সক্রিয় আছে। এটি ডিভাইসের ডিফল্ট সাউন্ড বাজাবে এবং স্ক্রিন লক থাকলে তা চালু করবে।';
+
+  @override
+  String get testStrongAlarm => 'তীব্র অ্যালার্ম পরীক্ষা করুন';
+
+  @override
+  String get testSilentReminderScheduled =>
+      '১০ সেকেন্ড পরের জন্য নীরব টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
+
+  @override
+  String get testGentleReminderScheduled =>
+      '১০ সেকেন্ড পরের জন্য মৃদু টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
 
   @override
   String get reminderReliabilityTestAlarm =>

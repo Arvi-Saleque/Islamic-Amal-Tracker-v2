@@ -78,13 +78,31 @@ class ReminderReliabilityStatusController
     return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
   }
 
-  Future<bool> showGentleBeepTest({
+  Future<bool> showGentleReminderTest({
     required String title,
     required String body,
   }) {
     return ref
         .read(reminderReliabilityServiceProvider)
-        .showGentleBeepTest(title: title, body: body);
+        .showGentleReminderTest(title: title, body: body);
+  }
+
+  Future<bool> showSilentTest({
+    required String title,
+    required String body,
+  }) {
+    return ref
+        .read(reminderReliabilityServiceProvider)
+        .showSilentTest(title: title, body: body);
+  }
+
+  Future<bool> showGentleTest({
+    required String title,
+    required String body,
+  }) {
+    return ref
+        .read(reminderReliabilityServiceProvider)
+        .showGentleTest(title: title, body: body);
   }
 
   Future<bool> dismissReliabilityTestAlarm() {
@@ -181,10 +199,10 @@ class ReminderReliabilityService {
 
       return ReminderOptionalFeatureUsage(
         hasEnabledAzkarReminders: usesChannel(
-          ReminderNotificationService.channelAzkar,
+          ReminderNotificationService.channelAzkarV6,
         ),
         hasEnabledJamaahReminders: usesChannel(
-          ReminderNotificationService.channelJamaah,
+          ReminderNotificationService.channelJamaahV6,
         ),
       );
     } catch (_) {
@@ -214,19 +232,19 @@ class ReminderReliabilityService {
         );
       case ReminderReliabilityAction.openGentleChannelSettings:
         await _notificationService.openNotificationChannelSettings(
-          ReminderNotificationService.channelGentle,
+          ReminderNotificationService.channelGentleV6,
         );
       case ReminderReliabilityAction.openPrayerChannelSettings:
         await _notificationService.openNotificationChannelSettings(
-          ReminderNotificationService.channelPrayerAlerts,
+          ReminderNotificationService.channelPrayerAlertsV6,
         );
       case ReminderReliabilityAction.openAzkarChannelSettings:
         await _notificationService.openNotificationChannelSettings(
-          ReminderNotificationService.channelAzkar,
+          ReminderNotificationService.channelAzkarV6,
         );
       case ReminderReliabilityAction.openJamaahChannelSettings:
         await _notificationService.openNotificationChannelSettings(
-          ReminderNotificationService.channelJamaah,
+          ReminderNotificationService.channelJamaahV6,
         );
       case ReminderReliabilityAction.openSilentChannelSettings:
         await _notificationService.openNotificationChannelSettings(
@@ -271,12 +289,36 @@ class ReminderReliabilityService {
     }
   }
 
-  Future<bool> showGentleBeepTest({
+  Future<bool> showGentleReminderTest({
     required String title,
     required String body,
   }) async {
     try {
-      await _notificationService.showGentleBeepTest(title: title, body: body);
+      await _notificationService.showGentleReminderTest(title: title, body: body);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> showSilentTest({
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _notificationService.showSilentTest(title: title, body: body);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> showGentleTest({
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _notificationService.showGentleTest(title: title, body: body);
       return true;
     } catch (_) {
       return false;

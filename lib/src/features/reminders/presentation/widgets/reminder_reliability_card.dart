@@ -466,26 +466,55 @@ class _TestAlarmActions extends ConsumerWidget {
           onPressed: () async {
             final success = await ref
                 .read(reminderReliabilityStatusProvider.notifier)
-                .showGentleBeepTest(
-                  title: l10n.reminderReliabilityGentleBeepTestTitle,
-                  body: l10n.reminderReliabilityGentleBeepTestBody,
+                .showSilentTest(
+                  title: l10n.testSilentReminder,
+                  body: l10n.testSilentReminderBody,
                 );
             if (!context.mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
                   success
-                      ? l10n.reminderReliabilityGentleBeepTestShown
-                      : l10n.reminderReliabilityGentleBeepTestFailed,
+                      ? l10n.testSilentReminderScheduled
+                      : l10n.reminderReliabilityTestFailed,
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+          icon: const Icon(Icons.notifications_off_rounded),
+          label: Text(l10n.testSilentReminder),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: tokens.textSecondary,
+            side: BorderSide(color: tokens.borderColor.withValues(alpha: 0.3)),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final success = await ref
+                .read(reminderReliabilityStatusProvider.notifier)
+                .showGentleTest(
+                  title: l10n.testGentleReminder,
+                  body: l10n.testGentleReminderBody,
+                );
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  success
+                      ? l10n.testGentleReminderScheduled
+                      : l10n.reminderReliabilityTestFailed,
                 ),
                 behavior: SnackBarBehavior.floating,
               ),
             );
           },
           icon: const Icon(Icons.notifications_active_rounded),
-          label: Text(l10n.reminderReliabilityTestGentleBeep),
+          label: Text(l10n.testGentleReminder),
           style: OutlinedButton.styleFrom(
             foregroundColor: tokens.primaryAccent,
+            side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -513,6 +542,10 @@ class _TestAlarmActions extends ConsumerWidget {
           },
           icon: const Icon(Icons.alarm_add_rounded),
           label: Text(l10n.reminderReliabilityTestAlarm),
+          style: FilledButton.styleFrom(
+            backgroundColor: tokens.dangerColor,
+            foregroundColor: Colors.white,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(

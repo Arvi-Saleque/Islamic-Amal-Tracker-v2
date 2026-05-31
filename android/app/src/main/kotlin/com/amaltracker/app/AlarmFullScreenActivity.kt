@@ -63,11 +63,12 @@ class AlarmFullScreenActivity : Activity() {
         val payload = intent.getStringExtra("payload") ?: ""
         val dismissLabel = intent.getStringExtra("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
         val snoozeLabel = intent.getStringExtra("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
+        val snoozeMinutes = intent.getIntExtra("snoozeMinutes", 5)
 
         Log.d(
             TAG,
             "Forwarding alarm data to MainActivity: ruleId=$ruleId, alarmId=$alarmId, " +
-                "triggerAtMillis=$triggerAtMillis, action=${intent.action}, data=${intent.data}"
+                "triggerAtMillis=$triggerAtMillis"
         )
 
         // Launch MainActivity and bring it to front
@@ -77,8 +78,6 @@ class AlarmFullScreenActivity : Activity() {
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
-            action = intent.action
-            data = intent.data
             putExtra("alarmId", alarmId)
             putExtra("ruleId", ruleId)
             putExtra("triggerAtMillis", triggerAtMillis)
@@ -87,6 +86,7 @@ class AlarmFullScreenActivity : Activity() {
             putExtra("payload", payload)
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
+            putExtra("snoozeMinutes", snoozeMinutes)
         }
         startActivity(mainIntent)
         finish()

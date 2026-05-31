@@ -71,6 +71,8 @@ class ReminderDiagnosticsService {
       ),
     );
 
+    final exactAlarmAllowed = await _notificationService.canScheduleExactAlarms();
+
     final snapshot = ReminderDiagnosticsSnapshot(
       generatedAt: generatedAt,
       rules: rules,
@@ -82,6 +84,7 @@ class ReminderDiagnosticsService {
       activeBaseRuleId:
           ReminderNotificationService.activeAlarmRuleIdNotifier.value,
       warnings: warnings,
+      exactAlarmAllowed: exactAlarmAllowed,
     );
 
     debugPrint(
@@ -360,6 +363,7 @@ class ReminderDiagnosticsSnapshot {
     required this.activeNativeAlarmId,
     required this.activeBaseRuleId,
     required this.warnings,
+    required this.exactAlarmAllowed,
   });
 
   final DateTime generatedAt;
@@ -370,12 +374,14 @@ class ReminderDiagnosticsSnapshot {
   final String? activeNativeAlarmId;
   final String? activeBaseRuleId;
   final List<String> warnings;
+  final bool exactAlarmAllowed;
 
   Map<String, Object?> toJson() => {
     'generatedAt': generatedAt.toIso8601String(),
     'activeNativeAlarmId': activeNativeAlarmId,
     'activeBaseRuleId': activeBaseRuleId,
     'warnings': warnings,
+    'exactAlarmAllowed': exactAlarmAllowed,
     'rules': rules.map((rule) => rule.toJson()).toList(),
     'localNotifications': localNotifications
         .map((notification) => notification.toJson())

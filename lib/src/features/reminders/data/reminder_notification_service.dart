@@ -45,7 +45,11 @@ const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
 const int fixedStrongAlarmScheduleWindowOccurrences = 7;
 const _beepChannelMigrationV5SettingKey =
     'reminder_beep_channel_migration_v5_done';
+const _defaultSoundChannelMigrationV6SettingKey =
+    'reminder_default_sound_channel_migration_v6_done';
 const _gentleBeepTestNotificationId = 20260531;
+const _silentTestNotificationId = 20260532;
+const _gentleTestNotificationId = 20260533;
 
 class ReminderNotificationChannelLabels {
   const ReminderNotificationChannelLabels({
@@ -108,9 +112,13 @@ class ReminderNotificationChannelLabels {
     return switch (id) {
       ReminderNotificationService.channelSoft => softName,
       ReminderNotificationService.channelGentle => gentleName,
+      ReminderNotificationService.channelGentleV6 => gentleName,
       ReminderNotificationService.channelPrayerAlerts => prayerName,
+      ReminderNotificationService.channelPrayerAlertsV6 => prayerName,
       ReminderNotificationService.channelAzkar => azkarName,
+      ReminderNotificationService.channelAzkarV6 => azkarName,
       ReminderNotificationService.channelJamaah => jamaahName,
+      ReminderNotificationService.channelJamaahV6 => jamaahName,
       ReminderNotificationService.channelStrongAlarmService =>
         strongServiceName,
       ReminderNotificationService.channelStrongAlarmFallback =>
@@ -123,9 +131,13 @@ class ReminderNotificationChannelLabels {
     return switch (id) {
       ReminderNotificationService.channelSoft => softDescription,
       ReminderNotificationService.channelGentle => gentleDescription,
+      ReminderNotificationService.channelGentleV6 => gentleDescription,
       ReminderNotificationService.channelPrayerAlerts => prayerDescription,
+      ReminderNotificationService.channelPrayerAlertsV6 => prayerDescription,
       ReminderNotificationService.channelAzkar => azkarDescription,
+      ReminderNotificationService.channelAzkarV6 => azkarDescription,
       ReminderNotificationService.channelJamaah => jamaahDescription,
+      ReminderNotificationService.channelJamaahV6 => jamaahDescription,
       ReminderNotificationService.channelStrongAlarmService =>
         strongServiceDescription,
       ReminderNotificationService.channelStrongAlarmFallback =>
@@ -215,9 +227,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   static const String channelSoft = 'iam_soft_reminders_v4';
   static const String channelGentle = 'iam_gentle_beep_v5';
+  static const String channelGentleV6 = 'iam_gentle_default_v6';
   static const String channelPrayerAlerts = 'iam_prayer_alerts_v5';
+  static const String channelPrayerAlertsV6 = 'iam_prayer_alerts_default_v6';
   static const String channelAzkar = 'iam_azkar_v5';
+  static const String channelAzkarV6 = 'iam_azkar_default_v6';
   static const String channelJamaah = 'iam_jamaah_v5';
+  static const String channelJamaahV6 = 'iam_jamaah_default_v6';
   static const String channelStrongAlarmService = 'iam_strong_alarm_service_v5';
   static const String channelStrongAlarmFallback =
       'iam_strong_alarm_fallback_v5';
@@ -305,12 +321,34 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
+          channelGentleV6,
+          labels.gentleName,
+          description: labels.gentleDescription,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
           channelPrayerAlerts,
           labels.prayerName,
           description: labels.prayerDescription,
           importance: Importance.high,
           playSound: true,
           sound: const RawResourceAndroidNotificationSound('beep'),
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelPrayerAlertsV6,
+          labels.prayerName,
+          description: labels.prayerDescription,
+          importance: Importance.high,
+          playSound: true,
           enableVibration: true,
         ),
       );
@@ -352,12 +390,34 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
+          channelAzkarV6,
+          labels.azkarName,
+          description: labels.azkarDescription,
+          importance: Importance.high,
+          playSound: true,
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
           channelJamaah,
           labels.jamaahName,
           description: labels.jamaahDescription,
           importance: Importance.high,
           playSound: true,
           sound: const RawResourceAndroidNotificationSound('beep'),
+          enableVibration: true,
+        ),
+      );
+
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          channelJamaahV6,
+          labels.jamaahName,
+          description: labels.jamaahDescription,
+          importance: Importance.high,
+          playSound: true,
           enableVibration: true,
         ),
       );
@@ -555,6 +615,34 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return true;
   }
 
+  Future<bool> scheduleStandardWake({
+    required String ruleId,
+    required int notificationId,
+    required int triggerAtMillis,
+  }) async {
+    try {
+      final success = await _nativeAlarmChannel.invokeMethod<bool>('scheduleStandardWake', {
+        'ruleId': ruleId,
+        'notificationId': notificationId,
+        'triggerAtMillis': triggerAtMillis,
+      });
+      return success ?? false;
+    } catch (e) {
+      debugPrint('Error scheduling standard wake: $e');
+      return false;
+    }
+  }
+
+  Future<void> cancelStandardWake({required int notificationId}) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod('cancelStandardWake', {
+        'notificationId': notificationId,
+      });
+    } catch (e) {
+      debugPrint('Error canceling standard wake: $e');
+    }
+  }
+
   Future<void> openExactAlarmSettings() async {
     try {
       await _nativeAlarmChannel.invokeMethod<bool>('openExactAlarmSettings');
@@ -707,7 +795,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         scheduleType == ReminderScheduleType.afterJamaah.value ||
         targetId.toLowerCase().contains('jamaah') ||
         (categoryId != null && categoryId.toLowerCase().contains('jamaah'))) {
-      return channelJamaah;
+      return channelJamaahV6;
     }
 
     if (targetId.toLowerCase().contains('azkar') ||
@@ -715,7 +803,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         (categoryId != null &&
             (categoryId.toLowerCase().contains('azkar') ||
                 categoryId.toLowerCase().contains('dhikr')))) {
-      return channelAzkar;
+      return channelAzkarV6;
     }
 
     if (targetType == ReminderTargetType.prayer.value ||
@@ -724,10 +812,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
         scheduleType == ReminderScheduleType.beforePrayerEnd.value ||
         scheduleType == ReminderScheduleType.beforePrayer.value ||
         scheduleType == ReminderScheduleType.afterPrayer.value) {
-      return channelPrayerAlerts;
+      return channelPrayerAlertsV6;
     }
 
-    return channelGentle;
+    return channelGentleV6;
   }
 
   static String payloadFor(ReminderRule rule) {
@@ -772,7 +860,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ? null
         : (deliveryMode == DeliveryMode.strongAlarm.value
               ? const RawResourceAndroidNotificationSound('alarm')
-              : const RawResourceAndroidNotificationSound('beep'));
+              : null);
 
     final actions = deliveryMode == DeliveryMode.strongAlarm.value
         ? [
@@ -806,7 +894,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
           ? Int64List(0)
           : null,
       actions: actions,
-      category: isAlarm ? AndroidNotificationCategory.alarm : null,
+      category: isAlarm
+          ? AndroidNotificationCategory.alarm
+          : AndroidNotificationCategory.reminder,
+      visibility: isAlarm ? null : NotificationVisibility.public,
     );
   }
 
@@ -904,13 +995,83 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
     final baseId = _notificationIdFor(rule.id);
     await _plugin.cancel(id: baseId);
+    await cancelStandardWake(notificationId: baseId);
     await _plugin.cancel(id: baseId + 999); // Cancel snooze
+    await cancelStandardWake(notificationId: baseId + 999);
     for (var weekday = DateTime.monday; weekday <= DateTime.sunday; weekday++) {
       await _plugin.cancel(id: baseId + weekday);
+      await cancelStandardWake(notificationId: baseId + weekday);
     }
   }
 
+  int getNotificationIdFor(String ruleId) => _notificationIdFor(ruleId);
+
   int getSnoozeIdFor(String ruleId) => _notificationIdFor(ruleId) + 999;
+
+  Future<bool> verifyFixedTimeReminderScheduled(ReminderRule rule) async {
+    await initialize();
+    if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
+      try {
+        final occurrences = _nextFixedReminderOccurrences(rule);
+        if (occurrences.isEmpty) return true;
+
+        final raw = await _nativeAlarmChannel.invokeMethod<List<dynamic>>(
+          'getNativeAlarmDiagnostics',
+        );
+
+        for (final date in occurrences) {
+          final expectedId = _fixedStrongAlarmNativeRuleId(rule, date);
+          final alarmExists = (raw ?? []).any((item) {
+            if (item is Map) {
+              final ruleId = item['ruleId'] ?? '';
+              final pendingIntentExists = item['pendingIntentExists'] == true;
+              return ruleId == expectedId && pendingIntentExists;
+            }
+            return false;
+          });
+          if (!alarmExists) {
+            debugPrint(
+              'Verification FAILED: Expected native alarm $expectedId not found or pending intent missing.',
+            );
+            return false;
+          }
+        }
+        return true;
+      } catch (e) {
+        debugPrint('Error verifying native alarm: $e');
+        return false;
+      }
+    } else {
+      try {
+        final pending = await _plugin.pendingNotificationRequests();
+        final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+        final baseId = _notificationIdFor(rule.id);
+
+        if (days.isEmpty) {
+          final exists = pending.any((req) => req.id == baseId);
+          if (!exists) {
+            debugPrint('Verification FAILED: Expected local notification $baseId not found.');
+            return false;
+          }
+        } else {
+          for (final weekday in days) {
+            final expectedId = baseId + weekday;
+            final exists = pending.any((req) => req.id == expectedId);
+            if (!exists) {
+              debugPrint(
+                'Verification FAILED: Expected local notification $expectedId not found.',
+              );
+              return false;
+            }
+          }
+        }
+        return true;
+      } catch (e) {
+        debugPrint('Error verifying local notifications: $e');
+        return false;
+      }
+    }
+  }
 
   Future<void> cancelNotificationById(int id) async {
     await initialize();
@@ -942,6 +1103,31 @@ class ReminderNotificationService with WidgetsBindingObserver {
         );
   }
 
+  Future<bool> needsDefaultSoundChannelMigrationV6() async {
+    final db = _database;
+    if (db == null) return false;
+    final setting =
+        await (db.select(db.appSettings)..where(
+              (row) => row.key.equals(_defaultSoundChannelMigrationV6SettingKey),
+            ))
+            .getSingleOrNull();
+    return setting?.value != 'true';
+  }
+
+  Future<void> markDefaultSoundChannelMigrationV6Done() async {
+    final db = _database;
+    if (db == null) return;
+    await db
+        .into(db.appSettings)
+        .insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: _defaultSoundChannelMigrationV6SettingKey,
+            value: 'true',
+            updatedAt: DateTime.now(),
+          ),
+        );
+  }
+
   Future<void> cancelFixedTimeNotificationsForBeepChannelMigration(
     List<ReminderRule> activeRules,
   ) async {
@@ -952,7 +1138,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> showGentleBeepTest({
+  Future<void> showGentleReminderTest({
     required String title,
     required String body,
   }) async {
@@ -973,6 +1159,80 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ),
       ),
       payload: 'reminder_gentle_beep_test',
+    );
+  }
+
+  Future<void> showSilentTest({
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    final l10n = await loadL10n();
+    final scheduledDate = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'silent_test',
+      notificationId: _silentTestNotificationId,
+      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+    );
+    if (!wakeSuccess) {
+      debugPrint('Warning: Failed to schedule standard wake for silent_test');
+    }
+
+    await _plugin.zonedSchedule(
+      id: _silentTestNotificationId,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: NotificationDetails(
+        android: detailsForMode(
+          deliveryMode: DeliveryMode.silentNotification.value,
+          targetType: ReminderTargetType.custom.value,
+          targetId: 'silent_test',
+          scheduleType: ReminderScheduleType.fixedTime.value,
+          categoryId: null,
+          l10n: l10n,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: 'reminder_silent_test',
+    );
+  }
+
+  Future<void> showGentleTest({
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    final l10n = await loadL10n();
+    final scheduledDate = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10));
+
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'gentle_test',
+      notificationId: _gentleTestNotificationId,
+      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+    );
+    if (!wakeSuccess) {
+      debugPrint('Warning: Failed to schedule standard wake for gentle_test');
+    }
+
+    await _plugin.zonedSchedule(
+      id: _gentleTestNotificationId,
+      title: title,
+      body: body,
+      scheduledDate: scheduledDate,
+      notificationDetails: NotificationDetails(
+        android: detailsForMode(
+          deliveryMode: DeliveryMode.gentleBeep.value,
+          targetType: ReminderTargetType.custom.value,
+          targetId: 'gentle_test',
+          scheduleType: ReminderScheduleType.fixedTime.value,
+          categoryId: null,
+          l10n: l10n,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: 'reminder_gentle_test',
     );
   }
 
@@ -1029,17 +1289,22 @@ class ReminderNotificationService with WidgetsBindingObserver {
       final dateStr = _prayerNotifDateStr(DateTime.now());
       final notifId = _prayerRelativeRuleNotificationId(rule.id, dateStr);
       await _plugin.cancel(id: notifId);
+      await cancelStandardWake(notificationId: notifId);
       await _plugin.cancel(id: getSnoozeIdFor(rule.id));
+      await cancelStandardWake(notificationId: getSnoozeIdFor(rule.id));
     } else {
       final baseId = _notificationIdFor(rule.id);
       await _plugin.cancel(id: baseId);
+      await cancelStandardWake(notificationId: baseId);
       await _plugin.cancel(id: baseId + 999);
+      await cancelStandardWake(notificationId: baseId + 999);
       for (
         var weekday = DateTime.monday;
         weekday <= DateTime.sunday;
         weekday++
       ) {
         await _plugin.cancel(id: baseId + weekday);
+        await cancelStandardWake(notificationId: baseId + weekday);
       }
       await scheduleReminder(rule);
     }
@@ -1215,6 +1480,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final titleText = '[${l10n.snoozeAction}] ${resolved.$1}';
     final bodyText = resolved.$2;
 
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: snoozeId,
+        triggerAtMillis: time.millisecondsSinceEpoch,
+      );
+      if (!wakeSuccess) {
+        debugPrint('Warning: Failed to schedule standard wake for snooze of ${rule.id}');
+      }
+    }
+
     await _plugin.zonedSchedule(
       id: snoozeId,
       title: titleText,
@@ -1248,11 +1524,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final bodyText = resolved.$2;
     final l10n = await loadL10n();
 
+    final scheduledDate = _nextTime(hour, minute);
+
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final notifId = _notificationIdFor(rule.id);
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: notifId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+      );
+      if (!wakeSuccess) {
+        debugPrint('Warning: Failed to schedule standard wake for daily reminder ${rule.id}');
+      }
+    }
+
     return _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id),
       title: titleText,
       body: bodyText,
-      scheduledDate: _nextTime(hour, minute),
+      scheduledDate: scheduledDate,
       notificationDetails: NotificationDetails(
         android: detailsForMode(
           deliveryMode: rule.deliveryMode,
@@ -1286,11 +1576,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final bodyText = resolved.$2;
     final l10n = await loadL10n();
 
+    final scheduledDate = _nextWeekdayTime(weekday, hour, minute);
+
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final notifId = _notificationIdFor(rule.id) + weekday;
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: notifId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+      );
+      if (!wakeSuccess) {
+        debugPrint('Warning: Failed to schedule standard wake for weekly reminder ${rule.id}');
+      }
+    }
+
     return _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id) + weekday,
       title: titleText,
       body: bodyText,
-      scheduledDate: _nextWeekdayTime(weekday, hour, minute),
+      scheduledDate: scheduledDate,
       notificationDetails: NotificationDetails(
         android: detailsForMode(
           deliveryMode: rule.deliveryMode,

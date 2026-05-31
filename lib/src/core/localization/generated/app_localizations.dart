@@ -5448,6 +5448,12 @@ abstract class AppLocalizations {
   /// **'Prayer-time reminders need prayer time settings.'**
   String get prayerTimeWarning;
 
+  /// No description provided for @prayerRelativeReminderLocationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-relative reminders need prayer location settings before they can be scheduled.'**
+  String get prayerRelativeReminderLocationWarning;
+
   /// No description provided for @prayerSettings.
   ///
   /// In en, this message translates to:
@@ -7787,6 +7793,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get reminderReliabilityRequestPermission;
+
+  /// No description provided for @testSilentReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Silent Reminder'**
+  String get testSilentReminder;
+
+  /// No description provided for @testSilentReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent test reminder is active. If your screen is off, it should wake the screen.'**
+  String get testSilentReminderBody;
+
+  /// No description provided for @testGentleReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Gentle Reminder'**
+  String get testGentleReminder;
+
+  /// No description provided for @testGentleReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle test reminder is active. Plays default device sound and wakes screen if locked.'**
+  String get testGentleReminderBody;
+
+  /// No description provided for @testStrongAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Strong Alarm'**
+  String get testStrongAlarm;
+
+  /// No description provided for @testSilentReminderScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent test reminder scheduled for 10 seconds from now.'**
+  String get testSilentReminderScheduled;
+
+  /// No description provided for @testGentleReminderScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle test reminder scheduled for 10 seconds from now.'**
+  String get testGentleReminderScheduled;
 
   /// No description provided for @reminderReliabilityTestAlarm.
   ///

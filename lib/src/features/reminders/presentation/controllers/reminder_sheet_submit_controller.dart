@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
@@ -9,7 +10,12 @@ import '../../data/reminder_repository.dart';
 import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
 
-enum ReminderSubmitResult { saved, permissionDenied }
+enum ReminderSubmitResult {
+  saved,
+  permissionDenied,
+  missingLocation,
+  schedulingFailed,
+}
 
 class ReminderSheetSubmitController {
   const ReminderSheetSubmitController(this._ref);
@@ -53,6 +59,42 @@ class ReminderSheetSubmitController {
         vibrationEnabled: form.vibrationEnabled,
       );
       await service.scheduleReminder(rule);
+
+      // Verify scheduling succeeded
+      final isScheduled = await service.verifyFixedTimeReminderScheduled(rule);
+
+      // Debug logging
+      final hasExact = await service.canScheduleExactAlarms();
+      final finalChannelId = ReminderNotificationService.getChannelId(
+        deliveryMode: rule.deliveryMode,
+        targetType: rule.targetType,
+        targetId: rule.targetId,
+        scheduleType: rule.scheduleType,
+        categoryId: rule.categoryId,
+      );
+      final expectedIdStr = rule.deliveryMode == DeliveryMode.strongAlarm.value
+          ? 'Native strong alarm rule'
+          : 'Notification ID: ${service.getNotificationIdFor(rule.id)}';
+
+      debugPrint('''
+=== REMINDER SAVE LOG ===
+Rule ID: ${rule.id}
+Target Type: ${rule.targetType}
+Target ID: ${rule.targetId}
+Title: ${rule.title}
+Delivery Mode: ${rule.deliveryMode}
+Schedule Type: ${rule.scheduleType}
+Time/Offset: ${rule.hour}:${rule.minute}
+Selected Days: ${rule.repeatDays ?? rule.daysOfWeek}
+Final Channel ID: $finalChannelId
+Schedule Mode: ${hasExact ? 'Exact' : 'Inexact'}
+Expected ID: $expectedIdStr
+Verification Succeeded: $isScheduled
+=========================''');
+
+      if (!isScheduled) {
+        return ReminderSubmitResult.schedulingFailed;
+      }
     } else {
       final scheduleType = switch (form.mode) {
         ReminderMode.beforePrayerStart =>
@@ -78,15 +120,47 @@ class ReminderSheetSubmitController {
         vibrationEnabled: form.vibrationEnabled,
       );
 
+      final settings = await _ref.read(prayerTimeSettingsProvider.future);
+
+      // Debug logging
+      final hasExact = await service.canScheduleExactAlarms();
+      final finalChannelId = ReminderNotificationService.getChannelId(
+        deliveryMode: rule.deliveryMode,
+        targetType: rule.targetType,
+        targetId: rule.targetId,
+        scheduleType: rule.scheduleType,
+        categoryId: rule.categoryId,
+      );
+      final expectedIdStr = rule.deliveryMode == DeliveryMode.strongAlarm.value
+          ? 'Native strong alarm rule'
+          : 'Notification ID prefix: ${service.getNotificationIdFor(rule.id)}';
+
+      debugPrint('''
+=== REMINDER SAVE LOG ===
+Rule ID: ${rule.id}
+Target Type: ${rule.targetType}
+Target ID: ${rule.targetId}
+Title: ${rule.title}
+Delivery Mode: ${rule.deliveryMode}
+Schedule Type: ${rule.scheduleType}
+Time/Offset: Anchor: ${rule.prayerName ?? rule.anchorPrayer}, Offset: ${rule.offsetMinutes ?? rule.anchorOffset}
+Selected Days: ${rule.repeatDays ?? rule.daysOfWeek}
+Final Channel ID: $finalChannelId
+Schedule Mode: ${hasExact ? 'Exact' : 'Inexact'}
+Expected ID: $expectedIdStr
+=========================''');
+
+      if (!settings.hasLocation) {
+        return ReminderSubmitResult.missingLocation;
+      }
+
       try {
-        final settings = await _ref.read(prayerTimeSettingsProvider.future);
-        if (settings.hasLocation) {
-          await _ref
-              .read(prayerNotificationSchedulerProvider)
-              .scheduleRuleForDays(rule, settings);
-        }
-      } catch (_) {
-        // Best-effort scheduling; the rolling window will retry later.
+        await _ref
+            .read(prayerNotificationSchedulerProvider)
+            .scheduleRuleForDays(rule, settings);
+      } catch (e) {
+        debugPrint('Error scheduling prayer-relative reminder: $e');
+        return ReminderSubmitResult.schedulingFailed;
       }
     }
 

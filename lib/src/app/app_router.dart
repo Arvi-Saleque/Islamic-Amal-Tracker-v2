@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +14,9 @@ final appRouterProvider = Provider.family<GoRouter, bool>((
 ) {
   final router = GoRouter(
     initialLocation: onboardingCompleted ? AppRoute.today.path : onboardingPath,
+    errorBuilder: (context, state) {
+      return const _GoRouterErrorFallback();
+    },
     redirect: (context, state) {
       final onOnboarding = state.matchedLocation == onboardingPath;
 
@@ -73,4 +77,32 @@ enum AppRoute {
 
   final String path;
   final AppSection section;
+}
+
+class _GoRouterErrorFallback extends StatefulWidget {
+  const _GoRouterErrorFallback();
+
+  @override
+  State<_GoRouterErrorFallback> createState() => _GoRouterErrorFallbackState();
+}
+
+class _GoRouterErrorFallbackState extends State<_GoRouterErrorFallback> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.go('/');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+  }
 }
