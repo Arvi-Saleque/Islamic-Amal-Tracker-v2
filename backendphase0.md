@@ -41,5 +41,9 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
    - `lib/core/sync/domain/sync_requests.dart`: Immutable push, pull, bootstrap restore request models plus sync operation envelopes.
    - `lib/core/sync/domain/sync_responses.dart`: Immutable push, pull, bootstrap restore response models plus remote change, conflict, and rejection envelopes.
    - `lib/core/sync/infrastructure/sync_backend_client.dart`: Abstract backend client interface for future push, pull, and bootstrap restore implementations.
+12. Added the Phase 0 app-level Auth boundary without Supabase wiring:
+   - `lib/core/auth/domain/auth_user.dart`: Immutable `AppAuthUser` model.
+   - `lib/core/auth/domain/auth_state.dart`: Sealed auth state model for unknown, signed out, signed in, loading, and error states.
+   - `lib/core/auth/domain/auth_repository.dart`: Abstract `AuthRepository` interface documenting that feature code must use this boundary and must not call Supabase/auth backends directly.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
