@@ -48,5 +48,6 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
 13. Added the Phase 0 bootstrap restore boundary without implementation:
    - `lib/core/restore/domain/bootstrap_restore_service.dart`: Abstract `BootstrapRestoreService` for reinstall/new-device bootstrap restore into local Drift.
    - `lib/core/restore/domain/restore_result.dart`: Immutable restore summary containing success state, server cursor, restored table/record counts, restored table names, warnings, and error message.
+14. Added the Phase 0 post-restore rebuild contract at `lib/core/restore/domain/post_restore_rebuilder.dart`, defining a future rebuild handoff for dashboard cache, habit insights, reminder schedules, prayer-relative alarms, Android widgets, and provider/app state reloads after restored rows are written to Drift.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
