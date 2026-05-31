@@ -8,6 +8,7 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Created `supabase/migrations` directory structure.
 - [x] Created `supabase/README.md` explaining the workflow.
 - [x] Created `docs/backend/phase_3_supabase_setup.md` outlining the Phase 3 plan.
+- [x] Implemented first migration `supabase/migrations/0001_core_helpers.sql` with the reusable `set_updated_at()` PL/pgSQL trigger function.
 
 ## Architecture Rules
 - App remains offline-first and local-first (Drift is the only source of truth for the UI).

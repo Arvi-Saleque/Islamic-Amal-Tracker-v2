@@ -10,6 +10,7 @@ This phase prepares the cloud database foundation using Supabase. It strictly ad
 
 ## Current Setup
 - Scaffolding of the `supabase/` directory.
+- `supabase/migrations/0001_core_helpers.sql`: Creates a reusable trigger helper function `public.set_updated_at()` that is safe to run repeatedly and sets `NEW.updated_at = now()`. This function will be reused by `user_profiles`, `user_devices`, and future syncable tables.
 - Migration definitions for `user_profiles` and `user_devices` (to be created next).
 - RLS policies to ensure user data isolation.
 
