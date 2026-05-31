@@ -52,4 +52,14 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
 15. Added the Phase 0 soft delete policy contract at `lib/core/sync/domain/soft_delete_policy.dart`, backed by `SyncableTableRegistry`, with required backend MVP tables using `deleted_at`/`deletedAt` soft-delete semantics and optional cache tables not requiring soft delete by default.
 16. Added soft delete policy tests covering prayer logs, tracker items, reminder rules, explicit `app_settings` soft-delete behavior, and optional cache table defaults.
 
+17. Added the Phase 0 conflict policy contract at `lib/core/sync/domain/conflict_policy.dart`, defining how version conflicts between local and server payloads are resolved.
+   - `DefaultConflictPolicy` implements explicit rules for Phase 0 tables:
+     - `app_settings` defaults to `acceptServer` as a placeholder (timestamp merge pending).
+     - `tracker_items`, `reflection_logs`, etc., explicitly respect `deleteWins` over an update.
+     - `prayer_logs` mandates `manualReview` since true field-level merging is deferred.
+     - `dhikr_logs` defaults to `acceptServer` as a placeholder.
+     - `reminder_rules` defaults to `acceptServer` as a placeholder.
+     - Unknown tables default to `manualReview`.
+18. Added soft delete and explicit table resolution tests for `DefaultConflictPolicy` at `test/core/sync/domain/conflict_policy_test.dart`.
+
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
