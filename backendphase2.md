@@ -306,5 +306,15 @@ must read and write Drift through repositories.
 - **Unit Test Coverage:** Created a robust test suite in `test/features/sync/sync_mappers_test.dart` checking format, key, date serialization, versioning, and preservation of standard fields for Prayer, DailyAmal, Dhikr, Reminder, and Settings mappers.
 - **Verification status:** All 265 tests passed perfectly with zero analyze issues.
 
+### 4. Repository Sync Transaction Helper
+- **Minimal Transaction Wrapper:** Added `lib/src/core/sync/sync_repository_transaction.dart` with `SyncRepositoryTransaction.runSyncWrite`.
+- **Atomic Write Contract:** Repository methods can run the local Drift mutation and matching `SyncOutboxWriter` enqueue inside the same `AppDatabase.transaction`.
+- **Kept Intentionally Small:** The helper does not hide feature-specific mapper logic, does not trigger network sync, and has no Supabase dependency.
+- **Atomicity Test Coverage:** Added `test/core/sync/sync_repository_transaction_test.dart` proving:
+  - A successful local mutation and outbox enqueue commit together.
+  - A forced `SyncOutboxWriter` failure rolls back the local mutation and leaves no outbox row.
+  - A failure after a valid outbox enqueue rolls back both the local row and the outbox row.
+- **Scope Boundary:** Feature repositories have not been refactored to use the helper yet. That remains a later Phase 2 write-path migration step.
+- **Verification status:** `flutter test` passed all 268 tests and `flutter analyze` completed with zero issues.
 
 
