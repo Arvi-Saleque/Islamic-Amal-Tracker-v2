@@ -396,4 +396,4 @@ must read and write Drift through repositories.
 - **Completion Events:** Preserved existing smart completion-event behavior after the atomic row/outbox commit.
 - **Local-Only Repair Boundary:** Left `StatsSnapshotBackfillService` unchanged because it repairs derived snapshot/cache columns that are intentionally absent from the sync payload. The April 2026 demo seed remains an explicit non-runtime fixture boundary.
 - **Architecture Guard:** Added a source scan test that rejects `daily_amal_logs` mutations outside the approved repository, schema migration, local-only snapshot repair, and demo-fixture boundaries.
-- **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+- **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, `flutter analyze`, and full `flutter test` passed. Full suite total: 289 tests.
