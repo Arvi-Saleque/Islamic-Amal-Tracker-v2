@@ -14,10 +14,13 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
     DeliveryMode? deliveryMode,
     SnoozePolicy? snoozePolicy,
     bool? vibrationEnabled,
+    String? titleKey,
+    String? descriptionKey,
   }) async {
     _validateFixedTime(hour: hour, minute: minute, daysOfWeek: daysOfWeek);
 
-    final now = DateTime.now();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final now = DateTime.now().toUtc();
     final existingRules = await getRulesForTarget(
       targetType: targetType,
       targetId: targetId,
@@ -27,7 +30,7 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
         : _selectReminderRuleKeeper(existingRules);
     final daysValue = _encodeDaysOfWeek(daysOfWeek);
 
-    return _database.transaction(() async {
+    return _syncTransaction.runSyncWrite(() async {
       if (existing == null) {
         final id = _idGenerator.newId();
 
@@ -39,6 +42,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 targetType: targetType.value,
                 targetId: targetId,
                 title: title.trim(),
+                titleKey: Value(titleKey),
+                descriptionKey: Value(descriptionKey),
                 hour: Value(hour),
                 minute: Value(minute),
                 daysOfWeek: Value(daysValue),
@@ -60,8 +65,12 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
                 syncStatus: const Value('pending'),
                 createdAt: Value(now),
                 updatedAt: Value(now),
+                version: const Value(1),
+                sourceDeviceId: Value(deviceId),
               ),
             );
+        final inserted = (await _getReminderRule(id))!;
+        await _enqueueReminderRuleUpsert(inserted, baseVersion: 0);
         await _setTrackerItemReminderFlag(
           _trackerRepository,
           targetType,
@@ -76,10 +85,10 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
       }
 
       await _softDeleteDuplicateReminderRules(
-        database: _database,
         keepRuleId: existing.id,
         duplicateRules: existingRules,
         now: now,
+        deviceId: deviceId,
       );
 
       await (_database.update(
@@ -87,6 +96,8 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
       )..where((rule) => rule.id.equals(existing.id))).write(
         ReminderRulesCompanion(
           title: Value(title.trim()),
+          titleKey: Value(titleKey),
+          descriptionKey: Value(descriptionKey),
           scheduleType: Value(ReminderScheduleType.fixedTime.value),
           hour: Value(hour),
           minute: Value(minute),
@@ -106,11 +117,15 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
           vibrationEnabled: vibrationEnabled != null
               ? Value(vibrationEnabled)
               : const Value.absent(),
-          syncStatus: const Value('pending'),
+          syncStatus: const Value(SyncRecordStatuses.pending),
           updatedAt: Value(now),
           deletedAt: const Value(null),
+          version: Value(existing.version + 1),
+          sourceDeviceId: Value(deviceId),
         ),
       );
+      final updated = (await _getReminderRule(existing.id))!;
+      await _enqueueReminderRuleUpsert(updated, baseVersion: existing.version);
       await _setTrackerItemReminderFlag(
         _trackerRepository,
         targetType,
@@ -123,27 +138,6 @@ extension ReminderRepositorySaveFixedTimeExtension on ReminderRepository {
         targetId: targetId,
       ))!;
     });
-  }
-}
-
-Future<void> _softDeleteDuplicateReminderRules({
-  required AppDatabase database,
-  required String keepRuleId,
-  required List<ReminderRule> duplicateRules,
-  required DateTime now,
-}) async {
-  for (final duplicate in duplicateRules) {
-    if (duplicate.id == keepRuleId) continue;
-    await (database.update(
-      database.reminderRules,
-    )..where((rule) => rule.id.equals(duplicate.id))).write(
-      ReminderRulesCompanion(
-        isEnabled: const Value(false),
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-        deletedAt: Value(now),
-      ),
-    );
   }
 }
 

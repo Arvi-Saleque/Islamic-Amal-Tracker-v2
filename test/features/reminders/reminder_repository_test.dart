@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +7,13 @@ import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database_seed.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_category_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
 
@@ -13,20 +21,38 @@ import '../../helpers/tracker_repository_test_factory.dart';
 
 void main() {
   late AppDatabase database;
+  late SyncOutboxDao outboxDao;
   late TrackerRepository trackerRepository;
   late ReminderRepository reminderRepository;
+  late ReminderCategoryRepository categoryRepository;
 
   setUp(() async {
     database = AppDatabase.forTesting(NativeDatabase.memory());
     final idGenerator = IdGenerator();
+    outboxDao = SyncOutboxDao(database);
+    final outboxWriter = SyncOutboxWriter(outboxDao);
+    final deviceIdService = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
     trackerRepository = buildTestTrackerRepository(
       database: database,
       idGenerator: idGenerator,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
     );
     reminderRepository = ReminderRepository(
       database: database,
       idGenerator: idGenerator,
       trackerRepository: trackerRepository,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
+    );
+    categoryRepository = ReminderCategoryRepository(
+      database: database,
+      idGenerator: idGenerator,
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
     );
     await database.seedInitialData();
   });
@@ -34,6 +60,8 @@ void main() {
   tearDown(() async {
     await database.close();
   });
+
+  Future<void> clearOutbox() => database.delete(database.syncOutbox).go();
 
   test('saves a fixed-time reminder for a tracker item', () async {
     final category = (await trackerRepository.getCategories(
@@ -85,6 +113,205 @@ void main() {
     expect(trackerItemOperations, hasLength(2));
     expect(reminderFlagOperation.operationType, SyncOperationTypes.upsert);
   });
+
+  test('creates reminder rule and enqueues reminder_rules upsert', () async {
+    final rule = await reminderRepository.saveFixedTimeReminder(
+      targetType: ReminderTargetType.custom,
+      targetId: 'hydrate',
+      title: 'Hydrate',
+      hour: 9,
+      minute: 0,
+    );
+
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(rule.syncStatus, SyncRecordStatuses.pending);
+    expect(rule.version, 1);
+    expect(rule.sourceDeviceId, isNotNull);
+    expect(operation.recordTableName, SyncTableNames.reminderRules);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.recordRemoteId, rule.remoteId);
+    expect(operation.baseVersion, 0);
+    expect(payload['remote_id'], rule.remoteId);
+    expect(payload['target_id'], 'hydrate');
+    expect(payload['version'], 1);
+  });
+
+  test('updates reminder rule and enqueues reminder_rules upsert', () async {
+    final rule = await reminderRepository.saveFixedTimeReminder(
+      targetType: ReminderTargetType.custom,
+      targetId: 'study',
+      title: 'Study',
+      hour: 8,
+      minute: 0,
+    );
+    await clearOutbox();
+
+    final updated = await reminderRepository.saveFixedTimeReminder(
+      targetType: ReminderTargetType.custom,
+      targetId: 'study',
+      title: 'Study updated',
+      hour: 10,
+      minute: 15,
+    );
+
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(updated.id, rule.id);
+    expect(updated.version, 2);
+    expect(updated.syncStatus, SyncRecordStatuses.pending);
+    expect(operation.recordTableName, SyncTableNames.reminderRules);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.recordRemoteId, rule.remoteId);
+    expect(operation.baseVersion, 1);
+    expect(payload['title'], 'Study updated');
+    expect(payload['version'], 2);
+  });
+
+  test('deletes reminder rule with soft delete and delete outbox', () async {
+    final rule = await reminderRepository.saveFixedTimeReminder(
+      targetType: ReminderTargetType.custom,
+      targetId: 'temporary',
+      title: 'Temporary',
+      hour: 13,
+      minute: 0,
+    );
+    await clearOutbox();
+
+    await reminderRepository.disableReminderForTarget(
+      targetType: ReminderTargetType.custom,
+      targetId: 'temporary',
+    );
+
+    final deleted = (await database.select(database.reminderRules).get())
+        .singleWhere((row) => row.id == rule.id);
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(deleted.isEnabled, isFalse);
+    expect(deleted.deletedAt, isNotNull);
+    expect(deleted.syncStatus, SyncRecordStatuses.pending);
+    expect(deleted.version, 2);
+    expect(operation.recordTableName, SyncTableNames.reminderRules);
+    expect(operation.operationType, SyncOperationTypes.delete);
+    expect(operation.recordRemoteId, rule.remoteId);
+    expect(operation.baseVersion, 1);
+    expect(payload['deleted_at'], isNotNull);
+    expect(payload['version'], 2);
+  });
+
+  test(
+    'creates updates and deletes reminder category with outbox operations',
+    () async {
+      final categoryId = await categoryRepository.createReminderCategory(
+        name: 'Errands',
+        iconKey: 'task_alt',
+        colorToken: 'settings',
+      );
+      await categoryRepository.updateReminderCategory(
+        id: categoryId,
+        name: 'Errands updated',
+        iconKey: 'task_alt',
+        colorToken: 'amal',
+        sortOrder: 2,
+      );
+      await categoryRepository.softDeleteReminderCategory(categoryId);
+
+      final category =
+          (await database.select(database.reminderCategories).get()).single;
+      final operations = await outboxDao.getPendingOperations();
+      final createPayload =
+          jsonDecode(operations[0].payloadJson) as Map<String, dynamic>;
+      final updatePayload =
+          jsonDecode(operations[1].payloadJson) as Map<String, dynamic>;
+      final deletePayload =
+          jsonDecode(operations[2].payloadJson) as Map<String, dynamic>;
+
+      expect(category.deletedAt, isNotNull);
+      expect(category.syncStatus, SyncRecordStatuses.pending);
+      expect(category.version, 3);
+      expect(
+        operations.map((operation) => operation.recordTableName),
+        everyElement(SyncTableNames.reminderCategories),
+      );
+      expect(operations.map((operation) => operation.operationType), [
+        SyncOperationTypes.upsert,
+        SyncOperationTypes.upsert,
+        SyncOperationTypes.delete,
+      ]);
+      expect(operations.map((operation) => operation.baseVersion), [0, 1, 2]);
+      expect(createPayload['name'], 'Errands');
+      expect(updatePayload['name'], 'Errands updated');
+      expect(deletePayload['deleted_at'], isNotNull);
+    },
+  );
+
+  test('rolls back reminder rule when outbox enqueue throws', () async {
+    final failingRepository = ReminderRepository(
+      database: database,
+      idGenerator: IdGenerator(),
+      trackerRepository: trackerRepository,
+      outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+      deviceIdService: SyncDeviceIdService(
+        SyncMetadataDao(database),
+        localStore: MemorySyncDeviceIdLocalStore(),
+      ),
+    );
+
+    await expectLater(
+      failingRepository.saveFixedTimeReminder(
+        targetType: ReminderTargetType.custom,
+        targetId: 'rollback',
+        title: 'Rollback',
+        hour: 6,
+        minute: 30,
+      ),
+      throwsStateError,
+    );
+
+    final rollbackRows = (await database.select(database.reminderRules).get())
+        .where((row) => row.targetId == 'rollback');
+    expect(rollbackRows, isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+  });
+
+  test(
+    'does not run scheduling callback when repository transaction fails',
+    () async {
+      final failingRepository = ReminderRepository(
+        database: database,
+        idGenerator: IdGenerator(),
+        trackerRepository: trackerRepository,
+        outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+        deviceIdService: SyncDeviceIdService(
+          SyncMetadataDao(database),
+          localStore: MemorySyncDeviceIdLocalStore(),
+        ),
+      );
+      var schedulingCallbackRan = false;
+
+      Future<void> saveThenSchedule() async {
+        await failingRepository.saveFixedTimeReminder(
+          targetType: ReminderTargetType.custom,
+          targetId: 'schedule_rollback',
+          title: 'Schedule rollback',
+          hour: 7,
+          minute: 45,
+        );
+        schedulingCallbackRan = true;
+      }
+
+      await expectLater(saveThenSchedule(), throwsStateError);
+
+      expect(schedulingCallbackRan, isFalse);
+      final rollbackRows = (await database.select(database.reminderRules).get())
+          .where((row) => row.targetId == 'schedule_rollback');
+      expect(rollbackRows, isEmpty);
+      expect(await outboxDao.getPendingOperations(), isEmpty);
+    },
+  );
 
   test('updates an existing reminder instead of duplicating it', () async {
     final category = (await trackerRepository.getCategories(
@@ -338,4 +565,28 @@ void main() {
       throwsArgumentError,
     );
   });
+}
+
+class _ThrowingSyncOutboxWriter extends SyncOutboxWriter {
+  const _ThrowingSyncOutboxWriter(super.outboxDao);
+
+  @override
+  Future<void> enqueueUpsert({
+    required String tableName,
+    required String recordRemoteId,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
+  }) async {
+    throw StateError('forced outbox failure');
+  }
+
+  @override
+  Future<void> enqueueDelete({
+    required String tableName,
+    required String recordRemoteId,
+    required int baseVersion,
+    Map<String, dynamic>? payloadJson,
+  }) async {
+    throw StateError('forced outbox failure');
+  }
 }

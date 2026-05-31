@@ -33,9 +33,9 @@ final reminderNotificationServiceProvider =
 final coreRemindersVerificationProvider = FutureProvider.autoDispose<void>((
   ref,
 ) async {
-  final db = ref.read(appDatabaseProvider);
+  final repository = ref.read(reminderRepositoryProvider);
   final service = ref.read(reminderNotificationServiceProvider);
-  await service.verifyCoreReminders(db);
+  await service.verifyCoreReminders(repository);
 });
 
 const _dismissActionId = 'dismiss';
@@ -1579,11 +1579,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
     await rescheduleAll(activeRules);
   }
 
-  Future<bool> verifyCoreReminders(AppDatabase database) async {
-    final now = DateTime.now();
-
-    final coreDefs = [
-      _CoreDef(
+  Future<bool> verifyCoreReminders(ReminderRepository repository) {
+    return repository.ensureCoreReminderRules([
+      ReminderCoreDefinition(
         id: 'core_prayer_fajr',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'fajr',
@@ -1594,7 +1592,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 30,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_prayer_dhuhr',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'dhuhr',
@@ -1606,7 +1604,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         minute: 0,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_prayer_asr',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'asr',
@@ -1617,7 +1615,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 30,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_prayer_maghrib',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'maghrib',
@@ -1628,7 +1626,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 10,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_prayer_isha',
         targetType: ReminderTargetType.prayer.value,
         targetId: 'isha',
@@ -1639,7 +1637,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 30,
         deliveryMode: DeliveryMode.gentleBeep.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_azkar_morning',
         targetType: ReminderTargetType.custom.value,
         targetId: 'morning_azkar',
@@ -1650,7 +1648,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 30,
         deliveryMode: DeliveryMode.silentNotification.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_azkar_evening',
         targetType: ReminderTargetType.custom.value,
         targetId: 'evening_azkar',
@@ -1661,7 +1659,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         offsetMinutes: 30,
         deliveryMode: DeliveryMode.silentNotification.value,
       ),
-      _CoreDef(
+      ReminderCoreDefinition(
         id: 'core_night_amal',
         targetType: ReminderTargetType.custom.value,
         targetId: 'night_amal',
@@ -1673,214 +1671,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         minute: 0,
         deliveryMode: DeliveryMode.silentNotification.value,
       ),
-    ];
-
-    var changed = false;
-
-    await database.transaction(() async {
-      for (final C in coreDefs) {
-        final existingById = await (database.select(
-          database.reminderRules,
-        )..where((r) => r.id.equals(C.id))).getSingleOrNull();
-
-        final existingByTarget =
-            await (database.select(database.reminderRules)..where(
-                  (r) =>
-                      r.targetType.equals(C.targetType) &
-                      r.targetId.equals(C.targetId) &
-                      r.id.equals(C.id).not(),
-                ))
-                .getSingleOrNull();
-
-        // 1. Core reminder completely missing from DB
-        if (existingById == null && existingByTarget == null) {
-          await database
-              .into(database.reminderRules)
-              .insert(
-                ReminderRulesCompanion.insert(
-                  id: C.id,
-                  targetType: C.targetType,
-                  targetId: C.targetId,
-                  title: C.title,
-                  titleKey: drift.Value(C.titleKey),
-                  scheduleType: drift.Value(C.scheduleType),
-                  hour: drift.Value(C.hour),
-                  minute: drift.Value(C.minute),
-                  fixedTimeMinutes: drift.Value(C.fixedTimeMinutes),
-                  prayerName: drift.Value(C.prayerName),
-                  offsetMinutes: drift.Value(C.offsetMinutes),
-                  anchorPrayer: drift.Value(C.prayerName),
-                  anchorOffset: drift.Value(C.offsetMinutes),
-                  isCore: const drift.Value(true),
-                  canDisable: const drift.Value(false),
-                  isEnabled: const drift.Value(true),
-                  deliveryMode: drift.Value(C.deliveryMode),
-                  createdAt: drift.Value(now),
-                  updatedAt: drift.Value(now),
-                ),
-              );
-          changed = true;
-          continue;
-        }
-
-        // If an older row already owns the required target, convert it in
-        // place when possible. When both rows exist, move the non-core
-        // duplicate to a safe target id so the unique target index remains
-        // valid without silently deleting the user's reminder.
-        DateTime resolvedCreatedAt = now;
-        ReminderRule existing;
-
-        if (existingByTarget != null) {
-          if (existingById == null) {
-            await (database.update(
-              database.reminderRules,
-            )..where((r) => r.id.equals(existingByTarget.id))).write(
-              ReminderRulesCompanion(
-                id: drift.Value(C.id),
-                updatedAt: drift.Value(now),
-              ),
-            );
-            existing = existingByTarget.copyWith(id: C.id);
-            resolvedCreatedAt = existingByTarget.createdAt;
-            changed = true;
-          } else {
-            final migratedTargetId = await _safeMigratedTargetId(
-              database,
-              existingByTarget.targetType,
-              existingByTarget.targetId,
-            );
-            await (database.update(
-              database.reminderRules,
-            )..where((r) => r.id.equals(existingByTarget.id))).write(
-              ReminderRulesCompanion(
-                targetId: drift.Value(migratedTargetId),
-                isCore: const drift.Value(false),
-                canDisable: const drift.Value(true),
-                syncStatus: const drift.Value('pending'),
-                updatedAt: drift.Value(now),
-              ),
-            );
-            existing = existingById;
-            resolvedCreatedAt = existingById.createdAt;
-            changed = true;
-          }
-        } else {
-          existing = existingById!;
-          resolvedCreatedAt = existingById.createdAt;
-        }
-
-        // Resolve scheduleType safety
-        final bool isScheduleValid = _isValidScheduleType(
-          existing.scheduleType,
-        );
-        final finalSchedule = isScheduleValid
-            ? existing.scheduleType
-            : C.scheduleType;
-
-        int? finalHour;
-        int? finalMinute;
-        int? finalFixedTimeMinutes;
-        String? finalPrayerName;
-        int? finalOffsetMinutes;
-
-        if (finalSchedule == 'fixed_time' ||
-            finalSchedule == ReminderScheduleType.fixedTime.value) {
-          finalHour = existing.hour ?? C.hour;
-          finalMinute = existing.minute ?? C.minute;
-          if (finalHour == null || finalMinute == null) {
-            if (existing.fixedTimeMinutes != null) {
-              finalHour = existing.fixedTimeMinutes! ~/ 60;
-              finalMinute = existing.fixedTimeMinutes! % 60;
-            } else if (C.fixedTimeMinutes != null) {
-              finalHour = C.fixedTimeMinutes! ~/ 60;
-              finalMinute = C.fixedTimeMinutes! % 60;
-            }
-          }
-          finalHour ??= 9;
-          finalMinute ??= 0;
-          finalFixedTimeMinutes = finalHour * 60 + finalMinute;
-        } else {
-          finalPrayerName =
-              existing.prayerName ?? existing.anchorPrayer ?? C.prayerName;
-          finalOffsetMinutes =
-              existing.offsetMinutes ??
-              existing.anchorOffset ??
-              C.offsetMinutes;
-          // Fallback if null
-          finalPrayerName ??= C.prayerName;
-          finalOffsetMinutes ??= C.offsetMinutes;
-        }
-
-        final finalDeliveryMode = existing.deliveryMode.isNotEmpty
-            ? existing.deliveryMode
-            : C.deliveryMode;
-
-        // Check if anything needs to be updated/repaired
-        final needsRepair =
-            existingByTarget != null ||
-            existing.id != C.id ||
-            existing.targetType != C.targetType ||
-            existing.targetId != C.targetId ||
-            existing.titleKey != C.titleKey ||
-            !existing.isCore ||
-            existing.canDisable ||
-            !existing.isEnabled ||
-            existing.deletedAt != null ||
-            existing.scheduleType != finalSchedule ||
-            existing.hour != finalHour ||
-            existing.minute != finalMinute ||
-            existing.fixedTimeMinutes != finalFixedTimeMinutes ||
-            (finalSchedule != 'fixed_time' &&
-                finalSchedule != ReminderScheduleType.fixedTime.value &&
-                (existing.prayerName != finalPrayerName ||
-                    existing.offsetMinutes != finalOffsetMinutes)) ||
-            existing.deliveryMode != finalDeliveryMode;
-
-        if (needsRepair) {
-          await database
-              .into(database.reminderRules)
-              .insertOnConflictUpdate(
-                ReminderRulesCompanion(
-                  id: drift.Value(C.id),
-                  remoteId: drift.Value(existing.remoteId),
-                  userId: drift.Value(existing.userId),
-                  targetType: drift.Value(C.targetType),
-                  targetId: drift.Value(C.targetId),
-                  title: drift.Value(C.title),
-                  titleKey: drift.Value(C.titleKey),
-                  descriptionKey: drift.Value(existing.descriptionKey),
-                  isCore: const drift.Value(true),
-                  canDisable: const drift.Value(false),
-                  isEnabled: const drift.Value(true),
-                  deletedAt: const drift.Value(null),
-                  scheduleType: drift.Value(finalSchedule),
-                  hour: drift.Value(finalHour),
-                  minute: drift.Value(finalMinute),
-                  fixedTimeMinutes: drift.Value(finalFixedTimeMinutes),
-                  repeatDays: drift.Value(existing.repeatDays),
-                  daysOfWeek: drift.Value(existing.daysOfWeek),
-                  prayerName: drift.Value(finalPrayerName),
-                  offsetMinutes: drift.Value(finalOffsetMinutes),
-                  anchorPrayer: drift.Value(finalPrayerName),
-                  anchorOffset: drift.Value(finalOffsetMinutes),
-                  deliveryMode: drift.Value(finalDeliveryMode),
-                  tone: drift.Value(existing.tone),
-                  snoozePolicy: drift.Value(existing.snoozePolicy),
-                  vibrationEnabled: drift.Value(existing.vibrationEnabled),
-                  soundKey: drift.Value(existing.soundKey),
-                  syncStatus: drift.Value(existing.syncStatus),
-                  note: drift.Value(existing.note),
-                  categoryId: drift.Value(existing.categoryId),
-                  createdAt: drift.Value(resolvedCreatedAt),
-                  updatedAt: drift.Value(now),
-                ),
-              );
-          changed = true;
-        }
-      }
-    });
-
-    return changed;
+    ]);
   }
 
   Future<AppLocalizations> loadL10n() async {
@@ -2145,69 +1936,6 @@ class _NotificationActionRequest {
     'payload': payload,
     'createdAt': createdAt.toIso8601String(),
   };
-}
-
-class _CoreDef {
-  final String id;
-  final String targetType;
-  final String targetId;
-  final String title;
-  final String titleKey;
-  final String scheduleType;
-  final String? prayerName;
-  final int? offsetMinutes;
-  final int? fixedTimeMinutes;
-  final int? hour;
-  final int? minute;
-  final String deliveryMode;
-
-  const _CoreDef({
-    required this.id,
-    required this.targetType,
-    required this.targetId,
-    required this.title,
-    required this.titleKey,
-    required this.scheduleType,
-    this.prayerName,
-    this.offsetMinutes,
-    this.fixedTimeMinutes,
-    this.hour,
-    this.minute,
-    required this.deliveryMode,
-  });
-}
-
-bool _isValidScheduleType(String? type) {
-  if (type == null || type.isEmpty) return false;
-  return ReminderScheduleType.values.any((t) => t.value == type) ||
-      type == 'fixed_time' ||
-      type == 'before_prayer' ||
-      type == 'after_prayer' ||
-      type == 'before_prayer_start' ||
-      type == 'after_prayer_start' ||
-      type == 'before_prayer_end' ||
-      type == 'before_jamaah' ||
-      type == 'after_jamaah';
-}
-
-Future<String> _safeMigratedTargetId(
-  AppDatabase database,
-  String targetType,
-  String targetId,
-) async {
-  final timestamp = DateTime.now().millisecondsSinceEpoch;
-  for (var i = 0; i < 100; i++) {
-    final candidate = '${targetId}_migrated_$timestamp${i == 0 ? '' : '_$i'}';
-    final existing =
-        await (database.select(database.reminderRules)..where(
-              (r) =>
-                  r.targetType.equals(targetType) &
-                  r.targetId.equals(candidate),
-            ))
-            .getSingleOrNull();
-    if (existing == null) return candidate;
-  }
-  return '${targetId}_migrated_${DateTime.now().microsecondsSinceEpoch}';
 }
 
 class ReminderStandardWakeScheduleException implements Exception {

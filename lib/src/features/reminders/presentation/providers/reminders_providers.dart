@@ -586,18 +586,15 @@ DateTime? calculateNextOccurrence({
 
 final reminderStartupProvider = FutureProvider<void>((ref) async {
   // 1. verify core reminders
-  final db = ref.read(appDatabaseProvider);
   final service = ref.read(reminderNotificationServiceProvider);
+  final reminderRepository = ref.read(reminderRepositoryProvider);
   await service.initialize();
   await service.processPendingNotificationResponses();
-  final didChange = await service.verifyCoreReminders(db);
+  final didChange = await service.verifyCoreReminders(reminderRepository);
   await _repairDuplicateReminderRulesOnStartup(ref);
 
   // 2. load active reminders
-  final rules = await ref
-      .read(reminderRepositoryProvider)
-      .watchEnabledRules()
-      .first;
+  final rules = await reminderRepository.watchEnabledRules().first;
   final needsBeepChannelMigration = await service.needsBeepChannelMigrationV5();
   final needsDefaultSoundMigration = await service
       .needsDefaultSoundChannelMigrationV6();
@@ -613,9 +610,7 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   List<ReminderRule> prayerRelativeRules = const [];
   PrayerWindowScheduleResult? prayerWindowResult;
   if (settings.hasLocation) {
-    prayerRelativeRules = await ref
-        .read(reminderRepositoryProvider)
-        .getPrayerRelativeRules();
+    prayerRelativeRules = await reminderRepository.getPrayerRelativeRules();
     if (prayerRelativeRules.isNotEmpty) {
       final scheduler = ref.read(prayerNotificationSchedulerProvider);
       try {

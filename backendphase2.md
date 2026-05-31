@@ -441,3 +441,14 @@ must read and write Drift through repositories.
 - **Rollback Coverage:** Added `test/features/kaza/kaza_sync_test.dart` covering tracker upsert enqueue, completion log plus tracker upserts, soft delete outbox operations, required identity/sync payload fields, and rollback when the second outbox enqueue fails.
 - **Architecture Guard:** Added a source scan test that rejects `kaza_trackers` and `kaza_logs` runtime mutations outside approved repository, migration, and demo-fixture boundaries.
 - **Verification status:** `flutter test test/features/kaza`, `flutter test test/features/prayer/kaza_repository_test.dart`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+
+### 16. Atomic Reminder Rule And Category Writes
+- **Repository Dependencies:** Wired `ReminderRepository` and `ReminderCategoryRepository` with `SyncOutboxWriter`, `SyncDeviceIdService`, and `SyncRepositoryTransaction`.
+- **Reminder Rule Upserts:** Refactored fixed-time and prayer-relative reminder saves so creates and updates stamp sync metadata, increment versions from the captured `baseVersion`, and enqueue `SyncTableNames.reminderRules` upserts through `ReminderSyncMapper`.
+- **Reminder Rule Deletes:** Refactored disable and duplicate-repair paths to soft-delete reminder rules, mark them pending, increment versions, set `sourceDeviceId`, and enqueue `reminder_rules` delete operations in the same Drift transaction.
+- **Reminder Category Writes:** Refactored category create, update, default bootstrap, and soft delete paths through `ReminderCategoryRepository` with mapped `SyncTableNames.reminderCategories` upsert/delete outbox operations.
+- **Closed Service Bypasses:** Removed smart reminder preset follow-up Drift writes by passing `deliveryMode`, `titleKey`, and `descriptionKey` into repository saves. Moved core reminder repair from `ReminderNotificationService` into `ReminderRepository.ensureCoreReminderRules`.
+- **Scheduling Boundary:** Kept Android/local notification scheduling outside repository transactions. Repository save failures prevent the follow-up scheduling callback, while scheduling failures do not roll back the persisted row/outbox mutation.
+- **Rollback Coverage:** Extended reminder repository tests to cover rule upsert/delete outbox operations, category upsert/delete outbox operations, rollback on forced outbox failure, and no scheduling callback after a failed repository transaction.
+- **Architecture Guard:** Added a source scan test that rejects `reminder_rules` and `reminder_categories` runtime mutations outside approved repository, migration, and core seed boundaries.
+- **Verification status:** `flutter test test/features/reminders`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.

@@ -2,13 +2,20 @@ import 'dart:async';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../tracker/data/tracker_repository.dart';
+import 'sync/reminder_sync_mapper.dart';
 
 part 'reminder_repository_queries.dart';
 part 'reminder_repository_save_fixed_time.dart';
@@ -16,12 +23,16 @@ part 'reminder_repository_save_prayer_relative.dart';
 part 'reminder_repository_disable.dart';
 part 'reminder_repository_tracker_flags.dart';
 part 'reminder_repository_target_key.dart';
+part 'reminder_repository_core_repair.dart';
 
 final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
+  final database = ref.watch(appDatabaseProvider);
   return ReminderRepository(
-    database: ref.watch(appDatabaseProvider),
+    database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     trackerRepository: ref.watch(trackerRepositoryProvider),
+    outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+    deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
   );
 });
 
@@ -30,13 +41,109 @@ class ReminderRepository {
     required AppDatabase database,
     required IdGenerator idGenerator,
     required TrackerRepository trackerRepository,
+    SyncOutboxWriter? outboxWriter,
+    SyncDeviceIdService? deviceIdService,
   }) : _database = database,
        _idGenerator = idGenerator,
-       _trackerRepository = trackerRepository;
+       _trackerRepository = trackerRepository,
+       _outboxWriter =
+           outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
+       _deviceIdService =
+           deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _syncTransaction = SyncRepositoryTransaction(database);
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
   final TrackerRepository _trackerRepository;
+  final SyncOutboxWriter _outboxWriter;
+  final SyncDeviceIdService _deviceIdService;
+  final SyncRepositoryTransaction _syncTransaction;
+  static const _syncMapper = ReminderSyncMapper();
+
+  Future<ReminderRule?> _getReminderRule(String id) {
+    return (_database.select(
+      _database.reminderRules,
+    )..where((rule) => rule.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueReminderRuleUpsert(
+    ReminderRule rule, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.reminderRules,
+      recordRemoteId: rule.remoteId,
+      payloadJson: _syncMapper.ruleToPayload(rule),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueReminderRuleDelete(
+    ReminderRule rule, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueDelete(
+      tableName: SyncTableNames.reminderRules,
+      recordRemoteId: rule.remoteId,
+      payloadJson: _syncMapper.ruleToPayload(rule),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _softDeleteDuplicateReminderRules({
+    required String keepRuleId,
+    required List<ReminderRule> duplicateRules,
+    required DateTime now,
+    required String deviceId,
+  }) async {
+    for (final duplicate in duplicateRules) {
+      if (duplicate.id == keepRuleId || duplicate.deletedAt != null) continue;
+
+      final deleted = duplicate.copyWith(
+        isEnabled: false,
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: duplicate.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database
+          .into(_database.reminderRules)
+          .insertOnConflictUpdate(deleted);
+      await _enqueueReminderRuleDelete(deleted, baseVersion: duplicate.version);
+    }
+  }
+}
+
+class ReminderCoreDefinition {
+  const ReminderCoreDefinition({
+    required this.id,
+    required this.targetType,
+    required this.targetId,
+    required this.title,
+    required this.titleKey,
+    required this.scheduleType,
+    this.prayerName,
+    this.offsetMinutes,
+    this.fixedTimeMinutes,
+    this.hour,
+    this.minute,
+    required this.deliveryMode,
+  });
+
+  final String id;
+  final String targetType;
+  final String targetId;
+  final String title;
+  final String titleKey;
+  final String scheduleType;
+  final String? prayerName;
+  final int? offsetMinutes;
+  final int? fixedTimeMinutes;
+  final int? hour;
+  final int? minute;
+  final String deliveryMode;
 }
 
 List<int> decodeReminderDaysOfWeek(String? value) {

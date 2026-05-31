@@ -514,25 +514,14 @@ class SmartReminderEngine {
         daysOfWeek: preset.weekdays ?? const [],
         note: resolvedNote,
         categoryId: worshipCategory.id,
+        deliveryMode: deliveryMode,
+        titleKey: preset.titleKey,
+        descriptionKey: preset.defaultNoteKey,
       );
 
-      // Explicitly update delivery mode, titleKey and descriptionKey in the database
-      final db = _ref.read(appDatabaseProvider);
-      await (db.update(
-        db.reminderRules,
-      )..where((r) => r.id.equals(rule.id))).write(
-        ReminderRulesCompanion(
-          deliveryMode: drift.Value(deliveryMode.value),
-          titleKey: drift.Value(preset.titleKey),
-          descriptionKey: drift.Value(preset.defaultNoteKey),
-        ),
-      );
-
-      final allRules = await repo.watchEnabledRules().first;
-      final savedRule = allRules.firstWhere((r) => r.targetId == presetId);
       await _ref
           .read(reminderNotificationServiceProvider)
-          .scheduleReminder(savedRule);
+          .scheduleReminder(rule);
     } else {
       final rule = await repo.savePrayerRelativeReminder(
         targetType: ReminderTargetType.custom,
@@ -544,27 +533,16 @@ class SmartReminderEngine {
         note: resolvedNote,
         categoryId: worshipCategory.id,
         deliveryMode: deliveryMode,
-      );
-
-      // Explicitly update titleKey and descriptionKey in the database
-      final db = _ref.read(appDatabaseProvider);
-      await (db.update(
-        db.reminderRules,
-      )..where((r) => r.id.equals(rule.id))).write(
-        ReminderRulesCompanion(
-          titleKey: drift.Value(preset.titleKey),
-          descriptionKey: drift.Value(preset.defaultNoteKey),
-        ),
+        titleKey: preset.titleKey,
+        descriptionKey: preset.defaultNoteKey,
       );
 
       try {
         final settings = await _ref.read(prayerTimeSettingsProvider.future);
         if (settings.hasLocation) {
-          final allRules = await repo.watchEnabledRules().first;
-          final savedRule = allRules.firstWhere((r) => r.targetId == presetId);
           await _ref
               .read(prayerNotificationSchedulerProvider)
-              .scheduleRuleForDays(savedRule, settings);
+              .scheduleRuleForDays(rule, settings);
         }
       } catch (_) {
         // Best effort

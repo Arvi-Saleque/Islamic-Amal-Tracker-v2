@@ -5,7 +5,8 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) async {
-    final now = DateTime.now();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final now = DateTime.now().toUtc();
     final key = ReminderTargetKey.local(
       targetType: targetType,
       targetId: targetId,
@@ -15,22 +16,30 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
       targetId: targetId,
     );
 
-    await _database.transaction(() async {
+    await _syncTransaction.runSyncWrite(() async {
       if (existingRules.isNotEmpty) {
         if (existingRules.any((rule) => rule.isCore || !rule.canDisable)) {
           return; // Block disabling core reminders
         }
-        await (_database.update(_database.reminderRules)..where(
-              (rule) =>
-                  rule.matchesReminderTargetKey(key) & rule.deletedAt.isNull(),
-            ))
-            .write(
-              ReminderRulesCompanion(
-                isEnabled: const Value(false),
-                syncStatus: const Value('pending'),
-                updatedAt: Value(now),
-              ),
-            );
+        for (final rule in existingRules.where(
+          (rule) =>
+              rule.deletedAt == null &&
+              rule.targetType == key.targetType &&
+              rule.targetId == key.targetId,
+        )) {
+          final deleted = rule.copyWith(
+            isEnabled: false,
+            syncStatus: SyncRecordStatuses.pending,
+            updatedAt: now,
+            deletedAt: Value(now),
+            version: rule.version + 1,
+            sourceDeviceId: Value(deviceId),
+          );
+          await _database
+              .into(_database.reminderRules)
+              .insertOnConflictUpdate(deleted);
+          await _enqueueReminderRuleDelete(deleted, baseVersion: rule.version);
+        }
       }
       await _setTrackerItemReminderFlag(
         _trackerRepository,
@@ -45,21 +54,27 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     final duplicateGroups = await getActiveDuplicateRuleGroups();
     if (duplicateGroups.isEmpty) return 0;
 
-    final now = DateTime.now();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final now = DateTime.now().toUtc();
     var fixedCount = 0;
 
-    await _database.transaction(() async {
+    await _syncTransaction.runSyncWrite(() async {
       for (final group in duplicateGroups) {
         for (final duplicate in group.duplicates) {
-          await (_database.update(
-            _database.reminderRules,
-          )..where((rule) => rule.id.equals(duplicate.id))).write(
-            ReminderRulesCompanion(
-              isEnabled: const Value(false),
-              syncStatus: const Value('pending'),
-              updatedAt: Value(now),
-              deletedAt: Value(now),
-            ),
+          final deleted = duplicate.copyWith(
+            isEnabled: false,
+            syncStatus: SyncRecordStatuses.pending,
+            updatedAt: now,
+            deletedAt: Value(now),
+            version: duplicate.version + 1,
+            sourceDeviceId: Value(deviceId),
+          );
+          await _database
+              .into(_database.reminderRules)
+              .insertOnConflictUpdate(deleted);
+          await _enqueueReminderRuleDelete(
+            deleted,
+            baseVersion: duplicate.version,
           );
           fixedCount++;
         }

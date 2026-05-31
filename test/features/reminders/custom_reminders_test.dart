@@ -6,6 +6,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_notification_service.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
@@ -30,13 +35,22 @@ void main() {
         AndroidFlutterLocalNotificationsPlugin();
     database = AppDatabase.forTesting(NativeDatabase.memory());
     final idGenerator = IdGenerator();
+    final outboxWriter = SyncOutboxWriter(SyncOutboxDao(database));
+    final deviceIdService = SyncDeviceIdService(
+      SyncMetadataDao(database),
+      localStore: MemorySyncDeviceIdLocalStore(),
+    );
     repository = ReminderRepository(
       database: database,
       idGenerator: idGenerator,
       trackerRepository: buildTestTrackerRepository(
         database: database,
         idGenerator: idGenerator,
+        outboxWriter: outboxWriter,
+        deviceIdService: deviceIdService,
       ),
+      outboxWriter: outboxWriter,
+      deviceIdService: deviceIdService,
     );
 
     nativeAlarmCalls.clear();
