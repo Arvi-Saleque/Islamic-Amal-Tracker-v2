@@ -21,6 +21,14 @@ class SyncOutboxDao {
     int? baseVersion,
     String? operationId,
   }) {
+    if (!SyncOperationTypes.allowed.contains(operationType)) {
+      throw ArgumentError.value(
+        operationType,
+        'operationType',
+        'Must be one of ${SyncOperationTypes.allowed.join(', ')}.',
+      );
+    }
+
     final resolvedOperationId = operationId ?? _idGenerator.newOperationId();
     return _database
         .into(_database.syncOutbox)
@@ -34,14 +42,16 @@ class SyncOutboxDao {
             payloadJson: payloadJson,
             baseVersion: Value(baseVersion),
             createdAt: Value(DateTime.now().toUtc()),
-            status: Value(SyncStatus.pending.value),
+            status: const Value(SyncOutboxStatuses.pending),
           ),
         );
   }
 
   Future<List<SyncOutboxData>> getPendingOperations({int limit = 50}) {
     final query = _database.select(_database.syncOutbox)
-      ..where((operation) => operation.status.equals(SyncStatus.pending.value))
+      ..where(
+        (operation) => operation.status.equals(SyncOutboxStatuses.pending),
+      )
       ..orderBy([(operation) => OrderingTerm.asc(operation.createdAt)])
       ..limit(limit);
 
@@ -49,15 +59,15 @@ class SyncOutboxDao {
   }
 
   Future<int> countPendingOperations() {
-    return _countByStatus(SyncStatus.pending.value);
+    return _countByStatus(SyncOutboxStatuses.pending);
   }
 
   Future<int> countFailedOperations() {
-    return _countByStatus(SyncStatus.failed.value);
+    return _countByStatus(SyncOutboxStatuses.failed);
   }
 
   Future<int> countConflictOperations() {
-    return _countByStatus(SyncStatus.conflict.value);
+    return _countByStatus(SyncOutboxStatuses.conflict);
   }
 
   Future<int> _countByStatus(String status) async {
@@ -69,4 +79,3 @@ class SyncOutboxDao {
     return row.read(countExpression) ?? 0;
   }
 }
-

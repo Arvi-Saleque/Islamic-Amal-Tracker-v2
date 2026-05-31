@@ -13,7 +13,7 @@ class SyncOutbox extends Table {
   IntColumn get attemptCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastAttemptAt => dateTime().nullable()();
   TextColumn get status =>
-      text().withDefault(Constant(SyncStatus.pending.value))();
+      text().withDefault(const Constant(SyncOutboxStatuses.pending))();
   TextColumn get errorMessage => text().nullable()();
 
   @override
@@ -34,4 +34,3 @@ class SyncMetadata extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
-

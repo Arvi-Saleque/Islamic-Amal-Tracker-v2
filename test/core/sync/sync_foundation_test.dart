@@ -1,9 +1,13 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/syncable_table_registry.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/local_sync_table_mapping.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
@@ -44,7 +48,8 @@ void main() {
   test(
     'stable device id is generated once and persisted in metadata',
     () async {
-      final service = SyncDeviceIdService(metadataDao);
+      final localStore = _MemoryDeviceIdLocalStore();
+      final service = SyncDeviceIdService(metadataDao, localStore: localStore);
 
       final first = await service.getOrCreateDeviceId();
       final second = await service.getOrCreateDeviceId();
@@ -52,8 +57,52 @@ void main() {
       expect(first, second);
       expect(_isUuid(first), isTrue);
       expect(await metadataDao.getValue(SyncMetadataKeys.deviceId), first);
+      expect(await localStore.readDeviceId(), first);
     },
   );
+
+  test('device id lookup mirrors metadata and local storage', () async {
+    final metadataDeviceId = _uuid();
+    final localOnlyDeviceId = '123e4567-e89b-42d3-a456-426614174111';
+    final metadataWinsDeviceId = '123e4567-e89b-42d3-a456-426614174222';
+    final staleLocalDeviceId = '123e4567-e89b-42d3-a456-426614174333';
+
+    final emptyLocalStore = _MemoryDeviceIdLocalStore();
+    await metadataDao.setValue(SyncMetadataKeys.deviceId, metadataDeviceId);
+    final metadataService = SyncDeviceIdService(
+      metadataDao,
+      localStore: emptyLocalStore,
+    );
+
+    expect(await metadataService.getExistingDeviceId(), metadataDeviceId);
+    expect(await emptyLocalStore.readDeviceId(), metadataDeviceId);
+
+    await metadataDao.removeValue(SyncMetadataKeys.deviceId);
+    final localStore = _MemoryDeviceIdLocalStore(localOnlyDeviceId);
+    final localService = SyncDeviceIdService(
+      metadataDao,
+      localStore: localStore,
+    );
+
+    expect(await localService.getOrCreateDeviceId(), localOnlyDeviceId);
+    expect(
+      await metadataDao.getValue(SyncMetadataKeys.deviceId),
+      localOnlyDeviceId,
+    );
+
+    await metadataDao.setValue(SyncMetadataKeys.deviceId, metadataWinsDeviceId);
+    final staleLocalStore = _MemoryDeviceIdLocalStore(staleLocalDeviceId);
+    final staleRepairService = SyncDeviceIdService(
+      metadataDao,
+      localStore: staleLocalStore,
+    );
+
+    expect(
+      await staleRepairService.getExistingDeviceId(),
+      metadataWinsDeviceId,
+    );
+    expect(await staleLocalStore.readDeviceId(), metadataWinsDeviceId);
+  });
 
   test('sync_outbox inserts operations with pending defaults', () async {
     final outboxDao = SyncOutboxDao(database);
@@ -69,13 +118,103 @@ void main() {
 
     expect(operation.operationId, isNotEmpty);
     expect(operation.operationType, SyncOperationTypes.upsert);
-    expect(operation.status, SyncStatus.pending.value);
+    expect(operation.status, SyncOutboxStatuses.pending);
     expect(operation.attemptCount, 0);
     expect(operation.createdAt, isNotNull);
     expect(jsonDecode(operation.payloadJson), {'title': 'Read Quran'});
     expect(await outboxDao.countPendingOperations(), 1);
     expect(await outboxDao.countFailedOperations(), 0);
     expect(await outboxDao.countConflictOperations(), 0);
+  });
+
+  test('sync_outbox helpers use operation statuses only', () async {
+    final outboxDao = SyncOutboxDao(database);
+    const misplacedRecordStatuses = {
+      'local_only',
+      'pending_create',
+      'pending_update',
+      'pending_delete',
+    };
+
+    expect(
+      SyncOutboxStatuses.allowed.intersection(misplacedRecordStatuses),
+      isEmpty,
+    );
+    expect(
+      () => outboxDao.insertOperation(
+        tableName: 'tracker_items',
+        recordRemoteId: _uuid(),
+        operationType: 'merge',
+        payloadJson: jsonEncode({'title': 'Invalid'}),
+      ),
+      throwsArgumentError,
+    );
+
+    await database
+        .into(database.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            recordTableName: 'tracker_items',
+            recordRemoteId: _uuid(),
+            operationType: SyncOperationTypes.upsert,
+            payloadJson: jsonEncode({'title': 'Legacy status'}),
+            status: const Value('pending_update'),
+          ),
+        );
+
+    expect(await outboxDao.getPendingOperations(), isEmpty);
+    expect(await outboxDao.countPendingOperations(), 0);
+  });
+
+  test('logical sync wire names map to existing local Drift storage', () {
+    final requiredWireNames = SyncableTableRegistry.requiredTables
+        .map((definition) => definition.wireName)
+        .toSet();
+    final localMappedWireNames = LocalSyncTableMappings.requiredMappings
+        .map((mapping) => mapping.wireName)
+        .toSet();
+
+    expect(localMappedWireNames, requiredWireNames);
+    expect(
+      LocalSyncTableMappings.byWireName('dhikr_items').localTableName,
+      'tracker_items',
+    );
+    expect(
+      LocalSyncTableMappings.byWireName('dhikr_items').localSectionValue,
+      TrackerSection.dhikr.value,
+    );
+    expect(
+      LocalSyncTableMappings.byWireName('reading_items').localTableName,
+      'tracker_items',
+    );
+    expect(
+      LocalSyncTableMappings.byWireName('reading_items').localSectionValue,
+      TrackerSection.reading.value,
+    );
+    expect(
+      LocalSyncTableMappings.byWireName('reflection_logs').localTableName,
+      'gunah_logs',
+    );
+    expect(
+      LocalSyncTableMappings.trackerItemMatchesWireName(
+        wireName: 'dhikr_items',
+        section: TrackerSection.dhikr.value,
+      ),
+      isTrue,
+    );
+    expect(
+      LocalSyncTableMappings.trackerItemMatchesWireName(
+        wireName: 'dhikr_items',
+        section: TrackerSection.reading.value,
+      ),
+      isFalse,
+    );
+    expect(
+      LocalSyncTableMappings.logicalWireNameForTrackerSection(
+        TrackerSection.reading.value,
+      ),
+      'reading_items',
+    );
   });
 
   test('representative syncable tables populate local sync defaults', () async {
@@ -254,6 +393,7 @@ void main() {
       expect(prayer.version, 1);
       expect(setting.version, 1);
       expect(deviceId, isNotNull);
+      expect(_isUuid(deviceId!), isTrue);
       expect(prayer.sourceDeviceId, deviceId);
       expect(setting.sourceDeviceId, deviceId);
     },
@@ -278,4 +418,18 @@ bool _isUuid(String value) {
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-'
     r'[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
   ).hasMatch(value);
+}
+
+class _MemoryDeviceIdLocalStore implements SyncDeviceIdLocalStore {
+  _MemoryDeviceIdLocalStore([this.value]);
+
+  String? value;
+
+  @override
+  Future<String?> readDeviceId() async => value;
+
+  @override
+  Future<void> writeDeviceId(String deviceId) async {
+    value = deviceId;
+  }
 }

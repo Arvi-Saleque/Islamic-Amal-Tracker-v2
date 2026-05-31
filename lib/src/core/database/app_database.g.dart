@@ -26969,7 +26969,7 @@ class $SyncOutboxTable extends SyncOutbox
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: Constant(SyncStatus.pending.value),
+    defaultValue: const Constant(SyncOutboxStatuses.pending),
   );
   static const VerificationMeta _errorMessageMeta = const VerificationMeta(
     'errorMessage',

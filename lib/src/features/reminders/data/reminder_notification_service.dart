@@ -225,7 +225,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
   static final ValueNotifier<String?> activeNativeAlarmIdNotifier =
       ValueNotifier<String?>(null);
 
-  static const String channelSoft = 'iam_soft_reminders_v4';
+  static const String channelSoft = 'iam_soft_reminders_v7';
   static const String channelGentle = 'iam_gentle_beep_v5';
   static const String channelGentleV6 = 'iam_gentle_default_v6';
   static const String channelPrayerAlerts = 'iam_prayer_alerts_v5';
@@ -301,9 +301,9 @@ class ReminderNotificationService with WidgetsBindingObserver {
           channelSoft,
           labels.softName,
           description: labels.softDescription,
-          importance: Importance.low,
+          importance: Importance.defaultImportance,
           playSound: false,
-          enableVibration: false,
+          enableVibration: true,
         ),
       );
 
@@ -793,13 +793,13 @@ class ReminderNotificationService with WidgetsBindingObserver {
     );
 
     final importance = deliveryMode == DeliveryMode.silentNotification.value
-        ? Importance.low
+        ? Importance.defaultImportance
         : (deliveryMode == DeliveryMode.strongAlarm.value
               ? Importance.max
               : Importance.high);
 
     final priority = deliveryMode == DeliveryMode.silentNotification.value
-        ? Priority.low
+        ? Priority.defaultPriority
         : (deliveryMode == DeliveryMode.strongAlarm.value
               ? Priority.max
               : Priority.high);
@@ -807,8 +807,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final playSound = deliveryMode != DeliveryMode.silentNotification.value;
     // Android 8+ applies vibration at channel level, so beep channels keep a
     // stable vibration policy instead of pretending this is reliable per rule.
-    final enableVibration =
-        deliveryMode != DeliveryMode.silentNotification.value;
+    final enableVibration = true;
     final sound = deliveryMode == DeliveryMode.silentNotification.value
         ? null
         : (deliveryMode == DeliveryMode.strongAlarm.value
@@ -843,9 +842,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
       sound: sound,
       enableVibration: enableVibration,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
-      vibrationPattern: deliveryMode == DeliveryMode.silentNotification.value
-          ? Int64List(0)
-          : null,
       actions: actions,
       category: isAlarm
           ? AndroidNotificationCategory.alarm

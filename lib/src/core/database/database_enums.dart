@@ -17,6 +17,28 @@ enum SyncStatus {
 class SyncOperationTypes {
   static const upsert = 'upsert';
   static const delete = 'delete';
+
+  static const allowed = {upsert, delete};
+}
+
+class SyncOutboxStatuses {
+  static const pending = 'pending';
+  static const syncing = 'syncing';
+  static const synced = 'synced';
+  static const failed = 'failed';
+  static const conflict = 'conflict';
+
+  static const allowed = {pending, syncing, synced, failed, conflict};
+}
+
+class SyncRecordStatuses {
+  static const pending = 'pending';
+  static const syncing = 'syncing';
+  static const synced = 'synced';
+  static const failed = 'failed';
+  static const conflict = 'conflict';
+
+  static const allowed = {pending, syncing, synced, failed, conflict};
 }
 
 class SyncMetadataKeys {
