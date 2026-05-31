@@ -419,3 +419,14 @@ must read and write Drift through repositories.
 - **Rollback Coverage:** Added `test/features/reading/reading_sync_test.dart` covering reading item create/update/reorder/delete outbox routing, reading progress/completion outbox upserts, stable reading log `remoteId`, and rollback when outbox enqueue fails.
 - **Architecture Guard:** Added a source scan test that rejects `reading_logs` mutations outside approved data, migration, demo-fixture, and local-only snapshot repair boundaries.
 - **Verification status:** `flutter test test/features/reading`, `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+
+### 14. Atomic Reflection Log Writes
+- **Repository-Owned Runtime Writes:** Refactored `setGunahReflection` so reflection/gunah log creates and updates mutate local `gunah_logs` only through `TrackerRepository`.
+- **Reflection Wire Table:** Reflection log outbox operations now use `ReflectionSyncMapper` with `SyncTableNames.reflectionLogs`, preserving the local `gunah_logs` storage and wire-table `reflection_logs` contract.
+- **Atomic Outbox Discipline:** Reflection create/update writes now run inside `SyncRepositoryTransaction`, update the local row, stamp sync metadata, and enqueue an outbox upsert in one Drift transaction.
+- **Soft Delete Surface:** Added `deleteGunahReflection` to soft-delete a reflection log, set `deletedAt`, mark `syncStatus = pending`, increment `version`, set `sourceDeviceId`, and enqueue a delete outbox operation with the previous row version as `baseVersion`.
+- **Version Discipline:** Reflection log updates capture the previous row version, increment `version`, set `updatedAt`, and set `sourceDeviceId`. New logs use a client-generated stable `remoteId`.
+- **Active Read Cleanup:** `watchGunahLogsForDate` now excludes rows where `deletedAt IS NOT NULL`.
+- **Privacy Guard:** Added reflection-focused tests that use redacted placeholder note text and scan source logging calls to prevent debug output of reflection note/payload content.
+- **Architecture Guard:** Added a source scan test that rejects `gunah_logs` runtime mutations outside approved repository, migration, demo-fixture, and local-only snapshot repair boundaries.
+- **Verification status:** `flutter test test/features/reflection`, `flutter test test/features/tracker`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.

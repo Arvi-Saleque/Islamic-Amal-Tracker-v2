@@ -20,6 +20,7 @@ import 'log_snapshot_helper.dart';
 import 'sync/daily_amal_sync_mapper.dart';
 import 'sync/dhikr_sync_mapper.dart';
 import 'sync/reading_sync_mapper.dart';
+import 'sync/reflection_sync_mapper.dart';
 import 'sync/tracker_sync_mapper.dart';
 import 'tracker_action_event_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -74,6 +75,7 @@ class TrackerRepository {
   static const _syncMapper = TrackerSyncMapper();
   static const _dailyAmalSyncMapper = DailyAmalSyncMapper();
   static const _readingSyncMapper = ReadingSyncMapper();
+  static const _reflectionSyncMapper = ReflectionSyncMapper();
 
   Future<TrackerCategory?> _getTrackerCategory(String categoryId) {
     return (_database.select(
@@ -162,6 +164,36 @@ class TrackerRepository {
       tableName: SyncTableNames.readingLogs,
       recordRemoteId: log.remoteId,
       payloadJson: _readingSyncMapper.toPayload(log),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<GunahLog?> _getGunahLog(String gunahLogId) {
+    return (_database.select(
+      _database.gunahLogs,
+    )..where((log) => log.id.equals(gunahLogId))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueReflectionLogUpsert(
+    GunahLog log, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.reflectionLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _reflectionSyncMapper.toPayload(log),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueReflectionLogDelete(
+    GunahLog log, {
+    required int baseVersion,
+  }) {
+    return _outboxWriter.enqueueDelete(
+      tableName: SyncTableNames.reflectionLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _reflectionSyncMapper.toPayload(log),
       baseVersion: baseVersion,
     );
   }
