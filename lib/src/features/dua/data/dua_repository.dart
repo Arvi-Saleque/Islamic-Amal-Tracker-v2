@@ -1,16 +1,26 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../../../core/database/app_database.dart';
-
+import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_device_id_service.dart';
+import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/sync/sync_outbox_dao.dart';
+import '../../../core/sync/sync_outbox_writer.dart';
+import '../../../core/sync/sync_repository_transaction.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import 'sync/dua_user_state_sync_mapper.dart';
 
 final duaRepositoryProvider = Provider<DuaRepository>((ref) {
+  final database = ref.watch(appDatabaseProvider);
   return DuaRepository(
-    database: ref.watch(appDatabaseProvider),
+    database: database,
     idGenerator: ref.watch(idGeneratorProvider),
+    outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
+    deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
   );
 });
 
@@ -18,11 +28,22 @@ class DuaRepository {
   DuaRepository({
     required AppDatabase database,
     required IdGenerator idGenerator,
+    SyncOutboxWriter? outboxWriter,
+    SyncDeviceIdService? deviceIdService,
   }) : _database = database,
-       _idGenerator = idGenerator;
+       _idGenerator = idGenerator,
+       _outboxWriter =
+           outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
+       _deviceIdService =
+           deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _syncTransaction = SyncRepositoryTransaction(database);
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
+  final SyncOutboxWriter _outboxWriter;
+  final SyncDeviceIdService _deviceIdService;
+  final SyncRepositoryTransaction _syncTransaction;
+  static const _syncMapper = DuaUserStateSyncMapper();
 
   Stream<List<DuaCategory>> watchCategories() {
     final query = _database.select(_database.duaCategories)
@@ -39,7 +60,10 @@ class DuaRepository {
   }
 
   Stream<List<DuaUserState>> watchUserStates() {
-    return _database.select(_database.duaUserStates).watch();
+    final query = _database.select(_database.duaUserStates)
+      ..where((state) => state.deletedAt.isNull());
+
+    return query.watch();
   }
 
   Future<void> setFavorite({
@@ -63,42 +87,102 @@ class DuaRepository {
     );
   }
 
+  Future<void> resetUserState({required String duaId}) async {
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+
+    await _syncTransaction.runSyncWrite(() async {
+      final existing = await _getUserState(duaId);
+      if (existing == null || existing.deletedAt != null) return;
+
+      final now = DateTime.now().toUtc();
+      final deleted = existing.copyWith(
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        deletedAt: Value(now),
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
+      await _database
+          .into(_database.duaUserStates)
+          .insertOnConflictUpdate(deleted);
+      await _enqueueDelete(deleted, baseVersion: existing.version);
+    });
+  }
+
   Future<void> _upsertUserState({
     required String duaId,
     Value<bool> isFavorite = const Value.absent(),
     Value<String?> personalNote = const Value.absent(),
   }) async {
-    final now = DateTime.now();
-    final existing = await (_database.select(
-      _database.duaUserStates,
-    )..where((state) => state.duaId.equals(duaId))).getSingleOrNull();
+    final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
-    if (existing == null) {
+    await _syncTransaction.runSyncWrite(() async {
+      final now = DateTime.now().toUtc();
+      final existing = await _getUserState(duaId);
+
+      if (existing == null) {
+        final id = _idGenerator.newId();
+        await _database
+            .into(_database.duaUserStates)
+            .insert(
+              DuaUserStatesCompanion.insert(
+                id: id,
+                duaId: duaId,
+                isFavorite: isFavorite.present
+                    ? isFavorite
+                    : const Value(false),
+                personalNote: personalNote,
+                syncStatus: const Value(SyncRecordStatuses.pending),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                version: const Value(1),
+                sourceDeviceId: Value(deviceId),
+              ),
+            );
+        final inserted = (await _getUserState(duaId))!;
+        await _enqueueUpsert(inserted, baseVersion: 0);
+        return;
+      }
+
+      final updated = existing.copyWith(
+        isFavorite: isFavorite.present ? isFavorite.value : existing.isFavorite,
+        personalNote: personalNote,
+        syncStatus: SyncRecordStatuses.pending,
+        updatedAt: now,
+        deletedAt: const Value(null),
+        version: existing.version + 1,
+        sourceDeviceId: Value(deviceId),
+      );
+
       await _database
           .into(_database.duaUserStates)
-          .insert(
-            DuaUserStatesCompanion.insert(
-              id: _idGenerator.newId(),
-              duaId: duaId,
-              isFavorite: isFavorite.present ? isFavorite : const Value(false),
-              personalNote: personalNote,
-              syncStatus: const Value('pending'),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-      return;
-    }
+          .insertOnConflictUpdate(updated);
+      await _enqueueUpsert(updated, baseVersion: existing.version);
+    });
+  }
 
-    await (_database.update(
+  Future<DuaUserState?> _getUserState(String duaId) {
+    return (_database.select(
       _database.duaUserStates,
-    )..where((state) => state.id.equals(existing.id))).write(
-      DuaUserStatesCompanion(
-        isFavorite: isFavorite,
-        personalNote: personalNote,
-        syncStatus: const Value('pending'),
-        updatedAt: Value(now),
-      ),
+    )..where((state) => state.duaId.equals(duaId))).getSingleOrNull();
+  }
+
+  Future<void> _enqueueUpsert(DuaUserState state, {required int baseVersion}) {
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.duaUserStates,
+      recordRemoteId: state.remoteId,
+      payloadJson: _syncMapper.toPayload(state),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueDelete(DuaUserState state, {required int baseVersion}) {
+    return _outboxWriter.enqueueDelete(
+      tableName: SyncTableNames.duaUserStates,
+      recordRemoteId: state.remoteId,
+      payloadJson: _syncMapper.toPayload(state),
+      baseVersion: baseVersion,
     );
   }
 }

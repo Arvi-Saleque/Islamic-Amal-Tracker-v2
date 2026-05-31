@@ -281,6 +281,40 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test('dua user state mutations stay behind approved data boundaries', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath) ||
+          _allowedDuaUserStateMutationPaths.contains(normalizedPath)) {
+        continue;
+      }
+
+      final content = file.readAsStringSync();
+      for (final pattern in _duaUserStateMutationPatterns) {
+        final match = pattern.firstMatch(content);
+        if (match == null) continue;
+
+        final lineNumber =
+            '\n'.allMatches(content.substring(0, match.start)).length + 1;
+        violations.add(
+          _ArchitectureViolation(
+            path: normalizedPath,
+            lineNumber: lineNumber,
+            pattern: pattern.pattern,
+            explanation:
+                'Runtime dua_user_states writes must go through DuaRepository so the local mutation and sync_outbox enqueue commit atomically.',
+            sourceLine: file.readAsLinesSync()[lineNumber - 1].trim(),
+          ),
+        );
+        break;
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
 }
 
 const _allowedPrayerLogMutationPaths = <String>{
@@ -425,6 +459,29 @@ final _reminderMutationPatterns = <RegExp>[
   RegExp(
     r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
     r'\s+reminder_(?:rules|categories)\b',
+    caseSensitive: false,
+  ),
+];
+
+const _allowedDuaUserStateMutationPaths = <String>{
+  'lib/src/core/database/app_database.dart',
+  'lib/src/features/dua/data/dua_repository.dart',
+};
+
+final _duaUserStateMutationPatterns = <RegExp>[
+  RegExp(r'\.into\s*\(\s*[^)]*\.duaUserStates\s*\)'),
+  RegExp(
+    r'(?:batch\.)?(?:update|delete|replace|insert|insertOnConflictUpdate)'
+    r'\s*\(\s*[^,)]*\.duaUserStates',
+  ),
+  RegExp(
+    r'\.duaUserStates\s*\.\s*'
+    r'(?:create|update|delete|replace|insert|insertOnConflictUpdate|write)'
+    r'\s*\(',
+  ),
+  RegExp(
+    r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)'
+    r'\s+dua_user_states\b',
     caseSensitive: false,
   ),
 ];

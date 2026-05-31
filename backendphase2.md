@@ -452,3 +452,13 @@ must read and write Drift through repositories.
 - **Rollback Coverage:** Extended reminder repository tests to cover rule upsert/delete outbox operations, category upsert/delete outbox operations, rollback on forced outbox failure, and no scheduling callback after a failed repository transaction.
 - **Architecture Guard:** Added a source scan test that rejects `reminder_rules` and `reminder_categories` runtime mutations outside approved repository, migration, and core seed boundaries.
 - **Verification status:** `flutter test test/features/reminders`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+
+### 17. Atomic Dua User State Writes
+- **Scope Confirmation:** `dua_user_states` exists and is registered as a syncable table. The current schema supports favorite state and personal notes; it does not currently have read/completed columns or repository methods.
+- **Repository Dependencies:** Wired `DuaRepository` with `SyncOutboxWriter`, `SyncDeviceIdService`, and `SyncRepositoryTransaction`.
+- **Dua State Upserts:** Refactored favorite/unfavorite and personal-note writes so they stamp sync metadata, increment versions from the captured `baseVersion`, clear any prior tombstone on reactivation, and enqueue `SyncTableNames.duaUserStates` upserts through `DuaUserStateSyncMapper`.
+- **Reset Semantics:** Added `resetUserState` as the explicit reset/delete surface. It soft-deletes the per-user state row and enqueues a `dua_user_states` delete operation in the same Drift transaction.
+- **Read Discipline:** Active dua user state streams now exclude soft-deleted rows. Global dua categories and entries remain local bundled content and are not synced as per-user data.
+- **Rollback Coverage:** Extended `test/features/dua/dua_repository_test.dart` to cover favorite/unfavorite upserts, personal-note upsert payloads, soft-delete reset outbox behavior, and rollback when outbox enqueue fails.
+- **Architecture Guard:** Added a source scan test that rejects `dua_user_states` runtime mutations outside `DuaRepository` and schema/migration code.
+- **Verification status:** `flutter test test/features/dua`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
