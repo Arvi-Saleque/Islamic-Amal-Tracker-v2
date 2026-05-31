@@ -17,6 +17,7 @@ import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'log_snapshot_helper.dart';
+import 'sync/daily_amal_sync_mapper.dart';
 import 'sync/tracker_sync_mapper.dart';
 import 'tracker_action_event_repository.dart';
 
@@ -67,6 +68,7 @@ class TrackerRepository {
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = TrackerSyncMapper();
+  static const _dailyAmalSyncMapper = DailyAmalSyncMapper();
 
   Future<TrackerCategory?> _getTrackerCategory(String categoryId) {
     return (_database.select(
@@ -100,6 +102,34 @@ class TrackerRepository {
       tableName: SyncTableNames.trackerItems,
       recordRemoteId: item.remoteId,
       payloadJson: _syncMapper.itemToPayload(item),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<DailyAmalLog?> _getDailyAmalLog({
+    required String trackerItemId,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.dailyAmalLogs)..where(
+          (log) =>
+              log.trackerItemId.equals(trackerItemId) &
+              log.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
+  }
+
+  Future<void> _enqueueDailyAmalLogUpsert(
+    DailyAmalLog log, {
+    required int baseVersion,
+  }) async {
+    final trackerItem = await _getTrackerItem(log.trackerItemId);
+    await _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.dailyAmalLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: _dailyAmalSyncMapper.toPayload(
+        log,
+        trackerItemRemoteId: trackerItem?.remoteId,
+      ),
       baseVersion: baseVersion,
     );
   }

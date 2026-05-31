@@ -387,3 +387,12 @@ must read and write Drift through repositories.
 - **Architecture Guard:** Added a source scan test that rejects `prayer_logs` mutations outside approved data boundaries. The repository is the runtime owner; the existing April 2026 demo seed remains an explicit non-runtime exception.
 - **Provider Integration Test Wiring:** Updated the home prayer summary provider test to inject the in-memory prayer repository factory now that prayer writes require outbox and device-id dependencies.
 - **Verification status:** `flutter test test/features/prayer`, `flutter test test/architecture`, `flutter test test/core/sync`, `flutter analyze`, and full `flutter test` passed. Full suite total: 286 tests.
+
+### 11. Atomic Daily Amal Log Writes
+- **Repository-Owned Runtime Writes:** Refactored `setDailyAmalCompletion` and `setDailyAmalProgress` so lazy creates, done/undone changes, and partial progress updates mutate `daily_amal_logs` through `TrackerRepository`.
+- **Atomic Outbox Discipline:** Each runtime write now reads the current row inside `SyncRepositoryTransaction`, writes pending sync metadata, increments updates from the previous row version, stamps `sourceDeviceId`, and enqueues `SyncOutboxWriter.enqueueUpsert` with `SyncTableNames.dailyAmalLogs`.
+- **Lazy Create Identity:** New daily-amal rows are re-read after insertion so the locally generated stable `remoteId` is present before `DailyAmalSyncMapper` creates the outbox payload.
+- **Payload Contract:** Daily-amal payloads now use `local_date` and include the tracker-item local identity plus resolved tracker-item remote reference.
+- **Completion Events:** Preserved existing smart completion-event behavior after the atomic row/outbox commit.
+- **Local-Only Repair Boundary:** Left `StatsSnapshotBackfillService` unchanged because it repairs derived snapshot/cache columns that are intentionally absent from the sync payload. The April 2026 demo seed remains an explicit non-runtime fixture boundary.
+- **Verification status:** `flutter test test/features/tracker test/features/sync/sync_mappers_test.dart`, `flutter test test/core/sync`, and `flutter analyze` passed.

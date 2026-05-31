@@ -5,7 +5,10 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
   const DailyAmalSyncMapper();
 
   @override
-  Map<String, dynamic> toPayload(DailyAmalLog row) {
+  Map<String, dynamic> toPayload(
+    DailyAmalLog row, {
+    String? trackerItemRemoteId,
+  }) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -15,8 +18,10 @@ class DailyAmalSyncMapper implements SyncPayloadMapper<DailyAmalLog> {
       'version': row.version,
       'source_device_id': row.sourceDeviceId,
 
-      'tracker_item_id': row.trackerItemId,
-      'log_date': row.logDate.toIso8601String(),
+      'tracker_item_id': trackerItemRemoteId ?? row.trackerItemId,
+      'tracker_item_local_id': row.trackerItemId,
+      'tracker_item_remote_id': trackerItemRemoteId,
+      'local_date': row.logDate.toIso8601String(),
       'completed_value': row.completedValue,
       'logged_at': row.loggedAt?.toIso8601String(),
       'completed_at': row.completedAt?.toIso8601String(),

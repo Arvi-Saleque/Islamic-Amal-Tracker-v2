@@ -33,6 +33,8 @@ void main() {
     await database.close();
   });
 
+  Future<void> clearOutbox() => database.delete(database.syncOutbox).go();
+
   test('creates custom categories and tracker items', () async {
     final categoryId = await repository.createCategory(
       section: TrackerSection.dailyAmal,
@@ -353,7 +355,7 @@ void main() {
     expect(activeItems.map((item) => item.id), isNot(contains(itemId)));
   });
 
-  test('marks daily amal completion for a date', () async {
+  test('marks daily amal completion and enqueues mapped upsert', () async {
     final category = (await repository.getCategories(
       TrackerSection.dailyAmal,
     )).first;
@@ -365,6 +367,7 @@ void main() {
       iconKey: 'checklist',
       colorToken: 'amal',
     );
+    await clearOutbox();
 
     await repository.setDailyAmalCompletion(
       trackerItemId: itemId,
@@ -373,10 +376,99 @@ void main() {
     );
 
     final logs = await database.select(database.dailyAmalLogs).get();
+    final item = (await database.select(database.trackerItems).get())
+        .singleWhere((item) => item.id == itemId);
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
 
     expect(logs, hasLength(1));
     expect(logs.single.isCompleted, isTrue);
     expect(logs.single.syncStatus, SyncRecordStatuses.pending);
+    expect(logs.single.version, 1);
+    expect(logs.single.sourceDeviceId, isNotNull);
+    expect(logs.single.remoteId, isNotEmpty);
+    expect(operation.recordTableName, SyncTableNames.dailyAmalLogs);
+    expect(operation.recordRemoteId, logs.single.remoteId);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.baseVersion, 0);
+    expect(payload['tracker_item_id'], item.remoteId);
+    expect(payload['tracker_item_local_id'], item.id);
+    expect(payload['tracker_item_remote_id'], item.remoteId);
+    expect(payload['local_date'], DateTime(2026, 5, 16).toIso8601String());
+    expect(payload['completed_value'], 1);
+    expect(payload['is_completed'], isTrue);
+    expect(payload['version'], 1);
+  });
+
+  test('marks daily amal undone and enqueues upsert', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Undo amal',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: true,
+    );
+    await clearOutbox();
+
+    await repository.setDailyAmalCompletion(
+      trackerItemId: itemId,
+      date: DateTime(2026, 5, 16),
+      isCompleted: false,
+    );
+
+    final log = (await database.select(database.dailyAmalLogs).get()).single;
+    final operation = (await outboxDao.getPendingOperations()).single;
+    final payload = jsonDecode(operation.payloadJson) as Map<String, dynamic>;
+
+    expect(log.isCompleted, isFalse);
+    expect(log.completedValue, 0);
+    expect(log.version, 2);
+    expect(operation.recordTableName, SyncTableNames.dailyAmalLogs);
+    expect(operation.operationType, SyncOperationTypes.upsert);
+    expect(operation.baseVersion, 1);
+    expect(payload['is_completed'], isFalse);
+    expect(payload['completed_value'], 0);
+    expect(payload['version'], 2);
+  });
+
+  test('rolls back daily amal creation when outbox enqueue throws', () async {
+    final category = (await repository.getCategories(
+      TrackerSection.dailyAmal,
+    )).first;
+    final itemId = await repository.createTrackerItem(
+      section: TrackerSection.dailyAmal,
+      categoryId: category.id,
+      title: 'Rollback amal',
+      trackerType: TrackerType.boolean,
+      iconKey: 'checklist',
+      colorToken: 'amal',
+    );
+    await clearOutbox();
+    final failingRepository = buildTestTrackerRepository(
+      database: database,
+      outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+    );
+
+    await expectLater(
+      failingRepository.setDailyAmalCompletion(
+        trackerItemId: itemId,
+        date: DateTime(2026, 5, 16),
+        isCompleted: true,
+      ),
+      throwsStateError,
+    );
+
+    expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
+    expect(await outboxDao.getPendingOperations(), isEmpty);
   });
 
   test('records amal completion once and preserves widget source', () async {

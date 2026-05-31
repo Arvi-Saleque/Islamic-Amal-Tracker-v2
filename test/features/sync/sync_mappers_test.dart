@@ -68,7 +68,10 @@ void main() {
       );
 
       const mapper = DailyAmalSyncMapper();
-      final payload = mapper.toPayload(log);
+      final payload = mapper.toPayload(
+        log,
+        trackerItemRemoteId: '123e4567-e89b-42d3-a456-426614174001',
+      );
 
       expect(payload['remote_id'], '123e4567-e89b-42d3-a456-426614174000');
       expect(payload['user_id'], 'user_1');
@@ -77,8 +80,16 @@ void main() {
       expect(payload['created_at'], now.toIso8601String());
       expect(payload['updated_at'], now.toIso8601String());
       expect(payload['deleted_at'], isNull);
-      expect(payload['tracker_item_id'], 'item_1');
-      expect(payload['log_date'], now.toIso8601String());
+      expect(
+        payload['tracker_item_id'],
+        '123e4567-e89b-42d3-a456-426614174001',
+      );
+      expect(payload['tracker_item_local_id'], 'item_1');
+      expect(
+        payload['tracker_item_remote_id'],
+        '123e4567-e89b-42d3-a456-426614174001',
+      );
+      expect(payload['local_date'], now.toIso8601String());
     });
 
     test('3. DhikrSyncMapper maps correctly', () {
