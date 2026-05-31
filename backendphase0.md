@@ -37,5 +37,9 @@ In this phase, we explicitly **froze the offline-first sync architecture decisio
    - `sync_contracts.dart`: Abstract sync mapper, remote applier, and UTC clock interfaces only.
 9. Added the Phase 0 syncable table registry at `lib/core/sync/domain/syncable_table_registry.dart`, separating required backend MVP tables from optional later tables and marking sensitive-content and post-restore rebuild requirements.
 10. Added registry tests covering required MVP table coverage, duplicate wire-name protection, sensitive table flags, and reminder post-restore rebuild flags.
+11. Added Phase 0 backend boundary contracts without Supabase wiring:
+   - `lib/core/sync/domain/sync_requests.dart`: Immutable push, pull, bootstrap restore request models plus sync operation envelopes.
+   - `lib/core/sync/domain/sync_responses.dart`: Immutable push, pull, bootstrap restore response models plus remote change, conflict, and rejection envelopes.
+   - `lib/core/sync/infrastructure/sync_backend_client.dart`: Abstract backend client interface for future push, pull, and bootstrap restore implementations.
 
 No existing runtime behavior, generated files, dependencies, or feature modules were modified.
