@@ -287,4 +287,24 @@ must read and write Drift through repositories.
   - Perfect transactional isolation and rollback capabilities within Drift transactions
 - **Verification status:** Both `flutter test` and `flutter analyze` verified perfectly green with zero warnings.
 
+### 3. Per-Feature Sync Mappers
+- **Feature Decoupling:** Added clean, decoupled, and feature-specific sync mappers to map Drift row models into snake_case backend payloads:
+  - `PrayerSyncMapper` under `lib/src/features/prayer/data/sync/prayer_sync_mapper.dart`
+  - `DailyAmalSyncMapper` under `lib/src/features/tracker/data/sync/daily_amal_sync_mapper.dart`
+  - `DhikrSyncMapper` under `lib/src/features/tracker/data/sync/dhikr_sync_mapper.dart`
+  - `ReadingSyncMapper` under `lib/src/features/tracker/data/sync/reading_sync_mapper.dart`
+  - `ReflectionSyncMapper` under `lib/src/features/tracker/data/sync/reflection_sync_mapper.dart`
+  - `KazaSyncMapper` under `lib/src/features/prayer/data/sync/kaza_sync_mapper.dart`
+  - `ReminderSyncMapper` under `lib/src/features/reminders/data/sync/reminder_sync_mapper.dart`
+  - `SettingsSyncMapper` under `lib/src/features/settings/data/sync/settings_sync_mapper.dart`
+  - `TrackerSyncMapper` under `lib/src/features/tracker/data/sync/tracker_sync_mapper.dart`
+  - `DuaUserStateSyncMapper` under `lib/src/features/dua/data/sync/dua_user_state_sync_mapper.dart`
+- **Standardized Formats:**
+  - Standardized datetime serializations as consistently formatted ISO-8601 strings.
+  - Enabled snake_case key mappings to accommodate future Supabase column conventions.
+  - Preserved enum string state designations (no localized text).
+- **Unit Test Coverage:** Created a robust test suite in `test/features/sync/sync_mappers_test.dart` checking format, key, date serialization, versioning, and preservation of standard fields for Prayer, DailyAmal, Dhikr, Reminder, and Settings mappers.
+- **Verification status:** All 265 tests passed perfectly with zero analyze issues.
+
+
 
