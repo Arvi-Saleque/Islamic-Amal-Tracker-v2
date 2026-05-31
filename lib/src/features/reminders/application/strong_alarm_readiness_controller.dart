@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/app_database.dart';
-import '../../../core/database/database_provider.dart';
+import '../../settings/data/settings_repository.dart';
 import '../data/reminder_notification_service.dart';
 
 enum StrongAlarmRequirementStatus { granted, missing, unknown }
@@ -85,21 +83,21 @@ class StrongAlarmReliabilityPreferencesController
   }
 
   Future<StrongAlarmReliabilityPreferences> _load() async {
-    final db = ref.read(appDatabaseProvider);
+    final settings = ref.read(settingsRepositoryProvider);
     final defaults = StrongAlarmReliabilityPreferences.defaults;
     return StrongAlarmReliabilityPreferences(
       showBatteryOptimizationGuidance: await _readBool(
-        db,
+        settings,
         _batteryGuidanceKey,
         defaults.showBatteryOptimizationGuidance,
       ),
       showAutoStartGuidance: await _readBool(
-        db,
+        settings,
         _autoStartGuidanceKey,
         defaults.showAutoStartGuidance,
       ),
       strictReliabilityWarnings: await _readBool(
-        db,
+        settings,
         _strictWarningsKey,
         defaults.strictReliabilityWarnings,
       ),
@@ -107,24 +105,18 @@ class StrongAlarmReliabilityPreferencesController
   }
 
   Future<void> _saveBool(String key, bool value) async {
-    final db = ref.read(appDatabaseProvider);
-    await db
-        .into(db.appSettings)
-        .insertOnConflictUpdate(
-          AppSettingsCompanion.insert(
-            key: key,
-            value: value ? 'true' : 'false',
-            updatedAt: Value(DateTime.now()),
-          ),
-        );
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSettingValue(key, value ? 'true' : 'false');
     state = await AsyncValue.guard(_load);
   }
 
-  Future<bool> _readBool(AppDatabase db, String key, bool fallback) async {
-    final row = await (db.select(
-      db.appSettings,
-    )..where((setting) => setting.key.equals(key))).getSingleOrNull();
-    final value = row?.value.toLowerCase();
+  Future<bool> _readBool(
+    SettingsRepository settings,
+    String key,
+    bool fallback,
+  ) async {
+    final value = (await settings.getSettingValue(key))?.toLowerCase();
     if (value == 'true') return true;
     if (value == 'false') return false;
     return fallback;

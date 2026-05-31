@@ -1,8 +1,38 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 void main() {
+  test('SyncTableNames contains all required syncable tables', () {
+    const requiredTables = {
+      'prayer_logs',
+      'tracker_categories',
+      'tracker_items',
+      'daily_amal_logs',
+      'dhikr_items',
+      'dhikr_logs',
+      'reading_items',
+      'reading_logs',
+      'reflection_logs',
+      'kaza_trackers',
+      'kaza_logs',
+      'reminder_categories',
+      'reminder_rules',
+      'dua_user_states',
+      'app_settings',
+    };
+
+    expect(SyncTableNames.all, containsAll(requiredTables));
+    for (final tableName in requiredTables) {
+      expect(
+        SyncTableNames.isAllowed(tableName),
+        isTrue,
+        reason: '$tableName must remain registered for sync.',
+      );
+    }
+  });
+
   test('app screens never read directly from backend', () {
     final violations = <_ArchitectureViolation>[];
 
@@ -77,6 +107,43 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test(
+    'UI controllers and application layers cannot write syncable tables',
+    () {
+      final violations = <_ArchitectureViolation>[];
+
+      for (final file in _dartFilesUnderLib()) {
+        final normalizedPath = _normalizePath(file.path);
+        if (_isGeneratedFile(normalizedPath) ||
+            !_isSyncWriteRestrictedFeatureLayer(normalizedPath)) {
+          continue;
+        }
+
+        final content = file.readAsStringSync();
+        final lines = file.readAsLinesSync();
+        for (final pattern in _forbiddenSyncableLayerWritePatterns) {
+          final match = pattern.regex.firstMatch(content);
+          if (match == null) continue;
+
+          final lineNumber =
+              '\n'.allMatches(content.substring(0, match.start)).length + 1;
+          violations.add(
+            _ArchitectureViolation(
+              path: normalizedPath,
+              lineNumber: lineNumber,
+              pattern: pattern.description,
+              explanation: pattern.explanation,
+              sourceLine: lines[lineNumber - 1].trim(),
+            ),
+          );
+          break;
+        }
+      }
+
+      expect(violations, isEmpty, reason: _failureMessage(violations));
+    },
+  );
 
   test('prayer log mutations stay behind approved data boundaries', () {
     final violations = <_ArchitectureViolation>[];
@@ -486,6 +553,69 @@ final _duaUserStateMutationPatterns = <RegExp>[
   ),
 ];
 
+final _forbiddenSyncableLayerWritePatterns = <_ForbiddenSyncLayerPattern>[
+  _ForbiddenSyncLayerPattern(
+    description: 'syncable Drift companion/table class',
+    regex: RegExp(
+      r'\b(?:'
+      r'PrayerLogs|TrackerCategories|TrackerItems|DailyAmalLogs|DhikrLogs|'
+      r'ReadingLogs|GunahLogs|KazaTrackers|KazaLogs|ReminderCategories|'
+      r'ReminderRules|DuaUserStates|AppSettings'
+      r')(?:Companion|\b)',
+    ),
+    explanation:
+        'UI, controller, notifier, and application layers must not depend on generated Drift write/table classes for syncable tables.',
+  ),
+  _ForbiddenSyncLayerPattern(
+    description: 'direct Drift insert into a syncable table',
+    regex: RegExp(
+      r'\.into\s*\(\s*[^)]*\.(?:'
+      r'prayerLogs|trackerCategories|trackerItems|dailyAmalLogs|dhikrLogs|'
+      r'readingLogs|gunahLogs|kazaTrackers|kazaLogs|reminderCategories|'
+      r'reminderRules|duaUserStates|appSettings'
+      r')\s*\)',
+    ),
+    explanation:
+        'Syncable writes must route through repositories so the row mutation and sync_outbox enqueue are atomic.',
+  ),
+  _ForbiddenSyncLayerPattern(
+    description: 'direct Drift update/delete/replace of a syncable table',
+    regex: RegExp(
+      r'\.(?:update|delete|replace)\s*\(\s*[^)]*\.(?:'
+      r'prayerLogs|trackerCategories|trackerItems|dailyAmalLogs|dhikrLogs|'
+      r'readingLogs|gunahLogs|kazaTrackers|kazaLogs|reminderCategories|'
+      r'reminderRules|duaUserStates|appSettings'
+      r')\s*\)',
+    ),
+    explanation:
+        'Syncable table mutations must stay in repository/data layers with matching outbox operations.',
+  ),
+  _ForbiddenSyncLayerPattern(
+    description: 'raw SQL mutation of a syncable table',
+    regex: RegExp(
+      r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO)\s+'
+      r'(?:prayer_logs|tracker_categories|tracker_items|daily_amal_logs|'
+      r'dhikr_logs|reading_logs|gunah_logs|kaza_trackers|kaza_logs|'
+      r'reminder_categories|reminder_rules|dua_user_states|app_settings)\b',
+      caseSensitive: false,
+    ),
+    explanation:
+        'Raw SQL writes to syncable tables bypass repository transaction and outbox discipline.',
+  ),
+  _ForbiddenSyncLayerPattern(
+    description: 'direct transaction or custom mutation API',
+    regex: RegExp(r'\.(?:transaction|customStatement|customUpdate)\s*\('),
+    explanation:
+        'Feature UI, controller, notifier, and application layers must not own database mutation transactions.',
+  ),
+  _ForbiddenSyncLayerPattern(
+    description: 'syncable DAO dependency',
+    regex: RegExp(r'''\b[A-Z][A-Za-z0-9_]*Dao\b|/dao[^/]*\.dart["']'''),
+    explanation:
+        'Syncable DAOs belong behind repositories, not UI/controller/application layers.',
+  ),
+];
+
 final _forbiddenBackendPatterns = <_ForbiddenBackendPattern>[
   _ForbiddenBackendPattern.literal('supabase_flutter'),
   _ForbiddenBackendPattern.literal('Supabase.instance'),
@@ -529,6 +659,27 @@ bool _isUiOrPresentationPath(String path) {
       path.contains('/screens/') ||
       path.contains('/pages/') ||
       path.contains('/widgets/');
+}
+
+bool _isSyncWriteRestrictedFeatureLayer(String path) {
+  if (!path.startsWith('lib/src/features/')) return false;
+  if (path.contains('/data/') || path.contains('/debug/')) return false;
+  if (path.contains('/presentation/') ||
+      path.contains('/application/') ||
+      path.contains('/screens/')) {
+    return true;
+  }
+
+  // Feature-level widget folders are UI layers. This intentionally does not
+  // match the `features/widgets` package, which is a platform widget service
+  // feature rather than a widget sublayer.
+  if (RegExp(r'^lib/src/features/[^/]+/widgets/').hasMatch(path)) {
+    return true;
+  }
+
+  final fileName = path.split('/').last;
+  return (fileName.contains('controller') || fileName.contains('notifier')) &&
+      !path.contains('/repository');
 }
 
 bool _isGeneratedFile(String path) {
@@ -649,6 +800,18 @@ final class _ForbiddenDirectDataPattern {
   final bool Function(String line) _matches;
 
   bool matches(String line) => _matches(line);
+}
+
+final class _ForbiddenSyncLayerPattern {
+  const _ForbiddenSyncLayerPattern({
+    required this.description,
+    required this.regex,
+    required this.explanation,
+  });
+
+  final String description;
+  final RegExp regex;
+  final String explanation;
 }
 
 final class _ArchitectureViolation {

@@ -462,3 +462,11 @@ must read and write Drift through repositories.
 - **Rollback Coverage:** Extended `test/features/dua/dua_repository_test.dart` to cover favorite/unfavorite upserts, personal-note upsert payloads, soft-delete reset outbox behavior, and rollback when outbox enqueue fails.
 - **Architecture Guard:** Added a source scan test that rejects `dua_user_states` runtime mutations outside `DuaRepository` and schema/migration code.
 - **Verification status:** `flutter test test/features/dua`, `flutter test test/core/sync`, `flutter test test/architecture`, and `flutter analyze` passed.
+
+### 18. Architecture Enforcement For Repository Write Discipline
+- **Sync Table Contract Guard:** Added an architecture test asserting `SyncTableNames` still contains every required Phase 2 syncable table: prayer, tracker, daily amal, dhikr, reading, reflection, kaza, reminder, dua user state, and app settings tables.
+- **Layer Write Guard:** Added a broad source scan that blocks presentation, application, screen/widget sublayers, and controller/notifier files outside data/repository boundaries from depending on generated syncable Drift write classes or directly mutating syncable tables.
+- **Forbidden Patterns Covered:** The new guard catches syncable table companions/classes, direct `into`, `update`, `delete`, `replace`, raw SQL mutation, direct mutation transactions, custom mutation APIs, and DAO dependencies in restricted layers.
+- **No Allowlist Added:** A current application-layer `app_settings` bypass in `StrongAlarmReliabilityPreferencesController` was routed through `SettingsRepository` instead of allowlisting the violation.
+- **Existing Guards Preserved:** Kept all table-specific mutation boundary tests in place and did not weaken their repository/migration/demo-fixture allowlists.
+- **Verification status:** `flutter test test/architecture` and `flutter analyze` passed.
