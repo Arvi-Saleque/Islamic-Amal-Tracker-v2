@@ -236,29 +236,26 @@ class _ReliabilitySetupContent extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        _SetupSection(
-          title: l10n.reminderBasicSetupTitle,
-          description: l10n.reminderBasicSetupDescription,
-          accent: tokens.primaryAccent,
-          initiallyExpanded: true,
-          children: [
-            _ReliabilityRow(
-              type: ReminderReliabilityIssueType.notifications,
-              ok: status.notificationsAllowed,
-              action: ReminderReliabilityAction.requestNotifications,
-            ),
-            _ReliabilityRow(
-              type: ReminderReliabilityIssueType.exactAlarm,
-              ok: status.exactAlarmAllowed,
-              action: ReminderReliabilityAction.openExactAlarmSettings,
-            ),
-            _ReliabilityRow(
-              type: ReminderReliabilityIssueType.fullScreen,
-              ok: status.fullScreenIntentLikelyAllowed,
-              action: ReminderReliabilityAction.openFullScreenIntentSettings,
-            ),
-          ],
-        ),
+        _ReliabilityGroupedSections(status: status),
+      ],
+    );
+  }
+}
+
+class _ReliabilityGroupedSections extends StatelessWidget {
+  const _ReliabilityGroupedSections({required this.status});
+
+  final ReminderReliabilityStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _BasicSetupCard(status: status),
         const SizedBox(height: AppSpacing.md),
         _SetupSection(
           title: l10n.reminderAdvancedTroubleshootingTitle,
@@ -344,19 +341,80 @@ class _ReliabilitySetupContent extends ConsumerWidget {
                 action: ReminderReliabilityAction.openAppNotificationSettings,
                 recommended: true,
               ),
+            const SizedBox(height: AppSpacing.sm),
+            _TestAlarmActions(),
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
-        _TestAlarmActions(),
       ],
     );
   }
+}
 
-  bool _hasBackgroundIssue(ReminderReliabilityStatus status) {
-    return status.issues.any(
-      (issue) => issue.type == ReminderReliabilityIssueType.background,
+class _BasicSetupCard extends StatelessWidget {
+  const _BasicSetupCard({required this.status});
+
+  final ReminderReliabilityStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.primaryAccent.withValues(alpha: 0.16)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.reminderBasicSetupTitle,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.reminderBasicSetupDescription,
+            style: TextStyle(
+              color: tokens.textSecondary,
+              fontSize: 12,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _ReliabilityRow(
+            type: ReminderReliabilityIssueType.notifications,
+            ok: status.notificationsAllowed,
+            action: ReminderReliabilityAction.requestNotifications,
+            compact: true,
+          ),
+          _ReliabilityRow(
+            type: ReminderReliabilityIssueType.exactAlarm,
+            ok: status.exactAlarmAllowed,
+            action: ReminderReliabilityAction.openExactAlarmSettings,
+            compact: true,
+          ),
+          _ReliabilityRow(
+            type: ReminderReliabilityIssueType.fullScreen,
+            ok: status.fullScreenIntentLikelyAllowed,
+            action: ReminderReliabilityAction.openFullScreenIntentSettings,
+            compact: true,
+          ),
+        ],
+      ),
     );
   }
+}
+
+bool _hasBackgroundIssue(ReminderReliabilityStatus status) {
+  return status.issues.any(
+    (issue) => issue.type == ReminderReliabilityIssueType.background,
+  );
 }
 
 class _SetupSection extends StatelessWidget {
@@ -365,14 +423,12 @@ class _SetupSection extends StatelessWidget {
     required this.description,
     required this.accent,
     required this.children,
-    this.initiallyExpanded = false,
   });
 
   final String title;
   final String description;
   final Color accent;
   final List<Widget> children;
-  final bool initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -386,7 +442,6 @@ class _SetupSection extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          initiallyExpanded: initiallyExpanded,
           tilePadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: AppSpacing.xs,
@@ -544,110 +599,8 @@ class _ReliabilitySheetContent extends ConsumerWidget {
           style: TextStyle(color: tokens.textSecondary, height: 1.35),
         ),
         const SizedBox(height: AppSpacing.lg),
-        ..._buildRows(context, status),
-        const SizedBox(height: AppSpacing.lg),
-        _TestAlarmActions(),
+        _ReliabilityGroupedSections(status: status),
       ],
-    );
-  }
-
-  List<Widget> _buildRows(
-    BuildContext context,
-    ReminderReliabilityStatus status,
-  ) {
-    return [
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.notifications,
-        ok: status.notificationsAllowed,
-        action: ReminderReliabilityAction.requestNotifications,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.exactAlarm,
-        ok: status.exactAlarmAllowed,
-        action: ReminderReliabilityAction.openExactAlarmSettings,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.fullScreen,
-        ok: status.fullScreenIntentLikelyAllowed,
-        action: ReminderReliabilityAction.openFullScreenIntentSettings,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.strongChannel,
-        ok: status.strongAlarmChannelEnabled,
-        action: ReminderReliabilityAction.openStrongAlarmChannelSettings,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.strongAlarmFallbackChannel,
-        ok: status.strongAlarmFallbackChannel.isHealthy,
-        action:
-            ReminderReliabilityAction.openStrongAlarmFallbackChannelSettings,
-        channelHealth: status.strongAlarmFallbackChannel,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.gentleChannel,
-        ok: status.gentleChannel.isHealthy,
-        action: ReminderReliabilityAction.openGentleChannelSettings,
-        channelHealth: status.gentleChannel,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.prayerChannel,
-        ok: status.prayerChannel.isHealthy,
-        action: ReminderReliabilityAction.openPrayerChannelSettings,
-        channelHealth: status.prayerChannel,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.azkarChannel,
-        ok: status.azkarChannel.isHealthy,
-        action: ReminderReliabilityAction.openAzkarChannelSettings,
-        channelHealth: status.azkarChannel,
-        optional: !status.hasEnabledAzkarReminders,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.jamaahChannel,
-        ok: status.jamaahChannel.isHealthy,
-        action: ReminderReliabilityAction.openJamaahChannelSettings,
-        channelHealth: status.jamaahChannel,
-        optional: !status.hasEnabledJamaahReminders,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.silentChannel,
-        ok: status.silentChannel.isSilentHealthy,
-        action: ReminderReliabilityAction.openSilentChannelSettings,
-        channelHealth: status.silentChannel,
-      ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.battery,
-        ok: status.batteryOptimizationIgnored,
-        action: ReminderReliabilityAction.requestIgnoreBatteryOptimizations,
-        recommended: true,
-      ),
-      if (status.doNotDisturbMayBlock != null)
-        _ReliabilityRow(
-          type: ReminderReliabilityIssueType.doNotDisturb,
-          ok: status.doNotDisturbMayBlock != true,
-          action: ReminderReliabilityAction.openAppNotificationSettings,
-          recommended: true,
-        ),
-      _ReliabilityRow(
-        type: ReminderReliabilityIssueType.nativeBridge,
-        ok: status.nativeAlarmBridgeAvailable,
-        action: ReminderReliabilityAction.none,
-      ),
-      if (_hasBackgroundIssue(status))
-        _ReliabilityRow(
-          type: ReminderReliabilityIssueType.background,
-          ok: false,
-          action: status.canOpenManufacturerSettings
-              ? ReminderReliabilityAction.openManufacturerSettings
-              : ReminderReliabilityAction.openBatteryOptimizationSettings,
-          recommended: true,
-        ),
-    ];
-  }
-
-  bool _hasBackgroundIssue(ReminderReliabilityStatus status) {
-    return status.issues.any(
-      (issue) => issue.type == ReminderReliabilityIssueType.background,
     );
   }
 }
@@ -660,6 +613,7 @@ class _ReliabilityRow extends ConsumerWidget {
     this.recommended = false,
     this.channelHealth,
     this.optional = false,
+    this.compact = false,
   });
 
   final ReminderReliabilityIssueType type;
@@ -668,6 +622,7 @@ class _ReliabilityRow extends ConsumerWidget {
   final bool recommended;
   final ReminderChannelHealth? channelHealth;
   final bool optional;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -678,9 +633,9 @@ class _ReliabilityRow extends ConsumerWidget {
         : (recommended || optional ? tokens.infoColor : tokens.warningColor);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: EdgeInsets.only(bottom: compact ? AppSpacing.xs : AppSpacing.sm),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
         decoration: BoxDecoration(
           color: tokens.cardBackgroundSoft,
           borderRadius: BorderRadius.circular(tokens.cardRadius),
@@ -692,9 +647,9 @@ class _ReliabilityRow extends ConsumerWidget {
             Icon(
               ok ? Icons.check_circle_rounded : Icons.info_outline_rounded,
               color: accent,
-              size: 20,
+              size: compact ? 18 : 20,
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: compact ? AppSpacing.sm : AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -706,20 +661,22 @@ class _ReliabilityRow extends ConsumerWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _messageForIssue(
-                      l10n,
-                      type,
-                      channelHealth,
-                      optional: optional,
+                  if (!compact) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      _messageForIssue(
+                        l10n,
+                        type,
+                        channelHealth,
+                        optional: optional,
+                      ),
+                      style: TextStyle(
+                        color: tokens.textSecondary,
+                        fontSize: 12,
+                        height: 1.35,
+                      ),
                     ),
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontSize: 12,
-                      height: 1.35,
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -841,7 +798,7 @@ class _TestAlarmActions extends ConsumerWidget {
           label: Text(l10n.reminderReliabilityTestAlarm),
           style: FilledButton.styleFrom(
             backgroundColor: tokens.dangerColor,
-            foregroundColor: Colors.white,
+            foregroundColor: Theme.of(context).colorScheme.onError,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

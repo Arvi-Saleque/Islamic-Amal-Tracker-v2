@@ -45,9 +45,10 @@ final coreRemindersVerificationProvider = FutureProvider.autoDispose<void>((
 
 const _dismissActionId = 'dismiss';
 const _snoozeActionId = 'snooze';
-const _androidNotificationIcon = '@mipmap/ic_launcher';
+const _androidNotificationIcon = 'ic_stat_notification';
 const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
 const int fixedStrongAlarmScheduleWindowOccurrences = 7;
+const int fixedStandardWakeScheduleWindowOccurrences = 7;
 const _beepChannelMigrationV5SettingKey =
     'reminder_beep_channel_migration_v5_done';
 const _defaultSoundChannelMigrationV6SettingKey =
@@ -721,6 +722,16 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
+  Future<void> cancelStandardWakesForRule({required String ruleId}) async {
+    try {
+      await _nativeAlarmChannel.invokeMethod('cancelStandardWakesForRule', {
+        'ruleId': ruleId,
+      });
+    } catch (e) {
+      debugPrint('Error canceling standard wakes for rule $ruleId: $e');
+    }
+  }
+
   Future<void> openExactAlarmSettings() async {
     try {
       await _nativeAlarmChannel.invokeMethod<bool>('openExactAlarmSettings');
@@ -1065,11 +1076,24 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     if (days.isEmpty) {
       await _scheduleDaily(rule, hour, minute);
-      return;
+    } else {
+      for (final weekday in days) {
+        await _scheduleWeekly(rule, weekday, hour, minute);
+      }
     }
 
-    for (final weekday in days) {
-      await _scheduleWeekly(rule, weekday, hour, minute);
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final resolved = await resolveTitleAndBody(rule);
+      final wakeSuccess = await _scheduleFixedStandardWakeWindow(
+        rule: rule,
+        title: resolved.$1,
+        body: resolved.$2,
+      );
+      _logStandardWakeWarning(
+        wakeSuccess: wakeSuccess,
+        ruleId: rule.id,
+        notificationId: _notificationIdFor(rule.id),
+      );
     }
   }
 
@@ -1084,6 +1108,17 @@ class ReminderNotificationService with WidgetsBindingObserver {
       });
     }
     final baseId = _notificationIdFor(rule.id);
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      await cancelStandardWakesForRule(ruleId: rule.id);
+      for (final date in _nextFixedReminderOccurrences(
+        rule,
+        maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
+      )) {
+        await cancelStandardWake(
+          notificationId: _fixedStandardWakeNotificationId(rule, date),
+        );
+      }
+    }
     await _plugin.cancel(id: baseId);
     await cancelStandardWake(notificationId: baseId);
     await _plugin.cancel(id: baseId + 999); // Cancel snooze
@@ -1396,6 +1431,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
   List<DateTime> debugNextFixedReminderOccurrences(ReminderRule rule) {
     return _nextFixedReminderOccurrences(rule);
+  }
+
+  int debugFixedStandardWakeNotificationId(ReminderRule rule, DateTime date) {
+    return _fixedStandardWakeNotificationId(rule, date);
   }
 
   String debugFixedStrongAlarmNativeRuleId(ReminderRule rule, DateTime date) {
@@ -1783,22 +1822,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
       matchDateTimeComponents: DateTimeComponents.time,
       payload: payload,
     );
-
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-      final wakeSuccess = await scheduleStandardWakeForRule(
-        rule: rule,
-        notificationId: notifId,
-        triggerAt: scheduledDate,
-        title: titleText,
-        body: bodyText,
-        payload: payload,
-      );
-      _logStandardWakeWarning(
-        wakeSuccess: wakeSuccess,
-        ruleId: rule.id,
-        notificationId: notifId,
-      );
-    }
   }
 
   Future<void> _scheduleWeekly(
@@ -1845,22 +1868,36 @@ class ReminderNotificationService with WidgetsBindingObserver {
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       payload: payload,
     );
+  }
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+  Future<bool> _scheduleFixedStandardWakeWindow({
+    required ReminderRule rule,
+    required String title,
+    required String body,
+  }) async {
+    final occurrences = _nextFixedReminderOccurrences(
+      rule,
+      maxOccurrences: fixedStandardWakeScheduleWindowOccurrences,
+    );
+    var allSuccess = true;
+    for (final occurrence in occurrences) {
+      final notificationId = _fixedStandardWakeNotificationId(rule, occurrence);
+      final payload = payloadFor(
+        rule,
+        triggerAt: occurrence,
+        notificationId: notificationId,
+      );
       final wakeSuccess = await scheduleStandardWakeForRule(
         rule: rule,
-        notificationId: notifId,
-        triggerAt: scheduledDate,
-        title: titleText,
-        body: bodyText,
+        notificationId: notificationId,
+        triggerAt: occurrence,
+        title: title,
+        body: body,
         payload: payload,
       );
-      _logStandardWakeWarning(
-        wakeSuccess: wakeSuccess,
-        ruleId: rule.id,
-        notificationId: notifId,
-      );
+      if (!wakeSuccess) allSuccess = false;
     }
+    return allSuccess;
   }
 
   void _logStandardWakeWarning({
@@ -2082,6 +2119,12 @@ int _notificationIdFor(String id) {
     return (value * 31 + unit) & 0x3fffffff;
   });
   return hash == 0 ? 1 : hash;
+}
+
+int _fixedStandardWakeNotificationId(ReminderRule rule, DateTime triggerAt) {
+  return _notificationIdFor(
+    'standard_wake:${rule.id}:${triggerAt.millisecondsSinceEpoch}',
+  );
 }
 
 SmartItemType _smartItemTypeFor(String targetType) {

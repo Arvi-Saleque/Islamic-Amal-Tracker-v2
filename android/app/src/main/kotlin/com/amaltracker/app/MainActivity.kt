@@ -112,6 +112,15 @@ class MainActivity : FlutterActivity() {
                         result.error("INVALID_ARGUMENTS", "notificationId is invalid", null)
                     }
                 }
+                "cancelStandardWakesForRule" -> {
+                    val ruleId = call.argument<String>("ruleId") ?: ""
+                    if (ruleId.isNotEmpty()) {
+                        val success = NativeAlarmScheduler.cancelStandardWakesForRule(this, ruleId)
+                        result.success(success)
+                    } else {
+                        result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
+                    }
+                }
                 "cancelStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     if (ruleId.isNotEmpty()) {

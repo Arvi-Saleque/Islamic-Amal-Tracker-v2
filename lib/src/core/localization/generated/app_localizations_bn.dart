@@ -4450,6 +4450,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderNoEarlierToday => 'আজ এখনো আগের কোনো রিমাইন্ডার নেই।';
 
   @override
+  String get reminderNoNextReminderToday => 'আজ কোনো আসন্ন রিমাইন্ডার নেই।';
+
+  @override
   String get reminderPrayerLocationWarning =>
       'নামাজ-সম্পর্কিত রিমাইন্ডারের সঠিক সময় দেখাতে আগে নামাজের লোকেশন সেটিংস দিন।';
 
@@ -4470,6 +4473,16 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String reminderTimeTriggeredAgo(String time) {
     return '$time আগে ট্রিগার হয়েছে';
+  }
+
+  @override
+  String reminderTimeWithRemaining(String time, String remaining) {
+    return '$time · $remaining';
+  }
+
+  @override
+  String reminderRuleWithDelivery(String summary, String delivery) {
+    return '$summary · $delivery';
   }
 
   @override
@@ -4558,6 +4571,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get remindersQuickCreateTitle => 'দ্রুত তৈরি';
+
+  @override
+  String get reminderQuickActionPrayer => 'নামাজ';
+
+  @override
+  String get reminderQuickActionDaily => 'দৈনিক';
+
+  @override
+  String get reminderQuickActionWeekly => 'সাপ্তাহিক';
+
+  @override
+  String get reminderQuickActionCustom => 'কাস্টম';
+
+  @override
+  String get reminderQuickActionStrongAlarm => 'তীব্র অ্যালার্ম';
 
   @override
   String get remindersPrayerReminderTitle => 'নামাজের রিমাইন্ডার';

@@ -20,6 +20,12 @@ object NativeAlarmScheduler {
     private const val LAST_STANDARD_WAKE_PENDING_INTENT_ACTION = "lastStandardWakePendingIntentAction"
     private const val STANDARD_WAKE_ACTION = "com.amaltracker.app.STANDARD_WAKE"
     private const val STANDARD_WAKE_REQUEST_CODE_PREFIX = "standard_wake_request_code_"
+    private const val STANDARD_WAKE_NOTIFICATION_RULE_PREFIX = "standard_wake_rule_for_notification_"
+    private const val ACTIVE_STANDARD_WAKE_RULE_IDS = "active_standard_wake_rule_ids"
+    private const val STANDARD_WAKE_IDS_PREFIX = "standard_wake_ids_"
+    private const val STANDARD_WAKE_TRIGGER_PREFIX = "standard_wake_trigger_"
+    private const val STANDARD_WAKE_OCCURRENCE_PREFIX = "standard_wake_occurrence_"
+    private const val STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX = "standard_wake_scheduled_trigger_"
 
     fun scheduleStrongAlarm(
         context: Context,
@@ -270,8 +276,32 @@ object NativeAlarmScheduler {
             "lastStandardWakeWasLocked" to prefs.getNullableBoolean("lastStandardWakeWasLocked"),
             "lastStandardFallbackPostedAt" to prefs.getNullableLong("lastStandardFallbackPostedAt"),
             "lastStandardFallbackNotificationId" to prefs.getNullableInt("lastStandardFallbackNotificationId"),
-            "lastStandardFallbackError" to prefs.getString("lastStandardFallbackError", null)
+            "lastStandardFallbackError" to prefs.getString("lastStandardFallbackError", null),
+            "scheduledStandardWakeOccurrences" to getStandardWakeOccurrenceDiagnostics(context)
         )
+    }
+
+    private fun getStandardWakeOccurrenceDiagnostics(context: Context): List<Map<String, Any?>> {
+        val prefs = getPrefs(context)
+        val activeRuleIds = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, HashSet<String>()) ?: HashSet<String>()
+        return activeRuleIds.sorted().flatMap { ruleId ->
+            val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
+                ?: HashSet<String>()
+            notificationIds.mapNotNull { rawId ->
+                val notificationId = rawId.toIntOrNull() ?: return@mapNotNull null
+                val requestCode = prefs.getNullableInt("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId")
+                    ?: notificationId
+                mapOf(
+                    "ruleId" to ruleId,
+                    "notificationId" to notificationId,
+                    "requestCode" to requestCode,
+                    "triggerAtMillis" to prefs.getNullableLong("$STANDARD_WAKE_TRIGGER_PREFIX$notificationId"),
+                    "occurrenceId" to (prefs.getString("$STANDARD_WAKE_OCCURRENCE_PREFIX$notificationId", null) ?: ""),
+                    "scheduledTriggerMillis" to prefs.getNullableLong("$STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX$notificationId"),
+                    "pendingIntentExists" to standardWakePendingIntentExists(context, requestCode)
+                )
+            }
+        }
     }
 
     private fun pendingIntentExists(context: Context, ruleId: String): Boolean {
@@ -427,7 +457,15 @@ object NativeAlarmScheduler {
             false
         }
         if (success) {
-            saveStandardWakeScheduled(context, notificationId, requestCode)
+            saveStandardWakeScheduled(
+                context,
+                ruleId,
+                notificationId,
+                requestCode,
+                triggerAtMillis,
+                occurrenceId,
+                scheduledTriggerMillis
+            )
         }
         return success
     }
@@ -480,12 +518,31 @@ object NativeAlarmScheduler {
 
     private fun saveStandardWakeScheduled(
         context: Context,
+        ruleId: String,
         notificationId: Int,
-        requestCode: Int
+        requestCode: Int,
+        triggerAtMillis: Long,
+        occurrenceId: String,
+        scheduledTriggerMillis: Long
     ) {
-        getPrefs(context).edit().apply {
+        val prefs = getPrefs(context)
+        val activeRuleIds = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, HashSet<String>()) ?: HashSet<String>()
+        val updatedRuleIds = HashSet(activeRuleIds)
+        updatedRuleIds.add(ruleId)
+        val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
+            ?: HashSet<String>()
+        val updatedNotificationIds = HashSet(notificationIds)
+        updatedNotificationIds.add(notificationId.toString())
+
+        prefs.edit().apply {
             putLong(LAST_STANDARD_WAKE_SCHEDULED_AT, System.currentTimeMillis())
             putInt("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId", requestCode)
+            putString("$STANDARD_WAKE_NOTIFICATION_RULE_PREFIX$notificationId", ruleId)
+            putLong("$STANDARD_WAKE_TRIGGER_PREFIX$notificationId", triggerAtMillis)
+            putString("$STANDARD_WAKE_OCCURRENCE_PREFIX$notificationId", occurrenceId)
+            putLong("$STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX$notificationId", scheduledTriggerMillis)
+            putStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, updatedRuleIds)
+            putStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", updatedNotificationIds)
             remove(LAST_STANDARD_WAKE_SCHEDULE_ERROR)
             apply()
         }
@@ -522,12 +579,66 @@ object NativeAlarmScheduler {
                     null
                 )
             }
-            prefs.edit().remove("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId").apply()
+            removeStandardWakeMetadata(prefs, notificationId)
             return true
         } catch (e: Exception) {
             Log.e("NativeAlarmScheduler", "Error canceling standard wake for id $notificationId: ${e.message}")
             return false
         }
+    }
+
+    fun cancelStandardWakesForRule(context: Context, ruleId: String): Boolean {
+        Log.d("NativeAlarmScheduler", "Canceling standard wakes for rule $ruleId")
+        if (ruleId.isEmpty()) return false
+        val prefs = getPrefs(context)
+        val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
+            ?: HashSet<String>()
+        var success = true
+        for (rawId in notificationIds.toList()) {
+            val notificationId = rawId.toIntOrNull() ?: continue
+            success = cancelStandardWake(context, notificationId) && success
+        }
+        removeStandardWakeRuleSet(prefs, ruleId)
+        return success
+    }
+
+    private fun removeStandardWakeMetadata(prefs: SharedPreferences, notificationId: Int) {
+        val ruleId = prefs.getString("$STANDARD_WAKE_NOTIFICATION_RULE_PREFIX$notificationId", null)
+        val editor = prefs.edit()
+            .remove("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId")
+            .remove("$STANDARD_WAKE_NOTIFICATION_RULE_PREFIX$notificationId")
+            .remove("$STANDARD_WAKE_TRIGGER_PREFIX$notificationId")
+            .remove("$STANDARD_WAKE_OCCURRENCE_PREFIX$notificationId")
+            .remove("$STANDARD_WAKE_SCHEDULED_TRIGGER_PREFIX$notificationId")
+
+        if (!ruleId.isNullOrEmpty()) {
+            val notificationIds = prefs.getStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", HashSet<String>())
+                ?: HashSet<String>()
+            val updatedNotificationIds = HashSet(notificationIds)
+            updatedNotificationIds.remove(notificationId.toString())
+            if (updatedNotificationIds.isEmpty()) {
+                val activeRuleIds = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, HashSet<String>())
+                    ?: HashSet<String>()
+                val updatedRuleIds = HashSet(activeRuleIds)
+                updatedRuleIds.remove(ruleId)
+                editor.remove("$STANDARD_WAKE_IDS_PREFIX$ruleId")
+                editor.putStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, updatedRuleIds)
+            } else {
+                editor.putStringSet("$STANDARD_WAKE_IDS_PREFIX$ruleId", updatedNotificationIds)
+            }
+        }
+        editor.apply()
+    }
+
+    private fun removeStandardWakeRuleSet(prefs: SharedPreferences, ruleId: String) {
+        val activeRuleIds = prefs.getStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, HashSet<String>())
+            ?: HashSet<String>()
+        val updatedRuleIds = HashSet(activeRuleIds)
+        updatedRuleIds.remove(ruleId)
+        prefs.edit()
+            .remove("$STANDARD_WAKE_IDS_PREFIX$ruleId")
+            .putStringSet(ACTIVE_STANDARD_WAKE_RULE_IDS, updatedRuleIds)
+            .apply()
     }
 
     private fun cancelStandardWakePendingIntent(
@@ -549,6 +660,19 @@ object NativeAlarmScheduler {
             alarmManager.cancel(pendingIntent)
             pendingIntent.cancel()
         }
+    }
+
+    private fun standardWakePendingIntentExists(context: Context, requestCode: Int): Boolean {
+        val intent = Intent(context, StandardReminderReceiver::class.java).apply {
+            action = STANDARD_WAKE_ACTION
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        return pendingIntent != null
     }
 }
 

@@ -3015,7 +3015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerLinked => 'Prayer Linked';
 
   @override
-  String get nextReminder => 'Next reminder';
+  String get nextReminder => 'Next Reminder';
 
   @override
   String get noNextReminder => 'No upcoming reminder';
@@ -4479,6 +4479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNoEarlierToday => 'No earlier reminders today.';
 
   @override
+  String get reminderNoNextReminderToday => 'No upcoming reminders today.';
+
+  @override
   String get reminderPrayerLocationWarning =>
       'Prayer-relative reminders need prayer location settings before exact times can be shown.';
 
@@ -4499,6 +4502,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reminderTimeTriggeredAgo(String time) {
     return 'triggered $time ago';
+  }
+
+  @override
+  String reminderTimeWithRemaining(String time, String remaining) {
+    return '$time · $remaining';
+  }
+
+  @override
+  String reminderRuleWithDelivery(String summary, String delivery) {
+    return '$summary · $delivery';
   }
 
   @override
@@ -4587,6 +4600,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersQuickCreateTitle => 'Quick Create';
+
+  @override
+  String get reminderQuickActionPrayer => 'Prayer';
+
+  @override
+  String get reminderQuickActionDaily => 'Daily';
+
+  @override
+  String get reminderQuickActionWeekly => 'Weekly';
+
+  @override
+  String get reminderQuickActionCustom => 'Custom';
+
+  @override
+  String get reminderQuickActionStrongAlarm => 'Strong Alarm';
 
   @override
   String get remindersPrayerReminderTitle => 'Prayer Reminder';

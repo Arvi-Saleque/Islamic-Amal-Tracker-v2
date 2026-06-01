@@ -76,6 +76,9 @@ void main() {
           if (call.method == 'cancelStandardWake') {
             return true;
           }
+          if (call.method == 'cancelStandardWakesForRule') {
+            return true;
+          }
           if (call.method == 'getNativeAlarmDiagnostics') {
             return mockNativeAlarms;
           }
@@ -162,13 +165,35 @@ void main() {
         final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
         expect(isVerified, isTrue);
 
-        final wakeCall = nativeAlarmCalls.firstWhere(
-          (call) => call.method == 'scheduleStandardWake',
+        final wakeCalls = nativeAlarmCalls
+            .where((call) => call.method == 'scheduleStandardWake')
+            .toList(growable: false);
+        expect(
+          wakeCalls,
+          hasLength(fixedStandardWakeScheduleWindowOccurrences),
         );
+        final notificationIds = wakeCalls
+            .map((call) => call.arguments['notificationId'] as int)
+            .toSet();
+        final occurrenceIds = wakeCalls
+            .map((call) => call.arguments['occurrenceId'] as String)
+            .toSet();
+        final triggerMillis = wakeCalls
+            .map((call) => call.arguments['scheduledTriggerMillis'] as int)
+            .toSet();
+        final requestCodes = wakeCalls
+            .map((call) => call.arguments['nativeWakeRequestCode'] as int)
+            .toSet();
+        expect(notificationIds, hasLength(wakeCalls.length));
+        expect(occurrenceIds, hasLength(wakeCalls.length));
+        expect(triggerMillis, hasLength(wakeCalls.length));
+        expect(requestCodes, hasLength(wakeCalls.length));
+
+        final wakeCall = wakeCalls.first;
         expect(wakeCall.arguments['ruleId'], rule.id);
         expect(
           wakeCall.arguments['notificationId'],
-          service.getNotificationIdFor(rule.id) + 1,
+          isNot(service.getNotificationIdFor(rule.id) + 1),
         );
         expect(wakeCall.arguments['title'], 'Test Silent');
         expect(
@@ -236,9 +261,31 @@ void main() {
         );
 
         expect(channelId, ReminderNotificationService.channelGentleV6);
-        final wakeCall = nativeAlarmCalls.firstWhere(
-          (call) => call.method == 'scheduleStandardWake',
+        final wakeCalls = nativeAlarmCalls
+            .where((call) => call.method == 'scheduleStandardWake')
+            .toList(growable: false);
+        expect(
+          wakeCalls,
+          hasLength(fixedStandardWakeScheduleWindowOccurrences),
         );
+        final notificationIds = wakeCalls
+            .map((call) => call.arguments['notificationId'] as int)
+            .toSet();
+        final occurrenceIds = wakeCalls
+            .map((call) => call.arguments['occurrenceId'] as String)
+            .toSet();
+        final triggerMillis = wakeCalls
+            .map((call) => call.arguments['scheduledTriggerMillis'] as int)
+            .toSet();
+        final requestCodes = wakeCalls
+            .map((call) => call.arguments['nativeWakeRequestCode'] as int)
+            .toSet();
+        expect(notificationIds, hasLength(wakeCalls.length));
+        expect(occurrenceIds, hasLength(wakeCalls.length));
+        expect(triggerMillis, hasLength(wakeCalls.length));
+        expect(requestCodes, hasLength(wakeCalls.length));
+
+        final wakeCall = wakeCalls.first;
         expect(wakeCall.arguments['title'], 'Test Gentle');
         expect(
           wakeCall.arguments['deliveryMode'],

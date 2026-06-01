@@ -5331,7 +5331,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextReminder.
   ///
   /// In en, this message translates to:
-  /// **'Next reminder'**
+  /// **'Next Reminder'**
   String get nextReminder;
 
   /// No description provided for @noNextReminder.
@@ -7956,6 +7956,12 @@ abstract class AppLocalizations {
   /// **'No earlier reminders today.'**
   String get reminderNoEarlierToday;
 
+  /// No description provided for @reminderNoNextReminderToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming reminders today.'**
+  String get reminderNoNextReminderToday;
+
   /// No description provided for @reminderPrayerLocationWarning.
   ///
   /// In en, this message translates to:
@@ -7991,6 +7997,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'triggered {time} ago'**
   String reminderTimeTriggeredAgo(String time);
+
+  /// No description provided for @reminderTimeWithRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {remaining}'**
+  String reminderTimeWithRemaining(String time, String remaining);
+
+  /// No description provided for @reminderRuleWithDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'{summary} · {delivery}'**
+  String reminderRuleWithDelivery(String summary, String delivery);
 
   /// No description provided for @reminderTimeMinutes.
   ///
@@ -8135,6 +8153,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick Create'**
   String get remindersQuickCreateTitle;
+
+  /// No description provided for @reminderQuickActionPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer'**
+  String get reminderQuickActionPrayer;
+
+  /// No description provided for @reminderQuickActionDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get reminderQuickActionDaily;
+
+  /// No description provided for @reminderQuickActionWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get reminderQuickActionWeekly;
+
+  /// No description provided for @reminderQuickActionCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get reminderQuickActionCustom;
+
+  /// No description provided for @reminderQuickActionStrongAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong Alarm'**
+  String get reminderQuickActionStrongAlarm;
 
   /// No description provided for @remindersPrayerReminderTitle.
   ///

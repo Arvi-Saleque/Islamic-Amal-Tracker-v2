@@ -154,6 +154,12 @@ class ReminderDiagnosticsService {
                       occurrence,
                     )
                   : null,
+              expectedStandardWakeNotificationId: isStrong
+                  ? null
+                  : _notificationService.debugFixedStandardWakeNotificationId(
+                      rule,
+                      occurrence,
+                    ),
               expectedLocalId: null,
             ),
           );
@@ -173,6 +179,7 @@ class ReminderDiagnosticsService {
                 scheduledAt: occurrence.scheduledAt,
                 dateStr: occurrence.dateStr,
                 expectedNativeId: isStrong ? occurrence.nativeRuleId : null,
+                expectedStandardWakeNotificationId: null,
                 expectedLocalId: isStrong
                     ? null
                     : occurrence.localNotificationId,
@@ -435,6 +442,7 @@ class StandardWakeDiagnostic {
     this.lastStandardFallbackPostedAt,
     this.lastStandardFallbackNotificationId,
     this.lastStandardFallbackError,
+    this.scheduledOccurrences = const <StandardWakeOccurrenceDiagnostic>[],
   });
 
   final int? lastStandardWakeScheduledAt;
@@ -455,6 +463,7 @@ class StandardWakeDiagnostic {
   final int? lastStandardFallbackPostedAt;
   final int? lastStandardFallbackNotificationId;
   final String? lastStandardFallbackError;
+  final List<StandardWakeOccurrenceDiagnostic> scheduledOccurrences;
 
   bool get hasData =>
       lastStandardWakeScheduledAt != null ||
@@ -537,6 +546,12 @@ class StandardWakeDiagnostic {
       lastStandardFallbackError: _nullableStringValue(
         map['lastStandardFallbackError'],
       ),
+      scheduledOccurrences:
+          (map['scheduledStandardWakeOccurrences'] as List<dynamic>?)
+              ?.whereType<Map<dynamic, dynamic>>()
+              .map(StandardWakeOccurrenceDiagnostic.fromMap)
+              .toList(growable: false) ??
+          const <StandardWakeOccurrenceDiagnostic>[],
     );
   }
 
@@ -566,6 +581,56 @@ class StandardWakeDiagnostic {
     'lastStandardFallbackPostedAtIso': fallbackPostedAt?.toIso8601String(),
     'lastStandardFallbackNotificationId': lastStandardFallbackNotificationId,
     'lastStandardFallbackError': lastStandardFallbackError,
+    'scheduledOccurrences': scheduledOccurrences
+        .map((occurrence) => occurrence.toJson())
+        .toList(),
+  };
+}
+
+class StandardWakeOccurrenceDiagnostic {
+  const StandardWakeOccurrenceDiagnostic({
+    required this.ruleId,
+    required this.notificationId,
+    required this.requestCode,
+    required this.triggerAtMillis,
+    required this.occurrenceId,
+    required this.scheduledTriggerMillis,
+    required this.pendingIntentExists,
+  });
+
+  final String ruleId;
+  final int notificationId;
+  final int requestCode;
+  final int triggerAtMillis;
+  final String occurrenceId;
+  final int scheduledTriggerMillis;
+  final bool pendingIntentExists;
+
+  DateTime? get triggerAt => _dateTimeValue(triggerAtMillis);
+  DateTime? get scheduledTriggerAt => _dateTimeValue(scheduledTriggerMillis);
+
+  factory StandardWakeOccurrenceDiagnostic.fromMap(Map<dynamic, dynamic> map) {
+    return StandardWakeOccurrenceDiagnostic(
+      ruleId: _nullableStringValue(map['ruleId']) ?? '',
+      notificationId: _intValue(map['notificationId']),
+      requestCode: _intValue(map['requestCode']),
+      triggerAtMillis: _intValue(map['triggerAtMillis']),
+      occurrenceId: _nullableStringValue(map['occurrenceId']) ?? '',
+      scheduledTriggerMillis: _intValue(map['scheduledTriggerMillis']),
+      pendingIntentExists: map['pendingIntentExists'] == true,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'ruleId': ruleId,
+    'notificationId': notificationId,
+    'requestCode': requestCode,
+    'triggerAtMillis': triggerAtMillis,
+    'triggerAtIso': triggerAt?.toIso8601String(),
+    'occurrenceId': occurrenceId,
+    'scheduledTriggerMillis': scheduledTriggerMillis,
+    'scheduledTriggerAtIso': scheduledTriggerAt?.toIso8601String(),
+    'pendingIntentExists': pendingIntentExists,
   };
 }
 
@@ -606,18 +671,21 @@ class ReminderOccurrenceDiagnostic {
     required this.scheduledAt,
     required this.dateStr,
     required this.expectedNativeId,
+    required this.expectedStandardWakeNotificationId,
     required this.expectedLocalId,
   });
 
   final DateTime scheduledAt;
   final String dateStr;
   final String? expectedNativeId;
+  final int? expectedStandardWakeNotificationId;
   final int? expectedLocalId;
 
   Map<String, Object?> toJson() => {
     'scheduledAt': scheduledAt.toIso8601String(),
     'dateStr': dateStr,
     'expectedNativeId': expectedNativeId,
+    'expectedStandardWakeNotificationId': expectedStandardWakeNotificationId,
     'expectedLocalId': expectedLocalId,
   };
 }

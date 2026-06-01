@@ -1625,7 +1625,7 @@
   "activeReminders": "Active",
   "scheduledToday": "Today",
   "prayerLinked": "Prayer Linked",
-  "nextReminder": "Next reminder",
+  "nextReminder": "Next Reminder",
   "noNextReminder": "No upcoming reminder",
   "createFirstReminder": "Create first reminder",
   "allFilter": "All",
@@ -2213,6 +2213,7 @@
   "reminderCompatibleSourceNote": "Using the existing upcoming reminder source until daily completion tracking is ready.",
   "reminderNoUpcomingToday": "No upcoming reminders left today.",
   "reminderNoEarlierToday": "No earlier reminders today.",
+  "reminderNoNextReminderToday": "No upcoming reminders today.",
   "reminderPrayerLocationWarning": "Prayer-relative reminders need prayer location settings before exact times can be shown.",
   "reminderRuleDaily": "Daily",
   "reminderRuleWeekly": "Weekly",
@@ -2229,6 +2230,28 @@
   "@reminderTimeTriggeredAgo": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeWithRemaining": "{time} · {remaining}",
+  "@reminderTimeWithRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRuleWithDelivery": "{summary} · {delivery}",
+  "@reminderRuleWithDelivery": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "delivery": {
         "type": "String"
       }
     }
@@ -2298,6 +2321,11 @@
   "remindersHeaderTitle": "Reminders",
   "remindersHeaderSubtitle": "Set gentle notifications or strong alarms for prayer, amal, dhikr, and daily routines.",
   "remindersQuickCreateTitle": "Quick Create",
+  "reminderQuickActionPrayer": "Prayer",
+  "reminderQuickActionDaily": "Daily",
+  "reminderQuickActionWeekly": "Weekly",
+  "reminderQuickActionCustom": "Custom",
+  "reminderQuickActionStrongAlarm": "Strong Alarm",
   "remindersPrayerReminderTitle": "Prayer Reminder",
   "remindersPrayerReminderSubtitle": "Follow prayer times automatically.",
   "remindersDailyReminderTitle": "Daily Reminder",

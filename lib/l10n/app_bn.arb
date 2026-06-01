@@ -2133,6 +2133,7 @@
   "reminderCompatibleSourceNote": "দৈনিক সম্পন্ন ট্র্যাকিং প্রস্তুত না হওয়া পর্যন্ত বিদ্যমান আসন্ন রিমাইন্ডার সোর্স ব্যবহার করা হচ্ছে।",
   "reminderNoUpcomingToday": "আজ আর কোনো আসন্ন রিমাইন্ডার নেই।",
   "reminderNoEarlierToday": "আজ এখনো আগের কোনো রিমাইন্ডার নেই।",
+  "reminderNoNextReminderToday": "আজ কোনো আসন্ন রিমাইন্ডার নেই।",
   "reminderPrayerLocationWarning": "নামাজ-সম্পর্কিত রিমাইন্ডারের সঠিক সময় দেখাতে আগে নামাজের লোকেশন সেটিংস দিন।",
   "reminderRuleDaily": "দৈনিক",
   "reminderRuleWeekly": "সাপ্তাহিক",
@@ -2149,6 +2150,28 @@
   "@reminderTimeTriggeredAgo": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeWithRemaining": "{time} · {remaining}",
+  "@reminderTimeWithRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRuleWithDelivery": "{summary} · {delivery}",
+  "@reminderRuleWithDelivery": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "delivery": {
         "type": "String"
       }
     }
@@ -2218,6 +2241,11 @@
   "remindersHeaderTitle": "রিমাইন্ডার",
   "remindersHeaderSubtitle": "নামাজ, আমল, জিকির এবং দৈনন্দিন রুটিনের জন্য মৃদু নোটিফিকেশন বা তীব্র অ্যালার্ম সেট করুন।",
   "remindersQuickCreateTitle": "দ্রুত তৈরি",
+  "reminderQuickActionPrayer": "নামাজ",
+  "reminderQuickActionDaily": "দৈনিক",
+  "reminderQuickActionWeekly": "সাপ্তাহিক",
+  "reminderQuickActionCustom": "কাস্টম",
+  "reminderQuickActionStrongAlarm": "তীব্র অ্যালার্ম",
   "remindersPrayerReminderTitle": "নামাজের রিমাইন্ডার",
   "remindersPrayerReminderSubtitle": "নামাজের সময় অনুযায়ী স্বয়ংক্রিয় রিমাইন্ডার।",
   "remindersDailyReminderTitle": "দৈনিক রিমাইন্ডার",
