@@ -45,6 +45,8 @@ Confirmed:
 - no service_role key committed
 - no secrets committed
 - client app must never ship service_role key
+- Android signing keys (e.g., `*.jks`, `*.keystore`, `key.properties`) and machine configuration files (`local.properties`) are securely untracked and fully ignored via root `.gitignore`. They must never be committed to Git.
+- Only the non-sensitive `SUPABASE_URL` and `SUPABASE_ANON_KEY` are allowed to be configured inside the client application in future integration phases.
 
 ## 8. Architecture Notes
 Confirmed:

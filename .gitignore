@@ -21,6 +21,8 @@ Desktop.ini
 *.p12
 *.jks
 *.keystore
+android/app/*.jks
+android/app/*.keystore
 google-services.json
 GoogleService-Info.plist
 
