@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_en.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/today_reminder_occurrences.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/widgets/reminder_schedule_helpers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
 void main() {
@@ -124,6 +126,29 @@ void main() {
     );
 
     expect(result.done.single.status, TodayReminderStatus.dismissed);
+  });
+
+  test('formats localized-style remaining time values', () {
+    final l10n = AppLocalizationsEn();
+
+    expect(
+      formatReminderRelativeTime(l10n, const Duration(minutes: 5)),
+      'in 5m',
+    );
+    expect(
+      formatReminderRelativeTime(l10n, const Duration(minutes: 80)),
+      'in 1h 20m',
+    );
+    expect(formatReminderRelativeTime(l10n, const Duration(hours: 2)), 'in 2h');
+    expect(formatReminderRelativeTime(l10n, Duration.zero), 'now');
+    expect(
+      formatReminderRelativeTime(
+        l10n,
+        const Duration(minutes: -10),
+        past: true,
+      ),
+      'triggered 10m ago',
+    );
   });
 }
 

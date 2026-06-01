@@ -12,10 +12,13 @@ import '../../../prayer/data/notifications/prayer_notification_scheduler.dart';
 import '../../../../core/database/app_database.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/database/database_provider.dart';
+import '../../../../shared/providers/minute_ticker_provider.dart';
 import '../../data/reminder_notification_service.dart';
 import '../../data/reminder_repository.dart';
 import '../../data/reminder_category_repository.dart';
 import '../../data/reminder_presets.dart';
+import '../../data/smart_reminder_event_repository.dart';
+import '../../data/today_reminder_occurrences.dart';
 import '../../../prayer/data/jamaah_settings_repository.dart';
 import '../../data/smart_reminder_engine.dart';
 import '../../../tracker/data/tracker_repository.dart';
@@ -410,11 +413,60 @@ final upcomingRemindersProvider = FutureProvider<List<ReminderOccurrence>>((
   return occurrences;
 });
 
+final todayReminderOccurrencesProvider =
+    FutureProvider<TodayReminderOccurrencesResult>((ref) async {
+      final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
+      final now = ref.watch(minuteTickerProvider);
+      final today = DateTime(now.year, now.month, now.day);
+      final tomorrow = today.add(const Duration(days: 1));
+      final settings = await ref.watch(prayerTimeSettingsProvider.future);
+      final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
+      final eventRepo = ref.read(smartReminderEventRepositoryProvider);
+
+      DailyPrayerTimes? todayTimes;
+      DailyPrayerTimes? tomorrowTimes;
+      if (settings.hasLocation) {
+        todayTimes = await cacheRepo.getCachedPrayerTime(
+          date: today,
+          settings: settings,
+        );
+        tomorrowTimes = await cacheRepo.getCachedPrayerTime(
+          date: tomorrow,
+          settings: settings,
+        );
+      }
+
+      final hasJamaahRules = rules.any((rule) {
+        final type = rule.scheduleType;
+        return type == ReminderScheduleType.beforeJamaah.value ||
+            type == ReminderScheduleType.afterJamaah.value ||
+            type == 'before_jamaah' ||
+            type == 'after_jamaah';
+      });
+      final jamaah = hasJamaahRules
+          ? await ref.watch(jamaahSettingsProvider.future)
+          : null;
+      final events = await eventRepo.getEventsForDateRange(
+        startDate: today,
+        endDate: today,
+      );
+
+      return resolveTodayReminderOccurrences(
+        rules: rules,
+        events: events,
+        now: now,
+        hasPrayerLocation: settings.hasLocation,
+        todayPrayerTimes: todayTimes,
+        tomorrowPrayerTimes: tomorrowTimes,
+        jamaahSettings: jamaah,
+      );
+    });
+
 final ruleNextOccurrenceProvider =
     FutureProvider.family<DateTime?, ReminderRule>((ref, rule) async {
       final settings = await ref.watch(prayerTimeSettingsProvider.future);
       final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
-      final now = DateTime.now();
+      final now = ref.watch(minuteTickerProvider);
       final todayOnly = DateTime(now.year, now.month, now.day);
       final tomorrowOnly = todayOnly.add(const Duration(days: 1));
 

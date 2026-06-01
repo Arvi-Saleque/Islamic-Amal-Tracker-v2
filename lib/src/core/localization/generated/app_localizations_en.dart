@@ -4493,6 +4493,73 @@ class AppLocalizationsEn extends AppLocalizations {
       'Completed reminder history will appear here after daily tracking is connected.';
 
   @override
+  String get reminderNoUpcomingToday => 'No upcoming reminders left today.';
+
+  @override
+  String get reminderNoDoneToday => 'No reminders completed yet today.';
+
+  @override
+  String get reminderPrayerLocationWarning =>
+      'Prayer-relative reminders need prayer location settings before exact times can be shown.';
+
+  @override
+  String get reminderRuleDaily => 'Daily';
+
+  @override
+  String get reminderRuleWeekly => 'Weekly';
+
+  @override
+  String get reminderTimeNow => 'now';
+
+  @override
+  String reminderTimeIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String reminderTimeTriggeredAgo(String time) {
+    return 'triggered $time ago';
+  }
+
+  @override
+  String reminderTimeMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String reminderTimeHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String reminderTimeHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String get reminderStatusUpcoming => 'Upcoming';
+
+  @override
+  String get reminderStatusTriggered => 'Triggered';
+
+  @override
+  String get reminderStatusMissed => 'Missed';
+
+  @override
+  String get reminderStatusDismissed => 'Dismissed';
+
+  @override
+  String get reminderStatusSnoozed => 'Snoozed';
+
+  @override
+  String get reminderStatusCompleted => 'Completed';
+
+  @override
+  String reminderNextSummary(String time, String remaining) {
+    return 'Next: $time · $remaining';
+  }
+
+  @override
   String get reminderBasicSetupTitle => 'Basic setup';
 
   @override

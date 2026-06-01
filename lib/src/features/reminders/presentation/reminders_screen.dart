@@ -7,6 +7,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import '../../../core/utils/id_generator_provider.dart';
+import '../data/today_reminder_occurrences.dart';
 import 'providers/reminders_providers.dart';
 import 'reminder_sheet.dart';
 import 'widgets/choose_reminder_target_sheet.dart';
@@ -126,7 +127,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
   Widget _buildTodayTab(BuildContext context, AppThemeTokens tokens) {
     final l10n = AppLocalizations.of(context);
-    final upcomingAsync = ref.watch(upcomingRemindersProvider);
+    final todayAsync = ref.watch(todayReminderOccurrencesProvider);
 
     return _buildTabList(
       children: [
@@ -135,72 +136,115 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           title: l10n.todaysRemindersTitle,
           accent: tokens.primaryAccent,
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.reminderCompatibleSourceNote,
-          style: TextStyle(color: tokens.textMuted, fontSize: 12, height: 1.35),
-        ),
         const SizedBox(height: AppSpacing.md),
-        _buildSectionTitle(
-          context: context,
-          title: l10n.reminderUpcomingSectionTitle,
-          accent: tokens.amal,
-          compact: true,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        upcomingAsync.when(
+        todayAsync.when(
           loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
           error: (e, _) => PremiumErrorCard(message: e.toString()),
-          data: (occurrences) =>
-              _buildUpcomingOccurrences(context, occurrences, tokens),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        _buildSectionTitle(
-          context: context,
-          title: l10n.reminderDoneSectionTitle,
-          accent: tokens.successColor,
-          compact: true,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _buildEmptyInfoRow(
-          context: context,
-          icon: Icons.done_all_rounded,
-          message: l10n.reminderDoneEmptyDescription,
-          tokens: tokens,
+          data: (result) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (result.hasUnresolvedPrayerRelativeReminders) ...[
+                _buildPrayerLocationWarning(context, tokens),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              _buildSectionTitle(
+                context: context,
+                title: l10n.reminderUpcomingSectionTitle,
+                accent: tokens.amal,
+                compact: true,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _buildTodayOccurrences(
+                context,
+                result.upcoming,
+                tokens,
+                emptyMessage: l10n.reminderNoUpcomingToday,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              _buildSectionTitle(
+                context: context,
+                title: l10n.reminderDoneSectionTitle,
+                accent: tokens.successColor,
+                compact: true,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _buildTodayOccurrences(
+                context,
+                result.done,
+                tokens,
+                emptyMessage: l10n.reminderNoDoneToday,
+                done: true,
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildUpcomingOccurrences(
+  Widget _buildPrayerLocationWarning(
     BuildContext context,
-    List<ReminderOccurrence> occurrences,
     AppThemeTokens tokens,
   ) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.warningColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: tokens.warningColor.withValues(alpha: 0.24)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.location_off_outlined, color: tokens.warningColor),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              l10n.reminderPrayerLocationWarning,
+              style: TextStyle(
+                color: tokens.textSecondary,
+                fontSize: 12,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTodayOccurrences(
+    BuildContext context,
+    List<TodayReminderOccurrence> occurrences,
+    AppThemeTokens tokens, {
+    required String emptyMessage,
+    bool done = false,
+  }) {
     final l10n = AppLocalizations.of(context);
     if (occurrences.isEmpty) {
       return _buildEmptyInfoRow(
         context: context,
-        icon: Icons.calendar_today_rounded,
-        message: l10n.remindersNoUpcomingTitle,
+        icon: done ? Icons.done_all_rounded : Icons.calendar_today_rounded,
+        message: emptyMessage,
         tokens: tokens,
       );
     }
 
-    final today = DateTime.now();
-    final todayOnly = DateTime(today.year, today.month, today.day);
-    final todayOccurrences = occurrences.where((occ) {
-      final date = occ.scheduledTime;
-      return DateTime(date.year, date.month, date.day) == todayOnly;
-    }).toList();
-    final itemsToShow = todayOccurrences.isEmpty
-        ? occurrences.take(3).toList()
-        : todayOccurrences.take(6).toList();
-
     return Column(
-      children: itemsToShow.map((occ) {
+      children: occurrences.map((occ) {
         final targetType = reminderTargetTypeFor(occ.rule);
         final accent = _getAccentColor(targetType, tokens);
+        final time = TimeOfDay.fromDateTime(occ.triggerAt).format(context);
+        final relative = formatReminderRelativeTime(
+          l10n,
+          occ.remaining,
+          past: done,
+        );
+        final status = formatTodayReminderStatus(l10n, occ.status);
+        final definition = formatReminderRuleDefinitionSummary(
+          context,
+          occ.rule,
+        );
         return Container(
           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -240,11 +284,16 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _formatUpcomingTime(context, occ.scheduledTime),
+                      done ? '$time · $status' : '$time · $relative',
                       style: TextStyle(
                         color: tokens.textSecondary,
                         fontSize: 11,
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      definition,
+                      style: TextStyle(color: tokens.textMuted, fontSize: 11),
                     ),
                   ],
                 ),
@@ -927,29 +976,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         ),
       ),
     );
-  }
-
-  String _formatUpcomingTime(BuildContext context, DateTime scheduledTime) {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final tomorrow = today.add(const Duration(days: 1));
-    final scheduledDateOnly = DateTime(
-      scheduledTime.year,
-      scheduledTime.month,
-      scheduledTime.day,
-    );
-
-    final timeStr = TimeOfDay.fromDateTime(scheduledTime).format(context);
-
-    if (scheduledDateOnly == today) {
-      return '${l10n.scheduledToday} • $timeStr';
-    } else if (scheduledDateOnly == tomorrow) {
-      return l10n.tomorrowAtTime(timeStr);
-    } else {
-      final dayName = shortWeekdayLabel(context, scheduledTime.weekday);
-      return '$dayName • $timeStr';
-    }
   }
 
   Future<void> _openCustomReminderFlow({

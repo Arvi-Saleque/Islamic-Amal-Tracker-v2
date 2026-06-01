@@ -7980,6 +7980,114 @@ abstract class AppLocalizations {
   /// **'Completed reminder history will appear here after daily tracking is connected.'**
   String get reminderDoneEmptyDescription;
 
+  /// No description provided for @reminderNoUpcomingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming reminders left today.'**
+  String get reminderNoUpcomingToday;
+
+  /// No description provided for @reminderNoDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders completed yet today.'**
+  String get reminderNoDoneToday;
+
+  /// No description provided for @reminderPrayerLocationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer-relative reminders need prayer location settings before exact times can be shown.'**
+  String get reminderPrayerLocationWarning;
+
+  /// No description provided for @reminderRuleDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get reminderRuleDaily;
+
+  /// No description provided for @reminderRuleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get reminderRuleWeekly;
+
+  /// No description provided for @reminderTimeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get reminderTimeNow;
+
+  /// No description provided for @reminderTimeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String reminderTimeIn(String time);
+
+  /// No description provided for @reminderTimeTriggeredAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'triggered {time} ago'**
+  String reminderTimeTriggeredAgo(String time);
+
+  /// No description provided for @reminderTimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String reminderTimeMinutes(int minutes);
+
+  /// No description provided for @reminderTimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String reminderTimeHours(int hours);
+
+  /// No description provided for @reminderTimeHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String reminderTimeHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @reminderStatusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get reminderStatusUpcoming;
+
+  /// No description provided for @reminderStatusTriggered.
+  ///
+  /// In en, this message translates to:
+  /// **'Triggered'**
+  String get reminderStatusTriggered;
+
+  /// No description provided for @reminderStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get reminderStatusMissed;
+
+  /// No description provided for @reminderStatusDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get reminderStatusDismissed;
+
+  /// No description provided for @reminderStatusSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get reminderStatusSnoozed;
+
+  /// No description provided for @reminderStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get reminderStatusCompleted;
+
+  /// No description provided for @reminderNextSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {time} · {remaining}'**
+  String reminderNextSummary(String time, String remaining);
+
   /// No description provided for @reminderBasicSetupTitle.
   ///
   /// In en, this message translates to:

@@ -8,12 +8,13 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/reminder_repository.dart';
 import '../controllers/reminder_sheet_submit_controller.dart';
+import '../providers/reminders_providers.dart';
 import '../reminder_sheet.dart';
 import 'next_reminder_focus_card.dart';
 import 'reminder_schedule_helpers.dart';
 import 'reminders_list.dart';
 
-class ReminderTicketCard extends StatelessWidget {
+class ReminderTicketCard extends ConsumerWidget {
   const ReminderTicketCard({required this.rule, this.category, super.key});
 
   final ReminderRule rule;
@@ -56,7 +57,7 @@ class ReminderTicketCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
@@ -93,7 +94,8 @@ class ReminderTicketCard extends StatelessWidget {
     };
 
     final scheduleLabel = _scheduleTypeLabel(l10n);
-    final timeText = formatReminderFullScheduleSummary(context, rule);
+    final ruleDefinition = formatReminderRuleDefinitionSummary(context, rule);
+    final nextOccurrenceAsync = ref.watch(ruleNextOccurrenceProvider(rule));
     final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
     final isEveryDay = days.isEmpty || days.length == 7;
     final noteText = getLocalizedReminderNote(
@@ -171,7 +173,35 @@ class ReminderTicketCard extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.sm),
-                            if (timeText.isNotEmpty)
+                            nextOccurrenceAsync.when(
+                              loading: () => const SizedBox.shrink(),
+                              error: (_, _) => const SizedBox.shrink(),
+                              data: (nextOccurrence) {
+                                if (nextOccurrence == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                final time = TimeOfDay.fromDateTime(
+                                  nextOccurrence,
+                                ).format(context);
+                                final remaining = formatReminderRelativeTime(
+                                  l10n,
+                                  nextOccurrence.difference(DateTime.now()),
+                                );
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.xs,
+                                  ),
+                                  child: Text(
+                                    l10n.reminderNextSummary(time, remaining),
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: accent,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                            if (ruleDefinition.isNotEmpty)
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
@@ -195,7 +225,7 @@ class ReminderTicketCard extends StatelessWidget {
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
-                                        timeText,
+                                        ruleDefinition,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: textTheme.bodySmall?.copyWith(

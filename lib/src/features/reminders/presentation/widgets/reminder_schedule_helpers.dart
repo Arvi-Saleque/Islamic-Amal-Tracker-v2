@@ -5,6 +5,7 @@ import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../data/reminder_presets.dart';
 import '../../data/reminder_repository.dart';
+import '../../data/today_reminder_occurrences.dart';
 import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
@@ -171,6 +172,56 @@ String formatReminderFullScheduleSummary(
   return formatReminderFixedScheduleSummary(context, rule);
 }
 
+String formatReminderRuleDefinitionSummary(
+  BuildContext context,
+  ReminderRule rule,
+) {
+  final l10n = AppLocalizations.of(context);
+  if (isPrayerRelativeReminderRule(rule)) {
+    return formatReminderScheduleTime(context, rule);
+  }
+  return isWeeklyReminder(rule)
+      ? l10n.reminderRuleWeekly
+      : l10n.reminderRuleDaily;
+}
+
+String formatReminderRelativeTime(
+  AppLocalizations l10n,
+  Duration remaining, {
+  bool past = false,
+}) {
+  final duration = remaining.abs();
+  final totalMinutes = duration.inMinutes;
+  if (totalMinutes < 1) return l10n.reminderTimeNow;
+  final hours = totalMinutes ~/ 60;
+  final minutes = totalMinutes % 60;
+  final value = switch ((hours, minutes)) {
+    (0, final minutes) => l10n.reminderTimeMinutes(minutes),
+    (final hours, 0) => l10n.reminderTimeHours(hours),
+    (final hours, final minutes) => l10n.reminderTimeHoursMinutes(
+      hours,
+      minutes,
+    ),
+  };
+  return past
+      ? l10n.reminderTimeTriggeredAgo(value)
+      : l10n.reminderTimeIn(value);
+}
+
+String formatTodayReminderStatus(
+  AppLocalizations l10n,
+  TodayReminderStatus status,
+) {
+  return switch (status) {
+    TodayReminderStatus.upcoming => l10n.reminderStatusUpcoming,
+    TodayReminderStatus.triggered => l10n.reminderStatusTriggered,
+    TodayReminderStatus.missed => l10n.reminderStatusMissed,
+    TodayReminderStatus.dismissed => l10n.reminderStatusDismissed,
+    TodayReminderStatus.snoozed => l10n.reminderStatusSnoozed,
+    TodayReminderStatus.completed => l10n.reminderStatusCompleted,
+  };
+}
+
 ReminderTargetType reminderTargetTypeFor(ReminderRule rule) {
   return ReminderTargetType.values.firstWhere(
     (e) => e.value == rule.targetType,
@@ -203,7 +254,8 @@ bool isCustomOrPersonalReminder(ReminderRule rule) {
 
 bool isWeeklyReminder(ReminderRule rule) {
   final st = rule.scheduleType;
-  final isFixed = st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
+  final isFixed =
+      st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
   if (!isFixed) return false;
   final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
   return days.isNotEmpty && days.length < 7;
@@ -211,7 +263,8 @@ bool isWeeklyReminder(ReminderRule rule) {
 
 bool isDailyReminder(ReminderRule rule) {
   final st = rule.scheduleType;
-  final isFixed = st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
+  final isFixed =
+      st == ReminderScheduleType.fixedTime.value || st == 'fixed_time';
   if (!isFixed) return false;
   final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
   return days.isEmpty || days.length == 7;
@@ -309,7 +362,8 @@ String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
   final l10n = AppLocalizations.of(context);
   if (form.mode != ReminderMode.fixedTime) {
     final prayer = reminderPrayerChipLabel(context, form.anchorPrayer);
-    final isBefore = form.mode == ReminderMode.beforePrayerStart ||
+    final isBefore =
+        form.mode == ReminderMode.beforePrayerStart ||
         form.mode == ReminderMode.beforePrayerEnd ||
         form.mode == ReminderMode.beforeJamaah;
     final scheduleLabel = switch (form.mode) {
@@ -321,15 +375,25 @@ String formatFormScheduleSummary(BuildContext context, ReminderFormState form) {
       _ => isBefore ? l10n.beforeWord : l10n.afterWord,
     };
     return isBefore
-        ? l10n.minutesBeforeLabel(form.offsetMinutes.toString(), scheduleLabel, prayer)
-        : l10n.minutesAfterLabel(form.offsetMinutes.toString(), scheduleLabel, prayer);
+        ? l10n.minutesBeforeLabel(
+            form.offsetMinutes.toString(),
+            scheduleLabel,
+            prayer,
+          )
+        : l10n.minutesAfterLabel(
+            form.offsetMinutes.toString(),
+            scheduleLabel,
+            prayer,
+          );
   } else {
     final time = form.selectedTime.format(context);
     final days = form.selectedDays.toList(growable: false);
     if (days.isEmpty || days.length == 7) {
       return '$time • ${l10n.everyDay}';
     }
-    final repeatStr = days.map((day) => reminderWeekdayLabel(context, day)).join(', ');
+    final repeatStr = days
+        .map((day) => reminderWeekdayLabel(context, day))
+        .join(', ');
     return '$time • $repeatStr';
   }
 }

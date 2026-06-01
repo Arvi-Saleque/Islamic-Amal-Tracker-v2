@@ -2217,6 +2217,72 @@
   "reminderDoneSectionTitle": "Done",
   "reminderCompatibleSourceNote": "Using the existing upcoming reminder source until daily completion tracking is ready.",
   "reminderDoneEmptyDescription": "Completed reminder history will appear here after daily tracking is connected.",
+  "reminderNoUpcomingToday": "No upcoming reminders left today.",
+  "reminderNoDoneToday": "No reminders completed yet today.",
+  "reminderPrayerLocationWarning": "Prayer-relative reminders need prayer location settings before exact times can be shown.",
+  "reminderRuleDaily": "Daily",
+  "reminderRuleWeekly": "Weekly",
+  "reminderTimeNow": "now",
+  "reminderTimeIn": "in {time}",
+  "@reminderTimeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeTriggeredAgo": "triggered {time} ago",
+  "@reminderTimeTriggeredAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeMinutes": "{minutes}m",
+  "@reminderTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTimeHours": "{hours}h",
+  "@reminderTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTimeHoursMinutes": "{hours}h {minutes}m",
+  "@reminderTimeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderStatusUpcoming": "Upcoming",
+  "reminderStatusTriggered": "Triggered",
+  "reminderStatusMissed": "Missed",
+  "reminderStatusDismissed": "Dismissed",
+  "reminderStatusSnoozed": "Snoozed",
+  "reminderStatusCompleted": "Completed",
+  "reminderNextSummary": "Next: {time} · {remaining}",
+  "@reminderNextSummary": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "reminderBasicSetupTitle": "Basic setup",
   "reminderBasicSetupDescription": "Start with these three basic permissions. Most phones work correctly after these are enabled.",
   "reminderAdvancedTroubleshootingTitle": "Advanced troubleshooting",

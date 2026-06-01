@@ -4464,6 +4464,73 @@ class AppLocalizationsBn extends AppLocalizations {
       'দৈনিক ট্র্যাকিং যুক্ত হলে সম্পন্ন রিমাইন্ডারের ইতিহাস এখানে দেখা যাবে।';
 
   @override
+  String get reminderNoUpcomingToday => 'আজ আর কোনো আসন্ন রিমাইন্ডার নেই।';
+
+  @override
+  String get reminderNoDoneToday => 'আজ এখনো কোনো রিমাইন্ডার সম্পন্ন হয়নি।';
+
+  @override
+  String get reminderPrayerLocationWarning =>
+      'নামাজ-সম্পর্কিত রিমাইন্ডারের সঠিক সময় দেখাতে আগে নামাজের লোকেশন সেটিংস দিন।';
+
+  @override
+  String get reminderRuleDaily => 'দৈনিক';
+
+  @override
+  String get reminderRuleWeekly => 'সাপ্তাহিক';
+
+  @override
+  String get reminderTimeNow => 'এখন';
+
+  @override
+  String reminderTimeIn(String time) {
+    return '$time পরে';
+  }
+
+  @override
+  String reminderTimeTriggeredAgo(String time) {
+    return '$time আগে ট্রিগার হয়েছে';
+  }
+
+  @override
+  String reminderTimeMinutes(int minutes) {
+    return '$minutesমি';
+  }
+
+  @override
+  String reminderTimeHours(int hours) {
+    return '$hoursঘ';
+  }
+
+  @override
+  String reminderTimeHoursMinutes(int hours, int minutes) {
+    return '$hoursঘ $minutesমি';
+  }
+
+  @override
+  String get reminderStatusUpcoming => 'আসন্ন';
+
+  @override
+  String get reminderStatusTriggered => 'ট্রিগার হয়েছে';
+
+  @override
+  String get reminderStatusMissed => 'মিস হয়েছে';
+
+  @override
+  String get reminderStatusDismissed => 'বন্ধ করা হয়েছে';
+
+  @override
+  String get reminderStatusSnoozed => 'স্নুজ করা হয়েছে';
+
+  @override
+  String get reminderStatusCompleted => 'সম্পন্ন';
+
+  @override
+  String reminderNextSummary(String time, String remaining) {
+    return 'পরবর্তী: $time · $remaining';
+  }
+
+  @override
   String get reminderBasicSetupTitle => 'বেসিক সেটআপ';
 
   @override

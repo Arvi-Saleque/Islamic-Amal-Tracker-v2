@@ -2137,6 +2137,72 @@
   "reminderDoneSectionTitle": "সম্পন্ন",
   "reminderCompatibleSourceNote": "দৈনিক সম্পন্ন ট্র্যাকিং প্রস্তুত না হওয়া পর্যন্ত বিদ্যমান আসন্ন রিমাইন্ডার সোর্স ব্যবহার করা হচ্ছে।",
   "reminderDoneEmptyDescription": "দৈনিক ট্র্যাকিং যুক্ত হলে সম্পন্ন রিমাইন্ডারের ইতিহাস এখানে দেখা যাবে।",
+  "reminderNoUpcomingToday": "আজ আর কোনো আসন্ন রিমাইন্ডার নেই।",
+  "reminderNoDoneToday": "আজ এখনো কোনো রিমাইন্ডার সম্পন্ন হয়নি।",
+  "reminderPrayerLocationWarning": "নামাজ-সম্পর্কিত রিমাইন্ডারের সঠিক সময় দেখাতে আগে নামাজের লোকেশন সেটিংস দিন।",
+  "reminderRuleDaily": "দৈনিক",
+  "reminderRuleWeekly": "সাপ্তাহিক",
+  "reminderTimeNow": "এখন",
+  "reminderTimeIn": "{time} পরে",
+  "@reminderTimeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeTriggeredAgo": "{time} আগে ট্রিগার হয়েছে",
+  "@reminderTimeTriggeredAgo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimeMinutes": "{minutes}মি",
+  "@reminderTimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTimeHours": "{hours}ঘ",
+  "@reminderTimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTimeHoursMinutes": "{hours}ঘ {minutes}মি",
+  "@reminderTimeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderStatusUpcoming": "আসন্ন",
+  "reminderStatusTriggered": "ট্রিগার হয়েছে",
+  "reminderStatusMissed": "মিস হয়েছে",
+  "reminderStatusDismissed": "বন্ধ করা হয়েছে",
+  "reminderStatusSnoozed": "স্নুজ করা হয়েছে",
+  "reminderStatusCompleted": "সম্পন্ন",
+  "reminderNextSummary": "পরবর্তী: {time} · {remaining}",
+  "@reminderNextSummary": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "reminderBasicSetupTitle": "বেসিক সেটআপ",
   "reminderBasicSetupDescription": "এই তিনটি বেসিক অনুমতি দিয়ে শুরু করুন। এগুলো চালু থাকলে বেশিরভাগ ফোনে রিমাইন্ডার ঠিকভাবে কাজ করে।",
   "reminderAdvancedTroubleshootingTitle": "অ্যাডভান্সড ট্রাবলশুটিং",
