@@ -48,6 +48,9 @@ class AlarmForegroundService : Service() {
         currentRuleId = ruleId
         activeRuleId = ruleId
         isRinging = true
+        if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
+            NativeReminderEventStore.append(this, ruleId, "FIRED", payload)
+        }
 
         Log.d(
             TAG,

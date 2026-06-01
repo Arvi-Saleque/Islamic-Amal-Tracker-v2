@@ -18,10 +18,13 @@ import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
+import '../../../core/utils/id_generator.dart';
+import '../../smart/data/smart_event_types.dart';
 import 'reminder_repository.dart';
 import 'reminder_occurrence_metadata.dart';
 import 'reminder_rule_id_utils.dart';
 import 'reminder_snooze_utils.dart';
+import 'smart_reminder_event_repository.dart';
 
 final reminderNotificationServiceProvider =
     Provider<ReminderNotificationService>((ref) {
@@ -446,6 +449,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       return;
     }
 
+    await _recordPayloadLifecycle(
+      payload: request.payload,
+      lifecycleType: ReminderLifecycleType.opened,
+      eventAt: request.createdAt,
+    );
     final rule = await _ruleForId(request.ruleId);
     if (rule != null && rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       activeAlarmRuleIdNotifier.value = baseReminderRuleId(request.ruleId);
@@ -460,9 +468,19 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     switch (request.actionId) {
       case _dismissActionId:
+        await _recordPayloadLifecycle(
+          payload: request.payload,
+          lifecycleType: ReminderLifecycleType.dismissed,
+          eventAt: request.createdAt,
+        );
         await dismissReminder(rule);
         return true;
       case _snoozeActionId:
+        await _recordPayloadLifecycle(
+          payload: request.payload,
+          lifecycleType: ReminderLifecycleType.snoozed,
+          eventAt: request.createdAt,
+        );
         await snoozeReminder(rule);
         return true;
     }
@@ -571,6 +589,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String ruleId,
     required int notificationId,
     required int triggerAtMillis,
+    String payload = '',
   }) async {
     try {
       final success = await _nativeAlarmChannel
@@ -578,6 +597,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             'ruleId': ruleId,
             'notificationId': notificationId,
             'triggerAtMillis': triggerAtMillis,
+            'payload': payload,
           });
       return success ?? false;
     } catch (e) {
@@ -1204,6 +1224,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
         'ruleId': nativeRuleId,
       });
+      await syncPendingNativeActions();
     } catch (e) {
       debugPrint('Error dismissing native alarm by ID $nativeRuleId: $e');
     }
@@ -1216,6 +1237,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       await _nativeAlarmChannel.invokeMethod('dismissStrongAlarm', {
         'ruleId': nativeRuleId,
       });
+      await syncPendingNativeActions();
       final isPrayer =
           rule.scheduleType != ReminderScheduleType.fixedTime.value;
       if (!isPrayer) {
@@ -1265,6 +1287,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
       });
+      await syncPendingNativeActions();
       return;
     }
     final minutes = snoozeMinutesForRule(rule);
@@ -1352,43 +1375,107 @@ class ReminderNotificationService with WidgetsBindingObserver {
     try {
       final String pending =
           await _nativeAlarmChannel.invokeMethod('getPendingActions') ?? '';
+      await processPendingNativeEvents(pending);
       if (pending.isNotEmpty) {
-        final seen = <String>{};
-        for (final action in _NativePendingAction.parseMany(pending)) {
-          if (!seen.add(action.idempotencyKey)) continue;
-
-          if (action.ruleId == 'reminder_reliability_test_alarm' ||
-              action.isReliabilityTest) {
-            if (activeNativeAlarmIdNotifier.value == action.ruleId ||
-                activeAlarmRuleIdNotifier.value == action.ruleId ||
-                activeNativeAlarmIdNotifier.value ==
-                    'reminder_reliability_test_alarm' ||
-                activeAlarmRuleIdNotifier.value ==
-                    'reminder_reliability_test_alarm') {
-              activeNativeAlarmIdNotifier.value = null;
-              activeAlarmRuleIdNotifier.value = null;
-            }
-            continue;
-          }
-
-          if (action.executedByNative) {
-            _clearActiveAlarmIfMatches(action.ruleId);
-            continue;
-          }
-
-          final rule = await _ruleForId(action.baseRuleId);
-          if (rule == null) continue;
-
-          if (action.action == _NativePendingActionType.dismiss) {
-            await dismissReminder(rule);
-          } else if (action.action == _NativePendingActionType.snooze) {
-            await snoozeReminder(rule);
-          }
-        }
+        await _nativeAlarmChannel.invokeMethod('clearPendingActions', {
+          'pending': pending,
+        });
       }
     } catch (e) {
       debugPrint('Error syncing native actions: $e');
     }
+  }
+
+  Future<void> processPendingNativeEvents(String pending) async {
+    if (pending.isEmpty) return;
+    final seen = <String>{};
+    for (final action in _NativePendingAction.parseMany(pending)) {
+      if (!seen.add(action.idempotencyKey)) continue;
+
+      if (action.ruleId == 'reminder_reliability_test_alarm' ||
+          action.isReliabilityTest) {
+        if (activeNativeAlarmIdNotifier.value == action.ruleId ||
+            activeAlarmRuleIdNotifier.value == action.ruleId ||
+            activeNativeAlarmIdNotifier.value ==
+                'reminder_reliability_test_alarm' ||
+            activeAlarmRuleIdNotifier.value ==
+                'reminder_reliability_test_alarm') {
+          activeNativeAlarmIdNotifier.value = null;
+          activeAlarmRuleIdNotifier.value = null;
+        }
+        continue;
+      }
+
+      if (action.executedByNative) {
+        await _recordNativeLifecycle(action);
+        if (action.action != _NativePendingActionType.fired) {
+          _clearActiveAlarmIfMatches(action.ruleId);
+        }
+        continue;
+      }
+
+      final rule = await _ruleForId(action.baseRuleId);
+      if (rule == null) continue;
+
+      if (action.action == _NativePendingActionType.dismiss) {
+        await dismissReminder(rule);
+      } else if (action.action == _NativePendingActionType.snooze) {
+        await snoozeReminder(rule);
+      }
+    }
+  }
+
+  Future<void> _recordNativeLifecycle(_NativePendingAction action) async {
+    final metadata = ReminderOccurrenceMetadata.tryDecodePayload(
+      action.payload,
+    );
+    await _recordLifecycleForMetadata(
+      metadata: metadata,
+      lifecycleType: switch (action.action) {
+        _NativePendingActionType.fired => ReminderLifecycleType.fired,
+        _NativePendingActionType.dismiss => ReminderLifecycleType.dismissed,
+        _NativePendingActionType.snooze => ReminderLifecycleType.snoozed,
+      },
+      eventAt: action.timestamp,
+    );
+  }
+
+  Future<void> _recordPayloadLifecycle({
+    required String payload,
+    required ReminderLifecycleType lifecycleType,
+    DateTime? eventAt,
+  }) {
+    return _recordLifecycleForMetadata(
+      metadata: ReminderOccurrenceMetadata.tryDecodePayload(payload),
+      lifecycleType: lifecycleType,
+      eventAt: eventAt,
+    );
+  }
+
+  Future<void> _recordLifecycleForMetadata({
+    required ReminderOccurrenceMetadata? metadata,
+    required ReminderLifecycleType lifecycleType,
+    DateTime? eventAt,
+  }) async {
+    final db = _database;
+    if (db == null || metadata == null || metadata.diagnostic) return;
+    final rule = await _ruleForId(metadata.ruleId);
+    if (rule == null) return;
+
+    await SmartReminderEventRepository(
+      database: db,
+      idGenerator: IdGenerator(),
+    ).recordLifecycle(
+      occurrenceId: metadata.occurrenceId,
+      reminderRuleId: metadata.ruleId,
+      targetType: _smartItemTypeFor(rule.targetType),
+      targetId: rule.targetId,
+      reminderType: _smartReminderTypeFor(rule.scheduleType),
+      scheduledFor: metadata.scheduledTrigger,
+      lifecycleType: lifecycleType,
+      eventAt: eventAt,
+      metadataJson: jsonEncode(metadata.toJson()),
+    );
   }
 
   void _clearActiveAlarmIfMatches(String nativeRuleId) {
@@ -1424,6 +1511,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ruleId: rule.id,
         notificationId: snoozeId,
         triggerAtMillis: time.millisecondsSinceEpoch,
+        payload: payloadFor(rule, triggerAt: time, notificationId: snoozeId),
       );
       if (!wakeSuccess) {
         throw ReminderStandardWakeScheduleException(
@@ -1475,6 +1563,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ruleId: rule.id,
         notificationId: notifId,
         triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        payload: payloadFor(
+          rule,
+          triggerAt: scheduledDate,
+          notificationId: notifId,
+        ),
       );
       if (!wakeSuccess) {
         throw ReminderStandardWakeScheduleException(
@@ -1535,6 +1628,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
         ruleId: rule.id,
         notificationId: notifId,
         triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        payload: payloadFor(
+          rule,
+          triggerAt: scheduledDate,
+          notificationId: notifId,
+        ),
       );
       if (!wakeSuccess) {
         throw ReminderStandardWakeScheduleException(
@@ -1780,7 +1878,22 @@ int _notificationIdFor(String id) {
   return hash == 0 ? 1 : hash;
 }
 
-enum _NativePendingActionType { dismiss, snooze }
+SmartItemType _smartItemTypeFor(String targetType) {
+  return switch (targetType) {
+    'prayer' => SmartItemType.prayer,
+    'dua_entry' => SmartItemType.reading,
+    'tracker_item' => SmartItemType.amal,
+    _ => SmartItemType.reminder,
+  };
+}
+
+SmartReminderType _smartReminderTypeFor(String scheduleType) {
+  return scheduleType == ReminderScheduleType.fixedTime.value
+      ? SmartReminderType.fixedTime
+      : SmartReminderType.prayerRelative;
+}
+
+enum _NativePendingActionType { fired, dismiss, snooze }
 
 class _NativePendingAction {
   const _NativePendingAction({
@@ -1790,6 +1903,8 @@ class _NativePendingAction {
     required this.executedByNative,
     required this.timestampMillis,
     this.snoozeMinutes,
+    this.snoozedUntilMillis,
+    this.payload,
     this.isReliabilityTest = false,
   });
 
@@ -1799,6 +1914,8 @@ class _NativePendingAction {
   final bool executedByNative;
   final int timestampMillis;
   final int? snoozeMinutes;
+  final int? snoozedUntilMillis;
+  final String? payload;
   final bool isReliabilityTest;
 
   DateTime? get timestamp => timestampMillis > 0
@@ -1838,6 +1955,7 @@ class _NativePendingAction {
     if (action == null) return null;
 
     final snoozeMinutes = json['snoozeMinutes'];
+    final snoozedUntilMillis = json['snoozedUntilMillis'];
     final timestampMillis = json['timestampMillis'];
 
     return _NativePendingAction(
@@ -1849,6 +1967,10 @@ class _NativePendingAction {
       snoozeMinutes: snoozeMinutes is num && snoozeMinutes > 0
           ? snoozeMinutes.toInt()
           : null,
+      snoozedUntilMillis: snoozedUntilMillis is num
+          ? snoozedUntilMillis.toInt()
+          : null,
+      payload: json['payload'] as String?,
       isReliabilityTest: json['isReliabilityTest'] == true,
     );
   }
@@ -1872,12 +1994,15 @@ class _NativePendingAction {
       executedByNative: true,
       timestampMillis: timestampMillis,
       snoozeMinutes: null,
+      snoozedUntilMillis: null,
+      payload: null,
       isReliabilityTest: false,
     );
   }
 
   static _NativePendingActionType? _parseAction(Object? value) {
     return switch ('$value'.toUpperCase()) {
+      'FIRED' => _NativePendingActionType.fired,
       'DISMISS' => _NativePendingActionType.dismiss,
       'SNOOZE' => _NativePendingActionType.snooze,
       _ => null,
@@ -1905,6 +2030,15 @@ class _NotificationActionRequest {
     NotificationResponse response,
   ) {
     final payload = response.payload;
+    final metadata = ReminderOccurrenceMetadata.tryDecodePayload(payload);
+    if (metadata != null) {
+      return _NotificationActionRequest(
+        ruleId: metadata.ruleId,
+        actionId: response.actionId ?? '',
+        payload: payload!,
+        createdAt: DateTime.now(),
+      );
+    }
     if (payload == null || !payload.startsWith('reminder:')) return null;
     final parts = payload.split(':');
     if (parts.length < 2 || parts[1].isEmpty) return null;

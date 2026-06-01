@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import org.json.JSONObject
 
 class AlarmActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -25,11 +24,11 @@ class AlarmActionReceiver : BroadcastReceiver() {
 
         if (ruleId == "reminder_reliability_test_alarm") {
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
-            savePendingAction(
+            NativeReminderEventStore.append(
                 context,
                 ruleId,
                 "DISMISS",
-                executedByNative = true,
+                payload,
                 isReliabilityTest = true
             )
             return
@@ -48,53 +47,22 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 dismissLabel,
                 snoozeLabel
             )
-            savePendingAction(
+            NativeReminderEventStore.append(
                 context,
                 ruleId,
                 action,
-                executedByNative = true,
-                snoozeMinutes = snoozeMinutes
+                payload,
+                snoozeMinutes = snoozeMinutes,
+                snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
             )
         } else if (action == "DISMISS") {
             NativeAlarmScheduler.removeAlarmMetadata(context, ruleId)
-            savePendingAction(
+            NativeReminderEventStore.append(
                 context,
                 ruleId,
                 action,
-                executedByNative = true
+                payload
             )
         }
-    }
-
-    private fun savePendingAction(
-        context: Context,
-        ruleId: String,
-        action: String,
-        executedByNative: Boolean,
-        snoozeMinutes: Int? = null,
-        isReliabilityTest: Boolean = false
-    ) {
-        val prefs = context.getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
-        val pendingStr = prefs.getString("pending_actions", "") ?: ""
-        val entry = JSONObject().apply {
-            put("ruleId", ruleId)
-            put("baseRuleId", baseRuleId(ruleId))
-            put("action", action)
-            put("executedByNative", executedByNative)
-            put("timestampMillis", System.currentTimeMillis())
-            if (snoozeMinutes != null) {
-                put("snoozeMinutes", snoozeMinutes)
-            }
-            if (isReliabilityTest) {
-                put("isReliabilityTest", true)
-            }
-        }.toString()
-        val newPending = if (pendingStr.isEmpty()) entry else "$pendingStr;$entry"
-        prefs.edit().putString("pending_actions", newPending).apply()
-    }
-
-    private fun baseRuleId(ruleId: String): String {
-        val match = Regex("^(.*)_\\d{4}-\\d{2}-\\d{2}$").find(ruleId)
-        return match?.groupValues?.getOrNull(1) ?: ruleId
     }
 }

@@ -136,6 +136,61 @@ void main() {
     expect(result.earlier.single.status, TodayReminderStatus.dismissed);
   });
 
+  test('shows fired occurrence as triggered', () {
+    final triggerAt = DateTime(2026, 6, 1, 8);
+    final result = _resolve(
+      now: monday,
+      rules: [_rule(id: 'morning', hour: 8)],
+      events: [
+        _event(
+          ruleId: 'morning',
+          scheduledFor: triggerAt,
+          firedAt: triggerAt.add(const Duration(seconds: 2)),
+        ),
+      ],
+    );
+
+    expect(result.earlier.single.status, TodayReminderStatus.triggered);
+  });
+
+  test('shows snoozed occurrence as snoozed', () {
+    final triggerAt = DateTime(2026, 6, 1, 8);
+    final result = _resolve(
+      now: monday,
+      rules: [_rule(id: 'morning', hour: 8)],
+      events: [
+        _event(
+          ruleId: 'morning',
+          scheduledFor: triggerAt,
+          actionTaken: SmartReminderActionTaken.snoozed.value,
+          snoozedAt: triggerAt.add(const Duration(minutes: 1)),
+        ),
+      ],
+    );
+
+    expect(result.earlier.single.status, TodayReminderStatus.snoozed);
+  });
+
+  test('completed status wins over prior lifecycle states', () {
+    final triggerAt = DateTime(2026, 6, 1, 8);
+    final result = _resolve(
+      now: monday,
+      rules: [_rule(id: 'morning', hour: 8)],
+      events: [
+        _event(
+          ruleId: 'morning',
+          scheduledFor: triggerAt,
+          actionTaken: SmartReminderActionTaken.dismissed.value,
+          firedAt: triggerAt,
+          dismissedAt: triggerAt.add(const Duration(minutes: 1)),
+          completedAfterAt: triggerAt.add(const Duration(minutes: 2)),
+        ),
+      ],
+    );
+
+    expect(result.earlier.single.status, TodayReminderStatus.completed);
+  });
+
   test('formats localized-style remaining time values', () {
     final l10n = AppLocalizationsEn();
 
@@ -228,7 +283,10 @@ SmartReminderEvent _event({
   required String ruleId,
   required DateTime scheduledFor,
   String? actionTaken,
+  DateTime? firedAt,
+  DateTime? snoozedAt,
   DateTime? dismissedAt,
+  DateTime? completedAfterAt,
 }) {
   return SmartReminderEvent(
     id: 'event_$ruleId',
@@ -237,7 +295,10 @@ SmartReminderEvent _event({
     targetType: 'custom',
     reminderType: 'fixed_time',
     scheduledFor: scheduledFor,
+    firedAt: firedAt,
+    snoozedAt: snoozedAt,
     dismissedAt: dismissedAt,
+    completedAfterAt: completedAfterAt,
     actionTaken: actionTaken,
     syncStatus: SyncStatus.synced.value,
     createdAt: scheduledFor,

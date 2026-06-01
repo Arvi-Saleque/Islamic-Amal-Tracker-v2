@@ -10,6 +10,11 @@ import android.util.Log
 class StandardReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("StandardReminderReceiver", "StandardReminderReceiver triggered!")
+        val ruleId = intent.getStringExtra("ruleId") ?: ""
+        val payload = intent.getStringExtra("payload") ?: ""
+        if (ruleId.isNotEmpty() && payload.isNotEmpty()) {
+            NativeReminderEventStore.append(context, ruleId, "FIRED", payload)
+        }
         
         val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager

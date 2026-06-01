@@ -63,9 +63,10 @@ class MainActivity : FlutterActivity() {
                     val ruleId = call.argument<String>("ruleId") ?: ""
                     val notificationId = call.argument<Number>("notificationId")?.toInt() ?: 0
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
+                    val payload = call.argument<String>("payload") ?: ""
                     if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L) {
                         val success = NativeAlarmScheduler.scheduleStandardWake(
-                            this, ruleId, notificationId, triggerAtMillis
+                            this, ruleId, notificationId, triggerAtMillis, payload
                         )
                         result.success(success)
                     } else {
@@ -92,11 +93,15 @@ class MainActivity : FlutterActivity() {
                 }
                 "dismissStrongAlarm" -> {
                     val ruleId = call.argument<String>("ruleId") ?: ""
+                    val payload = NativeAlarmScheduler.getAlarmPayload(this, ruleId)
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
                     channel?.invokeMethod("alarmStopped", null)
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmMetadata(this, ruleId)
+                        if (payload.isNotEmpty()) {
+                            NativeReminderEventStore.append(this, ruleId, "DISMISS", payload)
+                        }
                     }
                     result.success(true)
                 }
@@ -105,7 +110,9 @@ class MainActivity : FlutterActivity() {
                     val title = call.argument<String>("title") ?: ""
                     val body = call.argument<String>("body") ?: ""
                     val snoozeMinutes = call.argument<Number>("snoozeMinutes")?.toInt() ?: 5
-                    val payload = call.argument<String>("payload") ?: ""
+                    val requestedPayload = call.argument<String>("payload") ?: ""
+                    val payload = NativeAlarmScheduler.getAlarmPayload(this, ruleId)
+                        .ifEmpty { requestedPayload }
                     val dismissLabel = call.argument<String>("dismissLabel") ?: getString(R.string.alarm_action_dismiss)
                     val snoozeLabel = call.argument<String>("snoozeLabel") ?: getString(R.string.alarm_action_snooze)
                     
@@ -117,6 +124,16 @@ class MainActivity : FlutterActivity() {
                         val success = NativeAlarmScheduler.snoozeStrongAlarm(
                             this, ruleId, title, body, snoozeMinutes, payload, dismissLabel, snoozeLabel
                         )
+                        if (success && payload.isNotEmpty()) {
+                            NativeReminderEventStore.append(
+                                this,
+                                ruleId,
+                                "SNOOZE",
+                                payload,
+                                snoozeMinutes = snoozeMinutes,
+                                snoozedUntilMillis = System.currentTimeMillis() + snoozeMinutes.toLong() * 60L * 1000L
+                            )
+                        }
                         result.success(success)
                     } else {
                         result.error("INVALID_ARGUMENTS", "ruleId is invalid", null)
@@ -130,9 +147,20 @@ class MainActivity : FlutterActivity() {
                 }
                 "getPendingActions" -> {
                     val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
-                    val pendingStr = prefs.getString("pending_actions", "") ?: ""
-                    prefs.edit().putString("pending_actions", "").apply()
-                    result.success(pendingStr)
+                    result.success(prefs.getString("pending_actions", "") ?: "")
+                }
+                "clearPendingActions" -> {
+                    val prefs = getSharedPreferences("iam_native_alarms_prefs", Context.MODE_PRIVATE)
+                    val acknowledged = call.argument<String>("pending") ?: ""
+                    val current = prefs.getString("pending_actions", "") ?: ""
+                    val remaining = when {
+                        acknowledged.isEmpty() -> current
+                        current == acknowledged -> ""
+                        current.startsWith("$acknowledged;") -> current.removePrefix("$acknowledged;")
+                        else -> current
+                    }
+                    prefs.edit().putString("pending_actions", remaining).apply()
+                    result.success(true)
                 }
                 "peekPendingNativeActions" -> {
                     if (isDebuggableBuild()) {

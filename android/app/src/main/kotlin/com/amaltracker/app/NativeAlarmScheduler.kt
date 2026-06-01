@@ -148,8 +148,9 @@ object NativeAlarmScheduler {
     ): Boolean {
         val safeSnoozeMinutes = sanitizeSnoozeMinutes(snoozeMinutes)
         val triggerAtMillis = System.currentTimeMillis() + (safeSnoozeMinutes.toLong() * 60L * 1000L)
+        val snoozePayload = NativeReminderEventStore.payloadForTrigger(payload, triggerAtMillis, ruleId)
         Log.d("NativeAlarmScheduler", "Snoozing alarm for rule $ruleId for $safeSnoozeMinutes mins")
-        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, payload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
+        return scheduleStrongAlarm(context, ruleId, title, body, triggerAtMillis, snoozePayload, dismissLabel, snoozeLabel, safeSnoozeMinutes)
     }
 
     private fun sanitizeSnoozeMinutes(snoozeMinutes: Int): Int {
@@ -216,6 +217,11 @@ object NativeAlarmScheduler {
         return if (minutes > 0) minutes else null
     }
 
+    fun getAlarmPayload(context: Context, ruleId: String): String {
+        if (ruleId.isEmpty()) return ""
+        return getPrefs(context).getString("alarm_${ruleId}_payload", "") ?: ""
+    }
+
     fun getAlarmDiagnostics(context: Context): List<Map<String, Any?>> {
         val prefs = getPrefs(context)
         val activeIds = prefs.getStringSet("active_alarm_ids", HashSet<String>()) ?: HashSet<String>()
@@ -271,7 +277,8 @@ object NativeAlarmScheduler {
         context: Context,
         ruleId: String,
         notificationId: Int,
-        triggerAtMillis: Long
+        triggerAtMillis: Long,
+        payload: String
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
@@ -279,6 +286,8 @@ object NativeAlarmScheduler {
         val intent = Intent(context, StandardReminderReceiver::class.java).apply {
             putExtra("ruleId", ruleId)
             putExtra("notificationId", notificationId)
+            putExtra("triggerAtMillis", triggerAtMillis)
+            putExtra("payload", payload)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(

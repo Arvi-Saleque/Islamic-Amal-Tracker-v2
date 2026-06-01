@@ -270,6 +270,11 @@ Future<void> _scheduleDayRule(
           ruleId: rule.id,
           notificationId: notifId,
           triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+          payload: ReminderNotificationService.payloadFor(
+            rule,
+            triggerAt: notifyTime,
+            notificationId: notifId,
+          ),
         );
     if (!wakeSuccess) {
       throw ReminderStandardWakeScheduleException(
