@@ -10,7 +10,9 @@ import '../providers/reminders_providers.dart';
 import 'reminders_list.dart'; // For getLocalizedCategoryName helper
 
 class CustomReminderComposer extends ConsumerStatefulWidget {
-  const CustomReminderComposer({super.key});
+  const CustomReminderComposer({this.quickMode = false, super.key});
+
+  final bool quickMode;
 
   @override
   ConsumerState<CustomReminderComposer> createState() =>
@@ -46,7 +48,9 @@ class _CustomReminderComposerState
 
   void _onContinue(List<ReminderCategory> categories) {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedCategoryId == null) {
+    if (_selectedCategoryId == null &&
+        categories.isNotEmpty &&
+        !widget.quickMode) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).chooseCategory),
@@ -56,15 +60,15 @@ class _CustomReminderComposerState
       return;
     }
 
-    final selectedCategory = categories.firstWhere(
-      (c) => c.id == _selectedCategoryId,
-    );
+    final selectedCategory = categories
+        .where((category) => category.id == _selectedCategoryId)
+        .firstOrNull;
 
     final tokens = context.tokens;
-    final accentColor = tokens.trackerAccentForToken(
-      selectedCategory.colorToken,
-    );
-    final iconData = _getIconFromKey(selectedCategory.iconKey);
+    final accentColor = selectedCategory == null
+        ? tokens.settingsAccent
+        : tokens.trackerAccentForToken(selectedCategory.colorToken);
+    final iconData = _getIconFromKey(selectedCategory?.iconKey);
 
     Navigator.of(context).pop(
       CustomReminderComposerResult(
@@ -72,7 +76,7 @@ class _CustomReminderComposerState
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
-        categoryId: _selectedCategoryId!,
+        categoryId: _selectedCategoryId,
         accentColor: accentColor,
         icon: iconData,
       ),
@@ -163,102 +167,104 @@ class _CustomReminderComposerState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Preview Box
-                      categoriesAsync.when(
-                        data: (categories) {
-                          if (_selectedCategoryId == null &&
-                              categories.isNotEmpty) {
-                            _selectedCategoryId = categories.first.id;
-                          }
-                          final activeCategory = _selectedCategoryId != null
-                              ? categories.firstWhere(
-                                  (c) => c.id == _selectedCategoryId,
-                                  orElse: () => categories.first,
-                                )
-                              : null;
+                      if (!widget.quickMode)
+                        categoriesAsync.when(
+                          data: (categories) {
+                            if (_selectedCategoryId == null &&
+                                categories.isNotEmpty) {
+                              _selectedCategoryId = categories.first.id;
+                            }
+                            final activeCategory = _selectedCategoryId != null
+                                ? categories.firstWhere(
+                                    (c) => c.id == _selectedCategoryId,
+                                    orElse: () => categories.first,
+                                  )
+                                : null;
 
-                          final previewColor = activeCategory != null
-                              ? tokens.trackerAccentForToken(
-                                  activeCategory.colorToken,
-                                )
-                              : tokens.settingsAccent;
-                          final previewIcon = activeCategory != null
-                              ? _getIconFromKey(activeCategory.iconKey)
-                              : Icons.notifications_none_outlined;
+                            final previewColor = activeCategory != null
+                                ? tokens.trackerAccentForToken(
+                                    activeCategory.colorToken,
+                                  )
+                                : tokens.settingsAccent;
+                            final previewIcon = activeCategory != null
+                                ? _getIconFromKey(activeCategory.iconKey)
+                                : Icons.notifications_none_outlined;
 
-                          return Container(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: tokens.cardBackground,
-                              gradient: LinearGradient(
-                                colors: [
-                                  previewColor.withValues(alpha: 0.1),
-                                  tokens.cardBackground,
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                tokens.panelRadius,
-                              ),
-                              border: Border.all(
-                                color: previewColor.withValues(alpha: 0.3),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: previewColor.withValues(alpha: 0.05),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
+                            return Container(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              decoration: BoxDecoration(
+                                color: tokens.cardBackground,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    previewColor.withValues(alpha: 0.1),
+                                    tokens.cardBackground,
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
                                 ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                PremiumRoundIconBadge(
-                                  icon: previewIcon,
-                                  accent: previewColor,
+                                borderRadius: BorderRadius.circular(
+                                  tokens.panelRadius,
                                 ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        _titleController.text.isEmpty
-                                            ? l10n.customReminder
-                                            : _titleController.text,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: textTheme.titleMedium?.copyWith(
-                                          color: tokens.textPrimary,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        activeCategory != null
-                                            ? getLocalizedCategoryName(
-                                                context,
-                                                activeCategory.name,
-                                              )
-                                            : '',
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: previewColor,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                                border: Border.all(
+                                  color: previewColor.withValues(alpha: 0.3),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: previewColor.withValues(alpha: 0.05),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                        loading: () => const SizedBox(height: 70),
-                        error: (_, _) => const SizedBox(height: 70),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  PremiumRoundIconBadge(
+                                    icon: previewIcon,
+                                    accent: previewColor,
+                                  ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          _titleController.text.isEmpty
+                                              ? l10n.customReminder
+                                              : _titleController.text,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                color: tokens.textPrimary,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          activeCategory != null
+                                              ? getLocalizedCategoryName(
+                                                  context,
+                                                  activeCategory.name,
+                                                )
+                                              : '',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: previewColor,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          loading: () => const SizedBox(height: 70),
+                          error: (_, _) => const SizedBox(height: 70),
+                        ),
+                      if (!widget.quickMode)
+                        const SizedBox(height: AppSpacing.lg),
 
                       // Title Field
                       Text(
@@ -282,149 +288,152 @@ class _CustomReminderComposerState
                       ),
                       const SizedBox(height: AppSpacing.md),
 
-                      // Note Field
-                      Text(
-                        l10n.reminderNoteOptional,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: tokens.textSecondary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      PremiumTextField(
-                        controller: _noteController,
-                        hintText: l10n.reminderNoteHint,
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-
-                      // Category Title + Button
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.reminderCategory,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: tokens.textSecondary,
-                              fontWeight: FontWeight.bold,
-                            ),
+                      if (!widget.quickMode) ...[
+                        // Note Field
+                        Text(
+                          l10n.reminderNoteOptional,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary,
+                            fontWeight: FontWeight.bold,
                           ),
-                          TextButton.icon(
-                            onPressed: () => _showNewCategoryDialog(context),
-                            icon: Icon(
-                              Icons.add_circle_outline_rounded,
-                              size: 16,
-                              color: tokens.settingsAccent,
-                            ),
-                            label: Text(
-                              l10n.addCategory,
-                              style: TextStyle(
-                                color: tokens.settingsAccent,
-                                fontSize: 12,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        PremiumTextField(
+                          controller: _noteController,
+                          hintText: l10n.reminderNoteHint,
+                          maxLines: 2,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+
+                        // Category Title + Button
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n.reminderCategory,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: tokens.textSecondary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
+                            TextButton.icon(
+                              onPressed: () => _showNewCategoryDialog(context),
+                              icon: Icon(
+                                Icons.add_circle_outline_rounded,
+                                size: 16,
+                                color: tokens.settingsAccent,
+                              ),
+                              label: Text(
+                                l10n.addCategory,
+                                style: TextStyle(
+                                  color: tokens.settingsAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
 
-                      // Category Picker Grid
-                      categoriesAsync.when(
-                        data: (categories) {
-                          if (categories.isEmpty) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.md,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  l10n.noCategoriesYet,
-                                  style: TextStyle(color: tokens.textMuted),
+                        // Category Picker Grid
+                        categoriesAsync.when(
+                          data: (categories) {
+                            if (categories.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.md,
                                 ),
-                              ),
-                            );
-                          }
-                          return Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: categories.map((cat) {
-                              final isSelected = cat.id == _selectedCategoryId;
-                              final catColor = tokens.trackerAccentForToken(
-                                cat.colorToken,
+                                child: Center(
+                                  child: Text(
+                                    l10n.noCategoriesYet,
+                                    style: TextStyle(color: tokens.textMuted),
+                                  ),
+                                ),
                               );
-                              final catIcon = _getIconFromKey(cat.iconKey);
-                              return InkWell(
-                                onTap: () => setState(
-                                  () => _selectedCategoryId = cat.id,
-                                ),
-                                borderRadius: BorderRadius.circular(
-                                  tokens.pillRadius,
-                                ),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: 8,
+                            }
+                            return Wrap(
+                              spacing: AppSpacing.sm,
+                              runSpacing: AppSpacing.sm,
+                              children: categories.map((cat) {
+                                final isSelected =
+                                    cat.id == _selectedCategoryId;
+                                final catColor = tokens.trackerAccentForToken(
+                                  cat.colorToken,
+                                );
+                                final catIcon = _getIconFromKey(cat.iconKey);
+                                return InkWell(
+                                  onTap: () => setState(
+                                    () => _selectedCategoryId = cat.id,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? catColor.withValues(alpha: 0.15)
-                                        : tokens.cardBackground,
-                                    borderRadius: BorderRadius.circular(
-                                      tokens.pillRadius,
+                                  borderRadius: BorderRadius.circular(
+                                    tokens.pillRadius,
+                                  ),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.md,
+                                      vertical: 8,
                                     ),
-                                    border: Border.all(
+                                    decoration: BoxDecoration(
                                       color: isSelected
-                                          ? catColor
-                                          : tokens.borderColor,
-                                      width: isSelected ? 1.5 : 1.0,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        isSelected
-                                            ? Icons.check_circle_rounded
-                                            : catIcon,
-                                        size: 16,
+                                          ? catColor.withValues(alpha: 0.15)
+                                          : tokens.cardBackground,
+                                      borderRadius: BorderRadius.circular(
+                                        tokens.pillRadius,
+                                      ),
+                                      border: Border.all(
                                         color: isSelected
                                             ? catColor
-                                            : tokens.textSecondary,
+                                            : tokens.borderColor,
+                                        width: isSelected ? 1.5 : 1.0,
                                       ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        getLocalizedCategoryName(
-                                          context,
-                                          cat.name,
-                                        ),
-                                        style: textTheme.bodyMedium?.copyWith(
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          isSelected
+                                              ? Icons.check_circle_rounded
+                                              : catIcon,
+                                          size: 16,
                                           color: isSelected
                                               ? catColor
                                               : tokens.textSecondary,
-                                          fontWeight: isSelected
-                                              ? FontWeight.bold
-                                              : FontWeight.w500,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          getLocalizedCategoryName(
+                                            context,
+                                            cat.name,
+                                          ),
+                                          style: textTheme.bodyMedium?.copyWith(
+                                            color: isSelected
+                                                ? catColor
+                                                : tokens.textSecondary,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
-                          );
-                        },
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (e, _) => Center(
-                          child: Text(
-                            e.toString(),
-                            style: TextStyle(color: tokens.dangerColor),
+                                );
+                              }).toList(),
+                            );
+                          },
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
+                          error: (e, _) => Center(
+                            child: Text(
+                              e.toString(),
+                              style: TextStyle(color: tokens.dangerColor),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.xl),
+                      ],
 
                       // Continue Button
                       categoriesAsync.when(
@@ -764,14 +773,14 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
 class CustomReminderComposerResult {
   final String title;
   final String? note;
-  final String categoryId;
+  final String? categoryId;
   final Color accentColor;
   final IconData icon;
 
   CustomReminderComposerResult({
     required this.title,
     this.note,
-    required this.categoryId,
+    this.categoryId,
     required this.accentColor,
     required this.icon,
   });

@@ -1019,7 +1019,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final composerResult = await showDialog<CustomReminderComposerResult>(
       context: context,
       barrierDismissible: true,
-      builder: (_) => const CustomReminderComposer(),
+      builder: (_) => const CustomReminderComposer(quickMode: true),
     );
 
     if (!context.mounted || composerResult == null) return;

@@ -3813,7 +3813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentNotification => 'Silent notification';
 
   @override
-  String get gentleBeep => 'Gentle beep';
+  String get gentleBeep => 'Gentle sound';
 
   @override
   String get strongAlarm => 'Strong alarm';
@@ -3842,7 +3842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentLabel => 'Silent';
 
   @override
-  String get beepLabel => 'Beep';
+  String get beepLabel => 'Gentle';
 
   @override
   String get alarmLabel => 'Alarm';
@@ -4413,7 +4413,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';
 
   @override
-  String get reminderReliabilityTestGentleBeep => 'Test gentle beep now';
+  String get reminderReliabilityTestGentleBeep => 'Test gentle sound now';
 
   @override
   String get reminderReliabilityGentleBeepTestTitle =>
@@ -4425,11 +4425,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReliabilityGentleBeepTestShown =>
-      'Gentle beep test notification shown.';
+      'Gentle sound test notification shown.';
 
   @override
   String get reminderReliabilityGentleBeepTestFailed =>
-      'Unable to show the gentle beep test notification.';
+      'Unable to show the gentle sound test notification.';
 
   @override
   String get reminderReliabilityCancelTestAlarm => 'Cancel test alarm';
@@ -4883,14 +4883,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelGentleDescription =>
-      'Short beep reminders for daily tasks.';
+      'Gentle sound reminders for daily tasks.';
 
   @override
   String get reminderChannelPrayerName => 'Prayer Alerts';
 
   @override
   String get reminderChannelPrayerDescription =>
-      'Prayer-time reminder notifications with a gentle beep.';
+      'Prayer-time reminder notifications with a gentle sound.';
 
   @override
   String get reminderChannelStrongServiceName => 'Strong Alarm Service';
@@ -4911,12 +4911,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelAzkarDescription =>
-      'Azkar reminder notifications with a gentle beep.';
+      'Azkar reminder notifications with a gentle sound.';
 
   @override
   String get reminderChannelJamaahName => 'Jamaah Alerts';
 
   @override
   String get reminderChannelJamaahDescription =>
-      'Jamaah reminder notifications with a gentle beep.';
+      'Jamaah reminder notifications with a gentle sound.';
 }

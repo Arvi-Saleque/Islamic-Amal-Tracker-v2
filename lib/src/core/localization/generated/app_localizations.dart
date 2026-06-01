@@ -6807,7 +6807,7 @@ abstract class AppLocalizations {
   /// No description provided for @gentleBeep.
   ///
   /// In en, this message translates to:
-  /// **'Gentle beep'**
+  /// **'Gentle sound'**
   String get gentleBeep;
 
   /// No description provided for @strongAlarm.
@@ -6861,7 +6861,7 @@ abstract class AppLocalizations {
   /// No description provided for @beepLabel.
   ///
   /// In en, this message translates to:
-  /// **'Beep'**
+  /// **'Gentle'**
   String get beepLabel;
 
   /// No description provided for @alarmLabel.
@@ -7845,7 +7845,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilityTestGentleBeep.
   ///
   /// In en, this message translates to:
-  /// **'Test gentle beep now'**
+  /// **'Test gentle sound now'**
   String get reminderReliabilityTestGentleBeep;
 
   /// No description provided for @reminderReliabilityGentleBeepTestTitle.
@@ -7863,13 +7863,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilityGentleBeepTestShown.
   ///
   /// In en, this message translates to:
-  /// **'Gentle beep test notification shown.'**
+  /// **'Gentle sound test notification shown.'**
   String get reminderReliabilityGentleBeepTestShown;
 
   /// No description provided for @reminderReliabilityGentleBeepTestFailed.
   ///
   /// In en, this message translates to:
-  /// **'Unable to show the gentle beep test notification.'**
+  /// **'Unable to show the gentle sound test notification.'**
   String get reminderReliabilityGentleBeepTestFailed;
 
   /// No description provided for @reminderReliabilityCancelTestAlarm.
@@ -8637,7 +8637,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelGentleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Short beep reminders for daily tasks.'**
+  /// **'Gentle sound reminders for daily tasks.'**
   String get reminderChannelGentleDescription;
 
   /// No description provided for @reminderChannelPrayerName.
@@ -8649,7 +8649,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelPrayerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Prayer-time reminder notifications with a gentle beep.'**
+  /// **'Prayer-time reminder notifications with a gentle sound.'**
   String get reminderChannelPrayerDescription;
 
   /// No description provided for @reminderChannelStrongServiceName.
@@ -8685,7 +8685,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelAzkarDescription.
   ///
   /// In en, this message translates to:
-  /// **'Azkar reminder notifications with a gentle beep.'**
+  /// **'Azkar reminder notifications with a gentle sound.'**
   String get reminderChannelAzkarDescription;
 
   /// No description provided for @reminderChannelJamaahName.
@@ -8697,7 +8697,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelJamaahDescription.
   ///
   /// In en, this message translates to:
-  /// **'Jamaah reminder notifications with a gentle beep.'**
+  /// **'Jamaah reminder notifications with a gentle sound.'**
   String get reminderChannelJamaahDescription;
 }
 
