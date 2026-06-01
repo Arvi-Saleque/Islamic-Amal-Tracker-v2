@@ -732,14 +732,18 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final targetType = reminderTargetTypeFor(rule);
     final accent = _getAccentColor(targetType, tokens);
     final icon = _getIcon(targetType);
-    final timeText = formatReminderFullScheduleSummary(context, rule);
+    final ruleDefinition = formatReminderRuleDefinitionSummary(context, rule);
+    final nextOccurrenceAsync = ref.watch(ruleNextOccurrenceProvider(rule));
 
     // Alert style badge
     final (badgeText, badgeColor) = switch (rule.deliveryMode) {
-      'silent_notification' => (l10n.silentLabel, tokens.textSecondary),
-      'gentle_beep' => (l10n.beepLabel, tokens.primaryAccent),
-      'strong_alarm' => (l10n.alarmLabel, tokens.dangerColor),
-      _ => (l10n.beepLabel, tokens.primaryAccent),
+      'silent_notification' => (
+        l10n.reminderDeliverySilentTitle,
+        tokens.textSecondary,
+      ),
+      'gentle_beep' => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
+      'strong_alarm' => (l10n.reminderDeliveryStrongTitle, tokens.dangerColor),
+      _ => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
     };
 
     return Container(
@@ -772,11 +776,38 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
+                  nextOccurrenceAsync.when(
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                    data: (nextOccurrence) {
+                      if (nextOccurrence == null) {
+                        return const SizedBox.shrink();
+                      }
+                      final time = TimeOfDay.fromDateTime(
+                        nextOccurrence,
+                      ).format(context);
+                      final remaining = formatReminderRelativeTime(
+                        l10n,
+                        nextOccurrence.difference(DateTime.now()),
+                      );
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          l10n.reminderNextSummary(time, remaining),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                   Row(
                     children: [
                       Flexible(
                         child: Text(
-                          timeText,
+                          ruleDefinition,
                           style: textTheme.bodySmall?.copyWith(
                             color: tokens.textSecondary,
                             fontWeight: FontWeight.w600,
@@ -954,10 +985,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (badgeText, badgeColor) = switch (mode) {
-      'silent_notification' => (l10n.silentLabel, tokens.textSecondary),
-      'gentle_beep' => (l10n.beepLabel, tokens.primaryAccent),
-      'strong_alarm' => (l10n.alarmLabel, tokens.dangerColor),
-      _ => (l10n.beepLabel, tokens.primaryAccent),
+      'silent_notification' => (
+        l10n.reminderDeliverySilentTitle,
+        tokens.textSecondary,
+      ),
+      'gentle_beep' => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
+      'strong_alarm' => (l10n.reminderDeliveryStrongTitle, tokens.dangerColor),
+      _ => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
     };
 
     return Container(
