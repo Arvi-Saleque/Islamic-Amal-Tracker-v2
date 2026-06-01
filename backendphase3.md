@@ -15,6 +15,7 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Created Phase 3 Verification & Acceptance Checklist with smoke test SQL utility queries in `docs/backend/phase_3_supabase_setup.md`.
 - [x] Added `supabase/phase_3_smoke_checks.sql` containing read-only diagnostic queries for easy validation.
 - [x] Implemented architecture guard test `test/architecture/no_direct_supabase_from_presentation_test.dart` to prevent accidental direct Supabase usage (package imports, instance references, raw `.from(...)` query calls) in presentation/UI files.
+- [x] Generated Phase 3 Final Verification Report in `docs/backend/phase_3_verification_report.md`.
 
 ## Architecture Rules
 - App remains offline-first and local-first (Drift is the only source of truth for the UI).
