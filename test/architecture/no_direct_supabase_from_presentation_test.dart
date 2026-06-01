@@ -134,6 +134,37 @@ void main() {
       );
     });
 
+    test('direct Supabase queries with generic type arguments must fail when context is present', () {
+      expect(
+        _containsSupabaseFromCall(
+          "final query = supabase.from<Map<String, dynamic>>('profiles').select();",
+          true,
+        ),
+        isTrue,
+      );
+      expect(
+        _containsSupabaseFromCall(
+          "final query = _supabase.from<T>('devices').select();",
+          true,
+        ),
+        isTrue,
+      );
+      expect(
+        _containsSupabaseFromCall(
+          "final query = client.from<T>('profiles').select();",
+          true,
+        ),
+        isTrue,
+      );
+      expect(
+        _containsSupabaseFromCall(
+          "final query = supabaseClient.from<T>('profiles').select();",
+          true,
+        ),
+        isTrue,
+      );
+    });
+
     test('explicit Supabase queries must fail even without context', () {
       expect(
         _containsSupabaseFromCall(
@@ -231,7 +262,7 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
   }
 
   // Find the word immediately preceding ".from(" or ".from<"
-  final match = RegExp(r'\b(\w+)(?:<[^>]*>)?\.from\(').firstMatch(line);
+  final match = RegExp(r'\b(\w+)(?:<.*?>)?\.from(?:<.*?>)?\(').firstMatch(line);
   if (match == null) {
     return false;
   }
