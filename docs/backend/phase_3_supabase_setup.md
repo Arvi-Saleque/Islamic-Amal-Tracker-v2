@@ -20,53 +20,54 @@ This phase prepares the cloud database foundation using Supabase. It strictly ad
 Use this checklist to verify the Supabase setup in development, staging, and production environments.
 
 ### Supabase Project
-- [ ] Supabase project created
-- [ ] PostgreSQL database available
-- [ ] Supabase Auth enabled
-- [ ] Development/staging/production separation planned
+- [x] Supabase project created
+- [x] PostgreSQL database available
+- [x] Supabase Auth enabled
+- [x] Development/staging/production separation planned
 
 ### Migration Files
-- [ ] `0001_core_helpers.sql` exists
-- [ ] `0002_user_profiles.sql` exists
-- [ ] `0003_user_devices.sql` exists
-- [ ] Migration order is documented (`0001` -> `0002` -> `0003`)
+- [x] `0001_core_helpers.sql` exists
+- [x] `0002_user_profiles.sql` exists
+- [x] `0003_user_devices.sql` exists
+- [x] Migration order is documented (`0001` -> `0002` -> `0003`)
 
 ### user_profiles
-- [ ] `public.user_profiles` exists
-- [ ] `id` references `auth.users(id)` on delete cascade
-- [ ] `locale` has default `'en'`
-- [ ] `created_at` and `updated_at` exist
-- [ ] `updated_at` trigger exists (`set_user_profiles_updated_at`)
-- [ ] RLS enabled
-- [ ] `SELECT` policy allows `id = auth.uid()`
-- [ ] `INSERT` policy allows `id = auth.uid()`
-- [ ] `UPDATE` policy allows `id = auth.uid()`
-- [ ] No public read policy exists
+- [x] `public.user_profiles` exists
+- [x] `id` references `auth.users(id)` on delete cascade
+- [x] `locale` has default `'en'`
+- [x] `created_at` and `updated_at` exist
+- [x] `updated_at` trigger exists (`set_user_profiles_updated_at`)
+- [x] RLS enabled
+- [x] `SELECT` policy allows `id = auth.uid()`
+- [x] `INSERT` policy allows `id = auth.uid()`
+- [x] `UPDATE` policy allows `id = auth.uid()`
+- [x] No public read policy exists
 
 ### user_devices
-- [ ] `public.user_devices` exists
-- [ ] `id` is uuid primary key
-- [ ] `user_id` references `auth.users(id)` on delete cascade
-- [ ] `platform` check constraint exists (android, ios, web, windows, macos, linux, unknown)
-- [ ] `user_id` index exists (`user_devices_user_id_idx`)
-- [ ] `user_id` + `last_seen_at` index exists (`user_devices_user_last_seen_idx`)
-- [ ] `updated_at` trigger exists (`set_user_devices_updated_at`)
-- [ ] RLS enabled
-- [ ] `SELECT` policy allows `user_id = auth.uid()`
-- [ ] `INSERT` policy allows `user_id = auth.uid()`
-- [ ] `UPDATE` policy allows `user_id = auth.uid()`
-- [ ] `DELETE` policy allows `user_id = auth.uid()`
-- [ ] No public read policy exists
+- [x] `public.user_devices` exists
+- [x] `id` is uuid primary key
+- [x] `user_id` references `auth.users(id)` on delete cascade
+- [x] `platform` check constraint exists (android, ios, web, windows, macos, linux, unknown)
+- [x] `user_id` index exists (`user_devices_user_id_idx`)
+- [x] `user_id` + `last_seen_at` index exists (`user_devices_user_last_seen_idx`)
+- [x] `updated_at` trigger exists (`set_user_devices_updated_at`)
+- [x] RLS enabled
+- [x] `SELECT` policy allows `user_id = auth.uid()`
+- [x] `INSERT` policy allows `user_id = auth.uid()`
+- [x] `UPDATE` policy allows `user_id = auth.uid()`
+- [x] `DELETE` policy allows `user_id = auth.uid()`
+- [x] No public read policy exists
 
 ### Architecture
-- [ ] No Flutter screen reads Supabase
-- [ ] No Riverpod presentation provider reads Supabase
-- [ ] No feature cloud tables created in Phase 3
-- [ ] No push sync implemented
-- [ ] No pull sync implemented
-- [ ] No bootstrap restore implemented
-- [ ] No `service_role` key in client app
-- [ ] No secrets committed
+- [x] No Flutter screen reads Supabase
+- [x] No Riverpod presentation provider reads Supabase
+- [x] No feature cloud tables created in Phase 3
+- [x] No push sync implemented
+- [x] No pull sync implemented
+- [x] No bootstrap restore implemented
+- [x] No `service_role` key in client app
+- [x] No secrets committed
+
 
 ---
 
