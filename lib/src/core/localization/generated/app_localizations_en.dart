@@ -4958,4 +4958,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deviceAlreadyLinked =>
       'This device is already linked to a different cloud account.';
+
+  @override
+  String get authErrorTooManyAttempts =>
+      'Too many email attempts. Please wait before trying again.';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'Please verify your email before signing in.';
+
+  @override
+  String get authErrorOtpExpired =>
+      'This verification link has expired. Please request a new email.';
+
+  @override
+  String get authErrorInvalidCredentials => 'Invalid email or password.';
+
+  @override
+  String get authErrorUserAlreadyExists =>
+      'An account already exists with this email. Please sign in.';
+
+  @override
+  String get authErrorNetworkFailure =>
+      'Could not connect to cloud service. Check your internet connection and try again.';
+
+  @override
+  String get authErrorMissingConfig =>
+      'Cloud sign-in is not configured for this build.';
+
+  @override
+  String get authErrorInvalidConfig =>
+      'Cloud sign-in configuration is invalid. Please contact support.';
+
+  @override
+  String get authErrorLocalSetupFailure =>
+      'Something went wrong with local account setup. Please restart the app or contact support.';
+
+  @override
+  String get authErrorUnknown =>
+      'An unexpected error occurred. Please try again later.';
 }

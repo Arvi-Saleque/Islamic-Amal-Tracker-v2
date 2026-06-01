@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_error_mapper.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
@@ -106,7 +108,7 @@ void main() {
 
     expect(container.read(authNotifierProvider), isA<AuthFailure>());
     final authState = container.read(authNotifierProvider) as AuthFailure;
-    expect(authState.message, contains('Invalid credentials'));
+    expect(authState.message, equals('authErrorInvalidCredentials'));
   });
 
   test(
@@ -271,12 +273,134 @@ void main() {
       expect(registrationService.registerCalledWith, equals('mock_uid'));
     },
   );
+
+  group('AuthErrorMapper & Safety Error Handling', () {
+    test('over_email_send_rate_limit maps to safe message key', () {
+      final exception = AuthApiException(
+        'rate limit exceeded',
+        statusCode: '429',
+        code: 'over_email_send_rate_limit',
+      );
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorTooManyAttempts'));
+    });
+
+    test('invalid_credentials maps to safe message key', () {
+      final exception = AuthApiException(
+        'Invalid login credentials',
+        statusCode: '400',
+        code: 'invalid_credentials',
+      );
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorInvalidCredentials'));
+    });
+
+    test('email_not_confirmed maps to safe message key', () {
+      final exception = AuthApiException(
+        'Email not confirmed',
+        statusCode: '400',
+        code: 'email_not_confirmed',
+      );
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorEmailNotConfirmed'));
+    });
+
+    test('otp_expired maps to safe message key', () {
+      final exception = AuthApiException(
+        'OTP expired',
+        statusCode: '400',
+        code: 'otp_expired',
+      );
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorOtpExpired'));
+    });
+
+    test('missing Supabase config maps to safe message key', () {
+      final exception = StateError('Supabase is not initialized. Please provide a URL.');
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorMissingConfig'));
+    });
+
+    test('malformed hhttps URL maps to safe message key', () {
+      final exception = ArgumentError('Unsupported scheme "hhttps".');
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorInvalidConfig'));
+    });
+
+    test('local metadata duplicate/Bad state maps to safe message key', () {
+      final exception = StateError('Bad state: Too many elements.');
+      final key = AuthErrorMapper.map(exception);
+      expect(key, equals('authErrorLocalSetupFailure'));
+    });
+
+    test('raw AuthApiException text is not present in AuthFailure', () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      authRepo.shouldThrowAuthException = true;
+
+      await notifier.signIn(email: 'rate@example.com', password: 'password');
+
+      expect(container.read(authNotifierProvider), isA<AuthFailure>());
+      final authState = container.read(authNotifierProvider) as AuthFailure;
+      expect(authState.message, equals('authErrorTooManyAttempts'));
+      
+      // Ensure no raw exception strings or secrets are leaked
+      expect(authState.message, isNot(contains('AuthApiException')));
+      expect(authState.message, isNot(contains('over_email_send_rate_limit')));
+    });
+
+    test('raw Bad state text is not present in AuthFailure', () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      authRepo.shouldThrowBadState = true;
+
+      await notifier.signIn(email: 'bad@example.com', password: 'password');
+
+      expect(container.read(authNotifierProvider), isA<AuthFailure>());
+      final authState = container.read(authNotifierProvider) as AuthFailure;
+      expect(authState.message, equals('authErrorLocalSetupFailure'));
+      
+      // Ensure no raw Bad state or elements text is leaked
+      expect(authState.message, isNot(contains('Bad state')));
+      expect(authState.message, isNot(contains('Too many elements')));
+    });
+
+    test('no access_token or refresh_token is displayed or logged', () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      // Trigger a failure containing token in message
+      authRepo.errorTokenString = 'access_token=secret_123&refresh_token=secret_abc';
+
+      await notifier.signIn(email: 'token@example.com', password: 'password');
+
+      expect(container.read(authNotifierProvider), isA<AuthFailure>());
+      final authState = container.read(authNotifierProvider) as AuthFailure;
+      expect(authState.message, isNot(contains('access_token')));
+      expect(authState.message, isNot(contains('refresh_token')));
+      expect(authState.message, isNot(contains('secret_')));
+    });
+  });
 }
 
 class MockAuthRepository implements AuthRepository {
   AuthUser? mockUser;
   final _controller = StreamController<AuthUser?>.broadcast();
   bool signOutCalled = false;
+  bool shouldThrowAuthException = false;
+  bool shouldThrowBadState = false;
+  String? errorTokenString;
 
   @override
   AuthUser? get currentUser => mockUser;
@@ -294,6 +418,19 @@ class MockAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
+    if (shouldThrowAuthException) {
+      throw AuthApiException(
+        'rate limit exceeded',
+        statusCode: '429',
+        code: 'over_email_send_rate_limit',
+      );
+    }
+    if (shouldThrowBadState) {
+      throw StateError('Bad state: Too many elements.');
+    }
+    if (errorTokenString != null) {
+      throw Exception(errorTokenString!);
+    }
     if (email == 'error@example.com') {
       throw Exception('Invalid credentials');
     }

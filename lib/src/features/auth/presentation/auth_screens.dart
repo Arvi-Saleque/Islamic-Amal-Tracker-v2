@@ -174,7 +174,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            errorMsg,
+                            _getLocalizedError(context, errorMsg),
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onErrorContainer,
                             ),
@@ -421,7 +421,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
-                            errorMsg,
+                            _getLocalizedError(context, errorMsg),
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onErrorContainer,
                             ),
@@ -555,5 +555,34 @@ class AccountMismatchScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _getLocalizedError(BuildContext context, String? keyOrMessage) {
+  if (keyOrMessage == null) return '';
+  final l10n = AppLocalizations.of(context);
+  switch (keyOrMessage) {
+    case 'authErrorTooManyAttempts':
+      return l10n.authErrorTooManyAttempts;
+    case 'authErrorEmailNotConfirmed':
+      return l10n.authErrorEmailNotConfirmed;
+    case 'authErrorOtpExpired':
+      return l10n.authErrorOtpExpired;
+    case 'authErrorInvalidCredentials':
+      return l10n.authErrorInvalidCredentials;
+    case 'authErrorUserAlreadyExists':
+      return l10n.authErrorUserAlreadyExists;
+    case 'authErrorNetworkFailure':
+      return l10n.authErrorNetworkFailure;
+    case 'authErrorMissingConfig':
+      return l10n.authErrorMissingConfig;
+    case 'authErrorInvalidConfig':
+      return l10n.authErrorInvalidConfig;
+    case 'authErrorLocalSetupFailure':
+      return l10n.authErrorLocalSetupFailure;
+    case 'authErrorUnknown':
+      return l10n.authErrorUnknown;
+    default:
+      return keyOrMessage;
   }
 }

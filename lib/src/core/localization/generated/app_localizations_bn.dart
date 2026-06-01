@@ -4931,4 +4931,43 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get deviceAlreadyLinked =>
       'এই ডিভাইসটি ইতিমধ্যে অন্য একটি ক্লাউড অ্যাকাউন্টের সাথে যুক্ত।';
+
+  @override
+  String get authErrorTooManyAttempts =>
+      'ইমেলের জন্য অতিরিক্ত প্রচেষ্টা করা হয়েছে। দয়া করে আবার চেষ্টা করার আগে কিছুক্ষণ অপেক্ষা করুন।';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'দয়া করে সাইন ইন করার আগে আপনার ইমেল যাচাই করুন।';
+
+  @override
+  String get authErrorOtpExpired =>
+      'এই যাচাইকরণ লিঙ্কটির মেয়াদ শেষ হয়ে গেছে। দয়া করে একটি নতুন ইমেলের অনুরোধ করুন।';
+
+  @override
+  String get authErrorInvalidCredentials => 'অকার্যকর ইমেল বা পাসওয়ার্ড।';
+
+  @override
+  String get authErrorUserAlreadyExists =>
+      'এই ইমেল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট তৈরি করা আছে। দয়া করে সাইন ইন করুন।';
+
+  @override
+  String get authErrorNetworkFailure =>
+      'ক্লাউড সার্ভিসের সাথে সংযুক্ত হওয়া যায়নি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
+  String get authErrorMissingConfig =>
+      'এই বিল্ডের জন্য ক্লাউড সাইন-ইন কনফিগার করা নেই।';
+
+  @override
+  String get authErrorInvalidConfig =>
+      'ক্লাউড সাইন-ইন কনফিগারেশন অকার্যকর। দয়া করে সাপোর্টের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get authErrorLocalSetupFailure =>
+      'লোকাল অ্যাকাউন্ট সেটআপের সময় কোনো সমস্যা হয়েছে। দয়া করে অ্যাপটি রিস্টার্ট করুন বা সাপোর্টের সাথে যোগাযোগ করুন।';
+
+  @override
+  String get authErrorUnknown =>
+      'একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। দয়া করে পরে আবার চেষ্টা করুন।';
 }

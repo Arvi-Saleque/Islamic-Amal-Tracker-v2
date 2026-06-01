@@ -8771,6 +8771,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device is already linked to a different cloud account.'**
   String get deviceAlreadyLinked;
+
+  /// No description provided for @authErrorTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many email attempts. Please wait before trying again.'**
+  String get authErrorTooManyAttempts;
+
+  /// No description provided for @authErrorEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email before signing in.'**
+  String get authErrorEmailNotConfirmed;
+
+  /// No description provided for @authErrorOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This verification link has expired. Please request a new email.'**
+  String get authErrorOtpExpired;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorUserAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already exists with this email. Please sign in.'**
+  String get authErrorUserAlreadyExists;
+
+  /// No description provided for @authErrorNetworkFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to cloud service. Check your internet connection and try again.'**
+  String get authErrorNetworkFailure;
+
+  /// No description provided for @authErrorMissingConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sign-in is not configured for this build.'**
+  String get authErrorMissingConfig;
+
+  /// No description provided for @authErrorInvalidConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sign-in configuration is invalid. Please contact support.'**
+  String get authErrorInvalidConfig;
+
+  /// No description provided for @authErrorLocalSetupFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong with local account setup. Please restart the app or contact support.'**
+  String get authErrorLocalSetupFailure;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again later.'**
+  String get authErrorUnknown;
 }
 
 class _AppLocalizationsDelegate

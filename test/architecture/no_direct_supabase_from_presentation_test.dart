@@ -26,7 +26,7 @@ void main() {
         final line = lines[index];
 
         for (final pattern in _forbiddenSupabasePatterns) {
-          if (!pattern.matches(line, hasSupabaseContext)) {
+          if (!pattern.matches(line, hasSupabaseContext, normalizedPath)) {
             continue;
           }
 
@@ -192,75 +192,75 @@ final class _ForbiddenPattern {
   });
 
   final String description;
-  final bool Function(String line, bool fileHasSupabaseContext) matches;
+  final bool Function(String line, bool fileHasSupabaseContext, String filePath) matches;
   final String explanation;
 }
 
 final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
   _ForbiddenPattern(
     description: 'supabase_flutter import',
-    matches: (line, _) =>
+    matches: (line, _, __) =>
         line.contains('import') && line.contains('package:supabase_flutter'),
     explanation:
         'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'supabase package import',
-    matches: (line, _) =>
+    matches: (line, _, __) =>
         line.contains('import') && line.contains('package:supabase/'),
     explanation:
         'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'Supabase.instance reference',
-    matches: (line, _) => line.contains('Supabase.instance'),
+    matches: (line, _, __) => line.contains('Supabase.instance'),
     explanation:
         'UI code must never reference Supabase.instance directly. Route through core/auth or repositories.',
   ),
   _ForbiddenPattern(
     description: 'SupabaseClient reference',
-    matches: (line, _) => line.contains('SupabaseClient'),
+    matches: (line, _, __) => line.contains('SupabaseClient'),
     explanation:
         'UI code must never reference SupabaseClient directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestFilterBuilder reference',
-    matches: (line, _) => line.contains('PostgrestFilterBuilder'),
+    matches: (line, _, __) => line.contains('PostgrestFilterBuilder'),
     explanation:
         'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestQueryBuilder reference',
-    matches: (line, _) => line.contains('PostgrestQueryBuilder'),
+    matches: (line, _, __) => line.contains('PostgrestQueryBuilder'),
     explanation:
         'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: "Supabase .from('...') query",
-    matches: (line, context) => _containsSupabaseFromCall(line, context),
+    matches: (line, context, _) => _containsSupabaseFromCall(line, context),
     explanation:
         'UI must never query Supabase directly using .from(). All queries must go through Drift and local repositories.',
   ),
   _ForbiddenPattern(
     description: 'Direct Supabase client wrapper import',
-    matches: (line, _) => line.contains('import') && line.contains('supabase'),
+    matches: (line, _, __) => line.contains('import') && line.contains('supabase'),
     explanation:
         'Presentation layer must not import any Supabase wrappers or configurations.',
   ),
   _ForbiddenPattern(
     description: "Supabase .rpc(...) function call",
-    matches: (line, _) => line.contains('.rpc('),
+    matches: (line, _, __) => line.contains('.rpc('),
     explanation:
         'UI must never call Supabase RPC functions directly. All remote procedural calls belong behind the sync or repository layers.',
   ),
   _ForbiddenPattern(
     description: "Supabase .auth reference",
-    matches: (line, _) =>
+    matches: (line, _, filePath) =>
         line.contains('.auth.') ||
         (line.contains('.auth') &&
-            !line.contains('auth_screens.dart') &&
-            !line.contains('auth_notifier.dart') &&
-            !line.contains('cloud_sync_auth_card.dart')),
+            !filePath.contains('auth_screens.dart') &&
+            !filePath.contains('auth_notifier.dart') &&
+            !filePath.contains('cloud_sync_auth_card.dart')),
     explanation:
         'UI must never call Supabase auth functions directly. Route through core/auth and AuthNotifier.',
   ),

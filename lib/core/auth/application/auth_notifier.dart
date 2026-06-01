@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../sync/data/device_registration_service.dart';
@@ -8,6 +9,7 @@ import '../../sync/data/sync_metadata_repository.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
+import 'auth_error_mapper.dart';
 import 'auth_state.dart';
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
@@ -41,29 +43,39 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> _init() async {
-    // Ensure that device_id is generated and stable before anything else
-    await _metadataRepository.ensureDeviceId();
+    try {
+      // Ensure that device_id is generated and stable before anything else
+      await _metadataRepository.ensureDeviceId();
 
-    // Check if there is an active session
-    final user = _repository.currentUser;
-    if (user != null) {
-      // Validate account attachment on app startup (Requirement 4)
-      await _handleLoginSuccess(user);
-    } else {
-      state = const AuthUnauthenticated();
+      // Check if there is an active session
+      final user = _repository.currentUser;
+      if (user != null) {
+        // Validate account attachment on app startup (Requirement 4)
+        await _handleLoginSuccess(user);
+      } else {
+        state = const AuthUnauthenticated();
+      }
+    } catch (e) {
+      debugPrint('AuthNotifier: Exception caught in startup init. Safe map to failure. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
 
     // Stream state updates
     _subscription = _repository.authStateChanges().listen((user) async {
-      if (user == null) {
-        _lastAdoptedUserId = null;
-        // Only clear current user if we are not already unauthenticated or mismatched
-        if (state is AuthAuthenticated) {
-          await _metadataRepository.setCurrentUserId(null);
-          state = const AuthUnauthenticated();
+      try {
+        if (user == null) {
+          _lastAdoptedUserId = null;
+          // Only clear current user if we are not already unauthenticated or mismatched
+          if (state is AuthAuthenticated) {
+            await _metadataRepository.setCurrentUserId(null);
+            state = const AuthUnauthenticated();
+          }
+        } else {
+          await _handleLoginSuccess(user);
         }
-      } else {
-        await _handleLoginSuccess(user);
+      } catch (e) {
+        debugPrint('AuthNotifier: Exception in auth state stream. Type: ${e.runtimeType}');
+        state = AuthFailure(AuthErrorMapper.map(e));
       }
     });
   }
@@ -76,26 +88,31 @@ class AuthNotifier extends Notifier<AuthState> {
     }
 
     state = const AuthLoading();
-    final adoptionResult = await _adoptionService.adoptLocalData(user.id);
+    try {
+      final adoptionResult = await _adoptionService.adoptLocalData(user.id);
 
-    if (adoptionResult == AdoptionResult.accountMismatch) {
-      // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
-      _lastAdoptedUserId = null;
-      await _repository.signOut();
-      await _metadataRepository.setCurrentUserId(null);
-      state = const AuthAccountMismatch(
-        'This device is already linked to a different cloud account.',
-      );
-    } else {
-      _lastAdoptedUserId = user.id;
-      state = AuthAuthenticated(user);
-      // Background best-effort device registration (fails gracefully on offline/network errors)
-      unawaited(
-        _registrationService.registerDevice(user.id).catchError((Object e) {
-          // Absorbed background failure (Requirement 6: does not change authenticated state)
-          return;
-        }),
-      );
+      if (adoptionResult == AdoptionResult.accountMismatch) {
+        // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
+        _lastAdoptedUserId = null;
+        await _repository.signOut();
+        await _metadataRepository.setCurrentUserId(null);
+        state = const AuthAccountMismatch(
+          'This device is already linked to a different cloud account.',
+        );
+      } else {
+        _lastAdoptedUserId = user.id;
+        state = AuthAuthenticated(user);
+        // Background best-effort device registration (fails gracefully on offline/network errors)
+        unawaited(
+          _registrationService.registerDevice(user.id).catchError((Object e) {
+            // Absorbed background failure (Requirement 6: does not change authenticated state)
+            return;
+          }),
+        );
+      }
+    } catch (e) {
+      debugPrint('AuthNotifier: Exception in transactional guest adoption. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
   }
 
@@ -114,7 +131,8 @@ class AuthNotifier extends Notifier<AuthState> {
       );
       await _handleLoginSuccess(user);
     } catch (e) {
-      state = AuthFailure(e.toString());
+      debugPrint('AuthNotifier: Sign up failed. Safe map to failure. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
   }
 
@@ -125,7 +143,8 @@ class AuthNotifier extends Notifier<AuthState> {
       final user = await _repository.signIn(email: email, password: password);
       await _handleLoginSuccess(user);
     } catch (e) {
-      state = AuthFailure(e.toString());
+      debugPrint('AuthNotifier: Sign in failed. Safe map to failure. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
   }
 
@@ -138,7 +157,8 @@ class AuthNotifier extends Notifier<AuthState> {
       await _metadataRepository.setCurrentUserId(null);
       state = const AuthUnauthenticated();
     } catch (e) {
-      state = AuthFailure(e.toString());
+      debugPrint('AuthNotifier: Sign out failed. Safe map to failure. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
   }
 
@@ -155,7 +175,8 @@ class AuthNotifier extends Notifier<AuthState> {
         state = const AuthUnauthenticated();
       }
     } catch (e) {
-      state = AuthFailure(e.toString());
+      debugPrint('AuthNotifier: Session refresh failed. Safe map to failure. Type: ${e.runtimeType}');
+      state = AuthFailure(AuthErrorMapper.map(e));
     }
   }
 }
