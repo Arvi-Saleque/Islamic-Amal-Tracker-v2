@@ -54,15 +54,15 @@ class _HomeContinueTodayCardState extends ConsumerState<HomeContinueTodayCard> {
           shownDate: context.now,
         )
         .then((eventId) {
-      if (mounted && _lastLoggedFingerprint == fingerprint) {
-        _currentEventId = eventId;
-      }
-      return eventId;
-    }).catchError((_) => '');
+          if (mounted && _lastLoggedFingerprint == fingerprint) {
+            _currentEventId = eventId;
+          }
+          return eventId;
+        })
+        .catchError((_) => '');
     _currentEventFuture = future;
     // ignore: discarded_futures
     future;
-
   }
 
   void _handleTap(HomeSmartAction action) {
@@ -487,8 +487,6 @@ class _DecorativeHalo extends StatelessWidget {
     );
   }
 }
-
-
 
 Color _actionAccent(
   AppThemeTokens tokens,

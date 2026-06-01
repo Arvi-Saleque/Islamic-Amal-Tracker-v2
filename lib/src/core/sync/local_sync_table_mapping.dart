@@ -105,7 +105,8 @@ final class LocalSyncTableMappings {
     appSettings,
   ];
 
-  static List<LocalSyncTableMapping> get allRequiredMappings => requiredMappings;
+  static List<LocalSyncTableMapping> get allRequiredMappings =>
+      requiredMappings;
 
   static final Map<String, LocalSyncTableMapping> _byWireName =
       Map.unmodifiable({
@@ -150,7 +151,8 @@ final class LocalSyncTableMappings {
 
   static String logicalWireNameForTrackerSection(String section) {
     if (section == TrackerSection.dhikr.value) return dhikrItems.wireTableName;
-    if (section == TrackerSection.reading.value) return readingItems.wireTableName;
+    if (section == TrackerSection.reading.value)
+      return readingItems.wireTableName;
     return trackerItems.wireTableName;
   }
 }

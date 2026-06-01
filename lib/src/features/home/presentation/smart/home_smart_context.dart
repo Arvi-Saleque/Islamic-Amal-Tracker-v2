@@ -1,4 +1,3 @@
-
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
@@ -41,37 +40,45 @@ class HomeSmartContext {
 
   PrayerWindowType? get currentWindowType => prayerHero?.currentWindowType;
   PrayerWindowType? get nextWindowType => prayerHero?.nextWindowType;
-  
+
   DateTime? get nextPrayerTime => prayerHero?.nextPrayerTime;
   DateTime? get currentWindowStart => prayerHero?.currentWindowStart;
   DateTime? get currentWindowEnd => prayerHero?.currentWindowEnd;
 
-  Duration? get timeRemainingInCurrentWindow => currentWindowEnd?.difference(now);
+  Duration? get timeRemainingInCurrentWindow =>
+      currentWindowEnd?.difference(now);
 
-  bool get prayerTimesAvailable => prayerHero?.status == HomePrayerHeroStatus.ready;
+  bool get prayerTimesAvailable =>
+      prayerHero?.status == HomePrayerHeroStatus.ready;
 
   // Completed logic
   bool get allCoreTasksComplete {
     final prayersDone = (prayer?.completed ?? 0) >= (prayer?.total ?? 1);
     final amalDone = (amal?.completed ?? 0) >= (amal?.total ?? 1);
-    final isDhikrDone = (dhikr?.completedItems ?? 0) >= (dhikr?.totalItems ?? 1) || (dhikr?.totalItems == 0);
+    final isDhikrDone =
+        (dhikr?.completedItems ?? 0) >= (dhikr?.totalItems ?? 1) ||
+        (dhikr?.totalItems == 0);
     return prayersDone && amalDone && isDhikrDone;
   }
 
   int get pendingTotalCount =>
-      (amal?.pending ?? 0) + (dhikr != null ? (dhikr!.totalItems - dhikr!.completedItems) : 0);
+      (amal?.pending ?? 0) +
+      (dhikr != null ? (dhikr!.totalItems - dhikr!.completedItems) : 0);
 
   bool get hasManyPendingItems => pendingTotalCount > 3;
 
   HomePrayerItem? get recentlyCompletedPrayer {
     if (prayer == null || prayer!.prayers.isEmpty) return null;
-    
+
     // Find the prayer completed most recently
     HomePrayerItem? mostRecent;
     for (final item in prayer!.prayers) {
-      if (item.status == FardStatus.prayed || item.status == FardStatus.excused) {
+      if (item.status == FardStatus.prayed ||
+          item.status == FardStatus.excused) {
         if (item.completedAt != null) {
-          if (mostRecent == null || mostRecent.completedAt == null || item.completedAt!.isAfter(mostRecent.completedAt!)) {
+          if (mostRecent == null ||
+              mostRecent.completedAt == null ||
+              item.completedAt!.isAfter(mostRecent.completedAt!)) {
             mostRecent = item;
           }
         }
@@ -84,7 +91,9 @@ class HomeSmartContext {
   bool get isPrayerWindowEndingSoon {
     final rem = timeRemainingInCurrentWindow;
     if (rem == null) return false;
-    return !rem.isNegative && rem < const Duration(minutes: HomeSmartConfig.prayerEndingUrgencyMinutes);
+    return !rem.isNegative &&
+        rem <
+            const Duration(minutes: HomeSmartConfig.prayerEndingUrgencyMinutes);
   }
 
   bool get isFajrWindowActive => currentWindowType == PrayerWindowType.fajr;
@@ -92,26 +101,33 @@ class HomeSmartContext {
 
   bool get isDayEnding => currentWindowType == PrayerWindowType.isha;
 
-  bool get hasPendingMorningRoutine => _hasPendingAmalInSlot(SmartRoutineSlot.morning);
-  bool get hasPendingEveningRoutine => _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) || _hasPendingAmalInSlot(SmartRoutineSlot.afterMaghrib);
-  bool get hasPendingBeforeSleepRoutine => _hasPendingAmalInSlot(SmartRoutineSlot.beforeSleep);
-  bool get hasPendingAfterIshaRoutine => _hasPendingAmalInSlot(SmartRoutineSlot.afterIsha);
+  bool get hasPendingMorningRoutine =>
+      _hasPendingAmalInSlot(SmartRoutineSlot.morning);
+  bool get hasPendingEveningRoutine =>
+      _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) ||
+      _hasPendingAmalInSlot(SmartRoutineSlot.afterMaghrib);
+  bool get hasPendingBeforeSleepRoutine =>
+      _hasPendingAmalInSlot(SmartRoutineSlot.beforeSleep);
+  bool get hasPendingAfterIshaRoutine =>
+      _hasPendingAmalInSlot(SmartRoutineSlot.afterIsha);
 
   bool get hasAnyPendingRoutineForCurrentSlot {
     if (currentWindowType == PrayerWindowType.fajr) {
-      return _hasPendingAmalInSlot(SmartRoutineSlot.afterFajr) || hasPendingMorningRoutine;
+      return _hasPendingAmalInSlot(SmartRoutineSlot.afterFajr) ||
+          hasPendingMorningRoutine;
     } else if (currentWindowType == PrayerWindowType.asr) {
-      return _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) || hasPendingEveningRoutine;
+      return _hasPendingAmalInSlot(SmartRoutineSlot.afterAsr) ||
+          hasPendingEveningRoutine;
     } else if (currentWindowType == PrayerWindowType.isha) {
-      return _hasPendingAmalInSlot(SmartRoutineSlot.afterIsha) || hasPendingBeforeSleepRoutine;
+      return _hasPendingAmalInSlot(SmartRoutineSlot.afterIsha) ||
+          hasPendingBeforeSleepRoutine;
     }
     return false;
   }
 
   bool _hasPendingAmalInSlot(SmartRoutineSlot slot) {
-    return pendingAmalCandidates.any((item) => SmartRoutineSlotMatcher.doesAmalMatchSlot(item, slot));
+    return pendingAmalCandidates.any(
+      (item) => SmartRoutineSlotMatcher.doesAmalMatchSlot(item, slot),
+    );
   }
-
-
-
 }

@@ -219,7 +219,6 @@ class _ReminderSection extends StatelessWidget {
   }
 }
 
-
 String getLocalizedCategoryName(BuildContext context, String name) {
   final l10n = AppLocalizations.of(context);
   return switch (name.toLowerCase()) {

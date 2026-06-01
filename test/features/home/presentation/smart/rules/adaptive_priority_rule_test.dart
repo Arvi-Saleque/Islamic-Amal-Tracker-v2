@@ -30,7 +30,8 @@ void main() {
           completed: completedAmal,
           partial: 0,
           total: amalTotal,
-          topItems: topAmalItems, allPendingItems: topAmalItems,
+          topItems: topAmalItems,
+          allPendingItems: topAmalItems,
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -38,9 +39,12 @@ void main() {
           totalCount: 0,
           totalItems: dhikrTotal,
           completedItems: completedDhikr,
-          topActiveItems: topDhikrItems, allPendingItems: topDhikrItems,
+          topActiveItems: topDhikrItems,
+          allPendingItems: topDhikrItems,
         ),
-        pendingAmalCandidates: topAmalItems, pendingDhikrCandidates: topDhikrItems, now: mockNow,
+        pendingAmalCandidates: topAmalItems,
+        pendingDhikrCandidates: topDhikrItems,
+        now: mockNow,
         l10n: mockL10n,
       );
     }
@@ -52,17 +56,31 @@ void main() {
     test('Returns generic pending action when Amal is lagging', () {
       final context = createMockContext(
         amalTotal: 10, // 0 completed
-        dhikrTotal: 10, // 9 completed (simulated by having 1 incomplete dhikr below)
+        dhikrTotal:
+            10, // 9 completed (simulated by having 1 incomplete dhikr below)
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: false,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 1',
+            completedCount: 0,
+            targetCount: 10,
+            isCompleted: false,
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.amal);
       expect(action.title, equals(mockL10n.homeSmartAdaptiveTitle));
@@ -75,15 +93,28 @@ void main() {
         amalTotal: 10,
         dhikrTotal: 10,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: true,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 1',
+            completedCount: 0,
+            targetCount: 10,
+            isCompleted: false,
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.dhikr);
       expect(action.title, equals(mockL10n.homeSmartAdaptiveTitle));
@@ -95,10 +126,23 @@ void main() {
         amalTotal: 1,
         dhikrTotal: 1,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: true,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 10, targetCount: 10, isCompleted: true),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 1',
+            completedCount: 10,
+            targetCount: 10,
+            isCompleted: true,
+          ),
         ],
       );
 

@@ -9,14 +9,16 @@ class SmartRoutineSlotMatcher {
   const SmartRoutineSlotMatcher._();
 
   /// Maps the current prayer window and time to a list of applicable active routine slots.
-  static List<SmartRoutineSlot> getCurrentRoutineSlots(HomeSmartContext context) {
+  static List<SmartRoutineSlot> getCurrentRoutineSlots(
+    HomeSmartContext context,
+  ) {
     final slots = <SmartRoutineSlot>[];
-    
+
     // Friday routine check
     if (context.today.weekday == DateTime.friday) {
       slots.add(SmartRoutineSlot.friday);
     }
-    
+
     if (context.currentWindowType != null) {
       switch (context.currentWindowType!) {
         case PrayerWindowType.fajr:
@@ -31,7 +33,10 @@ class SmartRoutineSlotMatcher {
           slots.addAll([SmartRoutineSlot.afterMaghrib]);
           break;
         case PrayerWindowType.isha:
-          slots.addAll([SmartRoutineSlot.afterIsha, SmartRoutineSlot.beforeSleep]);
+          slots.addAll([
+            SmartRoutineSlot.afterIsha,
+            SmartRoutineSlot.beforeSleep,
+          ]);
           break;
         default:
           break;
@@ -46,10 +51,13 @@ class SmartRoutineSlotMatcher {
       } else if (hour >= 18 && hour < 20) {
         slots.addAll([SmartRoutineSlot.afterMaghrib]);
       } else if (hour >= 20 || hour < 4) {
-        slots.addAll([SmartRoutineSlot.afterIsha, SmartRoutineSlot.beforeSleep]);
+        slots.addAll([
+          SmartRoutineSlot.afterIsha,
+          SmartRoutineSlot.beforeSleep,
+        ]);
       }
     }
-    
+
     return slots;
   }
 
@@ -68,28 +76,35 @@ class SmartRoutineSlotMatcher {
     return _doesKeywordMatchSlot(item.name, item.categoryName, slot);
   }
 
-  static bool _doesRoutineSlotMatchSmartSlot(RoutineSlot itemSlot, SmartRoutineSlot targetSlot) {
+  static bool _doesRoutineSlotMatchSmartSlot(
+    RoutineSlot itemSlot,
+    SmartRoutineSlot targetSlot,
+  ) {
     switch (targetSlot) {
-      case SmartRoutineSlot.morning: 
+      case SmartRoutineSlot.morning:
         return itemSlot == RoutineSlot.morning;
-      case SmartRoutineSlot.afterFajr: 
+      case SmartRoutineSlot.afterFajr:
         return itemSlot == RoutineSlot.afterFajr;
-      case SmartRoutineSlot.afterAsr: 
+      case SmartRoutineSlot.afterAsr:
         return itemSlot == RoutineSlot.afterAsr;
-      case SmartRoutineSlot.afterMaghrib: 
+      case SmartRoutineSlot.afterMaghrib:
         return itemSlot == RoutineSlot.afterMaghrib;
-      case SmartRoutineSlot.afterIsha: 
+      case SmartRoutineSlot.afterIsha:
         return itemSlot == RoutineSlot.afterIsha;
-      case SmartRoutineSlot.beforeSleep: 
+      case SmartRoutineSlot.beforeSleep:
         return itemSlot == RoutineSlot.beforeSleep;
-      case SmartRoutineSlot.friday: 
+      case SmartRoutineSlot.friday:
         return itemSlot == RoutineSlot.friday;
       case SmartRoutineSlot.custom:
         return false;
     }
   }
 
-  static bool _doesKeywordMatchSlot(String name, String? categoryName, SmartRoutineSlot slot) {
+  static bool _doesKeywordMatchSlot(
+    String name,
+    String? categoryName,
+    SmartRoutineSlot slot,
+  ) {
     final keywords = _keywordsForSlot(slot);
     final nameLower = name.toLowerCase();
     final catLower = categoryName?.toLowerCase() ?? '';
@@ -117,7 +132,10 @@ class SmartRoutineSlotMatcher {
   }
 
   /// Provides the localized label for a routine slot.
-  static String getRoutineSlotLabel(AppLocalizations l10n, SmartRoutineSlot slot) {
+  static String getRoutineSlotLabel(
+    AppLocalizations l10n,
+    SmartRoutineSlot slot,
+  ) {
     switch (slot) {
       case SmartRoutineSlot.afterFajr:
         return l10n.routineSlotAfterFajr;

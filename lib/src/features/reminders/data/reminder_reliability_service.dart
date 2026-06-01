@@ -353,6 +353,13 @@ class ReminderChannelHealth {
     vibrationOk: true,
   );
 
+  static const silentHealthy = ReminderChannelHealth(
+    exists: true,
+    importanceOk: true,
+    hasSound: false,
+    vibrationOk: true,
+  );
+
   final bool exists;
   final bool importanceOk;
   final bool hasSound;
@@ -360,10 +367,14 @@ class ReminderChannelHealth {
 
   bool get isHealthy => exists && importanceOk && hasSound && vibrationOk;
 
+  bool get isSilentHealthy =>
+      exists && importanceOk && !hasSound && vibrationOk;
+
   factory ReminderChannelHealth.fromNativeMap(
     Map<dynamic, dynamic> map,
     String prefix, {
     bool fallbackHealthy = true,
+    bool? fallbackHasSound,
   }) {
     return ReminderChannelHealth(
       exists: _boolValue(
@@ -376,7 +387,7 @@ class ReminderChannelHealth {
       ),
       hasSound: _boolValue(
         map['${prefix}ChannelHasSound'],
-        fallback: fallbackHealthy,
+        fallback: fallbackHasSound ?? fallbackHealthy,
       ),
       vibrationOk: _boolValue(
         map['${prefix}ChannelVibrationOk'],
@@ -408,14 +419,15 @@ class ReminderReliabilityStatus {
     required this.azkarChannel,
     required this.jamaahChannel,
     this.strongAlarmFallbackChannel = ReminderChannelHealth.healthy,
-    required this.silentChannelEnabled,
+    this.silentChannel = ReminderChannelHealth.silentHealthy,
+    bool? silentChannelEnabled,
     required this.doNotDisturbMayBlock,
     required this.nativeAlarmBridgeAvailable,
     this.manufacturer,
     this.canOpenManufacturerSettings = false,
     this.hasEnabledAzkarReminders = false,
     this.hasEnabledJamaahReminders = false,
-  });
+  }) : silentChannelEnabled = silentChannelEnabled ?? true;
 
   final bool notificationsAllowed;
   final bool exactAlarmAllowed;
@@ -427,6 +439,7 @@ class ReminderReliabilityStatus {
   final ReminderChannelHealth azkarChannel;
   final ReminderChannelHealth jamaahChannel;
   final ReminderChannelHealth strongAlarmFallbackChannel;
+  final ReminderChannelHealth silentChannel;
   final bool silentChannelEnabled;
   final bool? doNotDisturbMayBlock;
   final bool nativeAlarmBridgeAvailable;
@@ -442,7 +455,7 @@ class ReminderReliabilityStatus {
       strongAlarmFallbackChannel.isHealthy &&
       gentleChannelEnabled &&
       prayerChannel.isHealthy &&
-      silentChannelEnabled;
+      silentChannel.isSilentHealthy;
 
   bool get optionalChannelsHealthyForEnabledFeatures =>
       (!hasEnabledAzkarReminders || azkarChannel.isHealthy) &&
@@ -544,7 +557,7 @@ class ReminderReliabilityStatus {
         ),
       );
     }
-    if (!silentChannelEnabled) {
+    if (!silentChannel.isSilentHealthy) {
       result.add(
         const ReminderReliabilityIssue(
           type: ReminderReliabilityIssueType.silentChannel,
@@ -645,6 +658,12 @@ class ReminderReliabilityStatus {
       strongAlarmFallbackChannel: ReminderChannelHealth.fromNativeMap(
         map,
         'strongAlarmFallback',
+      ),
+      silentChannel: ReminderChannelHealth.fromNativeMap(
+        map,
+        'silent',
+        fallbackHealthy: true,
+        fallbackHasSound: false,
       ),
       silentChannelEnabled: _boolValue(
         map['silentChannelEnabled'],

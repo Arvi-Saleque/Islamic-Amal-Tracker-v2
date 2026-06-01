@@ -45,20 +45,22 @@ void main() {
     test('1. Create dhikr item enqueues upsert', () async {
       // Create category first
       final catId = 'cat_1';
-      await database.into(database.trackerCategories).insert(
-        TrackerCategoriesCompanion.insert(
-          id: catId,
-          remoteId: const Value('123e4567-e89b-42d3-a456-426614174000'),
-          name: 'Dhikr',
-          section: 'dhikr',
-          iconKey: 'beads',
-          colorToken: 'teal',
-          sortOrder: 1,
-          syncStatus: const Value('pending'),
-          createdAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+      await database
+          .into(database.trackerCategories)
+          .insert(
+            TrackerCategoriesCompanion.insert(
+              id: catId,
+              remoteId: const Value('123e4567-e89b-42d3-a456-426614174000'),
+              name: 'Dhikr',
+              section: 'dhikr',
+              iconKey: 'beads',
+              colorToken: 'teal',
+              sortOrder: 1,
+              syncStatus: const Value('pending'),
+              createdAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
 
       final itemId = await trackerRepository.createTrackerItem(
         section: TrackerSection.dhikr,
@@ -69,8 +71,9 @@ void main() {
         colorToken: 'teal',
       );
 
-      final item = await (database.select(database.trackerItems)
-        ..where((t) => t.id.equals(itemId))).getSingle();
+      final item = await (database.select(
+        database.trackerItems,
+      )..where((t) => t.id.equals(itemId))).getSingle();
 
       expect(item.title, 'SubhanAllah');
       expect(item.syncStatus, 'pending');
@@ -93,23 +96,25 @@ void main() {
       final itemId = 'item_1';
       final remoteId = '123e4567-e89b-42d3-a456-426614174001';
 
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: itemId,
-          remoteId: Value(remoteId),
-          section: 'dhikr',
-          categoryId: catId,
-          title: 'SubhanAllah',
-          trackerType: 'counter',
-          iconKey: 'beads',
-          colorToken: 'teal',
-          sortOrder: 1,
-          syncStatus: const Value('pending'),
-          createdAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-          version: const Value(1),
-        ),
-      );
+      await database
+          .into(database.trackerItems)
+          .insert(
+            TrackerItemsCompanion.insert(
+              id: itemId,
+              remoteId: Value(remoteId),
+              section: 'dhikr',
+              categoryId: catId,
+              title: 'SubhanAllah',
+              trackerType: 'counter',
+              iconKey: 'beads',
+              colorToken: 'teal',
+              sortOrder: 1,
+              syncStatus: const Value('pending'),
+              createdAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+              version: const Value(1),
+            ),
+          );
 
       await trackerRepository.updateTrackerItem(
         trackerItemId: itemId,
@@ -119,8 +124,9 @@ void main() {
         colorToken: 'teal',
       );
 
-      final item = await (database.select(database.trackerItems)
-        ..where((t) => t.id.equals(itemId))).getSingle();
+      final item = await (database.select(
+        database.trackerItems,
+      )..where((t) => t.id.equals(itemId))).getSingle();
 
       expect(item.title, 'Alhamdulillah');
       expect(item.version, 2);
@@ -142,28 +148,31 @@ void main() {
       final itemId = 'item_1';
       final remoteId = '123e4567-e89b-42d3-a456-426614174001';
 
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: itemId,
-          remoteId: Value(remoteId),
-          section: 'dhikr',
-          categoryId: catId,
-          title: 'SubhanAllah',
-          trackerType: 'counter',
-          iconKey: 'beads',
-          colorToken: 'teal',
-          sortOrder: 1,
-          syncStatus: const Value('pending'),
-          createdAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-          version: const Value(1),
-        ),
-      );
+      await database
+          .into(database.trackerItems)
+          .insert(
+            TrackerItemsCompanion.insert(
+              id: itemId,
+              remoteId: Value(remoteId),
+              section: 'dhikr',
+              categoryId: catId,
+              title: 'SubhanAllah',
+              trackerType: 'counter',
+              iconKey: 'beads',
+              colorToken: 'teal',
+              sortOrder: 1,
+              syncStatus: const Value('pending'),
+              createdAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+              version: const Value(1),
+            ),
+          );
 
       await trackerRepository.archiveTrackerItem(itemId);
 
-      final item = await (database.select(database.trackerItems)
-        ..where((t) => t.id.equals(itemId))).getSingle();
+      final item = await (database.select(
+        database.trackerItems,
+      )..where((t) => t.id.equals(itemId))).getSingle();
 
       expect(item.isArchived, true);
       expect(item.deletedAt, isNotNull);
@@ -177,105 +186,119 @@ void main() {
       expect(op.baseVersion, 1);
     });
 
-    test('4. Increment/decrement/reset dhikr count enqueues upsert and manages remoteId/version', () async {
-      final catId = 'cat_1';
-      final itemId = 'item_1';
+    test(
+      '4. Increment/decrement/reset dhikr count enqueues upsert and manages remoteId/version',
+      () async {
+        final catId = 'cat_1';
+        final itemId = 'item_1';
 
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: itemId,
-          remoteId: const Value('123e4567-e89b-42d3-a456-426614174001'),
-          section: 'dhikr',
-          categoryId: catId,
-          title: 'SubhanAllah',
-          trackerType: 'counter',
-          iconKey: 'beads',
-          colorToken: 'teal',
-          sortOrder: 1,
-          syncStatus: const Value('pending'),
-          createdAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-          version: const Value(1),
-        ),
-      );
+        await database
+            .into(database.trackerItems)
+            .insert(
+              TrackerItemsCompanion.insert(
+                id: itemId,
+                remoteId: const Value('123e4567-e89b-42d3-a456-426614174001'),
+                section: 'dhikr',
+                categoryId: catId,
+                title: 'SubhanAllah',
+                trackerType: 'counter',
+                iconKey: 'beads',
+                colorToken: 'teal',
+                sortOrder: 1,
+                syncStatus: const Value('pending'),
+                createdAt: Value(DateTime.now()),
+                updatedAt: Value(DateTime.now()),
+                version: const Value(1),
+              ),
+            );
 
-      // Increment (existing == null)
-      await trackerRepository.addDhikrCount(
-        trackerItemId: itemId,
-        date: DateTime.now(),
-        amount: 33,
-      );
+        // Increment (existing == null)
+        await trackerRepository.addDhikrCount(
+          trackerItemId: itemId,
+          date: DateTime.now(),
+          amount: 33,
+        );
 
-      final logs = await database.select(database.dhikrLogs).get();
-      expect(logs, hasLength(1));
-      final log = logs.first;
-      expect(log.completedCount, 33);
-      expect(log.remoteId, isNotEmpty); // Newly created dhikr log has remoteId
-      expect(log.version, 1);
+        final logs = await database.select(database.dhikrLogs).get();
+        expect(logs, hasLength(1));
+        final log = logs.first;
+        expect(log.completedCount, 33);
+        expect(
+          log.remoteId,
+          isNotEmpty,
+        ); // Newly created dhikr log has remoteId
+        expect(log.version, 1);
 
-      final ops = await outboxDao.getPendingOperations();
-      expect(ops, hasLength(1));
-      final op = ops.first;
-      expect(op.recordTableName, 'dhikr_logs');
-      expect(op.operationType, 'upsert');
-      expect(op.baseVersion, 0);
+        final ops = await outboxDao.getPendingOperations();
+        expect(ops, hasLength(1));
+        final op = ops.first;
+        expect(op.recordTableName, 'dhikr_logs');
+        expect(op.operationType, 'upsert');
+        expect(op.baseVersion, 0);
 
-      // Decrement (existing != null)
-      await trackerRepository.addDhikrCount(
-        trackerItemId: itemId,
-        date: DateTime.now(),
-        amount: -10,
-      );
+        // Decrement (existing != null)
+        await trackerRepository.addDhikrCount(
+          trackerItemId: itemId,
+          date: DateTime.now(),
+          amount: -10,
+        );
 
-      final logAfterDec = await database.select(database.dhikrLogs).getSingle();
-      expect(logAfterDec.completedCount, 23);
-      expect(logAfterDec.version, 2);
+        final logAfterDec = await database
+            .select(database.dhikrLogs)
+            .getSingle();
+        expect(logAfterDec.completedCount, 23);
+        expect(logAfterDec.version, 2);
 
-      final opsAfterDec = await outboxDao.getPendingOperations();
-      expect(opsAfterDec, hasLength(2));
-      final opDec = opsAfterDec.last;
-      expect(opDec.baseVersion, 1);
-      final decPayload = jsonDecode(opDec.payloadJson);
-      expect(decPayload['version'], 2);
+        final opsAfterDec = await outboxDao.getPendingOperations();
+        expect(opsAfterDec, hasLength(2));
+        final opDec = opsAfterDec.last;
+        expect(opDec.baseVersion, 1);
+        final decPayload = jsonDecode(opDec.payloadJson);
+        expect(decPayload['version'], 2);
 
-      // Reset count enqueues upsert
-      await trackerRepository.setDhikrCount(
-        trackerItemId: itemId,
-        date: DateTime.now(),
-        completedCount: 0,
-      );
+        // Reset count enqueues upsert
+        await trackerRepository.setDhikrCount(
+          trackerItemId: itemId,
+          date: DateTime.now(),
+          completedCount: 0,
+        );
 
-      final logAfterReset = await database.select(database.dhikrLogs).getSingle();
-      expect(logAfterReset.completedCount, 0);
-      expect(logAfterReset.version, 3);
+        final logAfterReset = await database
+            .select(database.dhikrLogs)
+            .getSingle();
+        expect(logAfterReset.completedCount, 0);
+        expect(logAfterReset.version, 3);
 
-      final opsAfterReset = await outboxDao.getPendingOperations();
-      expect(opsAfterReset, hasLength(3));
-      final opReset = opsAfterReset.last;
-      expect(opReset.baseVersion, 2);
-    });
+        final opsAfterReset = await outboxDao.getPendingOperations();
+        expect(opsAfterReset, hasLength(3));
+        final opReset = opsAfterReset.last;
+        expect(opReset.baseVersion, 2);
+      },
+    );
 
     test('8. Transaction rollback works', () async {
       final catId = 'cat_1';
       final itemId = 'item_1';
 
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: itemId,
-          remoteId: const Value('123e4567-e89b-42d3-a456-426614174001'),
-          section: 'dhikr',
-          categoryId: catId,
-          title: 'SubhanAllah',
-          trackerType: 'counter',
-          iconKey: 'beads',
-          colorToken: 'teal',
-          sortOrder: 1,
-          syncStatus: const Value('pending'),
-          createdAt: Value(DateTime.now()),
-          updatedAt: Value(DateTime.now()),
-          version: const Value(1),
-        ),
-      );
+      await database
+          .into(database.trackerItems)
+          .insert(
+            TrackerItemsCompanion.insert(
+              id: itemId,
+              remoteId: const Value('123e4567-e89b-42d3-a456-426614174001'),
+              section: 'dhikr',
+              categoryId: catId,
+              title: 'SubhanAllah',
+              trackerType: 'counter',
+              iconKey: 'beads',
+              colorToken: 'teal',
+              sortOrder: 1,
+              syncStatus: const Value('pending'),
+              createdAt: Value(DateTime.now()),
+              updatedAt: Value(DateTime.now()),
+              version: const Value(1),
+            ),
+          );
 
       try {
         await database.transaction(() async {
@@ -288,7 +311,7 @@ void main() {
 
           // Force failure in outbox
           await outboxWriter.enqueueUpsert(
-            tableName: ' ', 
+            tableName: ' ',
             recordRemoteId: '123e4567-e89b-42d3-a456-426614174002',
             payloadJson: {},
             baseVersion: 0,

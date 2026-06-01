@@ -7695,7 +7695,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilitySilentChannelMessage.
   ///
   /// In en, this message translates to:
-  /// **'Keeps notification-only reminders available without sound or vibration.'**
+  /// **'Keeps visible vibrating reminders available without sound.'**
   String get reminderReliabilitySilentChannelMessage;
 
   /// No description provided for @reminderReliabilityChannelMissing.
@@ -7715,6 +7715,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Its sound is disabled.'**
   String get reminderReliabilityChannelSoundMissing;
+
+  /// No description provided for @reminderReliabilitySilentChannelSoundEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sound should be off for Silent reminders.'**
+  String get reminderReliabilitySilentChannelSoundEnabled;
 
   /// No description provided for @reminderReliabilityChannelVibrationDisabled.
   ///
@@ -7809,13 +7815,13 @@ abstract class AppLocalizations {
   /// No description provided for @testSilentReminderScheduled.
   ///
   /// In en, this message translates to:
-  /// **'Silent test reminder scheduled for 10 seconds from now.'**
+  /// **'Silent test reminder scheduled for 20 seconds from now.'**
   String get testSilentReminderScheduled;
 
   /// No description provided for @testGentleReminderScheduled.
   ///
   /// In en, this message translates to:
-  /// **'Gentle test reminder scheduled for 10 seconds from now.'**
+  /// **'Gentle test reminder scheduled for 20 seconds from now.'**
   String get testGentleReminderScheduled;
 
   /// No description provided for @reminderReliabilityTestAlarm.

@@ -421,6 +421,7 @@ void main() {
 const _allowedPrayerLogMutationPaths = <String>{
   'lib/src/features/prayer/data/prayer_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _prayerLogMutationPatterns = <RegExp>[
@@ -441,6 +442,7 @@ const _allowedDailyAmalLogMutationPaths = <String>{
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_daily_amal.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _dailyAmalLogMutationPatterns = <RegExp>[
@@ -466,6 +468,7 @@ const _allowedReadingLogMutationPaths = <String>{
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reading.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _readingLogMutationPatterns = <RegExp>[
@@ -491,6 +494,7 @@ const _allowedReflectionLogMutationPaths = <String>{
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reflection.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _reflectionLogMutationPatterns = <RegExp>[
@@ -515,6 +519,7 @@ const _allowedKazaMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/prayer/data/kaza_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _kazaMutationPatterns = <RegExp>[
@@ -544,6 +549,7 @@ const _allowedReminderMutationPaths = <String>{
   'lib/src/features/reminders/data/reminder_repository_disable.dart',
   'lib/src/features/reminders/data/reminder_repository_save_fixed_time.dart',
   'lib/src/features/reminders/data/reminder_repository_save_prayer_relative.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _reminderMutationPatterns = <RegExp>[
@@ -567,6 +573,7 @@ final _reminderMutationPatterns = <RegExp>[
 const _allowedDuaUserStateMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/dua/data/dua_repository.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _duaUserStateMutationPatterns = <RegExp>[
@@ -590,6 +597,7 @@ final _duaUserStateMutationPatterns = <RegExp>[
 const _allowedAppSettingsMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/settings/data/settings_repository.dart',
+  'lib/core/sync/data/local_data_adoption_service.dart',
 };
 
 final _appSettingsMutationPatterns = <RegExp>[

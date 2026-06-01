@@ -153,6 +153,20 @@ void main() {
     expect(result.earlier.single.status, TodayReminderStatus.triggered);
   });
 
+  test('shows overdue untouched occurrence as missed', () {
+    final result = _resolve(
+      now: monday,
+      rules: [_rule(id: 'morning', hour: 8)],
+    );
+    final l10n = AppLocalizationsEn();
+
+    expect(result.earlier.single.status, TodayReminderStatus.missed);
+    expect(
+      formatTodayReminderStatus(l10n, result.earlier.single.status),
+      'Missed',
+    );
+  });
+
   test('shows snoozed occurrence as snoozed', () {
     final triggerAt = DateTime(2026, 6, 1, 8);
     final result = _resolve(

@@ -60,6 +60,7 @@ class ReminderDiagnosticsService {
     final localNotifications = await _loadLocalNotifications(warnings);
     final nativeAlarms = await _loadNativeAlarms(warnings);
     final pendingNativeActions = await _loadPendingNativeActions(warnings);
+    final standardWake = await _loadStandardWakeDiagnostics(warnings);
 
     warnings.addAll(
       _buildWarnings(
@@ -71,7 +72,8 @@ class ReminderDiagnosticsService {
       ),
     );
 
-    final exactAlarmAllowed = await _notificationService.canScheduleExactAlarms();
+    final exactAlarmAllowed = await _notificationService
+        .canScheduleExactAlarms();
 
     final snapshot = ReminderDiagnosticsSnapshot(
       generatedAt: generatedAt,
@@ -79,6 +81,7 @@ class ReminderDiagnosticsService {
       localNotifications: localNotifications,
       nativeAlarms: nativeAlarms,
       pendingNativeActions: pendingNativeActions,
+      standardWake: standardWake,
       activeNativeAlarmId:
           ReminderNotificationService.activeNativeAlarmIdNotifier.value,
       activeBaseRuleId:
@@ -240,6 +243,20 @@ class ReminderDiagnosticsService {
     }
   }
 
+  Future<StandardWakeDiagnostic> _loadStandardWakeDiagnostics(
+    List<String> warnings,
+  ) async {
+    try {
+      final raw = await _nativeAlarmChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'getStandardWakeDiagnostics',
+      );
+      return StandardWakeDiagnostic.fromMap(raw ?? const {});
+    } catch (e) {
+      warnings.add('Unable to read standard wake diagnostics: $e');
+      return const StandardWakeDiagnostic();
+    }
+  }
+
   List<String> _buildWarnings({
     required List<ReminderRuleDiagnostic> rules,
     required List<NativeAlarmDiagnostic> nativeAlarms,
@@ -360,6 +377,7 @@ class ReminderDiagnosticsSnapshot {
     required this.localNotifications,
     required this.nativeAlarms,
     required this.pendingNativeActions,
+    required this.standardWake,
     required this.activeNativeAlarmId,
     required this.activeBaseRuleId,
     required this.warnings,
@@ -371,6 +389,7 @@ class ReminderDiagnosticsSnapshot {
   final List<PendingNotificationDiagnostic> localNotifications;
   final List<NativeAlarmDiagnostic> nativeAlarms;
   final List<NativePendingActionDiagnostic> pendingNativeActions;
+  final StandardWakeDiagnostic standardWake;
   final String? activeNativeAlarmId;
   final String? activeBaseRuleId;
   final List<String> warnings;
@@ -390,9 +409,164 @@ class ReminderDiagnosticsSnapshot {
     'pendingNativeActions': pendingNativeActions
         .map((action) => action.toJson())
         .toList(),
+    'standardWake': standardWake.toJson(),
   };
 
   String toPrettyJson() => const JsonEncoder.withIndent('  ').convert(toJson());
+}
+
+class StandardWakeDiagnostic {
+  const StandardWakeDiagnostic({
+    this.lastStandardWakeScheduledAt,
+    this.lastStandardWakeRuleId,
+    this.lastStandardWakeNotificationId,
+    this.lastStandardWakeTriggerAtMillis,
+    this.lastStandardWakeScheduleError,
+    this.lastStandardWakeRequestCode,
+    this.lastStandardWakePendingIntentAction,
+    this.lastStandardWakeFiredAt,
+    this.lastStandardWakeFiredRuleId,
+    this.lastStandardWakeFiredNotificationId,
+    this.lastStandardWakeFiredRequestCode,
+    this.lastStandardWakeFiredOccurrenceId,
+    this.lastStandardWakeFiredScheduledTriggerMillis,
+    this.lastStandardWakeWasInteractive,
+    this.lastStandardWakeWasLocked,
+    this.lastStandardFallbackPostedAt,
+    this.lastStandardFallbackNotificationId,
+    this.lastStandardFallbackError,
+  });
+
+  final int? lastStandardWakeScheduledAt;
+  final String? lastStandardWakeRuleId;
+  final int? lastStandardWakeNotificationId;
+  final int? lastStandardWakeTriggerAtMillis;
+  final String? lastStandardWakeScheduleError;
+  final int? lastStandardWakeRequestCode;
+  final String? lastStandardWakePendingIntentAction;
+  final int? lastStandardWakeFiredAt;
+  final String? lastStandardWakeFiredRuleId;
+  final int? lastStandardWakeFiredNotificationId;
+  final int? lastStandardWakeFiredRequestCode;
+  final String? lastStandardWakeFiredOccurrenceId;
+  final int? lastStandardWakeFiredScheduledTriggerMillis;
+  final bool? lastStandardWakeWasInteractive;
+  final bool? lastStandardWakeWasLocked;
+  final int? lastStandardFallbackPostedAt;
+  final int? lastStandardFallbackNotificationId;
+  final String? lastStandardFallbackError;
+
+  bool get hasData =>
+      lastStandardWakeScheduledAt != null ||
+      lastStandardWakeRuleId != null ||
+      lastStandardWakeNotificationId != null ||
+      lastStandardWakeTriggerAtMillis != null ||
+      lastStandardWakeScheduleError != null ||
+      lastStandardWakeRequestCode != null ||
+      lastStandardWakePendingIntentAction != null ||
+      lastStandardWakeFiredAt != null ||
+      lastStandardWakeFiredRuleId != null ||
+      lastStandardWakeFiredNotificationId != null ||
+      lastStandardWakeFiredRequestCode != null ||
+      lastStandardWakeFiredOccurrenceId != null ||
+      lastStandardWakeFiredScheduledTriggerMillis != null ||
+      lastStandardWakeWasInteractive != null ||
+      lastStandardWakeWasLocked != null ||
+      lastStandardFallbackPostedAt != null ||
+      lastStandardFallbackNotificationId != null ||
+      lastStandardFallbackError != null;
+
+  DateTime? get scheduledAt => _dateTimeValue(lastStandardWakeScheduledAt);
+  DateTime? get triggerAt => _dateTimeValue(lastStandardWakeTriggerAtMillis);
+  DateTime? get firedAt => _dateTimeValue(lastStandardWakeFiredAt);
+  DateTime? get firedScheduledTriggerAt =>
+      _dateTimeValue(lastStandardWakeFiredScheduledTriggerMillis);
+  DateTime? get fallbackPostedAt =>
+      _dateTimeValue(lastStandardFallbackPostedAt);
+
+  factory StandardWakeDiagnostic.fromMap(Map<dynamic, dynamic> map) {
+    return StandardWakeDiagnostic(
+      lastStandardWakeScheduledAt: _nullableIntValue(
+        map['lastStandardWakeScheduledAt'],
+      ),
+      lastStandardWakeRuleId: _nullableStringValue(
+        map['lastStandardWakeRuleId'],
+      ),
+      lastStandardWakeNotificationId: _nullableIntValue(
+        map['lastStandardWakeNotificationId'],
+      ),
+      lastStandardWakeTriggerAtMillis: _nullableIntValue(
+        map['lastStandardWakeTriggerAtMillis'],
+      ),
+      lastStandardWakeScheduleError: _nullableStringValue(
+        map['lastStandardWakeScheduleError'],
+      ),
+      lastStandardWakeRequestCode: _nullableIntValue(
+        map['lastStandardWakeRequestCode'],
+      ),
+      lastStandardWakePendingIntentAction: _nullableStringValue(
+        map['lastStandardWakePendingIntentAction'],
+      ),
+      lastStandardWakeFiredAt: _nullableIntValue(
+        map['lastStandardWakeFiredAt'],
+      ),
+      lastStandardWakeFiredRuleId: _nullableStringValue(
+        map['lastStandardWakeFiredRuleId'],
+      ),
+      lastStandardWakeFiredNotificationId: _nullableIntValue(
+        map['lastStandardWakeFiredNotificationId'],
+      ),
+      lastStandardWakeFiredRequestCode: _nullableIntValue(
+        map['lastStandardWakeFiredRequestCode'],
+      ),
+      lastStandardWakeFiredOccurrenceId: _nullableStringValue(
+        map['lastStandardWakeFiredOccurrenceId'],
+      ),
+      lastStandardWakeFiredScheduledTriggerMillis: _nullableIntValue(
+        map['lastStandardWakeFiredScheduledTriggerMillis'],
+      ),
+      lastStandardWakeWasInteractive:
+          map['lastStandardWakeWasInteractive'] as bool?,
+      lastStandardWakeWasLocked: map['lastStandardWakeWasLocked'] as bool?,
+      lastStandardFallbackPostedAt: _nullableIntValue(
+        map['lastStandardFallbackPostedAt'],
+      ),
+      lastStandardFallbackNotificationId: _nullableIntValue(
+        map['lastStandardFallbackNotificationId'],
+      ),
+      lastStandardFallbackError: _nullableStringValue(
+        map['lastStandardFallbackError'],
+      ),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'lastStandardWakeScheduledAt': lastStandardWakeScheduledAt,
+    'lastStandardWakeScheduledAtIso': scheduledAt?.toIso8601String(),
+    'lastStandardWakeRuleId': lastStandardWakeRuleId,
+    'lastStandardWakeNotificationId': lastStandardWakeNotificationId,
+    'lastStandardWakeTriggerAtMillis': lastStandardWakeTriggerAtMillis,
+    'lastStandardWakeTriggerAtIso': triggerAt?.toIso8601String(),
+    'lastStandardWakeScheduleError': lastStandardWakeScheduleError,
+    'lastStandardWakeRequestCode': lastStandardWakeRequestCode,
+    'lastStandardWakePendingIntentAction': lastStandardWakePendingIntentAction,
+    'lastStandardWakeFiredAt': lastStandardWakeFiredAt,
+    'lastStandardWakeFiredAtIso': firedAt?.toIso8601String(),
+    'lastStandardWakeFiredRuleId': lastStandardWakeFiredRuleId,
+    'lastStandardWakeFiredNotificationId': lastStandardWakeFiredNotificationId,
+    'lastStandardWakeFiredRequestCode': lastStandardWakeFiredRequestCode,
+    'lastStandardWakeFiredOccurrenceId': lastStandardWakeFiredOccurrenceId,
+    'lastStandardWakeFiredScheduledTriggerMillis':
+        lastStandardWakeFiredScheduledTriggerMillis,
+    'lastStandardWakeFiredScheduledTriggerAtIso': firedScheduledTriggerAt
+        ?.toIso8601String(),
+    'lastStandardWakeWasInteractive': lastStandardWakeWasInteractive,
+    'lastStandardWakeWasLocked': lastStandardWakeWasLocked,
+    'lastStandardFallbackPostedAt': lastStandardFallbackPostedAt,
+    'lastStandardFallbackPostedAtIso': fallbackPostedAt?.toIso8601String(),
+    'lastStandardFallbackNotificationId': lastStandardFallbackNotificationId,
+    'lastStandardFallbackError': lastStandardFallbackError,
+  };
 }
 
 class ReminderRuleDiagnostic {
@@ -617,3 +791,15 @@ bool _isPrayerRelativeRule(ReminderRule rule) {
 }
 
 int _intValue(Object? value) => value is num ? value.toInt() : 0;
+
+int? _nullableIntValue(Object? value) => value is num ? value.toInt() : null;
+
+String? _nullableStringValue(Object? value) {
+  return value is String && value.isNotEmpty ? value : null;
+}
+
+DateTime? _dateTimeValue(int? value) {
+  return value != null && value > 0
+      ? DateTime.fromMillisecondsSinceEpoch(value)
+      : null;
+}

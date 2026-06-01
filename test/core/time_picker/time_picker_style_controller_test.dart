@@ -44,7 +44,9 @@ void main() {
         deviceIdService: deviceIdService,
       );
       await deviceIdService.getOrCreateDeviceId();
-      repository = TimePickerStyleSettingsRepository(settingsRepository: settingsRepository);
+      repository = TimePickerStyleSettingsRepository(
+        settingsRepository: settingsRepository,
+      );
     });
 
     tearDown(() async {

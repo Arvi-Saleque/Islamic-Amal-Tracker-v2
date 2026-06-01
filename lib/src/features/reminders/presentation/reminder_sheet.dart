@@ -32,6 +32,7 @@ class ReminderSheet extends ConsumerStatefulWidget {
     this.initialPrayerAnchor,
     this.initialOffsetMinutes,
     this.initialWeekdays,
+    this.initialDeliveryMode,
     super.key,
   });
 
@@ -49,6 +50,7 @@ class ReminderSheet extends ConsumerStatefulWidget {
   final String? initialPrayerAnchor;
   final int? initialOffsetMinutes;
   final List<int>? initialWeekdays;
+  final DeliveryMode? initialDeliveryMode;
 
   @override
   ConsumerState<ReminderSheet> createState() => _ReminderSheetState();
@@ -71,6 +73,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       initialAnchorPrayer: widget.initialPrayerAnchor,
       initialOffsetMinutes: widget.initialOffsetMinutes,
       initialWeekdays: widget.initialWeekdays,
+      initialDeliveryMode: widget.initialDeliveryMode,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

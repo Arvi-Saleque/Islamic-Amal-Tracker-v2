@@ -16,8 +16,8 @@ import 'rules/silent_success_rule.dart';
 
 class HomeSmartRuleEngine {
   HomeSmartRuleEngine({List<HomeSmartRule>? rules})
-      : rules = List.of(rules ?? _defaultRules)
-          ..sort((a, b) => a.priority.compareTo(b.priority));
+    : rules = List.of(rules ?? _defaultRules)
+        ..sort((a, b) => a.priority.compareTo(b.priority));
 
   final List<HomeSmartRule> rules;
 
@@ -41,7 +41,9 @@ class HomeSmartRuleEngine {
       return _setPrayerTimesAction(context);
     }
 
-    if (context.prayer == null || context.amal == null || context.dhikr == null) {
+    if (context.prayer == null ||
+        context.amal == null ||
+        context.dhikr == null) {
       return _unavailableAction(context);
     }
 
@@ -89,7 +91,8 @@ class HomeSmartRuleEngine {
       destination = HomeSmartActionDestination.prayer;
     } else if (amal.completed < amal.total) {
       destination = HomeSmartActionDestination.amal;
-    } else if (dhikr.totalItems > 0 && dhikr.completedItems < dhikr.totalItems) {
+    } else if (dhikr.totalItems > 0 &&
+        dhikr.completedItems < dhikr.totalItems) {
       destination = HomeSmartActionDestination.dhikr;
     }
 

@@ -38,4 +38,3 @@ class SyncMetadataDao {
     return {for (final row in rows) row.key: row.value};
   }
 }
-

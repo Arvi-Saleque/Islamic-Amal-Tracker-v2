@@ -153,13 +153,13 @@ class DhikrItemCard extends ConsumerWidget {
                   onTap: isTargetReached
                       ? null
                       : () => ref
-                          .read(trackerRepositoryProvider)
-                          .addDhikrCount(
-                            trackerItemId: item.id,
-                            date: date,
-                            amount: 1,
-                            targetCount: target == 0 ? null : target,
-                          ),
+                            .read(trackerRepositoryProvider)
+                            .addDhikrCount(
+                              trackerItemId: item.id,
+                              date: date,
+                              amount: 1,
+                              targetCount: target == 0 ? null : target,
+                            ),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Icon(

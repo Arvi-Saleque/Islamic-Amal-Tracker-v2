@@ -25,7 +25,7 @@ class HomeSmartAction {
   final String reason;
   final String ctaLabel;
   final HomeSmartActionDestination destination;
-  
+
   final SmartRecommendationType? recommendationType;
   final SmartReasonCode? reasonCode;
   final SmartItemType? targetType;

@@ -18,9 +18,10 @@ import '../../tracker/data/tracker_repository.dart';
 import '../../tracker/presentation/dhikr/utils/dhikr_l10n_helper.dart';
 import '../models/dhikir_widget_snapshot.dart';
 
-final dhikirWidgetSnapshotServiceProvider = Provider<DhikirWidgetSnapshotService>(
-  (ref) => DhikirWidgetSnapshotService(ref),
-);
+final dhikirWidgetSnapshotServiceProvider =
+    Provider<DhikirWidgetSnapshotService>(
+      (ref) => DhikirWidgetSnapshotService(ref),
+    );
 
 class DhikirWidgetSnapshotService {
   DhikirWidgetSnapshotService(this._ref);
@@ -49,9 +50,7 @@ class DhikirWidgetSnapshotService {
       final repository = _ref.read(trackerRepositoryProvider);
       final items = await repository.getItems(TrackerSection.dhikr);
       final logs = await repository.watchDhikrLogsForDate(today).first;
-      final categories = await repository.getCategories(
-        TrackerSection.dhikr,
-      );
+      final categories = await repository.getCategories(TrackerSection.dhikr);
 
       await _saveSnapshot(
         buildDhikirWidgetSnapshot(
@@ -100,18 +99,23 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
   final categoriesById = {
     for (final category in categories) category.id: category,
   };
-  
+
   final dhikirItems = items
       .map((item) {
         final category = categoriesById[item.categoryId];
         final log = logsByItemId[item.id];
         final currentCount = log?.completedCount ?? 0;
         final targetCount = item.targetValue?.toInt() ?? 0;
-        
+
         return DhikirWidgetItem(
           trackerItemId: item.id,
           title: DhikrL10nHelper.localizeItemTitleWithL10n(l10n, item.title),
-          categoryName: category?.name == null ? null : DhikrL10nHelper.localizeCategoryNameWithL10n(l10n, category!.name),
+          categoryName: category?.name == null
+              ? null
+              : DhikrL10nHelper.localizeCategoryNameWithL10n(
+                  l10n,
+                  category!.name,
+                ),
           completedCount: currentCount,
           targetCount: targetCount,
         );
@@ -122,12 +126,16 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
     localeCode: localeCode,
     title: localeCode == 'bn' ? 'যিকির' : 'DHIKIR',
     emptyTitle: localeCode == 'bn' ? 'কোনো যিকির নেই' : 'No Dhikir added',
-    emptySubtitle: localeCode == 'bn' ? 'অ্যাপ থেকে যুক্ত করুন' : 'Add from the app',
+    emptySubtitle: localeCode == 'bn'
+        ? 'অ্যাপ থেকে যুক্ত করুন'
+        : 'Add from the app',
     items: dhikirItems,
     bgColor: _hexColor(tokens.cardBackground),
     primaryTextColor: _hexColor(tokens.textPrimary),
     secondaryTextColor: _hexColor(tokens.textSecondary),
-    accentColor: _hexColor(tokens.amalAccent), // We can use amalAccent for Dhikir too, or perhaps primary/primaryLight
+    accentColor: _hexColor(
+      tokens.amalAccent,
+    ), // We can use amalAccent for Dhikir too, or perhaps primary/primaryLight
     borderColor: _hexColor(tokens.borderColor),
   );
 }

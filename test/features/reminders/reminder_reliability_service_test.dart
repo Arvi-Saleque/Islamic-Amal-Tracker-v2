@@ -281,5 +281,46 @@ void main() {
       expect(status.jamaahChannel.exists, isFalse);
       expect(status.strongAlarmFallbackChannel.hasSound, isFalse);
     });
+
+    test(
+      'silent channel is healthy only when sound is off and vibration is on',
+      () {
+        final status = ReminderReliabilityStatus.fromNativeMap({
+          'notificationsAllowed': true,
+          'exactAlarmAllowed': true,
+          'nativeAlarmBridgeAvailable': true,
+          'gentleChannelEnabled': true,
+          'silentChannelExists': true,
+          'silentChannelImportanceOk': true,
+          'silentChannelHasSound': false,
+          'silentChannelVibrationOk': true,
+          'silentChannelEnabled': true,
+        });
+
+        expect(status.silentChannel.isSilentHealthy, isTrue);
+        expect(status.issues, isEmpty);
+      },
+    );
+
+    test('silent channel with sound enabled is actionable', () {
+      final status = ReminderReliabilityStatus.fromNativeMap({
+        'notificationsAllowed': true,
+        'exactAlarmAllowed': true,
+        'nativeAlarmBridgeAvailable': true,
+        'gentleChannelEnabled': true,
+        'silentChannelExists': true,
+        'silentChannelImportanceOk': true,
+        'silentChannelHasSound': true,
+        'silentChannelVibrationOk': true,
+        'silentChannelEnabled': false,
+      });
+
+      final issue = status.issues.singleWhere(
+        (issue) => issue.type == ReminderReliabilityIssueType.silentChannel,
+      );
+
+      expect(status.isReady, isFalse);
+      expect(issue.action, ReminderReliabilityAction.openSilentChannelSettings);
+    });
   });
 }

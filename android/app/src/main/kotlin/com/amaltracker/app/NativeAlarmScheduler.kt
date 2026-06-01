@@ -11,6 +11,15 @@ import java.util.HashSet
 
 object NativeAlarmScheduler {
     private const val PREFS_NAME = "iam_native_alarms_prefs"
+    private const val LAST_STANDARD_WAKE_SCHEDULED_AT = "lastStandardWakeScheduledAt"
+    private const val LAST_STANDARD_WAKE_RULE_ID = "lastStandardWakeRuleId"
+    private const val LAST_STANDARD_WAKE_NOTIFICATION_ID = "lastStandardWakeNotificationId"
+    private const val LAST_STANDARD_WAKE_TRIGGER_AT_MILLIS = "lastStandardWakeTriggerAtMillis"
+    private const val LAST_STANDARD_WAKE_SCHEDULE_ERROR = "lastStandardWakeScheduleError"
+    private const val LAST_STANDARD_WAKE_REQUEST_CODE = "lastStandardWakeRequestCode"
+    private const val LAST_STANDARD_WAKE_PENDING_INTENT_ACTION = "lastStandardWakePendingIntentAction"
+    private const val STANDARD_WAKE_ACTION = "com.amaltracker.app.STANDARD_WAKE"
+    private const val STANDARD_WAKE_REQUEST_CODE_PREFIX = "standard_wake_request_code_"
 
     fun scheduleStrongAlarm(
         context: Context,
@@ -241,6 +250,30 @@ object NativeAlarmScheduler {
         }
     }
 
+    fun getStandardWakeDiagnostics(context: Context): Map<String, Any?> {
+        val prefs = getPrefs(context)
+        return mapOf(
+            LAST_STANDARD_WAKE_SCHEDULED_AT to prefs.getNullableLong(LAST_STANDARD_WAKE_SCHEDULED_AT),
+            LAST_STANDARD_WAKE_RULE_ID to prefs.getString(LAST_STANDARD_WAKE_RULE_ID, null),
+            LAST_STANDARD_WAKE_NOTIFICATION_ID to prefs.getNullableInt(LAST_STANDARD_WAKE_NOTIFICATION_ID),
+            LAST_STANDARD_WAKE_TRIGGER_AT_MILLIS to prefs.getNullableLong(LAST_STANDARD_WAKE_TRIGGER_AT_MILLIS),
+            LAST_STANDARD_WAKE_SCHEDULE_ERROR to prefs.getString(LAST_STANDARD_WAKE_SCHEDULE_ERROR, null),
+            LAST_STANDARD_WAKE_REQUEST_CODE to prefs.getNullableInt(LAST_STANDARD_WAKE_REQUEST_CODE),
+            LAST_STANDARD_WAKE_PENDING_INTENT_ACTION to prefs.getString(LAST_STANDARD_WAKE_PENDING_INTENT_ACTION, null),
+            "lastStandardWakeFiredAt" to prefs.getNullableLong("lastStandardWakeFiredAt"),
+            "lastStandardWakeFiredRuleId" to prefs.getString("lastStandardWakeFiredRuleId", null),
+            "lastStandardWakeFiredNotificationId" to prefs.getNullableInt("lastStandardWakeFiredNotificationId"),
+            "lastStandardWakeFiredRequestCode" to prefs.getNullableInt("lastStandardWakeFiredRequestCode"),
+            "lastStandardWakeFiredOccurrenceId" to prefs.getString("lastStandardWakeFiredOccurrenceId", null),
+            "lastStandardWakeFiredScheduledTriggerMillis" to prefs.getNullableLong("lastStandardWakeFiredScheduledTriggerMillis"),
+            "lastStandardWakeWasInteractive" to prefs.getNullableBoolean("lastStandardWakeWasInteractive"),
+            "lastStandardWakeWasLocked" to prefs.getNullableBoolean("lastStandardWakeWasLocked"),
+            "lastStandardFallbackPostedAt" to prefs.getNullableLong("lastStandardFallbackPostedAt"),
+            "lastStandardFallbackNotificationId" to prefs.getNullableInt("lastStandardFallbackNotificationId"),
+            "lastStandardFallbackError" to prefs.getString("lastStandardFallbackError", null)
+        )
+    }
+
     private fun pendingIntentExists(context: Context, ruleId: String): Boolean {
         val intent = Intent(context, AlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
@@ -287,14 +320,35 @@ object NativeAlarmScheduler {
         targetId: String,
         scheduleType: String,
         occurrenceId: String,
-        scheduledTriggerMillis: Long
+        scheduledTriggerMillis: Long,
+        nativeWakeRequestCode: Int
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
+        val requestCode = sanitizeStandardWakeRequestCode(
+            nativeWakeRequestCode,
+            ruleId,
+            scheduledTriggerMillis,
+            notificationId
+        )
+        saveStandardWakeScheduleAttempt(
+            context,
+            ruleId,
+            notificationId,
+            triggerAtMillis,
+            requestCode,
+            STANDARD_WAKE_ACTION
+        )
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+        if (alarmManager == null) {
+            saveStandardWakeScheduleError(context, "AlarmManager unavailable")
+            return false
+        }
         
         val intent = Intent(context, StandardReminderReceiver::class.java).apply {
+            action = STANDARD_WAKE_ACTION
             putExtra("ruleId", ruleId)
             putExtra("notificationId", notificationId)
+            putExtra("nativeWakeRequestCode", requestCode)
             putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)
             putExtra("title", title)
@@ -310,7 +364,7 @@ object NativeAlarmScheduler {
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            notificationId,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -363,34 +417,152 @@ object NativeAlarmScheduler {
                 true
             } catch (ex: Exception) {
                 Log.e("NativeAlarmScheduler", "Failed scheduling standard wake fallback: ${ex.message}")
+                saveStandardWakeScheduleError(context, ex.diagnosticMessage())
                 false
             }
         } catch (e: Exception) {
             Log.e("NativeAlarmScheduler", "Exception scheduling standard wake: ${e.message}")
+            saveStandardWakeScheduleError(context, e.diagnosticMessage())
             false
         }
+        if (success) {
+            saveStandardWakeScheduled(context, notificationId, requestCode)
+        }
         return success
+    }
+
+    fun standardWakeRequestCode(
+        ruleId: String,
+        scheduledTriggerMillis: Long,
+        notificationId: Int
+    ): Int {
+        val input = "$ruleId:$scheduledTriggerMillis:$notificationId"
+        var hash = 17
+        for (char in input) {
+            hash = (hash * 31 + char.code) and 0x7fffffff
+        }
+        return if (hash == 0) notificationId else hash
+    }
+
+    private fun sanitizeStandardWakeRequestCode(
+        requestCode: Int,
+        ruleId: String,
+        scheduledTriggerMillis: Long,
+        notificationId: Int
+    ): Int {
+        return if (requestCode > 0) {
+            requestCode
+        } else {
+            standardWakeRequestCode(ruleId, scheduledTriggerMillis, notificationId)
+        }
+    }
+
+    private fun saveStandardWakeScheduleAttempt(
+        context: Context,
+        ruleId: String,
+        notificationId: Int,
+        triggerAtMillis: Long,
+        requestCode: Int,
+        pendingIntentAction: String
+    ) {
+        getPrefs(context).edit().apply {
+            putString(LAST_STANDARD_WAKE_RULE_ID, ruleId)
+            putInt(LAST_STANDARD_WAKE_NOTIFICATION_ID, notificationId)
+            putLong(LAST_STANDARD_WAKE_TRIGGER_AT_MILLIS, triggerAtMillis)
+            putInt(LAST_STANDARD_WAKE_REQUEST_CODE, requestCode)
+            putString(LAST_STANDARD_WAKE_PENDING_INTENT_ACTION, pendingIntentAction)
+            remove(LAST_STANDARD_WAKE_SCHEDULED_AT)
+            remove(LAST_STANDARD_WAKE_SCHEDULE_ERROR)
+            apply()
+        }
+    }
+
+    private fun saveStandardWakeScheduled(
+        context: Context,
+        notificationId: Int,
+        requestCode: Int
+    ) {
+        getPrefs(context).edit().apply {
+            putLong(LAST_STANDARD_WAKE_SCHEDULED_AT, System.currentTimeMillis())
+            putInt("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId", requestCode)
+            remove(LAST_STANDARD_WAKE_SCHEDULE_ERROR)
+            apply()
+        }
+    }
+
+    private fun saveStandardWakeScheduleError(context: Context, error: String) {
+        getPrefs(context).edit().apply {
+            remove(LAST_STANDARD_WAKE_SCHEDULED_AT)
+            putString(LAST_STANDARD_WAKE_SCHEDULE_ERROR, error)
+            apply()
+        }
     }
 
     fun cancelStandardWake(context: Context, notificationId: Int): Boolean {
         Log.d("NativeAlarmScheduler", "Canceling standard wake for id $notificationId")
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
         try {
-            val intent = Intent(context, StandardReminderReceiver::class.java)
-            val pendingIntent = PendingIntent.getBroadcast(
-                context,
-                notificationId,
-                intent,
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-            )
-            if (pendingIntent != null) {
-                alarmManager.cancel(pendingIntent)
-                pendingIntent.cancel()
+            val prefs = getPrefs(context)
+            val requestCodes = linkedSetOf(notificationId)
+            prefs.getNullableInt("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId")
+                ?.let { requestCodes.add(it) }
+
+            for (requestCode in requestCodes) {
+                cancelStandardWakePendingIntent(
+                    alarmManager,
+                    context,
+                    requestCode,
+                    STANDARD_WAKE_ACTION
+                )
+                cancelStandardWakePendingIntent(
+                    alarmManager,
+                    context,
+                    requestCode,
+                    null
+                )
             }
+            prefs.edit().remove("$STANDARD_WAKE_REQUEST_CODE_PREFIX$notificationId").apply()
             return true
         } catch (e: Exception) {
             Log.e("NativeAlarmScheduler", "Error canceling standard wake for id $notificationId: ${e.message}")
             return false
         }
     }
+
+    private fun cancelStandardWakePendingIntent(
+        alarmManager: AlarmManager,
+        context: Context,
+        requestCode: Int,
+        action: String?
+    ) {
+        val intent = Intent(context, StandardReminderReceiver::class.java).apply {
+            if (action != null) this.action = action
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (pendingIntent != null) {
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
+        }
+    }
+}
+
+private fun SharedPreferences.getNullableLong(key: String): Long? {
+    return if (contains(key)) getLong(key, 0L) else null
+}
+
+private fun SharedPreferences.getNullableInt(key: String): Int? {
+    return if (contains(key)) getInt(key, 0) else null
+}
+
+private fun SharedPreferences.getNullableBoolean(key: String): Boolean? {
+    return if (contains(key)) getBoolean(key, false) else null
+}
+
+private fun Exception.diagnosticMessage(): String {
+    return message ?: javaClass.simpleName
 }

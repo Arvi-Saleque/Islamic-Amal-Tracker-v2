@@ -159,7 +159,7 @@ class PrayerWidgetSnapshotService {
         : _windowLabel(l10n, displayWindow?.type, displayKey);
     String displayStart = '--';
     String displayEnd = '';
-    
+
     if (displayWindow != null) {
       final difference = displayWindow.endTime.difference(now);
       if (!difference.isNegative) {
@@ -168,8 +168,14 @@ class PrayerWidgetSnapshotService {
         final timeStr = hours > 0 ? '${hours}h ${minutes}m' : '${minutes}m';
         displayStart = l10n.widgetTimeRemaining(timeStr);
       } else {
-        displayStart = AppTimeFormatter.formatDateTime(displayWindow.startTime, localeCode);
-        displayEnd = AppTimeFormatter.formatDateTime(displayWindow.endTime, localeCode);
+        displayStart = AppTimeFormatter.formatDateTime(
+          displayWindow.startTime,
+          localeCode,
+        );
+        displayEnd = AppTimeFormatter.formatDateTime(
+          displayWindow.endTime,
+          localeCode,
+        );
       }
     }
     final prayers = buildPrayerDaySnapshots(
@@ -195,7 +201,10 @@ class PrayerWidgetSnapshotService {
 
     final missedList = <String>[];
     final sortedLogs = [...logs];
-    sortedLogs.sort((a, b) => _prayerOrder(a.prayerName).compareTo(_prayerOrder(b.prayerName)));
+    sortedLogs.sort(
+      (a, b) =>
+          _prayerOrder(a.prayerName).compareTo(_prayerOrder(b.prayerName)),
+    );
     for (final log in sortedLogs) {
       bool isMissed = false;
       if (log.isJumuah) {
@@ -204,11 +213,17 @@ class PrayerWidgetSnapshotService {
         isMissed = log.fardStatus == 'missed';
       }
       if (isMissed) {
-        final label = _windowLabel(l10n, _windowTypeFromName(log.prayerName), log.prayerName);
+        final label = _windowLabel(
+          l10n,
+          _windowTypeFromName(log.prayerName),
+          log.prayerName,
+        );
         missedList.add(label);
       }
     }
-    final missedPrayersText = missedList.isEmpty ? l10n.none : missedList.join(', ');
+    final missedPrayersText = missedList.isEmpty
+        ? l10n.none
+        : missedList.join(', ');
 
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
@@ -319,7 +334,11 @@ class PrayerWidgetSnapshotService {
   }
 }
 
-String _compactPrayerPartLabel(AppLocalizations l10n, String type, bool completed) {
+String _compactPrayerPartLabel(
+  AppLocalizations l10n,
+  String type,
+  bool completed,
+) {
   final symbol = completed ? '✓' : '○';
   switch (type) {
     case 'sunnah_before':
@@ -352,8 +371,16 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
         label: label,
         rakat: log.sunnahBeforeRakat,
         status: log.sunnahBeforeStatus,
-        compactActionLabel: _compactPrayerPartLabel(l10n, 'sunnah_before', false),
-        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'sunnah_before', true),
+        compactActionLabel: _compactPrayerPartLabel(
+          l10n,
+          'sunnah_before',
+          false,
+        ),
+        compactCompletedLabel: _compactPrayerPartLabel(
+          l10n,
+          'sunnah_before',
+          true,
+        ),
         actionLabel: label,
         completedActionLabel: '$label ✓',
         isPrimary: false,
@@ -391,8 +418,16 @@ List<PrayerWidgetPartSnapshot> buildCurrentPrayerParts({
         label: label,
         rakat: log.sunnahAfterRakat,
         status: log.sunnahAfterStatus,
-        compactActionLabel: _compactPrayerPartLabel(l10n, 'sunnah_after', false),
-        compactCompletedLabel: _compactPrayerPartLabel(l10n, 'sunnah_after', true),
+        compactActionLabel: _compactPrayerPartLabel(
+          l10n,
+          'sunnah_after',
+          false,
+        ),
+        compactCompletedLabel: _compactPrayerPartLabel(
+          l10n,
+          'sunnah_after',
+          true,
+        ),
         actionLabel: label,
         completedActionLabel: '$label ✓',
         isPrimary: false,
@@ -524,8 +559,7 @@ String _fardPartStatus(PrayerLog log) {
   if (log.isJumuah) {
     final status = jumuahStatusFromValue(log.jumuahStatus);
     return switch (status) {
-      JumuahStatus.prayedJumuah ||
-      JumuahStatus.prayedDhuhrInstead => 'jamaah',
+      JumuahStatus.prayedJumuah || JumuahStatus.prayedDhuhrInstead => 'jamaah',
       JumuahStatus.missed => FardStatus.missed.value,
       JumuahStatus.excused => FardStatus.excused.value,
       JumuahStatus.notMarked => FardStatus.notMarked.value,

@@ -26,6 +26,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
     String? initialAnchorPrayer,
     int? initialOffsetMinutes,
     List<int>? initialWeekdays,
+    DeliveryMode? initialDeliveryMode,
   }) : super(
          _initialState(
            reminder,
@@ -36,6 +37,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
            initialAnchorPrayer: initialAnchorPrayer,
            initialOffsetMinutes: initialOffsetMinutes,
            initialWeekdays: initialWeekdays,
+           initialDeliveryMode: initialDeliveryMode,
          ),
        );
 
@@ -48,6 +50,7 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
     String? initialAnchorPrayer,
     int? initialOffsetMinutes,
     List<int>? initialWeekdays,
+    DeliveryMode? initialDeliveryMode,
   }) {
     final effectiveTargetId = reminder?.targetId ?? targetId;
 
@@ -152,10 +155,12 @@ class ReminderFormController extends ValueNotifier<ReminderFormState> {
     }
 
     // 5. Resolve delivery mode, snooze, and the legacy persisted vibration flag.
-    final deliveryMode = DeliveryMode.values.firstWhere(
-      (e) => e.value == reminder?.deliveryMode,
-      orElse: () => DeliveryMode.gentleBeep,
-    );
+    final deliveryMode = reminder == null
+        ? (initialDeliveryMode ?? DeliveryMode.gentleBeep)
+        : DeliveryMode.values.firstWhere(
+            (e) => e.value == reminder.deliveryMode,
+            orElse: () => DeliveryMode.gentleBeep,
+          );
 
     final snoozePolicy = SnoozePolicy.values.firstWhere(
       (e) => e.value == reminder?.snoozePolicy,

@@ -290,8 +290,9 @@ class _ReliabilitySetupContent extends ConsumerWidget {
           children: [
             _ReliabilityRow(
               type: ReminderReliabilityIssueType.silentChannel,
-              ok: status.silentChannelEnabled,
+              ok: status.silentChannel.isSilentHealthy,
               action: ReminderReliabilityAction.openSilentChannelSettings,
+              channelHealth: status.silentChannel,
             ),
             _ReliabilityRow(
               type: ReminderReliabilityIssueType.gentleChannel,
@@ -610,8 +611,9 @@ class _ReliabilitySheetContent extends ConsumerWidget {
       ),
       _ReliabilityRow(
         type: ReminderReliabilityIssueType.silentChannel,
-        ok: status.silentChannelEnabled,
+        ok: status.silentChannel.isSilentHealthy,
         action: ReminderReliabilityAction.openSilentChannelSettings,
+        channelHealth: status.silentChannel,
       ),
       _ReliabilityRow(
         type: ReminderReliabilityIssueType.battery,
@@ -942,8 +944,23 @@ String _messageForIssue(
       l10n.reminderReliabilityNativeBridgeMessage,
   };
 
-  if (channelHealth == null || channelHealth.isHealthy) {
+  if (channelHealth == null ||
+      (type == ReminderReliabilityIssueType.silentChannel
+          ? channelHealth.isSilentHealthy
+          : channelHealth.isHealthy)) {
     return baseMessage;
+  }
+  if (type == ReminderReliabilityIssueType.silentChannel) {
+    final problems = [
+      if (!channelHealth.exists) l10n.reminderReliabilityChannelMissing,
+      if (!channelHealth.importanceOk)
+        l10n.reminderReliabilityChannelImportanceLow,
+      if (channelHealth.hasSound)
+        l10n.reminderReliabilitySilentChannelSoundEnabled,
+      if (!channelHealth.vibrationOk)
+        l10n.reminderReliabilityChannelVibrationDisabled,
+    ];
+    return '$baseMessage ${problems.join(' ')}';
   }
   final problems = [
     if (!channelHealth.exists) l10n.reminderReliabilityChannelMissing,

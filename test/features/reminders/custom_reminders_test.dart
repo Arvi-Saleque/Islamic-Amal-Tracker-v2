@@ -190,6 +190,16 @@ void main() {
         );
         expect(wakeCall.arguments['occurrenceId'], isNotEmpty);
         expect(wakeCall.arguments['scheduledTriggerMillis'], isA<int>());
+        expect(wakeCall.arguments['nativeWakeRequestCode'], isA<int>());
+        expect(
+          wakeCall.arguments['nativeWakeRequestCode'],
+          ReminderNotificationService.standardWakeRequestCode(
+            ruleId: rule.id,
+            notificationId: wakeCall.arguments['notificationId'] as int,
+            scheduledTriggerMillis:
+                wakeCall.arguments['scheduledTriggerMillis'] as int,
+          ),
+        );
       },
     );
 
@@ -249,6 +259,16 @@ void main() {
         );
         expect(wakeCall.arguments['occurrenceId'], isNotEmpty);
         expect(wakeCall.arguments['scheduledTriggerMillis'], isA<int>());
+        expect(wakeCall.arguments['nativeWakeRequestCode'], isA<int>());
+        expect(
+          wakeCall.arguments['nativeWakeRequestCode'],
+          ReminderNotificationService.standardWakeRequestCode(
+            ruleId: rule.id,
+            notificationId: wakeCall.arguments['notificationId'] as int,
+            scheduledTriggerMillis:
+                wakeCall.arguments['scheduledTriggerMillis'] as int,
+          ),
+        );
 
         final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
         expect(isVerified, isTrue);
@@ -433,6 +453,44 @@ void main() {
           scheduleCall.arguments['platformSpecifics']['scheduleMode'],
           AndroidScheduleMode.inexactAllowWhileIdle.name,
         );
+      },
+    );
+
+    test(
+      'silent and gentle reliability tests use fresh notification and wake request codes',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
+
+        await service.showSilentTest(title: 'Silent One', body: 'Body');
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+        await service.showGentleTest(title: 'Gentle One', body: 'Body');
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+        await service.showSilentTest(title: 'Silent Two', body: 'Body');
+
+        final wakeCalls = nativeAlarmCalls
+            .where((call) => call.method == 'scheduleStandardWake')
+            .toList();
+        final notificationIds = wakeCalls
+            .map((call) => call.arguments['notificationId'] as int)
+            .toList();
+        final requestCodes = wakeCalls
+            .map((call) => call.arguments['nativeWakeRequestCode'] as int)
+            .toList();
+
+        expect(wakeCalls, hasLength(3));
+        expect(notificationIds.toSet(), hasLength(3));
+        expect(requestCodes.toSet(), hasLength(3));
+        for (final call in wakeCalls) {
+          expect(
+            call.arguments['nativeWakeRequestCode'],
+            ReminderNotificationService.standardWakeRequestCode(
+              ruleId: call.arguments['ruleId'] as String,
+              notificationId: call.arguments['notificationId'] as int,
+              scheduledTriggerMillis:
+                  call.arguments['scheduledTriggerMillis'] as int,
+            ),
+          );
+        }
       },
     );
 

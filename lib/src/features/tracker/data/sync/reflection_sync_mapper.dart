@@ -5,7 +5,7 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
   const ReflectionSyncMapper();
 
   @override
-  Map<String, dynamic> toPayload(GunahLog row) {
+  Map<String, dynamic> toPayload(GunahLog row, {String? trackerItemRemoteId}) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -15,7 +15,9 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
       'version': row.version,
       'source_device_id': row.sourceDeviceId,
 
-      'tracker_item_id': row.trackerItemId,
+      'tracker_item_id': trackerItemRemoteId ?? row.trackerItemId,
+      'tracker_item_local_id': row.trackerItemId,
+      'tracker_item_remote_id': trackerItemRemoteId,
       'log_date': row.logDate.toIso8601String(),
       'logged_at': row.loggedAt?.toIso8601String(),
       'completed_at': row.completedAt?.toIso8601String(),

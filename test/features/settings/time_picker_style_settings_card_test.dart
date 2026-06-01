@@ -30,7 +30,9 @@ TimePickerStyleSettingsRepository _createRepository(AppDatabase database) {
     outboxWriter: outboxWriter,
     deviceIdService: deviceIdService,
   );
-  return TimePickerStyleSettingsRepository(settingsRepository: settingsRepository);
+  return TimePickerStyleSettingsRepository(
+    settingsRepository: settingsRepository,
+  );
 }
 
 void main() {

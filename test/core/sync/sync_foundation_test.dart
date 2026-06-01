@@ -437,181 +437,189 @@ void main() {
         isEmpty,
       );
 
-      expect(SyncOperationTypes.allowed, {
-        'upsert',
-        'delete',
-      });
+      expect(SyncOperationTypes.allowed, {'upsert', 'delete'});
     });
 
-    test('2. Validated outbox writes inside SyncOutboxDao / SyncOutboxWriter', () async {
-      final outboxDao = SyncOutboxDao(database);
-      final writer = SyncOutboxWriter(outboxDao);
+    test(
+      '2. Validated outbox writes inside SyncOutboxDao / SyncOutboxWriter',
+      () async {
+        final outboxDao = SyncOutboxDao(database);
+        final writer = SyncOutboxWriter(outboxDao);
 
-      final testRecordId = _uuid();
+        final testRecordId = _uuid();
 
-      // 1. enqueueUpsert inserts a valid pending outbox row
-      await writer.enqueueUpsert(
-        tableName: 'tracker_items',
-        recordRemoteId: testRecordId,
-        payloadJson: {'title': 'Upserted task'},
-        baseVersion: 2,
-      );
-
-      final ops1 = await outboxDao.getPendingOperations();
-      expect(ops1, hasLength(1));
-      final op1 = ops1.first;
-      expect(_isUuid(op1.operationId), isTrue);
-      expect(op1.operationType, 'upsert');
-      expect(op1.status, 'pending');
-      expect(op1.attemptCount, 0);
-      expect(jsonDecode(op1.payloadJson), {'title': 'Upserted task'});
-      expect(op1.baseVersion, 2);
-      expect(op1.createdAt, isNotNull);
-      expect(op1.lastAttemptAt, isNull);
-      expect(op1.errorMessage, isNull);
-
-      final op1Id = op1.operationId;
-
-      // 2. enqueueDelete inserts a valid pending outbox row
-      final deleteRecordId = _uuid();
-      await writer.enqueueDelete(
-        tableName: 'prayer_logs',
-        recordRemoteId: deleteRecordId,
-        baseVersion: 0,
-      );
-
-      final ops2 = await outboxDao.getPendingOperations();
-      expect(ops2, hasLength(2));
-      final op2 = ops2.firstWhere((op) => op.operationType == 'delete');
-      expect(_isUuid(op2.operationId), isTrue);
-      expect(op2.status, 'pending');
-      expect(op2.attemptCount, 0);
-      expect(jsonDecode(op2.payloadJson)['deleted'], isTrue);
-      expect(op2.baseVersion, 0);
-
-      // 3. invalid tableName throws
-      expect(
-        () => writer.enqueueUpsert(
-          tableName: 'unsafe_table_name',
-          recordRemoteId: _uuid(),
-          payloadJson: {'a': 1},
-          baseVersion: 1,
-        ),
-        throwsArgumentError,
-      );
-
-      // 4. empty or non-UUID remoteId throws
-      expect(
-        () => writer.enqueueUpsert(
-          tableName: 'tracker_items',
-          recordRemoteId: '',
-          payloadJson: {'a': 1},
-          baseVersion: 1,
-        ),
-        throwsArgumentError,
-      );
-      expect(
-        () => writer.enqueueUpsert(
-          tableName: 'tracker_items',
-          recordRemoteId: 'not-a-uuid',
-          payloadJson: {'a': 1},
-          baseVersion: 1,
-        ),
-        throwsArgumentError,
-      );
-
-      // 5. empty payload for upsert throws
-      expect(
-        () => writer.enqueueUpsert(
-          tableName: 'tracker_items',
-          recordRemoteId: _uuid(),
-          payloadJson: {},
-          baseVersion: 1,
-        ),
-        throwsArgumentError,
-      );
-
-      // 6. markSynced updates status correctly
-      await writer.markSynced(op1Id);
-      final syncedOp = await (database.select(database.syncOutbox)
-            ..where((tbl) => tbl.operationId.equals(op1Id)))
-          .getSingle();
-      expect(syncedOp.status, 'synced');
-      expect(syncedOp.errorMessage, isNull);
-      expect(syncedOp.attemptCount, 0);
-
-      // 7. markFailed stores error metadata
-      final op2Id = op2.operationId;
-      await writer.markFailed(op2Id, 'Network Timeout');
-      final failedOp = await (database.select(database.syncOutbox)
-            ..where((tbl) => tbl.operationId.equals(op2Id)))
-          .getSingle();
-      expect(failedOp.status, 'failed');
-      expect(failedOp.errorMessage, 'Network Timeout');
-      expect(failedOp.attemptCount, 1);
-      expect(failedOp.lastAttemptAt, isNotNull);
-
-      // 8. markConflict stores conflict metadata
-      await writer.markConflict(op2Id, 'Version conflict on field title');
-      final conflictOp = await (database.select(database.syncOutbox)
-            ..where((tbl) => tbl.operationId.equals(op2Id)))
-          .getSingle();
-      expect(conflictOp.status, 'conflict');
-      expect(conflictOp.errorMessage, 'Version conflict on field title');
-      expect(conflictOp.attemptCount, 2); // Incremented again
-      expect(conflictOp.lastAttemptAt, isNotNull);
-
-      // 9. writer works correctly inside a Drift transaction
-      // Success case
-      await database.transaction(() async {
+        // 1. enqueueUpsert inserts a valid pending outbox row
         await writer.enqueueUpsert(
           tableName: 'tracker_items',
-          recordRemoteId: _uuid(),
-          payloadJson: {'title': 'Tx task'},
-          baseVersion: 1,
+          recordRemoteId: testRecordId,
+          payloadJson: {'title': 'Upserted task'},
+          baseVersion: 2,
         );
-      });
-      final opsAfterTx = await outboxDao.getPendingOperations();
-      expect(opsAfterTx.any((op) => op.payloadJson.contains('Tx task')), isTrue);
 
-      // Rollback case
-      try {
+        final ops1 = await outboxDao.getPendingOperations();
+        expect(ops1, hasLength(1));
+        final op1 = ops1.first;
+        expect(_isUuid(op1.operationId), isTrue);
+        expect(op1.operationType, 'upsert');
+        expect(op1.status, 'pending');
+        expect(op1.attemptCount, 0);
+        expect(jsonDecode(op1.payloadJson), {'title': 'Upserted task'});
+        expect(op1.baseVersion, 2);
+        expect(op1.createdAt, isNotNull);
+        expect(op1.lastAttemptAt, isNull);
+        expect(op1.errorMessage, isNull);
+
+        final op1Id = op1.operationId;
+
+        // 2. enqueueDelete inserts a valid pending outbox row
+        final deleteRecordId = _uuid();
+        await writer.enqueueDelete(
+          tableName: 'prayer_logs',
+          recordRemoteId: deleteRecordId,
+          baseVersion: 0,
+        );
+
+        final ops2 = await outboxDao.getPendingOperations();
+        expect(ops2, hasLength(2));
+        final op2 = ops2.firstWhere((op) => op.operationType == 'delete');
+        expect(_isUuid(op2.operationId), isTrue);
+        expect(op2.status, 'pending');
+        expect(op2.attemptCount, 0);
+        expect(jsonDecode(op2.payloadJson)['deleted'], isTrue);
+        expect(op2.baseVersion, 0);
+
+        // 3. invalid tableName throws
+        expect(
+          () => writer.enqueueUpsert(
+            tableName: 'unsafe_table_name',
+            recordRemoteId: _uuid(),
+            payloadJson: {'a': 1},
+            baseVersion: 1,
+          ),
+          throwsArgumentError,
+        );
+
+        // 4. empty or non-UUID remoteId throws
+        expect(
+          () => writer.enqueueUpsert(
+            tableName: 'tracker_items',
+            recordRemoteId: '',
+            payloadJson: {'a': 1},
+            baseVersion: 1,
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => writer.enqueueUpsert(
+            tableName: 'tracker_items',
+            recordRemoteId: 'not-a-uuid',
+            payloadJson: {'a': 1},
+            baseVersion: 1,
+          ),
+          throwsArgumentError,
+        );
+
+        // 5. empty payload for upsert throws
+        expect(
+          () => writer.enqueueUpsert(
+            tableName: 'tracker_items',
+            recordRemoteId: _uuid(),
+            payloadJson: {},
+            baseVersion: 1,
+          ),
+          throwsArgumentError,
+        );
+
+        // 6. markSynced updates status correctly
+        await writer.markSynced(op1Id);
+        final syncedOp = await (database.select(
+          database.syncOutbox,
+        )..where((tbl) => tbl.operationId.equals(op1Id))).getSingle();
+        expect(syncedOp.status, 'synced');
+        expect(syncedOp.errorMessage, isNull);
+        expect(syncedOp.attemptCount, 0);
+
+        // 7. markFailed stores error metadata
+        final op2Id = op2.operationId;
+        await writer.markFailed(op2Id, 'Network Timeout');
+        final failedOp = await (database.select(
+          database.syncOutbox,
+        )..where((tbl) => tbl.operationId.equals(op2Id))).getSingle();
+        expect(failedOp.status, 'failed');
+        expect(failedOp.errorMessage, 'Network Timeout');
+        expect(failedOp.attemptCount, 1);
+        expect(failedOp.lastAttemptAt, isNotNull);
+
+        // 8. markConflict stores conflict metadata
+        await writer.markConflict(op2Id, 'Version conflict on field title');
+        final conflictOp = await (database.select(
+          database.syncOutbox,
+        )..where((tbl) => tbl.operationId.equals(op2Id))).getSingle();
+        expect(conflictOp.status, 'conflict');
+        expect(conflictOp.errorMessage, 'Version conflict on field title');
+        expect(conflictOp.attemptCount, 2); // Incremented again
+        expect(conflictOp.lastAttemptAt, isNotNull);
+
+        // 9. writer works correctly inside a Drift transaction
+        // Success case
         await database.transaction(() async {
           await writer.enqueueUpsert(
             tableName: 'tracker_items',
             recordRemoteId: _uuid(),
-            payloadJson: {'title': 'Rolled back task'},
+            payloadJson: {'title': 'Tx task'},
             baseVersion: 1,
           );
-          throw Exception('Simulated rollback');
         });
-      } catch (_) {}
-      final opsAfterRollback = await outboxDao.getPendingOperations();
-      expect(opsAfterRollback.any((op) => op.payloadJson.contains('Rolled back task')), isFalse);
+        final opsAfterTx = await outboxDao.getPendingOperations();
+        expect(
+          opsAfterTx.any((op) => op.payloadJson.contains('Tx task')),
+          isTrue,
+        );
 
-      // Invalid operation type throws if low-level insert is called directly
-      expect(
-        () => outboxDao.insertOperation(
-          tableName: 'tracker_items',
-          recordRemoteId: _uuid(),
-          operationType: 'invalid_op',
-          payloadJson: '{}',
-        ),
-        throwsArgumentError,
-      );
+        // Rollback case
+        try {
+          await database.transaction(() async {
+            await writer.enqueueUpsert(
+              tableName: 'tracker_items',
+              recordRemoteId: _uuid(),
+              payloadJson: {'title': 'Rolled back task'},
+              baseVersion: 1,
+            );
+            throw Exception('Simulated rollback');
+          });
+        } catch (_) {}
+        final opsAfterRollback = await outboxDao.getPendingOperations();
+        expect(
+          opsAfterRollback.any(
+            (op) => op.payloadJson.contains('Rolled back task'),
+          ),
+          isFalse,
+        );
 
-      // Invalid outbox status throws if low-level insert is called directly
-      expect(
-        () => outboxDao.insertOperation(
-          tableName: 'tracker_items',
-          recordRemoteId: _uuid(),
-          operationType: 'upsert',
-          payloadJson: '{}',
-          status: 'invalid_status',
-        ),
-        throwsArgumentError,
-      );
-    });
+        // Invalid operation type throws if low-level insert is called directly
+        expect(
+          () => outboxDao.insertOperation(
+            tableName: 'tracker_items',
+            recordRemoteId: _uuid(),
+            operationType: 'invalid_op',
+            payloadJson: '{}',
+          ),
+          throwsArgumentError,
+        );
+
+        // Invalid outbox status throws if low-level insert is called directly
+        expect(
+          () => outboxDao.insertOperation(
+            tableName: 'tracker_items',
+            recordRemoteId: _uuid(),
+            operationType: 'upsert',
+            payloadJson: '{}',
+            status: 'invalid_status',
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
     test('3. SyncFieldFactory behaves correctly', () {
       final stableDeviceId = _uuid();
@@ -630,7 +638,10 @@ void main() {
       expect(insert.sourceDeviceId, stableDeviceId);
 
       // createUpdateFields checks
-      final update = factory.createUpdateFields(currentVersion: 5, userId: 'user_123');
+      final update = factory.createUpdateFields(
+        currentVersion: 5,
+        userId: 'user_123',
+      );
       expect(update.userId, 'user_123');
       expect(update.syncStatus, 'pending');
       expect(update.version, 6);
@@ -638,7 +649,10 @@ void main() {
       expect(update.sourceDeviceId, stableDeviceId);
 
       // createDeleteFields checks
-      final delete = factory.createDeleteFields(currentVersion: 2, userId: 'user_123');
+      final delete = factory.createDeleteFields(
+        currentVersion: 2,
+        userId: 'user_123',
+      );
       expect(delete.syncStatus, 'pending');
       expect(delete.version, 3);
       expect(delete.updatedAt.isUtc, isTrue);
@@ -656,10 +670,7 @@ void main() {
       );
 
       // Empty sourceDeviceId throws
-      expect(
-        () => SyncFieldFactory(sourceDeviceId: ' '),
-        throwsArgumentError,
-      );
+      expect(() => SyncFieldFactory(sourceDeviceId: ' '), throwsArgumentError);
     });
 
     test('4. Strengthened logical sync table mapping', () {

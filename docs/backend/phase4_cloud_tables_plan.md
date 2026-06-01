@@ -1,4 +1,4 @@
-# Backend Phase 4: Cloud Tables Plan (Revised for Mapper Alignment)
+# Backend Phase 4: Cloud Tables Plan (Revised for Relationship ID Alignment)
 
 ## Current Supabase Migration Structure
 The backend migration files represent the foundational setup and mapper alignment:
@@ -14,6 +14,7 @@ The backend migration files represent the foundational setup and mapper alignmen
 - `0010_phase4_08_log_tables_part2.sql`: Original logs part 2 (`dhikr_logs`, `reading_logs`, `reflection_logs`).
 - `0011_phase4_09_kaza_and_dua_tables.sql`: Original kaza and dua user state tables.
 - `0012_phase4_10_mapper_alignment.sql` (Corrective Migration): Adjusts the schemas across 13 tables to match local Drift sync mappers.
+- `0013_phase4_11_relationship_id_alignment.sql` (Relationship ID Alignment Migration): Adds local/remote ID helper columns and updates cascades to `ON DELETE SET NULL`.
 
 ---
 
@@ -29,43 +30,28 @@ For all syncable user data tables, the standard sync column mapping is:
 
 ---
 
-## Naming & Column Mismatches Corrected in `0012`
+## Relationship ID & Cascade Alignment (`0013`)
 
-1. **`app_settings`**:
-   - *Issue*: Initially created as a 1:1 user record table containing theme/locale columns, but the client mapper expects a dynamic key/value structure.
-   - *Fix*: Added `key` and `value` text columns with a composite `UNIQUE(user_id, key)` constraint. Dropped the old `UNIQUE(user_id)` constraint.
-   - *Deferred Tables*: `prayer_time_settings` and `notification_settings` are deferred/reserved as no local Drift mappers exist. They are not utilized in sync.
+1. **`tracker_items`**:
+   - *Issue*: Local database category ID (e.g. semantic string `category_dhikr_tasbih`) cannot be loaded into cloud `category_id` references which expect UUIDs.
+   - *Fix*: Added `category_local_id` (text) and `category_remote_id` (uuid) helper columns. Sync payloads now resolve and map the category's remote UUID into `category_id`.
 
-2. **`tracker_categories`**:
-   - *Fix*: Added `color_token` and `section` to match the exact mapper attributes.
+2. **`reminder_rules`**:
+   - *Fix*: Added `category_local_id` (text) and `category_remote_id` (uuid) helper columns.
 
-3. **`tracker_items`**:
-   - *Fix*: Added missing presentation and slot attributes: `section`, `tracker_type`, `target_value` (double precision), `icon_key`, `color_token`, `is_favorite`, `is_archived`, `reminder_enabled`, `routine_slot`.
+3. **`dhikr_logs`, `reading_logs`, `reflection_logs`**:
+   - *Fix*: Dropped cascading tracker_item_id foreign keys and recreated them with `ON DELETE SET NULL`. This ensures soft deleting or modifying tracker definitions does not cascade-destroy historical logs.
+   - *Helper Columns*: Added `tracker_item_local_id` (text) and `tracker_item_remote_id` (uuid) mapping helpers to each log.
 
-4. **`reminder_categories`**:
-   - *Fix*: Added `name`, `icon_key`, `color_token`, `is_default`, and `sort_order`. Dropped the `NOT NULL` constraint on `title` to accept name-based payloads safely.
-
-5. **`reminder_rules`**:
-   - *Fix*: Fully expanded columns to match the new smart reminder payload requirements, mapping target type/id, snooze rules, tone, and scheduling.
-
-6. **`prayer_logs`**:
-   - *Fix*: Replaced basic status collapsing with detailed rakat and status tracking (`fard_rakat`, `fard_status`, `punctuality_status`, `jamaat_status`, etc.) to match `PrayerSyncMapper`. Status check dropped.
-
-7. **`daily_amal_logs`**:
-   - *Fix*: Added `tracker_item_local_id`, `tracker_item_remote_id`, `completed_value` (double precision), `completed_at`, and `note`.
-
-8. **`dhikr_logs`, `reading_logs`, `reflection_logs`**:
-   - *Fix*: Refactored to map tracker_item_id and log_date accurately, and replaced old local_date unique indexes with composite indexes on `(user_id, tracker_item_id, log_date)`.
-   - *Reflection Logs*: Mapped from local `GunahLogs`, default `is_private = true`, content nullable.
-
-9. **`kaza_logs`**:
-   - *Fix*: Added `log_date` to support audit dates.
+4. **`kaza_logs`**:
+   - *Fix*: Added optimized index on `(user_id, prayer_name, log_date)`.
 
 ---
 
 ## Phase 6 Sync Scoping Strategy
 
 > [!IMPORTANT]
-> To ensure low-risk deployments, the Phase 6 sync engine will begin exclusively with settings and master definitions:
+> To minimize risk and prove out sync reliability, the Phase 6 sync engine will begin exclusively with settings and master definitions:
 > - **In Scope**: `app_settings` (KV settings), `tracker_categories`, and `tracker_items`.
+> - **Category ID Resolution**: During the synchronization of `tracker_items` in Phase 6, the category's local ID (`row.categoryId`) must be resolved to its remote category UUID via a local category lookup before dispatching, ensuring the cloud `category_id` references a valid foreign UUID key.
 > - **Deferred**: Obligatory history and sensitive logs (`prayer_logs`, `daily_amal_logs`, `dhikr_logs`, `reading_logs`, `reflection_logs`) must **NOT** be synced in Phase 6. This sync will be deferred until the core definition sync engine is robust and field-tested.

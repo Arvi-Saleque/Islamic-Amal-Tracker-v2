@@ -44,6 +44,7 @@ final coreRemindersVerificationProvider = FutureProvider.autoDispose<void>((
 
 const _dismissActionId = 'dismiss';
 const _snoozeActionId = 'snooze';
+const _androidNotificationIcon = '@mipmap/ic_launcher';
 const _pendingNotificationActionFile = 'pending_reminder_actions.jsonl';
 const int fixedStrongAlarmScheduleWindowOccurrences = 7;
 const _beepChannelMigrationV5SettingKey =
@@ -53,6 +54,7 @@ const _defaultSoundChannelMigrationV6SettingKey =
 
 const _silentTestNotificationId = 20260532;
 const _gentleTestNotificationId = 20260533;
+const _standardReminderTestDelay = Duration(seconds: 20);
 
 class ReminderNotificationChannelLabels {
   const ReminderNotificationChannelLabels({
@@ -249,7 +251,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     _nativeAlarmChannel.setMethodCallHandler((call) async {
       if (call.method == 'alarmTriggered') {
-        final activeId = call.arguments as String?;
+        final args = call.arguments;
+        String? activeId;
+        var isStrongAlarm = true;
+        if (args is String) {
+          activeId = args;
+        } else if (args is Map) {
+          activeId = args['ruleId'] as String? ?? args['alarmId'] as String?;
+          isStrongAlarm =
+              args['isStrongAlarm'] == true ||
+              args['deliveryMode'] == DeliveryMode.strongAlarm.value;
+        }
+        if (!isStrongAlarm) return;
         if (activeId != null && activeId.isNotEmpty) {
           activeNativeAlarmIdNotifier.value = activeId;
           activeAlarmRuleIdNotifier.value = baseReminderRuleId(activeId);
@@ -269,7 +282,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
 
     const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      _androidNotificationIcon,
     );
     await _plugin.initialize(
       settings: const InitializationSettings(android: androidSettings),
@@ -599,6 +612,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String scheduleType,
     required String occurrenceId,
     required int scheduledTriggerMillis,
+    required int nativeWakeRequestCode,
   }) async {
     try {
       final success = await _nativeAlarmChannel
@@ -616,6 +630,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             'scheduleType': scheduleType,
             'occurrenceId': occurrenceId,
             'scheduledTriggerMillis': scheduledTriggerMillis,
+            'nativeWakeRequestCode': nativeWakeRequestCode,
           });
       return success ?? false;
     } catch (e) {
@@ -633,6 +648,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String payload,
   }) {
     final metadata = ReminderOccurrenceMetadata.tryDecodePayload(payload);
+    final occurrenceId =
+        metadata?.occurrenceId ?? reminderOccurrenceId(rule.id, triggerAt);
+    final scheduledTriggerMillis =
+        metadata?.scheduledTriggerMillis ?? triggerAt.millisecondsSinceEpoch;
     return scheduleStandardWake(
       ruleId: rule.id,
       notificationId: notificationId,
@@ -651,11 +670,32 @@ class ReminderNotificationService with WidgetsBindingObserver {
       targetType: rule.targetType,
       targetId: rule.targetId,
       scheduleType: rule.scheduleType,
-      occurrenceId:
-          metadata?.occurrenceId ?? reminderOccurrenceId(rule.id, triggerAt),
-      scheduledTriggerMillis:
-          metadata?.scheduledTriggerMillis ?? triggerAt.millisecondsSinceEpoch,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledTriggerMillis,
+      nativeWakeRequestCode: standardWakeRequestCode(
+        ruleId: rule.id,
+        notificationId: notificationId,
+        scheduledTriggerMillis: scheduledTriggerMillis,
+      ),
     );
+  }
+
+  static int standardWakeRequestCode({
+    required String ruleId,
+    required int notificationId,
+    required int scheduledTriggerMillis,
+  }) {
+    final input = '$ruleId:$scheduledTriggerMillis:$notificationId';
+    var hash = 17;
+    for (final unit in input.codeUnits) {
+      hash = ((hash * 31) + unit) & 0x7fffffff;
+    }
+    return hash == 0 ? notificationId : hash;
+  }
+
+  static int _diagnosticTestNotificationId(int baseId) {
+    final suffix = DateTime.now().microsecondsSinceEpoch.remainder(1000000000);
+    return baseId + suffix;
   }
 
   Future<void> cancelStandardWake({required int notificationId}) async {
@@ -918,6 +958,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       channelId,
       channelLabels.nameForId(channelId),
       channelDescription: channelLabels.descriptionForId(channelId),
+      icon: _androidNotificationIcon,
       importance: importance,
       priority: priority,
       playSound: playSound,
@@ -1176,25 +1217,56 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final l10n = await loadL10n();
     final scheduledDate = tz.TZDateTime.now(
       tz.local,
-    ).add(const Duration(seconds: 10));
+    ).add(_standardReminderTestDelay);
+    final notificationId = _diagnosticTestNotificationId(
+      _silentTestNotificationId,
+    );
+    final occurrenceId = reminderOccurrenceId('silent_test', scheduledDate);
+    final scheduledTriggerMillis = scheduledDate.millisecondsSinceEpoch;
     final hasExact = await checkExactAlarmPermission();
     final mode = hasExact
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
     final payload = ReminderOccurrenceMetadata(
       ruleId: 'silent_test',
-      occurrenceId: reminderOccurrenceId('silent_test', scheduledDate),
-      scheduledTriggerMillis: scheduledDate.millisecondsSinceEpoch,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledTriggerMillis,
       deliveryMode: DeliveryMode.silentNotification.value,
       scheduleType: ReminderScheduleType.fixedTime.value,
       targetType: ReminderTargetType.custom.value,
       targetId: 'silent_test',
-      notificationId: _silentTestNotificationId,
+      notificationId: notificationId,
       diagnostic: true,
     ).encodePayload();
 
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'silent_test',
+      notificationId: notificationId,
+      triggerAtMillis: scheduledTriggerMillis,
+      payload: payload,
+      title: title,
+      body: body,
+      deliveryMode: DeliveryMode.silentNotification.value,
+      channelId: channelSoft,
+      targetType: ReminderTargetType.custom.value,
+      targetId: 'silent_test',
+      scheduleType: ReminderScheduleType.fixedTime.value,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledTriggerMillis,
+      nativeWakeRequestCode: standardWakeRequestCode(
+        ruleId: 'silent_test',
+        notificationId: notificationId,
+        scheduledTriggerMillis: scheduledTriggerMillis,
+      ),
+    );
+    _logStandardWakeWarning(
+      wakeSuccess: wakeSuccess,
+      ruleId: 'silent_test',
+      notificationId: notificationId,
+    );
+
     await _plugin.zonedSchedule(
-      id: _silentTestNotificationId,
+      id: notificationId,
       title: title,
       body: body,
       scheduledDate: scheduledDate,
@@ -1211,27 +1283,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       payload: payload,
-    );
-
-    final wakeSuccess = await scheduleStandardWake(
-      ruleId: 'silent_test',
-      notificationId: _silentTestNotificationId,
-      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-      payload: payload,
-      title: title,
-      body: body,
-      deliveryMode: DeliveryMode.silentNotification.value,
-      channelId: channelSoft,
-      targetType: ReminderTargetType.custom.value,
-      targetId: 'silent_test',
-      scheduleType: ReminderScheduleType.fixedTime.value,
-      occurrenceId: reminderOccurrenceId('silent_test', scheduledDate),
-      scheduledTriggerMillis: scheduledDate.millisecondsSinceEpoch,
-    );
-    _logStandardWakeWarning(
-      wakeSuccess: wakeSuccess,
-      ruleId: 'silent_test',
-      notificationId: _silentTestNotificationId,
     );
     return ReminderScheduleResult(
       notificationScheduled: true,
@@ -1255,25 +1306,56 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final l10n = await loadL10n();
     final scheduledDate = tz.TZDateTime.now(
       tz.local,
-    ).add(const Duration(seconds: 10));
+    ).add(_standardReminderTestDelay);
+    final notificationId = _diagnosticTestNotificationId(
+      _gentleTestNotificationId,
+    );
+    final occurrenceId = reminderOccurrenceId('gentle_test', scheduledDate);
+    final scheduledTriggerMillis = scheduledDate.millisecondsSinceEpoch;
     final hasExact = await checkExactAlarmPermission();
     final mode = hasExact
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
     final payload = ReminderOccurrenceMetadata(
       ruleId: 'gentle_test',
-      occurrenceId: reminderOccurrenceId('gentle_test', scheduledDate),
-      scheduledTriggerMillis: scheduledDate.millisecondsSinceEpoch,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledTriggerMillis,
       deliveryMode: DeliveryMode.gentleBeep.value,
       scheduleType: ReminderScheduleType.fixedTime.value,
       targetType: ReminderTargetType.custom.value,
       targetId: 'gentle_test',
-      notificationId: _gentleTestNotificationId,
+      notificationId: notificationId,
       diagnostic: true,
     ).encodePayload();
 
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'gentle_test',
+      notificationId: notificationId,
+      triggerAtMillis: scheduledTriggerMillis,
+      payload: payload,
+      title: title,
+      body: body,
+      deliveryMode: DeliveryMode.gentleBeep.value,
+      channelId: channelGentleV6,
+      targetType: ReminderTargetType.custom.value,
+      targetId: 'gentle_test',
+      scheduleType: ReminderScheduleType.fixedTime.value,
+      occurrenceId: occurrenceId,
+      scheduledTriggerMillis: scheduledTriggerMillis,
+      nativeWakeRequestCode: standardWakeRequestCode(
+        ruleId: 'gentle_test',
+        notificationId: notificationId,
+        scheduledTriggerMillis: scheduledTriggerMillis,
+      ),
+    );
+    _logStandardWakeWarning(
+      wakeSuccess: wakeSuccess,
+      ruleId: 'gentle_test',
+      notificationId: notificationId,
+    );
+
     await _plugin.zonedSchedule(
-      id: _gentleTestNotificationId,
+      id: notificationId,
       title: title,
       body: body,
       scheduledDate: scheduledDate,
@@ -1290,27 +1372,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       payload: payload,
-    );
-
-    final wakeSuccess = await scheduleStandardWake(
-      ruleId: 'gentle_test',
-      notificationId: _gentleTestNotificationId,
-      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-      payload: payload,
-      title: title,
-      body: body,
-      deliveryMode: DeliveryMode.gentleBeep.value,
-      channelId: channelGentleV6,
-      targetType: ReminderTargetType.custom.value,
-      targetId: 'gentle_test',
-      scheduleType: ReminderScheduleType.fixedTime.value,
-      occurrenceId: reminderOccurrenceId('gentle_test', scheduledDate),
-      scheduledTriggerMillis: scheduledDate.millisecondsSinceEpoch,
-    );
-    _logStandardWakeWarning(
-      wakeSuccess: wakeSuccess,
-      ruleId: 'gentle_test',
-      notificationId: _gentleTestNotificationId,
     );
     return ReminderScheduleResult(
       notificationScheduled: true,

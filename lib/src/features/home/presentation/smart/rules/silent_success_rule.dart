@@ -18,12 +18,14 @@ class SilentSuccessRule extends HomeSmartRule {
 
   @override
   HomeSmartAction? evaluate(HomeSmartContext context) {
-    if (context.prayer == null || context.amal == null || context.dhikr == null) {
+    if (context.prayer == null ||
+        context.amal == null ||
+        context.dhikr == null) {
       return null;
     }
 
     final allPrayersDone = _isPrayerSummaryComplete(context.prayer!);
-    
+
     // Check if there are absolutely no pending items for Amal and Dhikr
     final allAmalAndDhikrDone = context.pendingTotalCount == 0;
 

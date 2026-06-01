@@ -117,6 +117,8 @@ class AlarmForegroundService : Service() {
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
             putExtra("snoozeMinutes", snoozeMinutes)
+            putExtra("deliveryMode", "strong_alarm")
+            putExtra("isStrongAlarm", true)
         }
         val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
@@ -127,7 +129,7 @@ class AlarmForegroundService : Service() {
 
         // 4. Build Notification
         val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_MAX)

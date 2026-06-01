@@ -42,7 +42,8 @@ class PrayerEndingUrgencyRule extends HomeSmartRule {
     // Check if the prayer is not marked yet
     HomePrayerItem? activePrayerItem;
     for (final item in prayer.prayers) {
-      final matchesName = item.type == fardType ||
+      final matchesName =
+          item.type == fardType ||
           (fardType == HomePrayerType.dhuhr &&
               item.type == HomePrayerType.jumuah);
       if (matchesName && item.status == FardStatus.notMarked) {
@@ -55,7 +56,9 @@ class PrayerEndingUrgencyRule extends HomeSmartRule {
 
     final l10n = context.l10n;
     final prayerName = PrayerNameLocalizer.localizeWithL10n(
-        l10n, activePrayerItem.type.name);
+      l10n,
+      activePrayerItem.type.name,
+    );
 
     return HomeSmartAction(
       icon: Icons.warning_amber_rounded,

@@ -40,7 +40,11 @@ class SyncOutboxDao {
       );
     }
     if (recordRemoteId.trim().isEmpty) {
-      throw ArgumentError.value(recordRemoteId, 'recordRemoteId', 'Must not be empty.');
+      throw ArgumentError.value(
+        recordRemoteId,
+        'recordRemoteId',
+        'Must not be empty.',
+      );
     }
     if (!_uuidPattern.hasMatch(recordRemoteId)) {
       throw ArgumentError.value(
@@ -65,19 +69,35 @@ class SyncOutboxDao {
       );
     }
     if (operationId != null && !_uuidPattern.hasMatch(operationId)) {
-      throw ArgumentError.value(operationId, 'operationId', 'Must be a valid UUID v4.');
+      throw ArgumentError.value(
+        operationId,
+        'operationId',
+        'Must be a valid UUID v4.',
+      );
     }
     if (baseVersion != null && baseVersion < 0) {
-      throw ArgumentError.value(baseVersion, 'baseVersion', 'Must be non-negative.');
+      throw ArgumentError.value(
+        baseVersion,
+        'baseVersion',
+        'Must be non-negative.',
+      );
     }
 
     try {
       final decoded = jsonDecode(payloadJson);
       if (decoded is! Map<String, dynamic>) {
-        throw ArgumentError.value(payloadJson, 'payloadJson', 'Must decode to a JSON object.');
+        throw ArgumentError.value(
+          payloadJson,
+          'payloadJson',
+          'Must decode to a JSON object.',
+        );
       }
     } catch (e) {
-      throw ArgumentError.value(payloadJson, 'payloadJson', 'Must be a valid JSON string: $e');
+      throw ArgumentError.value(
+        payloadJson,
+        'payloadJson',
+        'Must be a valid JSON string: $e',
+      );
     }
 
     final resolvedOperationId = operationId ?? _idGenerator.newOperationId();
@@ -138,10 +158,18 @@ class SyncOutboxDao {
     bool incrementAttempt = false,
   }) async {
     if (operationId.trim().isEmpty) {
-      throw ArgumentError.value(operationId, 'operationId', 'Must not be empty.');
+      throw ArgumentError.value(
+        operationId,
+        'operationId',
+        'Must not be empty.',
+      );
     }
     if (!_uuidPattern.hasMatch(operationId)) {
-      throw ArgumentError.value(operationId, 'operationId', 'Must be a valid UUID.');
+      throw ArgumentError.value(
+        operationId,
+        'operationId',
+        'Must be a valid UUID.',
+      );
     }
     if (!SyncOutboxStatuses.allowed.contains(status)) {
       throw ArgumentError.value(
@@ -155,19 +183,56 @@ class SyncOutboxDao {
       ..where((tbl) => tbl.operationId.equals(operationId));
     final existing = await query.getSingleOrNull();
     if (existing == null) {
-      throw ArgumentError.value(operationId, 'operationId', 'Operation not found.');
+      throw ArgumentError.value(
+        operationId,
+        'operationId',
+        'Operation not found.',
+      );
     }
 
-    final newAttemptCount = incrementAttempt ? existing.attemptCount + 1 : existing.attemptCount;
+    final newAttemptCount = incrementAttempt
+        ? existing.attemptCount + 1
+        : existing.attemptCount;
 
-    await (_database.update(_database.syncOutbox)
-          ..where((tbl) => tbl.operationId.equals(operationId)))
-        .write(
+    await (_database.update(
+      _database.syncOutbox,
+    )..where((tbl) => tbl.operationId.equals(operationId))).write(
       SyncOutboxCompanion(
         status: Value(status),
         errorMessage: Value(errorMessage),
         lastAttemptAt: Value(lastAttemptAt),
         attemptCount: Value(newAttemptCount),
+      ),
+    );
+  }
+
+  /// Finds an existing pending upsert operation for the given table and record ID.
+  Future<SyncOutboxData?> getPendingUpsert({
+    required String tableName,
+    required String recordRemoteId,
+  }) {
+    final query = _database.select(_database.syncOutbox)
+      ..where(
+        (tbl) =>
+            tbl.recordTableName.equals(tableName) &
+            tbl.recordRemoteId.equals(recordRemoteId) &
+            tbl.operationType.equals(SyncOperationTypes.upsert) &
+            tbl.status.equals(SyncOutboxStatuses.pending),
+      );
+    return query.getSingleOrNull();
+  }
+
+  /// Updates the JSON payload and timestamp of a specific outbox operation.
+  Future<void> updatePayload({
+    required String operationId,
+    required String payloadJson,
+  }) {
+    return (_database.update(
+      _database.syncOutbox,
+    )..where((tbl) => tbl.operationId.equals(operationId))).write(
+      SyncOutboxCompanion(
+        payloadJson: Value(payloadJson),
+        createdAt: Value(DateTime.now().toUtc()),
       ),
     );
   }

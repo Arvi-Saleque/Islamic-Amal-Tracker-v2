@@ -12,7 +12,9 @@ const appThemeSettingKey = 'app.theme';
 final themeSettingsRepositoryProvider = Provider<ThemeSettingsRepository>((
   ref,
 ) {
-  return ThemeSettingsRepository(settingsRepository: ref.watch(settingsRepositoryProvider));
+  return ThemeSettingsRepository(
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  );
 });
 
 final themeControllerProvider =

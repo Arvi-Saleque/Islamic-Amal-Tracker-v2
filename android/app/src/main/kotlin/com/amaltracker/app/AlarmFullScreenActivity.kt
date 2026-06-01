@@ -87,6 +87,8 @@ class AlarmFullScreenActivity : Activity() {
             putExtra("dismissLabel", dismissLabel)
             putExtra("snoozeLabel", snoozeLabel)
             putExtra("snoozeMinutes", snoozeMinutes)
+            putExtra("deliveryMode", "strong_alarm")
+            putExtra("isStrongAlarm", true)
         }
         startActivity(mainIntent)
         finish()

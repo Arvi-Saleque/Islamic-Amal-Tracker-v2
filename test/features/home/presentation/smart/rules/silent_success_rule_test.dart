@@ -68,8 +68,16 @@ void main() {
     test('All complete returns success action and destination is stats', () {
       final context = createMockContext(
         prayers: [
-          const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.prayed, isJumuah: false),
-          const HomePrayerItem(type: HomePrayerType.dhuhr, status: FardStatus.prayed, isJumuah: false),
+          const HomePrayerItem(
+            type: HomePrayerType.fajr,
+            status: FardStatus.prayed,
+            isJumuah: false,
+          ),
+          const HomePrayerItem(
+            type: HomePrayerType.dhuhr,
+            status: FardStatus.prayed,
+            isJumuah: false,
+          ),
         ],
         amalTotal: 5,
         amalCompleted: 5,
@@ -78,7 +86,7 @@ void main() {
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.stats);
       expect(action.title, equals(mockL10n.homeSmartSilentSuccessTitle));
@@ -87,8 +95,16 @@ void main() {
     test('Pending prayer returns null', () {
       final context = createMockContext(
         prayers: [
-          const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.prayed, isJumuah: false),
-          const HomePrayerItem(type: HomePrayerType.dhuhr, status: FardStatus.notMarked, isJumuah: false),
+          const HomePrayerItem(
+            type: HomePrayerType.fajr,
+            status: FardStatus.prayed,
+            isJumuah: false,
+          ),
+          const HomePrayerItem(
+            type: HomePrayerType.dhuhr,
+            status: FardStatus.notMarked,
+            isJumuah: false,
+          ),
         ],
         amalTotal: 5,
         amalCompleted: 5,
@@ -103,7 +119,11 @@ void main() {
     test('Missed prayer returns null', () {
       final context = createMockContext(
         prayers: [
-          const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.missed, isJumuah: false),
+          const HomePrayerItem(
+            type: HomePrayerType.fajr,
+            status: FardStatus.missed,
+            isJumuah: false,
+          ),
         ],
         amalTotal: 5,
         amalCompleted: 5,
@@ -118,7 +138,11 @@ void main() {
     test('Pending amal returns null', () {
       final context = createMockContext(
         prayers: [
-          const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.prayed, isJumuah: false),
+          const HomePrayerItem(
+            type: HomePrayerType.fajr,
+            status: FardStatus.prayed,
+            isJumuah: false,
+          ),
         ],
         amalTotal: 5,
         amalCompleted: 4, // 1 pending
@@ -133,7 +157,11 @@ void main() {
     test('Pending dhikr returns null', () {
       final context = createMockContext(
         prayers: [
-          const HomePrayerItem(type: HomePrayerType.fajr, status: FardStatus.prayed, isJumuah: false),
+          const HomePrayerItem(
+            type: HomePrayerType.fajr,
+            status: FardStatus.prayed,
+            isJumuah: false,
+          ),
         ],
         amalTotal: 5,
         amalCompleted: 5,

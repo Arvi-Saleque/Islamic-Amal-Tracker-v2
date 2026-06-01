@@ -7,7 +7,10 @@ class DhikrL10nHelper {
     return localizeCategoryNameWithL10n(AppLocalizations.of(context), name);
   }
 
-  static String localizeCategoryNameWithL10n(AppLocalizations l10n, String name) {
+  static String localizeCategoryNameWithL10n(
+    AppLocalizations l10n,
+    String name,
+  ) {
     final key = name.toLowerCase().trim();
     switch (key) {
       case 'tasbih':

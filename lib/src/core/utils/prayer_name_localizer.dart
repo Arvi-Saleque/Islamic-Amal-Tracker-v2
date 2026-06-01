@@ -51,7 +51,6 @@ class PrayerNameLocalizer {
     AppLocalizations l10n,
     PrayerWindowType type,
   ) {
-
     switch (type) {
       case PrayerWindowType.fajr:
         return l10n.prayerFajr;

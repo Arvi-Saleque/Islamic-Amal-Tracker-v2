@@ -11,7 +11,7 @@ import 'package:islamic_amal_tracker_v2/src/features/home/presentation/smart/rul
 void main() {
   group('PostPrayerFollowUpRule Tests', () {
     const rule = PostPrayerFollowUpRule();
-    final mockNow = DateTime(2026, 5, 30, 15, 0); 
+    final mockNow = DateTime(2026, 5, 30, 15, 0);
     final mockL10n = lookupAppLocalizations(const Locale('en'));
 
     HomeSmartContext createMockContext({
@@ -46,33 +46,44 @@ void main() {
           allPendingItems: topDhikrItems,
         ),
         pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
-        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
+        pendingDhikrCandidates: topDhikrItems
+            .where((i) => !i.isCompleted)
+            .toList(),
         now: mockNow,
         l10n: mockL10n,
       );
     }
 
-    test('Recently completed prayer + pending linked routine returns action', () {
-      final context = createMockContext(
-        prayers: [
-          HomePrayerItem(
-            type: HomePrayerType.fajr,
-            status: FardStatus.prayed,
-            isJumuah: false,
-            completedAt: mockNow.subtract(const Duration(minutes: 10)),
-          ),
-        ],
-        topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
-        ],
-      );
+    test(
+      'Recently completed prayer + pending linked routine returns action',
+      () {
+        final context = createMockContext(
+          prayers: [
+            HomePrayerItem(
+              type: HomePrayerType.fajr,
+              status: FardStatus.prayed,
+              isJumuah: false,
+              completedAt: mockNow.subtract(const Duration(minutes: 10)),
+            ),
+          ],
+          topAmalItems: [
+            const HomeAmalItem(
+              id: 'test_amal_id',
+              trackerType: TrackerType.boolean,
+              name: 'Morning Routine',
+              isDone: false,
+              categoryName: 'Morning',
+            ),
+          ],
+        );
 
-      final action = rule.evaluate(context);
-      
-      expect(action, isNotNull);
-      expect(action!.destination, HomeSmartActionDestination.amal);
-      expect(action.title, equals(mockL10n.homeSmartPostPrayerTitle));
-    });
+        final action = rule.evaluate(context);
+
+        expect(action, isNotNull);
+        expect(action!.destination, HomeSmartActionDestination.amal);
+        expect(action.title, equals(mockL10n.homeSmartPostPrayerTitle));
+      },
+    );
 
     test('Prayer completed long ago returns null', () {
       final context = createMockContext(
@@ -81,11 +92,19 @@ void main() {
             type: HomePrayerType.fajr,
             status: FardStatus.prayed,
             isJumuah: false,
-            completedAt: mockNow.subtract(const Duration(minutes: 40)), // Beyond 30 min config
+            completedAt: mockNow.subtract(
+              const Duration(minutes: 40),
+            ), // Beyond 30 min config
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Routine',
+            isDone: false,
+            categoryName: 'Morning',
+          ),
         ],
       );
 
@@ -104,7 +123,13 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: true, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Routine',
+            isDone: true,
+            categoryName: 'Morning',
+          ),
         ],
       );
 
@@ -123,7 +148,14 @@ void main() {
           ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Afternoon Azkar', completedCount: 0, targetCount: 10, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Afternoon Azkar',
+            completedCount: 0,
+            targetCount: 10,
+            isCompleted: false,
+          ),
         ],
       );
 
@@ -143,7 +175,13 @@ void main() {
           ),
         ],
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Routine', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Routine',
+            isDone: false,
+            categoryName: 'Morning',
+          ),
         ],
       );
 

@@ -26,7 +26,9 @@ void main() {
           status: HomePrayerHeroStatus.ready,
           summary: const HomePrayerSummary(completed: 0, total: 1, prayers: []),
           currentWindowType: currentWindowType,
-          currentWindowEnd: mockNow.add(const Duration(hours: 2)), // Not ending soon
+          currentWindowEnd: mockNow.add(
+            const Duration(hours: 2),
+          ), // Not ending soon
         ),
         amal: HomeAmalSummary(
           completed: 0,
@@ -45,7 +47,9 @@ void main() {
           allPendingItems: topDhikrItems,
         ),
         pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
-        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
+        pendingDhikrCandidates: topDhikrItems
+            .where((i) => !i.isCompleted)
+            .toList(),
         now: mockNow,
         l10n: mockL10n,
       );
@@ -55,12 +59,18 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Morning Routine'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: false,
+            categoryName: 'Morning Routine',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.amal);
       expect(action.title, contains('Morning'));
@@ -70,7 +80,13 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Morning Routine'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: true,
+            categoryName: 'Morning Routine',
+          ),
         ],
       );
 
@@ -82,12 +98,19 @@ void main() {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.asr,
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Afternoon Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Afternoon Azkar',
+            completedCount: 0,
+            targetCount: 100,
+            isCompleted: false,
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.dhikr);
       expect(action.title, contains('After Asr'));
@@ -98,7 +121,13 @@ void main() {
       final contextAmal = createMockContext(
         currentWindowType: PrayerWindowType.isha,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Surah Mulk', isDone: false, categoryName: 'Before Sleep'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Surah Mulk',
+            isDone: false,
+            categoryName: 'Before Sleep',
+          ),
         ],
       );
       final actionAmal = rule.evaluate(contextAmal);
@@ -109,23 +138,45 @@ void main() {
       final contextDhikr = createMockContext(
         currentWindowType: PrayerWindowType.isha,
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Isha Azkar', completedCount: 0, targetCount: 100, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Isha Azkar',
+            completedCount: 0,
+            targetCount: 100,
+            isCompleted: false,
+          ),
         ],
       );
       final actionDhikr = rule.evaluate(contextDhikr);
       expect(actionDhikr?.destination, HomeSmartActionDestination.dhikr);
-      expect(actionDhikr?.title, contains('After Isha')); // Since Night Azkar matches 'night', but let's check hasPendingAfterIshaRoutine logic.
+      expect(
+        actionDhikr?.title,
+        contains('After Isha'),
+      ); // Since Night Azkar matches 'night', but let's check hasPendingAfterIshaRoutine logic.
     });
 
     test('Does not crash if routineSlot is missing or unmapped', () {
       final context = createMockContext(
         currentWindowType: PrayerWindowType.fajr,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Unknown Item', isDone: false), // No category
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Unknown Item',
+            isDone: false,
+          ), // No category
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Unknown Dhikr', completedCount: 0, targetCount: 10, isCompleted: false), // Random name
-        ]
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Unknown Dhikr',
+            completedCount: 0,
+            targetCount: 10,
+            isCompleted: false,
+          ), // Random name
+        ],
       );
 
       final action = rule.evaluate(context);

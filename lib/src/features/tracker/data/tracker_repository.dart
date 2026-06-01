@@ -104,14 +104,23 @@ class TrackerRepository {
   Future<void> _enqueueTrackerItemUpsert(
     TrackerItem item, {
     required int baseVersion,
-  }) {
+  }) async {
     final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(
       item.section,
     );
+    final category = await _getTrackerCategory(item.categoryId);
+    final categoryRemoteId = category?.remoteId;
+
     final payloadJson = switch (tableName) {
-      SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(item),
-      SyncTableNames.readingItems => _readingSyncMapper.itemToPayload(item),
-      _ => _syncMapper.itemToPayload(item),
+      SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(
+        item,
+        categoryRemoteId: categoryRemoteId,
+      ),
+      SyncTableNames.readingItems => _readingSyncMapper.itemToPayload(
+        item,
+        categoryRemoteId: categoryRemoteId,
+      ),
+      _ => _syncMapper.itemToPayload(item, categoryRemoteId: categoryRemoteId),
     };
 
     return _outboxWriter.enqueueUpsert(
@@ -159,11 +168,15 @@ class TrackerRepository {
   Future<void> _enqueueReadingLogUpsert(
     ReadingLog log, {
     required int baseVersion,
-  }) {
+  }) async {
+    final trackerItem = await _getTrackerItem(log.trackerItemId);
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.readingLogs,
       recordRemoteId: log.remoteId,
-      payloadJson: _readingSyncMapper.toPayload(log),
+      payloadJson: _readingSyncMapper.toPayload(
+        log,
+        trackerItemRemoteId: trackerItem?.remoteId,
+      ),
       baseVersion: baseVersion,
     );
   }
@@ -177,11 +190,15 @@ class TrackerRepository {
   Future<void> _enqueueReflectionLogUpsert(
     GunahLog log, {
     required int baseVersion,
-  }) {
+  }) async {
+    final trackerItem = await _getTrackerItem(log.trackerItemId);
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.reflectionLogs,
       recordRemoteId: log.remoteId,
-      payloadJson: _reflectionSyncMapper.toPayload(log),
+      payloadJson: _reflectionSyncMapper.toPayload(
+        log,
+        trackerItemRemoteId: trackerItem?.remoteId,
+      ),
       baseVersion: baseVersion,
     );
   }
@@ -189,11 +206,31 @@ class TrackerRepository {
   Future<void> _enqueueReflectionLogDelete(
     GunahLog log, {
     required int baseVersion,
-  }) {
+  }) async {
+    final trackerItem = await _getTrackerItem(log.trackerItemId);
     return _outboxWriter.enqueueDelete(
       tableName: SyncTableNames.reflectionLogs,
       recordRemoteId: log.remoteId,
-      payloadJson: _reflectionSyncMapper.toPayload(log),
+      payloadJson: _reflectionSyncMapper.toPayload(
+        log,
+        trackerItemRemoteId: trackerItem?.remoteId,
+      ),
+      baseVersion: baseVersion,
+    );
+  }
+
+  Future<void> _enqueueDhikrLogUpsert(
+    DhikrLog log, {
+    required int baseVersion,
+  }) async {
+    final trackerItem = await _getTrackerItem(log.trackerItemId);
+    return _outboxWriter.enqueueUpsert(
+      tableName: SyncTableNames.dhikrLogs,
+      recordRemoteId: log.remoteId,
+      payloadJson: const DhikrSyncMapper().toPayload(
+        log,
+        trackerItemRemoteId: trackerItem?.remoteId,
+      ),
       baseVersion: baseVersion,
     );
   }
@@ -283,17 +320,25 @@ class TrackerRepository {
         .into(_database.trackerItems)
         .insertOnConflictUpdate(deletedItem);
 
+    final category = await _getTrackerCategory(item.categoryId);
+    final categoryRemoteId = category?.remoteId;
+
     final tableName = LocalSyncTableMappings.logicalWireNameForTrackerSection(
       deletedItem.section,
     );
     final payloadJson = switch (tableName) {
       SyncTableNames.dhikrItems => const DhikrSyncMapper().itemToPayload(
         deletedItem,
+        categoryRemoteId: categoryRemoteId,
       ),
       SyncTableNames.readingItems => _readingSyncMapper.itemToPayload(
         deletedItem,
+        categoryRemoteId: categoryRemoteId,
       ),
-      _ => _syncMapper.itemToPayload(deletedItem),
+      _ => _syncMapper.itemToPayload(
+        deletedItem,
+        categoryRemoteId: categoryRemoteId,
+      ),
     };
 
     await _outboxWriter.enqueueDelete(

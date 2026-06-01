@@ -15,7 +15,7 @@ final class AuthStateSignedOut extends AuthState {
 final class AuthStateSignedIn extends AuthState {
   const AuthStateSignedIn(this.user);
 
-  final AppAuthUser user;
+  final AuthUser user;
 }
 
 final class AuthStateLoading extends AuthState {

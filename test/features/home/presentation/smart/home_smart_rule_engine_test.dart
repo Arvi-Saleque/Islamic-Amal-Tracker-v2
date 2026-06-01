@@ -20,8 +20,8 @@ void main() {
         amal: null,
         dhikr: null,
         now: DateTime.now(),
-        // Just mock some l10n logic if needed, but since it's just dart tests, 
-        // we might not have a real BuildContext/AppLocalizations easily available 
+        // Just mock some l10n logic if needed, but since it's just dart tests,
+        // we might not have a real BuildContext/AppLocalizations easily available
         // without a widget test wrapper. We can test it with a stub or widget.
         l10n: lookupAppLocalizations(const Locale('en')),
       );

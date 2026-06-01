@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/supabase/supabase_config.dart';
 import 'src/app/amal_tracker_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (SupabaseConfig.isValid) {
+    try {
+      await Supabase.initialize(
+        url: SupabaseConfig.url,
+        anonKey: SupabaseConfig.anonKey,
+      );
+    } catch (e) {
+      debugPrint('Error initializing Supabase: $e');
+    }
+  } else {
+    debugPrint(
+      'WARNING: SUPABASE_URL or SUPABASE_ANON_KEY is missing. '
+      'Running app in local-only offline mode.',
+    );
+  }
+
   runApp(const ProviderScope(child: AmalTrackerApp()));
 }

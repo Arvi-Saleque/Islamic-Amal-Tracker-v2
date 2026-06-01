@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/auth_screens.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
@@ -32,6 +33,18 @@ final appRouterProvider = Provider.family<GoRouter, bool>((
       GoRoute(
         path: onboardingPath,
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/auth/signin',
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: '/auth/signup',
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: '/auth/mismatch',
+        builder: (context, state) => const AccountMismatchScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -99,10 +112,6 @@ class _GoRouterErrorFallbackState extends State<_GoRouterErrorFallback> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

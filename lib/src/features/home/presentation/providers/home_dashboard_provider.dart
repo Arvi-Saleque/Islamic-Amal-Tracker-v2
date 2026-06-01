@@ -508,10 +508,7 @@ final homeAmalSummaryProvider = Provider<AsyncValue<HomeAmalSummary>>((ref) {
       if (showPending.length < 3 && partialItems.isNotEmpty) partialItems.first,
     ];
 
-    final allPendingItems = <HomeAmalItem>[
-      ...pendingItems,
-      ...partialItems,
-    ];
+    final allPendingItems = <HomeAmalItem>[...pendingItems, ...partialItems];
 
     return HomeAmalSummary(
       completed: completed,

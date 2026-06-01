@@ -100,6 +100,8 @@ class _ReminderDiagnosticsScreenState
               const SizedBox(height: AppSpacing.lg),
               _ActiveAlarmSection(snapshot: data),
               const SizedBox(height: AppSpacing.lg),
+              _StandardWakeSection(diagnostic: data.standardWake),
+              const SizedBox(height: AppSpacing.lg),
               _WarningsSection(warnings: data.warnings),
               const SizedBox(height: AppSpacing.lg),
               _RulesSection(rules: data.rules),
@@ -185,6 +187,107 @@ class _ActiveAlarmSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StandardWakeSection extends StatelessWidget {
+  const _StandardWakeSection({required this.diagnostic});
+
+  final StandardWakeDiagnostic diagnostic;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SectionCard(
+      title: 'Silent/Gentle Standard Wake',
+      child: diagnostic.hasData
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _KeyValueRow(
+                  label: 'Scheduled At',
+                  value: diagnostic.scheduledAt?.toIso8601String() ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Scheduled Rule ID',
+                  value: diagnostic.lastStandardWakeRuleId ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Scheduled Notification ID',
+                  value:
+                      '${diagnostic.lastStandardWakeNotificationId ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Trigger At',
+                  value: diagnostic.triggerAt?.toIso8601String() ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Schedule Error',
+                  value: diagnostic.lastStandardWakeScheduleError ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Request Code',
+                  value: '${diagnostic.lastStandardWakeRequestCode ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'PendingIntent Action',
+                  value:
+                      diagnostic.lastStandardWakePendingIntentAction ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Fired At',
+                  value: diagnostic.firedAt?.toIso8601String() ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Fired Rule ID',
+                  value: diagnostic.lastStandardWakeFiredRuleId ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Fired Notification ID',
+                  value:
+                      '${diagnostic.lastStandardWakeFiredNotificationId ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Fired Request Code',
+                  value:
+                      '${diagnostic.lastStandardWakeFiredRequestCode ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Fired Occurrence ID',
+                  value: diagnostic.lastStandardWakeFiredOccurrenceId ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Fired Scheduled Trigger',
+                  value:
+                      diagnostic.firedScheduledTriggerAt?.toIso8601String() ??
+                      'none',
+                ),
+                _KeyValueRow(
+                  label: 'Was Interactive',
+                  value:
+                      '${diagnostic.lastStandardWakeWasInteractive ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Was Locked',
+                  value: '${diagnostic.lastStandardWakeWasLocked ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Fallback Posted At',
+                  value:
+                      diagnostic.fallbackPostedAt?.toIso8601String() ?? 'none',
+                ),
+                _KeyValueRow(
+                  label: 'Fallback Notification ID',
+                  value:
+                      '${diagnostic.lastStandardFallbackNotificationId ?? 'none'}',
+                ),
+                _KeyValueRow(
+                  label: 'Fallback Error',
+                  value: diagnostic.lastStandardFallbackError ?? 'none',
+                ),
+              ],
+            )
+          : const Text('No standard wake diagnostics recorded'),
     );
   }
 }

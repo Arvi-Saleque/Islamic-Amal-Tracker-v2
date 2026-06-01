@@ -10,7 +10,9 @@ const appLocaleSettingKey = 'app.locale';
 final localeSettingsRepositoryProvider = Provider<LocaleSettingsRepository>((
   ref,
 ) {
-  return LocaleSettingsRepository(settingsRepository: ref.watch(settingsRepositoryProvider));
+  return LocaleSettingsRepository(
+    settingsRepository: ref.watch(settingsRepositoryProvider),
+  );
 });
 
 final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(

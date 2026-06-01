@@ -3,7 +3,10 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 class ReminderSyncMapper {
   const ReminderSyncMapper();
 
-  Map<String, dynamic> ruleToPayload(ReminderRule row) {
+  Map<String, dynamic> ruleToPayload(
+    ReminderRule row, {
+    String? categoryRemoteId,
+  }) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -37,7 +40,9 @@ class ReminderSyncMapper {
       'tone': row.tone,
       'is_enabled': row.isEnabled,
       'note': row.note,
-      'category_id': row.categoryId,
+      'category_id': categoryRemoteId ?? row.categoryId,
+      'category_local_id': row.categoryId,
+      'category_remote_id': categoryRemoteId,
     };
   }
 

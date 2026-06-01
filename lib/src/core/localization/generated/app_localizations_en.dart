@@ -4327,7 +4327,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReliabilitySilentChannelMessage =>
-      'Keeps notification-only reminders available without sound or vibration.';
+      'Keeps visible vibrating reminders available without sound.';
 
   @override
   String get reminderReliabilityChannelMissing =>
@@ -4339,6 +4339,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderReliabilityChannelSoundMissing => 'Its sound is disabled.';
+
+  @override
+  String get reminderReliabilitySilentChannelSoundEnabled =>
+      'Its sound should be off for Silent reminders.';
 
   @override
   String get reminderReliabilityChannelVibrationDisabled =>
@@ -4394,11 +4398,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testSilentReminderScheduled =>
-      'Silent test reminder scheduled for 10 seconds from now.';
+      'Silent test reminder scheduled for 20 seconds from now.';
 
   @override
   String get testGentleReminderScheduled =>
-      'Gentle test reminder scheduled for 10 seconds from now.';
+      'Gentle test reminder scheduled for 20 seconds from now.';
 
   @override
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';

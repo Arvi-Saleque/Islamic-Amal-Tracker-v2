@@ -24,7 +24,10 @@ class TrackerSyncMapper {
     };
   }
 
-  Map<String, dynamic> itemToPayload(TrackerItem row) {
+  Map<String, dynamic> itemToPayload(
+    TrackerItem row, {
+    String? categoryRemoteId,
+  }) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -35,7 +38,9 @@ class TrackerSyncMapper {
       'source_device_id': row.sourceDeviceId,
 
       'section': row.section,
-      'category_id': row.categoryId,
+      'category_id': categoryRemoteId ?? row.categoryId,
+      'category_local_id': row.categoryId,
+      'category_remote_id': categoryRemoteId,
       'title': row.title,
       'description': row.description,
       'tracker_type': row.trackerType,

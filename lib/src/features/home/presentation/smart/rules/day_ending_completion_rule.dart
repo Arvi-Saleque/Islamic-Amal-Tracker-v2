@@ -25,8 +25,9 @@ class DayEndingCompletionRule extends HomeSmartRule {
   HomeSmartAction? evaluate(HomeSmartContext context) {
     // Check if we are in the day-ending window
     final isAfterIsha = context.currentWindowType == PrayerWindowType.isha;
-    final isLateNight = context.now.hour >= HomeSmartConfig.dayEndingWindowStartHour;
-    
+    final isLateNight =
+        context.now.hour >= HomeSmartConfig.dayEndingWindowStartHour;
+
     if (!isAfterIsha && !isLateNight) {
       return null;
     }
@@ -43,8 +44,8 @@ class DayEndingCompletionRule extends HomeSmartRule {
     final missingPrayer = _findMissingPrayer(context);
     if (missingPrayer != null) {
       final windowType = _windowTypeFromFard(missingPrayer.type);
-      final localizedPrayer = windowType != null 
-          ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, windowType) 
+      final localizedPrayer = windowType != null
+          ? PrayerNameLocalizer.localizeWindowTypeWithL10n(l10n, windowType)
           : missingPrayer.type.name;
       itemName = localizedPrayer;
       destination = HomeSmartActionDestination.prayer;
@@ -58,7 +59,10 @@ class DayEndingCompletionRule extends HomeSmartRule {
     if (itemName == null && context.pendingDhikrCandidates.isNotEmpty) {
       final easiestDhikr = _findEasiestDhikr(context.pendingDhikrCandidates);
       if (easiestDhikr != null) {
-        itemName = DhikrL10nHelper.localizeItemTitleWithL10n(l10n, easiestDhikr.name);
+        itemName = DhikrL10nHelper.localizeItemTitleWithL10n(
+          l10n,
+          easiestDhikr.name,
+        );
         destination = HomeSmartActionDestination.dhikr;
         recommendationType = SmartRecommendationType.reviewToday;
         reasonCode = SmartReasonCode.incompleteToday;
@@ -70,7 +74,10 @@ class DayEndingCompletionRule extends HomeSmartRule {
     // 3. Check for Amal
     if (itemName == null && context.pendingAmalCandidates.isNotEmpty) {
       final easiestAmal = context.pendingAmalCandidates.first;
-      itemName = DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, easiestAmal.name);
+      itemName = DailyAmalL10nHelper.localizeItemTitleWithL10n(
+        l10n,
+        easiestAmal.name,
+      );
       destination = HomeSmartActionDestination.amal;
       recommendationType = SmartRecommendationType.reviewToday;
       reasonCode = SmartReasonCode.incompleteToday;
@@ -100,11 +107,14 @@ class DayEndingCompletionRule extends HomeSmartRule {
   HomePrayerItem? _findMissingPrayer(HomeSmartContext context) {
     if (context.prayer == null) return null;
     for (final prayer in context.prayer!.prayers) {
-      if (prayer.status == FardStatus.notMarked || prayer.status == FardStatus.missed) {
+      if (prayer.status == FardStatus.notMarked ||
+          prayer.status == FardStatus.missed) {
         // Skip current active prayer window (if it's not marked, it might be handled by PrayerEndingUrgencyRule)
         if (context.currentWindowType != null) {
-          final currentFard = _fardTypeFromWindowType(context.currentWindowType!);
-          if (prayer.type == currentFard) continue; 
+          final currentFard = _fardTypeFromWindowType(
+            context.currentWindowType!,
+          );
+          if (prayer.type == currentFard) continue;
         }
         return prayer;
       }
@@ -116,7 +126,7 @@ class DayEndingCompletionRule extends HomeSmartRule {
     if (items.isEmpty) return null;
     HomeDhikrItem easiest = items.first;
     int minDiff = _remainingCount(easiest);
-    
+
     for (final item in items) {
       final diff = _remainingCount(item);
       if (diff < minDiff) {
@@ -128,7 +138,9 @@ class DayEndingCompletionRule extends HomeSmartRule {
   }
 
   int _remainingCount(HomeDhikrItem item) {
-    return item.targetCount > 0 ? (item.targetCount - item.completedCount) : 1000;
+    return item.targetCount > 0
+        ? (item.targetCount - item.completedCount)
+        : 1000;
   }
 
   IconData _iconForDestination(HomeSmartActionDestination destination) {
@@ -147,23 +159,35 @@ class DayEndingCompletionRule extends HomeSmartRule {
 
   PrayerWindowType? _windowTypeFromFard(HomePrayerType type) {
     switch (type) {
-      case HomePrayerType.fajr: return PrayerWindowType.fajr;
-      case HomePrayerType.dhuhr: return PrayerWindowType.dhuhr;
-      case HomePrayerType.asr: return PrayerWindowType.asr;
-      case HomePrayerType.maghrib: return PrayerWindowType.maghrib;
-      case HomePrayerType.isha: return PrayerWindowType.isha;
-      case HomePrayerType.jumuah: return PrayerWindowType.dhuhr;
+      case HomePrayerType.fajr:
+        return PrayerWindowType.fajr;
+      case HomePrayerType.dhuhr:
+        return PrayerWindowType.dhuhr;
+      case HomePrayerType.asr:
+        return PrayerWindowType.asr;
+      case HomePrayerType.maghrib:
+        return PrayerWindowType.maghrib;
+      case HomePrayerType.isha:
+        return PrayerWindowType.isha;
+      case HomePrayerType.jumuah:
+        return PrayerWindowType.dhuhr;
     }
   }
 
   HomePrayerType? _fardTypeFromWindowType(PrayerWindowType type) {
     switch (type) {
-      case PrayerWindowType.fajr: return HomePrayerType.fajr;
-      case PrayerWindowType.dhuhr: return HomePrayerType.dhuhr;
-      case PrayerWindowType.asr: return HomePrayerType.asr;
-      case PrayerWindowType.maghrib: return HomePrayerType.maghrib;
-      case PrayerWindowType.isha: return HomePrayerType.isha;
-      default: return null;
+      case PrayerWindowType.fajr:
+        return HomePrayerType.fajr;
+      case PrayerWindowType.dhuhr:
+        return HomePrayerType.dhuhr;
+      case PrayerWindowType.asr:
+        return HomePrayerType.asr;
+      case PrayerWindowType.maghrib:
+        return HomePrayerType.maghrib;
+      case PrayerWindowType.isha:
+        return HomePrayerType.isha;
+      default:
+        return null;
     }
   }
 }

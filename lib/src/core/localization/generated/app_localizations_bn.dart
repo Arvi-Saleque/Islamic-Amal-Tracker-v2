@@ -4297,7 +4297,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderReliabilitySilentChannelMessage =>
-      'শব্দ বা ভাইব্রেশন ছাড়া শুধু নোটিফিকেশন রিমাইন্ডার চালু রাখে।';
+      'শব্দ ছাড়া দৃশ্যমান ভাইব্রেটিং রিমাইন্ডার চালু রাখে।';
 
   @override
   String get reminderReliabilityChannelMissing =>
@@ -4309,6 +4309,10 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderReliabilityChannelSoundMissing => 'শব্দ বন্ধ করা আছে।';
+
+  @override
+  String get reminderReliabilitySilentChannelSoundEnabled =>
+      'নীরব রিমাইন্ডারের জন্য শব্দ বন্ধ থাকা উচিত।';
 
   @override
   String get reminderReliabilityChannelVibrationDisabled =>
@@ -4364,11 +4368,11 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get testSilentReminderScheduled =>
-      '১০ সেকেন্ড পরের জন্য নীরব টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
+      '২০ সেকেন্ড পরের জন্য নীরব টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
 
   @override
   String get testGentleReminderScheduled =>
-      '১০ সেকেন্ড পরের জন্য মৃদু টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
+      '২০ সেকেন্ড পরের জন্য মৃদু টেস্ট রিমাইন্ডার সেট করা হয়েছে।';
 
   @override
   String get reminderReliabilityTestAlarm =>

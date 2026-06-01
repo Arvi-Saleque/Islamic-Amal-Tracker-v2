@@ -37,14 +37,8 @@ class SyncRecordStatuses {
   static const failed = 'failed';
   static const conflict = 'conflict';
 
-  static const allowed = {
-    pending,
-    synced,
-    failed,
-    conflict,
-  };
+  static const allowed = {pending, synced, failed, conflict};
 }
-
 
 class SyncMetadataKeys {
   static const deviceId = 'device_id';

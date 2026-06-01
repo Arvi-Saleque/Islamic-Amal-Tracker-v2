@@ -80,10 +80,18 @@ class PrayerWindowResolver {
     }
 
     // Split night at midnight
-    final midnightToday = DateTime(fajrToday.year, fajrToday.month, fajrToday.day);
+    final midnightToday = DateTime(
+      fajrToday.year,
+      fajrToday.month,
+      fajrToday.day,
+    );
     final DateTime? midnightTonight;
     if (fajrTomorrow != null) {
-      midnightTonight = DateTime(fajrTomorrow.year, fajrTomorrow.month, fajrTomorrow.day);
+      midnightTonight = DateTime(
+        fajrTomorrow.year,
+        fajrTomorrow.month,
+        fajrTomorrow.day,
+      );
     } else {
       midnightTonight = null;
     }

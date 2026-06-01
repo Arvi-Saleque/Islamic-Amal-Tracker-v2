@@ -378,6 +378,48 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     initialWeekdays: [DateTime.friday],
                   ),
                 ),
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title:
+                      '${l10n.reminderDeliverySilentTitle} ${l10n.customReminder}',
+                  subtitle: l10n.reminderDeliverySilentDescription,
+                  icon: Icons.notifications_off_rounded,
+                  accent: tokens.textSecondary,
+                  onTap: () => _openCustomReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialDeliveryMode: DeliveryMode.silentNotification,
+                  ),
+                ),
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title:
+                      '${l10n.reminderDeliveryGentleTitle} ${l10n.customReminder}',
+                  subtitle: l10n.reminderDeliveryGentleDescription,
+                  icon: Icons.notifications_active_rounded,
+                  accent: tokens.primaryAccent,
+                  onTap: () => _openCustomReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialDeliveryMode: DeliveryMode.gentleBeep,
+                  ),
+                ),
+                _buildQuickCreateCard(
+                  width: columns == 1 ? double.infinity : itemWidth,
+                  context: context,
+                  title:
+                      '${l10n.reminderDeliveryStrongTitle} ${l10n.customReminder}',
+                  subtitle: l10n.reminderDeliveryStrongDescription,
+                  icon: Icons.alarm_rounded,
+                  accent: tokens.dangerColor,
+                  onTap: () => _openCustomReminderFlow(
+                    context: context,
+                    ref: ref,
+                    initialDeliveryMode: DeliveryMode.strongAlarm,
+                  ),
+                ),
               ],
             );
           },
@@ -1012,6 +1054,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   Future<void> _openCustomReminderFlow({
     required BuildContext context,
     required WidgetRef ref,
+    DeliveryMode? initialDeliveryMode,
   }) async {
     final composerResult = await showDialog<CustomReminderComposerResult>(
       context: context,
@@ -1033,6 +1076,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         icon: composerResult.icon,
         note: composerResult.note,
         categoryId: composerResult.categoryId,
+        initialDeliveryMode: initialDeliveryMode,
       ),
     );
   }

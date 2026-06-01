@@ -332,8 +332,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-
-
         ],
 
         // 3. Sunnah Before Segment

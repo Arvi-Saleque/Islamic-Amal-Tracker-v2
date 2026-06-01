@@ -44,7 +44,9 @@ void main() {
           allPendingItems: topDhikrItems,
         ),
         pendingAmalCandidates: topAmalItems.where((i) => !i.isDone).toList(),
-        pendingDhikrCandidates: topDhikrItems.where((i) => !i.isCompleted).toList(),
+        pendingDhikrCandidates: topDhikrItems
+            .where((i) => !i.isCompleted)
+            .toList(),
         now: now,
         l10n: mockL10n,
       );
@@ -56,15 +58,24 @@ void main() {
         now: now,
         windowType: PrayerWindowType.ishraq,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Azkar', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Azkar',
+            isDone: false,
+            categoryName: 'Morning',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.amal);
-      expect(action.title, equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotMorning)));
+      expect(
+        action.title,
+        equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotMorning)),
+      );
     });
 
     test('Before-sleep slot + pending item returns action', () {
@@ -73,14 +84,25 @@ void main() {
         now: now,
         windowType: PrayerWindowType.isha,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Dua Before Sleep', isDone: false, categoryName: 'Sleep'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Dua Before Sleep',
+            isDone: false,
+            categoryName: 'Sleep',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
-      expect(action!.title, equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotBeforeSleep)));
+      expect(
+        action!.title,
+        equals(
+          mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotBeforeSleep),
+        ),
+      );
     });
 
     test('After-Isha slot + pending item returns action', () {
@@ -89,14 +111,25 @@ void main() {
         now: now,
         windowType: PrayerWindowType.isha,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Surah Mulk', isDone: false, categoryName: 'Isha'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Surah Mulk',
+            isDone: false,
+            categoryName: 'Isha',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
-      expect(action!.title, equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotAfterIsha)));
+      expect(
+        action!.title,
+        equals(
+          mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotAfterIsha),
+        ),
+      );
     });
 
     test('Friday slot + pending item returns action on Friday', () {
@@ -105,15 +138,24 @@ void main() {
         now: now,
         windowType: PrayerWindowType.chasht,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Surah Kahf', isDone: false, categoryName: 'Friday Sunnah'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Surah Kahf',
+            isDone: false,
+            categoryName: 'Friday Sunnah',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       // 'Friday' comes first in slots if it's Friday, so it will match 'Friday' keywords first!
-      expect(action!.title, equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotFriday)));
+      expect(
+        action!.title,
+        equals(mockL10n.homeSmartRoutineSlotTitle(mockL10n.routineSlotFriday)),
+      );
     });
 
     test('Completed item is ignored', () {
@@ -122,7 +164,13 @@ void main() {
         now: now,
         windowType: PrayerWindowType.ishraq,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Morning Azkar', isDone: true, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Azkar',
+            isDone: true,
+            categoryName: 'Morning',
+          ),
         ],
       );
 
@@ -136,20 +184,35 @@ void main() {
         now: now,
         windowType: PrayerWindowType.ishraq,
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_1', trackerType: TrackerType.boolean, name: 'Give Charity', isDone: false, categoryName: 'General'),
-          const HomeAmalItem(id: 'test_amal_2', trackerType: TrackerType.boolean, name: 'Morning Azkar', isDone: false, categoryName: 'Morning'),
+          const HomeAmalItem(
+            id: 'test_amal_1',
+            trackerType: TrackerType.boolean,
+            name: 'Give Charity',
+            isDone: false,
+            categoryName: 'General',
+          ),
+          const HomeAmalItem(
+            id: 'test_amal_2',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Azkar',
+            isDone: false,
+            categoryName: 'Morning',
+          ),
         ],
       );
 
       final action = rule.evaluate(context);
       expect(action, isNotNull);
       // Ensure it skipped 'Give Charity' and selected 'Morning Azkar'
-      expect(action!.subtitle, equals(mockL10n.homeSmartRoutineSlotSubtitle('Morning azkar')));
+      expect(
+        action!.subtitle,
+        equals(mockL10n.homeSmartRoutineSlotSubtitle('Morning azkar')),
+      );
     });
 
     test('Can select candidate items that are not in dashboard topItems', () {
       final now = DateTime(2026, 5, 30, 8, 0); // Saturday 8 AM
-      
+
       // We manually construct the context to simulate an item that is NOT in topItems but IS in candidates
       final context = HomeSmartContext(
         prayer: null,
@@ -163,15 +226,51 @@ void main() {
           partial: 0,
           total: 5,
           topItems: [
-             HomeAmalItem(id: '1', trackerType: TrackerType.boolean, name: 'General 1', isDone: false),
-             HomeAmalItem(id: '2', trackerType: TrackerType.boolean, name: 'General 2', isDone: false),
-             HomeAmalItem(id: '3', trackerType: TrackerType.boolean, name: 'General 3', isDone: false),
+            HomeAmalItem(
+              id: '1',
+              trackerType: TrackerType.boolean,
+              name: 'General 1',
+              isDone: false,
+            ),
+            HomeAmalItem(
+              id: '2',
+              trackerType: TrackerType.boolean,
+              name: 'General 2',
+              isDone: false,
+            ),
+            HomeAmalItem(
+              id: '3',
+              trackerType: TrackerType.boolean,
+              name: 'General 3',
+              isDone: false,
+            ),
           ],
           allPendingItems: [
-             HomeAmalItem(id: '1', trackerType: TrackerType.boolean, name: 'General 1', isDone: false),
-             HomeAmalItem(id: '2', trackerType: TrackerType.boolean, name: 'General 2', isDone: false),
-             HomeAmalItem(id: '3', trackerType: TrackerType.boolean, name: 'General 3', isDone: false),
-             HomeAmalItem(id: 'test_amal_4', trackerType: TrackerType.boolean, name: 'Morning Azkar', isDone: false, categoryName: 'Morning'),
+            HomeAmalItem(
+              id: '1',
+              trackerType: TrackerType.boolean,
+              name: 'General 1',
+              isDone: false,
+            ),
+            HomeAmalItem(
+              id: '2',
+              trackerType: TrackerType.boolean,
+              name: 'General 2',
+              isDone: false,
+            ),
+            HomeAmalItem(
+              id: '3',
+              trackerType: TrackerType.boolean,
+              name: 'General 3',
+              isDone: false,
+            ),
+            HomeAmalItem(
+              id: 'test_amal_4',
+              trackerType: TrackerType.boolean,
+              name: 'Morning Azkar',
+              isDone: false,
+              categoryName: 'Morning',
+            ),
           ],
           extraPendingCount: 1,
         ),
@@ -184,10 +283,31 @@ void main() {
           allPendingItems: [],
         ),
         pendingAmalCandidates: const [
-             HomeAmalItem(id: '1', trackerType: TrackerType.boolean, name: 'General 1', isDone: false),
-             HomeAmalItem(id: '2', trackerType: TrackerType.boolean, name: 'General 2', isDone: false),
-             HomeAmalItem(id: '3', trackerType: TrackerType.boolean, name: 'General 3', isDone: false),
-             HomeAmalItem(id: 'test_amal_4', trackerType: TrackerType.boolean, name: 'Morning Azkar', isDone: false, categoryName: 'Morning'),
+          HomeAmalItem(
+            id: '1',
+            trackerType: TrackerType.boolean,
+            name: 'General 1',
+            isDone: false,
+          ),
+          HomeAmalItem(
+            id: '2',
+            trackerType: TrackerType.boolean,
+            name: 'General 2',
+            isDone: false,
+          ),
+          HomeAmalItem(
+            id: '3',
+            trackerType: TrackerType.boolean,
+            name: 'General 3',
+            isDone: false,
+          ),
+          HomeAmalItem(
+            id: 'test_amal_4',
+            trackerType: TrackerType.boolean,
+            name: 'Morning Azkar',
+            isDone: false,
+            categoryName: 'Morning',
+          ),
         ],
         pendingDhikrCandidates: const [],
         now: now,
@@ -197,7 +317,10 @@ void main() {
       final action = rule.evaluate(context);
       expect(action, isNotNull);
       // It should still find the Morning Azkar item even though it's the 4th item (not in topItems)
-      expect(action!.subtitle, equals(mockL10n.homeSmartRoutineSlotSubtitle('Morning azkar')));
+      expect(
+        action!.subtitle,
+        equals(mockL10n.homeSmartRoutineSlotSubtitle('Morning azkar')),
+      );
     });
   });
 }

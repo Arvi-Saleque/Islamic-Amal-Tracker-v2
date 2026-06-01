@@ -5,7 +5,10 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
   const ReadingSyncMapper();
 
   @override
-  Map<String, dynamic> toPayload(ReadingLog row) {
+  Map<String, dynamic> toPayload(
+    ReadingLog row, {
+    String? trackerItemRemoteId,
+  }) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -15,7 +18,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'version': row.version,
       'source_device_id': row.sourceDeviceId,
 
-      'tracker_item_id': row.trackerItemId,
+      'tracker_item_id': trackerItemRemoteId ?? row.trackerItemId,
+      'tracker_item_local_id': row.trackerItemId,
+      'tracker_item_remote_id': trackerItemRemoteId,
       'log_date': row.logDate.toIso8601String(),
       'logged_at': row.loggedAt?.toIso8601String(),
       'completed_at': row.completedAt?.toIso8601String(),
@@ -31,7 +36,10 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
     };
   }
 
-  Map<String, dynamic> itemToPayload(TrackerItem row) {
+  Map<String, dynamic> itemToPayload(
+    TrackerItem row, {
+    String? categoryRemoteId,
+  }) {
     return {
       'remote_id': row.remoteId,
       'user_id': row.userId,
@@ -42,7 +50,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'source_device_id': row.sourceDeviceId,
 
       'section': row.section,
-      'category_id': row.categoryId,
+      'category_id': categoryRemoteId ?? row.categoryId,
+      'category_local_id': row.categoryId,
+      'category_remote_id': categoryRemoteId,
       'title': row.title,
       'description': row.description,
       'tracker_type': row.trackerType,

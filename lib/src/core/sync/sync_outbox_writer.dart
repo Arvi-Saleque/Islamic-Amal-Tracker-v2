@@ -53,10 +53,8 @@ class SyncOutboxWriter {
       );
     }
 
-    final Map<String, dynamic> finalPayload = payloadJson ?? {
-      'remoteId': recordRemoteId,
-      'deleted': true,
-    };
+    final Map<String, dynamic> finalPayload =
+        payloadJson ?? {'remoteId': recordRemoteId, 'deleted': true};
 
     return _outboxDao.insertOperation(
       tableName: tableName,
@@ -92,5 +90,49 @@ class SyncOutboxWriter {
       lastAttemptAt: DateTime.now().toUtc(),
       incrementAttempt: true,
     );
+  }
+
+  /// Enqueues a new pending upsert operation or replaces the payload of an existing pending upsert
+  /// if one already exists for the same table and record ID.
+  Future<void> enqueueOrReplacePendingUpsert({
+    required String tableName,
+    required String recordRemoteId,
+    required Map<String, dynamic> payloadJson,
+    required int baseVersion,
+  }) async {
+    if (!SyncTableNames.isAllowed(tableName)) {
+      throw ArgumentError.value(
+        tableName,
+        'tableName',
+        'Table "$tableName" is not allowed for sync.',
+      );
+    }
+    if (payloadJson.isEmpty) {
+      throw ArgumentError.value(
+        payloadJson,
+        'payloadJson',
+        'Must not be empty for an upsert.',
+      );
+    }
+
+    final existing = await _outboxDao.getPendingUpsert(
+      tableName: tableName,
+      recordRemoteId: recordRemoteId,
+    );
+
+    if (existing != null) {
+      await _outboxDao.updatePayload(
+        operationId: existing.operationId,
+        payloadJson: jsonEncode(payloadJson),
+      );
+    } else {
+      await _outboxDao.insertOperation(
+        tableName: tableName,
+        recordRemoteId: recordRemoteId,
+        operationType: SyncOperationTypes.upsert,
+        payloadJson: jsonEncode(payloadJson),
+        baseVersion: baseVersion,
+      );
+    }
   }
 }

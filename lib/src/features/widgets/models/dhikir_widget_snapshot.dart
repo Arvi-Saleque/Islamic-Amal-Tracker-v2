@@ -27,17 +27,17 @@ class DhikirWidgetSnapshot {
   final String borderColor;
 
   Map<String, dynamic> toJson() => {
-        'localeCode': localeCode,
-        'title': title,
-        'emptyTitle': emptyTitle,
-        'emptySubtitle': emptySubtitle,
-        'items': items.map((e) => e.toJson()).toList(),
-        'bgColor': bgColor,
-        'primaryTextColor': primaryTextColor,
-        'secondaryTextColor': secondaryTextColor,
-        'accentColor': accentColor,
-        'borderColor': borderColor,
-      };
+    'localeCode': localeCode,
+    'title': title,
+    'emptyTitle': emptyTitle,
+    'emptySubtitle': emptySubtitle,
+    'items': items.map((e) => e.toJson()).toList(),
+    'bgColor': bgColor,
+    'primaryTextColor': primaryTextColor,
+    'secondaryTextColor': secondaryTextColor,
+    'accentColor': accentColor,
+    'borderColor': borderColor,
+  };
 }
 
 @immutable
@@ -57,10 +57,10 @@ class DhikirWidgetItem {
   final int? targetCount;
 
   Map<String, dynamic> toJson() => {
-        'trackerItemId': trackerItemId,
-        'title': title,
-        'categoryName': categoryName,
-        'completedCount': completedCount,
-        'targetCount': targetCount,
-      };
+    'trackerItemId': trackerItemId,
+    'title': title,
+    'categoryName': categoryName,
+    'completedCount': completedCount,
+    'targetCount': targetCount,
+  };
 }

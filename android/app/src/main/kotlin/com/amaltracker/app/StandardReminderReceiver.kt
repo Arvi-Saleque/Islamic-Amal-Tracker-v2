@@ -21,6 +21,7 @@ import androidx.core.app.NotificationManagerCompat
 class StandardReminderReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "StandardReminderReceiver"
+        private const val PREFS_NAME = "iam_native_alarms_prefs"
         private const val CHANNEL_SILENT = "iam_soft_reminders_v7"
         private const val CHANNEL_GENTLE = "iam_gentle_default_v6"
         private const val CHANNEL_PRAYER = "iam_prayer_alerts_default_v6"
@@ -48,10 +49,21 @@ class StandardReminderReceiver : BroadcastReceiver() {
         val isInteractive = powerManager?.isInteractive ?: true
         val isLocked = keyguardManager?.isKeyguardLocked ?: false
         Log.d(TAG, "isInteractive=$isInteractive, isLocked=$isLocked")
+        recordStandardWakeFired(
+            context,
+            ruleId,
+            intent.getIntExtra("notificationId", 0),
+            intent.getIntExtra("nativeWakeRequestCode", 0),
+            intent.getStringExtra("occurrenceId") ?: "",
+            intent.getLongExtra("scheduledTriggerMillis", 0L),
+            isInteractive,
+            isLocked
+        )
+
+        postStandardReminderNotification(context, intent)
 
         if (!isInteractive || isLocked) {
             wakeScreen(context, powerManager)
-            postStandardReminderNotification(context, intent)
         }
     }
 
@@ -79,54 +91,114 @@ class StandardReminderReceiver : BroadcastReceiver() {
     }
 
     private fun postStandardReminderNotification(context: Context, intent: Intent) {
-        val notificationId = intent.getIntExtra("notificationId", 0)
-        val channelId = intent.getStringExtra("channelId") ?: ""
-        if (notificationId <= 0 || channelId !in STANDARD_CHANNELS) {
-            Log.w(TAG, "Skipping native fallback notification with invalid id or channel")
-            return
-        }
-        if (
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            Log.w(TAG, "Skipping native fallback notification because POST_NOTIFICATIONS is denied")
-            return
-        }
+        clearStandardFallbackDiagnostics(context)
+        try {
+            val notificationId = intent.getIntExtra("notificationId", 0)
+            val channelId = intent.getStringExtra("channelId") ?: ""
+            if (notificationId <= 0 || channelId !in STANDARD_CHANNELS) {
+                recordStandardFallbackError(context, "Invalid notification id or channel")
+                Log.w(TAG, "Skipping native fallback notification with invalid id or channel")
+                return
+            }
+            if (
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                recordStandardFallbackError(context, "POST_NOTIFICATIONS denied")
+                Log.w(TAG, "Skipping native fallback notification because POST_NOTIFICATIONS is denied")
+                return
+            }
 
-        ensureStandardReminderChannel(context, channelId)
-        val title = intent.getStringExtra("title")
-            ?.takeIf { it.isNotBlank() }
-            ?: context.getString(R.string.alarm_fallback_title)
-        val body = intent.getStringExtra("body") ?: ""
-        val scheduledTriggerMillis = intent.getLongExtra(
-            "scheduledTriggerMillis",
-            intent.getLongExtra("triggerAtMillis", System.currentTimeMillis())
-        )
-        val contentIntent = Intent(context, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtras(intent.extras ?: return@apply)
+            ensureStandardReminderChannel(context, channelId)
+            val title = intent.getStringExtra("title")
+                ?.takeIf { it.isNotBlank() }
+                ?: context.getString(R.string.alarm_fallback_title)
+            val body = intent.getStringExtra("body") ?: ""
+            val scheduledTriggerMillis = intent.getLongExtra(
+                "scheduledTriggerMillis",
+                intent.getLongExtra("triggerAtMillis", System.currentTimeMillis())
+            )
+            val contentIntent = Intent(context, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                putExtras(intent.extras ?: return@apply)
+                putExtra("isStrongAlarm", false)
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                notificationId,
+                contentIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val builder = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setWhen(scheduledTriggerMillis)
+                .setShowWhen(true)
+            if (body.isNotEmpty()) {
+                builder.setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            }
+            NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+            recordStandardFallbackPosted(context, notificationId)
+        } catch (e: Exception) {
+            recordStandardFallbackError(context, e.message ?: e.javaClass.simpleName)
+            Log.e(TAG, "Failed posting native fallback notification", e)
         }
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            notificationId,
-            contentIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setContentIntent(pendingIntent)
-            .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setWhen(scheduledTriggerMillis)
-            .setShowWhen(true)
-        if (body.isNotEmpty()) {
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(body))
+    }
+
+    private fun recordStandardWakeFired(
+        context: Context,
+        ruleId: String,
+        notificationId: Int,
+        requestCode: Int,
+        occurrenceId: String,
+        scheduledTriggerMillis: Long,
+        isInteractive: Boolean,
+        isLocked: Boolean
+    ) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            putLong("lastStandardWakeFiredAt", System.currentTimeMillis())
+            putString("lastStandardWakeFiredRuleId", ruleId)
+            putInt("lastStandardWakeFiredNotificationId", notificationId)
+            putInt("lastStandardWakeFiredRequestCode", requestCode)
+            putString("lastStandardWakeFiredOccurrenceId", occurrenceId)
+            putLong("lastStandardWakeFiredScheduledTriggerMillis", scheduledTriggerMillis)
+            putBoolean("lastStandardWakeWasInteractive", isInteractive)
+            putBoolean("lastStandardWakeWasLocked", isLocked)
+            apply()
         }
-        NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+    }
+
+    private fun clearStandardFallbackDiagnostics(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            remove("lastStandardFallbackPostedAt")
+            remove("lastStandardFallbackNotificationId")
+            remove("lastStandardFallbackError")
+            apply()
+        }
+    }
+
+    private fun recordStandardFallbackPosted(context: Context, notificationId: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            putLong("lastStandardFallbackPostedAt", System.currentTimeMillis())
+            putInt("lastStandardFallbackNotificationId", notificationId)
+            remove("lastStandardFallbackError")
+            apply()
+        }
+    }
+
+    private fun recordStandardFallbackError(context: Context, error: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            remove("lastStandardFallbackPostedAt")
+            remove("lastStandardFallbackNotificationId")
+            putString("lastStandardFallbackError", error)
+            apply()
+        }
     }
 
     private fun ensureStandardReminderChannel(context: Context, channelId: String) {

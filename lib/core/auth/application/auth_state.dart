@@ -1,0 +1,82 @@
+import '../domain/auth_user.dart';
+
+/// Sealed class representing the different states of authentication.
+sealed class AuthState {
+  const AuthState();
+}
+
+/// The initial state when the auth system is starting up.
+class AuthInitial extends AuthState {
+  const AuthInitial();
+}
+
+/// State when an authentication operation is in progress.
+class AuthLoading extends AuthState {
+  const AuthLoading();
+}
+
+/// State when the user is successfully authenticated.
+class AuthAuthenticated extends AuthState {
+  const AuthAuthenticated(this.user);
+
+  final AuthUser user;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthAuthenticated &&
+          runtimeType == other.runtimeType &&
+          user == other.user;
+
+  @override
+  int get hashCode => user.hashCode;
+
+  @override
+  String toString() => 'AuthAuthenticated(user: $user)';
+}
+
+/// State when there is no authenticated user session.
+class AuthUnauthenticated extends AuthState {
+  const AuthUnauthenticated();
+}
+
+/// State when an authentication operation fails (e.g. invalid password).
+class AuthFailure extends AuthState {
+  const AuthFailure(this.message);
+
+  final String message;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthFailure &&
+          runtimeType == other.runtimeType &&
+          message == other.message;
+
+  @override
+  int get hashCode => message.hashCode;
+
+  @override
+  String toString() => 'AuthFailure(message: $message)';
+}
+
+/// State when a user tries to log in with an account that does not match the
+/// device's already attached cloud account.
+class AuthAccountMismatch extends AuthState {
+  const AuthAccountMismatch(this.message);
+
+  final String message;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthAccountMismatch &&
+          runtimeType == other.runtimeType &&
+          message == other.message;
+
+  @override
+  int get hashCode => message.hashCode;
+
+  @override
+  String toString() => 'AuthAccountMismatch(message: $message)';
+}

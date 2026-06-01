@@ -76,6 +76,8 @@ class MainActivity : FlutterActivity() {
                     val occurrenceId = call.argument<String>("occurrenceId") ?: ""
                     val scheduledTriggerMillis = call.argument<Number>("scheduledTriggerMillis")?.toLong()
                         ?: triggerAtMillis
+                    val nativeWakeRequestCode = call.argument<Number>("nativeWakeRequestCode")?.toInt()
+                        ?: NativeAlarmScheduler.standardWakeRequestCode(ruleId, scheduledTriggerMillis, notificationId)
                     if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L && channelId.isNotEmpty()) {
                         val success = NativeAlarmScheduler.scheduleStandardWake(
                             this,
@@ -91,7 +93,8 @@ class MainActivity : FlutterActivity() {
                             targetId,
                             scheduleType,
                             occurrenceId,
-                            scheduledTriggerMillis
+                            scheduledTriggerMillis,
+                            nativeWakeRequestCode
                         )
                         result.success(success)
                     } else {
@@ -202,6 +205,13 @@ class MainActivity : FlutterActivity() {
                         result.notImplemented()
                     }
                 }
+                "getStandardWakeDiagnostics" -> {
+                    if (isDebuggableBuild()) {
+                        result.success(NativeAlarmScheduler.getStandardWakeDiagnostics(this))
+                    } else {
+                        result.notImplemented()
+                    }
+                }
                 "getReminderReliabilityStatus" -> {
                     result.success(getReminderReliabilityStatus())
                 }
@@ -304,7 +314,7 @@ class MainActivity : FlutterActivity() {
         // If an alarm is already running, notify Flutter immediately
         val activeRuleId = AlarmForegroundService.activeRuleId ?: ""
         if (activeRuleId.isNotEmpty() && AlarmForegroundService.isRinging) {
-            channel?.invokeMethod("alarmTriggered", activeRuleId)
+            notifyAlarmTriggered(activeRuleId)
         }
     }
 
@@ -317,6 +327,7 @@ class MainActivity : FlutterActivity() {
         val prayer = getNotificationChannelHealth(CHANNEL_PRAYER)
         val azkar = getNotificationChannelHealth(CHANNEL_AZKAR)
         val jamaah = getNotificationChannelHealth(CHANNEL_JAMAAH)
+        val silent = getSilentNotificationChannelHealth()
         val strongAlarmFallback = getNotificationChannelHealth(CHANNEL_STRONG_ALARM_FALLBACK)
 
         val status = mutableMapOf<String, Any?>(
@@ -329,7 +340,7 @@ class MainActivity : FlutterActivity() {
                 NotificationManager.IMPORTANCE_HIGH
             ),
             "gentleChannelEnabled" to gentle.isHealthy,
-            "silentChannelEnabled" to isNotificationChannelEnabled(CHANNEL_SILENT),
+            "silentChannelEnabled" to silent.isSilentHealthy,
             "doNotDisturbMayBlock" to doNotDisturbMayBlock(),
             "nativeAlarmBridgeAvailable" to true,
             "manufacturer" to (Build.MANUFACTURER ?: ""),
@@ -339,6 +350,7 @@ class MainActivity : FlutterActivity() {
         status.putAll(prayer.toMap("prayer"))
         status.putAll(azkar.toMap("azkar"))
         status.putAll(jamaah.toMap("jamaah"))
+        status.putAll(silent.toMap("silent"))
         status.putAll(strongAlarmFallback.toMap("strongAlarmFallback"))
         return status
     }
@@ -401,6 +413,33 @@ class MainActivity : FlutterActivity() {
             )
         } catch (e: Exception) {
             Log.w("MainActivity", "Unable to inspect notification channel $channelId", e)
+            NotificationChannelHealth.unhealthy()
+        }
+    }
+
+    private fun getSilentNotificationChannelHealth(): NotificationChannelHealth {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            val enabled = areAppNotificationsAllowed()
+            return NotificationChannelHealth(
+                exists = enabled,
+                importanceOk = enabled,
+                hasSound = false,
+                vibrationOk = enabled
+            )
+        }
+
+        return try {
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = manager.getNotificationChannel(CHANNEL_SILENT)
+            NotificationChannelHealth(
+                exists = channel != null,
+                importanceOk = channel != null &&
+                    channel.importance >= NotificationManager.IMPORTANCE_DEFAULT,
+                hasSound = channel?.sound != null,
+                vibrationOk = channel?.shouldVibrate() == true
+            )
+        } catch (e: Exception) {
+            Log.w("MainActivity", "Unable to inspect silent notification channel", e)
             NotificationChannelHealth.unhealthy()
         }
     }
@@ -654,11 +693,27 @@ class MainActivity : FlutterActivity() {
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
         val ruleId = intent.getStringExtra("ruleId") ?: ""
-        if (ruleId.isNotEmpty()) {
+        val isStrongAlarm =
+            intent.getBooleanExtra("isStrongAlarm", false) ||
+                intent.getStringExtra("deliveryMode") == "strong_alarm"
+        if (ruleId.isNotEmpty() && isStrongAlarm) {
+            val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
             AlarmForegroundService.activeRuleId = ruleId
             AlarmForegroundService.isRinging = true
-            channel?.invokeMethod("alarmTriggered", ruleId)
+            notifyAlarmTriggered(ruleId, triggerAtMillis)
         }
+    }
+
+    private fun notifyAlarmTriggered(ruleId: String, triggerAtMillis: Long = 0L) {
+        channel?.invokeMethod(
+            "alarmTriggered",
+            mapOf(
+                "ruleId" to ruleId,
+                "deliveryMode" to "strong_alarm",
+                "isStrongAlarm" to true,
+                "triggerAtMillis" to triggerAtMillis
+            )
+        )
     }
 }
 
@@ -670,6 +725,9 @@ private data class NotificationChannelHealth(
 ) {
     val isHealthy: Boolean
         get() = exists && importanceOk && hasSound && vibrationOk
+
+    val isSilentHealthy: Boolean
+        get() = exists && importanceOk && !hasSound && vibrationOk
 
     fun toMap(prefix: String): Map<String, Boolean> {
         return mapOf(

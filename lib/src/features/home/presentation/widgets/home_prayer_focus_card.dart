@@ -262,9 +262,10 @@ class _NextPrayerPanel extends StatelessWidget {
                   currentWindow,
                 ),
                 timeRange: currentRange,
-                isForbidden: currentWindow == PrayerWindowType.forbiddenSunrise ||
-                             currentWindow == PrayerWindowType.forbiddenSunset ||
-                             currentWindow == PrayerWindowType.forbiddenZawal,
+                isForbidden:
+                    currentWindow == PrayerWindowType.forbiddenSunrise ||
+                    currentWindow == PrayerWindowType.forbiddenSunset ||
+                    currentWindow == PrayerWindowType.forbiddenZawal,
               ),
               const SizedBox(height: 12),
               _CountdownPillSection(state: state),
@@ -1168,8 +1169,8 @@ class _HalfRingProgressIndicator extends StatelessWidget {
                       style: TextStyle(
                         color: isForbidden
                             ? (Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFFEF5350)
-                                : const Color(0xFFD32F2F))
+                                  ? const Color(0xFFEF5350)
+                                  : const Color(0xFFD32F2F))
                             : tokens.homePrayerCardText,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,

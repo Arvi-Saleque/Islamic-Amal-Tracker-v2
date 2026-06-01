@@ -103,11 +103,16 @@ class PrayerWidgetSnapshot {
       nextPrayerTimeText: json['nextPrayerTimeText'] as String? ?? '',
       nextPrayerPrefix: json['nextPrayerPrefix'] as String? ?? 'Next',
       nextPrayerText: json['nextPrayerText'] as String? ?? '',
-      fardCompactActionLabel: json['fardCompactActionLabel'] as String? ?? 'Mark Fard',
-      fardCompactCompletedLabel: json['fardCompactCompletedLabel'] as String? ?? 'Fard Done ✓',
-      openPrayerCompactLabel: json['openPrayerCompactLabel'] as String? ?? 'Open Prayer',
-      nextPrayerCompactPrefix: json['nextPrayerCompactPrefix'] as String? ?? 'Next',
-      timeRemainingPrefix: json['timeRemainingPrefix'] as String? ?? 'Remaining',
+      fardCompactActionLabel:
+          json['fardCompactActionLabel'] as String? ?? 'Mark Fard',
+      fardCompactCompletedLabel:
+          json['fardCompactCompletedLabel'] as String? ?? 'Fard Done ✓',
+      openPrayerCompactLabel:
+          json['openPrayerCompactLabel'] as String? ?? 'Open Prayer',
+      nextPrayerCompactPrefix:
+          json['nextPrayerCompactPrefix'] as String? ?? 'Next',
+      timeRemainingPrefix:
+          json['timeRemainingPrefix'] as String? ?? 'Remaining',
       fardActionLabel: json['fardActionLabel'] as String? ?? 'Open app',
       undoLabel: json['undoLabel'] as String? ?? 'Undo',
       openAppLabel: json['openAppLabel'] as String? ?? 'Open app',
@@ -133,7 +138,7 @@ class PrayerWidgetSnapshot {
 }
 
 class PrayerWidgetPartSnapshot {
-    final String compactActionLabel;
+  final String compactActionLabel;
   final String compactCompletedLabel;
 
   const PrayerWidgetPartSnapshot({
@@ -187,8 +192,14 @@ class PrayerWidgetPartSnapshot {
       label: json['label'] as String? ?? '',
       rakat: json['rakat'] as int?,
       status: json['status'] as String? ?? 'not_marked',
-      compactActionLabel: json['compactActionLabel'] as String? ?? json['actionLabel'] as String? ?? '',
-      compactCompletedLabel: json['compactCompletedLabel'] as String? ?? json['completedActionLabel'] as String? ?? '',
+      compactActionLabel:
+          json['compactActionLabel'] as String? ??
+          json['actionLabel'] as String? ??
+          '',
+      compactCompletedLabel:
+          json['compactCompletedLabel'] as String? ??
+          json['completedActionLabel'] as String? ??
+          '',
       actionLabel:
           json['actionLabel'] as String? ?? json['label'] as String? ?? '',
       completedActionLabel:

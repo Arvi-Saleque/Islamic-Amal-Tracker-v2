@@ -30,7 +30,8 @@ void main() {
           completed: completedAmal,
           partial: 0,
           total: totalAmal,
-          topItems: topAmalItems, allPendingItems: topAmalItems,
+          topItems: topAmalItems,
+          allPendingItems: topAmalItems,
           extraPendingCount: 0,
         ),
         dhikr: HomeDhikrSummary(
@@ -38,9 +39,12 @@ void main() {
           totalCount: 0,
           totalItems: totalDhikr,
           completedItems: completedDhikr,
-          topActiveItems: topDhikrItems, allPendingItems: topDhikrItems,
+          topActiveItems: topDhikrItems,
+          allPendingItems: topDhikrItems,
         ),
-        pendingAmalCandidates: topAmalItems, pendingDhikrCandidates: topDhikrItems, now: mockNow,
+        pendingAmalCandidates: topAmalItems,
+        pendingDhikrCandidates: topDhikrItems,
+        now: mockNow,
         l10n: mockL10n,
       );
     }
@@ -48,25 +52,51 @@ void main() {
     test('Multiple pending items returns the smallest/easiest one', () {
       final context = createMockContext(
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: false,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 5, targetCount: 100, isCompleted: false), // 95 diff
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 2', completedCount: 9, targetCount: 10, isCompleted: false),  // 1 diff (EASIEST)
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 1',
+            completedCount: 5,
+            targetCount: 100,
+            isCompleted: false,
+          ), // 95 diff
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 2',
+            completedCount: 9,
+            targetCount: 10,
+            isCompleted: false,
+          ), // 1 diff (EASIEST)
         ],
       );
 
       final action = rule.evaluate(context);
-      
+
       expect(action, isNotNull);
       expect(action!.destination, HomeSmartActionDestination.dhikr);
-      expect(action.subtitle, contains('Dhikr 2')); 
+      expect(action.subtitle, contains('Dhikr 2'));
     });
 
     test('Single pending item returns null', () {
       final context = createMockContext(
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: false,
+            categoryName: 'Daily',
+          ),
         ],
       );
 
@@ -77,11 +107,30 @@ void main() {
     test('Completed items are ignored in count and evaluation', () {
       final context = createMockContext(
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Charity', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: true,
+            categoryName: 'Daily',
+          ),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Charity',
+            isDone: false,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Dhikr 1', completedCount: 10, targetCount: 10, isCompleted: true),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Dhikr 1',
+            completedCount: 10,
+            targetCount: 10,
+            isCompleted: true,
+          ),
         ],
       );
 
@@ -93,11 +142,24 @@ void main() {
     test('Correct destination chosen when Amal is easiest', () {
       final context = createMockContext(
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: false, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: false,
+            categoryName: 'Daily',
+          ),
         ],
         topDhikrItems: [
           // If diff is >= 100, rule prefers Amal over Dhikr
-          const HomeDhikrItem(id: 'test_dhikr_id', trackerType: TrackerType.counter, name: 'Huge Dhikr', completedCount: 0, targetCount: 1000, isCompleted: false),
+          const HomeDhikrItem(
+            id: 'test_dhikr_id',
+            trackerType: TrackerType.counter,
+            name: 'Huge Dhikr',
+            completedCount: 0,
+            targetCount: 1000,
+            isCompleted: false,
+          ),
         ],
       );
 
@@ -110,7 +172,13 @@ void main() {
     test('No pending items returns null', () {
       final context = createMockContext(
         topAmalItems: [
-          const HomeAmalItem(id: 'test_amal_id', trackerType: TrackerType.boolean, name: 'Read Quran', isDone: true, categoryName: 'Daily'),
+          const HomeAmalItem(
+            id: 'test_amal_id',
+            trackerType: TrackerType.boolean,
+            name: 'Read Quran',
+            isDone: true,
+            categoryName: 'Daily',
+          ),
         ],
       );
 

@@ -26,7 +26,11 @@ void main() {
           completed: 0,
           total: 1,
           prayers: [
-            HomePrayerItem(type: HomePrayerType.asr, status: prayerStatus, isJumuah: false),
+            HomePrayerItem(
+              type: HomePrayerType.asr,
+              status: prayerStatus,
+              isJumuah: false,
+            ),
           ],
         ),
         prayerHero: HomePrayerHeroState(
@@ -44,17 +48,22 @@ void main() {
       );
     }
 
-    test('Returns action when prayer is active, incomplete, and ending soon', () {
-      final context = createMockContext(
-        currentWindowEnd: mockNow.add(const Duration(minutes: 15)), // Less than 20 mins
-      );
+    test(
+      'Returns action when prayer is active, incomplete, and ending soon',
+      () {
+        final context = createMockContext(
+          currentWindowEnd: mockNow.add(
+            const Duration(minutes: 15),
+          ), // Less than 20 mins
+        );
 
-      final action = rule.evaluate(context);
-      
-      expect(action, isNotNull);
-      expect(action!.destination, HomeSmartActionDestination.prayer);
-      expect(action.title, contains('time is almost ending'));
-    });
+        final action = rule.evaluate(context);
+
+        expect(action, isNotNull);
+        expect(action!.destination, HomeSmartActionDestination.prayer);
+        expect(action.title, contains('time is almost ending'));
+      },
+    );
 
     test('Returns null when prayer is already completed', () {
       final context = createMockContext(
@@ -68,7 +77,9 @@ void main() {
 
     test('Returns null when prayer time is not close to ending', () {
       final context = createMockContext(
-        currentWindowEnd: mockNow.add(const Duration(minutes: 30)), // Greater than 20 mins
+        currentWindowEnd: mockNow.add(
+          const Duration(minutes: 30),
+        ), // Greater than 20 mins
       );
 
       final action = rule.evaluate(context);

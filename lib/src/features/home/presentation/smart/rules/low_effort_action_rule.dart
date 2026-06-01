@@ -24,7 +24,9 @@ class LowEffortActionRule extends HomeSmartRule {
     }
 
     final dhikr = _findEasiestDhikr(context.pendingDhikrCandidates);
-    final amal = context.pendingAmalCandidates.isNotEmpty ? context.pendingAmalCandidates.first : null;
+    final amal = context.pendingAmalCandidates.isNotEmpty
+        ? context.pendingAmalCandidates.first
+        : null;
 
     if (dhikr == null && amal == null) {
       return null;
@@ -47,19 +49,24 @@ class LowEffortActionRule extends HomeSmartRule {
     if (actualAmal == null && actualDhikr == null) return null;
 
     final l10n = context.l10n;
-    final itemName = isAmal 
-        ? DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, actualAmal!.name) 
+    final itemName = isAmal
+        ? DailyAmalL10nHelper.localizeItemTitleWithL10n(l10n, actualAmal!.name)
         : DhikrL10nHelper.localizeItemTitleWithL10n(l10n, actualDhikr!.name);
-    
+
     // LowEffortAction implies starting something easy
     return HomeSmartAction(
-      icon: Icons.bolt_rounded, // Using a lightning bolt to indicate quick/easy action
+      icon: Icons
+          .bolt_rounded, // Using a lightning bolt to indicate quick/easy action
       title: l10n.homeSmartLowEffortTitle,
       subtitle: l10n.homeSmartLowEffortSubtitle(itemName),
       reason: l10n.homeSmartLowEffortReason,
       ctaLabel: l10n.homeSmartStartAction,
-      destination: isAmal ? HomeSmartActionDestination.amal : HomeSmartActionDestination.dhikr,
-      recommendationType: isAmal ? SmartRecommendationType.genericAmal : SmartRecommendationType.genericDhikr,
+      destination: isAmal
+          ? HomeSmartActionDestination.amal
+          : HomeSmartActionDestination.dhikr,
+      recommendationType: isAmal
+          ? SmartRecommendationType.genericAmal
+          : SmartRecommendationType.genericDhikr,
       reasonCode: SmartReasonCode.incompleteToday,
       targetType: isAmal ? SmartItemType.amal : SmartItemType.dhikr,
       targetId: isAmal ? actualAmal!.id : actualDhikr!.id,
@@ -71,7 +78,7 @@ class LowEffortActionRule extends HomeSmartRule {
     if (items.isEmpty) return null;
     HomeDhikrItem easiest = items.first;
     int minDiff = _remainingCount(easiest);
-    
+
     for (final item in items) {
       final diff = _remainingCount(item);
       if (diff < minDiff) {
@@ -83,6 +90,8 @@ class LowEffortActionRule extends HomeSmartRule {
   }
 
   int _remainingCount(HomeDhikrItem item) {
-    return item.targetCount > 0 ? (item.targetCount - item.completedCount) : 1000;
+    return item.targetCount > 0
+        ? (item.targetCount - item.completedCount)
+        : 1000;
   }
 }

@@ -605,6 +605,183 @@ void main() {
       _expectNoLocalOnlyFields(payload);
       _expectNoLocalizedUiLeak(payload);
     });
+
+    group('relationship ID alignment', () {
+      test('Tracker item payload maps remote category ID when provided', () {
+        final item = _trackerItem(section: 'daily_amal');
+        const mapper = TrackerSyncMapper();
+        final payload = mapper.itemToPayload(
+          item,
+          categoryRemoteId: 'cat-uuid-123',
+        );
+
+        expect(payload['category_id'], 'cat-uuid-123');
+        expect(payload['category_local_id'], item.categoryId);
+        expect(payload['category_remote_id'], 'cat-uuid-123');
+      });
+
+      test(
+        'Tracker item payload falls back to local category ID when remote category ID is null',
+        () {
+          final item = _trackerItem(section: 'daily_amal');
+          const mapper = TrackerSyncMapper();
+          final payload = mapper.itemToPayload(item, categoryRemoteId: null);
+
+          expect(payload['category_id'], item.categoryId);
+          expect(payload['category_local_id'], item.categoryId);
+          expect(payload['category_remote_id'], isNull);
+        },
+      );
+
+      test(
+        'Daily amal payload contains tracker_item_local_id and tracker_item_remote_id',
+        () {
+          final log = DailyAmalLog(
+            id: 'log-1',
+            remoteId: _remoteId,
+            userId: _userId,
+            trackerItemId: 'local-item-123',
+            logDate: _logDate,
+            completedValue: 1,
+            isCompleted: true,
+            createdAt: _createdAt,
+            updatedAt: _updatedAt,
+            version: 1,
+            syncStatus: SyncRecordStatuses.pending,
+          );
+          const mapper = DailyAmalSyncMapper();
+          final payload = mapper.toPayload(
+            log,
+            trackerItemRemoteId: 'item-uuid-456',
+          );
+
+          expect(payload['tracker_item_id'], 'item-uuid-456');
+          expect(payload['tracker_item_local_id'], 'local-item-123');
+          expect(payload['tracker_item_remote_id'], 'item-uuid-456');
+        },
+      );
+
+      test(
+        'Dhikr log payload maps remote tracker item ID and keeps local fallback',
+        () {
+          final log = DhikrLog(
+            id: 'log-2',
+            remoteId: _remoteId,
+            userId: _userId,
+            trackerItemId: 'local-item-789',
+            logDate: _logDate,
+            completedCount: 10,
+            sessionCount: 1,
+            createdAt: _createdAt,
+            updatedAt: _updatedAt,
+            version: 1,
+            syncStatus: SyncRecordStatuses.pending,
+          );
+          const mapper = DhikrSyncMapper();
+          final payload = mapper.toPayload(
+            log,
+            trackerItemRemoteId: 'item-uuid-999',
+          );
+
+          expect(payload['tracker_item_id'], 'item-uuid-999');
+          expect(payload['tracker_item_local_id'], 'local-item-789');
+          expect(payload['tracker_item_remote_id'], 'item-uuid-999');
+        },
+      );
+
+      test(
+        'Reading log payload maps remote tracker item ID and keeps local fallback',
+        () {
+          final log = ReadingLog(
+            id: 'log-3',
+            remoteId: _remoteId,
+            userId: _userId,
+            trackerItemId: 'local-item-abc',
+            logDate: _logDate,
+            readingType: ReadingType.quran.value,
+            unit: ReadingUnit.pages.value,
+            completedValue: 5,
+            createdAt: _createdAt,
+            updatedAt: _updatedAt,
+            version: 1,
+            syncStatus: SyncRecordStatuses.pending,
+          );
+          const mapper = ReadingSyncMapper();
+          final payload = mapper.toPayload(
+            log,
+            trackerItemRemoteId: 'item-uuid-888',
+          );
+
+          expect(payload['tracker_item_id'], 'item-uuid-888');
+          expect(payload['tracker_item_local_id'], 'local-item-abc');
+          expect(payload['tracker_item_remote_id'], 'item-uuid-888');
+        },
+      );
+
+      test(
+        'Reflection log payload maps remote tracker item ID and keeps local fallback',
+        () {
+          final log = GunahLog(
+            id: 'log-4',
+            remoteId: _remoteId,
+            userId: _userId,
+            trackerItemId: 'local-item-xyz',
+            logDate: _logDate,
+            status: 'repented',
+            isPrivate: true,
+            createdAt: _createdAt,
+            updatedAt: _updatedAt,
+            version: 1,
+            syncStatus: SyncRecordStatuses.pending,
+          );
+          const mapper = ReflectionSyncMapper();
+          final payload = mapper.toPayload(
+            log,
+            trackerItemRemoteId: 'item-uuid-777',
+          );
+
+          expect(payload['tracker_item_id'], 'item-uuid-777');
+          expect(payload['tracker_item_local_id'], 'local-item-xyz');
+          expect(payload['tracker_item_remote_id'], 'item-uuid-777');
+        },
+      );
+
+      test(
+        'Reminder rule payload maps category local and remote IDs when resolved',
+        () {
+          final rule = ReminderRule(
+            id: 'rule-1',
+            remoteId: _remoteId,
+            userId: _userId,
+            targetType: 'prayer',
+            targetId: 'fajr',
+            title: 'fajr alert',
+            isCore: true,
+            canDisable: true,
+            deliveryMode: DeliveryMode.gentleBeep.value,
+            snoozePolicy: SnoozePolicy.fiveMinutes.value,
+            vibrationEnabled: true,
+            scheduleType: ReminderScheduleType.beforePrayerStart.value,
+            tone: ReminderTone.gentle.value,
+            isEnabled: true,
+            categoryId: 'local-cat-999',
+            createdAt: _createdAt,
+            updatedAt: _updatedAt,
+            version: 1,
+            syncStatus: SyncRecordStatuses.pending,
+          );
+          const mapper = ReminderSyncMapper();
+          final payload = mapper.ruleToPayload(
+            rule,
+            categoryRemoteId: 'cat-uuid-555',
+          );
+
+          expect(payload['category_id'], 'cat-uuid-555');
+          expect(payload['category_local_id'], 'local-cat-999');
+          expect(payload['category_remote_id'], 'cat-uuid-555');
+        },
+      );
+    });
   });
 }
 

@@ -95,7 +95,11 @@ class SyncFieldFactory {
     String? userId,
   }) {
     if (currentVersion < 0) {
-      throw ArgumentError.value(currentVersion, 'currentVersion', 'Must be non-negative.');
+      throw ArgumentError.value(
+        currentVersion,
+        'currentVersion',
+        'Must be non-negative.',
+      );
     }
     final now = DateTime.now().toUtc();
     return SyncUpdateFields(
@@ -112,7 +116,11 @@ class SyncFieldFactory {
     String? userId,
   }) {
     if (currentVersion < 0) {
-      throw ArgumentError.value(currentVersion, 'currentVersion', 'Must be non-negative.');
+      throw ArgumentError.value(
+        currentVersion,
+        'currentVersion',
+        'Must be non-negative.',
+      );
     }
     final now = DateTime.now().toUtc();
     return SyncDeleteFields(

@@ -23,9 +23,13 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
     await _syncTransaction.runSyncWrite(() async {
-      final existing = await (_database.select(_database.dhikrLogs)
-        ..where((log) => log.trackerItemId.equals(trackerItemId) & log.logDate.equals(logDate)))
-        .getSingleOrNull();
+      final existing =
+          await (_database.select(_database.dhikrLogs)..where(
+                (log) =>
+                    log.trackerItemId.equals(trackerItemId) &
+                    log.logDate.equals(logDate),
+              ))
+              .getSingleOrNull();
 
       if (existing == null) {
         final remoteId = const Uuid().v4();
@@ -100,7 +104,8 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           unitSnapshot: snapshot.unit ?? 'times',
           trackerTypeSnapshot: snapshot.trackerType,
           loggedAt: now,
-          completedAt: _isCompletedCount(
+          completedAt:
+              _isCompletedCount(
                 completedCount: insertedCompletedCount,
                 targetCount: targetCount,
               )
@@ -116,12 +121,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: deviceId,
         );
 
-        await _outboxWriter.enqueueUpsert(
-          tableName: SyncTableNames.dhikrLogs,
-          recordRemoteId: remoteId,
-          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
-          baseVersion: 0,
-        );
+        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -229,8 +229,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: Value(deviceId),
         );
 
-        await (_database.update(_database.dhikrLogs)
-          ..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
+        await (_database.update(
+          _database.dhikrLogs,
+        )..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
 
         final mappedLog = DhikrLog(
           id: existing.id,
@@ -239,24 +240,37 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           trackerItemId: existing.trackerItemId,
           logDate: existing.logDate,
           snapshotItemTitle: existing.snapshotItemTitle ?? snapshot.itemTitle,
-          snapshotItemDescription: existing.snapshotItemDescription ?? snapshot.itemDescription,
-          snapshotItemCategoryId: existing.snapshotItemCategoryId ?? snapshot.categoryId,
-          snapshotItemCategoryName: existing.snapshotItemCategoryName ?? snapshot.categoryName,
-          snapshotCategoryIconKey: existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
-          snapshotCategoryColorToken: existing.snapshotCategoryColorToken ?? snapshot.categoryColorToken,
-          snapshotTrackerType: existing.snapshotTrackerType ?? snapshot.trackerType,
-          snapshotTargetValue: existing.snapshotTargetValue ?? snapshot.targetValue,
+          snapshotItemDescription:
+              existing.snapshotItemDescription ?? snapshot.itemDescription,
+          snapshotItemCategoryId:
+              existing.snapshotItemCategoryId ?? snapshot.categoryId,
+          snapshotItemCategoryName:
+              existing.snapshotItemCategoryName ?? snapshot.categoryName,
+          snapshotCategoryIconKey:
+              existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
+          snapshotCategoryColorToken:
+              existing.snapshotCategoryColorToken ??
+              snapshot.categoryColorToken,
+          snapshotTrackerType:
+              existing.snapshotTrackerType ?? snapshot.trackerType,
+          snapshotTargetValue:
+              existing.snapshotTargetValue ?? snapshot.targetValue,
           snapshotUnit: existing.snapshotUnit ?? snapshot.unit,
           snapshotItemIconKey: existing.snapshotItemIconKey ?? snapshot.iconKey,
-          snapshotItemColorToken: existing.snapshotItemColorToken ?? snapshot.colorToken,
+          snapshotItemColorToken:
+              existing.snapshotItemColorToken ?? snapshot.colorToken,
           itemTitleSnapshot: existing.itemTitleSnapshot ?? snapshot.itemTitle,
-          categoryNameSnapshot: existing.categoryNameSnapshot ?? snapshot.categoryName,
+          categoryNameSnapshot:
+              existing.categoryNameSnapshot ?? snapshot.categoryName,
           iconKeySnapshot: existing.iconKeySnapshot ?? snapshot.iconKey,
-          colorTokenSnapshot: existing.colorTokenSnapshot ?? snapshot.colorToken,
+          colorTokenSnapshot:
+              existing.colorTokenSnapshot ?? snapshot.colorToken,
           unitSnapshot: existing.unitSnapshot ?? snapshot.unit ?? 'times',
-          trackerTypeSnapshot: existing.trackerTypeSnapshot ?? snapshot.trackerType,
+          trackerTypeSnapshot:
+              existing.trackerTypeSnapshot ?? snapshot.trackerType,
           loggedAt: existing.loggedAt ?? now,
-          completedAt: _isCompletedCount(
+          completedAt:
+              _isCompletedCount(
                 completedCount: safeNextCount,
                 targetCount: effectiveTargetCount,
               )
@@ -264,7 +278,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
               : null,
           targetCount: effectiveTargetCount,
           completedCount: safeNextCount,
-          sessionCount: amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
+          sessionCount: amount > 0
+              ? existing.sessionCount + 1
+              : existing.sessionCount,
           syncStatus: SyncRecordStatuses.pending,
           createdAt: existing.createdAt,
           updatedAt: now,
@@ -272,12 +288,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: deviceId,
         );
 
-        await _outboxWriter.enqueueUpsert(
-          tableName: SyncTableNames.dhikrLogs,
-          recordRemoteId: existing.remoteId,
-          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
-          baseVersion: previousVersion,
-        );
+        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: previousVersion);
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -306,9 +317,13 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
 
     await _syncTransaction.runSyncWrite(() async {
-      final existing = await (_database.select(_database.dhikrLogs)
-        ..where((log) => log.trackerItemId.equals(trackerItemId) & log.logDate.equals(logDate)))
-        .getSingleOrNull();
+      final existing =
+          await (_database.select(_database.dhikrLogs)..where(
+                (log) =>
+                    log.trackerItemId.equals(trackerItemId) &
+                    log.logDate.equals(logDate),
+              ))
+              .getSingleOrNull();
       final safeCompletedCount = completedCount < 0 ? 0 : completedCount;
       final resolvedActionAt = actionAt ?? now;
 
@@ -383,12 +398,13 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           unitSnapshot: snapshot.unit ?? 'times',
           trackerTypeSnapshot: snapshot.trackerType,
           loggedAt: now,
-          completedAt: _isCompletedCount(
+          completedAt:
+              _isCompletedCount(
                 completedCount: safeCompletedCount,
                 targetCount: targetCount,
-            )
-            ? now
-            : null,
+              )
+              ? now
+              : null,
           targetCount: targetCount,
           completedCount: safeCompletedCount,
           sessionCount: safeCompletedCount > 0 ? 1 : 0,
@@ -399,12 +415,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: deviceId,
         );
 
-        await _outboxWriter.enqueueUpsert(
-          tableName: SyncTableNames.dhikrLogs,
-          recordRemoteId: remoteId,
-          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
-          baseVersion: 0,
-        );
+        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -506,8 +517,9 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: Value(deviceId),
         );
 
-        await (_database.update(_database.dhikrLogs)
-          ..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
+        await (_database.update(
+          _database.dhikrLogs,
+        )..where((log) => log.id.equals(existing.id))).write(updatedCompanion);
 
         final mappedLog = DhikrLog(
           id: existing.id,
@@ -516,24 +528,37 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           trackerItemId: existing.trackerItemId,
           logDate: existing.logDate,
           snapshotItemTitle: existing.snapshotItemTitle ?? snapshot.itemTitle,
-          snapshotItemDescription: existing.snapshotItemDescription ?? snapshot.itemDescription,
-          snapshotItemCategoryId: existing.snapshotItemCategoryId ?? snapshot.categoryId,
-          snapshotItemCategoryName: existing.snapshotItemCategoryName ?? snapshot.categoryName,
-          snapshotCategoryIconKey: existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
-          snapshotCategoryColorToken: existing.snapshotCategoryColorToken ?? snapshot.categoryColorToken,
-          snapshotTrackerType: existing.snapshotTrackerType ?? snapshot.trackerType,
-          snapshotTargetValue: existing.snapshotTargetValue ?? snapshot.targetValue,
+          snapshotItemDescription:
+              existing.snapshotItemDescription ?? snapshot.itemDescription,
+          snapshotItemCategoryId:
+              existing.snapshotItemCategoryId ?? snapshot.categoryId,
+          snapshotItemCategoryName:
+              existing.snapshotItemCategoryName ?? snapshot.categoryName,
+          snapshotCategoryIconKey:
+              existing.snapshotCategoryIconKey ?? snapshot.categoryIconKey,
+          snapshotCategoryColorToken:
+              existing.snapshotCategoryColorToken ??
+              snapshot.categoryColorToken,
+          snapshotTrackerType:
+              existing.snapshotTrackerType ?? snapshot.trackerType,
+          snapshotTargetValue:
+              existing.snapshotTargetValue ?? snapshot.targetValue,
           snapshotUnit: existing.snapshotUnit ?? snapshot.unit,
           snapshotItemIconKey: existing.snapshotItemIconKey ?? snapshot.iconKey,
-          snapshotItemColorToken: existing.snapshotItemColorToken ?? snapshot.colorToken,
+          snapshotItemColorToken:
+              existing.snapshotItemColorToken ?? snapshot.colorToken,
           itemTitleSnapshot: existing.itemTitleSnapshot ?? snapshot.itemTitle,
-          categoryNameSnapshot: existing.categoryNameSnapshot ?? snapshot.categoryName,
+          categoryNameSnapshot:
+              existing.categoryNameSnapshot ?? snapshot.categoryName,
           iconKeySnapshot: existing.iconKeySnapshot ?? snapshot.iconKey,
-          colorTokenSnapshot: existing.colorTokenSnapshot ?? snapshot.colorToken,
+          colorTokenSnapshot:
+              existing.colorTokenSnapshot ?? snapshot.colorToken,
           unitSnapshot: existing.unitSnapshot ?? snapshot.unit ?? 'times',
-          trackerTypeSnapshot: existing.trackerTypeSnapshot ?? snapshot.trackerType,
+          trackerTypeSnapshot:
+              existing.trackerTypeSnapshot ?? snapshot.trackerType,
           loggedAt: existing.loggedAt ?? now,
-          completedAt: _isCompletedCount(
+          completedAt:
+              _isCompletedCount(
                 completedCount: safeCompletedCount,
                 targetCount: targetCount ?? existing.targetCount,
               )
@@ -549,12 +574,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sourceDeviceId: deviceId,
         );
 
-        await _outboxWriter.enqueueUpsert(
-          tableName: SyncTableNames.dhikrLogs,
-          recordRemoteId: existing.remoteId,
-          payloadJson: const DhikrSyncMapper().toPayload(mappedLog),
-          baseVersion: previousVersion,
-        );
+        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: previousVersion);
 
         await _recordDhikrCountChange(
           snapshot: snapshot,

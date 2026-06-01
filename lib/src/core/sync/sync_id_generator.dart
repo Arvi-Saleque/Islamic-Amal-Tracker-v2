@@ -7,4 +7,3 @@ class SyncIdGenerator {
 
   String newOperationId() => const Uuid().v4();
 }
-

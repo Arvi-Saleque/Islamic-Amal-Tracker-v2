@@ -69,11 +69,22 @@ class ReminderRepository {
   Future<void> _enqueueReminderRuleUpsert(
     ReminderRule rule, {
     required int baseVersion,
-  }) {
+  }) async {
+    String? categoryRemoteId;
+    if (rule.categoryId != null) {
+      final category = await (_database.select(
+        _database.reminderCategories,
+      )..where((cat) => cat.id.equals(rule.categoryId!))).getSingleOrNull();
+      categoryRemoteId = category?.remoteId;
+    }
+
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.reminderRules,
       recordRemoteId: rule.remoteId,
-      payloadJson: _syncMapper.ruleToPayload(rule),
+      payloadJson: _syncMapper.ruleToPayload(
+        rule,
+        categoryRemoteId: categoryRemoteId,
+      ),
       baseVersion: baseVersion,
     );
   }
@@ -81,11 +92,22 @@ class ReminderRepository {
   Future<void> _enqueueReminderRuleDelete(
     ReminderRule rule, {
     required int baseVersion,
-  }) {
+  }) async {
+    String? categoryRemoteId;
+    if (rule.categoryId != null) {
+      final category = await (_database.select(
+        _database.reminderCategories,
+      )..where((cat) => cat.id.equals(rule.categoryId!))).getSingleOrNull();
+      categoryRemoteId = category?.remoteId;
+    }
+
     return _outboxWriter.enqueueDelete(
       tableName: SyncTableNames.reminderRules,
       recordRemoteId: rule.remoteId,
-      payloadJson: _syncMapper.ruleToPayload(rule),
+      payloadJson: _syncMapper.ruleToPayload(
+        rule,
+        categoryRemoteId: categoryRemoteId,
+      ),
       baseVersion: baseVersion,
     );
   }

@@ -43,11 +43,7 @@ void main() {
       }
     }
 
-    expect(
-      violations,
-      isEmpty,
-      reason: _failureMessage(violations),
-    );
+    expect(violations, isEmpty, reason: _failureMessage(violations));
   });
 
   group('Supabase .from architecture rule edge cases', () {
@@ -74,10 +70,7 @@ void main() {
         isFalse,
       );
       expect(
-        _containsSupabaseFromCall(
-          'final item = MyModel.fromJson(json);',
-          true,
-        ),
+        _containsSupabaseFromCall('final item = MyModel.fromJson(json);', true),
         isFalse,
       );
       expect(
@@ -88,10 +81,7 @@ void main() {
         isFalse,
       );
       expect(
-        _containsSupabaseFromCall(
-          'final map = Map.from(otherMap);',
-          true,
-        ),
+        _containsSupabaseFromCall('final map = Map.from(otherMap);', true),
         isFalse,
       );
       expect(
@@ -134,36 +124,39 @@ void main() {
       );
     });
 
-    test('direct Supabase queries with generic type arguments must fail when context is present', () {
-      expect(
-        _containsSupabaseFromCall(
-          "final query = supabase.from<Map<String, dynamic>>('profiles').select();",
-          true,
-        ),
-        isTrue,
-      );
-      expect(
-        _containsSupabaseFromCall(
-          "final query = _supabase.from<T>('devices').select();",
-          true,
-        ),
-        isTrue,
-      );
-      expect(
-        _containsSupabaseFromCall(
-          "final query = client.from<T>('profiles').select();",
-          true,
-        ),
-        isTrue,
-      );
-      expect(
-        _containsSupabaseFromCall(
-          "final query = supabaseClient.from<T>('profiles').select();",
-          true,
-        ),
-        isTrue,
-      );
-    });
+    test(
+      'direct Supabase queries with generic type arguments must fail when context is present',
+      () {
+        expect(
+          _containsSupabaseFromCall(
+            "final query = supabase.from<Map<String, dynamic>>('profiles').select();",
+            true,
+          ),
+          isTrue,
+        );
+        expect(
+          _containsSupabaseFromCall(
+            "final query = _supabase.from<T>('devices').select();",
+            true,
+          ),
+          isTrue,
+        );
+        expect(
+          _containsSupabaseFromCall(
+            "final query = client.from<T>('profiles').select();",
+            true,
+          ),
+          isTrue,
+        );
+        expect(
+          _containsSupabaseFromCall(
+            "final query = supabaseClient.from<T>('profiles').select();",
+            true,
+          ),
+          isTrue,
+        );
+      },
+    );
 
     test('explicit Supabase queries must fail even without context', () {
       expect(
@@ -206,43 +199,70 @@ final class _ForbiddenPattern {
 final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
   _ForbiddenPattern(
     description: 'supabase_flutter import',
-    matches: (line, _) => line.contains('import') && line.contains('package:supabase_flutter'),
-    explanation: 'Direct Supabase client/package imports must never be in UI or presentation code.',
+    matches: (line, _) =>
+        line.contains('import') && line.contains('package:supabase_flutter'),
+    explanation:
+        'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'supabase package import',
-    matches: (line, _) => line.contains('import') && line.contains('package:supabase/'),
-    explanation: 'Direct Supabase client/package imports must never be in UI or presentation code.',
+    matches: (line, _) =>
+        line.contains('import') && line.contains('package:supabase/'),
+    explanation:
+        'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'Supabase.instance reference',
     matches: (line, _) => line.contains('Supabase.instance'),
-    explanation: 'UI code must never reference Supabase.instance directly. Route through core/auth or repositories.',
+    explanation:
+        'UI code must never reference Supabase.instance directly. Route through core/auth or repositories.',
   ),
   _ForbiddenPattern(
     description: 'SupabaseClient reference',
     matches: (line, _) => line.contains('SupabaseClient'),
-    explanation: 'UI code must never reference SupabaseClient directly. Route through repositories.',
+    explanation:
+        'UI code must never reference SupabaseClient directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestFilterBuilder reference',
     matches: (line, _) => line.contains('PostgrestFilterBuilder'),
-    explanation: 'UI code must never reference Postgrest types directly. Route through repositories.',
+    explanation:
+        'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestQueryBuilder reference',
     matches: (line, _) => line.contains('PostgrestQueryBuilder'),
-    explanation: 'UI code must never reference Postgrest types directly. Route through repositories.',
+    explanation:
+        'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: "Supabase .from('...') query",
     matches: (line, context) => _containsSupabaseFromCall(line, context),
-    explanation: 'UI must never query Supabase directly using .from(). All queries must go through Drift and local repositories.',
+    explanation:
+        'UI must never query Supabase directly using .from(). All queries must go through Drift and local repositories.',
   ),
   _ForbiddenPattern(
     description: 'Direct Supabase client wrapper import',
     matches: (line, _) => line.contains('import') && line.contains('supabase'),
-    explanation: 'Presentation layer must not import any Supabase wrappers or configurations.',
+    explanation:
+        'Presentation layer must not import any Supabase wrappers or configurations.',
+  ),
+  _ForbiddenPattern(
+    description: "Supabase .rpc(...) function call",
+    matches: (line, _) => line.contains('.rpc('),
+    explanation:
+        'UI must never call Supabase RPC functions directly. All remote procedural calls belong behind the sync or repository layers.',
+  ),
+  _ForbiddenPattern(
+    description: "Supabase .auth reference",
+    matches: (line, _) =>
+        line.contains('.auth.') ||
+        (line.contains('.auth') &&
+            !line.contains('auth_screens.dart') &&
+            !line.contains('auth_notifier.dart') &&
+            !line.contains('cloud_sync_auth_card.dart')),
+    explanation:
+        'UI must never call Supabase auth functions directly. Route through core/auth and AuthNotifier.',
   ),
 ];
 
@@ -253,7 +273,8 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
   }
 
   // 1. Exclude standard harmless Dart/Flutter constructions
-  final isHarmlessConstructor = line.contains('.fromJson(') ||
+  final isHarmlessConstructor =
+      line.contains('.fromJson(') ||
       line.contains('.fromMillisecondsSinceEpoch(') ||
       line.contains('.fromARGB(') ||
       line.contains('.fromString(') ||
@@ -282,7 +303,8 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
   }
 
   // 3. Check if it is explicitly a Supabase client query:
-  final isExplicitSupabaseQuery = receiver == 'supabase' ||
+  final isExplicitSupabaseQuery =
+      receiver == 'supabase' ||
       receiver == '_supabase' ||
       receiver == 'client' ||
       receiver == 'supabaseClient' ||
@@ -303,7 +325,8 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
 bool _isCapitalized(String s) {
   if (s.isEmpty) return false;
   final firstChar = s.substring(0, 1);
-  return firstChar == firstChar.toUpperCase() && firstChar != firstChar.toLowerCase();
+  return firstChar == firstChar.toUpperCase() &&
+      firstChar != firstChar.toLowerCase();
 }
 
 bool _hasSupabaseContext(List<String> lines) {

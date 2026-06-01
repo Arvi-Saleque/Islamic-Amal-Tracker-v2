@@ -4,6 +4,7 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
+import 'widgets/cloud_sync_auth_card.dart';
 import 'widgets/danger_zone_card.dart';
 import 'widgets/debug_data_card.dart';
 import 'widgets/language_settings_card.dart';
@@ -27,6 +28,8 @@ class SettingsScreen extends StatelessWidget {
           subtitle: l10n.settingsSubtitle,
         ),
         const SizedBox(height: AppSpacing.lg),
+        const CloudSyncAuthCard(),
+        const SizedBox(height: AppSpacing.md),
         const AppearanceSettingsCard(),
         const SizedBox(height: AppSpacing.md),
         const TimePickerStyleSettingsCard(),
