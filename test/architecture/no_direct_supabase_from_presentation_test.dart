@@ -209,7 +209,8 @@ final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
 ];
 
 bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
-  if (!line.contains('.from(')) {
+  // Look for ".from(" or ".from<"
+  if (!line.contains('.from(') && !line.contains('.from<')) {
     return false;
   }
 
@@ -229,26 +230,42 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
     return false;
   }
 
-  // 2. Exclude standard Dart collection .from constructors
-  final isDartCollection = RegExp(r'\b(?:List|Map|Set|TZDateTime)<[^;]*>\.from\(').hasMatch(line) ||
-      RegExp(r'\b(?:List|Map|Set|TZDateTime)\.from\(').hasMatch(line);
-  if (isDartCollection) {
+  // Find the word immediately preceding ".from(" or ".from<"
+  final match = RegExp(r'\b(\w+)(?:<[^>]*>)?\.from\(').firstMatch(line);
+  if (match == null) {
     return false;
   }
 
-  // 3. If the file has general Supabase context, we treat generic .from calls as suspicious
+  final receiver = match.group(1) ?? '';
+
+  // 2. If the receiver starts with a capital letter, it is a Class constructor/factory (e.g. List.from, Map.from, MyClass.from)
+  if (_isCapitalized(receiver)) {
+    return false;
+  }
+
+  // 3. Check if it is explicitly a Supabase client query:
+  final isExplicitSupabaseQuery = receiver == 'supabase' ||
+      receiver == '_supabase' ||
+      receiver == 'client' ||
+      receiver == 'supabaseClient' ||
+      line.contains('Supabase.instance.client.from(');
+
+  if (isExplicitSupabaseQuery) {
+    return true;
+  }
+
+  // 4. Otherwise, if the file has general Supabase context, we treat any lowercase receiver .from(...) as suspicious
   if (fileHasSupabaseContext) {
     return true;
   }
 
-  // 4. Otherwise, only flag if it explicitly resembles a Supabase query call
-  final isExplicitSupabaseQuery = line.contains('Supabase.instance.client.from(') ||
-      line.contains('supabase.from(') ||
-      line.contains('client.from(') ||
-      line.contains('_supabase.from(') ||
-      line.contains('supabaseClient.from(');
+  return false;
+}
 
-  return isExplicitSupabaseQuery;
+bool _isCapitalized(String s) {
+  if (s.isEmpty) return false;
+  final firstChar = s.substring(0, 1);
+  return firstChar == firstChar.toUpperCase() && firstChar != firstChar.toLowerCase();
 }
 
 bool _hasSupabaseContext(List<String> lines) {
