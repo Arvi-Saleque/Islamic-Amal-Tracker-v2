@@ -14,9 +14,12 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Completed safe Supabase setup developer documentation in `supabase/README.md` containing local-first architectural warnings, environment configurations, and manual deployment guidelines.
 - [x] Created Phase 3 Verification & Acceptance Checklist with smoke test SQL utility queries in `docs/backend/phase_3_supabase_setup.md`.
 - [x] Added `supabase/phase_3_smoke_checks.sql` containing read-only diagnostic queries for easy validation.
+- [x] Implemented architecture guard test `test/architecture/no_direct_supabase_from_presentation_test.dart` to prevent accidental direct Supabase usage (package imports, instance references, raw `.from(...)` query calls) in presentation/UI files.
 
 ## Architecture Rules
 - App remains offline-first and local-first (Drift is the only source of truth for the UI).
 - No Flutter UI/Controller reads directly from Supabase.
 - Only auth, backup, sync, and future dashboard features go to Supabase.
 - Local schema stays mostly unchanged.
+- Strict static analysis architecture tests enforce boundaries under `test/architecture`.
+
