@@ -4482,7 +4482,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderUpcomingSectionTitle => 'Upcoming';
 
   @override
-  String get reminderDoneSectionTitle => 'Done';
+  String get reminderEarlierSectionTitle => 'Earlier Today';
 
   @override
   String get reminderCompatibleSourceNote =>
@@ -4496,7 +4496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderNoUpcomingToday => 'No upcoming reminders left today.';
 
   @override
-  String get reminderNoDoneToday => 'No reminders completed yet today.';
+  String get reminderNoEarlierToday => 'No earlier reminders today.';
 
   @override
   String get reminderPrayerLocationWarning =>

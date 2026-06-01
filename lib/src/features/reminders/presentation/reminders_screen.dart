@@ -163,17 +163,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               const SizedBox(height: AppSpacing.xl),
               _buildSectionTitle(
                 context: context,
-                title: l10n.reminderDoneSectionTitle,
+                title: l10n.reminderEarlierSectionTitle,
                 accent: tokens.successColor,
                 compact: true,
               ),
               const SizedBox(height: AppSpacing.sm),
               _buildTodayOccurrences(
                 context,
-                result.done,
+                result.earlier,
                 tokens,
-                emptyMessage: l10n.reminderNoDoneToday,
-                done: true,
+                emptyMessage: l10n.reminderNoEarlierToday,
+                earlier: true,
               ),
             ],
           ),
@@ -218,13 +218,13 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     List<TodayReminderOccurrence> occurrences,
     AppThemeTokens tokens, {
     required String emptyMessage,
-    bool done = false,
+    bool earlier = false,
   }) {
     final l10n = AppLocalizations.of(context);
     if (occurrences.isEmpty) {
       return _buildEmptyInfoRow(
         context: context,
-        icon: done ? Icons.done_all_rounded : Icons.calendar_today_rounded,
+        icon: earlier ? Icons.history_rounded : Icons.calendar_today_rounded,
         message: emptyMessage,
         tokens: tokens,
       );
@@ -238,7 +238,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         final relative = formatReminderRelativeTime(
           l10n,
           occ.remaining,
-          past: done,
+          past: earlier,
         );
         final status = formatTodayReminderStatus(l10n, occ.status);
         final definition = formatReminderRuleDefinitionSummary(
@@ -284,7 +284,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      done ? '$time · $status' : '$time · $relative',
+                      earlier ? '$time · $status' : '$time · $relative',
                       style: TextStyle(
                         color: tokens.textSecondary,
                         fontSize: 11,

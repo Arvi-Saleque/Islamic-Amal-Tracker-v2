@@ -7962,11 +7962,11 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get reminderUpcomingSectionTitle;
 
-  /// No description provided for @reminderDoneSectionTitle.
+  /// No description provided for @reminderEarlierSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Done'**
-  String get reminderDoneSectionTitle;
+  /// **'Earlier Today'**
+  String get reminderEarlierSectionTitle;
 
   /// No description provided for @reminderCompatibleSourceNote.
   ///
@@ -7986,11 +7986,11 @@ abstract class AppLocalizations {
   /// **'No upcoming reminders left today.'**
   String get reminderNoUpcomingToday;
 
-  /// No description provided for @reminderNoDoneToday.
+  /// No description provided for @reminderNoEarlierToday.
   ///
   /// In en, this message translates to:
-  /// **'No reminders completed yet today.'**
-  String get reminderNoDoneToday;
+  /// **'No earlier reminders today.'**
+  String get reminderNoEarlierToday;
 
   /// No description provided for @reminderPrayerLocationWarning.
   ///

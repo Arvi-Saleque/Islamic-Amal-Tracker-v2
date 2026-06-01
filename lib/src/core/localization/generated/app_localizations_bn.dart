@@ -4453,7 +4453,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderUpcomingSectionTitle => 'আসন্ন';
 
   @override
-  String get reminderDoneSectionTitle => 'সম্পন্ন';
+  String get reminderEarlierSectionTitle => 'আজকের আগের রিমাইন্ডার';
 
   @override
   String get reminderCompatibleSourceNote =>
@@ -4467,7 +4467,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderNoUpcomingToday => 'আজ আর কোনো আসন্ন রিমাইন্ডার নেই।';
 
   @override
-  String get reminderNoDoneToday => 'আজ এখনো কোনো রিমাইন্ডার সম্পন্ন হয়নি।';
+  String get reminderNoEarlierToday => 'আজ এখনো আগের কোনো রিমাইন্ডার নেই।';
 
   @override
   String get reminderPrayerLocationWarning =>

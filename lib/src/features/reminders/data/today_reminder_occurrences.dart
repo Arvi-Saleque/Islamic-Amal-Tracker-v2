@@ -37,12 +37,12 @@ class TodayReminderOccurrence {
 class TodayReminderOccurrencesResult {
   const TodayReminderOccurrencesResult({
     required this.upcoming,
-    required this.done,
+    required this.earlier,
     required this.hasUnresolvedPrayerRelativeReminders,
   });
 
   final List<TodayReminderOccurrence> upcoming;
-  final List<TodayReminderOccurrence> done;
+  final List<TodayReminderOccurrence> earlier;
   final bool hasUnresolvedPrayerRelativeReminders;
 }
 
@@ -70,7 +70,7 @@ TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
   }
 
   final upcoming = <TodayReminderOccurrence>[];
-  final done = <TodayReminderOccurrence>[];
+  final earlier = <TodayReminderOccurrence>[];
   var hasUnresolvedPrayerRelativeReminders = false;
 
   for (final rule in rules) {
@@ -106,15 +106,15 @@ TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
     if (status == TodayReminderStatus.upcoming) {
       upcoming.add(occurrence);
     } else {
-      done.add(occurrence);
+      earlier.add(occurrence);
     }
   }
 
   upcoming.sort((a, b) => a.triggerAt.compareTo(b.triggerAt));
-  done.sort((a, b) => b.triggerAt.compareTo(a.triggerAt));
+  earlier.sort((a, b) => b.triggerAt.compareTo(a.triggerAt));
   return TodayReminderOccurrencesResult(
     upcoming: upcoming,
-    done: done,
+    earlier: earlier,
     hasUnresolvedPrayerRelativeReminders: hasUnresolvedPrayerRelativeReminders,
   );
 }

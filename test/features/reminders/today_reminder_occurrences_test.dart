@@ -21,7 +21,7 @@ void main() {
     );
 
     expect(result.upcoming.map((item) => item.rule.id), ['evening']);
-    expect(result.done.map((item) => item.rule.id), ['morning']);
+    expect(result.earlier.map((item) => item.rule.id), ['morning']);
   });
 
   test('excludes tomorrow-only weekly occurrences', () {
@@ -31,7 +31,7 @@ void main() {
     );
 
     expect(result.upcoming, isEmpty);
-    expect(result.done, isEmpty);
+    expect(result.earlier, isEmpty);
   });
 
   test('includes weekly rule only when today is selected', () {
@@ -61,7 +61,7 @@ void main() {
       todayPrayerTimes: _prayerTimes(monday),
     );
 
-    expect(result.done.single.triggerAt, DateTime(2026, 6, 1, 4, 50));
+    expect(result.earlier.single.triggerAt, DateTime(2026, 6, 1, 4, 50));
     expect(result.hasUnresolvedPrayerRelativeReminders, isFalse);
   });
 
@@ -81,12 +81,12 @@ void main() {
       );
 
       expect(result.upcoming, isEmpty);
-      expect(result.done, isEmpty);
+      expect(result.earlier, isEmpty);
       expect(result.hasUnresolvedPrayerRelativeReminders, isTrue);
     },
   );
 
-  test('sorts upcoming ascending and done descending', () {
+  test('sorts upcoming ascending and earlier descending', () {
     final result = _resolve(
       now: monday,
       rules: [
@@ -98,7 +98,7 @@ void main() {
     );
 
     expect(result.upcoming.map((item) => item.rule.id), ['soon', 'late']);
-    expect(result.done.map((item) => item.rule.id), ['recent', 'early']);
+    expect(result.earlier.map((item) => item.rule.id), ['recent', 'early']);
   });
 
   test('uses stable rule id and trigger milliseconds occurrence identity', () {
@@ -125,7 +125,7 @@ void main() {
       ],
     );
 
-    expect(result.done.single.status, TodayReminderStatus.dismissed);
+    expect(result.earlier.single.status, TodayReminderStatus.dismissed);
   });
 
   test('formats localized-style remaining time values', () {
