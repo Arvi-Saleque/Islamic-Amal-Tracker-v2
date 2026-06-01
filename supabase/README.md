@@ -16,6 +16,7 @@ During Phase 3, we establish the initial cloud backend infrastructure focusing o
 * **User Devices (`0003_user_devices.sql`)**: Identifies physical app installations. The `id` maps to the stable, generated local client `deviceId` to log device states, handle pull exclusions, and enable clean diagnostics.
 * **Strict Row-Level Security (RLS)**: Added to both `user_profiles` and `user_devices` to guarantee that authenticated users can *only* read, insert, update, or delete their own data.
 * **Indexes**: Added optimized query indexes for `user_devices` on the foreign key (`user_id`) and chronological device diagnostics (`user_id, last_seen_at desc`).
+* **Verification**: Provided `phase_3_smoke_checks.sql` containing manual, read-only queries for inspecting tables, RLS setups, indexes, and triggers.
 
 ---
 

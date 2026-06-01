@@ -72,25 +72,16 @@ Use this checklist to verify the Supabase setup in development, staging, and pro
 
 ## Manual SQL Smoke Test
 
-Run these verification queries in the Supabase **SQL Editor** to inspect the applied migrations, security setups, and indexing:
+To inspect the applied migrations, security setups, and indexing, open the Supabase **SQL Editor** and run the contents of the `supabase/phase_3_smoke_checks.sql` file. 
 
-### 1. Verify Table and RLS Status
-Ensure the tables exist in the `public` schema and that Row-Level Security (`rowsecurity`) is active (`t`):
-```sql
-select tablename, rowsecurity from pg_tables where schemaname = 'public';
-```
+This read-only script verifies:
+1. Table existence
+2. RLS activation status
+3. Bound RLS policies
+4. Query indexes
+5. Trigger attachments
 
-### 2. Verify RLS Policies
-Ensure that all CRUD policies are mapped correctly and only restrict access to `auth.uid()`:
-```sql
-select policyname, tablename, cmd from pg_policies where schemaname = 'public';
-```
-
-### 3. Verify Indexes
-Check that the custom query and diagnostics indexes on `user_devices` have been successfully built:
-```sql
-select indexname, tablename from pg_indexes where schemaname = 'public';
-```
+*Note: This script is for manual verification only and does not execute any data modifications.*
 
 ---
 

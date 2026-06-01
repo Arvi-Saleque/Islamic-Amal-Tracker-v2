@@ -13,6 +13,7 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Implemented migration `supabase/migrations/0003_user_devices.sql` tracking physical devices with strict RLS policies.
 - [x] Completed safe Supabase setup developer documentation in `supabase/README.md` containing local-first architectural warnings, environment configurations, and manual deployment guidelines.
 - [x] Created Phase 3 Verification & Acceptance Checklist with smoke test SQL utility queries in `docs/backend/phase_3_supabase_setup.md`.
+- [x] Added `supabase/phase_3_smoke_checks.sql` containing read-only diagnostic queries for easy validation.
 
 ## Architecture Rules
 - App remains offline-first and local-first (Drift is the only source of truth for the UI).
