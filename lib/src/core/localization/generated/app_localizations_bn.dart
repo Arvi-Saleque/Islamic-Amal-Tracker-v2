@@ -3774,7 +3774,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get silentNotification => 'নীরব নোটিফিকেশন';
 
   @override
-  String get gentleBeep => 'মৃদু আওয়াজ';
+  String get gentleBeep => 'মৃদু';
 
   @override
   String get strongAlarm => 'তীব্র অ্যালার্ম';
@@ -3812,7 +3812,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get silentDesc => 'শুধুমাত্র নোটিফিকেশন দেখাবে।';
 
   @override
-  String get beepDesc => 'ছোট শব্দ এবং ভাইব্রেশন।';
+  String get beepDesc => 'ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।';
 
   @override
   String get alarmDesc =>
@@ -4384,23 +4384,24 @@ class AppLocalizationsBn extends AppLocalizations {
       '৩০ সেকেন্ড পরে স্ট্রং অ্যালার্ম টেস্ট করুন';
 
   @override
-  String get reminderReliabilityTestGentleBeep => 'এখন মৃদু শব্দ পরীক্ষা করুন';
+  String get reminderReliabilityTestGentleBeep =>
+      'এখন মৃদু রিমাইন্ডার পরীক্ষা করুন';
 
   @override
   String get reminderReliabilityGentleBeepTestTitle =>
-      'জেন্টল রিমাইন্ডার সাউন্ড টেস্ট';
+      'মৃদু রিমাইন্ডার পরীক্ষা';
 
   @override
   String get reminderReliabilityGentleBeepTestBody =>
-      'এই নোটিফিকেশনটি নিশ্চিত করে যে এই ডিভাইসে জেন্টল রিমাইন্ডারের শব্দ বাজতে পারে।';
+      'এই নোটিফিকেশনটি নিশ্চিত করে যে মৃদু রিমাইন্ডারের জন্য ডিভাইসের নোটিফিকেশন শব্দ বাজতে পারে।';
 
   @override
   String get reminderReliabilityGentleBeepTestShown =>
-      'মৃদু শব্দ পরীক্ষার নোটিফিকেশন দেখানো হয়েছে।';
+      'মৃদু রিমাইন্ডার পরীক্ষার নোটিফিকেশন দেখানো হয়েছে।';
 
   @override
   String get reminderReliabilityGentleBeepTestFailed =>
-      'মৃদু শব্দ পরীক্ষার নোটিফিকেশন দেখানো যায়নি।';
+      'মৃদু রিমাইন্ডার পরীক্ষার নোটিফিকেশন দেখানো যায়নি।';
 
   @override
   String get reminderReliabilityCancelTestAlarm => 'টেস্ট অ্যালার্ম বাতিল করুন';
@@ -4630,7 +4631,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderDeliveryGentleTitle => 'মৃদু';
 
   @override
-  String get reminderDeliveryGentleDescription => 'মৃদু নোটিফিকেশন শব্দ।';
+  String get reminderDeliveryGentleDescription =>
+      'ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।';
 
   @override
   String get reminderDeliveryStrongTitle => 'তীব্র অ্যালার্ম';
@@ -4855,14 +4857,14 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderChannelGentleDescription =>
-      'দৈনন্দিন কাজের জন্য মৃদু শব্দের রিমাইন্ডার।';
+      'ডিভাইসের নোটিফিকেশন শব্দসহ দৈনন্দিন রিমাইন্ডার।';
 
   @override
   String get reminderChannelPrayerName => 'নামাজ অ্যালার্ট';
 
   @override
   String get reminderChannelPrayerDescription =>
-      'মৃদু শব্দসহ নামাজের সময়ের রিমাইন্ডার নোটিফিকেশন।';
+      'ডিভাইসের নোটিফিকেশন শব্দসহ নামাজের সময়ের রিমাইন্ডার নোটিফিকেশন।';
 
   @override
   String get reminderChannelStrongServiceName => 'স্ট্রং অ্যালার্ম সার্ভিস';
@@ -4883,12 +4885,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get reminderChannelAzkarDescription =>
-      'মৃদু শব্দসহ আজকার রিমাইন্ডার নোটিফিকেশন।';
+      'ডিভাইসের নোটিফিকেশন শব্দসহ আজকার রিমাইন্ডার নোটিফিকেশন।';
 
   @override
   String get reminderChannelJamaahName => 'জামাআত অ্যালার্ট';
 
   @override
   String get reminderChannelJamaahDescription =>
-      'মৃদু শব্দসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।';
+      'ডিভাইসের নোটিফিকেশন শব্দসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।';
 }

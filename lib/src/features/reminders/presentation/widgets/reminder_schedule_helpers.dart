@@ -10,6 +10,30 @@ import '../controllers/reminder_form_controller.dart';
 import '../models/reminder_form_state.dart';
 import '../models/reminder_mode.dart';
 
+String formatReminderDeliveryLabel(
+  AppLocalizations l10n,
+  DeliveryMode deliveryMode,
+) {
+  // Keep the persisted gentle_beep value for compatibility. Gentle reminders
+  // now use the device/default notification sound.
+  return switch (deliveryMode) {
+    DeliveryMode.silentNotification => l10n.reminderDeliverySilentTitle,
+    DeliveryMode.gentleBeep => l10n.reminderDeliveryGentleTitle,
+    DeliveryMode.strongAlarm => l10n.reminderDeliveryStrongTitle,
+  };
+}
+
+String formatReminderDeliveryLabelFromValue(
+  AppLocalizations l10n,
+  String value,
+) {
+  final deliveryMode = DeliveryMode.values.firstWhere(
+    (mode) => mode.value == value,
+    orElse: () => DeliveryMode.gentleBeep,
+  );
+  return formatReminderDeliveryLabel(l10n, deliveryMode);
+}
+
 String formatPresetScheduleSummary(
   BuildContext context, {
   required ReminderScheduleType scheduleType,

@@ -120,13 +120,22 @@ class _CoreReminderCard extends ConsumerWidget {
     String deliveryLabel;
     if (rule.deliveryMode == DeliveryMode.strongAlarm.value) {
       deliveryIcon = Icons.alarm_rounded;
-      deliveryLabel = l10n.alarmLabel;
+      deliveryLabel = formatReminderDeliveryLabel(
+        l10n,
+        DeliveryMode.strongAlarm,
+      );
     } else if (rule.deliveryMode == DeliveryMode.gentleBeep.value) {
       deliveryIcon = Icons.notifications_active_rounded;
-      deliveryLabel = l10n.beepLabel;
+      deliveryLabel = formatReminderDeliveryLabel(
+        l10n,
+        DeliveryMode.gentleBeep,
+      );
     } else {
       deliveryIcon = Icons.notifications_none_rounded;
-      deliveryLabel = l10n.silentLabel;
+      deliveryLabel = formatReminderDeliveryLabel(
+        l10n,
+        DeliveryMode.silentNotification,
+      );
     }
 
     final defaultIcon = targetType == ReminderTargetType.prayer

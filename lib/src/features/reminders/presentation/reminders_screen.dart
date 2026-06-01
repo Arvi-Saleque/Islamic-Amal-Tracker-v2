@@ -736,14 +736,14 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final nextOccurrenceAsync = ref.watch(ruleNextOccurrenceProvider(rule));
 
     // Alert style badge
-    final (badgeText, badgeColor) = switch (rule.deliveryMode) {
-      'silent_notification' => (
-        l10n.reminderDeliverySilentTitle,
-        tokens.textSecondary,
-      ),
-      'gentle_beep' => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
-      'strong_alarm' => (l10n.reminderDeliveryStrongTitle, tokens.dangerColor),
-      _ => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
+    final badgeText = formatReminderDeliveryLabelFromValue(
+      l10n,
+      rule.deliveryMode,
+    );
+    final badgeColor = switch (rule.deliveryMode) {
+      'silent_notification' => tokens.textSecondary,
+      'strong_alarm' => tokens.dangerColor,
+      _ => tokens.primaryAccent,
     };
 
     return Container(
@@ -984,14 +984,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   ) {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final (badgeText, badgeColor) = switch (mode) {
-      'silent_notification' => (
-        l10n.reminderDeliverySilentTitle,
-        tokens.textSecondary,
-      ),
-      'gentle_beep' => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
-      'strong_alarm' => (l10n.reminderDeliveryStrongTitle, tokens.dangerColor),
-      _ => (l10n.reminderDeliveryGentleTitle, tokens.primaryAccent),
+    final badgeText = formatReminderDeliveryLabelFromValue(l10n, mode);
+    final badgeColor = switch (mode) {
+      'silent_notification' => tokens.textSecondary,
+      'strong_alarm' => tokens.dangerColor,
+      _ => tokens.primaryAccent,
     };
 
     return Container(

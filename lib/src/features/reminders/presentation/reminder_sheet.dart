@@ -954,13 +954,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   ) {
     final l10n = AppLocalizations.of(context);
     final timingSummary = formatFormScheduleSummary(context, form);
-    final (styleName, styleColor) = switch (form.deliveryMode) {
-      DeliveryMode.silentNotification => (
-        l10n.silentLabel,
-        tokens.textSecondary,
-      ),
-      DeliveryMode.gentleBeep => (l10n.beepLabel, tokens.primaryAccent),
-      DeliveryMode.strongAlarm => (l10n.alarmLabel, tokens.dangerColor),
+    final styleName = formatReminderDeliveryLabel(l10n, form.deliveryMode);
+    final styleColor = switch (form.deliveryMode) {
+      DeliveryMode.silentNotification => tokens.textSecondary,
+      DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.strongAlarm => tokens.dangerColor,
     };
 
     String previewTiming = timingSummary;

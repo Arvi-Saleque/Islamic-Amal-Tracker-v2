@@ -150,6 +150,16 @@ void main() {
       'triggered 10m ago',
     );
   });
+
+  test('formats persisted gentle delivery mode as Gentle', () {
+    final l10n = AppLocalizationsEn();
+
+    expect(
+      formatReminderDeliveryLabel(l10n, DeliveryMode.gentleBeep),
+      'Gentle',
+    );
+    expect(formatReminderDeliveryLabelFromValue(l10n, 'gentle_beep'), 'Gentle');
+  });
 }
 
 TodayReminderOccurrencesResult _resolve({

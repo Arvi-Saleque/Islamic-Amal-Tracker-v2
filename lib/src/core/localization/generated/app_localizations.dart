@@ -6807,7 +6807,7 @@ abstract class AppLocalizations {
   /// No description provided for @gentleBeep.
   ///
   /// In en, this message translates to:
-  /// **'Gentle sound'**
+  /// **'Gentle'**
   String get gentleBeep;
 
   /// No description provided for @strongAlarm.
@@ -6879,7 +6879,7 @@ abstract class AppLocalizations {
   /// No description provided for @beepDesc.
   ///
   /// In en, this message translates to:
-  /// **'Short sound and vibration.'**
+  /// **'Default notification sound.'**
   String get beepDesc;
 
   /// No description provided for @alarmDesc.
@@ -7845,31 +7845,31 @@ abstract class AppLocalizations {
   /// No description provided for @reminderReliabilityTestGentleBeep.
   ///
   /// In en, this message translates to:
-  /// **'Test gentle sound now'**
+  /// **'Test gentle reminder now'**
   String get reminderReliabilityTestGentleBeep;
 
   /// No description provided for @reminderReliabilityGentleBeepTestTitle.
   ///
   /// In en, this message translates to:
-  /// **'Gentle reminder sound test'**
+  /// **'Gentle reminder test'**
   String get reminderReliabilityGentleBeepTestTitle;
 
   /// No description provided for @reminderReliabilityGentleBeepTestBody.
   ///
   /// In en, this message translates to:
-  /// **'This notification confirms that gentle reminder sounds can play on this device.'**
+  /// **'This notification confirms that the device notification sound can play for gentle reminders.'**
   String get reminderReliabilityGentleBeepTestBody;
 
   /// No description provided for @reminderReliabilityGentleBeepTestShown.
   ///
   /// In en, this message translates to:
-  /// **'Gentle sound test notification shown.'**
+  /// **'Gentle reminder test notification shown.'**
   String get reminderReliabilityGentleBeepTestShown;
 
   /// No description provided for @reminderReliabilityGentleBeepTestFailed.
   ///
   /// In en, this message translates to:
-  /// **'Unable to show the gentle sound test notification.'**
+  /// **'Unable to show the gentle reminder test notification.'**
   String get reminderReliabilityGentleBeepTestFailed;
 
   /// No description provided for @reminderReliabilityCancelTestAlarm.
@@ -8265,7 +8265,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderDeliveryGentleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Soft notification sound.'**
+  /// **'Default notification sound.'**
   String get reminderDeliveryGentleDescription;
 
   /// No description provided for @reminderDeliveryStrongTitle.
@@ -8637,7 +8637,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelGentleDescription.
   ///
   /// In en, this message translates to:
-  /// **'Gentle sound reminders for daily tasks.'**
+  /// **'Daily reminders with the device notification sound.'**
   String get reminderChannelGentleDescription;
 
   /// No description provided for @reminderChannelPrayerName.
@@ -8649,7 +8649,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelPrayerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Prayer-time reminder notifications with a gentle sound.'**
+  /// **'Prayer-time reminder notifications with the device notification sound.'**
   String get reminderChannelPrayerDescription;
 
   /// No description provided for @reminderChannelStrongServiceName.
@@ -8685,7 +8685,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelAzkarDescription.
   ///
   /// In en, this message translates to:
-  /// **'Azkar reminder notifications with a gentle sound.'**
+  /// **'Azkar reminder notifications with the device notification sound.'**
   String get reminderChannelAzkarDescription;
 
   /// No description provided for @reminderChannelJamaahName.
@@ -8697,7 +8697,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelJamaahDescription.
   ///
   /// In en, this message translates to:
-  /// **'Jamaah reminder notifications with a gentle sound.'**
+  /// **'Jamaah reminder notifications with the device notification sound.'**
   String get reminderChannelJamaahDescription;
 }
 

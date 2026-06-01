@@ -3813,7 +3813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentNotification => 'Silent notification';
 
   @override
-  String get gentleBeep => 'Gentle sound';
+  String get gentleBeep => 'Gentle';
 
   @override
   String get strongAlarm => 'Strong alarm';
@@ -3851,7 +3851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentDesc => 'Shows notification only.';
 
   @override
-  String get beepDesc => 'Short sound and vibration.';
+  String get beepDesc => 'Default notification sound.';
 
   @override
   String get alarmDesc =>
@@ -4413,23 +4413,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';
 
   @override
-  String get reminderReliabilityTestGentleBeep => 'Test gentle sound now';
+  String get reminderReliabilityTestGentleBeep => 'Test gentle reminder now';
 
   @override
-  String get reminderReliabilityGentleBeepTestTitle =>
-      'Gentle reminder sound test';
+  String get reminderReliabilityGentleBeepTestTitle => 'Gentle reminder test';
 
   @override
   String get reminderReliabilityGentleBeepTestBody =>
-      'This notification confirms that gentle reminder sounds can play on this device.';
+      'This notification confirms that the device notification sound can play for gentle reminders.';
 
   @override
   String get reminderReliabilityGentleBeepTestShown =>
-      'Gentle sound test notification shown.';
+      'Gentle reminder test notification shown.';
 
   @override
   String get reminderReliabilityGentleBeepTestFailed =>
-      'Unable to show the gentle sound test notification.';
+      'Unable to show the gentle reminder test notification.';
 
   @override
   String get reminderReliabilityCancelTestAlarm => 'Cancel test alarm';
@@ -4657,7 +4656,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderDeliveryGentleTitle => 'Gentle';
 
   @override
-  String get reminderDeliveryGentleDescription => 'Soft notification sound.';
+  String get reminderDeliveryGentleDescription => 'Default notification sound.';
 
   @override
   String get reminderDeliveryStrongTitle => 'Strong Alarm';
@@ -4883,14 +4882,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelGentleDescription =>
-      'Gentle sound reminders for daily tasks.';
+      'Daily reminders with the device notification sound.';
 
   @override
   String get reminderChannelPrayerName => 'Prayer Alerts';
 
   @override
   String get reminderChannelPrayerDescription =>
-      'Prayer-time reminder notifications with a gentle sound.';
+      'Prayer-time reminder notifications with the device notification sound.';
 
   @override
   String get reminderChannelStrongServiceName => 'Strong Alarm Service';
@@ -4911,12 +4910,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelAzkarDescription =>
-      'Azkar reminder notifications with a gentle sound.';
+      'Azkar reminder notifications with the device notification sound.';
 
   @override
   String get reminderChannelJamaahName => 'Jamaah Alerts';
 
   @override
   String get reminderChannelJamaahDescription =>
-      'Jamaah reminder notifications with a gentle sound.';
+      'Jamaah reminder notifications with the device notification sound.';
 }
