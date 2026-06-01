@@ -29,7 +29,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo),
         localDataAdoptionServiceProvider.overrideWithValue(adoptionService),
-        deviceRegistrationServiceProvider.overrideWithValue(registrationService),
+        deviceRegistrationServiceProvider.overrideWithValue(
+          registrationService,
+        ),
         syncMetadataRepositoryProvider.overrideWithValue(metadataRepo),
       ],
     );
@@ -55,10 +57,7 @@ void main() {
     // Allow asynchronous _init() (including ensureDeviceId) to complete
     await Future<void>.delayed(Duration.zero);
 
-    await notifier.signIn(
-          email: 'arvi@example.com',
-          password: 'password123',
-        );
+    await notifier.signIn(email: 'arvi@example.com', password: 'password123');
 
     // Wait for the stream event and subsequent local data adoption to complete
     await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -81,9 +80,9 @@ void main() {
     adoptionService.shouldReturnMismatch = true;
 
     await notifier.signIn(
-          email: 'mismatch@example.com',
-          password: 'password123',
-        );
+      email: 'mismatch@example.com',
+      password: 'password123',
+    );
 
     // Wait for the stream event and mismatch handling to complete
     await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -101,29 +100,177 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     await notifier.signIn(
-          email: 'error@example.com',
-          password: 'wrongpassword',
-        );
+      email: 'error@example.com',
+      password: 'wrongpassword',
+    );
 
     expect(container.read(authNotifierProvider), isA<AuthFailure>());
     final authState = container.read(authNotifierProvider) as AuthFailure;
     expect(authState.message, contains('Invalid credentials'));
   });
 
-  test('signOut clears current user but preserves device registration', () async {
+  test(
+    'signOut clears current user but preserves device registration',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await Future<void>.delayed(Duration.zero);
+      authRepo.emit(const AuthUser(id: 'mock_uid', email: 'arvi@example.com'));
+      await Future<void>.delayed(Duration.zero);
+
+      await container.read(authNotifierProvider.notifier).signOut();
+
+      expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
+      expect(authRepo.signOutCalled, isTrue);
+      expect(metadataRepo.currentUserIdSetToNull, isTrue);
+    },
+  );
+
+  test(
+    'refreshSession transitions to AuthAuthenticated and triggers adoption when valid session exists',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      authRepo.refreshUser = const AuthUser(
+        id: 'refreshed_uid',
+        email: 'refreshed@example.com',
+      );
+
+      await notifier.refreshSession();
+
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+      final authState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(authState.user.email, equals('refreshed@example.com'));
+      expect(adoptionService.adoptCalledWith, equals('refreshed_uid'));
+    },
+  );
+
+  test(
+    'refreshSession transitions to AuthUnauthenticated and clears current user when session is null/invalid',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      authRepo.refreshUser = null;
+
+      await notifier.refreshSession();
+
+      expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
+      expect(metadataRepo.currentUserIdSetToNull, isTrue);
+    },
+  );
+
+  test('signIn same account -> alreadyAttached -> authenticated', () async {
     final container = createContainer();
     addTearDown(container.dispose);
 
+    final notifier = container.read(authNotifierProvider.notifier);
     await Future<void>.delayed(Duration.zero);
-    authRepo.emit(const AuthUser(id: 'mock_uid', email: 'arvi@example.com'));
-    await Future<void>.delayed(Duration.zero);
+    adoptionService.shouldReturnAlreadyAttached = true;
 
-    await container.read(authNotifierProvider.notifier).signOut();
+    await notifier.signIn(email: 'arvi@example.com', password: 'password123');
 
-    expect(container.read(authNotifierProvider), isA<AuthUnauthenticated>());
-    expect(authRepo.signOutCalled, isTrue);
-    expect(metadataRepo.currentUserIdSetToNull, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+    final authState = container.read(authNotifierProvider) as AuthAuthenticated;
+    expect(authState.user.email, equals('arvi@example.com'));
+    expect(adoptionService.adoptCalledWith, equals('mock_uid'));
   });
+
+  test(
+    'startup existing session validates account attachment (success)',
+    () async {
+      // Seed existing session user
+      authRepo.mockUser = const AuthUser(
+        id: 'startup_uid',
+        email: 'startup@example.com',
+      );
+
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final sub = container.listen(authNotifierProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      // Initial state is AuthInitial, ensureDeviceId is called
+      expect(container.read(authNotifierProvider), isA<AuthInitial>());
+
+      // Allow asynchronous _init() to complete
+      await Future<void>.delayed(Duration.zero);
+
+      // Should run adoption and transition to AuthAuthenticated
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+      final authState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(authState.user.id, equals('startup_uid'));
+      expect(adoptionService.adoptCalledWith, equals('startup_uid'));
+      expect(registrationService.registerCalledWith, equals('startup_uid'));
+    },
+  );
+
+  test(
+    'startup existing session validates account attachment (mismatch blocks)',
+    () async {
+      authRepo.mockUser = const AuthUser(
+        id: 'startup_uid',
+        email: 'startup@example.com',
+      );
+      adoptionService.shouldReturnMismatch = true;
+
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final sub = container.listen(authNotifierProvider, (_, _) {});
+      addTearDown(sub.close);
+
+      expect(container.read(authNotifierProvider), isA<AuthInitial>());
+
+      await Future<void>.delayed(Duration.zero);
+
+      // Should block, sign out from Supabase, and transition to AuthAccountMismatch
+      expect(container.read(authNotifierProvider), isA<AuthAccountMismatch>());
+      expect(authRepo.signOutCalled, isTrue);
+      expect(metadataRepo.currentUserIdSetToNull, isTrue);
+      expect(
+        registrationService.registerCalledWith,
+        isNull,
+      ); // device is NOT registered!
+    },
+  );
+
+  test(
+    'device registration failure does not change authenticated state',
+    () async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+      registrationService.shouldThrow = true;
+
+      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      // Should remain successfully AuthAuthenticated even if registration threw
+      expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+      final authState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(authState.user.email, equals('arvi@example.com'));
+      expect(adoptionService.adoptCalledWith, equals('mock_uid'));
+      expect(registrationService.registerCalledWith, equals('mock_uid'));
+    },
+  );
 }
 
 class MockAuthRepository implements AuthRepository {
@@ -161,8 +308,11 @@ class MockAuthRepository implements AuthRepository {
     required String password,
     String? displayName,
   }) async {
-    final user =
-        AuthUser(id: 'mock_uid', email: email, displayName: displayName);
+    final user = AuthUser(
+      id: 'mock_uid',
+      email: email,
+      displayName: displayName,
+    );
     emit(user);
     return user;
   }
@@ -173,13 +323,18 @@ class MockAuthRepository implements AuthRepository {
     emit(null);
   }
 
+  AuthUser? refreshUser;
+
   @override
-  Future<void> refreshSession() async {}
+  Future<AuthUser?> refreshSession() async {
+    return refreshUser;
+  }
 }
 
 class MockLocalDataAdoptionService implements LocalDataAdoptionService {
   String? adoptCalledWith;
   bool shouldReturnMismatch = false;
+  bool shouldReturnAlreadyAttached = false;
 
   @override
   Future<AdoptionResult> adoptLocalData(String currentUserId) async {
@@ -187,16 +342,23 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
     if (shouldReturnMismatch) {
       return AdoptionResult.accountMismatch;
     }
-    return AdoptionResult.success;
+    if (shouldReturnAlreadyAttached) {
+      return AdoptionResult.alreadyAttached;
+    }
+    return AdoptionResult.adopted;
   }
 }
 
 class MockDeviceRegistrationService implements DeviceRegistrationService {
   String? registerCalledWith;
+  bool shouldThrow = false;
 
   @override
   Future<void> registerDevice(String userId) async {
     registerCalledWith = userId;
+    if (shouldThrow) {
+      throw Exception('Simulated network error');
+    }
   }
 }
 

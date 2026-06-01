@@ -18,10 +18,10 @@ class LockScreenReminderWakeActivity : Activity() {
         Log.d(TAG, "onCreate")
         setupScreenFlags()
         
-        // Immediately finish after a very short delay to allow screen wake to take effect
+        // Stay just long enough for OEM lock screens to honor turnScreenOn.
         Handler(Looper.getMainLooper()).postDelayed({
             finish()
-        }, 200)
+        }, 1200)
     }
 
     private fun setupScreenFlags() {

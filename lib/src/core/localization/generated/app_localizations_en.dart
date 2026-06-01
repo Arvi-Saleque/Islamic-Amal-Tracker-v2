@@ -4899,4 +4899,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderChannelJamaahDescription =>
       'Jamaah reminder notifications with the device notification sound.';
+
+  @override
+  String get cloudBackupAndSync => 'Cloud Backup & Sync';
+
+  @override
+  String get signIn => 'Sign In';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get signOut => 'Sign Out';
+
+  @override
+  String get email => 'Email Address';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get displayName => 'Display Name';
+
+  @override
+  String get accountMismatch => 'Account Mismatch';
+
+  @override
+  String get continueLocalOnly => 'Continue local-only';
+
+  @override
+  String get deviceAlreadyLinked =>
+      'This device is already linked to a different cloud account.';
 }

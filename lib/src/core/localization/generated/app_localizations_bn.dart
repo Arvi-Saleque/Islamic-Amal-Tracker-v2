@@ -4872,4 +4872,35 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderChannelJamaahDescription =>
       'ডিভাইসের নোটিফিকেশন শব্দসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।';
+
+  @override
+  String get cloudBackupAndSync => 'ক্লাউড ব্যাকআপ এবং সিঙ্ক';
+
+  @override
+  String get signIn => 'সাইন ইন';
+
+  @override
+  String get signUp => 'সাইন আপ';
+
+  @override
+  String get signOut => 'সাইন আউট';
+
+  @override
+  String get email => 'ইমেল ঠিকানা';
+
+  @override
+  String get password => 'পাসওয়ার্ড';
+
+  @override
+  String get displayName => 'প্রদর্শন নাম';
+
+  @override
+  String get accountMismatch => 'অ্যাকাউন্ট অমিল';
+
+  @override
+  String get continueLocalOnly => 'শুধু লোকাল ব্যবহার করুন';
+
+  @override
+  String get deviceAlreadyLinked =>
+      'এই ডিভাইসটি ইতিমধ্যে অন্য একটি ক্লাউড অ্যাকাউন্টের সাথে যুক্ত।';
 }

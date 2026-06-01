@@ -20,9 +20,13 @@ flutter run \
 A default launch configuration has been created at `.vscode/launch.json`. 
 
 1. Open `.vscode/launch.json` locally.
-2. Replace `YOUR_SUPABASE_PROJECT_URL_HERE` and `YOUR_SUPABASE_PUBLISHABLE_ANON_KEY_HERE` with your Supabase credentials.
+2. Replace `YOUR_SUPABASE_PROJECT_URL_HERE` and `YOUR_SUPABASE_PUBLISHABLE_KEY_HERE` with your Supabase credentials.
 3. Go to the VS Code **Run & Debug** panel (Ctrl+Shift+D).
 4. Select `Islamic Amal Tracker v2 (Supabase Dev Mode)` and press **F5** (or click the Green Play button).
+
+> [!CAUTION]
+> **CRITICAL SECURITY RULE:** Never include or reference the `service_role` or database secret key (often prefixed with `sb_secret_` or `service_role`) inside the Flutter client project.
+> The `service_role` key bypasses Row-Level Security (RLS) entirely, giving administrative read/write access to all user profiles, tables, and settings. Only the public anonymous key (`SUPABASE_ANON_KEY`) should be used in Flutter.
 
 *Do not commit your real Supabase URLs/keys to version control.*
 

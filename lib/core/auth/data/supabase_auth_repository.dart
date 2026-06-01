@@ -91,13 +91,17 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> refreshSession() async {
+  Future<AuthUser?> refreshSession() async {
     final client = _client;
-    if (client == null) return;
+    if (client == null) return null;
     try {
-      await client.auth.refreshSession();
+      final response = await client.auth.refreshSession();
+      final user = response.user;
+      return user != null ? _mapUser(user) : null;
     } catch (_) {
-      // Best effort refresh session
+      // Best effort: fallback to existing session user if offline/handshake fails
+      final user = client.auth.currentUser;
+      return user != null ? _mapUser(user) : null;
     }
   }
 

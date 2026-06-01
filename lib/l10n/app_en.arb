@@ -2481,5 +2481,15 @@
   "reminderChannelAzkarName": "Azkar Reminders",
   "reminderChannelAzkarDescription": "Azkar reminder notifications with the device notification sound.",
   "reminderChannelJamaahName": "Jamaah Alerts",
-  "reminderChannelJamaahDescription": "Jamaah reminder notifications with the device notification sound."
+  "reminderChannelJamaahDescription": "Jamaah reminder notifications with the device notification sound.",
+  "cloudBackupAndSync": "Cloud Backup & Sync",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "signOut": "Sign Out",
+  "email": "Email Address",
+  "password": "Password",
+  "displayName": "Display Name",
+  "accountMismatch": "Account Mismatch",
+  "continueLocalOnly": "Continue local-only",
+  "deviceAlreadyLinked": "This device is already linked to a different cloud account."
 }

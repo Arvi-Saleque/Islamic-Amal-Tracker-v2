@@ -2,6 +2,7 @@ package com.amaltracker.app
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.KeyguardManager
 
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -15,6 +16,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
+import android.view.WindowManager
 
 import androidx.core.app.NotificationManagerCompat
 import com.amaltracker.app.widgets.PrayerWidgetRefreshScheduler
@@ -124,6 +126,7 @@ class MainActivity : FlutterActivity() {
                     val payload = NativeAlarmScheduler.getAlarmPayload(this, ruleId)
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
+                    clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
                     if (ruleId.isNotEmpty()) {
                         NativeAlarmScheduler.removeAlarmMetadata(this, ruleId)
@@ -146,6 +149,7 @@ class MainActivity : FlutterActivity() {
                     
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
+                    clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
                     
                     if (ruleId.isNotEmpty()) {
@@ -250,6 +254,7 @@ class MainActivity : FlutterActivity() {
                 "cancelReliabilityTestAlarm" -> {
                     val serviceIntent = Intent(this, AlarmForegroundService::class.java)
                     stopService(serviceIntent)
+                    clearStrongAlarmWindowFlags()
                     channel?.invokeMethod("alarmStopped", null)
                     result.success(NativeAlarmScheduler.cancelStrongAlarm(this, RELIABILITY_TEST_ALARM_ID))
                 }
@@ -456,6 +461,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        if (isStrongAlarmIntent(intent)) {
+            applyStrongAlarmWindowFlags()
+        }
         super.onCreate(savedInstanceState)
         handleIntent(intent)
     }
@@ -463,6 +471,9 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (isStrongAlarmIntent(intent)) {
+            applyStrongAlarmWindowFlags()
+        }
         handleIntent(intent)
     }
 
@@ -693,14 +704,54 @@ class MainActivity : FlutterActivity() {
     private fun handleIntent(intent: Intent?) {
         if (intent == null) return
         val ruleId = intent.getStringExtra("ruleId") ?: ""
-        val isStrongAlarm =
-            intent.getBooleanExtra("isStrongAlarm", false) ||
-                intent.getStringExtra("deliveryMode") == "strong_alarm"
-        if (ruleId.isNotEmpty() && isStrongAlarm) {
+        if (ruleId.isNotEmpty() && isStrongAlarmIntent(intent)) {
+            applyStrongAlarmWindowFlags()
             val triggerAtMillis = intent.getLongExtra("triggerAtMillis", 0L)
             AlarmForegroundService.activeRuleId = ruleId
             AlarmForegroundService.isRinging = true
             notifyAlarmTriggered(ruleId, triggerAtMillis)
+        }
+    }
+
+    private fun isStrongAlarmIntent(intent: Intent?): Boolean {
+        if (intent == null) return false
+        return intent.getBooleanExtra("isStrongAlarm", false) ||
+            intent.getStringExtra("deliveryMode") == "strong_alarm"
+    }
+
+    private fun applyStrongAlarmWindowFlags() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+            try {
+                val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+                keyguardManager?.requestDismissKeyguard(this, null)
+            } catch (e: Exception) {
+                Log.w("MainActivity", "Unable to request keyguard dismissal for strong alarm", e)
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+    }
+
+    private fun clearStrongAlarmWindowFlags() {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        } else {
+            @Suppress("DEPRECATION")
+            window.clearFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
         }
     }
 

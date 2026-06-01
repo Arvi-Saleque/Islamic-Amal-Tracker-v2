@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
 
@@ -28,7 +29,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      ref.read(authNotifierProvider.notifier).signIn(
+      ref
+          .read(authNotifierProvider.notifier)
+          .signIn(
             email: _emailController.text.trim(),
             password: _passwordController.text,
           );
@@ -37,6 +40,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -89,7 +93,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(
-                  'Welcome Back',
+                  l10n.signIn,
                   style: textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
@@ -99,7 +103,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Sign in to sync your amal data with the cloud safely.',
+                  l10n.cloudBackupAndSync,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
@@ -111,7 +115,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     children: [
                       PremiumTextField(
                         controller: _emailController,
-                        labelText: 'Email Address',
+                        labelText: l10n.email,
                         hintText: 'name@example.com',
                         keyboardType: TextInputType.emailAddress,
                         prefixIcon: Icons.email_rounded,
@@ -130,7 +134,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
                         controller: _passwordController,
-                        labelText: 'Password',
+                        labelText: l10n.password,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_rounded,
                         textInputAction: TextInputAction.done,
@@ -163,8 +167,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.error_outline_rounded,
-                            color: colorScheme.error),
+                        Icon(
+                          Icons.error_outline_rounded,
+                          color: colorScheme.error,
+                        ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
@@ -180,12 +186,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
-                  const Center(
-                    child: CircularProgressIndicator(),
-                  )
+                  const Center(child: CircularProgressIndicator())
                 else
                   PremiumPillButton(
-                    label: 'Sign In',
+                    label: l10n.signIn,
                     onPressed: _submit,
                     accentColor: tokens.primaryAccent,
                   ),
@@ -208,7 +212,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               context.pushReplacement('/auth/signup');
                             },
                       child: Text(
-                        'Sign Up',
+                        l10n.signUp,
                         style: TextStyle(
                           color: tokens.primaryAccent,
                           fontWeight: FontWeight.bold,
@@ -216,6 +220,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: Text(
+                    l10n.continueLocalOnly,
+                    style: TextStyle(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -250,7 +265,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
-      ref.read(authNotifierProvider.notifier).signUp(
+      ref
+          .read(authNotifierProvider.notifier)
+          .signUp(
             email: _emailController.text.trim(),
             password: _passwordController.text,
             displayName: _nameController.text.trim().isEmpty
@@ -262,6 +279,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -313,7 +331,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Text(
-                  'Create Account',
+                  l10n.signUp,
                   style: textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w900,
@@ -323,7 +341,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Start backing up your tracker and dhikr logs automatically.',
+                  l10n.cloudBackupAndSync,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
@@ -335,7 +353,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     children: [
                       PremiumTextField(
                         controller: _nameController,
-                        labelText: 'Display Name (Optional)',
+                        labelText: l10n.displayName,
                         hintText: 'Arvi Salek',
                         prefixIcon: Icons.person_rounded,
                         textInputAction: TextInputAction.next,
@@ -344,7 +362,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
                         controller: _emailController,
-                        labelText: 'Email Address',
+                        labelText: l10n.email,
                         hintText: 'name@example.com',
                         keyboardType: TextInputType.emailAddress,
                         prefixIcon: Icons.email_rounded,
@@ -363,7 +381,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
                         controller: _passwordController,
-                        labelText: 'Password',
+                        labelText: l10n.password,
                         hintText: '••••••••',
                         prefixIcon: Icons.lock_rounded,
                         textInputAction: TextInputAction.done,
@@ -396,8 +414,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.error_outline_rounded,
-                            color: colorScheme.error),
+                        Icon(
+                          Icons.error_outline_rounded,
+                          color: colorScheme.error,
+                        ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
@@ -413,12 +433,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 if (isLoading)
-                  const Center(
-                    child: CircularProgressIndicator(),
-                  )
+                  const Center(child: CircularProgressIndicator())
                 else
                   PremiumPillButton(
-                    label: 'Sign Up',
+                    label: l10n.signUp,
                     onPressed: _submit,
                     accentColor: tokens.primaryAccent,
                   ),
@@ -441,7 +459,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                               context.pushReplacement('/auth/signin');
                             },
                       child: Text(
-                        'Sign In',
+                        l10n.signIn,
                         style: TextStyle(
                           color: tokens.primaryAccent,
                           fontWeight: FontWeight.bold,
@@ -449,6 +467,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(
+                  onPressed: () => context.pop(),
+                  child: Text(
+                    l10n.continueLocalOnly,
+                    style: TextStyle(
+                      color: tokens.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -466,6 +495,7 @@ class AccountMismatchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
@@ -495,7 +525,7 @@ class AccountMismatchScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Account Mismatch',
+                l10n.accountMismatch,
                 style: textTheme.headlineMedium?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w900,
@@ -505,8 +535,7 @@ class AccountMismatchScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'This device is already linked to a different cloud account. '
-                'To prevent overwriting your local data, linking to this new account is blocked.',
+                l10n.deviceAlreadyLinked,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                   height: 1.4,
@@ -515,7 +544,7 @@ class AccountMismatchScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xxl),
               PremiumPillButton(
-                label: 'Go Back to Settings',
+                label: l10n.settings,
                 onPressed: () {
                   context.go('/settings');
                 },

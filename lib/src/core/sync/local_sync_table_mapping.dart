@@ -151,8 +151,9 @@ final class LocalSyncTableMappings {
 
   static String logicalWireNameForTrackerSection(String section) {
     if (section == TrackerSection.dhikr.value) return dhikrItems.wireTableName;
-    if (section == TrackerSection.reading.value)
+    if (section == TrackerSection.reading.value) {
       return readingItems.wireTableName;
+    }
     return trackerItems.wireTableName;
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 
 import 'settings_action_tile.dart';
@@ -14,12 +15,13 @@ class CloudSyncAuthCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authNotifierProvider);
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
     return SettingsSectionCard(
-      title: 'Cloud Backup & Sync',
+      title: l10n.cloudBackupAndSync,
       description:
           'Keep your daily prayers, habits, reflection journals, '
           'and dhikr logs safely backed up and synced.',
@@ -37,7 +39,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
                   ref.read(authNotifierProvider.notifier).signOut();
                 },
                 child: Text(
-                  'Sign Out',
+                  l10n.signOut,
                   style: TextStyle(
                     color: colorScheme.error,
                     fontWeight: FontWeight.bold,
@@ -48,7 +50,7 @@ class CloudSyncAuthCard extends ConsumerWidget {
           ] else if (authState is AuthAccountMismatch) ...[
             SettingsActionTile(
               icon: Icons.cloud_off_rounded,
-              title: 'Account Mismatch',
+              title: l10n.accountMismatch,
               subtitle: 'Cloud binding blocked to protect local data.',
               accent: colorScheme.error,
               onTap: () => context.push('/auth/mismatch'),

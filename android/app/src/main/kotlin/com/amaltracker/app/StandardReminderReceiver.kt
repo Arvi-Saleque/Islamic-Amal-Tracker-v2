@@ -138,6 +138,7 @@ class StandardReminderReceiver : BroadcastReceiver() {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setVibrate(longArrayOf(0L, 250L, 120L, 250L))
                 .setWhen(scheduledTriggerMillis)
                 .setShowWhen(true)
             if (body.isNotEmpty()) {
@@ -214,6 +215,7 @@ class StandardReminderReceiver : BroadcastReceiver() {
         ).apply {
             description = context.getString(channelDescriptionResource(channelId))
             enableVibration(true)
+            vibrationPattern = longArrayOf(0L, 250L, 120L, 250L)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             if (isSilent) {
                 setSound(null, null)

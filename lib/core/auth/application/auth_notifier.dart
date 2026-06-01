@@ -22,6 +22,7 @@ class AuthNotifier extends Notifier<AuthState> {
   late final DeviceRegistrationService _registrationService;
   late final SyncMetadataRepository _metadataRepository;
   StreamSubscription<AuthUser?>? _subscription;
+  String? _lastAdoptedUserId;
 
   @override
   AuthState build() {
@@ -46,7 +47,8 @@ class AuthNotifier extends Notifier<AuthState> {
     // Check if there is an active session
     final user = _repository.currentUser;
     if (user != null) {
-      state = AuthAuthenticated(user);
+      // Validate account attachment on app startup (Requirement 4)
+      await _handleLoginSuccess(user);
     } else {
       state = const AuthUnauthenticated();
     }
@@ -54,6 +56,7 @@ class AuthNotifier extends Notifier<AuthState> {
     // Stream state updates
     _subscription = _repository.authStateChanges().listen((user) async {
       if (user == null) {
+        _lastAdoptedUserId = null;
         // Only clear current user if we are not already unauthenticated or mismatched
         if (state is AuthAuthenticated) {
           await _metadataRepository.setCurrentUserId(null);
@@ -66,20 +69,33 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> _handleLoginSuccess(AuthUser user) async {
+    // Skip duplicate adoption/registration calls (Requirement 1)
+    if (_lastAdoptedUserId == user.id) {
+      state = AuthAuthenticated(user);
+      return;
+    }
+
     state = const AuthLoading();
     final adoptionResult = await _adoptionService.adoptLocalData(user.id);
 
     if (adoptionResult == AdoptionResult.accountMismatch) {
-      // Block adoption, sign out from Supabase, and transition to accountMismatch state
+      // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
+      _lastAdoptedUserId = null;
       await _repository.signOut();
       await _metadataRepository.setCurrentUserId(null);
       state = const AuthAccountMismatch(
         'This device is already linked to a different cloud account.',
       );
     } else {
+      _lastAdoptedUserId = user.id;
       state = AuthAuthenticated(user);
       // Background best-effort device registration (fails gracefully on offline/network errors)
-      unawaited(_registrationService.registerDevice(user.id));
+      unawaited(
+        _registrationService.registerDevice(user.id).catchError((Object e) {
+          // Absorbed background failure (Requirement 6: does not change authenticated state)
+          return;
+        }),
+      );
     }
   }
 
@@ -91,11 +107,12 @@ class AuthNotifier extends Notifier<AuthState> {
   }) async {
     state = const AuthLoading();
     try {
-      await _repository.signUp(
+      final user = await _repository.signUp(
         email: email,
         password: password,
         displayName: displayName,
       );
+      await _handleLoginSuccess(user);
     } catch (e) {
       state = AuthFailure(e.toString());
     }
@@ -105,10 +122,8 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> signIn({required String email, required String password}) async {
     state = const AuthLoading();
     try {
-      await _repository.signIn(
-        email: email,
-        password: password,
-      );
+      final user = await _repository.signIn(email: email, password: password);
+      await _handleLoginSuccess(user);
     } catch (e) {
       state = AuthFailure(e.toString());
     }
@@ -118,6 +133,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> signOut() async {
     state = const AuthLoading();
     try {
+      _lastAdoptedUserId = null;
       await _repository.signOut();
       await _metadataRepository.setCurrentUserId(null);
       state = const AuthUnauthenticated();
@@ -128,6 +144,18 @@ class AuthNotifier extends Notifier<AuthState> {
 
   /// Manually refresh the user authentication session.
   Future<void> refreshSession() async {
-    await _repository.refreshSession();
+    state = const AuthLoading();
+    try {
+      final user = await _repository.refreshSession();
+      if (user != null) {
+        await _handleLoginSuccess(user);
+      } else {
+        _lastAdoptedUserId = null;
+        await _metadataRepository.setCurrentUserId(null);
+        state = const AuthUnauthenticated();
+      }
+    } catch (e) {
+      state = AuthFailure(e.toString());
+    }
   }
 }

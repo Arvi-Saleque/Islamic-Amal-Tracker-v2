@@ -2400,5 +2400,15 @@
   "reminderChannelAzkarName": "আজকার রিমাইন্ডার",
   "reminderChannelAzkarDescription": "ডিভাইসের নোটিফিকেশন শব্দসহ আজকার রিমাইন্ডার নোটিফিকেশন।",
   "reminderChannelJamaahName": "জামাআত অ্যালার্ট",
-  "reminderChannelJamaahDescription": "ডিভাইসের নোটিফিকেশন শব্দসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।"
+  "reminderChannelJamaahDescription": "ডিভাইসের নোটিফিকেশন শব্দসহ জামাআতের রিমাইন্ডার নোটিফিকেশন।",
+  "cloudBackupAndSync": "ক্লাউড ব্যাকআপ এবং সিঙ্ক",
+  "signIn": "সাইন ইন",
+  "signUp": "সাইন আপ",
+  "signOut": "সাইন আউট",
+  "email": "ইমেল ঠিকানা",
+  "password": "পাসওয়ার্ড",
+  "displayName": "প্রদর্শন নাম",
+  "accountMismatch": "অ্যাকাউন্ট অমিল",
+  "continueLocalOnly": "শুধু লোকাল ব্যবহার করুন",
+  "deviceAlreadyLinked": "এই ডিভাইসটি ইতিমধ্যে অন্য একটি ক্লাউড অ্যাকাউন্টের সাথে যুক্ত।"
 }

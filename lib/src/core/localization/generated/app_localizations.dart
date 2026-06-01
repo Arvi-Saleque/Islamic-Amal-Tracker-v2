@@ -8663,6 +8663,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jamaah reminder notifications with the device notification sound.'**
   String get reminderChannelJamaahDescription;
+
+  /// No description provided for @cloudBackupAndSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Backup & Sync'**
+  String get cloudBackupAndSync;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Up'**
+  String get signUp;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get signOut;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email Address'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Name'**
+  String get displayName;
+
+  /// No description provided for @accountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Mismatch'**
+  String get accountMismatch;
+
+  /// No description provided for @continueLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue local-only'**
+  String get continueLocalOnly;
+
+  /// No description provided for @deviceAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is already linked to a different cloud account.'**
+  String get deviceAlreadyLinked;
 }
 
 class _AppLocalizationsDelegate

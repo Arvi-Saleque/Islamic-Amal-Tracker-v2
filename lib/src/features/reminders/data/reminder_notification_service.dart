@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,12 @@ const _defaultSoundChannelMigrationV6SettingKey =
 const _silentTestNotificationId = 20260532;
 const _gentleTestNotificationId = 20260533;
 const _standardReminderTestDelay = Duration(seconds: 20);
+final _standardReminderVibrationPattern = Int64List.fromList(const [
+  0,
+  250,
+  120,
+  250,
+]);
 
 class ReminderNotificationChannelLabels {
   const ReminderNotificationChannelLabels({
@@ -320,6 +327,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           importance: Importance.defaultImportance,
           playSound: false,
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
 
@@ -331,6 +339,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
 
@@ -342,6 +351,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
 
@@ -365,6 +375,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           playSound: true,
           sound: const RawResourceAndroidNotificationSound('alarm'),
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
 
@@ -376,6 +387,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
 
@@ -387,6 +399,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
           importance: Importance.high,
           playSound: true,
           enableVibration: true,
+          vibrationPattern: _standardReminderVibrationPattern,
         ),
       );
     }
@@ -964,6 +977,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       playSound: playSound,
       sound: sound,
       enableVibration: enableVibration,
+      vibrationPattern: _standardReminderVibrationPattern,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
       actions: actions,
       category: isAlarm

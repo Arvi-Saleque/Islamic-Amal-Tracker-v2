@@ -23,5 +23,6 @@ abstract class AuthRepository {
   Future<void> signOut();
 
   /// Refreshes the current session (best effort).
-  Future<void> refreshSession();
+  /// Returns the refreshed AuthUser, or null if unauthenticated.
+  Future<AuthUser?> refreshSession();
 }

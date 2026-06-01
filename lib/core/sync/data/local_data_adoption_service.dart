@@ -19,16 +19,20 @@ import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/tracker_s
 
 /// Result of the local data adoption operation.
 enum AdoptionResult {
-  /// Local data was successfully adopted or matched the authenticated account.
-  success,
+  /// Local data was successfully adopted and the account was attached.
+  adopted,
+
+  /// The device was already attached to this account, so we just set current_user_id.
+  alreadyAttached,
 
   /// The device is already bound to a different cloud account, so adoption is blocked.
   accountMismatch,
 }
 
 /// Riverpod provider for [LocalDataAdoptionService].
-final localDataAdoptionServiceProvider =
-    Provider<LocalDataAdoptionService>((ref) {
+final localDataAdoptionServiceProvider = Provider<LocalDataAdoptionService>((
+  ref,
+) {
   final database = ref.watch(appDatabaseProvider);
   final metadataRepository = ref.watch(syncMetadataRepositoryProvider);
   return LocalDataAdoptionService(
@@ -62,99 +66,91 @@ class LocalDataAdoptionService {
     final attachedUserId = await _metadataRepository.getAttachedCloudUserId();
 
     if (attachedUserId == null) {
-      // First login! Adopt rows where userId is null
+      // First login! Adopt rows where userId is null inside a transaction
       await _database.transaction(() async {
         // Adopt all 13 physical required Drift SQLite tables
         await (_database.update(_database.prayerLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              PrayerLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(PrayerLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(
-          _database.trackerCategories,
-        )..where((tbl) => tbl.userId.isNull())).write(
-          TrackerCategoriesCompanion(userId: Value(currentUserId)),
-        );
+        await (_database.update(_database.trackerCategories)
+              ..where((tbl) => tbl.userId.isNull()))
+            .write(TrackerCategoriesCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.trackerItems)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              TrackerItemsCompanion(userId: Value(currentUserId)),
-            );
+            .write(TrackerItemsCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.dailyAmalLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              DailyAmalLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(DailyAmalLogsCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.dhikrLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              DhikrLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(DhikrLogsCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.readingLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              ReadingLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(ReadingLogsCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.gunahLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              GunahLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(GunahLogsCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.kazaTrackers)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              KazaTrackersCompanion(userId: Value(currentUserId)),
-            );
+            .write(KazaTrackersCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.kazaLogs)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              KazaLogsCompanion(userId: Value(currentUserId)),
-            );
+            .write(KazaLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(
-          _database.reminderCategories,
-        )..where((tbl) => tbl.userId.isNull())).write(
-          ReminderCategoriesCompanion(userId: Value(currentUserId)),
-        );
+        await (_database.update(_database.reminderCategories)
+              ..where((tbl) => tbl.userId.isNull()))
+            .write(ReminderCategoriesCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.reminderRules)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              ReminderRulesCompanion(userId: Value(currentUserId)),
-            );
+            .write(ReminderRulesCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.duaUserStates)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              DuaUserStatesCompanion(userId: Value(currentUserId)),
-            );
+            .write(DuaUserStatesCompanion(userId: Value(currentUserId)));
 
         await (_database.update(_database.appSettings)
               ..where((tbl) => tbl.userId.isNull()))
-            .write(
-              AppSettingsCompanion(userId: Value(currentUserId)),
-            );
+            .write(AppSettingsCompanion(userId: Value(currentUserId)));
 
         // Refresh all pending outbox payloads
         await _refreshPendingOutboxPayloads();
+
+        // Secure key values inside the same transaction
+        final now = DateTime.now().toUtc();
+        await _database
+            .into(_database.syncMetadata)
+            .insertOnConflictUpdate(
+              SyncMetadataCompanion.insert(
+                key: 'attached_cloud_user_id',
+                value: Value(currentUserId),
+                updatedAt: Value(now),
+              ),
+            );
+        await _database
+            .into(_database.syncMetadata)
+            .insertOnConflictUpdate(
+              SyncMetadataCompanion.insert(
+                key: 'current_user_id',
+                value: Value(currentUserId),
+                updatedAt: Value(now),
+              ),
+            );
       });
 
-      // Secure key values
-      await _metadataRepository.setAttachedCloudUserId(currentUserId);
-      await _metadataRepository.setCurrentUserId(currentUserId);
-      return AdoptionResult.success;
+      return AdoptionResult.adopted;
     } else if (attachedUserId == currentUserId) {
       // Normal login: same account. Just set current user
       await _metadataRepository.setCurrentUserId(currentUserId);
-      return AdoptionResult.success;
+      return AdoptionResult.alreadyAttached;
     } else {
       // Account Mismatch! Block adoption
       return AdoptionResult.accountMismatch;
@@ -206,13 +202,10 @@ class LocalDataAdoptionService {
             _database.trackerItems,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? categoryRemoteId;
-            if (row.categoryId != null) {
-              final cat = await (_database.select(
-                _database.trackerCategories,
-              )..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
-              categoryRemoteId = cat?.remoteId;
-            }
+            final cat = await (_database.select(
+              _database.trackerCategories,
+            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+            final categoryRemoteId = cat?.remoteId;
             final payload = const TrackerSyncMapper().itemToPayload(
               row,
               categoryRemoteId: categoryRemoteId,
@@ -231,13 +224,10 @@ class LocalDataAdoptionService {
             _database.trackerItems,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? categoryRemoteId;
-            if (row.categoryId != null) {
-              final cat = await (_database.select(
-                _database.trackerCategories,
-              )..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
-              categoryRemoteId = cat?.remoteId;
-            }
+            final cat = await (_database.select(
+              _database.trackerCategories,
+            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+            final categoryRemoteId = cat?.remoteId;
             final payload = const DhikrSyncMapper().itemToPayload(
               row,
               categoryRemoteId: categoryRemoteId,
@@ -256,13 +246,10 @@ class LocalDataAdoptionService {
             _database.trackerItems,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? categoryRemoteId;
-            if (row.categoryId != null) {
-              final cat = await (_database.select(
-                _database.trackerCategories,
-              )..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
-              categoryRemoteId = cat?.remoteId;
-            }
+            final cat = await (_database.select(
+              _database.trackerCategories,
+            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+            final categoryRemoteId = cat?.remoteId;
             final payload = const ReadingSyncMapper().itemToPayload(
               row,
               categoryRemoteId: categoryRemoteId,
@@ -281,14 +268,10 @@ class LocalDataAdoptionService {
             _database.dailyAmalLogs,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? trackerItemRemoteId;
-            if (row.trackerItemId != null) {
-              final item =
-                  await (_database.select(_database.trackerItems)
-                        ..where((t) => t.id.equals(row.trackerItemId!)))
-                      .getSingleOrNull();
-              trackerItemRemoteId = item?.remoteId;
-            }
+            final item = await (_database.select(
+              _database.trackerItems,
+            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+            final trackerItemRemoteId = item?.remoteId;
             final payload = const DailyAmalSyncMapper().toPayload(
               row,
               trackerItemRemoteId: trackerItemRemoteId,
@@ -307,14 +290,10 @@ class LocalDataAdoptionService {
             _database.dhikrLogs,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? trackerItemRemoteId;
-            if (row.trackerItemId != null) {
-              final item =
-                  await (_database.select(_database.trackerItems)
-                        ..where((t) => t.id.equals(row.trackerItemId!)))
-                      .getSingleOrNull();
-              trackerItemRemoteId = item?.remoteId;
-            }
+            final item = await (_database.select(
+              _database.trackerItems,
+            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+            final trackerItemRemoteId = item?.remoteId;
             final payload = const DhikrSyncMapper().toPayload(
               row,
               trackerItemRemoteId: trackerItemRemoteId,
@@ -333,14 +312,10 @@ class LocalDataAdoptionService {
             _database.readingLogs,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? trackerItemRemoteId;
-            if (row.trackerItemId != null) {
-              final item =
-                  await (_database.select(_database.trackerItems)
-                        ..where((t) => t.id.equals(row.trackerItemId!)))
-                      .getSingleOrNull();
-              trackerItemRemoteId = item?.remoteId;
-            }
+            final item = await (_database.select(
+              _database.trackerItems,
+            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+            final trackerItemRemoteId = item?.remoteId;
             final payload = const ReadingSyncMapper().toPayload(
               row,
               trackerItemRemoteId: trackerItemRemoteId,
@@ -359,14 +334,10 @@ class LocalDataAdoptionService {
             _database.gunahLogs,
           )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
           if (row != null) {
-            String? trackerItemRemoteId;
-            if (row.trackerItemId != null) {
-              final item =
-                  await (_database.select(_database.trackerItems)
-                        ..where((t) => t.id.equals(row.trackerItemId!)))
-                      .getSingleOrNull();
-              trackerItemRemoteId = item?.remoteId;
-            }
+            final item = await (_database.select(
+              _database.trackerItems,
+            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+            final trackerItemRemoteId = item?.remoteId;
             final payload = const ReflectionSyncMapper().toPayload(
               row,
               trackerItemRemoteId: trackerItemRemoteId,

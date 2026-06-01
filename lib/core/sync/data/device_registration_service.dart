@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../supabase/supabase_client_provider.dart';
@@ -32,7 +33,7 @@ class DeviceRegistrationService {
   final SyncMetadataRepository _metadataRepository;
 
   /// Registers or updates the current device's active record in the cloud DB.
-  /// Catch and swallows network exceptions to maintain an uninterrupted offline flow.
+  /// Catches and swallows network/platform exceptions to maintain an uninterrupted offline flow.
   Future<void> registerDevice(String userId) async {
     try {
       final client = _supabaseClientProvider();
@@ -55,7 +56,21 @@ class DeviceRegistrationService {
 
       final platform = kIsWeb ? 'web' : Platform.operatingSystem;
       final deviceName = kIsWeb ? 'Web Browser' : Platform.localHostname;
-      const appVersion = '2.0.1'; // Corresponds to pubspec.yaml version
+
+      // Dynamically resolve app version from the platform or fallback to pubspec.yaml version (Requirement 1 & 3)
+      String appVersion = '2.0.1+35';
+      try {
+        final packageInfo = await PackageInfo.fromPlatform();
+        if (packageInfo.version.isNotEmpty) {
+          appVersion = packageInfo.buildNumber.isNotEmpty
+              ? '${packageInfo.version}+${packageInfo.buildNumber}'
+              : packageInfo.version;
+        }
+      } catch (e) {
+        debugPrint(
+          'DeviceRegistrationService: Failed to load package info, using default version. Error: $e',
+        );
+      }
 
       await client.from('user_devices').upsert({
         'id': deviceId,

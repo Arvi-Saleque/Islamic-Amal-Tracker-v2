@@ -416,6 +416,43 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test(
+    'presentation layers never import or reference DeviceRegistrationService',
+    () {
+      final violations = <_ArchitectureViolation>[];
+
+      for (final file in _dartFilesUnderLib()) {
+        final normalizedPath = _normalizePath(file.path);
+        if (!_isUiOrPresentationPath(normalizedPath)) {
+          continue;
+        }
+        if (_isGeneratedFile(normalizedPath)) {
+          continue;
+        }
+
+        final lines = file.readAsLinesSync();
+        for (var index = 0; index < lines.length; index += 1) {
+          final line = lines[index];
+          if (line.contains('DeviceRegistrationService') ||
+              line.contains('deviceRegistrationServiceProvider')) {
+            violations.add(
+              _ArchitectureViolation(
+                path: normalizedPath,
+                lineNumber: index + 1,
+                pattern: 'DeviceRegistrationService',
+                explanation:
+                    'Presentation layers must not depend on DeviceRegistrationService directly. The AuthNotifier handles background registration.',
+                sourceLine: line.trim(),
+              ),
+            );
+          }
+        }
+      }
+
+      expect(violations, isEmpty, reason: _failureMessage(violations));
+    },
+  );
 }
 
 const _allowedPrayerLogMutationPaths = <String>{

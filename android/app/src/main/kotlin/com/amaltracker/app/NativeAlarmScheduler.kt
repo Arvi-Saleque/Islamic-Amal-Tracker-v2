@@ -368,40 +368,41 @@ object NativeAlarmScheduler {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val showIntent = PendingIntent.getActivity(
+            context,
+            requestCode xor 0x5157A11,
+            Intent(context, LockScreenReminderWakeActivity::class.java).apply {
+                putExtra("deliveryMode", deliveryMode)
+                putExtra("isStrongAlarm", false)
+                putExtra("ruleId", ruleId)
+                putExtra("triggerAtMillis", triggerAtMillis)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                        Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                )
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val success = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (alarmManager.canScheduleExactAlarms()) {
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(triggerAtMillis, showIntent),
+                pendingIntent
+            )
+            Log.d("NativeAlarmScheduler", "Scheduled standard wake with AlarmClockInfo for rule $ruleId")
+            true
+        } catch (e: SecurityException) {
+            Log.e("NativeAlarmScheduler", "SecurityException scheduling alarm-clock standard wake: ${e.message}, falling back")
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
                     alarmManager.setExactAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
                         triggerAtMillis,
                         pendingIntent
                     )
-                } else {
-                    alarmManager.setAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMillis,
-                        pendingIntent
-                    )
-                }
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setExact(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerAtMillis,
-                    pendingIntent
-                )
-            }
-            true
-        } catch (e: SecurityException) {
-            Log.e("NativeAlarmScheduler", "SecurityException scheduling standard wake: ${e.message}, falling back to inexact scheduling")
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     alarmManager.setAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,
                         triggerAtMillis,
