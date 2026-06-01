@@ -53,13 +53,14 @@ Confirmed:
 - Supabase is not used by presentation code
 - no sync engine implemented yet
 - no feature cloud tables implemented yet
+- Architecture guard test `test/architecture/no_direct_supabase_from_presentation_test.dart` refined to exclude false-positive normal Dart constructors (`DateTime.fromMillisecondsSinceEpoch`, `Color.fromARGB`, `UriData.fromString`, `fromJson`, standard collections) by checking for file-level Supabase context.
 
 ## 9. Manual Verification
 Reference for manual verification:
 - `supabase/phase_3_smoke_checks.sql` (Successfully provided to allow developers to run direct read-only query checks).
 
 ## 10. Commands Run
-- `flutter test test/architecture`: Passed successfully with 0 violations (all 13 architecture rules verified).
+- `flutter test test/architecture`: Passed successfully with 0 violations (all 16 architecture rules/test cases verified including custom edge case tests).
 - `git status`: Checked working tree sanity.
 
 ## 11. Remaining Work (Future Phases)

@@ -18,6 +18,7 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Generated Phase 3 Final Verification Report in `docs/backend/phase_3_verification_report.md`.
 - [x] Performed final checklist verification for Phase 3 (Supabase migrations, RLS policies, indexes, and documentation).
 - [x] Validated strict UI separation via automated architecture tests (`test/architecture/no_direct_supabase_from_presentation_test.dart` and `test/architecture/offline_first_architecture_test.dart`), passing with 0 violations.
+- [x] Refined the architecture guard test to prevent false-positives on standard Dart APIs (`DateTime.from`, `Color.from`, `List.from`, `Map.from`, etc.) using context-aware file-level Supabase detection.
 - [x] Completed and verified documentation constraints to ensure no direct Supabase read/writes in screens, feature cloud tables are Phase 4, Flutter auth is Phase 5, and sync features are later phases.
 
 ## Architecture Rules
