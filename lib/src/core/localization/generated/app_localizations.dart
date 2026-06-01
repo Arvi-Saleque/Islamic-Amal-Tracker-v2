@@ -7860,6 +7860,12 @@ abstract class AppLocalizations {
   /// **'Notification was scheduled, but lock-screen wake could not be verified on this device.'**
   String get reminderReliabilityWakeHelperWarning;
 
+  /// No description provided for @reminderReliabilityExactAlarmTestDelayWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarm permission is off, so locked-screen test reminders may be delayed.'**
+  String get reminderReliabilityExactAlarmTestDelayWarning;
+
   /// No description provided for @reminderReliabilityTestCancelled.
   ///
   /// In en, this message translates to:

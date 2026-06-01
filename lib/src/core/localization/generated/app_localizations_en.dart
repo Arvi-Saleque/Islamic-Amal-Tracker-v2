@@ -4426,6 +4426,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notification was scheduled, but lock-screen wake could not be verified on this device.';
 
   @override
+  String get reminderReliabilityExactAlarmTestDelayWarning =>
+      'Exact alarm permission is off, so locked-screen test reminders may be delayed.';
+
+  @override
   String get reminderReliabilityTestCancelled => 'Test alarm cancelled.';
 
   @override

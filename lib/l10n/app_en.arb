@@ -2197,6 +2197,7 @@
   "reminderReliabilityTestScheduled": "Test alarm scheduled for 30 seconds from now.",
   "reminderReliabilityTestFailed": "Unable to schedule the test alarm.",
   "reminderReliabilityWakeHelperWarning": "Notification was scheduled, but lock-screen wake could not be verified on this device.",
+  "reminderReliabilityExactAlarmTestDelayWarning": "Exact alarm permission is off, so locked-screen test reminders may be delayed.",
   "reminderReliabilityTestCancelled": "Test alarm cancelled.",
   "reminderReliabilityTestCancelFailed": "Unable to cancel the test alarm.",
   "reminderHubTitle": "Reminder Hub",

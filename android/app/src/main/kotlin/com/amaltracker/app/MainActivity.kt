@@ -64,13 +64,38 @@ class MainActivity : FlutterActivity() {
                     val notificationId = call.argument<Number>("notificationId")?.toInt() ?: 0
                     val triggerAtMillis = call.argument<Number>("triggerAtMillis")?.toLong() ?: 0L
                     val payload = call.argument<String>("payload") ?: ""
-                    if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L) {
+                    val title = call.argument<String>("title")?.ifBlank {
+                        getString(R.string.alarm_fallback_title)
+                    } ?: getString(R.string.alarm_fallback_title)
+                    val body = call.argument<String>("body") ?: ""
+                    val deliveryMode = call.argument<String>("deliveryMode") ?: ""
+                    val channelId = call.argument<String>("channelId") ?: ""
+                    val targetType = call.argument<String>("targetType") ?: ""
+                    val targetId = call.argument<String>("targetId") ?: ""
+                    val scheduleType = call.argument<String>("scheduleType") ?: ""
+                    val occurrenceId = call.argument<String>("occurrenceId") ?: ""
+                    val scheduledTriggerMillis = call.argument<Number>("scheduledTriggerMillis")?.toLong()
+                        ?: triggerAtMillis
+                    if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L && channelId.isNotEmpty()) {
                         val success = NativeAlarmScheduler.scheduleStandardWake(
-                            this, ruleId, notificationId, triggerAtMillis, payload
+                            this,
+                            ruleId,
+                            notificationId,
+                            triggerAtMillis,
+                            payload,
+                            title,
+                            body,
+                            deliveryMode,
+                            channelId,
+                            targetType,
+                            targetId,
+                            scheduleType,
+                            occurrenceId,
+                            scheduledTriggerMillis
                         )
                         result.success(success)
                     } else {
-                        result.error("INVALID_ARGUMENTS", "ruleId, notificationId, or triggerAtMillis is invalid", null)
+                        result.error("INVALID_ARGUMENTS", "ruleId, notificationId, triggerAtMillis, or channelId is invalid", null)
                     }
                 }
                 "cancelStandardWake" -> {

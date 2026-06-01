@@ -170,6 +170,26 @@ void main() {
           wakeCall.arguments['notificationId'],
           service.getNotificationIdFor(rule.id) + 1,
         );
+        expect(wakeCall.arguments['title'], 'Test Silent');
+        expect(
+          wakeCall.arguments['deliveryMode'],
+          DeliveryMode.silentNotification.value,
+        );
+        expect(
+          wakeCall.arguments['channelId'],
+          ReminderNotificationService.channelSoft,
+        );
+        expect(
+          wakeCall.arguments['targetType'],
+          ReminderTargetType.custom.value,
+        );
+        expect(wakeCall.arguments['targetId'], 'custom_silent_test');
+        expect(
+          wakeCall.arguments['scheduleType'],
+          ReminderScheduleType.fixedTime.value,
+        );
+        expect(wakeCall.arguments['occurrenceId'], isNotEmpty);
+        expect(wakeCall.arguments['scheduledTriggerMillis'], isA<int>());
       },
     );
 
@@ -206,6 +226,29 @@ void main() {
         );
 
         expect(channelId, ReminderNotificationService.channelGentleV6);
+        final wakeCall = nativeAlarmCalls.firstWhere(
+          (call) => call.method == 'scheduleStandardWake',
+        );
+        expect(wakeCall.arguments['title'], 'Test Gentle');
+        expect(
+          wakeCall.arguments['deliveryMode'],
+          DeliveryMode.gentleBeep.value,
+        );
+        expect(
+          wakeCall.arguments['channelId'],
+          ReminderNotificationService.channelGentleV6,
+        );
+        expect(
+          wakeCall.arguments['targetType'],
+          ReminderTargetType.custom.value,
+        );
+        expect(wakeCall.arguments['targetId'], 'custom_gentle_test');
+        expect(
+          wakeCall.arguments['scheduleType'],
+          ReminderScheduleType.fixedTime.value,
+        );
+        expect(wakeCall.arguments['occurrenceId'], isNotEmpty);
+        expect(wakeCall.arguments['scheduledTriggerMillis'], isA<int>());
 
         final isVerified = await service.verifyFixedTimeReminderScheduled(rule);
         expect(isVerified, isTrue);
@@ -351,6 +394,7 @@ void main() {
 
         expect(result.primaryDeliveryOk, isTrue);
         expect(result.hasLockScreenWakeWarning, isTrue);
+        expect(result.hasExactAlarmDelayWarning, isFalse);
         expect(
           localNotificationCalls.where(
             (call) => call.method == 'zonedSchedule',
@@ -384,6 +428,7 @@ void main() {
 
         expect(result.primaryDeliveryOk, isTrue);
         expect(result.hasLockScreenWakeWarning, isTrue);
+        expect(result.hasExactAlarmDelayWarning, isTrue);
         expect(
           scheduleCall.arguments['platformSpecifics']['scheduleMode'],
           AndroidScheduleMode.inexactAllowWhileIdle.name,

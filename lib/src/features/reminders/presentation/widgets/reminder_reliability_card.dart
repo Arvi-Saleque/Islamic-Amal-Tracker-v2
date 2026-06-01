@@ -761,6 +761,8 @@ class _TestAlarmActions extends ConsumerWidget {
                 content: Text(
                   !result.primaryDeliveryOk
                       ? l10n.reminderReliabilityTestFailed
+                      : result.hasExactAlarmDelayWarning
+                      ? l10n.reminderReliabilityExactAlarmTestDelayWarning
                       : result.hasLockScreenWakeWarning
                       ? l10n.reminderReliabilityWakeHelperWarning
                       : l10n.testSilentReminderScheduled,
@@ -791,6 +793,8 @@ class _TestAlarmActions extends ConsumerWidget {
                 content: Text(
                   !result.primaryDeliveryOk
                       ? l10n.reminderReliabilityTestFailed
+                      : result.hasExactAlarmDelayWarning
+                      ? l10n.reminderReliabilityExactAlarmTestDelayWarning
                       : result.hasLockScreenWakeWarning
                       ? l10n.reminderReliabilityWakeHelperWarning
                       : l10n.testGentleReminderScheduled,

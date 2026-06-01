@@ -4396,6 +4396,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'নোটিফিকেশন সেট করা হয়েছে, তবে এই ডিভাইসে লক-স্ক্রিন ওয়েক নিশ্চিত করা যায়নি।';
 
   @override
+  String get reminderReliabilityExactAlarmTestDelayWarning =>
+      'এক্স্যাক্ট অ্যালার্ম অনুমতি বন্ধ আছে, তাই লক-স্ক্রিন টেস্ট রিমাইন্ডার দেরিতে আসতে পারে।';
+
+  @override
   String get reminderReliabilityTestCancelled =>
       'টেস্ট অ্যালার্ম বাতিল করা হয়েছে।';
 

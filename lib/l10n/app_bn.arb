@@ -2117,6 +2117,7 @@
   "reminderReliabilityTestScheduled": "৩০ সেকেন্ড পরের জন্য টেস্ট অ্যালার্ম সেট করা হয়েছে।",
   "reminderReliabilityTestFailed": "টেস্ট অ্যালার্ম সেট করা যায়নি।",
   "reminderReliabilityWakeHelperWarning": "নোটিফিকেশন সেট করা হয়েছে, তবে এই ডিভাইসে লক-স্ক্রিন ওয়েক নিশ্চিত করা যায়নি।",
+  "reminderReliabilityExactAlarmTestDelayWarning": "এক্স্যাক্ট অ্যালার্ম অনুমতি বন্ধ আছে, তাই লক-স্ক্রিন টেস্ট রিমাইন্ডার দেরিতে আসতে পারে।",
   "reminderReliabilityTestCancelled": "টেস্ট অ্যালার্ম বাতিল করা হয়েছে।",
   "reminderReliabilityTestCancelFailed": "টেস্ট অ্যালার্ম বাতিল করা যায়নি।",
   "reminderHubTitle": "রিমাইন্ডার হাব",

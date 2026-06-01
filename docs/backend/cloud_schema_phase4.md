@@ -11,26 +11,23 @@
 - **Echo-Update Prevention**: `source_device_id` tracks the origin device to prevent a device from pulling its own recent mutations back.
 - **Idempotency**: `sync_operation_log` supports idempotent retries. If a client sends an operation multiple times due to a network timeout, the backend safely ignores duplicates.
 
+---
+
 ## Table Groups & Documentation
 
 ### A. Settings
 These tables store 1:1 user configuration state.
-*Dependencies*: None. These are restored first.
 
 #### `app_settings`
-- **Purpose**: General app preferences (theme, locale, onboarding state).
-- **Important Columns**: `locale`, `theme_preset`, `theme_mode`.
-- **Constraints**: `UNIQUE(user_id)`. `theme_mode` uses a `CHECK` constraint.
+- **Purpose**: Generic key/value preferences matching the mobile `AppSettings` Drift table.
+- **Important Columns**:
+  - `key` (text, not null): The unique setting identifier (e.g., `app.theme`).
+  - `value` (text, not null): The serialized setting value.
+- **Constraints**: Composite `UNIQUE(user_id, key)`.
+- **Note**: Legacy structured columns (e.g. `locale`, `theme_presets`, etc.) are deprecated and not utilized by the current `SettingsSyncMapper`.
+- **Deferred Tables**: `prayer_time_settings` and `notification_settings` are deferred/reserved and not actively synced. No local Drift mappers exist for them currently.
 
-#### `prayer_time_settings`
-- **Purpose**: Configuration for local prayer calculations.
-- **Important Columns**: `calculation_method`, `madhab`, `latitude`, `longitude`.
-- **Constraints**: `UNIQUE(user_id)`. Enum strings like `madhab` intentionally lack rigid constraints for safe migration.
-
-#### `notification_settings`
-- **Purpose**: Master toggles for reminders, alarms, and vibration.
-- **Important Columns**: `notifications_enabled`, `exact_alarm_preferred`, `default_snooze_minutes`.
-- **Constraints**: `UNIQUE(user_id)`. `default_snooze_minutes >= 0`.
+---
 
 ### B. Definitions
 These tables define the master objects that daily logs reference. 
@@ -38,70 +35,74 @@ These tables define the master objects that daily logs reference.
 
 #### `tracker_categories`
 - **Purpose**: Groupings for habits (e.g., "Morning", "Evening").
-- **Important Columns**: `name`, `icon_key`, `color_key`, `sort_order`.
-- **Constraints**: `name` length > 0.
+- **Important Columns**: `name`, `description`, `icon_key`, `color_token`, `section`, `sort_order`, `is_default`, `is_archived`.
+- **Note**: `color_key` is legacy/deprecated; `color_token` is the primary field.
 
 #### `tracker_items`
-- **Purpose**: Unified table for daily habits and tracked routines.
-- **Important Columns**: `category_id` (foreign key), `title`, `tracking_type`, `target_count`.
-- **Constraints**: `title` length > 0. Uses `ON DELETE SET NULL` for category references to prevent cascading loss of historical logs.
-
-#### `dhikr_items`
-- **Purpose**: Specific definitions for Dhikr counters.
-- **Important Columns**: `title`, `arabic_text`, `transliteration`, `translation`.
-- **Constraints**: `title` length > 0.
-
-#### `reading_items`
-- **Purpose**: Definitions for reading targets (e.g., Quran tracking).
-- **Important Columns**: `title`, `source_type`, `target_amount`.
-- **Constraints**: `title` length > 0.
+- **Purpose**: Habit and tracked routine specifications (Dhikr, Reading, Habits combined).
+- **Important Columns**: `category_id` (foreign key), `section`, `title`, `description`, `tracker_type`, `target_value` (double precision), `unit`, `icon_key`, `color_token`, `sort_order`, `is_default`, `is_favorite`, `is_archived`, `reminder_enabled`, `routine_slot`, `metadata_json`.
 
 #### `reminder_categories`
 - **Purpose**: System and user folders for grouping reminders.
-- **Important Columns**: `title`, `type`.
-- **Constraints**: `title` length > 0.
+- **Important Columns**: `name`, `icon_key`, `color_token`, `is_default`, `sort_order`.
+- **Note**: `title` is deprecated and nullable; `name` is the primary identifier.
 
 #### `reminder_rules`
-- **Purpose**: The scheduling blueprint for firing notifications or alarms.
-- **Important Columns**: `category_id`, `reminder_type`, `anchor_key`, `offset_minutes`.
-- **Constraints**: `title` length > 0. `offset_minutes` can be negative, zero, or positive.
-- **Sensitive/Privacy Notes**: Stores rules *only*. Android scheduled alarm IDs or request codes are explicitly excluded. The device must rebuild alarms locally after a pull/restore.
+- **Purpose**: Scheduling instructions for firing notifications or smart alarms.
+- **Important Columns**: `category_id` (foreign key), `target_type`, `target_id`, `title`, `title_key`, `description_key`, `is_core`, `can_disable`, `delivery_mode`, `prayer_name`, `fixed_time_minutes`, `offset_minutes`, `repeat_days`, `snooze_policy`, `vibration_enabled`, `sound_key`, `schedule_type`, `hour`, `minute`, `days_of_week`, `anchor_prayer`, `anchor_offset`, `tone`, `is_enabled`, `note`.
+- **Sensitive/Privacy Notes**: Stores rules *only*. Platform-specific alarm registration parameters (Android scheduled alarm IDs/request codes) are excluded.
+
+---
 
 ### C. Daily History
 These tables record the daily occurrences, progress, and logs generated by the user.
 *Dependencies*: Relies heavily on definition tables being present first.
 
+> [!NOTE]
+> All daily log tables are fully implemented and ready in Phase 4, even though their synchronization logic was originally planned to be delayed.
+
 #### `prayer_logs`
-- **Purpose**: Records daily status for obligatory prayers.
+- **Purpose**: Records obligatory prayer completions and statuses.
+- **Important Columns**: `local_date` (date), `prayer_key`, `fard_rakat`, `fard_status`, `punctuality_status`, `jamaat_status`, `sunnah_before_rakat`, `sunnah_before_status`, `sunnah_after_rakat`, `sunnah_after_status`, `witr_rakat`, `witr_status`, `is_jumuah`, `jumuah_status`, `note`, `logged_at`, `completed_at`, `is_archived`.
 - **Constraints**: Composite `UNIQUE(user_id, local_date, prayer_key)`.
 
 #### `daily_amal_logs`
-- **Purpose**: Records daily completion of `tracker_items`.
+- **Purpose**: Records daily completion of habits.
+- **Important Columns**: `tracker_item_id`, `tracker_item_local_id`, `tracker_item_remote_id`, `local_date` (date), `completed_value` (double precision), `logged_at`, `completed_at`, `is_completed`, `note`.
 - **Constraints**: Composite `UNIQUE(user_id, tracker_item_id, local_date)`.
 
 #### `dhikr_logs`
-- **Purpose**: Records daily aggregates for `dhikr_items`.
-- **Constraints**: Composite `UNIQUE(user_id, dhikr_item_id, local_date)`.
+- **Purpose**: Records counter sessions for Dhikr counters.
+- **Important Columns**: `tracker_item_id` (foreign key to `tracker_items`), `log_date` (date), `target_count`, `completed_count`, `session_count`, `note`, `logged_at`, `completed_at`.
+- **Constraints**: Composite `UNIQUE(user_id, tracker_item_id, log_date)`.
 
 #### `reading_logs`
-- **Purpose**: Records daily reading amounts for `reading_items`.
-- **Constraints**: Composite `UNIQUE(user_id, reading_item_id, local_date)`.
+- **Purpose**: Progress tracking for reading (e.g. Quran pages or verses).
+- **Important Columns**: `tracker_item_id` (foreign key to `tracker_items`), `log_date` (date), `reading_type`, `unit`, `completed_value` (double precision), `target_value` (double precision), `source_name`, `start_reference`, `end_reference`, `duration_minutes`, `note`, `completed_at`.
+- **Constraints**: Composite `UNIQUE(user_id, tracker_item_id, log_date)`.
+
+#### `reflection_logs`
+- **Purpose**: Reflective daily entries mapping to the local `GunahLogs` table.
+- **Important Columns**: `tracker_item_id` (foreign key to `tracker_items`), `log_date` (date), `logged_at`, `completed_at`, `status`, `resistance_count`, `note`, `is_private`.
+- **Constraints**: Composite `UNIQUE(user_id, tracker_item_id, log_date)`.
+- **Sensitive/Privacy Notes**: Contains sensitive reflections. Strict RLS and user privacy are prioritized. Default `is_private = true`. Content text index is omitted.
 
 #### `kaza_trackers`
 - **Purpose**: Tracks missed and made-up counts for obligatory prayers.
-- **Constraints**: Composite `UNIQUE(user_id, prayer_key)`.
+- **Important Columns**: `prayer_name`, `pending_count`, `completed_count`, `daily_target`.
+- **Constraints**: Composite `UNIQUE(user_id, prayer_name)`.
 
 #### `kaza_logs`
-- **Purpose**: Audit log of when Kaza changes were made.
-- **Constraints**: None strictly composite; tied to `prayer_key`.
+- **Purpose**: Audit log of when Kaza adjustments are recorded.
+- **Important Columns**: `prayer_name`, `log_date` (date), `count`, `logged_at`, `note`.
+- **Constraints**: None. Scoped by user.
 
 #### `dua_user_states`
-- **Purpose**: Tracks user-specific data (favorites, personal notes) for global Duas. Global Dua definitions are immutable and not synced.
+- **Purpose**: Tracks user-specific favorite state and notes for global Duas.
+- **Important Columns**: `dua_id`, `is_favorite`, `personal_note`.
 - **Constraints**: Composite `UNIQUE(user_id, dua_id)`.
 
-#### `reflection_logs`
-- **Purpose**: Maps to the local `GunahLogs` table for tracking personal reflections and habits.
-- **Sensitive/Privacy Notes**: Highly sensitive/private content requiring strict RLS adherence.
+---
 
 ### D. Sync Infrastructure
 
@@ -110,38 +111,29 @@ These tables record the daily occurrences, progress, and logs generated by the u
 - **Important Columns**: `operation_id` (PK), `table_name`, `record_id`, `operation_type`.
 - **Sensitive/Privacy Notes**: Sync-internal idempotency data. End users only have `SELECT` access; mutations are strictly owned by backend edge functions.
 
+---
+
 ## Restore Order Sequence
 During Phase 8 (Bootstrap), tables must be pulled in the following strict order to avoid foreign key violations:
 1. `app_settings`
-2. `prayer_time_settings`
-3. `notification_settings`
-4. `tracker_categories`
-5. `tracker_items`
-6. `dhikr_items`
-7. `reading_items`
-8. `reminder_categories`
-9. `reminder_rules`
-10. `prayer_logs`
-11. `daily_amal_logs`
-12. `dhikr_logs`
-13. `reading_logs`
-14. `kaza_trackers`
-15. `kaza_logs`
-16. `dua_user_states`
-17. `reflection_logs`
+2. `tracker_categories`
+3. `tracker_items`
+4. `reminder_categories`
+5. `reminder_rules`
+6. `prayer_logs`
+7. `daily_amal_logs`
+8. `dhikr_logs`
+9. `reading_logs`
+10. `reflection_logs`
+11. `kaza_trackers`
+12. `kaza_logs`
+13. `dua_user_states`
 
-## Special Notes
-- **`reminder_rules`**: Stores reminder configuration only. Platform-specific (Android/iOS) alarms and request codes must be rescheduled locally on the device after restoring data.
-- **`reflection_logs`**: Contains private/sensitive entries. Strict RLS and user privacy are prioritized.
-- **Global Duas**: Global dua libraries are embedded/shipped with the app and are NOT synced. Only user-specific states (`dua_user_states`) are tracked in the cloud.
-- **`dhikr_logs`**: Current implementation aggregates sync data (v1). A future event-based `dhikr_count_events` architecture would be more robust for multi-device concurrent counters.
-- **`sync_operation_log`**: Must be queried/updated by the future Phase 6 push endpoint/function before applying operations to ensure idempotency.
+---
 
-## Non-Goals
-This architecture explicitly DOES NOT cover or implement:
-- Direct UI reads from Supabase.
-- Phase 6 Push endpoints.
-- Phase 7 Pull endpoints.
-- Phase 8 Bootstrap endpoints.
-- Family plan sharing structures.
-- Dashboard backend aggregation reads.
+## Phase 6 Sync Scoping Strategy
+- **Phase 6 Initial Scope**: To minimize risk and prove out sync reliability, Phase 6 must start **only** with three lightweight tables:
+  1. `app_settings`
+  2. `tracker_categories`
+  3. `tracker_items`
+- **Deferred Data Sync**: Obligatory history and sensitive logs (`prayer_logs`, `daily_amal_logs`, `dhikr_logs`, `reading_logs`, `reflection_logs`) must **NOT** be synced in Phase 6 initial release. This sync will be deferred until the core definition sync engine is robust and field-tested.

@@ -264,6 +264,11 @@ Future<void> _scheduleDayRule(
     rule.id,
     prayerNotifDateStr(date),
   );
+  final payload = ReminderNotificationService.payloadFor(
+    rule,
+    triggerAt: notifyTime,
+    notificationId: notifId,
+  );
   await scheduler._plugin.zonedSchedule(
     id: notifId,
     title: titleText,
@@ -271,24 +276,18 @@ Future<void> _scheduleDayRule(
     scheduledDate: notifyTime,
     notificationDetails: NotificationDetails(android: details),
     androidScheduleMode: mode,
-    payload: ReminderNotificationService.payloadFor(
-      rule,
-      triggerAt: notifyTime,
-      notificationId: notifId,
-    ),
+    payload: payload,
   );
 
   if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
     final wakeSuccess = await scheduler._notificationService
-        .scheduleStandardWake(
-          ruleId: rule.id,
+        .scheduleStandardWakeForRule(
+          rule: rule,
           notificationId: notifId,
-          triggerAtMillis: notifyTime.millisecondsSinceEpoch,
-          payload: ReminderNotificationService.payloadFor(
-            rule,
-            triggerAt: notifyTime,
-            notificationId: notifId,
-          ),
+          triggerAt: notifyTime,
+          title: titleText,
+          body: bodyText,
+          payload: payload,
         );
     if (!wakeSuccess) {
       debugPrint(

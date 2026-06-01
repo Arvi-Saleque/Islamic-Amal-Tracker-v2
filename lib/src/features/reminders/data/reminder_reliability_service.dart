@@ -302,6 +302,7 @@ class ReminderReliabilityService {
       return const ReminderScheduleResult(
         notificationScheduled: false,
         standardWakeScheduled: false,
+        exactAlarmAllowed: false,
       );
     }
   }
@@ -319,6 +320,7 @@ class ReminderReliabilityService {
       return const ReminderScheduleResult(
         notificationScheduled: false,
         standardWakeScheduled: false,
+        exactAlarmAllowed: false,
       );
     }
   }

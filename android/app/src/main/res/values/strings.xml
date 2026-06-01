@@ -16,4 +16,14 @@
     <string name="alarm_action_snooze">Snooze</string>
     <string name="alarm_reliability_test_title">Reminder reliability test</string>
     <string name="alarm_reliability_test_body">This test alarm confirms strong alarms can ring.</string>
+    <string name="silent_reminder_channel_name">Silent Reminders</string>
+    <string name="silent_reminder_channel_description">Silent reminder notifications with vibration.</string>
+    <string name="gentle_reminder_channel_name">Gentle Reminders</string>
+    <string name="gentle_reminder_channel_description">Reminder notifications with device sound and vibration.</string>
+    <string name="prayer_reminder_channel_name">Prayer Alerts</string>
+    <string name="prayer_reminder_channel_description">Prayer reminder notifications with device sound and vibration.</string>
+    <string name="azkar_reminder_channel_name">Azkar Alerts</string>
+    <string name="azkar_reminder_channel_description">Azkar reminder notifications with device sound and vibration.</string>
+    <string name="jamaah_reminder_channel_name">Jama\'ah Alerts</string>
+    <string name="jamaah_reminder_channel_description">Jama\'ah reminder notifications with device sound and vibration.</string>
 </resources>

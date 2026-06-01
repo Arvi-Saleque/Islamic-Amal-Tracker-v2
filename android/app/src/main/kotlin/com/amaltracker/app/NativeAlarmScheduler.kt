@@ -278,7 +278,16 @@ object NativeAlarmScheduler {
         ruleId: String,
         notificationId: Int,
         triggerAtMillis: Long,
-        payload: String
+        payload: String,
+        title: String,
+        body: String,
+        deliveryMode: String,
+        channelId: String,
+        targetType: String,
+        targetId: String,
+        scheduleType: String,
+        occurrenceId: String,
+        scheduledTriggerMillis: Long
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
@@ -288,6 +297,15 @@ object NativeAlarmScheduler {
             putExtra("notificationId", notificationId)
             putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)
+            putExtra("title", title)
+            putExtra("body", body)
+            putExtra("deliveryMode", deliveryMode)
+            putExtra("channelId", channelId)
+            putExtra("targetType", targetType)
+            putExtra("targetId", targetId)
+            putExtra("scheduleType", scheduleType)
+            putExtra("occurrenceId", occurrenceId)
+            putExtra("scheduledTriggerMillis", scheduledTriggerMillis)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -326,6 +344,27 @@ object NativeAlarmScheduler {
                 )
             }
             true
+        } catch (e: SecurityException) {
+            Log.e("NativeAlarmScheduler", "SecurityException scheduling standard wake: ${e.message}, falling back to inexact scheduling")
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.set(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAtMillis,
+                        pendingIntent
+                    )
+                }
+                true
+            } catch (ex: Exception) {
+                Log.e("NativeAlarmScheduler", "Failed scheduling standard wake fallback: ${ex.message}")
+                false
+            }
         } catch (e: Exception) {
             Log.e("NativeAlarmScheduler", "Exception scheduling standard wake: ${e.message}")
             false
