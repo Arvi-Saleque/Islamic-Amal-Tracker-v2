@@ -20,6 +20,8 @@ Prepare the initial Supabase setup focusing only on `user_profiles`, `user_devic
 - [x] Validated strict UI separation via automated architecture tests (`test/architecture/no_direct_supabase_from_presentation_test.dart` and `test/architecture/offline_first_architecture_test.dart`), passing with 0 violations.
 - [x] Refined the architecture guard test to prevent false-positives on standard Dart APIs (`DateTime.from`, `Color.from`, `List.from`, `Map.from`, etc.) using context-aware file-level Supabase detection.
 - [x] Completed and verified documentation constraints to ensure no direct Supabase read/writes in screens, feature cloud tables are Phase 4, Flutter auth is Phase 5, and sync features are later phases.
+- [x] Added robust support for matching generic type arguments in `.from<T>(...)` Supabase client queries to the architecture guard.
+- [x] Ensured Git hygiene for Android build files by validating that `.gitignore` correctly ignores signing keys, local properties, and keystore passwords.
 
 ## Architecture Rules
 - App remains offline-first and local-first (Drift is the only source of truth for the UI).
