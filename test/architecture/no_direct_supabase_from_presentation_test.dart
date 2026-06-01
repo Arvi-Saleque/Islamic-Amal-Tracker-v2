@@ -175,6 +175,13 @@ void main() {
       );
       expect(
         _containsSupabaseFromCall(
+          "final query = Supabase.instance.client.from<Map<String, dynamic>>('profiles');",
+          false,
+        ),
+        isTrue,
+      );
+      expect(
+        _containsSupabaseFromCall(
           "final query = supabase.from('devices');",
           false,
         ),
@@ -262,7 +269,7 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
   }
 
   // Find the word immediately preceding ".from(" or ".from<"
-  final match = RegExp(r'\b(\w+)(?:<.*?>)?\.from(?:<.*?>)?\(').firstMatch(line);
+  final match = RegExp(r'\b(\w+)\.from(?:<[^;()]*>)?\(').firstMatch(line);
   if (match == null) {
     return false;
   }
@@ -279,7 +286,7 @@ bool _containsSupabaseFromCall(String line, bool fileHasSupabaseContext) {
       receiver == '_supabase' ||
       receiver == 'client' ||
       receiver == 'supabaseClient' ||
-      line.contains('Supabase.instance.client.from(');
+      line.contains('Supabase.instance.client.from');
 
   if (isExplicitSupabaseQuery) {
     return true;
