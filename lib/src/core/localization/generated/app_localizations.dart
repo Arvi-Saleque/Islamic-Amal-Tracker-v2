@@ -6804,12 +6804,6 @@ abstract class AppLocalizations {
   /// **'Silent notification'**
   String get silentNotification;
 
-  /// No description provided for @gentleBeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle'**
-  String get gentleBeep;
-
   /// No description provided for @strongAlarm.
   ///
   /// In en, this message translates to:
@@ -6858,12 +6852,6 @@ abstract class AppLocalizations {
   /// **'Silent'**
   String get silentLabel;
 
-  /// No description provided for @beepLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle'**
-  String get beepLabel;
-
   /// No description provided for @alarmLabel.
   ///
   /// In en, this message translates to:
@@ -6875,12 +6863,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shows notification only.'**
   String get silentDesc;
-
-  /// No description provided for @beepDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Default notification sound.'**
-  String get beepDesc;
 
   /// No description provided for @alarmDesc.
   ///
@@ -7842,36 +7824,6 @@ abstract class AppLocalizations {
   /// **'Test strong alarm in 30 seconds'**
   String get reminderReliabilityTestAlarm;
 
-  /// No description provided for @reminderReliabilityTestGentleBeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Test gentle reminder now'**
-  String get reminderReliabilityTestGentleBeep;
-
-  /// No description provided for @reminderReliabilityGentleBeepTestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle reminder test'**
-  String get reminderReliabilityGentleBeepTestTitle;
-
-  /// No description provided for @reminderReliabilityGentleBeepTestBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This notification confirms that the device notification sound can play for gentle reminders.'**
-  String get reminderReliabilityGentleBeepTestBody;
-
-  /// No description provided for @reminderReliabilityGentleBeepTestShown.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle reminder test notification shown.'**
-  String get reminderReliabilityGentleBeepTestShown;
-
-  /// No description provided for @reminderReliabilityGentleBeepTestFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Unable to show the gentle reminder test notification.'**
-  String get reminderReliabilityGentleBeepTestFailed;
-
   /// No description provided for @reminderReliabilityCancelTestAlarm.
   ///
   /// In en, this message translates to:
@@ -7973,12 +7925,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Using the existing upcoming reminder source until daily completion tracking is ready.'**
   String get reminderCompatibleSourceNote;
-
-  /// No description provided for @reminderDoneEmptyDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed reminder history will appear here after daily tracking is connected.'**
-  String get reminderDoneEmptyDescription;
 
   /// No description provided for @reminderNoUpcomingToday.
   ///

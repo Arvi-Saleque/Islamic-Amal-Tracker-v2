@@ -622,17 +622,17 @@ class _AlertStyleSelector extends StatelessWidget {
     final options = [
       (
         mode: DeliveryMode.silentNotification,
-        label: l10n.silentNotification,
+        label: l10n.reminderDeliverySilentTitle,
         icon: Icons.notifications_none_rounded,
       ),
       (
         mode: DeliveryMode.gentleBeep,
-        label: l10n.gentleBeep,
+        label: l10n.reminderDeliveryGentleTitle,
         icon: Icons.notifications_active_rounded,
       ),
       (
         mode: DeliveryMode.strongAlarm,
-        label: l10n.strongAlarm,
+        label: l10n.reminderDeliveryStrongTitle,
         icon: Icons.alarm_rounded,
       ),
     ];

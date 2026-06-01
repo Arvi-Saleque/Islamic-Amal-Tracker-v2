@@ -3774,9 +3774,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get silentNotification => 'নীরব নোটিফিকেশন';
 
   @override
-  String get gentleBeep => 'মৃদু';
-
-  @override
   String get strongAlarm => 'তীব্র অ্যালার্ম';
 
   @override
@@ -3803,16 +3800,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get silentLabel => 'নীরব';
 
   @override
-  String get beepLabel => 'মৃদু';
-
-  @override
   String get alarmLabel => 'অ্যালার্ম';
 
   @override
   String get silentDesc => 'শুধুমাত্র নোটিফিকেশন দেখাবে।';
-
-  @override
-  String get beepDesc => 'ডিভাইসের ডিফল্ট নোটিফিকেশন শব্দ।';
 
   @override
   String get alarmDesc =>
@@ -4384,26 +4375,6 @@ class AppLocalizationsBn extends AppLocalizations {
       '৩০ সেকেন্ড পরে স্ট্রং অ্যালার্ম টেস্ট করুন';
 
   @override
-  String get reminderReliabilityTestGentleBeep =>
-      'এখন মৃদু রিমাইন্ডার পরীক্ষা করুন';
-
-  @override
-  String get reminderReliabilityGentleBeepTestTitle =>
-      'মৃদু রিমাইন্ডার পরীক্ষা';
-
-  @override
-  String get reminderReliabilityGentleBeepTestBody =>
-      'এই নোটিফিকেশনটি নিশ্চিত করে যে মৃদু রিমাইন্ডারের জন্য ডিভাইসের নোটিফিকেশন শব্দ বাজতে পারে।';
-
-  @override
-  String get reminderReliabilityGentleBeepTestShown =>
-      'মৃদু রিমাইন্ডার পরীক্ষার নোটিফিকেশন দেখানো হয়েছে।';
-
-  @override
-  String get reminderReliabilityGentleBeepTestFailed =>
-      'মৃদু রিমাইন্ডার পরীক্ষার নোটিফিকেশন দেখানো যায়নি।';
-
-  @override
   String get reminderReliabilityCancelTestAlarm => 'টেস্ট অ্যালার্ম বাতিল করুন';
 
   @override
@@ -4459,10 +4430,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get reminderCompatibleSourceNote =>
       'দৈনিক সম্পন্ন ট্র্যাকিং প্রস্তুত না হওয়া পর্যন্ত বিদ্যমান আসন্ন রিমাইন্ডার সোর্স ব্যবহার করা হচ্ছে।';
-
-  @override
-  String get reminderDoneEmptyDescription =>
-      'দৈনিক ট্র্যাকিং যুক্ত হলে সম্পন্ন রিমাইন্ডারের ইতিহাস এখানে দেখা যাবে।';
 
   @override
   String get reminderNoUpcomingToday => 'আজ আর কোনো আসন্ন রিমাইন্ডার নেই।';

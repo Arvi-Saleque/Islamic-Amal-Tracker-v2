@@ -350,69 +350,6 @@ final nextReminderProvider = FutureProvider<ReminderOccurrence?>((ref) async {
   return nextOccurence;
 });
 
-final upcomingRemindersProvider = FutureProvider<List<ReminderOccurrence>>((
-  ref,
-) async {
-  final rules = ref.watch(allRemindersProvider).asData?.value ?? [];
-  final activeRules = rules
-      .where((r) => r.isEnabled && r.deletedAt == null)
-      .toList();
-  if (activeRules.isEmpty) return [];
-
-  final settings = await ref.watch(prayerTimeSettingsProvider.future);
-  final cacheRepo = ref.read(prayerTimeCacheRepositoryProvider);
-  final now = DateTime.now();
-  final todayOnly = DateTime(now.year, now.month, now.day);
-  final tomorrowOnly = todayOnly.add(const Duration(days: 1));
-
-  DailyPrayerTimes? todayTimes;
-  DailyPrayerTimes? tomorrowTimes;
-  JamaahSettings? jamaah;
-
-  if (settings.hasLocation) {
-    todayTimes = await cacheRepo.getCachedPrayerTime(
-      date: todayOnly,
-      settings: settings,
-    );
-    tomorrowTimes = await cacheRepo.getCachedPrayerTime(
-      date: tomorrowOnly,
-      settings: settings,
-    );
-  }
-
-  final hasJamaahRules = activeRules.any((r) {
-    final st = r.scheduleType;
-    return st == 'before_jamaah' ||
-        st == 'after_jamaah' ||
-        st == ReminderScheduleType.beforeJamaah.value ||
-        st == ReminderScheduleType.afterJamaah.value;
-  });
-
-  if (hasJamaahRules) {
-    jamaah = await ref.watch(jamaahSettingsProvider.future);
-  }
-
-  final occurrences = <ReminderOccurrence>[];
-
-  for (final rule in activeRules) {
-    final nextTime = calculateNextOccurrence(
-      rule: rule,
-      now: now,
-      hasLocation: settings.hasLocation,
-      todayTimes: todayTimes,
-      tomorrowTimes: tomorrowTimes,
-      jamaahSettings: jamaah,
-    );
-
-    if (nextTime != null) {
-      occurrences.add(ReminderOccurrence(rule: rule, scheduledTime: nextTime));
-    }
-  }
-
-  occurrences.sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
-  return occurrences;
-});
-
 final todayReminderOccurrencesProvider =
     FutureProvider<TodayReminderOccurrencesResult>((ref) async {
       final rules = ref.watch(allRemindersProvider).asData?.value ?? [];

@@ -3813,9 +3813,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentNotification => 'Silent notification';
 
   @override
-  String get gentleBeep => 'Gentle';
-
-  @override
   String get strongAlarm => 'Strong alarm';
 
   @override
@@ -3842,16 +3839,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get silentLabel => 'Silent';
 
   @override
-  String get beepLabel => 'Gentle';
-
-  @override
   String get alarmLabel => 'Alarm';
 
   @override
   String get silentDesc => 'Shows notification only.';
-
-  @override
-  String get beepDesc => 'Default notification sound.';
 
   @override
   String get alarmDesc =>
@@ -4413,24 +4404,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderReliabilityTestAlarm => 'Test strong alarm in 30 seconds';
 
   @override
-  String get reminderReliabilityTestGentleBeep => 'Test gentle reminder now';
-
-  @override
-  String get reminderReliabilityGentleBeepTestTitle => 'Gentle reminder test';
-
-  @override
-  String get reminderReliabilityGentleBeepTestBody =>
-      'This notification confirms that the device notification sound can play for gentle reminders.';
-
-  @override
-  String get reminderReliabilityGentleBeepTestShown =>
-      'Gentle reminder test notification shown.';
-
-  @override
-  String get reminderReliabilityGentleBeepTestFailed =>
-      'Unable to show the gentle reminder test notification.';
-
-  @override
   String get reminderReliabilityCancelTestAlarm => 'Cancel test alarm';
 
   @override
@@ -4486,10 +4459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderCompatibleSourceNote =>
       'Using the existing upcoming reminder source until daily completion tracking is ready.';
-
-  @override
-  String get reminderDoneEmptyDescription =>
-      'Completed reminder history will appear here after daily tracking is connected.';
 
   @override
   String get reminderNoUpcomingToday => 'No upcoming reminders left today.';
