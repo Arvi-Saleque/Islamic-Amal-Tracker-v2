@@ -19,6 +19,7 @@ import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/sync/sync_metadata_dao.dart';
 import 'reminder_repository.dart';
+import 'reminder_occurrence_metadata.dart';
 import 'reminder_rule_id_utils.dart';
 import 'reminder_snooze_utils.dart';
 
@@ -770,8 +771,18 @@ class ReminderNotificationService with WidgetsBindingObserver {
     return channelGentleV6;
   }
 
-  static String payloadFor(ReminderRule rule) {
-    return 'reminder:${rule.id}:${rule.targetType}:${rule.targetId}';
+  static String payloadFor(
+    ReminderRule rule, {
+    required DateTime triggerAt,
+    int? notificationId,
+    String? nativeAlarmId,
+  }) {
+    return ReminderOccurrenceMetadata.forRule(
+      rule: rule,
+      triggerAt: triggerAt,
+      notificationId: notificationId,
+      nativeAlarmId: nativeAlarmId,
+    ).encodePayload();
   }
 
   AndroidNotificationDetails detailsForMode({
@@ -879,7 +890,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
                   'title': resolved.$1,
                   'body': resolved.$2,
                   'triggerAtMillis': date.millisecondsSinceEpoch,
-                  'payload': payloadFor(rule),
+                  'payload': payloadFor(
+                    rule,
+                    triggerAt: date,
+                    nativeAlarmId: nativeRuleId,
+                  ),
                   'dismissLabel': l10n.dismissAction,
                   'snoozeLabel': l10n.snoozeAction,
                   'snoozeMinutes': snoozeMinutesForRule(rule),
@@ -1246,7 +1261,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         'title': resolved.$1,
         'body': resolved.$2,
         'snoozeMinutes': minutes,
-        'payload': payloadFor(rule),
+        'payload': payloadFor(rule, triggerAt: DateTime.now()),
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
       });
@@ -1437,7 +1452,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dateAndTime,
-      payload: payloadFor(rule),
+      payload: payloadFor(rule, triggerAt: time, notificationId: snoozeId),
     );
   }
 
@@ -1488,7 +1503,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.time,
-      payload: payloadFor(rule),
+      payload: payloadFor(
+        rule,
+        triggerAt: scheduledDate,
+        notificationId: _notificationIdFor(rule.id),
+      ),
     );
   }
 
@@ -1544,7 +1563,11 @@ class ReminderNotificationService with WidgetsBindingObserver {
       ),
       androidScheduleMode: mode,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-      payload: payloadFor(rule),
+      payload: payloadFor(
+        rule,
+        triggerAt: scheduledDate,
+        notificationId: _notificationIdFor(rule.id) + weekday,
+      ),
     );
   }
 

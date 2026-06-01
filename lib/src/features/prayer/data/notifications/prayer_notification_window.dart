@@ -150,7 +150,9 @@ Future<void> _cancelPrayerRelativeRuleInstance(
   } else {
     try {
       const channel = MethodChannel('iam/native_alarm');
-      await channel.invokeMethod('cancelStandardWake', {'notificationId': notifId});
+      await channel.invokeMethod('cancelStandardWake', {
+        'notificationId': notifId,
+      });
     } catch (e) {
       debugPrint('Error cancelling standard wake alarm for $notifId: $e');
     }
@@ -237,7 +239,11 @@ Future<void> _scheduleDayRule(
         'title': titleText,
         'body': bodyText,
         'triggerAtMillis': notifyTime.millisecondsSinceEpoch,
-        'payload': ReminderNotificationService.payloadFor(rule),
+        'payload': ReminderNotificationService.payloadFor(
+          rule,
+          triggerAt: notifyTime,
+          nativeAlarmId: '${rule.id}_$dateStr',
+        ),
         'dismissLabel': l10n.dismissAction,
         'snoozeLabel': l10n.snoozeAction,
         'snoozeMinutes': snoozeMinutesForRule(rule),
@@ -254,13 +260,17 @@ Future<void> _scheduleDayRule(
     );
   }
 
-  final notifId = prayerRelativeRuleNotificationId(rule.id, prayerNotifDateStr(date));
+  final notifId = prayerRelativeRuleNotificationId(
+    rule.id,
+    prayerNotifDateStr(date),
+  );
   if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-    final wakeSuccess = await scheduler._notificationService.scheduleStandardWake(
-      ruleId: rule.id,
-      notificationId: notifId,
-      triggerAtMillis: notifyTime.millisecondsSinceEpoch,
-    );
+    final wakeSuccess = await scheduler._notificationService
+        .scheduleStandardWake(
+          ruleId: rule.id,
+          notificationId: notifId,
+          triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+        );
     if (!wakeSuccess) {
       throw ReminderStandardWakeScheduleException(
         ruleId: rule.id,
@@ -277,6 +287,10 @@ Future<void> _scheduleDayRule(
     scheduledDate: notifyTime,
     notificationDetails: NotificationDetails(android: details),
     androidScheduleMode: mode,
-    payload: ReminderNotificationService.payloadFor(rule),
+    payload: ReminderNotificationService.payloadFor(
+      rule,
+      triggerAt: notifyTime,
+      notificationId: notifId,
+    ),
   );
 }

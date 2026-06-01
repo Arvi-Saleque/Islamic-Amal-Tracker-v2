@@ -27,6 +27,57 @@ class SmartReminderEventRepository {
   final AppDatabase _database;
   final IdGenerator _idGenerator;
 
+  Future<void> recordLifecycle({
+    required String occurrenceId,
+    required String reminderRuleId,
+    required SmartItemType targetType,
+    required String? targetId,
+    required SmartReminderType reminderType,
+    required DateTime scheduledFor,
+    required ReminderLifecycleType lifecycleType,
+    DateTime? eventAt,
+    String? metadataJson,
+  }) async {
+    final occurredAt = eventAt ?? DateTime.now();
+    final now = DateTime.now();
+    await _database
+        .into(_database.smartReminderEvents)
+        .insert(
+          SmartReminderEventsCompanion.insert(
+            id: occurrenceId,
+            reminderRuleId: Value(reminderRuleId),
+            targetType: targetType.value,
+            targetId: Value(targetId),
+            reminderType: reminderType.value,
+            scheduledFor: scheduledFor,
+            metadataJson: Value(metadataJson),
+            syncStatus: Value(SyncStatus.pendingCreate.value),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+
+    final companion = switch (lifecycleType) {
+      ReminderLifecycleType.fired => SmartReminderEventsCompanion(
+        firedAt: Value(occurredAt),
+      ),
+      ReminderLifecycleType.opened => SmartReminderEventsCompanion(
+        openedAt: Value(occurredAt),
+        actionTaken: Value(SmartReminderActionTaken.opened.value),
+      ),
+      ReminderLifecycleType.snoozed => SmartReminderEventsCompanion(
+        snoozedAt: Value(occurredAt),
+        actionTaken: Value(SmartReminderActionTaken.snoozed.value),
+      ),
+      ReminderLifecycleType.dismissed => SmartReminderEventsCompanion(
+        dismissedAt: Value(occurredAt),
+        actionTaken: Value(SmartReminderActionTaken.dismissed.value),
+      ),
+    };
+    await _updateEvent(occurrenceId, companion);
+  }
+
   Future<String> recordScheduled({
     String? id,
     String? remoteId,
@@ -421,6 +472,8 @@ class SmartReminderEventRepository {
     }
   }
 }
+
+enum ReminderLifecycleType { fired, opened, snoozed, dismissed }
 
 final _ignoredCondition =
     '''

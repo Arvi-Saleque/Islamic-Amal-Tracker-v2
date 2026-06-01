@@ -213,6 +213,31 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'records duplicate native lifecycle events idempotently by occurrence',
+    () async {
+      final scheduledFor = DateTime(2026, 6, 1, 13, 15);
+      final firedAt = scheduledFor.add(const Duration(seconds: 2));
+
+      for (var attempt = 0; attempt < 2; attempt++) {
+        await repository.recordLifecycle(
+          occurrenceId: 'rule_1:${scheduledFor.millisecondsSinceEpoch}',
+          reminderRuleId: 'rule_1',
+          targetType: SmartItemType.reminder,
+          targetId: 'target_1',
+          reminderType: SmartReminderType.fixedTime,
+          scheduledFor: scheduledFor,
+          lifecycleType: ReminderLifecycleType.fired,
+          eventAt: firedAt,
+        );
+      }
+
+      final events = await database.select(database.smartReminderEvents).get();
+      expect(events, hasLength(1));
+      expect(events.single.firedAt, firedAt);
+    },
+  );
 }
 
 Future<void> _insertReminder(

@@ -5,6 +5,7 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations_en.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/today_reminder_occurrences.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_occurrence_metadata.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/presentation/widgets/reminder_schedule_helpers.dart';
 import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
@@ -106,7 +107,14 @@ void main() {
 
     expect(
       todayReminderOccurrenceId('evening', triggerAt),
-      'evening_${triggerAt.millisecondsSinceEpoch}',
+      'evening:${triggerAt.millisecondsSinceEpoch}',
+    );
+    expect(
+      reminderOccurrenceId(
+        'evening',
+        triggerAt.add(const Duration(minutes: 1)),
+      ),
+      isNot(reminderOccurrenceId('evening', triggerAt)),
     );
   });
 

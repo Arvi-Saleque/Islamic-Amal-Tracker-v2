@@ -6,6 +6,7 @@ import '../../prayer/data/jamaah_settings_repository.dart';
 import '../../prayer/data/prayer_time_models.dart';
 import '../../smart/data/smart_event_types.dart';
 import 'reminder_repository.dart';
+import 'reminder_occurrence_metadata.dart';
 
 enum TodayReminderStatus {
   upcoming,
@@ -47,7 +48,7 @@ class TodayReminderOccurrencesResult {
 }
 
 String todayReminderOccurrenceId(String ruleId, DateTime triggerAt) {
-  return '${ruleId}_${triggerAt.millisecondsSinceEpoch}';
+  return reminderOccurrenceId(ruleId, triggerAt);
 }
 
 TodayReminderOccurrencesResult resolveTodayReminderOccurrences({
