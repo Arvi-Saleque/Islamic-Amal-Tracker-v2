@@ -2203,6 +2203,17 @@
       }
     }
   },
+  "reminderRingsIn": "বাজবে {remaining}",
+  "@reminderRingsIn": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPreviewTomorrow": "আগামীকাল",
+  "reminderPreviewLoading": "রিমাইন্ডারের সঠিক সময় লোড হচ্ছে…",
+  "reminderPrayerPreviewUnavailable": "নামাজের সঠিক সময় সাময়িকভাবে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ এবং নামাজের সেটিংস দেখুন।",
   "reminderBasicSetupTitle": "বেসিক সেটআপ",
   "reminderBasicSetupDescription": "এই তিনটি বেসিক অনুমতি দিয়ে শুরু করুন। এগুলো চালু থাকলে বেশিরভাগ ফোনে রিমাইন্ডার ঠিকভাবে কাজ করে।",
   "reminderAdvancedTroubleshootingTitle": "অ্যাডভান্সড ট্রাবলশুটিং",

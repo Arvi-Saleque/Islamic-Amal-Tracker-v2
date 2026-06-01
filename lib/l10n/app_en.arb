@@ -2283,6 +2283,17 @@
       }
     }
   },
+  "reminderRingsIn": "Rings {remaining}",
+  "@reminderRingsIn": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderPreviewTomorrow": "Tomorrow",
+  "reminderPreviewLoading": "Loading the exact reminder time…",
+  "reminderPrayerPreviewUnavailable": "Exact prayer time is temporarily unavailable. Check your connection and prayer settings.",
   "reminderBasicSetupTitle": "Basic setup",
   "reminderBasicSetupDescription": "Start with these three basic permissions. Most phones work correctly after these are enabled.",
   "reminderAdvancedTroubleshootingTitle": "Advanced troubleshooting",

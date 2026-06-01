@@ -11,6 +11,7 @@ import 'models/reminder_mode.dart';
 import 'models/reminder_form_state.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/reminder_schedule_helpers.dart';
+import 'widgets/reminder_time_preview.dart';
 import 'widgets/reminder_weekday_selector.dart';
 import 'widgets/reminder_reliability_card.dart';
 import '../application/strong_alarm_readiness_controller.dart';
@@ -391,6 +392,17 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                   onChanged: (val) => _formController
                                       .setOffsetMinutes(val.toInt()),
                                 ),
+                                const SizedBox(height: AppSpacing.sm),
+                                PrayerRelativeTimePreview(
+                                  mode: form.mode,
+                                  anchorPrayer: form.anchorPrayer,
+                                  offsetMinutes: form.offsetMinutes,
+                                  ruleDefinition: formatFormScheduleSummary(
+                                    context,
+                                    form,
+                                  ),
+                                  accentColor: widget.accentColor,
+                                ),
                               ] else ...[
                                 // Time display triggering picker
                                 Row(
@@ -444,6 +456,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                       ),
                                     ),
                                   ],
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                                FixedReminderTimePreview(
+                                  selectedTime: form.selectedTime,
+                                  selectedDays: form.selectedDays,
+                                  accentColor: widget.accentColor,
                                 ),
 
                                 if (isWeekly) ...[
@@ -1146,7 +1164,9 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).reminderSavedSuccess)),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).reminderSavedSuccess),
+      ),
     );
     Navigator.of(context).pop();
   }

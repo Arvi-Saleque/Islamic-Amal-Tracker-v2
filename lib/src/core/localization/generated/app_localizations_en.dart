@@ -4560,6 +4560,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderRingsIn(String remaining) {
+    return 'Rings $remaining';
+  }
+
+  @override
+  String get reminderPreviewTomorrow => 'Tomorrow';
+
+  @override
+  String get reminderPreviewLoading => 'Loading the exact reminder time…';
+
+  @override
+  String get reminderPrayerPreviewUnavailable =>
+      'Exact prayer time is temporarily unavailable. Check your connection and prayer settings.';
+
+  @override
   String get reminderBasicSetupTitle => 'Basic setup';
 
   @override

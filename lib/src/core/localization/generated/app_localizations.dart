@@ -8088,6 +8088,30 @@ abstract class AppLocalizations {
   /// **'Next: {time} · {remaining}'**
   String reminderNextSummary(String time, String remaining);
 
+  /// No description provided for @reminderRingsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings {remaining}'**
+  String reminderRingsIn(String remaining);
+
+  /// No description provided for @reminderPreviewTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get reminderPreviewTomorrow;
+
+  /// No description provided for @reminderPreviewLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the exact reminder time…'**
+  String get reminderPreviewLoading;
+
+  /// No description provided for @reminderPrayerPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact prayer time is temporarily unavailable. Check your connection and prayer settings.'**
+  String get reminderPrayerPreviewUnavailable;
+
   /// No description provided for @reminderBasicSetupTitle.
   ///
   /// In en, this message translates to:

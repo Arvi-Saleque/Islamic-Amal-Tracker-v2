@@ -4531,6 +4531,21 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String reminderRingsIn(String remaining) {
+    return 'বাজবে $remaining';
+  }
+
+  @override
+  String get reminderPreviewTomorrow => 'আগামীকাল';
+
+  @override
+  String get reminderPreviewLoading => 'রিমাইন্ডারের সঠিক সময় লোড হচ্ছে…';
+
+  @override
+  String get reminderPrayerPreviewUnavailable =>
+      'নামাজের সঠিক সময় সাময়িকভাবে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ এবং নামাজের সেটিংস দেখুন।';
+
+  @override
   String get reminderBasicSetupTitle => 'বেসিক সেটআপ';
 
   @override
