@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/settings/data/settings_repository.dart';
@@ -15,51 +13,40 @@ final timePickerStyleSettingsRepositoryProvider =
     });
 
 final timePickerStyleControllerProvider =
-    NotifierProvider<TimePickerStyleController, TimePickerStyle>(
+    AsyncNotifierProvider<TimePickerStyleController, TimePickerStyle>(
       TimePickerStyleController.new,
     );
 
 class TimePickerStyleSettingsRepository {
-  TimePickerStyleSettingsRepository({required SettingsRepository settingsRepository})
-    : _settingsRepository = settingsRepository;
+  TimePickerStyleSettingsRepository({
+    required SettingsRepository settingsRepository,
+  }) : _settingsRepository = settingsRepository;
 
   final SettingsRepository _settingsRepository;
 
   Future<TimePickerStyle> getStyle() async {
-    final storageKey = await _settingsRepository.getSettingValue(timePickerStyleSettingKey);
+    final storageKey = await _settingsRepository.getSettingValue(
+      timePickerStyleSettingKey,
+    );
     return timePickerStyleFromStorageKey(storageKey);
   }
 
   Future<void> setStyle(TimePickerStyle style) {
-    return _settingsRepository.setSettingValue(timePickerStyleSettingKey, style.storageKey);
+    return _settingsRepository.setSettingValue(
+      timePickerStyleSettingKey,
+      style.storageKey,
+    );
   }
 }
 
-class TimePickerStyleController extends Notifier<TimePickerStyle> {
-  var _disposed = false;
-  var _hasUserSelectedStyle = false;
-
+class TimePickerStyleController extends AsyncNotifier<TimePickerStyle> {
   @override
-  TimePickerStyle build() {
-    ref.onDispose(() => _disposed = true);
-    unawaited(_loadSavedStyle());
-    return TimePickerStyle.analog;
+  Future<TimePickerStyle> build() {
+    return ref.watch(timePickerStyleSettingsRepositoryProvider).getStyle();
   }
 
-  void selectStyle(TimePickerStyle style) {
-    _hasUserSelectedStyle = true;
-    state = style;
-    unawaited(
-      ref.read(timePickerStyleSettingsRepositoryProvider).setStyle(style),
-    );
-  }
-
-  Future<void> _loadSavedStyle() async {
-    final savedStyle = await ref
-        .read(timePickerStyleSettingsRepositoryProvider)
-        .getStyle();
-    if (_disposed || _hasUserSelectedStyle) return;
-
-    state = savedStyle;
+  Future<void> selectStyle(TimePickerStyle style) async {
+    state = AsyncData(style);
+    await ref.read(timePickerStyleSettingsRepositoryProvider).setStyle(style);
   }
 }

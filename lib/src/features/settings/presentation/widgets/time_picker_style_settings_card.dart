@@ -14,7 +14,7 @@ class TimePickerStyleSettingsCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final selectedStyle = ref.watch(timePickerStyleControllerProvider);
+    final selectedStyle = ref.watch(timePickerStyleControllerProvider).value;
 
     return SettingsSectionCard(
       title: l10n.timePicker_chooseStyle,

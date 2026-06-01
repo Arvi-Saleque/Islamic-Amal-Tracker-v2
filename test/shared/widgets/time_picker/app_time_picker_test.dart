@@ -100,7 +100,7 @@ void main() {
     expect(find.byType(DigitalTimePicker), findsOneWidget);
   });
 
-  testWidgets('uses saved preference after controller has loaded', (
+  testWidgets('opens saved digital style on the first attempt while loading', (
     tester,
   ) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -121,14 +121,37 @@ void main() {
       ),
     );
 
-    await tester.pumpAndSettle();
-
-    expect(find.text('digital'), findsOneWidget);
-
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     expect(find.byType(DigitalTimePicker), findsOneWidget);
+  });
+
+  testWidgets('opens saved analog style on the first attempt while loading', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final settingsRepo = _createSettingsRepository(database);
+
+    await TimePickerStyleSettingsRepository(
+      settingsRepository: settingsRepo,
+    ).setStyle(TimePickerStyle.analog);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
+        child: const _ControllerTimePickerTestApp(),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TimePickerDialog), findsOneWidget);
   });
 
   testWidgets('falls back to analog when no preference is saved', (
@@ -180,7 +203,7 @@ class _ControllerTimePickerTestApp extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(style.storageKey),
+                  Text(style.value?.storageKey ?? 'loading'),
                   ElevatedButton(
                     onPressed: () => ref
                         .read(timePickerStyleControllerProvider.notifier)

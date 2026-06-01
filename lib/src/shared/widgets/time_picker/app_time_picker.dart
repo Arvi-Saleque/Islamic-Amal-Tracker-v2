@@ -20,7 +20,8 @@ class AppTimePicker {
       style = overrideStyle;
     } else {
       final container = ProviderScope.containerOf(context, listen: false);
-      style = container.read(timePickerStyleControllerProvider);
+      style = await container.read(timePickerStyleControllerProvider.future);
+      if (!context.mounted) return null;
     }
 
     return switch (style) {
