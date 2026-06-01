@@ -7914,6 +7914,114 @@ abstract class AppLocalizations {
   /// **'Unable to cancel the test alarm.'**
   String get reminderReliabilityTestCancelFailed;
 
+  /// No description provided for @reminderHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Hub'**
+  String get reminderHubTitle;
+
+  /// No description provided for @reminderHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage today\'s reminders, alarms, and setup.'**
+  String get reminderHubSubtitle;
+
+  /// No description provided for @reminderTabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get reminderTabToday;
+
+  /// No description provided for @reminderTabReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminderTabReminders;
+
+  /// No description provided for @reminderTabSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get reminderTabSetup;
+
+  /// No description provided for @addCustomReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Custom Reminder'**
+  String get addCustomReminder;
+
+  /// No description provided for @todaysRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Reminders'**
+  String get todaysRemindersTitle;
+
+  /// No description provided for @reminderUpcomingSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get reminderUpcomingSectionTitle;
+
+  /// No description provided for @reminderDoneSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reminderDoneSectionTitle;
+
+  /// No description provided for @reminderCompatibleSourceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the existing upcoming reminder source until daily completion tracking is ready.'**
+  String get reminderCompatibleSourceNote;
+
+  /// No description provided for @reminderDoneEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed reminder history will appear here after daily tracking is connected.'**
+  String get reminderDoneEmptyDescription;
+
+  /// No description provided for @reminderBasicSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic setup'**
+  String get reminderBasicSetupTitle;
+
+  /// No description provided for @reminderBasicSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with these three basic permissions. Most phones work correctly after these are enabled.'**
+  String get reminderBasicSetupDescription;
+
+  /// No description provided for @reminderAdvancedTroubleshootingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced troubleshooting'**
+  String get reminderAdvancedTroubleshootingTitle;
+
+  /// No description provided for @reminderAdvancedTroubleshootingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'If reminders still do not work after the basic setup, check battery optimization and auto-start/background activity settings.'**
+  String get reminderAdvancedTroubleshootingDescription;
+
+  /// No description provided for @reminderAdvancedDiagnosticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced diagnostics'**
+  String get reminderAdvancedDiagnosticsTitle;
+
+  /// No description provided for @reminderAdvancedDiagnosticsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical notification channels and native alarm checks for deeper troubleshooting.'**
+  String get reminderAdvancedDiagnosticsDescription;
+
+  /// No description provided for @remindersCustomGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Reminders'**
+  String get remindersCustomGroupTitle;
+
   /// No description provided for @remindersHeaderTitle.
   ///
   /// In en, this message translates to:

@@ -56,6 +56,48 @@ class ReminderReliabilityCard extends ConsumerWidget {
   }
 }
 
+class ReminderReliabilitySetupPanel extends ConsumerWidget {
+  const ReminderReliabilitySetupPanel({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final statusAsync = ref.watch(reminderReliabilityStatusProvider);
+
+    return statusAsync.when(
+      loading: () => PremiumLoadingCard(accentColor: tokens.primaryAccent),
+      error: (_, _) => PremiumNoorCard(
+        accent: tokens.warningColor,
+        backgroundIcon: Icons.help_outline_rounded,
+        showAccentRail: true,
+        compact: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.reminderReliabilityUnknown,
+              style: TextStyle(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            FilledButton.icon(
+              onPressed: () => ref
+                  .read(reminderReliabilityStatusProvider.notifier)
+                  .refresh(),
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l10n.strongAlarm_refresh),
+            ),
+          ],
+        ),
+      ),
+      data: (status) => _ReliabilitySetupContent(status: status),
+    );
+  }
+}
+
 class _ReliabilityShell extends StatelessWidget {
   const _ReliabilityShell({
     required this.accent,
@@ -133,6 +175,249 @@ class _ReliabilityShell extends StatelessWidget {
             Icon(Icons.chevron_right_rounded, color: accent, size: 20),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ReliabilitySetupContent extends ConsumerWidget {
+  const _ReliabilitySetupContent({required this.status});
+
+  final ReminderReliabilityStatus status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final needsAttention = !status.isReady || status.attentionCount > 0;
+    final accent = needsAttention ? tokens.warningColor : tokens.successColor;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PremiumNoorCard(
+          accent: accent,
+          backgroundIcon: needsAttention
+              ? Icons.report_problem_outlined
+              : Icons.verified_rounded,
+          showAccentRail: true,
+          compact: true,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(
+                needsAttention
+                    ? Icons.report_problem_outlined
+                    : Icons.verified_rounded,
+                color: accent,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  needsAttention
+                      ? l10n.reminderReliabilityNeedsAttention
+                      : l10n.reminderReliabilityReady,
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.strongAlarm_refresh,
+                onPressed: () => ref
+                    .read(reminderReliabilityStatusProvider.notifier)
+                    .refresh(),
+                icon: const Icon(Icons.refresh_rounded),
+                color: tokens.primaryAccent,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _SetupSection(
+          title: l10n.reminderBasicSetupTitle,
+          description: l10n.reminderBasicSetupDescription,
+          accent: tokens.primaryAccent,
+          initiallyExpanded: true,
+          children: [
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.notifications,
+              ok: status.notificationsAllowed,
+              action: ReminderReliabilityAction.requestNotifications,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.exactAlarm,
+              ok: status.exactAlarmAllowed,
+              action: ReminderReliabilityAction.openExactAlarmSettings,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.fullScreen,
+              ok: status.fullScreenIntentLikelyAllowed,
+              action: ReminderReliabilityAction.openFullScreenIntentSettings,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _SetupSection(
+          title: l10n.reminderAdvancedTroubleshootingTitle,
+          description: l10n.reminderAdvancedTroubleshootingDescription,
+          accent: tokens.infoColor,
+          children: [
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.battery,
+              ok: status.batteryOptimizationIgnored,
+              action:
+                  ReminderReliabilityAction.requestIgnoreBatteryOptimizations,
+              recommended: true,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.background,
+              ok: !_hasBackgroundIssue(status),
+              action: status.canOpenManufacturerSettings
+                  ? ReminderReliabilityAction.openManufacturerSettings
+                  : ReminderReliabilityAction.openBatteryOptimizationSettings,
+              recommended: true,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        _SetupSection(
+          title: l10n.reminderAdvancedDiagnosticsTitle,
+          description: l10n.reminderAdvancedDiagnosticsDescription,
+          accent: tokens.settingsAccent,
+          children: [
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.silentChannel,
+              ok: status.silentChannelEnabled,
+              action: ReminderReliabilityAction.openSilentChannelSettings,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.gentleChannel,
+              ok: status.gentleChannel.isHealthy,
+              action: ReminderReliabilityAction.openGentleChannelSettings,
+              channelHealth: status.gentleChannel,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.prayerChannel,
+              ok: status.prayerChannel.isHealthy,
+              action: ReminderReliabilityAction.openPrayerChannelSettings,
+              channelHealth: status.prayerChannel,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.azkarChannel,
+              ok: status.azkarChannel.isHealthy,
+              action: ReminderReliabilityAction.openAzkarChannelSettings,
+              channelHealth: status.azkarChannel,
+              optional: !status.hasEnabledAzkarReminders,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.jamaahChannel,
+              ok: status.jamaahChannel.isHealthy,
+              action: ReminderReliabilityAction.openJamaahChannelSettings,
+              channelHealth: status.jamaahChannel,
+              optional: !status.hasEnabledJamaahReminders,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.strongChannel,
+              ok: status.strongAlarmChannelEnabled,
+              action: ReminderReliabilityAction.openStrongAlarmChannelSettings,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.strongAlarmFallbackChannel,
+              ok: status.strongAlarmFallbackChannel.isHealthy,
+              action: ReminderReliabilityAction
+                  .openStrongAlarmFallbackChannelSettings,
+              channelHealth: status.strongAlarmFallbackChannel,
+            ),
+            _ReliabilityRow(
+              type: ReminderReliabilityIssueType.nativeBridge,
+              ok: status.nativeAlarmBridgeAvailable,
+              action: ReminderReliabilityAction.none,
+            ),
+            if (status.doNotDisturbMayBlock != null)
+              _ReliabilityRow(
+                type: ReminderReliabilityIssueType.doNotDisturb,
+                ok: status.doNotDisturbMayBlock != true,
+                action: ReminderReliabilityAction.openAppNotificationSettings,
+                recommended: true,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _TestAlarmActions(),
+      ],
+    );
+  }
+
+  bool _hasBackgroundIssue(ReminderReliabilityStatus status) {
+    return status.issues.any(
+      (issue) => issue.type == ReminderReliabilityIssueType.background,
+    );
+  }
+}
+
+class _SetupSection extends StatelessWidget {
+  const _SetupSection({
+    required this.title,
+    required this.description,
+    required this.accent,
+    required this.children,
+    this.initiallyExpanded = false,
+  });
+
+  final String title;
+  final String description;
+  final Color accent;
+  final List<Widget> children;
+  final bool initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: accent.withValues(alpha: 0.16)),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: initiallyExpanded,
+          tilePadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          iconColor: accent,
+          collapsedIconColor: tokens.textMuted,
+          title: Text(
+            title,
+            style: TextStyle(
+              color: tokens.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              description,
+              style: TextStyle(
+                color: tokens.textSecondary,
+                fontSize: 12,
+                height: 1.3,
+              ),
+            ),
+          ),
+          children: children,
+        ),
       ),
     );
   }
@@ -514,7 +799,9 @@ class _TestAlarmActions extends ConsumerWidget {
           label: Text(l10n.testGentleReminder),
           style: OutlinedButton.styleFrom(
             foregroundColor: tokens.primaryAccent,
-            side: BorderSide(color: tokens.primaryAccent.withValues(alpha: 0.5)),
+            side: BorderSide(
+              color: tokens.primaryAccent.withValues(alpha: 0.5),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

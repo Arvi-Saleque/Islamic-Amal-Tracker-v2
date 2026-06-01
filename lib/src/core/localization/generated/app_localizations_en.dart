@@ -4457,6 +4457,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to cancel the test alarm.';
 
   @override
+  String get reminderHubTitle => 'Reminder Hub';
+
+  @override
+  String get reminderHubSubtitle =>
+      'Manage today\'s reminders, alarms, and setup.';
+
+  @override
+  String get reminderTabToday => 'Today';
+
+  @override
+  String get reminderTabReminders => 'Reminders';
+
+  @override
+  String get reminderTabSetup => 'Setup';
+
+  @override
+  String get addCustomReminder => '+ Custom Reminder';
+
+  @override
+  String get todaysRemindersTitle => 'Today\'s Reminders';
+
+  @override
+  String get reminderUpcomingSectionTitle => 'Upcoming';
+
+  @override
+  String get reminderDoneSectionTitle => 'Done';
+
+  @override
+  String get reminderCompatibleSourceNote =>
+      'Using the existing upcoming reminder source until daily completion tracking is ready.';
+
+  @override
+  String get reminderDoneEmptyDescription =>
+      'Completed reminder history will appear here after daily tracking is connected.';
+
+  @override
+  String get reminderBasicSetupTitle => 'Basic setup';
+
+  @override
+  String get reminderBasicSetupDescription =>
+      'Start with these three basic permissions. Most phones work correctly after these are enabled.';
+
+  @override
+  String get reminderAdvancedTroubleshootingTitle => 'Advanced troubleshooting';
+
+  @override
+  String get reminderAdvancedTroubleshootingDescription =>
+      'If reminders still do not work after the basic setup, check battery optimization and auto-start/background activity settings.';
+
+  @override
+  String get reminderAdvancedDiagnosticsTitle => 'Advanced diagnostics';
+
+  @override
+  String get reminderAdvancedDiagnosticsDescription =>
+      'Technical notification channels and native alarm checks for deeper troubleshooting.';
+
+  @override
+  String get remindersCustomGroupTitle => 'Custom Reminders';
+
+  @override
   String get remindersHeaderTitle => 'Reminders';
 
   @override

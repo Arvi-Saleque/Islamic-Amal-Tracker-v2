@@ -4428,6 +4428,66 @@ class AppLocalizationsBn extends AppLocalizations {
       'টেস্ট অ্যালার্ম বাতিল করা যায়নি।';
 
   @override
+  String get reminderHubTitle => 'রিমাইন্ডার হাব';
+
+  @override
+  String get reminderHubSubtitle =>
+      'আজকের রিমাইন্ডার, অ্যালার্ম এবং সেটআপ পরিচালনা করুন।';
+
+  @override
+  String get reminderTabToday => 'আজ';
+
+  @override
+  String get reminderTabReminders => 'রিমাইন্ডার';
+
+  @override
+  String get reminderTabSetup => 'সেটআপ';
+
+  @override
+  String get addCustomReminder => '+ কাস্টম রিমাইন্ডার';
+
+  @override
+  String get todaysRemindersTitle => 'আজকের রিমাইন্ডার';
+
+  @override
+  String get reminderUpcomingSectionTitle => 'আসন্ন';
+
+  @override
+  String get reminderDoneSectionTitle => 'সম্পন্ন';
+
+  @override
+  String get reminderCompatibleSourceNote =>
+      'দৈনিক সম্পন্ন ট্র্যাকিং প্রস্তুত না হওয়া পর্যন্ত বিদ্যমান আসন্ন রিমাইন্ডার সোর্স ব্যবহার করা হচ্ছে।';
+
+  @override
+  String get reminderDoneEmptyDescription =>
+      'দৈনিক ট্র্যাকিং যুক্ত হলে সম্পন্ন রিমাইন্ডারের ইতিহাস এখানে দেখা যাবে।';
+
+  @override
+  String get reminderBasicSetupTitle => 'বেসিক সেটআপ';
+
+  @override
+  String get reminderBasicSetupDescription =>
+      'এই তিনটি বেসিক অনুমতি দিয়ে শুরু করুন। এগুলো চালু থাকলে বেশিরভাগ ফোনে রিমাইন্ডার ঠিকভাবে কাজ করে।';
+
+  @override
+  String get reminderAdvancedTroubleshootingTitle => 'অ্যাডভান্সড ট্রাবলশুটিং';
+
+  @override
+  String get reminderAdvancedTroubleshootingDescription =>
+      'বেসিক সেটআপের পরও রিমাইন্ডার কাজ না করলে ব্যাটারি অপ্টিমাইজেশন এবং অটো-স্টার্ট/ব্যাকগ্রাউন্ড অ্যাক্টিভিটি সেটিংস দেখুন।';
+
+  @override
+  String get reminderAdvancedDiagnosticsTitle => 'অ্যাডভান্সড ডায়াগনস্টিকস';
+
+  @override
+  String get reminderAdvancedDiagnosticsDescription =>
+      'আরও গভীরভাবে সমস্যা খুঁজতে টেকনিক্যাল নোটিফিকেশন চ্যানেল এবং নেটিভ অ্যালার্ম চেক।';
+
+  @override
+  String get remindersCustomGroupTitle => 'কাস্টম রিমাইন্ডার';
+
+  @override
   String get remindersHeaderTitle => 'রিমাইন্ডার';
 
   @override
