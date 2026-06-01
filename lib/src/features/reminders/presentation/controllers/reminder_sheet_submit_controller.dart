@@ -62,8 +62,8 @@ class ReminderSheetSubmitController {
       try {
         await service.scheduleReminder(rule);
         isScheduled = await service.verifyFixedTimeReminderScheduled(rule);
-      } on ReminderStandardWakeScheduleException catch (e) {
-        debugPrint('Standard wake scheduling failed: $e');
+      } catch (e) {
+        debugPrint('Reminder scheduling failed: $e');
         isScheduled = false;
       }
 

@@ -2116,6 +2116,7 @@
   "reminderReliabilityTestBody": "এই টেস্ট অ্যালার্ম এই ডিভাইসে স্ট্রং অ্যালার্ম বাজতে পারে কিনা নিশ্চিত করে।",
   "reminderReliabilityTestScheduled": "৩০ সেকেন্ড পরের জন্য টেস্ট অ্যালার্ম সেট করা হয়েছে।",
   "reminderReliabilityTestFailed": "টেস্ট অ্যালার্ম সেট করা যায়নি।",
+  "reminderReliabilityWakeHelperWarning": "নোটিফিকেশন সেট করা হয়েছে, তবে এই ডিভাইসে লক-স্ক্রিন ওয়েক নিশ্চিত করা যায়নি।",
   "reminderReliabilityTestCancelled": "টেস্ট অ্যালার্ম বাতিল করা হয়েছে।",
   "reminderReliabilityTestCancelFailed": "টেস্ট অ্যালার্ম বাতিল করা যায়নি।",
   "reminderHubTitle": "রিমাইন্ডার হাব",

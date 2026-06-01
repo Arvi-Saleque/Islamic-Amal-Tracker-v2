@@ -4422,6 +4422,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to schedule the test alarm.';
 
   @override
+  String get reminderReliabilityWakeHelperWarning =>
+      'Notification was scheduled, but lock-screen wake could not be verified on this device.';
+
+  @override
   String get reminderReliabilityTestCancelled => 'Test alarm cancelled.';
 
   @override

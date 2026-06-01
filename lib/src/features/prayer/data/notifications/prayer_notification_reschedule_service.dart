@@ -69,6 +69,8 @@ extension PrayerNotificationSchedulerRescheduleExtension
     final jamaahSettings = await jamaahRepo.getJamaahSettings();
 
     final today = DateTime.now();
+    Object? firstError;
+    StackTrace? firstStackTrace;
     for (var i = 0; i < daysAhead; i++) {
       final date = _dateOnly(today.add(Duration(days: i)));
       try {
@@ -93,9 +95,18 @@ extension PrayerNotificationSchedulerRescheduleExtension
           jamaahSettings,
           date,
         );
-      } catch (_) {
-        // Best-effort
+      } catch (error, stackTrace) {
+        firstError ??= error;
+        firstStackTrace ??= stackTrace;
+        debugPrint(
+          'Prayer-relative reminder scheduling failed for '
+          '${prayerNotifDateStr(date)}: $error',
+        );
       }
+    }
+
+    if (firstError != null) {
+      Error.throwWithStackTrace(firstError, firstStackTrace!);
     }
   }
 

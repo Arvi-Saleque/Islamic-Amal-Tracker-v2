@@ -749,7 +749,7 @@ class _TestAlarmActions extends ConsumerWidget {
       children: [
         OutlinedButton.icon(
           onPressed: () async {
-            final success = await ref
+            final result = await ref
                 .read(reminderReliabilityStatusProvider.notifier)
                 .showSilentTest(
                   title: l10n.testSilentReminder,
@@ -759,9 +759,11 @@ class _TestAlarmActions extends ConsumerWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  success
-                      ? l10n.testSilentReminderScheduled
-                      : l10n.reminderReliabilityTestFailed,
+                  !result.primaryDeliveryOk
+                      ? l10n.reminderReliabilityTestFailed
+                      : result.hasLockScreenWakeWarning
+                      ? l10n.reminderReliabilityWakeHelperWarning
+                      : l10n.testSilentReminderScheduled,
                 ),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -777,7 +779,7 @@ class _TestAlarmActions extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           onPressed: () async {
-            final success = await ref
+            final result = await ref
                 .read(reminderReliabilityStatusProvider.notifier)
                 .showGentleTest(
                   title: l10n.testGentleReminder,
@@ -787,9 +789,11 @@ class _TestAlarmActions extends ConsumerWidget {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  success
-                      ? l10n.testGentleReminderScheduled
-                      : l10n.reminderReliabilityTestFailed,
+                  !result.primaryDeliveryOk
+                      ? l10n.reminderReliabilityTestFailed
+                      : result.hasLockScreenWakeWarning
+                      ? l10n.reminderReliabilityWakeHelperWarning
+                      : l10n.testGentleReminderScheduled,
                 ),
                 behavior: SnackBarBehavior.floating,
               ),

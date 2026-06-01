@@ -78,9 +78,7 @@ class ReminderReliabilityStatusController
     return ref.read(reminderReliabilityServiceProvider).cancelTestAlarm();
   }
 
-
-
-  Future<bool> showSilentTest({
+  Future<ReminderScheduleResult> showSilentTest({
     required String title,
     required String body,
   }) {
@@ -89,7 +87,7 @@ class ReminderReliabilityStatusController
         .showSilentTest(title: title, body: body);
   }
 
-  Future<bool> showGentleTest({
+  Future<ReminderScheduleResult> showGentleTest({
     required String title,
     required String body,
   }) {
@@ -257,6 +255,15 @@ class ReminderReliabilityService {
     required String snoozeLabel,
   }) async {
     await _notificationService.initialize();
+    if (!await _notificationService.requestNotificationPermission()) {
+      return false;
+    }
+    if (!await _notificationService.requestExactAlarmPermission()) {
+      return false;
+    }
+    if (!await _notificationService.requestFullScreenIntentPermission()) {
+      return false;
+    }
     try {
       final result = await _nativeAlarmChannel
           .invokeMethod<bool>('scheduleReliabilityTestAlarm', {
@@ -282,29 +289,37 @@ class ReminderReliabilityService {
     }
   }
 
-
-
-  Future<bool> showSilentTest({
+  Future<ReminderScheduleResult> showSilentTest({
     required String title,
     required String body,
   }) async {
     try {
-      await _notificationService.showSilentTest(title: title, body: body);
-      return true;
+      return await _notificationService.showSilentTest(
+        title: title,
+        body: body,
+      );
     } catch (_) {
-      return false;
+      return const ReminderScheduleResult(
+        notificationScheduled: false,
+        standardWakeScheduled: false,
+      );
     }
   }
 
-  Future<bool> showGentleTest({
+  Future<ReminderScheduleResult> showGentleTest({
     required String title,
     required String body,
   }) async {
     try {
-      await _notificationService.showGentleTest(title: title, body: body);
-      return true;
+      return await _notificationService.showGentleTest(
+        title: title,
+        body: body,
+      );
     } catch (_) {
-      return false;
+      return const ReminderScheduleResult(
+        notificationScheduled: false,
+        standardWakeScheduled: false,
+      );
     }
   }
 

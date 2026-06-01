@@ -7854,6 +7854,12 @@ abstract class AppLocalizations {
   /// **'Unable to schedule the test alarm.'**
   String get reminderReliabilityTestFailed;
 
+  /// No description provided for @reminderReliabilityWakeHelperWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification was scheduled, but lock-screen wake could not be verified on this device.'**
+  String get reminderReliabilityWakeHelperWarning;
+
   /// No description provided for @reminderReliabilityTestCancelled.
   ///
   /// In en, this message translates to:

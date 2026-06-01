@@ -1109,28 +1109,25 @@ class ReminderNotificationService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> showSilentTest({
+  Future<ReminderScheduleResult> showSilentTest({
     required String title,
     required String body,
   }) async {
     await initialize();
+    if (!await requestNotificationPermission()) {
+      return const ReminderScheduleResult(
+        notificationScheduled: false,
+        standardWakeScheduled: false,
+      );
+    }
     final l10n = await loadL10n();
     final scheduledDate = tz.TZDateTime.now(
       tz.local,
     ).add(const Duration(seconds: 10));
-
-    final wakeSuccess = await scheduleStandardWake(
-      ruleId: 'silent_test',
-      notificationId: _silentTestNotificationId,
-      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-    );
-    if (!wakeSuccess) {
-      throw ReminderStandardWakeScheduleException(
-        ruleId: 'silent_test',
-        notificationId: _silentTestNotificationId,
-        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-      );
-    }
+    final hasExact = await checkExactAlarmPermission();
+    final mode = hasExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
 
     await _plugin.zonedSchedule(
       id: _silentTestNotificationId,
@@ -1145,35 +1142,48 @@ class ReminderNotificationService with WidgetsBindingObserver {
           scheduleType: ReminderScheduleType.fixedTime.value,
           categoryId: null,
           l10n: l10n,
+          exactAlarmAllowed: hasExact,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: mode,
       payload: 'reminder_silent_test',
+    );
+
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'silent_test',
+      notificationId: _silentTestNotificationId,
+      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+    );
+    _logStandardWakeWarning(
+      wakeSuccess: wakeSuccess,
+      ruleId: 'silent_test',
+      notificationId: _silentTestNotificationId,
+    );
+    return ReminderScheduleResult(
+      notificationScheduled: true,
+      standardWakeScheduled: wakeSuccess,
     );
   }
 
-  Future<void> showGentleTest({
+  Future<ReminderScheduleResult> showGentleTest({
     required String title,
     required String body,
   }) async {
     await initialize();
+    if (!await requestNotificationPermission()) {
+      return const ReminderScheduleResult(
+        notificationScheduled: false,
+        standardWakeScheduled: false,
+      );
+    }
     final l10n = await loadL10n();
     final scheduledDate = tz.TZDateTime.now(
       tz.local,
     ).add(const Duration(seconds: 10));
-
-    final wakeSuccess = await scheduleStandardWake(
-      ruleId: 'gentle_test',
-      notificationId: _gentleTestNotificationId,
-      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-    );
-    if (!wakeSuccess) {
-      throw ReminderStandardWakeScheduleException(
-        ruleId: 'gentle_test',
-        notificationId: _gentleTestNotificationId,
-        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-      );
-    }
+    final hasExact = await checkExactAlarmPermission();
+    final mode = hasExact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
 
     await _plugin.zonedSchedule(
       id: _gentleTestNotificationId,
@@ -1188,10 +1198,26 @@ class ReminderNotificationService with WidgetsBindingObserver {
           scheduleType: ReminderScheduleType.fixedTime.value,
           categoryId: null,
           l10n: l10n,
+          exactAlarmAllowed: hasExact,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: mode,
       payload: 'reminder_gentle_test',
+    );
+
+    final wakeSuccess = await scheduleStandardWake(
+      ruleId: 'gentle_test',
+      notificationId: _gentleTestNotificationId,
+      triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+    );
+    _logStandardWakeWarning(
+      wakeSuccess: wakeSuccess,
+      ruleId: 'gentle_test',
+      notificationId: _gentleTestNotificationId,
+    );
+    return ReminderScheduleResult(
+      notificationScheduled: true,
+      standardWakeScheduled: wakeSuccess,
     );
   }
 
@@ -1506,22 +1532,6 @@ class ReminderNotificationService with WidgetsBindingObserver {
     final titleText = '[${l10n.snoozeAction}] ${resolved.$1}';
     final bodyText = resolved.$2;
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-      final wakeSuccess = await scheduleStandardWake(
-        ruleId: rule.id,
-        notificationId: snoozeId,
-        triggerAtMillis: time.millisecondsSinceEpoch,
-        payload: payloadFor(rule, triggerAt: time, notificationId: snoozeId),
-      );
-      if (!wakeSuccess) {
-        throw ReminderStandardWakeScheduleException(
-          ruleId: rule.id,
-          notificationId: snoozeId,
-          triggerAtMillis: time.millisecondsSinceEpoch,
-        );
-      }
-    }
-
     await _plugin.zonedSchedule(
       id: snoozeId,
       title: titleText,
@@ -1542,6 +1552,20 @@ class ReminderNotificationService with WidgetsBindingObserver {
       matchDateTimeComponents: DateTimeComponents.dateAndTime,
       payload: payloadFor(rule, triggerAt: time, notificationId: snoozeId),
     );
+
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: snoozeId,
+        triggerAtMillis: time.millisecondsSinceEpoch,
+        payload: payloadFor(rule, triggerAt: time, notificationId: snoozeId),
+      );
+      _logStandardWakeWarning(
+        wakeSuccess: wakeSuccess,
+        ruleId: rule.id,
+        notificationId: snoozeId,
+      );
+    }
   }
 
   Future<void> _scheduleDaily(ReminderRule rule, int hour, int minute) async {
@@ -1557,28 +1581,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final scheduledDate = _nextTime(hour, minute);
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-      final notifId = _notificationIdFor(rule.id);
-      final wakeSuccess = await scheduleStandardWake(
-        ruleId: rule.id,
-        notificationId: notifId,
-        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-        payload: payloadFor(
-          rule,
-          triggerAt: scheduledDate,
-          notificationId: notifId,
-        ),
-      );
-      if (!wakeSuccess) {
-        throw ReminderStandardWakeScheduleException(
-          ruleId: rule.id,
-          notificationId: notifId,
-          triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-        );
-      }
-    }
-
-    return _plugin.zonedSchedule(
+    final notifId = _notificationIdFor(rule.id);
+    await _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id),
       title: titleText,
       body: bodyText,
@@ -1602,6 +1606,24 @@ class ReminderNotificationService with WidgetsBindingObserver {
         notificationId: _notificationIdFor(rule.id),
       ),
     );
+
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: notifId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        payload: payloadFor(
+          rule,
+          triggerAt: scheduledDate,
+          notificationId: notifId,
+        ),
+      );
+      _logStandardWakeWarning(
+        wakeSuccess: wakeSuccess,
+        ruleId: rule.id,
+        notificationId: notifId,
+      );
+    }
   }
 
   Future<void> _scheduleWeekly(
@@ -1622,28 +1644,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
 
     final scheduledDate = _nextWeekdayTime(weekday, hour, minute);
 
-    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-      final notifId = _notificationIdFor(rule.id) + weekday;
-      final wakeSuccess = await scheduleStandardWake(
-        ruleId: rule.id,
-        notificationId: notifId,
-        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-        payload: payloadFor(
-          rule,
-          triggerAt: scheduledDate,
-          notificationId: notifId,
-        ),
-      );
-      if (!wakeSuccess) {
-        throw ReminderStandardWakeScheduleException(
-          ruleId: rule.id,
-          notificationId: notifId,
-          triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
-        );
-      }
-    }
-
-    return _plugin.zonedSchedule(
+    final notifId = _notificationIdFor(rule.id) + weekday;
+    await _plugin.zonedSchedule(
       id: _notificationIdFor(rule.id) + weekday,
       title: titleText,
       body: bodyText,
@@ -1666,6 +1668,36 @@ class ReminderNotificationService with WidgetsBindingObserver {
         triggerAt: scheduledDate,
         notificationId: _notificationIdFor(rule.id) + weekday,
       ),
+    );
+
+    if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+      final wakeSuccess = await scheduleStandardWake(
+        ruleId: rule.id,
+        notificationId: notifId,
+        triggerAtMillis: scheduledDate.millisecondsSinceEpoch,
+        payload: payloadFor(
+          rule,
+          triggerAt: scheduledDate,
+          notificationId: notifId,
+        ),
+      );
+      _logStandardWakeWarning(
+        wakeSuccess: wakeSuccess,
+        ruleId: rule.id,
+        notificationId: notifId,
+      );
+    }
+  }
+
+  void _logStandardWakeWarning({
+    required bool wakeSuccess,
+    required String ruleId,
+    required int notificationId,
+  }) {
+    if (wakeSuccess) return;
+    debugPrint(
+      'Standard wake helper failed for rule=$ruleId '
+      'notification=$notificationId; local notification remains scheduled.',
     );
   }
 
@@ -2078,18 +2110,16 @@ class _NotificationActionRequest {
   };
 }
 
-class ReminderStandardWakeScheduleException implements Exception {
-  ReminderStandardWakeScheduleException({
-    required this.ruleId,
-    required this.notificationId,
-    required this.triggerAtMillis,
+class ReminderScheduleResult {
+  const ReminderScheduleResult({
+    required this.notificationScheduled,
+    required this.standardWakeScheduled,
   });
 
-  final String ruleId;
-  final int notificationId;
-  final int triggerAtMillis;
+  final bool notificationScheduled;
+  final bool standardWakeScheduled;
 
-  @override
-  String toString() =>
-      'Failed to schedule standard wake for rule=$ruleId notification=$notificationId trigger=$triggerAtMillis';
+  bool get primaryDeliveryOk => notificationScheduled;
+  bool get hasLockScreenWakeWarning =>
+      notificationScheduled && !standardWakeScheduled;
 }

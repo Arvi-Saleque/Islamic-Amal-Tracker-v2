@@ -264,7 +264,7 @@ void main() {
     });
 
     test(
-      'scheduleStandardWake false causes silent fixed-time scheduling failure',
+      'scheduleStandardWake false keeps silent local notification scheduled',
       () async {
         final service = container.read(reminderNotificationServiceProvider);
 
@@ -286,15 +286,19 @@ void main() {
           deliveryMode: DeliveryMode.silentNotification,
         );
 
+        await service.scheduleReminder(rule);
+
         expect(
-          () => service.scheduleReminder(rule),
-          throwsA(isA<ReminderStandardWakeScheduleException>()),
+          localNotificationCalls.where(
+            (call) => call.method == 'zonedSchedule',
+          ),
+          isNotEmpty,
         );
       },
     );
 
     test(
-      'scheduleStandardWake false causes gentle fixed-time scheduling failure',
+      'scheduleStandardWake false keeps gentle local notification scheduled',
       () async {
         final service = container.read(reminderNotificationServiceProvider);
 
@@ -316,9 +320,73 @@ void main() {
           deliveryMode: DeliveryMode.gentleBeep,
         );
 
+        await service.scheduleReminder(rule);
+
         expect(
-          () => service.scheduleReminder(rule),
-          throwsA(isA<ReminderStandardWakeScheduleException>()),
+          localNotificationCalls.where(
+            (call) => call.method == 'zonedSchedule',
+          ),
+          isNotEmpty,
+        );
+      },
+    );
+
+    test(
+      'silent reliability test reports wake warning after local scheduling',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
+
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
+              MethodCall call,
+            ) async {
+              if (call.method == 'scheduleStandardWake') return false;
+              return null;
+            });
+
+        final result = await service.showSilentTest(
+          title: 'Silent Test',
+          body: 'Body',
+        );
+
+        expect(result.primaryDeliveryOk, isTrue);
+        expect(result.hasLockScreenWakeWarning, isTrue);
+        expect(
+          localNotificationCalls.where(
+            (call) => call.method == 'zonedSchedule',
+          ),
+          isNotEmpty,
+        );
+      },
+    );
+
+    test(
+      'gentle reliability test falls back to inexact local scheduling',
+      () async {
+        final service = container.read(reminderNotificationServiceProvider);
+
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(const MethodChannel('iam/native_alarm'), (
+              MethodCall call,
+            ) async {
+              if (call.method == 'canScheduleExactAlarms') return false;
+              if (call.method == 'scheduleStandardWake') return false;
+              return null;
+            });
+
+        final result = await service.showGentleTest(
+          title: 'Gentle Test',
+          body: 'Body',
+        );
+        final scheduleCall = localNotificationCalls.lastWhere(
+          (call) => call.method == 'zonedSchedule',
+        );
+
+        expect(result.primaryDeliveryOk, isTrue);
+        expect(result.hasLockScreenWakeWarning, isTrue);
+        expect(
+          scheduleCall.arguments['platformSpecifics']['scheduleMode'],
+          AndroidScheduleMode.inexactAllowWhileIdle.name,
         );
       },
     );

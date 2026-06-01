@@ -2196,6 +2196,7 @@
   "reminderReliabilityTestBody": "This test alarm confirms strong alarms can ring on this device.",
   "reminderReliabilityTestScheduled": "Test alarm scheduled for 30 seconds from now.",
   "reminderReliabilityTestFailed": "Unable to schedule the test alarm.",
+  "reminderReliabilityWakeHelperWarning": "Notification was scheduled, but lock-screen wake could not be verified on this device.",
   "reminderReliabilityTestCancelled": "Test alarm cancelled.",
   "reminderReliabilityTestCancelFailed": "Unable to cancel the test alarm.",
   "reminderHubTitle": "Reminder Hub",

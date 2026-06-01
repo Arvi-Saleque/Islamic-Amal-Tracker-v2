@@ -4392,6 +4392,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderReliabilityTestFailed => 'টেস্ট অ্যালার্ম সেট করা যায়নি।';
 
   @override
+  String get reminderReliabilityWakeHelperWarning =>
+      'নোটিফিকেশন সেট করা হয়েছে, তবে এই ডিভাইসে লক-স্ক্রিন ওয়েক নিশ্চিত করা যায়নি।';
+
+  @override
   String get reminderReliabilityTestCancelled =>
       'টেস্ট অ্যালার্ম বাতিল করা হয়েছে।';
 

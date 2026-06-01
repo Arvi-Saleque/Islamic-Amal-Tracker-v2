@@ -31,7 +31,7 @@ class MainActivity : FlutterActivity() {
     private val CHANNEL_AZKAR = "iam_azkar_default_v6"
     private val CHANNEL_JAMAAH = "iam_jamaah_default_v6"
     private val CHANNEL_STRONG_ALARM_FALLBACK = "iam_strong_alarm_fallback_v5"
-    private val CHANNEL_SILENT = "iam_soft_reminders_v4"
+    private val CHANNEL_SILENT = "iam_soft_reminders_v7"
     private var channel: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

@@ -264,27 +264,6 @@ Future<void> _scheduleDayRule(
     rule.id,
     prayerNotifDateStr(date),
   );
-  if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
-    final wakeSuccess = await scheduler._notificationService
-        .scheduleStandardWake(
-          ruleId: rule.id,
-          notificationId: notifId,
-          triggerAtMillis: notifyTime.millisecondsSinceEpoch,
-          payload: ReminderNotificationService.payloadFor(
-            rule,
-            triggerAt: notifyTime,
-            notificationId: notifId,
-          ),
-        );
-    if (!wakeSuccess) {
-      throw ReminderStandardWakeScheduleException(
-        ruleId: rule.id,
-        notificationId: notifId,
-        triggerAtMillis: notifyTime.millisecondsSinceEpoch,
-      );
-    }
-  }
-
   await scheduler._plugin.zonedSchedule(
     id: notifId,
     title: titleText,
@@ -298,4 +277,24 @@ Future<void> _scheduleDayRule(
       notificationId: notifId,
     ),
   );
+
+  if (rule.deliveryMode != DeliveryMode.strongAlarm.value) {
+    final wakeSuccess = await scheduler._notificationService
+        .scheduleStandardWake(
+          ruleId: rule.id,
+          notificationId: notifId,
+          triggerAtMillis: notifyTime.millisecondsSinceEpoch,
+          payload: ReminderNotificationService.payloadFor(
+            rule,
+            triggerAt: notifyTime,
+            notificationId: notifId,
+          ),
+        );
+    if (!wakeSuccess) {
+      debugPrint(
+        'Standard wake helper failed for prayer-relative rule=${rule.id} '
+        'notification=$notifId; local notification remains scheduled.',
+      );
+    }
+  }
 }
