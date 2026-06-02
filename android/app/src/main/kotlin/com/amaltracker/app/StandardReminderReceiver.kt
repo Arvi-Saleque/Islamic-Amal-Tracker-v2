@@ -94,8 +94,9 @@ class StandardReminderReceiver : BroadcastReceiver() {
         clearStandardFallbackDiagnostics(context)
         try {
             val notificationId = intent.getIntExtra("notificationId", 0)
+            val fallbackNotificationId = intent.getIntExtra("fallbackNotificationId", notificationId)
             val channelId = intent.getStringExtra("channelId") ?: ""
-            if (notificationId <= 0 || channelId !in STANDARD_CHANNELS) {
+            if (notificationId <= 0 || fallbackNotificationId <= 0 || channelId !in STANDARD_CHANNELS) {
                 recordStandardFallbackError(context, "Invalid notification id or channel")
                 Log.w(TAG, "Skipping native fallback notification with invalid id or channel")
                 return
@@ -106,6 +107,11 @@ class StandardReminderReceiver : BroadcastReceiver() {
             ) {
                 recordStandardFallbackError(context, "POST_NOTIFICATIONS denied")
                 Log.w(TAG, "Skipping native fallback notification because POST_NOTIFICATIONS is denied")
+                return
+            }
+            if (isNotificationAlreadyActive(context, fallbackNotificationId)) {
+                recordStandardFallbackSkippedAlreadyActive(context, fallbackNotificationId)
+                Log.d(TAG, "Skipping native fallback notification because id $fallbackNotificationId is already active")
                 return
             }
 
@@ -125,7 +131,7 @@ class StandardReminderReceiver : BroadcastReceiver() {
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
-                notificationId,
+                fallbackNotificationId,
                 contentIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -141,11 +147,12 @@ class StandardReminderReceiver : BroadcastReceiver() {
                 .setVibrate(longArrayOf(0L, 250L, 120L, 250L))
                 .setWhen(scheduledTriggerMillis)
                 .setShowWhen(true)
+                .setOnlyAlertOnce(true)
             if (body.isNotEmpty()) {
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(body))
             }
-            NotificationManagerCompat.from(context).notify(notificationId, builder.build())
-            recordStandardFallbackPosted(context, notificationId)
+            NotificationManagerCompat.from(context).notify(fallbackNotificationId, builder.build())
+            recordStandardFallbackPosted(context, fallbackNotificationId)
         } catch (e: Exception) {
             recordStandardFallbackError(context, e.message ?: e.javaClass.simpleName)
             Log.e(TAG, "Failed posting native fallback notification", e)
@@ -180,6 +187,9 @@ class StandardReminderReceiver : BroadcastReceiver() {
             remove("lastStandardFallbackPostedAt")
             remove("lastStandardFallbackNotificationId")
             remove("lastStandardFallbackError")
+            remove("fallbackSkippedBecauseNotificationAlreadyActive")
+            remove("lastStandardFallbackSkippedAlreadyActive")
+            remove("lastStandardFallbackSkippedNotificationId")
             apply()
         }
     }
@@ -189,6 +199,9 @@ class StandardReminderReceiver : BroadcastReceiver() {
             putLong("lastStandardFallbackPostedAt", System.currentTimeMillis())
             putInt("lastStandardFallbackNotificationId", notificationId)
             remove("lastStandardFallbackError")
+            remove("fallbackSkippedBecauseNotificationAlreadyActive")
+            remove("lastStandardFallbackSkippedAlreadyActive")
+            remove("lastStandardFallbackSkippedNotificationId")
             apply()
         }
     }
@@ -198,7 +211,34 @@ class StandardReminderReceiver : BroadcastReceiver() {
             remove("lastStandardFallbackPostedAt")
             remove("lastStandardFallbackNotificationId")
             putString("lastStandardFallbackError", error)
+            remove("fallbackSkippedBecauseNotificationAlreadyActive")
+            remove("lastStandardFallbackSkippedAlreadyActive")
+            remove("lastStandardFallbackSkippedNotificationId")
             apply()
+        }
+    }
+
+    private fun recordStandardFallbackSkippedAlreadyActive(context: Context, notificationId: Int) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            remove("lastStandardFallbackPostedAt")
+            remove("lastStandardFallbackNotificationId")
+            remove("lastStandardFallbackError")
+            putBoolean("fallbackSkippedBecauseNotificationAlreadyActive", true)
+            putBoolean("lastStandardFallbackSkippedAlreadyActive", true)
+            putInt("lastStandardFallbackSkippedNotificationId", notificationId)
+            apply()
+        }
+    }
+
+    private fun isNotificationAlreadyActive(context: Context, notificationId: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false
+        return try {
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            notificationManager?.activeNotifications?.any { it.id == notificationId } == true
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to inspect active notifications before native fallback", e)
+            false
         }
     }
 

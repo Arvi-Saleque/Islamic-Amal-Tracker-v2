@@ -58,10 +58,16 @@ class MockSyncMetadataRepository implements SyncMetadataRepository {
   Future<String?> getCurrentUserId() async => null;
 
   @override
+  Future<String?> getLastPullCursor() async => null;
+
+  @override
   Future<void> setAttachedCloudUserId(String? userId) async {}
 
   @override
   Future<void> setCurrentUserId(String? userId) async {}
+
+  @override
+  Future<void> setLastPullCursor(String cursor) async {}
 }
 
 void main() {

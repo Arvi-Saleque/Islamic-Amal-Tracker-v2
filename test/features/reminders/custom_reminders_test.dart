@@ -190,10 +190,16 @@ void main() {
         expect(requestCodes, hasLength(wakeCalls.length));
 
         final wakeCall = wakeCalls.first;
+        final expectedFallbackNotificationId =
+            service.getNotificationIdFor(rule.id) + DateTime.monday;
         expect(wakeCall.arguments['ruleId'], rule.id);
         expect(
           wakeCall.arguments['notificationId'],
           isNot(service.getNotificationIdFor(rule.id) + 1),
+        );
+        expect(
+          wakeCall.arguments['fallbackNotificationId'],
+          expectedFallbackNotificationId,
         );
         expect(wakeCall.arguments['title'], 'Test Silent');
         expect(
@@ -286,6 +292,12 @@ void main() {
         expect(requestCodes, hasLength(wakeCalls.length));
 
         final wakeCall = wakeCalls.first;
+        final expectedFallbackNotificationId =
+            service.getNotificationIdFor(rule.id) + DateTime.tuesday;
+        expect(
+          wakeCall.arguments['fallbackNotificationId'],
+          expectedFallbackNotificationId,
+        );
         expect(wakeCall.arguments['title'], 'Test Gentle');
         expect(
           wakeCall.arguments['deliveryMode'],

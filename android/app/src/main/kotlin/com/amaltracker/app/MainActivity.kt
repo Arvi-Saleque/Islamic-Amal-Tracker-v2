@@ -80,6 +80,8 @@ class MainActivity : FlutterActivity() {
                         ?: triggerAtMillis
                     val nativeWakeRequestCode = call.argument<Number>("nativeWakeRequestCode")?.toInt()
                         ?: NativeAlarmScheduler.standardWakeRequestCode(ruleId, scheduledTriggerMillis, notificationId)
+                    val fallbackNotificationId = call.argument<Number>("fallbackNotificationId")?.toInt()
+                        ?: notificationId
                     if (ruleId.isNotEmpty() && notificationId > 0 && triggerAtMillis > 0L && channelId.isNotEmpty()) {
                         val success = NativeAlarmScheduler.scheduleStandardWake(
                             this,
@@ -96,7 +98,8 @@ class MainActivity : FlutterActivity() {
                             scheduleType,
                             occurrenceId,
                             scheduledTriggerMillis,
-                            nativeWakeRequestCode
+                            nativeWakeRequestCode,
+                            fallbackNotificationId
                         )
                         result.success(success)
                     } else {

@@ -764,6 +764,7 @@ const _allowedAppSettingsMutationPaths = <String>{
   'lib/src/features/settings/data/settings_repository.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _appSettingsMutationPatterns = <RegExp>[

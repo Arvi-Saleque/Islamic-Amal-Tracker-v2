@@ -1,0 +1,478 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_batcher.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_checker.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase6_sync_local_applier.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_enums.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_client.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_models.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_client.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_models.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+
+import '../../helpers/tracker_repository_test_factory.dart';
+
+void main() {
+  group('Backend Phase 7 pull sync', () {
+    late AppDatabase database;
+    late SyncMetadataDao metadataDao;
+    late SyncMetadataRepository metadataRepository;
+    late _FakeSyncPullClient pullClient;
+    late SyncEngine engine;
+
+    setUp(() async {
+      database = AppDatabase.forTesting(NativeDatabase.memory());
+      metadataDao = SyncMetadataDao(database);
+      metadataRepository = SyncMetadataRepository(
+        metadataDao,
+        SyncDeviceIdService(
+          metadataDao,
+          localStore: MemorySyncDeviceIdLocalStore(),
+        ),
+      );
+      await metadataDao.setValue(SyncMetadataKeys.deviceId, _deviceId);
+      pullClient = _FakeSyncPullClient();
+      engine = _buildEngine(
+        database: database,
+        metadataRepository: metadataRepository,
+        pullClient: pullClient,
+      );
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    test('empty pull does not crash and does not duplicate rows', () async {
+      pullClient.response = SyncPullResponse(
+        serverCursor: '0',
+        changes: const [],
+      );
+
+      final first = await engine.runPullOnce();
+      final second = await engine.runPullOnce();
+
+      expect(first.status, SyncPullRunStatus.noOp);
+      expect(second.status, SyncPullRunStatus.noOp);
+      expect(await database.select(database.appSettings).get(), isEmpty);
+      expect(await database.select(database.trackerCategories).get(), isEmpty);
+      expect(await database.select(database.trackerItems).get(), isEmpty);
+    });
+
+    test('remote inserted tracker category pulls into local Drift', () async {
+      pullClient.response = SyncPullResponse(
+        serverCursor: '11',
+        changes: [_categoryChange(serverVersion: 11)],
+      );
+
+      final result = await engine.runPullOnce();
+
+      final category = await _categoryByRemoteId(database, _categoryRemoteId);
+      expect(result.status, SyncPullRunStatus.pulled);
+      expect(category.name, 'Remote category');
+      expect(category.syncStatus, SyncRecordStatuses.synced);
+      expect(category.version, 3);
+      expect(await metadataRepository.getLastPullCursor(), '11');
+    });
+
+    test('remote inserted tracker item pulls into local Drift', () async {
+      pullClient.response = SyncPullResponse(
+        serverCursor: '12',
+        changes: [
+          _categoryChange(serverVersion: 11),
+          _itemChange(serverVersion: 12),
+        ],
+      );
+
+      await engine.runPullOnce();
+
+      final category = await _categoryByRemoteId(database, _categoryRemoteId);
+      final item = await _itemByRemoteId(database, _itemRemoteId);
+      expect(item.title, 'Remote item');
+      expect(item.categoryId, category.id);
+      expect(item.syncStatus, SyncRecordStatuses.synced);
+    });
+
+    test(
+      'remote updated tracker item updates existing local row by remoteId',
+      () async {
+        await _insertSyncedCategory(database);
+        await _insertSyncedItem(database, title: 'Old local title');
+        pullClient.response = SyncPullResponse(
+          serverCursor: '20',
+          changes: [
+            _itemChange(
+              serverVersion: 20,
+              version: 5,
+              title: 'Updated remote title',
+            ),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final rows = await database.select(database.trackerItems).get();
+        final item = await _itemByRemoteId(database, _itemRemoteId);
+        expect(rows, hasLength(1));
+        expect(item.id, _localItemId);
+        expect(item.title, 'Updated remote title');
+        expect(item.version, 5);
+      },
+    );
+
+    test(
+      'remote soft-deleted tracker item sets local deletedAt and disappears from active UI queries',
+      () async {
+        await _insertSyncedCategory(database);
+        await _insertSyncedItem(database, title: 'To delete');
+        pullClient.response = SyncPullResponse(
+          serverCursor: '21',
+          changes: [
+            _itemChange(
+              operation: SyncOperationType.delete,
+              serverVersion: 21,
+              deletedAt: _deletedAt,
+              title: 'To delete',
+            ),
+          ],
+        );
+        final repository = buildTestTrackerRepository(database: database);
+
+        await engine.runPullOnce();
+
+        final item = await _itemByRemoteId(database, _itemRemoteId);
+        final activeItems = await repository.getItems(TrackerSection.dailyAmal);
+        expect(item.deletedAt?.toUtc(), _deletedAt);
+        expect(item.isArchived, isTrue);
+        expect(activeItems, isEmpty);
+      },
+    );
+
+    test('local pending row is not overwritten by remote pull', () async {
+      await _insertSyncedCategory(database);
+      await _insertSyncedItem(
+        database,
+        title: 'Local pending title',
+        syncStatus: SyncRecordStatuses.pending,
+        version: 2,
+      );
+      pullClient.response = SyncPullResponse(
+        serverCursor: '22',
+        changes: [
+          _itemChange(
+            serverVersion: 22,
+            version: 7,
+            title: 'Remote should not win',
+          ),
+        ],
+      );
+
+      await engine.runPullOnce();
+
+      final item = await _itemByRemoteId(database, _itemRemoteId);
+      final diagnostic = await metadataDao.getValue(
+        Phase7SyncRemoteApplier.protectedRemoteChangeMetadataKey,
+      );
+      final diagnosticJson = jsonDecode(diagnostic!) as Map<String, dynamic>;
+
+      expect(item.title, 'Local pending title');
+      expect(item.version, 2);
+      expect(item.syncStatus, SyncRecordStatuses.pending);
+      expect(diagnosticJson['table'], SyncTableNames.trackerItems);
+      expect(diagnosticJson['remoteId'], _itemRemoteId);
+      expect(diagnosticJson['operation'], 'upsert');
+      expect(diagnosticJson['serverVersion'], 22);
+      expect(diagnosticJson['localSyncStatus'], SyncRecordStatuses.pending);
+      expect(diagnosticJson['reason'], 'local_row_not_synced');
+      expect(diagnostic, isNot(contains('Remote should not win')));
+    });
+
+    test(
+      'pull is idempotent: same pull twice does not duplicate rows',
+      () async {
+        pullClient.response = SyncPullResponse(
+          serverCursor: '12',
+          changes: [
+            _categoryChange(serverVersion: 11),
+            _itemChange(serverVersion: 12),
+          ],
+        );
+
+        await engine.runPullOnce();
+        await engine.runPullOnce();
+
+        expect(
+          await database.select(database.trackerCategories).get(),
+          hasLength(1),
+        );
+        expect(
+          await database.select(database.trackerItems).get(),
+          hasLength(1),
+        );
+      },
+    );
+
+    test('cursor is only updated after successful local transaction', () async {
+      await metadataRepository.setLastPullCursor('5');
+      pullClient.response = SyncPullResponse(
+        serverCursor: '30',
+        changes: [
+          _itemChange(serverVersion: 30, categoryRemoteId: _missingCategoryId),
+        ],
+      );
+
+      final result = await engine.runPullOnce();
+
+      expect(result.status, SyncPullRunStatus.failed);
+      expect(await metadataRepository.getLastPullCursor(), '5');
+      expect(await database.select(database.trackerItems).get(), isEmpty);
+    });
+  });
+}
+
+const _userId = '123e4567-e89b-42d3-a456-426614174099';
+const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
+const _categoryRemoteId = '30000000-0000-4000-8000-000000000001';
+const _itemRemoteId = '30000000-0000-4000-8000-000000000002';
+const _missingCategoryId = '30000000-0000-4000-8000-000000000099';
+const _localCategoryId = 'local-category';
+const _localItemId = 'local-item';
+final _now = DateTime.utc(2026, 6, 2, 12);
+final _deletedAt = DateTime.utc(2026, 6, 2, 13);
+const _authUser = AuthUser(id: _userId, email: 'test@example.com');
+
+SyncEngine _buildEngine({
+  required AppDatabase database,
+  required SyncMetadataRepository metadataRepository,
+  required _FakeSyncPullClient pullClient,
+}) {
+  final outboxDao = SyncOutboxDao(database);
+  return SyncEngine(
+    authRepository: _FakeAuthRepository(user: _authUser),
+    metadataRepository: metadataRepository,
+    connectivityChecker: _FakeConnectivityChecker(isOnlineValue: true),
+    batcher: SyncBatcher(outboxDao),
+    pushClient: const _FakeSyncPushClient(),
+    pullClient: pullClient,
+    outboxDao: outboxDao,
+    localApplier: Phase6SyncLocalApplier(database),
+    remoteApplier: Phase7SyncRemoteApplier(database),
+    database: database,
+    clock: () => _now,
+  );
+}
+
+SyncPullChange _categoryChange({required int serverVersion}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.trackerCategories,
+    remoteId: _categoryRemoteId,
+    operation: SyncOperationType.upsert,
+    serverVersion: serverVersion,
+    version: 3,
+    deletedAt: null,
+    payload: {
+      'remote_id': _categoryRemoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': null,
+      'version': 3,
+      'source_device_id': _deviceId,
+      'section': 'daily_amal',
+      'name': 'Remote category',
+      'description': null,
+      'icon_key': 'school',
+      'color_token': 'amal',
+      'sort_order': 1,
+      'is_default': false,
+      'is_archived': false,
+    },
+  );
+}
+
+SyncPullChange _itemChange({
+  required int serverVersion,
+  SyncOperationType operation = SyncOperationType.upsert,
+  int version = 4,
+  String title = 'Remote item',
+  String categoryRemoteId = _categoryRemoteId,
+  DateTime? deletedAt,
+}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.trackerItems,
+    remoteId: _itemRemoteId,
+    operation: operation,
+    serverVersion: serverVersion,
+    version: version,
+    deletedAt: deletedAt,
+    payload: {
+      'remote_id': _itemRemoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': deletedAt?.toIso8601String(),
+      'version': version,
+      'source_device_id': _deviceId,
+      'section': 'daily_amal',
+      'category_id': categoryRemoteId,
+      'category_remote_id': categoryRemoteId,
+      'title': title,
+      'description': null,
+      'tracker_type': 'boolean',
+      'target_value': null,
+      'unit': null,
+      'icon_key': 'checklist',
+      'color_token': 'amal',
+      'sort_order': 1,
+      'is_default': false,
+      'is_favorite': false,
+      'is_archived': deletedAt != null,
+      'reminder_enabled': false,
+      'routine_slot': null,
+      'metadata_json': null,
+    },
+  );
+}
+
+Future<void> _insertSyncedCategory(AppDatabase database) {
+  return database
+      .into(database.trackerCategories)
+      .insert(
+        TrackerCategoriesCompanion.insert(
+          id: _localCategoryId,
+          remoteId: const Value(_categoryRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          name: 'Local category',
+          iconKey: 'school',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          version: const Value(3),
+        ),
+      );
+}
+
+Future<void> _insertSyncedItem(
+  AppDatabase database, {
+  required String title,
+  String syncStatus = SyncRecordStatuses.synced,
+  int version = 4,
+}) {
+  return database
+      .into(database.trackerItems)
+      .insert(
+        TrackerItemsCompanion.insert(
+          id: _localItemId,
+          remoteId: const Value(_itemRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          categoryId: _localCategoryId,
+          title: title,
+          trackerType: TrackerType.boolean.value,
+          iconKey: 'checklist',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: Value(syncStatus),
+          version: Value(version),
+        ),
+      );
+}
+
+Future<TrackerCategory> _categoryByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.trackerCategories,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<TrackerItem> _itemByRemoteId(AppDatabase database, String remoteId) {
+  return (database.select(
+    database.trackerItems,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+final class _FakeAuthRepository implements AuthRepository {
+  _FakeAuthRepository({this.user});
+
+  AuthUser? user;
+
+  @override
+  AuthUser? get currentUser => user;
+
+  @override
+  Stream<AuthUser?> authStateChanges() => Stream.value(user);
+
+  @override
+  Future<AuthUser?> refreshSession() async => user;
+
+  @override
+  Future<void> signOut() async {}
+
+  @override
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<AuthSignUpResult> signUp({
+    required String email,
+    required String password,
+    String? displayName,
+  }) async {
+    throw UnimplementedError();
+  }
+}
+
+final class _FakeConnectivityChecker implements SyncConnectivityChecker {
+  _FakeConnectivityChecker({required this.isOnlineValue});
+
+  bool isOnlineValue;
+
+  @override
+  Future<bool> isOnline() async => isOnlineValue;
+}
+
+final class _FakeSyncPullClient implements SyncPullClient {
+  SyncPullResponse? response;
+  final requests = <SyncPullRequest>[];
+
+  @override
+  Future<SyncPullResponse> pull(SyncPullRequest request) async {
+    requests.add(request);
+    return response ??
+        SyncPullResponse(
+          serverCursor: request.sinceCursor ?? '0',
+          changes: const [],
+        );
+  }
+}
+
+final class _FakeSyncPushClient implements SyncPushClient {
+  const _FakeSyncPushClient();
+
+  @override
+  Future<SyncPushResponse> push(SyncPushRequest request) {
+    throw UnimplementedError();
+  }
+}

@@ -44,8 +44,11 @@ class SyncMetadataKeys {
   static const deviceId = 'device_id';
   static const currentUserId = 'current_user_id';
   static const lastPullCursor = 'last_pull_cursor';
+  static const lastPullAt = 'last_pull_at';
+  static const lastPullSuccessAt = 'last_pull_success_at';
   static const lastFullRestoreAt = 'last_full_restore_at';
   static const lastPushAt = 'last_push_at';
+  static const lastPushSuccessAt = 'last_push_success_at';
   static const lastSyncSuccessAt = 'last_sync_success_at';
   static const schemaVersion = 'schema_version';
 }

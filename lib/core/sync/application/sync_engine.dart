@@ -5,7 +5,10 @@ import '../../../src/core/database/database_enums.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../data/phase6_sync_local_applier.dart';
+import '../data/phase7_sync_remote_applier.dart';
 import '../data/sync_metadata_repository.dart';
+import '../domain/sync_pull_client.dart';
+import '../domain/sync_pull_models.dart';
 import '../domain/sync_push_client.dart';
 import '../domain/sync_push_models.dart';
 import 'sync_batcher.dart';
@@ -18,6 +21,45 @@ enum SyncPushRunStatus {
   noOp,
   pushed,
   failed,
+}
+
+enum SyncPullRunStatus {
+  skippedNoAuth,
+  skippedNoDeviceId,
+  skippedOffline,
+  noOp,
+  pulled,
+  failed,
+}
+
+final class SyncPullRunResult {
+  const SyncPullRunResult({
+    required this.status,
+    required this.changeCount,
+    this.serverCursor,
+    this.errorMessage,
+  });
+
+  const SyncPullRunResult.skippedNoAuth()
+    : this(status: SyncPullRunStatus.skippedNoAuth, changeCount: 0);
+
+  const SyncPullRunResult.skippedNoDeviceId()
+    : this(status: SyncPullRunStatus.skippedNoDeviceId, changeCount: 0);
+
+  const SyncPullRunResult.skippedOffline()
+    : this(status: SyncPullRunStatus.skippedOffline, changeCount: 0);
+
+  const SyncPullRunResult.noOp({required String serverCursor})
+    : this(
+        status: SyncPullRunStatus.noOp,
+        changeCount: 0,
+        serverCursor: serverCursor,
+      );
+
+  final SyncPullRunStatus status;
+  final int changeCount;
+  final String? serverCursor;
+  final String? errorMessage;
 }
 
 final class SyncPushRunResult {
@@ -81,8 +123,10 @@ final class SyncEngine {
     required SyncConnectivityChecker connectivityChecker,
     required SyncBatcher batcher,
     required SyncPushClient pushClient,
+    required SyncPullClient pullClient,
     required SyncOutboxDao outboxDao,
     required Phase6SyncLocalApplier localApplier,
+    required Phase7SyncRemoteApplier remoteApplier,
     required AppDatabase database,
     DateTime Function()? clock,
   }) : _authRepository = authRepository,
@@ -90,8 +134,10 @@ final class SyncEngine {
        _connectivityChecker = connectivityChecker,
        _batcher = batcher,
        _pushClient = pushClient,
+       _pullClient = pullClient,
        _outboxDao = outboxDao,
        _localApplier = localApplier,
+       _remoteApplier = remoteApplier,
        _database = database,
        _clock = clock ?? _utcNow;
 
@@ -100,8 +146,10 @@ final class SyncEngine {
   final SyncConnectivityChecker _connectivityChecker;
   final SyncBatcher _batcher;
   final SyncPushClient _pushClient;
+  final SyncPullClient _pullClient;
   final SyncOutboxDao _outboxDao;
   final Phase6SyncLocalApplier _localApplier;
+  final Phase7SyncRemoteApplier _remoteApplier;
   final AppDatabase _database;
   final DateTime Function() _clock;
 
@@ -168,6 +216,75 @@ final class SyncEngine {
       acceptedCount: response.accepted.length,
       conflictCount: response.conflicts.length,
       rejectedCount: response.rejected.length,
+    );
+  }
+
+  Future<SyncPullRunResult> runPullOnce() async {
+    final user =
+        _authRepository.currentUser ?? await _authRepository.refreshSession();
+    if (user == null) {
+      return const SyncPullRunResult.skippedNoAuth();
+    }
+
+    final deviceId = await _metadataRepository.getDeviceId();
+    if (deviceId == null || deviceId.trim().isEmpty) {
+      return const SyncPullRunResult.skippedNoDeviceId();
+    }
+
+    if (!await _connectivityChecker.isOnline()) {
+      return const SyncPullRunResult.skippedOffline();
+    }
+
+    final request = SyncPullRequest(
+      deviceId: deviceId,
+      sinceCursor: await _metadataRepository.getLastPullCursor(),
+    );
+
+    SyncPullResponse response;
+    try {
+      response = await _pullClient.pull(request);
+    } on SyncPullAuthException {
+      return const SyncPullRunResult.skippedNoAuth();
+    } on SyncPullException catch (error) {
+      return SyncPullRunResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: 0,
+        errorMessage: error.message,
+      );
+    } on Object catch (error) {
+      return SyncPullRunResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: 0,
+        errorMessage: 'Unexpected pull sync failure: $error',
+      );
+    }
+
+    final appliedAt = _clock();
+    try {
+      await _database.transaction(() async {
+        await _remoteApplier.applyChanges(
+          response.changes,
+          lastSyncedAt: appliedAt,
+        );
+        await _metadataRepository.setLastPullCursor(response.serverCursor);
+      });
+    } on Object catch (error) {
+      return SyncPullRunResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: response.changes.length,
+        serverCursor: response.serverCursor,
+        errorMessage: 'Failed to apply pull changes locally: $error',
+      );
+    }
+
+    if (response.changes.isEmpty) {
+      return SyncPullRunResult.noOp(serverCursor: response.serverCursor);
+    }
+
+    return SyncPullRunResult(
+      status: SyncPullRunStatus.pulled,
+      changeCount: response.changes.length,
+      serverCursor: response.serverCursor,
     );
   }
 

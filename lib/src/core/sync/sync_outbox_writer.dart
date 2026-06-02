@@ -121,6 +121,11 @@ class SyncOutboxWriter {
     );
 
     if (existing != null) {
+      await _outboxDao.deletePendingUpsertDuplicates(
+        tableName: tableName,
+        recordRemoteId: recordRemoteId,
+        keepOperationId: existing.operationId,
+      );
       await _outboxDao.updatePayload(
         operationId: existing.operationId,
         payloadJson: jsonEncode(payloadJson),

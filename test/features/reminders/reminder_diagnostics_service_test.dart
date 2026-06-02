@@ -23,6 +23,8 @@ void main() {
       'lastStandardFallbackPostedAt': 4000,
       'lastStandardFallbackNotificationId': 42,
       'lastStandardFallbackError': null,
+      'lastStandardFallbackSkippedAlreadyActive': true,
+      'lastStandardFallbackSkippedNotificationId': 42,
     });
 
     expect(diagnostic.hasData, isTrue);
@@ -35,6 +37,12 @@ void main() {
     expect(diagnostic.lastStandardWakeWasInteractive, isFalse);
     expect(diagnostic.lastStandardWakeWasLocked, isTrue);
     expect(diagnostic.lastStandardFallbackNotificationId, 42);
+    expect(diagnostic.lastStandardFallbackSkippedAlreadyActive, isTrue);
+    expect(diagnostic.lastStandardFallbackSkippedNotificationId, 42);
     expect(diagnostic.toJson()['lastStandardWakeFiredAtIso'], isNotNull);
+    expect(
+      diagnostic.toJson()['lastStandardFallbackSkippedAlreadyActive'],
+      isTrue,
+    );
   });
 }

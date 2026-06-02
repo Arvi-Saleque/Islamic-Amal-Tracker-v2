@@ -277,6 +277,9 @@ object NativeAlarmScheduler {
             "lastStandardFallbackPostedAt" to prefs.getNullableLong("lastStandardFallbackPostedAt"),
             "lastStandardFallbackNotificationId" to prefs.getNullableInt("lastStandardFallbackNotificationId"),
             "lastStandardFallbackError" to prefs.getString("lastStandardFallbackError", null),
+            "fallbackSkippedBecauseNotificationAlreadyActive" to prefs.getNullableBoolean("fallbackSkippedBecauseNotificationAlreadyActive"),
+            "lastStandardFallbackSkippedAlreadyActive" to prefs.getNullableBoolean("lastStandardFallbackSkippedAlreadyActive"),
+            "lastStandardFallbackSkippedNotificationId" to prefs.getNullableInt("lastStandardFallbackSkippedNotificationId"),
             "scheduledStandardWakeOccurrences" to getStandardWakeOccurrenceDiagnostics(context)
         )
     }
@@ -351,7 +354,8 @@ object NativeAlarmScheduler {
         scheduleType: String,
         occurrenceId: String,
         scheduledTriggerMillis: Long,
-        nativeWakeRequestCode: Int
+        nativeWakeRequestCode: Int,
+        fallbackNotificationId: Int = notificationId
     ): Boolean {
         Log.d("NativeAlarmScheduler", "Scheduling standard wake for rule $ruleId at $triggerAtMillis")
         val requestCode = sanitizeStandardWakeRequestCode(
@@ -378,6 +382,7 @@ object NativeAlarmScheduler {
             action = STANDARD_WAKE_ACTION
             putExtra("ruleId", ruleId)
             putExtra("notificationId", notificationId)
+            putExtra("fallbackNotificationId", fallbackNotificationId)
             putExtra("nativeWakeRequestCode", requestCode)
             putExtra("triggerAtMillis", triggerAtMillis)
             putExtra("payload", payload)

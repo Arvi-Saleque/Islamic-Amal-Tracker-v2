@@ -1,0 +1,537 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../../../src/core/database/app_database.dart';
+import '../../../src/core/database/database_enums.dart';
+import '../domain/phase7_pull_tables.dart';
+import '../domain/sync_enums.dart';
+import '../domain/sync_pull_models.dart';
+import '../domain/sync_table_names.dart';
+
+final class Phase7SyncRemoteApplier {
+  const Phase7SyncRemoteApplier(this._database);
+
+  static const protectedRemoteChangeMetadataKey =
+      'phase7_pull_protected_remote_change';
+
+  final AppDatabase _database;
+
+  Future<void> applyChanges(
+    List<SyncPullChange> changes, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final ordered = changes.toList()
+      ..sort((a, b) {
+        final tableCompare = Phase7PullTables.applyPriority(
+          a.tableName,
+        ).compareTo(Phase7PullTables.applyPriority(b.tableName));
+        if (tableCompare != 0) return tableCompare;
+        return a.serverVersion.compareTo(b.serverVersion);
+      });
+
+    for (final change in ordered) {
+      await _applyChange(change, lastSyncedAt: lastSyncedAt);
+    }
+  }
+
+  Future<void> _applyChange(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) {
+    return switch (change.tableName) {
+      SyncTableNames.appSettings => _applyAppSetting(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.trackerCategories => _applyTrackerCategory(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.trackerItems => _applyTrackerItem(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      _ => throw ArgumentError.value(
+        change.tableName,
+        'tableName',
+        'Table is not allowed in Backend Phase 7 pull sync.',
+      ),
+    };
+  }
+
+  Future<void> _applyAppSetting(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final existing = await _findAppSettingByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.appSettings,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          AppSettingsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final key = _requiredString(change.payload, 'key');
+    final value = _stringValue(change.payload, 'value') ?? '';
+    final companion = AppSettingsCompanion(
+      remoteId: Value(change.remoteId),
+      userId: Value(_stringValue(change.payload, 'user_id')),
+      value: Value(value),
+      syncStatus: const Value(SyncRecordStatuses.synced),
+      createdAt: Value(_dateValue(change.payload, 'created_at')),
+      updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+      deletedAt: Value(change.deletedAt),
+      version: Value(change.version),
+      lastSyncedAt: Value(lastSyncedAt),
+      sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
+    );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.appSettings,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    final keyCollision = await _findAppSettingByKey(key);
+    if (keyCollision != null) {
+      if (!_canApplyRemote(keyCollision.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: keyCollision.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.appSettings,
+      )..where((row) => row.key.equals(key))).write(companion);
+      return;
+    }
+
+    await _database
+        .into(_database.appSettings)
+        .insert(
+          AppSettingsCompanion.insert(key: key, value: value).copyWith(
+            remoteId: Value(change.remoteId),
+            userId: Value(_stringValue(change.payload, 'user_id')),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            createdAt: Value(_dateValue(change.payload, 'created_at')),
+            updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+            deletedAt: Value(change.deletedAt),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+            sourceDeviceId: Value(
+              _stringValue(change.payload, 'source_device_id'),
+            ),
+          ),
+        );
+  }
+
+  Future<void> _applyTrackerCategory(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final existing = await _findTrackerCategoryByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.trackerCategories,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          TrackerCategoriesCompanion(
+            isArchived: const Value(true),
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final companion = TrackerCategoriesCompanion(
+      remoteId: Value(change.remoteId),
+      userId: Value(_stringValue(change.payload, 'user_id')),
+      section: Value(_stringValue(change.payload, 'section') ?? 'daily_amal'),
+      name: Value(_requiredString(change.payload, 'name')),
+      description: Value(_stringValue(change.payload, 'description')),
+      iconKey: Value(_stringValue(change.payload, 'icon_key') ?? 'category'),
+      colorToken: Value(
+        _stringValue(change.payload, 'color_token') ??
+            _stringValue(change.payload, 'color_key') ??
+            'amal',
+      ),
+      sortOrder: Value(_intValue(change.payload, 'sort_order') ?? 0),
+      isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
+      isArchived: Value(
+        change.deletedAt != null ||
+            (_boolValue(change.payload, 'is_archived') ?? false),
+      ),
+      syncStatus: const Value(SyncRecordStatuses.synced),
+      createdAt: Value(_dateValue(change.payload, 'created_at')),
+      updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+      deletedAt: Value(change.deletedAt),
+      version: Value(change.version),
+      lastSyncedAt: Value(lastSyncedAt),
+      sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
+    );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.trackerCategories,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database
+        .into(_database.trackerCategories)
+        .insert(
+          TrackerCategoriesCompanion.insert(
+            id: change.remoteId,
+            section: _stringValue(change.payload, 'section') ?? 'daily_amal',
+            name: _requiredString(change.payload, 'name'),
+            iconKey: _stringValue(change.payload, 'icon_key') ?? 'category',
+            colorToken:
+                _stringValue(change.payload, 'color_token') ??
+                _stringValue(change.payload, 'color_key') ??
+                'amal',
+            sortOrder: _intValue(change.payload, 'sort_order') ?? 0,
+          ).copyWith(
+            remoteId: Value(change.remoteId),
+            userId: Value(_stringValue(change.payload, 'user_id')),
+            description: Value(_stringValue(change.payload, 'description')),
+            isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
+            isArchived: Value(
+              change.deletedAt != null ||
+                  (_boolValue(change.payload, 'is_archived') ?? false),
+            ),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            createdAt: Value(_dateValue(change.payload, 'created_at')),
+            updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+            deletedAt: Value(change.deletedAt),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+            sourceDeviceId: Value(
+              _stringValue(change.payload, 'source_device_id'),
+            ),
+          ),
+        );
+  }
+
+  Future<void> _applyTrackerItem(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final existing = await _findTrackerItemByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.trackerItems,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          TrackerItemsCompanion(
+            isArchived: const Value(true),
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    if (existing != null && !_canApplyRemote(existing.syncStatus)) {
+      await _recordProtectedRemoteChange(
+        change,
+        localSyncStatus: existing.syncStatus,
+      );
+      return;
+    }
+
+    final categoryId = await _resolveCategoryId(
+      change.payload,
+      fallbackLocalId: existing?.categoryId,
+    );
+    final companion = TrackerItemsCompanion(
+      remoteId: Value(change.remoteId),
+      userId: Value(_stringValue(change.payload, 'user_id')),
+      section: Value(_stringValue(change.payload, 'section') ?? 'daily_amal'),
+      categoryId: Value(categoryId),
+      title: Value(_requiredString(change.payload, 'title')),
+      description: Value(_stringValue(change.payload, 'description')),
+      trackerType: Value(
+        _stringValue(change.payload, 'tracker_type') ??
+            _stringValue(change.payload, 'tracking_type') ??
+            'boolean',
+      ),
+      targetValue: Value(_doubleValue(change.payload, 'target_value')),
+      unit: Value(_stringValue(change.payload, 'unit')),
+      iconKey: Value(_stringValue(change.payload, 'icon_key') ?? 'checklist'),
+      colorToken: Value(_stringValue(change.payload, 'color_token') ?? 'amal'),
+      sortOrder: Value(_intValue(change.payload, 'sort_order') ?? 0),
+      isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
+      isFavorite: Value(_boolValue(change.payload, 'is_favorite') ?? false),
+      isArchived: Value(
+        change.deletedAt != null ||
+            (_boolValue(change.payload, 'is_archived') ?? false) ||
+            (_boolValue(change.payload, 'is_active') == false),
+      ),
+      reminderEnabled: Value(
+        _boolValue(change.payload, 'reminder_enabled') ?? false,
+      ),
+      routineSlot: Value(_stringValue(change.payload, 'routine_slot')),
+      metadataJson: Value(_metadataJson(change.payload['metadata_json'])),
+      syncStatus: const Value(SyncRecordStatuses.synced),
+      createdAt: Value(_dateValue(change.payload, 'created_at')),
+      updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+      deletedAt: Value(change.deletedAt),
+      version: Value(change.version),
+      lastSyncedAt: Value(lastSyncedAt),
+      sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
+    );
+
+    if (existing != null) {
+      await (_database.update(
+        _database.trackerItems,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database
+        .into(_database.trackerItems)
+        .insert(
+          TrackerItemsCompanion.insert(
+            id: change.remoteId,
+            section: _stringValue(change.payload, 'section') ?? 'daily_amal',
+            categoryId: categoryId,
+            title: _requiredString(change.payload, 'title'),
+            trackerType:
+                _stringValue(change.payload, 'tracker_type') ??
+                _stringValue(change.payload, 'tracking_type') ??
+                'boolean',
+            iconKey: _stringValue(change.payload, 'icon_key') ?? 'checklist',
+            colorToken: _stringValue(change.payload, 'color_token') ?? 'amal',
+            sortOrder: _intValue(change.payload, 'sort_order') ?? 0,
+          ).copyWith(
+            remoteId: Value(change.remoteId),
+            userId: Value(_stringValue(change.payload, 'user_id')),
+            description: Value(_stringValue(change.payload, 'description')),
+            targetValue: Value(_doubleValue(change.payload, 'target_value')),
+            unit: Value(_stringValue(change.payload, 'unit')),
+            isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
+            isFavorite: Value(
+              _boolValue(change.payload, 'is_favorite') ?? false,
+            ),
+            isArchived: Value(
+              change.deletedAt != null ||
+                  (_boolValue(change.payload, 'is_archived') ?? false) ||
+                  (_boolValue(change.payload, 'is_active') == false),
+            ),
+            reminderEnabled: Value(
+              _boolValue(change.payload, 'reminder_enabled') ?? false,
+            ),
+            routineSlot: Value(_stringValue(change.payload, 'routine_slot')),
+            metadataJson: Value(_metadataJson(change.payload['metadata_json'])),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            createdAt: Value(_dateValue(change.payload, 'created_at')),
+            updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+            deletedAt: Value(change.deletedAt),
+            version: Value(change.version),
+            lastSyncedAt: Value(lastSyncedAt),
+            sourceDeviceId: Value(
+              _stringValue(change.payload, 'source_device_id'),
+            ),
+          ),
+        );
+  }
+
+  Future<AppSetting?> _findAppSettingByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.appSettings,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<AppSetting?> _findAppSettingByKey(String key) {
+    return (_database.select(
+      _database.appSettings,
+    )..where((row) => row.key.equals(key))).getSingleOrNull();
+  }
+
+  Future<TrackerCategory?> _findTrackerCategoryByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.trackerCategories,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<TrackerItem?> _findTrackerItemByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.trackerItems,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<String> _resolveCategoryId(
+    Map<String, dynamic> payload, {
+    String? fallbackLocalId,
+  }) async {
+    final categoryRemoteId =
+        _stringValue(payload, 'category_remote_id') ??
+        _stringValue(payload, 'category_id');
+    if (categoryRemoteId != null) {
+      final category = await _findTrackerCategoryByRemoteId(categoryRemoteId);
+      if (category != null) return category.id;
+    }
+
+    final categoryLocalId = _stringValue(payload, 'category_local_id');
+    if (categoryLocalId != null) {
+      final category = await (_database.select(
+        _database.trackerCategories,
+      )..where((row) => row.id.equals(categoryLocalId))).getSingleOrNull();
+      if (category != null) return category.id;
+    }
+
+    if (fallbackLocalId != null) return fallbackLocalId;
+
+    throw FormatException(
+      'Remote tracker item references a category that is not in local Drift.',
+      payload,
+    );
+  }
+
+  bool _canApplyRemote(String syncStatus) {
+    return syncStatus == SyncRecordStatuses.synced;
+  }
+
+  Future<void> _recordProtectedRemoteChange(
+    SyncPullChange change, {
+    required String localSyncStatus,
+  }) {
+    final diagnostic = jsonEncode({
+      'table': change.tableName,
+      'remoteId': change.remoteId,
+      'operation': change.operation.wireName,
+      'serverVersion': change.serverVersion,
+      'version': change.version,
+      'localSyncStatus': localSyncStatus,
+      'reason': 'local_row_not_synced',
+    });
+
+    return _database
+        .into(_database.syncMetadata)
+        .insertOnConflictUpdate(
+          SyncMetadataCompanion.insert(
+            key: protectedRemoteChangeMetadataKey,
+            value: Value(diagnostic),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
+  }
+
+  DateTime _deletedAt(SyncPullChange change) {
+    return change.deletedAt ?? _dateValue(change.payload, 'deleted_at');
+  }
+
+  String _requiredString(Map<String, dynamic> payload, String key) {
+    final value = _stringValue(payload, key);
+    if (value == null) {
+      throw FormatException('Remote payload requires "$key".', payload);
+    }
+    return value;
+  }
+
+  String? _stringValue(Map<String, dynamic> payload, String key) {
+    final value = payload[key];
+    if (value == null) return null;
+    if (value is String) {
+      final trimmed = value.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+    return value.toString();
+  }
+
+  int? _intValue(Map<String, dynamic> payload, String key) {
+    final value = payload[key];
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString());
+  }
+
+  double? _doubleValue(Map<String, dynamic> payload, String key) {
+    final value = payload[key];
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString());
+  }
+
+  bool? _boolValue(Map<String, dynamic> payload, String key) {
+    final value = payload[key];
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value is String) {
+      return switch (value.toLowerCase()) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
+    }
+    return null;
+  }
+
+  DateTime _dateValue(Map<String, dynamic> payload, String key) {
+    final value = payload[key];
+    if (value is DateTime) return value.toUtc();
+    if (value is String) {
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null) return parsed.toUtc();
+    }
+    throw FormatException(
+      'Remote payload requires ISO timestamp "$key".',
+      payload,
+    );
+  }
+
+  String? _metadataJson(Object? value) {
+    if (value == null) return null;
+    if (value is String) return value;
+    return jsonEncode(value);
+  }
+}

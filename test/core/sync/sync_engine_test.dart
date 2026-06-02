@@ -10,7 +10,10 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/sync_batcher.dart'
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_checker.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase6_sync_local_applier.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_client.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_client.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
@@ -368,8 +371,10 @@ SyncEngine _buildEngine({
     connectivityChecker: connectivityChecker,
     batcher: SyncBatcher(outboxDao, includeFailed: true, clock: resolvedClock),
     pushClient: pushClient,
+    pullClient: const _FakeSyncPullClient(),
     outboxDao: outboxDao,
     localApplier: Phase6SyncLocalApplier(database),
+    remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
     clock: resolvedClock,
   );
@@ -509,5 +514,14 @@ final class _FakeSyncPushClient implements SyncPushClient {
           conflicts: const [],
           rejected: const [],
         );
+  }
+}
+
+final class _FakeSyncPullClient implements SyncPullClient {
+  const _FakeSyncPullClient();
+
+  @override
+  Future<SyncPullResponse> pull(SyncPullRequest request) {
+    throw UnimplementedError();
   }
 }

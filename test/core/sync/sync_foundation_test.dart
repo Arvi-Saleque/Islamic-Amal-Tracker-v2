@@ -169,6 +169,59 @@ void main() {
     expect(await outboxDao.countPendingOperations(), 0);
   });
 
+  test('pending upsert replacement collapses duplicate queued rows', () async {
+    final outboxDao = SyncOutboxDao(database);
+    final writer = SyncOutboxWriter(outboxDao);
+    const recordRemoteId = '99999999-9999-4999-9999-999999999999';
+    const keepOperationId = '11111111-1111-4111-8111-111111111111';
+    const duplicateOperationId = '22222222-2222-4222-8222-222222222222';
+
+    await database
+        .into(database.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            id: const Value('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+            operationId: const Value(keepOperationId),
+            recordTableName: 'app_settings',
+            recordRemoteId: recordRemoteId,
+            operationType: SyncOperationTypes.upsert,
+            payloadJson: jsonEncode({'value': 'first'}),
+            baseVersion: const Value(1),
+            createdAt: Value(DateTime.utc(2026, 1, 1)),
+          ),
+        );
+    await database
+        .into(database.syncOutbox)
+        .insert(
+          SyncOutboxCompanion.insert(
+            id: const Value('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+            operationId: const Value(duplicateOperationId),
+            recordTableName: 'app_settings',
+            recordRemoteId: recordRemoteId,
+            operationType: SyncOperationTypes.upsert,
+            payloadJson: jsonEncode({'value': 'duplicate'}),
+            baseVersion: const Value(2),
+            createdAt: Value(DateTime.utc(2026, 1, 2)),
+          ),
+        );
+
+    await writer.enqueueOrReplacePendingUpsert(
+      tableName: 'app_settings',
+      recordRemoteId: recordRemoteId,
+      payloadJson: {'value': 'final'},
+      baseVersion: 3,
+    );
+
+    final matching = (await outboxDao.getPendingOperations())
+        .where((op) => op.recordRemoteId == recordRemoteId)
+        .toList();
+
+    expect(matching, hasLength(1));
+    expect(matching.single.operationId, keepOperationId);
+    expect(matching.single.baseVersion, 1);
+    expect(jsonDecode(matching.single.payloadJson), {'value': 'final'});
+  });
+
   test('logical sync wire names map to existing local Drift storage', () {
     final requiredWireNames = SyncableTableRegistry.requiredTables
         .map((definition) => definition.wireName)

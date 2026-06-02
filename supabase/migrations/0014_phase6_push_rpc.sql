@@ -175,10 +175,10 @@ declare
   operation jsonb;
 
   operation_id_text text;
-  operation_id uuid;
+  operation_uuid uuid;
   table_name text;
   record_remote_id_text text;
-  record_remote_id uuid;
+  record_remote_uuid uuid;
   operation_type text;
   base_version integer;
   payload jsonb;
@@ -224,10 +224,10 @@ begin
   for operation in select value from jsonb_array_elements(operations)
   loop
     operation_id_text := null;
-    operation_id := null;
+    operation_uuid := null;
     table_name := null;
     record_remote_id_text := null;
-    record_remote_id := null;
+    record_remote_uuid := null;
     operation_type := null;
     base_version := null;
     payload := null;
@@ -257,10 +257,10 @@ begin
       record_remote_id_text := operation->>'recordRemoteId';
       operation_type := operation->>'operationType';
 
-      operation_id := public.sync_phase6_try_uuid(operation_id_text);
-      record_remote_id := public.sync_phase6_try_uuid(record_remote_id_text);
+      operation_uuid := public.sync_phase6_try_uuid(operation_id_text);
+      record_remote_uuid := public.sync_phase6_try_uuid(record_remote_id_text);
 
-      if operation_id is null then
+      if operation_uuid is null then
         rejected := rejected || jsonb_build_array(
           public.sync_phase6_rejected_operation(
             operation_id_text,
@@ -273,7 +273,7 @@ begin
         continue;
       end if;
 
-      if record_remote_id is null then
+      if record_remote_uuid is null then
         rejected := rejected || jsonb_build_array(
           public.sync_phase6_rejected_operation(
             operation_id_text,
@@ -315,19 +315,19 @@ begin
       if exists (
         select 1
         from public.sync_operation_log log
-        where log.operation_id = operation_id
+        where log.operation_id = operation_uuid
           and log.user_id = owner_user_id
       ) then
         server_state := public.sync_phase6_row_state(
           table_name,
           owner_user_id,
-          record_remote_id
+          record_remote_uuid
         );
         accepted := accepted || jsonb_build_array(
           public.sync_phase6_accepted_operation(
-            operation_id,
+            operation_uuid,
             table_name,
-            record_remote_id,
+            record_remote_uuid,
             coalesce(
               server_state,
               jsonb_build_object(
@@ -383,7 +383,7 @@ begin
       end if;
 
       payload_remote_id_text := coalesce(payload->>'remote_id', payload->>'remoteId');
-      if payload_remote_id_text is not null and payload_remote_id_text <> record_remote_id::text then
+      if payload_remote_id_text is not null and payload_remote_id_text <> record_remote_uuid::text then
         rejected := rejected || jsonb_build_array(
           public.sync_phase6_rejected_operation(
             operation_id_text,
@@ -399,7 +399,7 @@ begin
       server_state := public.sync_phase6_row_state(
         table_name,
         owner_user_id,
-        record_remote_id
+        record_remote_uuid
       );
 
       if server_state is not null then
@@ -411,9 +411,9 @@ begin
         and existing_version <> base_version then
         conflicts := conflicts || jsonb_build_array(
           jsonb_build_object(
-            'operationId', operation_id::text,
+            'operationId', operation_uuid::text,
             'tableName', table_name,
-            'recordRemoteId', record_remote_id::text,
+            'recordRemoteId', record_remote_uuid::text,
             'serverVersion', existing_version,
             'serverUpdatedAt', server_state->>'serverUpdatedAt',
             'serverPayloadJson', server_state->'serverPayloadJson'
@@ -450,21 +450,21 @@ begin
               updated_at = updated_at_value,
               version = target.version + 1,
               source_device_id = device_id
-          where target.id = record_remote_id and target.user_id = owner_user_id;
+          where target.id = record_remote_uuid and target.user_id = owner_user_id;
         elsif table_name = 'tracker_categories' then
           update public.tracker_categories as target
           set deleted_at = coalesce(deleted_at_value, now()),
               updated_at = updated_at_value,
               version = target.version + 1,
               source_device_id = device_id
-          where target.id = record_remote_id and target.user_id = owner_user_id;
+          where target.id = record_remote_uuid and target.user_id = owner_user_id;
         elsif table_name = 'tracker_items' then
           update public.tracker_items as target
           set deleted_at = coalesce(deleted_at_value, now()),
               updated_at = updated_at_value,
               version = target.version + 1,
               source_device_id = device_id
-          where target.id = record_remote_id and target.user_id = owner_user_id;
+          where target.id = record_remote_uuid and target.user_id = owner_user_id;
         end if;
       elsif table_name = 'app_settings' then
         if nullif(payload->>'key', '') is null then
@@ -493,7 +493,7 @@ begin
           metadata_json
         )
         values (
-          record_remote_id,
+          record_remote_uuid,
           owner_user_id,
           created_at_value,
           updated_at_value,
@@ -552,7 +552,7 @@ begin
           metadata_json
         )
         values (
-          record_remote_id,
+          record_remote_uuid,
           owner_user_id,
           created_at_value,
           updated_at_value,
@@ -652,7 +652,7 @@ begin
           metadata_json
         )
         values (
-          record_remote_id,
+          record_remote_uuid,
           owner_user_id,
           created_at_value,
           updated_at_value,
@@ -723,7 +723,7 @@ begin
       server_state := public.sync_phase6_row_state(
         table_name,
         owner_user_id,
-        record_remote_id
+        record_remote_uuid
       );
 
       if server_state is null then
@@ -760,11 +760,11 @@ begin
         metadata_json
       )
       values (
-        operation_id,
+        operation_uuid,
         owner_user_id,
         device_id,
         table_name,
-        record_remote_id,
+        record_remote_uuid,
         operation_type,
         jsonb_build_object(
           'phase', 'backend_phase_6',
@@ -776,9 +776,9 @@ begin
 
       accepted := accepted || jsonb_build_array(
         public.sync_phase6_accepted_operation(
-          operation_id,
+          operation_uuid,
           table_name,
-          record_remote_id,
+          record_remote_uuid,
           server_state
         )
       );

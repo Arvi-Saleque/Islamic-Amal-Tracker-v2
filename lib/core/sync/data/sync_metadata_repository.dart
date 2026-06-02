@@ -49,4 +49,12 @@ class SyncMetadataRepository {
   Future<String?> getDeviceId() {
     return _deviceIdService.getExistingDeviceId();
   }
+
+  Future<String?> getLastPullCursor() {
+    return _dao.getValue(SyncMetadataKeys.lastPullCursor);
+  }
+
+  Future<void> setLastPullCursor(String cursor) {
+    return _dao.setValue(SyncMetadataKeys.lastPullCursor, cursor);
+  }
 }

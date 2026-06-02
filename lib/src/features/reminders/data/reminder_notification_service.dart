@@ -627,6 +627,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String occurrenceId,
     required int scheduledTriggerMillis,
     required int nativeWakeRequestCode,
+    int? fallbackNotificationId,
   }) async {
     try {
       final success = await _nativeAlarmChannel
@@ -645,6 +646,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
             'occurrenceId': occurrenceId,
             'scheduledTriggerMillis': scheduledTriggerMillis,
             'nativeWakeRequestCode': nativeWakeRequestCode,
+            'fallbackNotificationId': fallbackNotificationId ?? notificationId,
           });
       return success ?? false;
     } catch (e) {
@@ -660,6 +662,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
     required String title,
     required String body,
     required String payload,
+    int? fallbackNotificationId,
   }) {
     final metadata = ReminderOccurrenceMetadata.tryDecodePayload(payload);
     final occurrenceId =
@@ -691,6 +694,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
         notificationId: notificationId,
         scheduledTriggerMillis: scheduledTriggerMillis,
       ),
+      fallbackNotificationId: fallbackNotificationId ?? notificationId,
     );
   }
 
@@ -976,6 +980,8 @@ class ReminderNotificationService with WidgetsBindingObserver {
         : null;
 
     final isAlarm = deliveryMode == DeliveryMode.strongAlarm.value;
+    final onlyAlertOnce =
+        channelId == channelSoft || channelId == channelGentleV6;
     final channelLabels = ReminderNotificationChannelLabels.fromL10n(l10n);
 
     return AndroidNotificationDetails(
@@ -991,6 +997,7 @@ class ReminderNotificationService with WidgetsBindingObserver {
       vibrationPattern: _standardReminderVibrationPattern,
       fullScreenIntent: isAlarm && exactAlarmAllowed,
       actions: actions,
+      onlyAlertOnce: onlyAlertOnce,
       category: isAlarm
           ? AndroidNotificationCategory.alarm
           : AndroidNotificationCategory.reminder,
@@ -1894,6 +1901,10 @@ class ReminderNotificationService with WidgetsBindingObserver {
         title: title,
         body: body,
         payload: payload,
+        fallbackNotificationId: _fixedLocalNotificationIdForOccurrence(
+          rule,
+          occurrence,
+        ),
       );
       if (!wakeSuccess) allSuccess = false;
     }
@@ -2125,6 +2136,15 @@ int _fixedStandardWakeNotificationId(ReminderRule rule, DateTime triggerAt) {
   return _notificationIdFor(
     'standard_wake:${rule.id}:${triggerAt.millisecondsSinceEpoch}',
   );
+}
+
+int _fixedLocalNotificationIdForOccurrence(
+  ReminderRule rule,
+  DateTime triggerAt,
+) {
+  final baseId = _notificationIdFor(rule.id);
+  final days = decodeReminderDaysOfWeek(rule.repeatDays ?? rule.daysOfWeek);
+  return days.isEmpty ? baseId : baseId + triggerAt.weekday;
 }
 
 SmartItemType _smartItemTypeFor(String targetType) {

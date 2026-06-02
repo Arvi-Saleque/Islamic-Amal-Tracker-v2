@@ -52,14 +52,39 @@ void main() {
         tableName: SyncTableNames.prayerLogs,
         status: SyncOutboxStatuses.pending,
       );
+      await _insertOutboxOperation(
+        database,
+        index: 5,
+        tableName: SyncTableNames.trackerItems,
+        status: SyncOutboxStatuses.failed,
+        operationType: SyncOperationTypes.delete,
+        errorMessage:
+            'sync failed with token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.not-safe-to-show',
+      );
 
       final state = await container.read(
         phase6ManualPushControllerProvider.future,
       );
 
       expect(state.counts.pending, 1);
-      expect(state.counts.failed, 1);
+      expect(state.counts.failed, 2);
       expect(state.counts.conflict, 1);
+      expect(state.diagnostics.totalPendingOutboxCount, 2);
+      expect(state.diagnostics.phase6PendingOutboxCount, 1);
+      expect(
+        state.diagnostics.pendingTableCounts.map((count) => count.label),
+        [
+          SyncTableNames.appSettings,
+          SyncTableNames.prayerLogs,
+        ].map((tableName) => '$tableName (1)'),
+      );
+      expect(
+        state.diagnostics.pendingOperationTypeCounts.map(
+          (count) => count.label,
+        ),
+        ['${SyncOperationTypes.upsert} (2)'],
+      );
+      expect(state.diagnostics.lastSafeErrorMessage, contains('<redacted>'));
       expect(state.lastPushAttemptAt, isNull);
       expect(state.lastPushSuccessAt, isNull);
     });
@@ -113,6 +138,99 @@ void main() {
         );
       },
     );
+
+    test('forcePull calls runPullOnce through controller boundary', () async {
+      var calls = 0;
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          syncRunPullOnceProvider.overrideWithValue(() async {
+            calls += 1;
+            return const SyncPullRunResult(
+              status: SyncPullRunStatus.pulled,
+              changeCount: 2,
+              serverCursor: '42',
+            );
+          }),
+        ],
+      );
+
+      await container.read(phase6ManualPushControllerProvider.future);
+      await container
+          .read(phase6ManualPushControllerProvider.notifier)
+          .forcePull();
+
+      final state = container
+          .read(phase6ManualPushControllerProvider)
+          .asData!
+          .value;
+      final metadataDao = SyncMetadataDao(database);
+
+      expect(calls, 1);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullAt),
+        isNotNull,
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullSuccessAt),
+        isNotNull,
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastSyncSuccessAt),
+        isNotNull,
+      );
+      expect(state.lastPullResult?.changeCount, 2);
+      expect(state.lastPullResult?.serverCursor, '42');
+      expect(state.lastPullResult?.summary, 'Pulled 2 remote changes');
+    });
+
+    test('forceSync runs push first, then pull', () async {
+      final calls = <String>[];
+      container.dispose();
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          syncRunPushOnceProvider.overrideWithValue(() async {
+            calls.add('push');
+            return const SyncPushRunResult(
+              status: SyncPushRunStatus.noOp,
+              selectedCount: 0,
+              acceptedCount: 0,
+              conflictCount: 0,
+              rejectedCount: 0,
+            );
+          }),
+          syncRunPullOnceProvider.overrideWithValue(() async {
+            calls.add('pull');
+            return const SyncPullRunResult.noOp(serverCursor: '7');
+          }),
+        ],
+      );
+
+      await container.read(phase6ManualPushControllerProvider.future);
+      await container
+          .read(phase6ManualPushControllerProvider.notifier)
+          .forceSync();
+
+      final state = container
+          .read(phase6ManualPushControllerProvider)
+          .asData!
+          .value;
+      final metadataDao = SyncMetadataDao(database);
+
+      expect(calls, ['push', 'pull']);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPushSuccessAt),
+        isNotNull,
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullSuccessAt),
+        isNotNull,
+      );
+      expect(state.lastResult?.status, SyncPushRunStatus.noOp);
+      expect(state.lastPullResult?.status, SyncPullRunStatus.noOp);
+    });
   });
 }
 
@@ -121,6 +239,8 @@ Future<void> _insertOutboxOperation(
   required int index,
   required String tableName,
   required String status,
+  String operationType = SyncOperationTypes.upsert,
+  String? errorMessage,
 }) {
   return database
       .into(database.syncOutbox)
@@ -130,13 +250,19 @@ Future<void> _insertOutboxOperation(
           operationId: Value(_operationId(index)),
           recordTableName: tableName,
           recordRemoteId: _recordRemoteId(index),
-          operationType: SyncOperationTypes.upsert,
+          operationType: operationType,
           payloadJson: '{"index":$index}',
           baseVersion: const Value(1),
           createdAt: Value(
             DateTime.utc(2026, 6, 1).add(Duration(minutes: index)),
           ),
           status: Value(status),
+          lastAttemptAt: errorMessage == null
+              ? const Value.absent()
+              : Value(
+                  DateTime.utc(2026, 6, 1, 12).add(Duration(minutes: index)),
+                ),
+          errorMessage: Value(errorMessage),
         ),
       );
 }

@@ -249,7 +249,7 @@ class SyncOutboxDao {
   Future<SyncOutboxData?> getPendingUpsert({
     required String tableName,
     required String recordRemoteId,
-  }) {
+  }) async {
     final query = _database.select(_database.syncOutbox)
       ..where(
         (tbl) =>
@@ -257,8 +257,26 @@ class SyncOutboxDao {
             tbl.recordRemoteId.equals(recordRemoteId) &
             tbl.operationType.equals(SyncOperationTypes.upsert) &
             tbl.status.equals(SyncOutboxStatuses.pending),
-      );
-    return query.getSingleOrNull();
+      )
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.createdAt)]);
+    final rows = await query.get();
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> deletePendingUpsertDuplicates({
+    required String tableName,
+    required String recordRemoteId,
+    required String keepOperationId,
+  }) {
+    return (_database.delete(_database.syncOutbox)..where(
+          (tbl) =>
+              tbl.recordTableName.equals(tableName) &
+              tbl.recordRemoteId.equals(recordRemoteId) &
+              tbl.operationType.equals(SyncOperationTypes.upsert) &
+              tbl.status.equals(SyncOutboxStatuses.pending) &
+              tbl.operationId.equals(keepOperationId).not(),
+        ))
+        .go();
   }
 
   /// Updates the JSON payload and timestamp of a specific outbox operation.

@@ -33,6 +33,34 @@ void main() {
       );
     });
 
+    test(
+      'does not shadow sync_operation_log column names in RPC variables',
+      () {
+        expect(
+          migrationSql,
+          contains('operation_uuid := public.sync_phase6_try_uuid'),
+        );
+        expect(
+          migrationSql,
+          contains('where log.operation_id = operation_uuid'),
+        );
+        expect(
+          migrationSql,
+          isNot(contains('where log.operation_id = operation_id')),
+        );
+        expect(
+          migrationSql,
+          isNot(
+            contains(
+              "'operationId', operation_id::text,\n"
+              "            'tableName', table_name,\n"
+              "            'recordRemoteId', record_remote_uuid::text",
+            ),
+          ),
+        );
+      },
+    );
+
     test('whitelist still excludes non-Phase-6 tables', () {
       expect(
         migrationSql,

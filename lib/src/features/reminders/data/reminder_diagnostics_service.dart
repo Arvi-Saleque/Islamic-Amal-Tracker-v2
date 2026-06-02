@@ -442,6 +442,8 @@ class StandardWakeDiagnostic {
     this.lastStandardFallbackPostedAt,
     this.lastStandardFallbackNotificationId,
     this.lastStandardFallbackError,
+    this.lastStandardFallbackSkippedAlreadyActive,
+    this.lastStandardFallbackSkippedNotificationId,
     this.scheduledOccurrences = const <StandardWakeOccurrenceDiagnostic>[],
   });
 
@@ -463,6 +465,8 @@ class StandardWakeDiagnostic {
   final int? lastStandardFallbackPostedAt;
   final int? lastStandardFallbackNotificationId;
   final String? lastStandardFallbackError;
+  final bool? lastStandardFallbackSkippedAlreadyActive;
+  final int? lastStandardFallbackSkippedNotificationId;
   final List<StandardWakeOccurrenceDiagnostic> scheduledOccurrences;
 
   bool get hasData =>
@@ -483,7 +487,9 @@ class StandardWakeDiagnostic {
       lastStandardWakeWasLocked != null ||
       lastStandardFallbackPostedAt != null ||
       lastStandardFallbackNotificationId != null ||
-      lastStandardFallbackError != null;
+      lastStandardFallbackError != null ||
+      lastStandardFallbackSkippedAlreadyActive != null ||
+      lastStandardFallbackSkippedNotificationId != null;
 
   DateTime? get scheduledAt => _dateTimeValue(lastStandardWakeScheduledAt);
   DateTime? get triggerAt => _dateTimeValue(lastStandardWakeTriggerAtMillis);
@@ -546,6 +552,11 @@ class StandardWakeDiagnostic {
       lastStandardFallbackError: _nullableStringValue(
         map['lastStandardFallbackError'],
       ),
+      lastStandardFallbackSkippedAlreadyActive:
+          map['lastStandardFallbackSkippedAlreadyActive'] as bool?,
+      lastStandardFallbackSkippedNotificationId: _nullableIntValue(
+        map['lastStandardFallbackSkippedNotificationId'],
+      ),
       scheduledOccurrences:
           (map['scheduledStandardWakeOccurrences'] as List<dynamic>?)
               ?.whereType<Map<dynamic, dynamic>>()
@@ -581,6 +592,10 @@ class StandardWakeDiagnostic {
     'lastStandardFallbackPostedAtIso': fallbackPostedAt?.toIso8601String(),
     'lastStandardFallbackNotificationId': lastStandardFallbackNotificationId,
     'lastStandardFallbackError': lastStandardFallbackError,
+    'lastStandardFallbackSkippedAlreadyActive':
+        lastStandardFallbackSkippedAlreadyActive,
+    'lastStandardFallbackSkippedNotificationId':
+        lastStandardFallbackSkippedNotificationId,
     'scheduledOccurrences': scheduledOccurrences
         .map((occurrence) => occurrence.toJson())
         .toList(),
