@@ -129,6 +129,43 @@ class SyncOutboxDao {
     return query.get();
   }
 
+  Future<List<SyncOutboxData>> getRetryableOperations({
+    required Set<String> tableNames,
+    bool includeFailed = false,
+    int limit = 50,
+  }) {
+    if (tableNames.isEmpty) {
+      return Future.value(const <SyncOutboxData>[]);
+    }
+    for (final tableName in tableNames) {
+      if (!SyncTableNames.isAllowed(tableName)) {
+        throw ArgumentError.value(
+          tableName,
+          'tableNames',
+          'Table "$tableName" is not allowed for sync.',
+        );
+      }
+    }
+    if (limit < 1) {
+      throw ArgumentError.value(limit, 'limit', 'Must be positive.');
+    }
+
+    final statuses = {
+      SyncOutboxStatuses.pending,
+      if (includeFailed) SyncOutboxStatuses.failed,
+    };
+    final query = _database.select(_database.syncOutbox)
+      ..where(
+        (operation) =>
+            operation.recordTableName.isIn(tableNames) &
+            operation.status.isIn(statuses),
+      )
+      ..orderBy([(operation) => OrderingTerm.asc(operation.createdAt)])
+      ..limit(limit);
+
+    return query.get();
+  }
+
   Future<int> countPendingOperations() {
     return _countByStatus(SyncOutboxStatuses.pending);
   }
