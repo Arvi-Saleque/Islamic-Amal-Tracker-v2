@@ -5,7 +5,11 @@
 /// Drift data, and providers/app state must be invalidated or reloaded after
 /// restore.
 abstract interface class PostRestoreRebuilder {
-  Future<void> rebuildAfterRestore(PostRestoreRebuildRequest request);
+  Future<PostRestoreRebuildResult> rebuildAfterRestore(
+    PostRestoreRebuildRequest request,
+  );
+
+  Future<PostRestoreRebuildResult> rebuildAfterBootstrapRestore();
 }
 
 final class PostRestoreRebuildRequest {
@@ -23,8 +27,8 @@ final class PostRestoreRebuildRequest {
     return const PostRestoreRebuildRequest(
       rebuildDashboardCache: true,
       rebuildHabitInsights: true,
-      rescheduleReminders: true,
-      reschedulePrayerRelativeAlarms: true,
+      rescheduleReminders: false,
+      reschedulePrayerRelativeAlarms: false,
       refreshAndroidWidgets: true,
       reloadProviders: true,
       reason: 'bootstrap_restore',
@@ -38,4 +42,22 @@ final class PostRestoreRebuildRequest {
   final bool refreshAndroidWidgets;
   final bool reloadProviders;
   final String reason;
+}
+
+final class PostRestoreRebuildResult {
+  const PostRestoreRebuildResult({
+    required this.dashboardRebuilt,
+    required this.remindersRescheduled,
+    required this.prayerAlarmsRescheduled,
+    required this.widgetsRefreshed,
+    required this.providerInvalidationDone,
+    required this.warnings,
+  });
+
+  final bool dashboardRebuilt;
+  final bool remindersRescheduled;
+  final bool prayerAlarmsRescheduled;
+  final bool widgetsRefreshed;
+  final bool providerInvalidationDone;
+  final List<String> warnings;
 }

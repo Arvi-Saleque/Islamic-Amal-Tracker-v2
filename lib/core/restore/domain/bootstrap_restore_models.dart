@@ -1,0 +1,190 @@
+final class BootstrapRestoreRequest {
+  BootstrapRestoreRequest({
+    required this.deviceId,
+    required this.schemaVersion,
+  }) {
+    if (deviceId.trim().isEmpty) {
+      throw ArgumentError.value(deviceId, 'deviceId', 'Must not be empty.');
+    }
+  }
+
+  final String deviceId;
+  final int schemaVersion;
+
+  Map<String, dynamic> toJson() {
+    return {'deviceId': deviceId, 'schemaVersion': schemaVersion};
+  }
+}
+
+final class BootstrapRestoreResponse {
+  BootstrapRestoreResponse({required this.serverCursor, required this.tables}) {
+    if (serverCursor.trim().isEmpty) {
+      throw ArgumentError.value(
+        serverCursor,
+        'serverCursor',
+        'Must not be empty.',
+      );
+    }
+  }
+
+  factory BootstrapRestoreResponse.fromJson(Map<String, dynamic> json) {
+    try {
+      _expectKeys(json, const {'serverCursor', 'tables'}, typeName);
+      return BootstrapRestoreResponse(
+        serverCursor: _readString(json, 'serverCursor'),
+        tables: BootstrapRestoreTables.fromJson(_readMap(json, 'tables')),
+      );
+    } on InvalidBootstrapRestoreResponseException {
+      rethrow;
+    } on FormatException catch (error, stackTrace) {
+      throw InvalidBootstrapRestoreResponseException(
+        'Invalid bootstrap restore response: ${error.message}',
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    } on ArgumentError catch (error, stackTrace) {
+      throw InvalidBootstrapRestoreResponseException(
+        'Invalid bootstrap restore response values.',
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  static const typeName = 'BootstrapRestoreResponse';
+
+  final String serverCursor;
+  final BootstrapRestoreTables tables;
+
+  Map<String, dynamic> toJson() {
+    return {'serverCursor': serverCursor, 'tables': tables.toJson()};
+  }
+}
+
+final class BootstrapRestoreTables {
+  BootstrapRestoreTables({
+    required List<Map<String, dynamic>> appSettings,
+    required List<Map<String, dynamic>> trackerCategories,
+    required List<Map<String, dynamic>> trackerItems,
+  }) : appSettings = _immutableRows(appSettings),
+       trackerCategories = _immutableRows(trackerCategories),
+       trackerItems = _immutableRows(trackerItems);
+
+  factory BootstrapRestoreTables.fromJson(Map<String, dynamic> json) {
+    try {
+      _expectKeys(json, const {
+        appSettingsKey,
+        trackerCategoriesKey,
+        trackerItemsKey,
+      }, typeName);
+
+      return BootstrapRestoreTables(
+        appSettings: _readRowList(json, appSettingsKey),
+        trackerCategories: _readRowList(json, trackerCategoriesKey),
+        trackerItems: _readRowList(json, trackerItemsKey),
+      );
+    } on InvalidBootstrapRestoreResponseException {
+      rethrow;
+    } on FormatException catch (error, stackTrace) {
+      throw InvalidBootstrapRestoreResponseException(
+        'Invalid bootstrap restore tables: ${error.message}',
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    } on ArgumentError catch (error, stackTrace) {
+      throw InvalidBootstrapRestoreResponseException(
+        'Invalid bootstrap restore table values.',
+        cause: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  static const typeName = 'BootstrapRestoreTables';
+  static const appSettingsKey = 'app_settings';
+  static const trackerCategoriesKey = 'tracker_categories';
+  static const trackerItemsKey = 'tracker_items';
+
+  final List<Map<String, dynamic>> appSettings;
+  final List<Map<String, dynamic>> trackerCategories;
+  final List<Map<String, dynamic>> trackerItems;
+
+  Map<String, dynamic> toJson() {
+    return {
+      appSettingsKey: appSettings,
+      trackerCategoriesKey: trackerCategories,
+      trackerItemsKey: trackerItems,
+    };
+  }
+}
+
+final class InvalidBootstrapRestoreResponseException implements Exception {
+  const InvalidBootstrapRestoreResponseException(
+    this.message, {
+    this.cause,
+    this.stackTrace,
+  });
+
+  final String message;
+  final Object? cause;
+  final StackTrace? stackTrace;
+
+  @override
+  String toString() => '$runtimeType: $message';
+}
+
+void _expectKeys(
+  Map<String, dynamic> json,
+  Set<String> expectedKeys,
+  String typeName,
+) {
+  final actualKeys = json.keys.toSet();
+  if (actualKeys.length != expectedKeys.length ||
+      !actualKeys.containsAll(expectedKeys)) {
+    throw FormatException(
+      '$typeName JSON keys must be exactly ${expectedKeys.join(', ')}.',
+      json,
+    );
+  }
+}
+
+String _readString(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! String || value.trim().isEmpty) {
+    throw FormatException('Expected "$key" to be a non-empty string.', value);
+  }
+  return value;
+}
+
+Map<String, dynamic> _readMap(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! Map<String, dynamic>) {
+    throw FormatException('Expected "$key" to be a JSON object.', value);
+  }
+  return Map<String, dynamic>.unmodifiable(value);
+}
+
+List<Map<String, dynamic>> _readRowList(Map<String, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! List) {
+    throw FormatException('Expected "$key" to be a list.', value);
+  }
+
+  return [for (final row in value) _readRowObject(row, key)];
+}
+
+Map<String, dynamic> _readRowObject(Object? value, String tableKey) {
+  if (value is! Map<String, dynamic>) {
+    throw FormatException(
+      'Expected every "$tableKey" row to be a JSON object.',
+      value,
+    );
+  }
+  return Map<String, dynamic>.unmodifiable(value);
+}
+
+List<Map<String, dynamic>> _immutableRows(List<Map<String, dynamic>> rows) {
+  return List<Map<String, dynamic>>.unmodifiable(
+    rows.map((row) => Map<String, dynamic>.unmodifiable(row)),
+  );
+}

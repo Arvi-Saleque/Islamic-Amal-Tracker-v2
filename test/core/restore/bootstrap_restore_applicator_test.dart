@@ -1,0 +1,474 @@
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/restore/domain/bootstrap_restore_models.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/bootstrap_restore_applicator.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+
+void main() {
+  group('BootstrapRestoreApplicator', () {
+    late AppDatabase database;
+    late SyncMetadataDao metadataDao;
+    late BootstrapRestoreApplicator applicator;
+
+    setUp(() {
+      database = AppDatabase.forTesting(NativeDatabase.memory());
+      metadataDao = SyncMetadataDao(database);
+      applicator = BootstrapRestoreApplicator(
+        database: database,
+        metadataDao: metadataDao,
+        clock: () => _restoredAt,
+      );
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    test(
+      'inserts app_settings, tracker_categories, and tracker_items',
+      () async {
+        await applicator.applyBootstrapRestore(
+          response: _response(),
+          userId: _userId,
+          deviceId: _deviceId,
+          freshLocalDatabase: true,
+        );
+
+        final settings = await database.select(database.appSettings).get();
+        final categories = await database
+            .select(database.trackerCategories)
+            .get();
+        final items = await database.select(database.trackerItems).get();
+
+        expect(settings, hasLength(1));
+        expect(settings.single.remoteId, _settingRemoteId);
+        expect(settings.single.userId, _userId);
+        expect(settings.single.syncStatus, SyncRecordStatuses.synced);
+        expect(settings.single.version, 3);
+        expect(settings.single.lastSyncedAt?.toUtc(), _restoredAt);
+
+        expect(categories, hasLength(1));
+        expect(categories.single.id, _categoryRemoteId);
+        expect(categories.single.remoteId, _categoryRemoteId);
+        expect(categories.single.userId, _userId);
+
+        expect(items, hasLength(1));
+        expect(items.single.id, _itemRemoteId);
+        expect(items.single.remoteId, _itemRemoteId);
+        expect(items.single.categoryId, _categoryRemoteId);
+        expect(items.single.userId, _userId);
+      },
+    );
+
+    test('updates existing synced row by remoteId', () async {
+      await _insertExistingSetting(database, value: 'old');
+
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: [_settingRow(value: 'new', version: 9)],
+          trackerCategories: const [],
+          trackerItems: const [],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: false,
+      );
+
+      final settings = await database.select(database.appSettings).get();
+      expect(settings, hasLength(1));
+      expect(settings.single.value, 'new');
+      expect(settings.single.version, 9);
+      expect(settings.single.syncStatus, SyncRecordStatuses.synced);
+    });
+
+    test('does not duplicate rows when applied repeatedly', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+      await applicator.applyBootstrapRestore(
+        response: _response(),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: false,
+      );
+
+      expect(await database.select(database.appSettings).get(), hasLength(1));
+      expect(
+        await database.select(database.trackerCategories).get(),
+        hasLength(1),
+      );
+      expect(await database.select(database.trackerItems).get(), hasLength(1));
+    });
+
+    test('does not enqueue outbox operations', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      expect(await SyncOutboxDao(database).getPendingOperations(), isEmpty);
+      expect(await database.select(database.syncOutbox).get(), isEmpty);
+    });
+
+    test('saves last_pull_cursor metadata', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(serverCursor: '77'),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastPullCursor), '77');
+    });
+
+    test('saves last_full_restore_at metadata', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt),
+        _restoredAt.toIso8601String(),
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastSyncSuccessAt),
+        _restoredAt.toIso8601String(),
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.currentUserId),
+        _userId,
+      );
+      expect(await metadataDao.getValue(SyncMetadataKeys.deviceId), _deviceId);
+    });
+
+    test('preserves deletedAt from server', () async {
+      final deletedAt = DateTime.utc(2026, 6, 1, 6);
+
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          trackerCategories: [_categoryRow(deletedAt: deletedAt)],
+          trackerItems: [_itemRow(deletedAt: deletedAt)],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final category = await _categoryByRemoteId(database, _categoryRemoteId);
+      final item = await _itemByRemoteId(database, _itemRemoteId);
+      expect(category.deletedAt?.toUtc(), deletedAt);
+      expect(category.isArchived, isTrue);
+      expect(item.deletedAt?.toUtc(), deletedAt);
+      expect(item.isArchived, isTrue);
+    });
+
+    test('does not overwrite a local pending row', () async {
+      await _insertExistingCategory(database);
+      await _insertExistingItem(
+        database,
+        title: 'Local pending title',
+        syncStatus: SyncRecordStatuses.pending,
+      );
+
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          trackerCategories: [_categoryRow()],
+          trackerItems: [_itemRow(title: 'Remote title')],
+          appSettings: const [],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: false,
+      );
+
+      final item = await _itemByRemoteId(database, _itemRemoteId);
+      expect(item.title, 'Local pending title');
+      expect(item.syncStatus, SyncRecordStatuses.pending);
+    });
+
+    test(
+      'rolls back transaction when one table payload is malformed',
+      () async {
+        await _insertExistingSetting(
+          database,
+          remoteId: 'legacy-setting-remote-id',
+          key: 'legacy.setting',
+          value: 'legacy',
+        );
+
+        await expectLater(
+          applicator.applyBootstrapRestore(
+            response: _response(
+              trackerItems: [
+                _itemRow()
+                  ..remove('category_remote_id')
+                  ..remove('category_id'),
+              ],
+            ),
+            userId: _userId,
+            deviceId: _deviceId,
+            freshLocalDatabase: true,
+          ),
+          throwsA(isA<BootstrapRestoreApplyException>()),
+        );
+
+        final settings = await database.select(database.appSettings).get();
+        expect(settings, hasLength(1));
+        expect(settings.single.key, 'legacy.setting');
+        expect(
+          await (database.select(
+            database.trackerCategories,
+          )..where((row) => row.remoteId.equals(_categoryRemoteId))).get(),
+          isEmpty,
+        );
+        expect(
+          await metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
+          isNull,
+        );
+      },
+    );
+
+    test(
+      'freshLocalDatabase=false does not clear existing local data',
+      () async {
+        await _insertExtraCategory(database);
+
+        await applicator.applyBootstrapRestore(
+          response: _response(),
+          userId: _userId,
+          deviceId: _deviceId,
+          freshLocalDatabase: false,
+        );
+
+        final categories = await database
+            .select(database.trackerCategories)
+            .get();
+        expect(
+          categories.map((category) => category.remoteId),
+          contains('extra'),
+        );
+        expect(
+          categories.map((category) => category.remoteId),
+          contains(_categoryRemoteId),
+        );
+      },
+    );
+  });
+}
+
+const _userId = '123e4567-e89b-42d3-a456-426614174099';
+const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
+const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
+const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
+const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
+final _createdAt = DateTime.utc(2026, 5, 30, 8);
+final _updatedAt = DateTime.utc(2026, 6, 1, 9);
+final _restoredAt = DateTime.utc(2026, 6, 2, 10);
+
+BootstrapRestoreResponse _response({
+  String serverCursor = '42',
+  List<Map<String, dynamic>>? appSettings,
+  List<Map<String, dynamic>>? trackerCategories,
+  List<Map<String, dynamic>>? trackerItems,
+}) {
+  return BootstrapRestoreResponse(
+    serverCursor: serverCursor,
+    tables: BootstrapRestoreTables(
+      appSettings: appSettings ?? [_settingRow()],
+      trackerCategories: trackerCategories ?? [_categoryRow()],
+      trackerItems: trackerItems ?? [_itemRow()],
+    ),
+  );
+}
+
+Map<String, dynamic> _settingRow({
+  String remoteId = _settingRemoteId,
+  String key = 'app.theme',
+  String value = 'iamLight',
+  int version = 3,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 10,
+    'key': key,
+    'value': value,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Map<String, dynamic> _categoryRow({
+  String remoteId = _categoryRemoteId,
+  String name = 'Remote category',
+  int version = 4,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 11,
+    'section': TrackerSection.dailyAmal.value,
+    'name': name,
+    'description': null,
+    'icon_key': 'school',
+    'color_token': 'amal',
+    'sort_order': 1,
+    'is_default': false,
+    'is_archived': deletedAt != null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Map<String, dynamic> _itemRow({
+  String remoteId = _itemRemoteId,
+  String title = 'Remote item',
+  int version = 5,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 12,
+    'section': TrackerSection.dailyAmal.value,
+    'category_remote_id': _categoryRemoteId,
+    'category_id': _categoryRemoteId,
+    'title': title,
+    'description': null,
+    'tracker_type': TrackerType.boolean.value,
+    'target_value': null,
+    'unit': null,
+    'icon_key': 'checklist',
+    'color_token': 'amal',
+    'sort_order': 1,
+    'is_default': false,
+    'is_favorite': false,
+    'is_archived': deletedAt != null,
+    'reminder_enabled': false,
+    'routine_slot': null,
+    'metadata_json': null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Future<void> _insertExistingSetting(
+  AppDatabase database, {
+  String remoteId = _settingRemoteId,
+  String key = 'app.theme',
+  required String value,
+}) {
+  return database
+      .into(database.appSettings)
+      .insert(
+        AppSettingsCompanion.insert(
+          key: key,
+          value: value,
+          remoteId: Value(remoteId),
+          userId: const Value(_userId),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          createdAt: Value(_createdAt),
+          updatedAt: Value(_updatedAt),
+        ),
+      );
+}
+
+Future<void> _insertExistingCategory(AppDatabase database) {
+  return database
+      .into(database.trackerCategories)
+      .insert(
+        TrackerCategoriesCompanion.insert(
+          id: 'local-category-id',
+          remoteId: const Value(_categoryRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          name: 'Local category',
+          iconKey: 'school',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          createdAt: Value(_createdAt),
+          updatedAt: Value(_updatedAt),
+        ),
+      );
+}
+
+Future<void> _insertExistingItem(
+  AppDatabase database, {
+  required String title,
+  String syncStatus = SyncRecordStatuses.synced,
+}) {
+  return database
+      .into(database.trackerItems)
+      .insert(
+        TrackerItemsCompanion.insert(
+          id: 'local-item-id',
+          remoteId: const Value(_itemRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dailyAmal.value,
+          categoryId: 'local-category-id',
+          title: title,
+          trackerType: TrackerType.boolean.value,
+          iconKey: 'checklist',
+          colorToken: 'amal',
+          sortOrder: 1,
+          syncStatus: Value(syncStatus),
+          createdAt: Value(_createdAt),
+          updatedAt: Value(_updatedAt),
+        ),
+      );
+}
+
+Future<void> _insertExtraCategory(AppDatabase database) {
+  return database
+      .into(database.trackerCategories)
+      .insert(
+        TrackerCategoriesCompanion.insert(
+          id: 'extra',
+          remoteId: const Value('extra'),
+          section: TrackerSection.dailyAmal.value,
+          name: 'Extra local category',
+          iconKey: 'school',
+          colorToken: 'amal',
+          sortOrder: 99,
+        ),
+      );
+}
+
+Future<TrackerCategory> _categoryByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.trackerCategories,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<TrackerItem> _itemByRemoteId(AppDatabase database, String remoteId) {
+  return (database.select(
+    database.trackerItems,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}

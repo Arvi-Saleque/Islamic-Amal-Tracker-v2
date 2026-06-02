@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../sync/data/device_registration_service.dart';
 import '../../sync/data/local_data_adoption_service.dart';
 import '../../sync/data/sync_metadata_repository.dart';
+import '../../sync/application/sync_startup_coordinator.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
@@ -23,6 +24,7 @@ class AuthNotifier extends Notifier<AuthState> {
   late final LocalDataAdoptionService _adoptionService;
   late final DeviceRegistrationService _registrationService;
   late final SyncMetadataRepository _metadataRepository;
+  late final SyncStartupCoordinatorContract _syncStartupCoordinator;
   StreamSubscription<AuthUser?>? _subscription;
   String? _lastAdoptedUserId;
 
@@ -32,6 +34,7 @@ class AuthNotifier extends Notifier<AuthState> {
     _adoptionService = ref.watch(localDataAdoptionServiceProvider);
     _registrationService = ref.watch(deviceRegistrationServiceProvider);
     _metadataRepository = ref.watch(syncMetadataRepositoryProvider);
+    _syncStartupCoordinator = ref.watch(syncStartupCoordinatorProvider);
 
     ref.onDispose(() {
       _subscription?.cancel();
@@ -110,6 +113,14 @@ class AuthNotifier extends Notifier<AuthState> {
             // Absorbed background failure (Requirement 6: does not change authenticated state)
             return;
           }),
+        );
+        unawaited(
+          _syncStartupCoordinator
+              .handleSuccessfulLogin(userId: user.id)
+              .then<void>((_) {})
+              .catchError((Object e) {
+                _logAuthFailure('sync startup', e);
+              }),
         );
       }
     } catch (e) {

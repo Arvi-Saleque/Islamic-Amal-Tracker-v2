@@ -47,6 +47,9 @@ class SyncMetadataKeys {
   static const lastPullAt = 'last_pull_at';
   static const lastPullSuccessAt = 'last_pull_success_at';
   static const lastFullRestoreAt = 'last_full_restore_at';
+  static const bootstrapRestorePending = 'bootstrap_restore_pending';
+  static const lastBootstrapRestoreError = 'last_bootstrap_restore_error';
+  static const lastBootstrapRestoreState = 'last_bootstrap_restore_state';
   static const lastPushAt = 'last_push_at';
   static const lastPushSuccessAt = 'last_push_success_at';
   static const lastSyncSuccessAt = 'last_sync_success_at';

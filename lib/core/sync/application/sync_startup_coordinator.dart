@@ -1,0 +1,318 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../src/core/database/database_enums.dart';
+import '../../../src/core/sync/sync_metadata_dao.dart';
+import '../../restore/application/bootstrap_restore_client_provider.dart';
+import '../../restore/application/bootstrap_restore_gate.dart';
+import '../../restore/application/post_restore_rebuilder_provider.dart';
+import '../../restore/domain/bootstrap_restore_client.dart';
+import '../../restore/domain/post_restore_rebuilder.dart';
+import '../data/bootstrap_restore_applicator.dart';
+import '../data/sync_metadata_repository.dart';
+import 'phase6_manual_push_controller.dart';
+import 'sync_connectivity_checker.dart';
+import 'sync_engine.dart';
+
+final syncStartupCoordinatorProvider = Provider<SyncStartupCoordinatorContract>(
+  (ref) {
+    final coordinator = SyncStartupCoordinator(
+      metadataRepository: ref.watch(syncMetadataRepositoryProvider),
+      metadataDao: ref.watch(syncMetadataDaoProvider),
+      restoreGate: ref.watch(bootstrapRestoreGateProvider),
+      restoreClient: ref.watch(bootstrapRestoreClientProvider),
+      restoreApplicator: ref.watch(bootstrapRestoreApplicatorProvider),
+      connectivityChecker: ref.watch(syncConnectivityCheckerProvider),
+      pullRunner: ref.watch(syncRunPullOnceProvider),
+      postRestoreRebuilder: ref.watch(postRestoreRebuilderProvider),
+      onlineEvents: Connectivity().onConnectivityChanged
+          .where(
+            (results) =>
+                results.any((result) => result != ConnectivityResult.none),
+          )
+          .map((_) {}),
+    );
+    ref.onDispose(coordinator.dispose);
+    return coordinator;
+  },
+);
+
+abstract interface class SyncStartupCoordinatorContract {
+  bool get isBootstrapRestoreRunning;
+
+  Future<SyncStartupResult> handleSuccessfulLogin({
+    required String userId,
+    int schemaVersion,
+  });
+}
+
+enum SyncStartupStatus {
+  bootstrapRestored,
+  bootstrapRestorePendingOffline,
+  normalPullRan,
+  normalPullSkippedOffline,
+  differentUserLocalDataExists,
+  localUnsyncedAnonymousDataExists,
+  bootstrapRestoreFailed,
+}
+
+final class SyncStartupResult {
+  const SyncStartupResult({
+    required this.status,
+    required this.eligibilityState,
+    this.pullResult,
+    this.errorMessage,
+  });
+
+  final SyncStartupStatus status;
+  final BootstrapRestoreEligibilityState eligibilityState;
+  final SyncPullRunResult? pullResult;
+  final String? errorMessage;
+}
+
+final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
+  SyncStartupCoordinator({
+    required SyncMetadataRepository metadataRepository,
+    required SyncMetadataDao metadataDao,
+    required BootstrapRestoreGate restoreGate,
+    required BootstrapRestoreClient restoreClient,
+    required BootstrapRestoreApplicator restoreApplicator,
+    required SyncConnectivityChecker connectivityChecker,
+    required Future<SyncPullRunResult> Function() pullRunner,
+    required PostRestoreRebuilder postRestoreRebuilder,
+    Stream<void>? onlineEvents,
+  }) : _metadataRepository = metadataRepository,
+       _metadataDao = metadataDao,
+       _restoreGate = restoreGate,
+       _restoreClient = restoreClient,
+       _restoreApplicator = restoreApplicator,
+       _connectivityChecker = connectivityChecker,
+       _pullRunner = pullRunner,
+       _postRestoreRebuilder = postRestoreRebuilder,
+       _onlineEvents = onlineEvents ?? const Stream<void>.empty();
+
+  final SyncMetadataRepository _metadataRepository;
+  final SyncMetadataDao _metadataDao;
+  final BootstrapRestoreGate _restoreGate;
+  final BootstrapRestoreClient _restoreClient;
+  final BootstrapRestoreApplicator _restoreApplicator;
+  final SyncConnectivityChecker _connectivityChecker;
+  final Future<SyncPullRunResult> Function() _pullRunner;
+  final PostRestoreRebuilder _postRestoreRebuilder;
+  final Stream<void> _onlineEvents;
+
+  Future<SyncStartupResult>? _running;
+  StreamSubscription<void>? _onlineSubscription;
+  bool _isBootstrapRestoreRunning = false;
+
+  @override
+  bool get isBootstrapRestoreRunning => _isBootstrapRestoreRunning;
+
+  @override
+  Future<SyncStartupResult> handleSuccessfulLogin({
+    required String userId,
+    int schemaVersion = 1,
+  }) {
+    final existing = _running;
+    if (existing != null) return existing;
+
+    final future = _handleSuccessfulLogin(
+      userId: userId,
+      schemaVersion: schemaVersion,
+    );
+    _running = future;
+    future.whenComplete(() {
+      if (identical(_running, future)) {
+        _running = null;
+      }
+    });
+    return future;
+  }
+
+  Future<SyncStartupResult> _handleSuccessfulLogin({
+    required String userId,
+    required int schemaVersion,
+  }) async {
+    final deviceId = await _metadataRepository.ensureDeviceId();
+    final decision = await _restoreGate.evaluate(signedInUserId: userId);
+    await _writeState(decision.state.name);
+
+    return switch (decision.state) {
+      BootstrapRestoreEligibilityState.freshLocalDatabase =>
+        _runBootstrapRestore(
+          userId: userId,
+          deviceId: deviceId,
+          schemaVersion: schemaVersion,
+          decision: decision,
+        ),
+      BootstrapRestoreEligibilityState.sameUserAlreadyRestored ||
+      BootstrapRestoreEligibilityState.sameUserNeedsNormalPull =>
+        _runNormalPull(decision),
+      BootstrapRestoreEligibilityState.differentUserLocalDataExists => _blocked(
+        SyncStartupStatus.differentUserLocalDataExists,
+        decision,
+        'Local data belongs to a different cloud account.',
+      ),
+      BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists =>
+        _blocked(
+          SyncStartupStatus.localUnsyncedAnonymousDataExists,
+          decision,
+          'Local unsynced anonymous data must use the adoption flow.',
+        ),
+    };
+  }
+
+  Future<SyncStartupResult> _runBootstrapRestore({
+    required String userId,
+    required String deviceId,
+    required int schemaVersion,
+    required BootstrapRestoreDecision decision,
+  }) async {
+    if (!await _connectivityChecker.isOnline()) {
+      await _metadataRepository.setCurrentUserId(userId);
+      await _writePendingRestore(true);
+      _schedulePendingBootstrapRetry(
+        userId: userId,
+        schemaVersion: schemaVersion,
+      );
+      return SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestorePendingOffline,
+        eligibilityState: decision.state,
+      );
+    }
+
+    _isBootstrapRestoreRunning = true;
+    try {
+      await _metadataRepository.setCurrentUserId(userId);
+      await _writePendingRestore(false);
+      final response = await _restoreClient.bootstrapRestore(
+        deviceId: deviceId,
+        schemaVersion: schemaVersion,
+      );
+      await _restoreApplicator.applyBootstrapRestore(
+        response: response,
+        userId: userId,
+        deviceId: deviceId,
+        freshLocalDatabase: true,
+      );
+      await _postRestoreRebuilder.rebuildAfterBootstrapRestore();
+      await _cancelPendingBootstrapRetry();
+      await _clearError();
+      return SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestored,
+        eligibilityState: decision.state,
+      );
+    } on Object catch (error) {
+      final message = _safeErrorMessage(error);
+      await _writeError(message);
+      return SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestoreFailed,
+        eligibilityState: decision.state,
+        errorMessage: message,
+      );
+    } finally {
+      _isBootstrapRestoreRunning = false;
+    }
+  }
+
+  Future<SyncStartupResult> _runNormalPull(
+    BootstrapRestoreDecision decision,
+  ) async {
+    if (!await _connectivityChecker.isOnline()) {
+      return SyncStartupResult(
+        status: SyncStartupStatus.normalPullSkippedOffline,
+        eligibilityState: decision.state,
+      );
+    }
+
+    final result = await _pullRunner();
+    if (result.errorMessage != null) {
+      await _writeError(result.errorMessage!);
+    } else {
+      await _clearError();
+    }
+    return SyncStartupResult(
+      status: SyncStartupStatus.normalPullRan,
+      eligibilityState: decision.state,
+      pullResult: result,
+      errorMessage: result.errorMessage,
+    );
+  }
+
+  Future<SyncStartupResult> _blocked(
+    SyncStartupStatus status,
+    BootstrapRestoreDecision decision,
+    String message,
+  ) async {
+    await _writeError(message);
+    return SyncStartupResult(
+      status: status,
+      eligibilityState: decision.state,
+      errorMessage: message,
+    );
+  }
+
+  Future<void> _writePendingRestore(bool isPending) {
+    return _metadataDao.setValue(
+      SyncMetadataKeys.bootstrapRestorePending,
+      isPending ? 'true' : 'false',
+    );
+  }
+
+  Future<void> _writeState(String state) {
+    return _metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoreState,
+      state,
+    );
+  }
+
+  Future<void> _writeError(String message) {
+    return _metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoreError,
+      message,
+    );
+  }
+
+  Future<void> _clearError() {
+    return _metadataDao.removeValue(SyncMetadataKeys.lastBootstrapRestoreError);
+  }
+
+  void _schedulePendingBootstrapRetry({
+    required String userId,
+    required int schemaVersion,
+  }) {
+    if (_onlineSubscription != null) return;
+    _onlineSubscription = _onlineEvents.listen((_) {
+      unawaited(
+        handleSuccessfulLogin(userId: userId, schemaVersion: schemaVersion),
+      );
+    });
+  }
+
+  Future<void> _cancelPendingBootstrapRetry() async {
+    await _onlineSubscription?.cancel();
+    _onlineSubscription = null;
+  }
+
+  static const _supabaseSecretPrefix = 'sb_' 'secret_';
+  static final _secretRedactionRegex = RegExp(
+    r'(eyJ[A-Za-z0-9._-]{16,}|' +
+        _supabaseSecretPrefix +
+        r'[A-Za-z0-9._-]+)',
+  );
+
+  String _safeErrorMessage(Object error) {
+    final text = error.toString().trim();
+    if (text.isEmpty) return 'Bootstrap restore failed.';
+    final redacted = text.replaceAll(_secretRedactionRegex, '<redacted>');
+    const maxLength = 180;
+    if (redacted.length <= maxLength) return redacted;
+    return '${redacted.substring(0, maxLength)}...';
+  }
+
+  Future<void> dispose() {
+    return _cancelPendingBootstrapRetry();
+  }
+}

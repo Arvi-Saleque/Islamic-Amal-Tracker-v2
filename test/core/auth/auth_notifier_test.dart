@@ -13,18 +13,22 @@ import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/device_registration_service.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/local_data_adoption_service.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
+import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
 
 void main() {
   late MockAuthRepository authRepo;
   late MockLocalDataAdoptionService adoptionService;
   late MockDeviceRegistrationService registrationService;
   late MockSyncMetadataRepository metadataRepo;
+  late MockSyncStartupCoordinator syncStartupCoordinator;
 
   setUp(() {
     authRepo = MockAuthRepository();
     adoptionService = MockLocalDataAdoptionService();
     registrationService = MockDeviceRegistrationService();
     metadataRepo = MockSyncMetadataRepository();
+    syncStartupCoordinator = MockSyncStartupCoordinator();
   });
 
   ProviderContainer createContainer() {
@@ -36,6 +40,9 @@ void main() {
           registrationService,
         ),
         syncMetadataRepositoryProvider.overrideWithValue(metadataRepo),
+        syncStartupCoordinatorProvider.overrideWithValue(
+          syncStartupCoordinator,
+        ),
       ],
     );
   }
@@ -71,6 +78,7 @@ void main() {
 
     expect(adoptionService.adoptCalledWith, equals('mock_uid'));
     expect(registrationService.registerCalledWith, equals('mock_uid'));
+    expect(syncStartupCoordinator.calledWith, equals('mock_uid'));
   });
 
   test('mismatch account blocks login and signs out user', () async {
@@ -770,4 +778,24 @@ class MockSyncMetadataRepository implements SyncMetadataRepository {
 
   @override
   Future<void> setLastPullCursor(String cursor) async {}
+}
+
+class MockSyncStartupCoordinator implements SyncStartupCoordinatorContract {
+  String? calledWith;
+
+  @override
+  bool get isBootstrapRestoreRunning => false;
+
+  @override
+  Future<SyncStartupResult> handleSuccessfulLogin({
+    required String userId,
+    int schemaVersion = 1,
+  }) async {
+    calledWith = userId;
+    return const SyncStartupResult(
+      status: SyncStartupStatus.normalPullRan,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
+    );
+  }
 }
