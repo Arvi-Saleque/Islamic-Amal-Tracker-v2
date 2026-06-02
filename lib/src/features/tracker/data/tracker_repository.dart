@@ -38,12 +38,15 @@ part 'tracker_repository_metadata.dart';
 
 final trackerRepositoryProvider = Provider<TrackerRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
   return TrackerRepository(
     database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     actionEventRepository: ref.watch(trackerActionEventRepositoryProvider),
     outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
     deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
   );
 });
 
@@ -53,11 +56,13 @@ class TrackerRepository {
     required IdGenerator idGenerator,
     required SyncOutboxWriter outboxWriter,
     required SyncDeviceIdService deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
     TrackerActionEventRepository? actionEventRepository,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
        _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
@@ -70,6 +75,7 @@ class TrackerRepository {
   final IdGenerator _idGenerator;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = TrackerSyncMapper();
@@ -241,16 +247,23 @@ class TrackerRepository {
       TrackerItem existing,
       DateTime now,
       String deviceId,
+      String? currentUserId,
     )
     update,
   }) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getTrackerItem(trackerItemId);
       if (existing == null || existing.deletedAt != null) return;
 
-      final updatedItem = update(existing, DateTime.now().toUtc(), deviceId);
+      final updatedItem = update(
+        existing,
+        DateTime.now().toUtc(),
+        deviceId,
+        currentUserId,
+      );
       await _database
           .into(_database.trackerItems)
           .insertOnConflictUpdate(updatedItem);
@@ -267,7 +280,8 @@ class TrackerRepository {
   }) {
     return _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId) => existing.copyWith(
+      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
+        userId: Value(existing.userId ?? currentUserId),
         routineSlot: Value(routineSlot),
         syncStatus: SyncRecordStatuses.pending,
         updatedAt: now,
@@ -281,8 +295,10 @@ class TrackerRepository {
     required TrackerCategory category,
     required DateTime now,
     required String deviceId,
+    required String? currentUserId,
   }) async {
     final deletedCategory = category.copyWith(
+      userId: Value(category.userId ?? currentUserId),
       isArchived: true,
       syncStatus: SyncRecordStatuses.pending,
       updatedAt: now,
@@ -306,8 +322,10 @@ class TrackerRepository {
     required TrackerItem item,
     required DateTime now,
     required String deviceId,
+    required String? currentUserId,
   }) async {
     final deletedItem = item.copyWith(
+      userId: Value(item.userId ?? currentUserId),
       isArchived: true,
       syncStatus: SyncRecordStatuses.pending,
       updatedAt: now,
@@ -376,6 +394,8 @@ class TrackerRepository {
     );
   }
 }
+
+Future<String?> _noCurrentUserId() async => null;
 
 String? _blankToNull(String? value) {
   final trimmed = value?.trim();

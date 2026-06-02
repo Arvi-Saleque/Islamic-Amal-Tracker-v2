@@ -35,6 +35,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
     required String colorToken,
   }) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     return _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -46,6 +47,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
           .insert(
             TrackerCategoriesCompanion.insert(
               id: id,
+              userId: Value(currentUserId),
               section: section.value,
               name: name,
               description: Value(description),
@@ -73,12 +75,14 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
     required String colorToken,
   }) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getTrackerCategory(categoryId);
       if (existing == null || existing.deletedAt != null) return;
 
       final updatedCategory = existing.copyWith(
+        userId: Value(existing.userId ?? currentUserId),
         name: name,
         description: Value(description),
         iconKey: iconKey,
@@ -101,6 +105,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
 
   Future<void> archiveCategory(String categoryId) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     await _syncTransaction.runSyncWrite(() async {
       final category = await _getTrackerCategory(categoryId);
@@ -116,12 +121,18 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
               .get();
 
       for (final item in childItems) {
-        await _softDeleteTrackerItem(item: item, now: now, deviceId: deviceId);
+        await _softDeleteTrackerItem(
+          item: item,
+          now: now,
+          deviceId: deviceId,
+          currentUserId: currentUserId,
+        );
       }
       await _softDeleteTrackerCategory(
         category: category,
         now: now,
         deviceId: deviceId,
+        currentUserId: currentUserId,
       );
     });
   }

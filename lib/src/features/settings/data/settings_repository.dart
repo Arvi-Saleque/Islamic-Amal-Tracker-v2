@@ -23,10 +23,14 @@ final syncOutboxWriterProvider = Provider<SyncOutboxWriter>((ref) {
 });
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+  final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
   return SettingsRepository(
-    database: ref.watch(appDatabaseProvider),
+    database: database,
     outboxWriter: ref.watch(syncOutboxWriterProvider),
     deviceIdService: ref.watch(syncDeviceIdServiceProvider),
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
   );
 });
 
@@ -35,13 +39,16 @@ class SettingsRepository {
     required AppDatabase database,
     required SyncOutboxWriter outboxWriter,
     required SyncDeviceIdService deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
   }) : _database = database,
        _outboxWriter = outboxWriter,
-       _deviceIdService = deviceIdService;
+       _deviceIdService = deviceIdService,
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId;
 
   final AppDatabase _database;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
 
   Future<String?> getSettingValue(String key) async {
     final query = _database.select(
@@ -89,6 +96,7 @@ class SettingsRepository {
     if (setValues.isEmpty && clearKeySet.isEmpty) return;
 
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
     const mapper = SettingsSyncMapper();
 
     await _database.transaction(() async {
@@ -97,6 +105,7 @@ class SettingsRepository {
           key: entry.key,
           value: entry.value,
           deviceId: deviceId,
+          currentUserId: currentUserId,
         );
 
         await _outboxWriter.enqueueUpsert(
@@ -111,6 +120,7 @@ class SettingsRepository {
         final updatedRow = await _softDeleteSettingRow(
           key: key,
           deviceId: deviceId,
+          currentUserId: currentUserId,
         );
         if (updatedRow == null) continue;
 
@@ -128,6 +138,7 @@ class SettingsRepository {
     required String key,
     required String value,
     required String deviceId,
+    required String? currentUserId,
   }) async {
     final existingQuery = _database.select(_database.appSettings)
       ..where((setting) => setting.key.equals(key));
@@ -139,7 +150,7 @@ class SettingsRepository {
       key: key,
       value: value,
       remoteId: existing?.remoteId ?? const Uuid().v4(),
-      userId: existing?.userId,
+      userId: existing?.userId ?? currentUserId,
       syncStatus: SyncRecordStatuses.pending,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
@@ -159,6 +170,7 @@ class SettingsRepository {
   Future<_UpdatedSettingRow?> _softDeleteSettingRow({
     required String key,
     required String deviceId,
+    required String? currentUserId,
   }) async {
     final existingQuery = _database.select(_database.appSettings)
       ..where((setting) => setting.key.equals(key));
@@ -170,7 +182,7 @@ class SettingsRepository {
       key: key,
       value: existing.value,
       remoteId: existing.remoteId,
-      userId: existing.userId,
+      userId: existing.userId ?? currentUserId,
       syncStatus: SyncRecordStatuses.pending,
       createdAt: existing.createdAt,
       updatedAt: now,
@@ -187,6 +199,8 @@ class SettingsRepository {
     return _UpdatedSettingRow(row: updatedRow, baseVersion: existing.version);
   }
 }
+
+Future<String?> _noCurrentUserId() async => null;
 
 class _UpdatedSettingRow {
   const _UpdatedSettingRow({required this.row, required this.baseVersion});

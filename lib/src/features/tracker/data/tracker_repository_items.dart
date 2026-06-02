@@ -48,6 +48,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     String? metadataJson,
   }) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     return _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -59,6 +60,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
           .insert(
             TrackerItemsCompanion.insert(
               id: id,
+              userId: Value(currentUserId),
               section: section.value,
               categoryId: categoryId,
               title: title,
@@ -96,7 +98,8 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
   }) async {
     await _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId) => existing.copyWith(
+      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
+        userId: Value(existing.userId ?? currentUserId),
         categoryId: categoryId,
         title: title,
         description: Value(description),
@@ -115,6 +118,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
 
   Future<void> archiveTrackerItem(String trackerItemId) async {
     final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final currentUserId = await _currentUserIdReader();
 
     await _syncTransaction.runSyncWrite(() async {
       final item = await _getTrackerItem(trackerItemId);
@@ -124,6 +128,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         item: item,
         now: DateTime.now().toUtc(),
         deviceId: deviceId,
+        currentUserId: currentUserId,
       );
     });
   }
@@ -138,7 +143,8 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
 
     await _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId) => existing.copyWith(
+      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
+        userId: Value(existing.userId ?? currentUserId),
         sortOrder: sortOrder,
         syncStatus: SyncRecordStatuses.pending,
         updatedAt: now,
@@ -154,7 +160,8 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
   }) {
     return _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId) => existing.copyWith(
+      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
+        userId: Value(existing.userId ?? currentUserId),
         reminderEnabled: enabled,
         syncStatus: SyncRecordStatuses.pending,
         updatedAt: now,
