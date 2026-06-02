@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../reminders/presentation/reminder_diagnostics_screen.dart';
 import '../../../stats/data/april_2026_demo_seed.dart';
@@ -24,6 +25,7 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
     if (!kDebugMode) return const SizedBox.shrink();
 
     final tokens = context.tokens;
+    final manualPush = ref.watch(phase6ManualPushControllerProvider);
 
     return SettingsSectionCard(
       title: 'Developer Tools',
@@ -67,6 +69,20 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               );
             },
           ),
+          const Divider(height: AppSpacing.lg),
+          manualPush.when(
+            data: (state) => _Phase6PushSyncPanel(
+              state: state,
+              isRunning: false,
+              onForcePush: _runForcePush,
+            ),
+            loading: () => _Phase6PushSyncPanel(
+              state: manualPush.asData?.value,
+              isRunning: true,
+              onForcePush: () {},
+            ),
+            error: (_, _) => const _Phase6PushErrorPanel(),
+          ),
         ],
       ),
     );
@@ -95,4 +111,145 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
       }
     }
   }
+
+  Future<void> _runForcePush() async {
+    await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
+    final result = ref.read(phase6ManualPushControllerProvider).asData?.value;
+    final summary = result?.lastResult?.summary;
+    if (!mounted || summary == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(summary), behavior: SnackBarBehavior.floating),
+    );
+  }
+}
+
+class _Phase6PushSyncPanel extends StatelessWidget {
+  const _Phase6PushSyncPanel({
+    required this.state,
+    required this.isRunning,
+    required this.onForcePush,
+  });
+
+  final Phase6ManualPushState? state;
+  final bool isRunning;
+  final VoidCallback onForcePush;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final counts = state?.counts;
+    final result = state?.lastResult;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _DiagnosticRow(
+          label: 'Phase 6 pending',
+          value: '${counts?.pending ?? 0}',
+        ),
+        _DiagnosticRow(label: 'Failed', value: '${counts?.failed ?? 0}'),
+        _DiagnosticRow(label: 'Conflicts', value: '${counts?.conflict ?? 0}'),
+        _DiagnosticRow(
+          label: 'Last push attempt',
+          value: _formatDateTime(state?.lastPushAttemptAt),
+        ),
+        _DiagnosticRow(
+          label: 'Last push success',
+          value: _formatDateTime(state?.lastPushSuccessAt),
+        ),
+        if (result != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            result.summary,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: AppLineHeights.normal,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        SettingsActionTile(
+          icon: Icons.cloud_upload_outlined,
+          title: 'Force Push Sync',
+          subtitle:
+              'Push Phase 6 tables only: app settings, categories, and items.',
+          accent: tokens.primaryAccent,
+          trailing: isRunning
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      tokens.primaryAccent,
+                    ),
+                  ),
+                )
+              : null,
+          onTap: isRunning ? () {} : onForcePush,
+        ),
+      ],
+    );
+  }
+}
+
+class _Phase6PushErrorPanel extends StatelessWidget {
+  const _Phase6PushErrorPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Unable to load Phase 6 sync diagnostics.',
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: Theme.of(context).colorScheme.error,
+        height: AppLineHeights.normal,
+      ),
+    );
+  }
+}
+
+class _DiagnosticRow extends StatelessWidget {
+  const _DiagnosticRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatDateTime(DateTime? value) {
+  if (value == null) return 'Never';
+  final local = value.toLocal();
+  return '${local.year.toString().padLeft(4, '0')}-'
+      '${local.month.toString().padLeft(2, '0')}-'
+      '${local.day.toString().padLeft(2, '0')} '
+      '${local.hour.toString().padLeft(2, '0')}:'
+      '${local.minute.toString().padLeft(2, '0')}';
 }
