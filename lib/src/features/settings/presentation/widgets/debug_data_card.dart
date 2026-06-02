@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
+import '../../../../../core/sync/application/sync_engine.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../reminders/presentation/reminder_diagnostics_screen.dart';
@@ -104,11 +105,15 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               state: state,
               isRunning: false,
               onForcePush: _runForcePush,
+              onForcePull: _runForcePull,
+              onForceSync: _runForceSync,
             ),
             loading: () => _Phase6PushSyncPanel(
               state: manualPush.asData?.value,
               isRunning: true,
               onForcePush: () {},
+              onForcePull: () {},
+              onForceSync: () {},
             ),
             error: (_, _) => const _Phase6PushErrorPanel(),
           ),
@@ -146,6 +151,31 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
     final result = ref.read(phase6ManualPushControllerProvider).asData?.value;
     final summary = result?.lastResult?.summary;
     if (!mounted || summary == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(summary), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _runForcePull() async {
+    await ref.read(phase6ManualPushControllerProvider.notifier).forcePull();
+    final result = ref.read(phase6ManualPushControllerProvider).asData?.value;
+    final summary = result?.lastPullResult?.summary;
+    if (!mounted || summary == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(summary), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _runForceSync() async {
+    await ref.read(phase6ManualPushControllerProvider.notifier).forceSync();
+    final result = ref.read(phase6ManualPushControllerProvider).asData?.value;
+    final pushSummary = result?.lastResult?.summary;
+    final pullSummary = result?.lastPullResult?.summary;
+    final summary = [
+      if (pushSummary != null) 'Push: $pushSummary',
+      if (pullSummary != null) 'Pull: $pullSummary',
+    ].join(' | ');
+    if (!mounted || summary.isEmpty) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(summary), behavior: SnackBarBehavior.floating),
     );
@@ -209,22 +239,39 @@ class _Phase6PushSyncPanel extends StatelessWidget {
     required this.state,
     required this.isRunning,
     required this.onForcePush,
+    required this.onForcePull,
+    required this.onForceSync,
   });
 
   final Phase6ManualPushState? state;
   final bool isRunning;
   final VoidCallback onForcePush;
+  final VoidCallback onForcePull;
+  final VoidCallback onForceSync;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final counts = state?.counts;
     final result = state?.lastResult;
+    final pullResult = state?.lastPullResult;
     final diagnostics = state?.diagnostics;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          'Sync Diagnostics',
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _DiagnosticRow(
+          label: 'Status',
+          value: isRunning ? 'Running' : _formatSyncStatus(result, pullResult),
+        ),
         _DiagnosticRow(
           label: 'Total pending outbox',
           value: '${diagnostics?.totalPendingOutboxCount ?? 0}',
@@ -252,10 +299,36 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           label: 'Last push success',
           value: _formatDateTime(state?.lastPushSuccessAt),
         ),
+        _DiagnosticRow(
+          label: 'Last pull cursor',
+          value: _formatMetadataValue(state?.lastPullCursor),
+        ),
+        _DiagnosticRow(
+          label: 'Last pull attempt',
+          value: _formatDateTime(state?.lastPullAttemptAt),
+        ),
+        _DiagnosticRow(
+          label: 'Last pull success',
+          value: _formatDateTime(state?.lastPullSuccessAt),
+        ),
+        _DiagnosticRow(
+          label: 'Last sync success',
+          value: _formatDateTime(state?.lastSyncSuccessAt),
+        ),
         if (result != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Last result: ${result.summary}',
+            'Last push result: ${result.summary}',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: AppLineHeights.normal,
+            ),
+          ),
+        ],
+        if (pullResult != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Last pull result: ${pullResult.summary}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: AppLineHeights.normal,
@@ -273,25 +346,38 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        SettingsActionTile(
-          icon: Icons.cloud_upload_outlined,
-          title: 'Force Push Sync',
-          subtitle:
-              'Push Phase 6 tables only: app settings, categories, and items.',
-          accent: tokens.primaryAccent,
-          trailing: isRunning
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      tokens.primaryAccent,
-                    ),
-                  ),
-                )
-              : null,
-          onTap: isRunning ? () {} : onForcePush,
+        if (isRunning)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(tokens.primaryAccent),
+              ),
+            ),
+          ),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onForcePush,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Force Push'),
+            ),
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onForcePull,
+              icon: const Icon(Icons.cloud_download_outlined),
+              label: const Text('Force Pull'),
+            ),
+            FilledButton.icon(
+              onPressed: isRunning ? null : onForceSync,
+              icon: const Icon(Icons.sync_rounded),
+              label: const Text('Force Sync'),
+            ),
+          ],
         ),
       ],
     );
@@ -356,6 +442,41 @@ class _DiagnosticRow extends StatelessWidget {
 String _formatCounts(List<Phase6OutboxValueCount>? values) {
   if (values == null || values.isEmpty) return 'None';
   return values.map((value) => value.label).join(', ');
+}
+
+String _formatSyncStatus(
+  Phase6ManualPushResult? pushResult,
+  Phase7ManualPullResult? pullResult,
+) {
+  final pushFailed = pushResult?.status == SyncPushRunStatus.failed;
+  final pullFailed = pullResult?.status == SyncPullRunStatus.failed;
+  if (pushFailed || pullFailed) return 'Failure';
+
+  final pushSkipped =
+      pushResult?.status == SyncPushRunStatus.skippedOffline ||
+      pushResult?.status == SyncPushRunStatus.skippedNoAuth ||
+      pushResult?.status == SyncPushRunStatus.skippedNoDeviceId;
+  final pullSkipped =
+      pullResult?.status == SyncPullRunStatus.skippedOffline ||
+      pullResult?.status == SyncPullRunStatus.skippedNoAuth ||
+      pullResult?.status == SyncPullRunStatus.skippedNoDeviceId;
+  if (pushSkipped || pullSkipped) return 'Failure';
+
+  final pushSuccessful =
+      pushResult?.status == SyncPushRunStatus.pushed ||
+      pushResult?.status == SyncPushRunStatus.noOp;
+  final pullSuccessful =
+      pullResult?.status == SyncPullRunStatus.pulled ||
+      pullResult?.status == SyncPullRunStatus.noOp;
+  if (pushSuccessful || pullSuccessful) return 'Success';
+
+  return 'Never run';
+}
+
+String _formatMetadataValue(String? value) {
+  final trimmed = value?.trim();
+  if (trimmed == null || trimmed.isEmpty) return 'None';
+  return trimmed;
 }
 
 String _formatDateTime(DateTime? value) {

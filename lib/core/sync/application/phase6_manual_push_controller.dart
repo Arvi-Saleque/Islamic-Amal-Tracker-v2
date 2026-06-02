@@ -94,6 +94,8 @@ final class Phase6ManualPushState {
     this.lastPullAttemptAt,
     this.lastPushSuccessAt,
     this.lastPullSuccessAt,
+    this.lastSyncSuccessAt,
+    this.lastPullCursor,
     this.lastResult,
     this.lastPullResult,
   });
@@ -104,6 +106,8 @@ final class Phase6ManualPushState {
   final DateTime? lastPullAttemptAt;
   final DateTime? lastPushSuccessAt;
   final DateTime? lastPullSuccessAt;
+  final DateTime? lastSyncSuccessAt;
+  final String? lastPullCursor;
   final Phase6ManualPushResult? lastResult;
   final Phase7ManualPullResult? lastPullResult;
 }
@@ -346,6 +350,12 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       ),
       lastPullSuccessAt: _parseMetadataTime(
         await metadataDao.getValue(SyncMetadataKeys.lastPullSuccessAt),
+      ),
+      lastSyncSuccessAt: _parseMetadataTime(
+        await metadataDao.getValue(SyncMetadataKeys.lastSyncSuccessAt),
+      ),
+      lastPullCursor: await metadataDao.getValue(
+        SyncMetadataKeys.lastPullCursor,
       ),
       lastResult: lastResult ?? state.asData?.value.lastResult,
       lastPullResult: lastPullResult ?? state.asData?.value.lastPullResult,

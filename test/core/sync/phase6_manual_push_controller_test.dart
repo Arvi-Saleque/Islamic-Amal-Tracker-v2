@@ -61,6 +61,12 @@ void main() {
         errorMessage:
             'sync failed with token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.not-safe-to-show',
       );
+      final metadataDao = SyncMetadataDao(database);
+      await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '99');
+      await metadataDao.setValue(
+        SyncMetadataKeys.lastSyncSuccessAt,
+        DateTime.utc(2026, 6, 1, 14).toIso8601String(),
+      );
 
       final state = await container.read(
         phase6ManualPushControllerProvider.future,
@@ -85,6 +91,8 @@ void main() {
         ['${SyncOperationTypes.upsert} (2)'],
       );
       expect(state.diagnostics.lastSafeErrorMessage, contains('<redacted>'));
+      expect(state.lastPullCursor, '99');
+      expect(state.lastSyncSuccessAt, isNotNull);
       expect(state.lastPushAttemptAt, isNull);
       expect(state.lastPushSuccessAt, isNull);
     });
