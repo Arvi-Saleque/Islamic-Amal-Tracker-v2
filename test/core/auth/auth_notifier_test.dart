@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_error_mapper.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_validator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
@@ -109,6 +110,69 @@ void main() {
     expect(container.read(authNotifierProvider), isA<AuthFailure>());
     final authState = container.read(authNotifierProvider) as AuthFailure;
     expect(authState.message, equals('authErrorInvalidCredentials'));
+  });
+
+  test('sign up with email confirmation waits for verification', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+
+    await notifier.signUp(
+      email: 'new@example.com',
+      password: 'SecurePass99!',
+      displayName: 'New User',
+    );
+
+    expect(
+      container.read(authNotifierProvider),
+      isA<AuthEmailConfirmationRequired>(),
+    );
+    final authState =
+        container.read(authNotifierProvider) as AuthEmailConfirmationRequired;
+    expect(authState.email, equals('new@example.com'));
+    expect(adoptionService.adoptCalledWith, isNull);
+    expect(registrationService.registerCalledWith, isNull);
+  });
+
+  test('sign up with session adopts local data and authenticates', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.signUpHasSession = true;
+
+    await notifier.signUp(
+      email: 'instant@example.com',
+      password: 'SecurePass99!',
+    );
+
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(container.read(authNotifierProvider), isA<AuthAuthenticated>());
+    expect(adoptionService.adoptCalledWith, equals('mock_uid'));
+    expect(registrationService.registerCalledWith, equals('mock_uid'));
+  });
+
+  test('sign up weak password maps to weak password failure', () async {
+    final container = createContainer();
+    addTearDown(container.dispose);
+
+    final notifier = container.read(authNotifierProvider.notifier);
+    await Future<void>.delayed(Duration.zero);
+    authRepo.shouldThrowWeakPassword = true;
+
+    await notifier.signUp(
+      email: 'weak@example.com',
+      password: 'Password123',
+    );
+
+    expect(container.read(authNotifierProvider), isA<AuthFailure>());
+    final authState = container.read(authNotifierProvider) as AuthFailure;
+    expect(authState.message, equals('authErrorWeakPassword'));
+    expect(authState.reason, equals(AuthFailureReason.weakPassword));
   });
 
   test(
@@ -275,62 +339,101 @@ void main() {
   );
 
   group('AuthErrorMapper & Safety Error Handling', () {
-    test('over_email_send_rate_limit maps to safe message key', () {
+    test('over_email_send_rate_limit maps to safe message key and tooManyRequests reason', () {
       final exception = AuthApiException(
         'rate limit exceeded',
         statusCode: '429',
         code: 'over_email_send_rate_limit',
       );
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorTooManyAttempts'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorTooManyRequests'));
+      expect(result.reason, equals(AuthFailureReason.tooManyRequests));
     });
 
-    test('invalid_credentials maps to safe message key', () {
+    test('invalid_credentials maps to safe message key and invalidCredentials reason', () {
       final exception = AuthApiException(
         'Invalid login credentials',
         statusCode: '400',
         code: 'invalid_credentials',
       );
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorInvalidCredentials'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorInvalidCredentials'));
+      expect(result.reason, equals(AuthFailureReason.invalidCredentials));
     });
 
-    test('email_not_confirmed maps to safe message key', () {
+    test('email_not_confirmed maps to safe message key and emailNotConfirmed reason', () {
       final exception = AuthApiException(
         'Email not confirmed',
         statusCode: '400',
         code: 'email_not_confirmed',
       );
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorEmailNotConfirmed'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorEmailNotConfirmed'));
+      expect(result.reason, equals(AuthFailureReason.emailNotConfirmed));
     });
 
-    test('otp_expired maps to safe message key', () {
+    test('otp_expired maps to safe message key and timeout reason', () {
       final exception = AuthApiException(
         'OTP expired',
         statusCode: '400',
         code: 'otp_expired',
       );
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorOtpExpired'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorOtpExpired'));
+      expect(result.reason, equals(AuthFailureReason.timeout));
     });
 
-    test('missing Supabase config maps to safe message key', () {
+    test('email already registered maps to safe message key and emailAlreadyRegistered reason', () {
+      final exception = AuthApiException(
+        'Email already exists',
+        statusCode: '400',
+        code: 'user_already_exists',
+      );
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorUserAlreadyExists'));
+      expect(result.reason, equals(AuthFailureReason.emailAlreadyRegistered));
+    });
+
+    test('missing Supabase config maps to safe message key and cloudUnavailable reason', () {
       final exception = StateError('Supabase is not initialized. Please provide a URL.');
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorMissingConfig'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorMissingConfig'));
+      expect(result.reason, equals(AuthFailureReason.cloudUnavailable));
     });
 
-    test('malformed hhttps URL maps to safe message key', () {
+    test('malformed hhttps URL maps to safe message key and cloudUnavailable reason', () {
       final exception = ArgumentError('Unsupported scheme "hhttps".');
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorInvalidConfig'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorInvalidConfig'));
+      expect(result.reason, equals(AuthFailureReason.cloudUnavailable));
     });
 
-    test('local metadata duplicate/Bad state maps to safe message key', () {
+    test('local metadata duplicate/Bad state maps to safe message key and unknown reason', () {
       final exception = StateError('Bad state: Too many elements.');
-      final key = AuthErrorMapper.map(exception);
-      expect(key, equals('authErrorLocalSetupFailure'));
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorLocalSetupFailure'));
+      expect(result.reason, equals(AuthFailureReason.unknown));
+    });
+
+    test('socket/no internet maps to networkUnavailable', () {
+      final exception = Exception('SocketException: Connection failed (OS Error: Network is unreachable, errno = 101)');
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorNetworkFailure'));
+      expect(result.reason, equals(AuthFailureReason.networkUnavailable));
+    });
+
+    test('timeoutException maps to timeout', () {
+      final exception = TimeoutException('Timed out waiting for connection');
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, equals('authErrorTimeout'));
+      expect(result.reason, equals(AuthFailureReason.timeout));
+    });
+
+    test('generic AuthApiException does not map to no internet/networkUnavailable incorrectly', () {
+      final exception = AuthApiException('Internal Server Error', statusCode: '500');
+      final result = AuthErrorMapper.map(exception);
+      expect(result.key, isNot(equals('authErrorNetworkFailure')));
+      expect(result.reason, isNot(equals(AuthFailureReason.networkUnavailable)));
     });
 
     test('raw AuthApiException text is not present in AuthFailure', () async {
@@ -346,7 +449,7 @@ void main() {
 
       expect(container.read(authNotifierProvider), isA<AuthFailure>());
       final authState = container.read(authNotifierProvider) as AuthFailure;
-      expect(authState.message, equals('authErrorTooManyAttempts'));
+      expect(authState.message, equals('authErrorTooManyRequests'));
       
       // Ensure no raw exception strings or secrets are leaked
       expect(authState.message, isNot(contains('AuthApiException')));
@@ -391,6 +494,55 @@ void main() {
       expect(authState.message, isNot(contains('refresh_token')));
       expect(authState.message, isNot(contains('secret_')));
     });
+
+    group('AuthValidator Unit Tests', () {
+      test('invalid email validation formats', () {
+        expect(AuthValidator.validateEmail(''), equals('validationEmailEmpty'));
+        expect(AuthValidator.validateEmail('  '), equals('validationEmailEmpty'));
+        expect(AuthValidator.validateEmail(null), equals('validationEmailEmpty'));
+        
+        expect(AuthValidator.validateEmail('arvi'), equals('validationEmailInvalid'));
+        expect(AuthValidator.validateEmail('arvi@'), equals('validationEmailInvalid'));
+        expect(AuthValidator.validateEmail('arvi@domain'), equals('validationEmailInvalid'));
+        expect(AuthValidator.validateEmail('arvi.domain.com'), equals('validationEmailInvalid'));
+        
+        expect(AuthValidator.validateEmail('arvi@domain.com'), isNull);
+        expect(AuthValidator.validateEmail('arvi.salek@sub.domain.org'), isNull);
+      });
+
+      test('weak password missing length', () {
+        expect(AuthValidator.validateSignUpPassword('Ab1!'), equals('validationPasswordLength'));
+        expect(AuthValidator.validateSignUpPassword('Short12'), equals('validationPasswordLength'));
+      });
+
+      test('weak password missing digit', () {
+        expect(AuthValidator.validateSignUpPassword('NoDigitsAtAll!'), equals('validationPasswordDigit'));
+        expect(AuthValidator.validateSignUpPassword('Password!'), equals('validationPasswordDigit'));
+      });
+
+      test('weak password missing lowercase', () {
+        expect(AuthValidator.validateSignUpPassword('PASSWORD123!'), equals('validationPasswordLowercase'));
+      });
+
+      test('weak password missing uppercase', () {
+        expect(AuthValidator.validateSignUpPassword('password123!'), equals('validationPasswordUppercase'));
+      });
+
+      test('weak password missing symbol', () {
+        expect(AuthValidator.validateSignUpPassword('Password123'), equals('validationPasswordSymbol'));
+      });
+
+      test('valid passwords satisfy all constraints', () {
+        expect(AuthValidator.validateSignUpPassword('Password123!'), isNull);
+        expect(AuthValidator.validateSignUpPassword('SecurePass99!'), isNull);
+      });
+
+      test('display name validator constraints', () {
+        expect(AuthValidator.validateName(''), equals('validationNameEmpty'));
+        expect(AuthValidator.validateName(null), equals('validationNameEmpty'));
+        expect(AuthValidator.validateName('Arvi Salek'), isNull);
+      });
+    });
   });
 }
 
@@ -400,6 +552,8 @@ class MockAuthRepository implements AuthRepository {
   bool signOutCalled = false;
   bool shouldThrowAuthException = false;
   bool shouldThrowBadState = false;
+  bool shouldThrowWeakPassword = false;
+  bool signUpHasSession = false;
   String? errorTokenString;
 
   @override
@@ -440,18 +594,27 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> signUp({
+  Future<AuthSignUpResult> signUp({
     required String email,
     required String password,
     String? displayName,
   }) async {
+    if (shouldThrowWeakPassword) {
+      throw AuthApiException(
+        'Weak password: Password should contain at least one character of each: abcdefghijklmnopqrstuvwxyz, ABCDEFGHIJKLMNOPQRSTUVWXYZ, 0123456789, !@#\$%^&*',
+        statusCode: '422',
+        code: 'weak_password',
+      );
+    }
     final user = AuthUser(
       id: 'mock_uid',
       email: email,
       displayName: displayName,
     );
-    emit(user);
-    return user;
+    if (signUpHasSession) {
+      emit(user);
+    }
+    return AuthSignUpResult(user: user, hasSession: signUpHasSession);
   }
 
   @override

@@ -20,9 +20,10 @@ update public.app_settings set value = '' where value is null;
 alter table public.app_settings alter column key set not null;
 alter table public.app_settings alter column value set not null;
 
--- Add the new key-value unique constraint
+-- Add the new key-value uniqueness guard
 alter table public.app_settings drop constraint if exists app_settings_user_id_key_key;
-alter table public.app_settings add constraint app_settings_user_id_key_key unique (user_id, key);
+drop index if exists public.app_settings_user_id_key_key;
+create unique index if not exists app_settings_user_id_key_key on public.app_settings(user_id, key);
 
 -- Create settings lookup index
 create index if not exists app_settings_user_id_key_idx on public.app_settings(user_id, key);
@@ -162,9 +163,10 @@ alter table public.dhikr_logs alter column local_date drop not null;
 -- Backfill log_date with local_date
 update public.dhikr_logs set log_date = local_date where log_date is null;
 
--- Apply new unique constraint on tracker_item_id and log_date
+-- Apply new uniqueness guard on tracker_item_id and log_date
 alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_item_log_date_key;
-alter table public.dhikr_logs add constraint dhikr_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+drop index if exists public.dhikr_logs_user_item_log_date_key;
+create unique index if not exists dhikr_logs_user_item_log_date_key on public.dhikr_logs(user_id, tracker_item_id, log_date);
 
 -- Create compound query index
 create index if not exists dhikr_logs_user_id_tracker_item_id_log_date_idx on public.dhikr_logs(user_id, tracker_item_id, log_date);
@@ -196,9 +198,10 @@ alter table public.reading_logs alter column local_date drop not null;
 -- Backfill log_date
 update public.reading_logs set log_date = local_date where log_date is null;
 
--- Apply new unique constraint
+-- Apply new uniqueness guard
 alter table public.reading_logs drop constraint if exists reading_logs_user_item_log_date_key;
-alter table public.reading_logs add constraint reading_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+drop index if exists public.reading_logs_user_item_log_date_key;
+create unique index if not exists reading_logs_user_item_log_date_key on public.reading_logs(user_id, tracker_item_id, log_date);
 
 -- Create compound index
 create index if not exists reading_logs_user_id_tracker_item_id_log_date_idx on public.reading_logs(user_id, tracker_item_id, log_date);
@@ -222,9 +225,10 @@ alter table public.reflection_logs alter column local_date drop not null;
 -- Backfill log_date
 update public.reflection_logs set log_date = local_date where log_date is null;
 
--- Add unique constraint
+-- Add uniqueness guard
 alter table public.reflection_logs drop constraint if exists reflection_logs_user_item_log_date_key;
-alter table public.reflection_logs add constraint reflection_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+drop index if exists public.reflection_logs_user_item_log_date_key;
+create unique index if not exists reflection_logs_user_item_log_date_key on public.reflection_logs(user_id, tracker_item_id, log_date);
 
 -- Create query index
 create index if not exists reflection_logs_user_id_tracker_item_id_log_date_idx on public.reflection_logs(user_id, tracker_item_id, log_date);

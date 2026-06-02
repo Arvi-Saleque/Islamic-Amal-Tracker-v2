@@ -50,6 +50,10 @@ supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
+For a destructive development-only reset of the existing linked project before
+reapplying these repo migrations, see
+[`docs/dev_reset_supabase_phase6.md`](../docs/dev_reset_supabase_phase6.md).
+
 ---
 
 ## 6. Environment Variables Configuration

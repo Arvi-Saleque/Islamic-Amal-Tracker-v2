@@ -74,7 +74,17 @@ order by tablename, indexname;
 
 --------------------------------------------------------------------------------
 -- 5. Confirm only Phase 6 tables are documented in the RPC definition.
+--    The comment also documents that missing delete targets are accepted as
+--    idempotent no-ops, so clients can safely retry Phase 6 deletes.
 --------------------------------------------------------------------------------
 select
   obj_description('public.sync_push_v1(jsonb)'::regprocedure, 'pg_proc')
     as sync_push_v1_comment;
+
+--------------------------------------------------------------------------------
+-- 6. Confirm the SQL body still whitelists only Backend Phase 6 tables.
+--------------------------------------------------------------------------------
+select
+  pg_get_functiondef('public.sync_push_v1(jsonb)'::regprocedure)
+    like '%table_name not in (''app_settings'', ''tracker_categories'', ''tracker_items'')%'
+      as phase6_whitelist_only;

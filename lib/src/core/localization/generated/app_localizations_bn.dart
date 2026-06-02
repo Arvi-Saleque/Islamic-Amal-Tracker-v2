@@ -4953,7 +4953,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get authErrorNetworkFailure =>
-      'ক্লাউড সার্ভিসের সাথে সংযুক্ত হওয়া যায়নি। আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+      'কোনো ইন্টারনেট সংযোগ নেই। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
 
   @override
   String get authErrorMissingConfig =>
@@ -4970,4 +4970,77 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get authErrorUnknown =>
       'একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। দয়া করে পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get authErrorCloudUnavailable =>
+      'ক্লাউড সার্ভিসে পৌঁছানো সম্ভব হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get authErrorTimeout =>
+      'ক্লাউড সার্ভিসে পৌঁছানো সম্ভব হয়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'অতিরিক্ত প্রচেষ্টা করা হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get authErrorWeakPassword =>
+      'পাসওয়ার্ডটি অত্যন্ত দুর্বল। কমপক্ষে ৮ অক্ষর, ছোট হাতের অক্ষর, বড় হাতের অক্ষর, সংখ্যা এবং একটি চিহ্ন ব্যবহার করুন।';
+
+  @override
+  String get signUpEmailConfirmationRequired =>
+      'অ্যাকাউন্ট তৈরি হয়েছে। সাইন ইন করার আগে আপনার ইমেল চেক করে নিশ্চিত করুন।';
+
+  @override
+  String get validationNameEmpty => 'আপনার প্রদর্শন নাম লিখুন।';
+
+  @override
+  String get validationEmailEmpty => 'একটি ইমেল ঠিকানা লিখুন।';
+
+  @override
+  String get validationEmailInvalid => 'একটি সঠিক ইমেল ঠিকানা লিখুন।';
+
+  @override
+  String get validationPasswordEmpty => 'একটি পাসওয়ার্ড লিখুন।';
+
+  @override
+  String get validationPasswordLength => 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে';
+
+  @override
+  String get validationPasswordLetter =>
+      'পাসওয়ার্ডে কমপক্ষে একটি অক্ষর থাকতে হবে';
+
+  @override
+  String get validationPasswordLowercase =>
+      'পাসওয়ার্ডে কমপক্ষে একটি ছোট হাতের অক্ষর থাকতে হবে';
+
+  @override
+  String get validationPasswordUppercase =>
+      'পাসওয়ার্ডে কমপক্ষে একটি বড় হাতের অক্ষর থাকতে হবে';
+
+  @override
+  String get validationPasswordDigit =>
+      'পাসওয়ার্ডে কমপক্ষে একটি সংখ্যা থাকতে হবে';
+
+  @override
+  String get validationPasswordSymbol =>
+      'পাসওয়ার্ডে কমপক্ষে একটি চিহ্ন থাকতে হবে';
+
+  @override
+  String get passwordRuleLength => '৮+ অক্ষর';
+
+  @override
+  String get passwordRuleLetter => 'একটি অক্ষর যুক্ত';
+
+  @override
+  String get passwordRuleLowercase => 'একটি ছোট হাতের অক্ষর যুক্ত';
+
+  @override
+  String get passwordRuleUppercase => 'একটি বড় হাতের অক্ষর যুক্ত';
+
+  @override
+  String get passwordRuleNumber => 'একটি সংখ্যা যুক্ত';
+
+  @override
+  String get passwordRuleSymbol => 'একটি চিহ্ন যুক্ত';
 }

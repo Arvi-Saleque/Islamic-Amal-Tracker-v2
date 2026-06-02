@@ -1,5 +1,20 @@
 import 'auth_user.dart';
 
+/// Result of a sign-up attempt.
+///
+/// Supabase can create a user without returning a session when email
+/// confirmation is enabled, so callers must not treat every sign-up as a
+/// completed login.
+class AuthSignUpResult {
+  const AuthSignUpResult({
+    required this.user,
+    required this.hasSession,
+  });
+
+  final AuthUser user;
+  final bool hasSession;
+}
+
 /// App-level auth repository interface.
 /// Encapsulates authentication logic and keeps feature code decoupled from Supabase.
 abstract class AuthRepository {
@@ -10,7 +25,7 @@ abstract class AuthRepository {
   AuthUser? get currentUser;
 
   /// Signs up a user using email and password.
-  Future<AuthUser> signUp({
+  Future<AuthSignUpResult> signUp({
     required String email,
     required String password,
     String? displayName,

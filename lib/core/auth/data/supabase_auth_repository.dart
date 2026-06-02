@@ -49,7 +49,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> signUp({
+  Future<AuthSignUpResult> signUp({
     required String email,
     required String password,
     String? displayName,
@@ -64,7 +64,10 @@ class SupabaseAuthRepository implements AuthRepository {
     if (user == null) {
       throw StateError('Sign up succeeded but returned no user.');
     }
-    return _mapUser(user);
+    return AuthSignUpResult(
+      user: _mapUser(user),
+      hasSession: response.session != null,
+    );
   }
 
   @override

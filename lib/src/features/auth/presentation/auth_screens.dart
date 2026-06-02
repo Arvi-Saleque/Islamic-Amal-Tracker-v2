@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_validator.dart';
 import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme_tokens.dart';
 import 'package:islamic_amal_tracker_v2/src/shared/widgets/premium_widgets.dart';
@@ -121,15 +122,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         prefixIcon: Icons.email_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your email';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Please enter a valid email';
-                          }
-                          return null;
-                        },
+                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateEmail(value)),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -140,16 +133,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         textInputAction: TextInputAction.done,
                         enabled: !isLoading,
                         maxLines: 1,
+                        obscureText: true,
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
-                          }
-                          if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
+                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validatePassword(value)),
                       ),
                     ],
                   ),
@@ -255,12 +241,38 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  bool _hasMinLength = false;
+  bool _hasLowercase = false;
+  bool _hasUppercase = false;
+  bool _hasDigit = false;
+  bool _hasSymbol = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(_validatePassword);
+  }
+
   @override
   void dispose() {
+    _passwordController.removeListener(_validatePassword);
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _validatePassword() {
+    final value = _passwordController.text;
+    setState(() {
+      _hasMinLength = value.length >= 8;
+      _hasLowercase = value.contains(RegExp(r'[a-z]'));
+      _hasUppercase = value.contains(RegExp(r'[A-Z]'));
+      _hasDigit = value.contains(RegExp(r'[0-9]'));
+      _hasSymbol = value.contains(
+        RegExp(r'''[!@#$%^&*()_+\-=\[\]{};':"\\|<>?,./`~]'''),
+      );
+    });
   }
 
   void _submit() {
@@ -295,6 +307,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     final isLoading = authState is AuthLoading;
     final errorMsg = authState is AuthFailure ? authState.message : null;
+    final awaitingEmail =
+        authState is AuthEmailConfirmationRequired ? authState.email : null;
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -350,6 +364,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 PremiumCard(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       PremiumTextField(
                         controller: _nameController,
@@ -358,6 +373,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         prefixIcon: Icons.person_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
+                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateName(value)),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -368,15 +384,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         prefixIcon: Icons.email_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your email';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Please enter a valid email';
-                          }
-                          return null;
-                        },
+                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateEmail(value)),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -387,20 +395,74 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         textInputAction: TextInputAction.done,
                         enabled: !isLoading,
                         maxLines: 1,
+                        obscureText: true,
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
-                          }
-                          if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
+                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateSignUpPassword(value)),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _PasswordRuleRow(
+                              label: l10n.passwordRuleLength,
+                              isValid: _hasMinLength,
+                            ),
+                            _PasswordRuleRow(
+                              label: l10n.passwordRuleLowercase,
+                              isValid: _hasLowercase,
+                            ),
+                            _PasswordRuleRow(
+                              label: l10n.passwordRuleUppercase,
+                              isValid: _hasUppercase,
+                            ),
+                            _PasswordRuleRow(
+                              label: l10n.passwordRuleNumber,
+                              isValid: _hasDigit,
+                            ),
+                            _PasswordRuleRow(
+                              label: l10n.passwordRuleSymbol,
+                              isValid: _hasSymbol,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
+                if (awaitingEmail != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: 0.22,
+                      ),
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                      border: Border.all(
+                        color: tokens.primaryAccent.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.mark_email_read_rounded,
+                          color: tokens.primaryAccent,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.signUpEmailConfirmationRequired,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 if (errorMsg != null) ...[
                   const SizedBox(height: AppSpacing.md),
                   Container(
@@ -558,10 +620,66 @@ class AccountMismatchScreen extends StatelessWidget {
   }
 }
 
+class _PasswordRuleRow extends StatelessWidget {
+  const _PasswordRuleRow({
+    required this.label,
+    required this.isValid,
+  });
+
+  final String label;
+  final bool isValid;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isValid
+                  ? colorScheme.primary.withValues(alpha: 0.15)
+                  : colorScheme.onSurfaceVariant.withValues(alpha: 0.08),
+            ),
+            child: Icon(
+              isValid ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              size: 14,
+              color: isValid
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              label,
+              style: textTheme.bodySmall?.copyWith(
+                color: isValid
+                    ? colorScheme.onSurface
+                    : colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                fontWeight: isValid ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 String _getLocalizedError(BuildContext context, String? keyOrMessage) {
   if (keyOrMessage == null) return '';
   final l10n = AppLocalizations.of(context);
   switch (keyOrMessage) {
+    case 'authErrorTooManyRequests':
+      return l10n.authErrorTooManyRequests;
     case 'authErrorTooManyAttempts':
       return l10n.authErrorTooManyAttempts;
     case 'authErrorEmailNotConfirmed':
@@ -574,6 +692,12 @@ String _getLocalizedError(BuildContext context, String? keyOrMessage) {
       return l10n.authErrorUserAlreadyExists;
     case 'authErrorNetworkFailure':
       return l10n.authErrorNetworkFailure;
+    case 'authErrorCloudUnavailable':
+      return l10n.authErrorCloudUnavailable;
+    case 'authErrorTimeout':
+      return l10n.authErrorTimeout;
+    case 'authErrorWeakPassword':
+      return l10n.authErrorWeakPassword;
     case 'authErrorMissingConfig':
       return l10n.authErrorMissingConfig;
     case 'authErrorInvalidConfig':
@@ -584,5 +708,34 @@ String _getLocalizedError(BuildContext context, String? keyOrMessage) {
       return l10n.authErrorUnknown;
     default:
       return keyOrMessage;
+  }
+}
+
+String? _getLocalizedValidation(BuildContext context, String? key) {
+  if (key == null) return null;
+  final l10n = AppLocalizations.of(context);
+  switch (key) {
+    case 'validationNameEmpty':
+      return l10n.validationNameEmpty;
+    case 'validationEmailEmpty':
+      return l10n.validationEmailEmpty;
+    case 'validationEmailInvalid':
+      return l10n.validationEmailInvalid;
+    case 'validationPasswordEmpty':
+      return l10n.validationPasswordEmpty;
+    case 'validationPasswordLength':
+      return l10n.validationPasswordLength;
+    case 'validationPasswordLetter':
+      return l10n.validationPasswordLetter;
+    case 'validationPasswordLowercase':
+      return l10n.validationPasswordLowercase;
+    case 'validationPasswordUppercase':
+      return l10n.validationPasswordUppercase;
+    case 'validationPasswordDigit':
+      return l10n.validationPasswordDigit;
+    case 'validationPasswordSymbol':
+      return l10n.validationPasswordSymbol;
+    default:
+      return null;
   }
 }

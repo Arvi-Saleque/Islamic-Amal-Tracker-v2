@@ -4976,11 +4976,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorUserAlreadyExists =>
-      'An account already exists with this email. Please sign in.';
+      'An account with this email already exists. Please sign in instead.';
 
   @override
   String get authErrorNetworkFailure =>
-      'Could not connect to cloud service. Check your internet connection and try again.';
+      'No internet connection. Please check your connection and try again.';
 
   @override
   String get authErrorMissingConfig =>
@@ -4997,4 +4997,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrorUnknown =>
       'An unexpected error occurred. Please try again later.';
+
+  @override
+  String get authErrorCloudUnavailable =>
+      'Could not reach cloud service. Please try again later.';
+
+  @override
+  String get authErrorTimeout =>
+      'Could not reach cloud service. Please try again later.';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Too many attempts. Please try again later.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Password is too weak. Use at least 8 characters with lowercase, uppercase, a number, and a symbol.';
+
+  @override
+  String get signUpEmailConfirmationRequired =>
+      'Account created. Please check your email and confirm it before signing in.';
+
+  @override
+  String get validationNameEmpty => 'Enter your display name.';
+
+  @override
+  String get validationEmailEmpty => 'Enter an email address.';
+
+  @override
+  String get validationEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get validationPasswordEmpty => 'Enter a password.';
+
+  @override
+  String get validationPasswordLength =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get validationPasswordLetter =>
+      'Password must contain at least one letter';
+
+  @override
+  String get validationPasswordLowercase =>
+      'Password must contain at least one lowercase letter';
+
+  @override
+  String get validationPasswordUppercase =>
+      'Password must contain at least one uppercase letter';
+
+  @override
+  String get validationPasswordDigit =>
+      'Password must contain at least one digit';
+
+  @override
+  String get validationPasswordSymbol =>
+      'Password must contain at least one symbol';
+
+  @override
+  String get passwordRuleLength => '8+ characters';
+
+  @override
+  String get passwordRuleLetter => 'Contains a letter';
+
+  @override
+  String get passwordRuleLowercase => 'Contains a lowercase letter';
+
+  @override
+  String get passwordRuleUppercase => 'Contains an uppercase letter';
+
+  @override
+  String get passwordRuleNumber => 'Contains a number';
+
+  @override
+  String get passwordRuleSymbol => 'Contains a symbol';
 }

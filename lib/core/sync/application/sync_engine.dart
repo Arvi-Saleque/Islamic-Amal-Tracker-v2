@@ -105,6 +105,9 @@ final class SyncEngine {
   final AppDatabase _database;
   final DateTime Function() _clock;
 
+  static const omittedOperationResultMessage =
+      'Backend response omitted the operation result.';
+
   Future<SyncPushRunResult> runPushOnce() async {
     final user =
         _authRepository.currentUser ?? await _authRepository.refreshSession();
@@ -222,6 +225,11 @@ final class SyncEngine {
       for (final operation in operations) operation.operationId: operation,
     };
     final attemptedAt = _clock();
+    final returnedOperationIds = <String>{
+      for (final accepted in response.accepted) accepted.operationId,
+      for (final rejected in response.rejected) rejected.operationId,
+      for (final conflict in response.conflicts) conflict.operationId,
+    };
 
     await _database.transaction(() async {
       for (final accepted in response.accepted) {
@@ -267,6 +275,20 @@ final class SyncEngine {
         await _localApplier.markConflict(
           tableName: conflict.tableName,
           recordRemoteId: conflict.recordRemoteId,
+        );
+      }
+
+      for (final operation in operations) {
+        if (returnedOperationIds.contains(operation.operationId)) {
+          continue;
+        }
+
+        await _outboxDao.updateOperationStatus(
+          operationId: operation.operationId,
+          status: SyncOutboxStatuses.failed,
+          errorMessage: omittedOperationResultMessage,
+          lastAttemptAt: attemptedAt,
+          incrementAttempt: true,
         );
       }
     });

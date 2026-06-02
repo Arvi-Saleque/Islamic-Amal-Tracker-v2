@@ -40,24 +40,64 @@ class AuthUnauthenticated extends AuthState {
   const AuthUnauthenticated();
 }
 
+/// State after sign-up succeeds but the user still needs to confirm email
+/// before a session exists.
+class AuthEmailConfirmationRequired extends AuthState {
+  const AuthEmailConfirmationRequired(this.email);
+
+  final String email;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthEmailConfirmationRequired &&
+          runtimeType == other.runtimeType &&
+          email == other.email;
+
+  @override
+  int get hashCode => email.hashCode;
+
+  @override
+  String toString() => 'AuthEmailConfirmationRequired(email: $email)';
+}
+
+/// Enum representing structured reasons for an authentication failure,
+/// allowing the presentation layer to take specific programmatic actions.
+enum AuthFailureReason {
+  invalidEmail,
+  weakPassword,
+  emailAlreadyRegistered,
+  emailNotFound,
+  wrongPassword,
+  invalidCredentials,
+  emailNotConfirmed,
+  tooManyRequests,
+  networkUnavailable,
+  cloudUnavailable,
+  timeout,
+  unknown,
+}
+
 /// State when an authentication operation fails (e.g. invalid password).
 class AuthFailure extends AuthState {
-  const AuthFailure(this.message);
+  const AuthFailure(this.message, {this.reason = AuthFailureReason.unknown});
 
   final String message;
+  final AuthFailureReason reason;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AuthFailure &&
           runtimeType == other.runtimeType &&
-          message == other.message;
+          message == other.message &&
+          reason == other.reason;
 
   @override
-  int get hashCode => message.hashCode;
+  int get hashCode => Object.hash(message, reason);
 
   @override
-  String toString() => 'AuthFailure(message: $message)';
+  String toString() => 'AuthFailure(message: $message, reason: $reason)';
 }
 
 /// State when a user tries to log in with an account that does not match the

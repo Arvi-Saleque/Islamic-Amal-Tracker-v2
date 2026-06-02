@@ -570,6 +570,17 @@ void main() {
 
     expect(violations, isEmpty, reason: _failureMessage(violations));
   });
+
+  test('Supabase secret detector blocks service-role key names', () {
+    expect(
+      _containsForbiddenSupabaseSecret('SUPABASE_SERVICE_ROLE_KEY'),
+      isTrue,
+    );
+    expect(_containsForbiddenSupabaseSecret('service_role_key'), isTrue);
+    expect(_containsForbiddenSupabaseSecret('serviceRole'), isTrue);
+    expect(_containsForbiddenSupabaseSecret('SupabaseConfig.anonKey'), isFalse);
+    expect(_containsForbiddenSupabaseSecret('SUPABASE_ANON_KEY'), isFalse);
+  });
 }
 
 const _allowedPrayerLogMutationPaths = <String>{
@@ -1097,6 +1108,12 @@ final class _ArchitectureViolation {
   final String pattern;
   final String explanation;
   final String sourceLine;
+}
+
+bool _containsForbiddenSupabaseSecret(String line) {
+  return _forbiddenSupabaseSecretPatterns.any(
+    (pattern) => pattern.regex.hasMatch(line),
+  );
 }
 
 bool Function(String line) _containsLiteral(String pattern) {

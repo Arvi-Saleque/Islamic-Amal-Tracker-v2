@@ -36,8 +36,9 @@ alter table public.dhikr_logs
   references public.tracker_items(id)
   on delete set null;
 
--- Re-apply uniqueness constraint
-alter table public.dhikr_logs add constraint dhikr_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+-- Re-apply uniqueness guard
+drop index if exists public.dhikr_logs_user_item_log_date_key;
+create unique index if not exists dhikr_logs_user_item_log_date_key on public.dhikr_logs(user_id, tracker_item_id, log_date);
 
 -- Add local/remote identity mapping columns
 alter table public.dhikr_logs add column if not exists tracker_item_local_id text;
@@ -59,7 +60,9 @@ alter table public.reading_logs
   references public.tracker_items(id)
   on delete set null;
 
-alter table public.reading_logs add constraint reading_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+-- Re-apply uniqueness guard
+drop index if exists public.reading_logs_user_item_log_date_key;
+create unique index if not exists reading_logs_user_item_log_date_key on public.reading_logs(user_id, tracker_item_id, log_date);
 
 alter table public.reading_logs add column if not exists tracker_item_local_id text;
 alter table public.reading_logs add column if not exists tracker_item_remote_id uuid;
@@ -80,7 +83,9 @@ alter table public.reflection_logs
   references public.tracker_items(id)
   on delete set null;
 
-alter table public.reflection_logs add constraint reflection_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
+-- Re-apply uniqueness guard
+drop index if exists public.reflection_logs_user_item_log_date_key;
+create unique index if not exists reflection_logs_user_item_log_date_key on public.reflection_logs(user_id, tracker_item_id, log_date);
 
 alter table public.reflection_logs add column if not exists tracker_item_local_id text;
 alter table public.reflection_logs add column if not exists tracker_item_remote_id uuid;

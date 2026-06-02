@@ -8799,13 +8799,13 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorUserAlreadyExists.
   ///
   /// In en, this message translates to:
-  /// **'An account already exists with this email. Please sign in.'**
+  /// **'An account with this email already exists. Please sign in instead.'**
   String get authErrorUserAlreadyExists;
 
   /// No description provided for @authErrorNetworkFailure.
   ///
   /// In en, this message translates to:
-  /// **'Could not connect to cloud service. Check your internet connection and try again.'**
+  /// **'No internet connection. Please check your connection and try again.'**
   String get authErrorNetworkFailure;
 
   /// No description provided for @authErrorMissingConfig.
@@ -8831,6 +8831,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An unexpected error occurred. Please try again later.'**
   String get authErrorUnknown;
+
+  /// No description provided for @authErrorCloudUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach cloud service. Please try again later.'**
+  String get authErrorCloudUnavailable;
+
+  /// No description provided for @authErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach cloud service. Please try again later.'**
+  String get authErrorTimeout;
+
+  /// No description provided for @authErrorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please try again later.'**
+  String get authErrorTooManyRequests;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak. Use at least 8 characters with lowercase, uppercase, a number, and a symbol.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @signUpEmailConfirmationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Please check your email and confirm it before signing in.'**
+  String get signUpEmailConfirmationRequired;
+
+  /// No description provided for @validationNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your display name.'**
+  String get validationNameEmpty;
+
+  /// No description provided for @validationEmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address.'**
+  String get validationEmailEmpty;
+
+  /// No description provided for @validationEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get validationEmailInvalid;
+
+  /// No description provided for @validationPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password.'**
+  String get validationPasswordEmpty;
+
+  /// No description provided for @validationPasswordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get validationPasswordLength;
+
+  /// No description provided for @validationPasswordLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least one letter'**
+  String get validationPasswordLetter;
+
+  /// No description provided for @validationPasswordLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least one lowercase letter'**
+  String get validationPasswordLowercase;
+
+  /// No description provided for @validationPasswordUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least one uppercase letter'**
+  String get validationPasswordUppercase;
+
+  /// No description provided for @validationPasswordDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least one digit'**
+  String get validationPasswordDigit;
+
+  /// No description provided for @validationPasswordSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least one symbol'**
+  String get validationPasswordSymbol;
+
+  /// No description provided for @passwordRuleLength.
+  ///
+  /// In en, this message translates to:
+  /// **'8+ characters'**
+  String get passwordRuleLength;
+
+  /// No description provided for @passwordRuleLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains a letter'**
+  String get passwordRuleLetter;
+
+  /// No description provided for @passwordRuleLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains a lowercase letter'**
+  String get passwordRuleLowercase;
+
+  /// No description provided for @passwordRuleUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains an uppercase letter'**
+  String get passwordRuleUppercase;
+
+  /// No description provided for @passwordRuleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains a number'**
+  String get passwordRuleNumber;
+
+  /// No description provided for @passwordRuleSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains a symbol'**
+  String get passwordRuleSymbol;
 }
 
 class _AppLocalizationsDelegate

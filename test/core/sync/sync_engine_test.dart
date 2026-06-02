@@ -226,6 +226,70 @@ void main() {
       expect(jsonDecode(operation.payloadJson), {'index': 1});
     });
 
+    test(
+      'omitted backend result marks operation failed and retryable',
+      () async {
+        await _persistDeviceId(metadataRepository);
+        await _insertSetting(database, index: 1);
+        await _insertSetting(database, index: 2);
+        await _insertOutboxOperation(database, index: 1);
+        await _insertOutboxOperation(database, index: 2);
+        pushClient.response = SyncPushResponse(
+          accepted: [SyncPushAccepted(operationId: _operationId(1))],
+          conflicts: const [],
+          rejected: const [],
+        );
+
+        final result = await engine.runPushOnce();
+
+        final acceptedOperation = await _operation(database, 1);
+        final omittedOperation = await _operation(database, 2);
+        expect(result.status, SyncPushRunStatus.pushed);
+        expect(acceptedOperation.status, SyncOutboxStatuses.synced);
+        expect(omittedOperation.status, SyncOutboxStatuses.failed);
+        expect(
+          omittedOperation.errorMessage,
+          SyncEngine.omittedOperationResultMessage,
+        );
+        expect(omittedOperation.attemptCount, 1);
+        expect(omittedOperation.lastAttemptAt?.toUtc(), _now);
+
+        pushClient.responseFactory = (request) {
+          return SyncPushResponse(
+            accepted: [
+              for (final operation in request.operations)
+                SyncPushAccepted(operationId: operation.operationId),
+            ],
+            conflicts: const [],
+            rejected: const [],
+          );
+        };
+        pushClient.response = null;
+
+        final retryEngine = _buildEngine(
+          database: database,
+          outboxDao: outboxDao,
+          metadataRepository: metadataRepository,
+          authRepository: authRepository,
+          connectivityChecker: connectivityChecker,
+          pushClient: pushClient,
+          clock: () => _now.add(const Duration(seconds: 11)),
+        );
+
+        await retryEngine.runPushOnce();
+
+        expect(pushClient.requests.last.operations, hasLength(1));
+        expect(
+          pushClient.requests.last.operations.single.operationId,
+          _operationId(2),
+        );
+        expect(
+          (await _operation(database, 2)).status,
+          SyncOutboxStatuses.synced,
+        );
+      },
+    );
+
     test('pushes max batch size 50', () async {
       await _persistDeviceId(metadataRepository);
       for (var index = 0; index < 55; index += 1) {
@@ -295,17 +359,19 @@ SyncEngine _buildEngine({
   required _FakeAuthRepository authRepository,
   required _FakeConnectivityChecker connectivityChecker,
   required _FakeSyncPushClient pushClient,
+  DateTime Function()? clock,
 }) {
+  final resolvedClock = clock ?? () => _now;
   return SyncEngine(
     authRepository: authRepository,
     metadataRepository: metadataRepository,
     connectivityChecker: connectivityChecker,
-    batcher: SyncBatcher(outboxDao, includeFailed: true, clock: () => _now),
+    batcher: SyncBatcher(outboxDao, includeFailed: true, clock: resolvedClock),
     pushClient: pushClient,
     outboxDao: outboxDao,
     localApplier: Phase6SyncLocalApplier(database),
     database: database,
-    clock: () => _now,
+    clock: resolvedClock,
   );
 }
 
@@ -402,7 +468,7 @@ final class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthUser> signUp({
+  Future<AuthSignUpResult> signUp({
     required String email,
     required String password,
     String? displayName,

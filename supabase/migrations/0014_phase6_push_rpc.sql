@@ -727,16 +727,27 @@ begin
       );
 
       if server_state is null then
-        rejected := rejected || jsonb_build_array(
-          public.sync_phase6_rejected_operation(
-            operation_id_text,
-            table_name,
-            record_remote_id_text,
-            'record_not_found',
-            'Delete target was not found for the authenticated user.'
-          )
-        );
-        continue;
+        if operation_type = 'delete' then
+          -- Phase 6 treats delete of a missing owner row as an idempotent no-op.
+          -- This lets retrying clients safely converge after a prior delete,
+          -- cleanup, or concurrent device action already removed the row.
+          server_state := jsonb_build_object(
+            'serverVersion', 0,
+            'serverUpdatedAt', coalesce(deleted_at_value, updated_at_value, now()),
+            'serverPayloadJson', '{}'::jsonb
+          );
+        else
+          rejected := rejected || jsonb_build_array(
+            public.sync_phase6_rejected_operation(
+              operation_id_text,
+              table_name,
+              record_remote_id_text,
+              'record_not_found',
+              'Target row was not found for the authenticated user.'
+            )
+          );
+          continue;
+        end if;
       end if;
 
       insert into public.sync_operation_log (
@@ -794,7 +805,7 @@ end;
 $$;
 
 comment on function public.sync_push_v1(jsonb) is
-  'Backend Phase 6 push-only sync RPC. Accepts only app_settings, tracker_categories, and tracker_items operations.';
+  'Backend Phase 6 push-only sync RPC. Accepts only app_settings, tracker_categories, and tracker_items operations. Missing delete targets are accepted as idempotent no-ops.';
 
 revoke all on function public.sync_phase6_try_uuid(text) from public;
 revoke all on function public.sync_phase6_try_timestamptz(text) from public;

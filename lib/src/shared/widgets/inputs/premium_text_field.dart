@@ -22,6 +22,7 @@ class PremiumTextField extends StatelessWidget {
     this.enabled,
     this.onChanged,
     this.onFieldSubmitted,
+    this.obscureText = false,
   });
 
   final TextEditingController? controller;
@@ -40,6 +41,7 @@ class PremiumTextField extends StatelessWidget {
   final bool? enabled;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +59,7 @@ class PremiumTextField extends StatelessWidget {
       enabled: enabled,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
+      obscureText: obscureText,
       decoration: InputDecoration(
         labelText: labelText,
         hintText: hintText,

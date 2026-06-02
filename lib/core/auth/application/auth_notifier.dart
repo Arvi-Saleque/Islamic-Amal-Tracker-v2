@@ -56,8 +56,9 @@ class AuthNotifier extends Notifier<AuthState> {
         state = const AuthUnauthenticated();
       }
     } catch (e) {
-      debugPrint('AuthNotifier: Exception caught in startup init. Safe map to failure. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('startup init', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
 
     // Stream state updates
@@ -74,8 +75,9 @@ class AuthNotifier extends Notifier<AuthState> {
           await _handleLoginSuccess(user);
         }
       } catch (e) {
-        debugPrint('AuthNotifier: Exception in auth state stream. Type: ${e.runtimeType}');
-        state = AuthFailure(AuthErrorMapper.map(e));
+        _logAuthFailure('auth state stream', e);
+        final result = AuthErrorMapper.map(e);
+        state = AuthFailure(result.key, reason: result.reason);
       }
     });
   }
@@ -111,8 +113,9 @@ class AuthNotifier extends Notifier<AuthState> {
         );
       }
     } catch (e) {
-      debugPrint('AuthNotifier: Exception in transactional guest adoption. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('transactional guest adoption', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
   }
 
@@ -124,15 +127,21 @@ class AuthNotifier extends Notifier<AuthState> {
   }) async {
     state = const AuthLoading();
     try {
-      final user = await _repository.signUp(
+      final result = await _repository.signUp(
         email: email,
         password: password,
         displayName: displayName,
       );
-      await _handleLoginSuccess(user);
+      if (result.hasSession) {
+        await _handleLoginSuccess(result.user);
+      } else {
+        _lastAdoptedUserId = null;
+        state = AuthEmailConfirmationRequired(result.user.email);
+      }
     } catch (e) {
-      debugPrint('AuthNotifier: Sign up failed. Safe map to failure. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('sign up', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
   }
 
@@ -143,8 +152,9 @@ class AuthNotifier extends Notifier<AuthState> {
       final user = await _repository.signIn(email: email, password: password);
       await _handleLoginSuccess(user);
     } catch (e) {
-      debugPrint('AuthNotifier: Sign in failed. Safe map to failure. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('sign in', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
   }
 
@@ -157,8 +167,9 @@ class AuthNotifier extends Notifier<AuthState> {
       await _metadataRepository.setCurrentUserId(null);
       state = const AuthUnauthenticated();
     } catch (e) {
-      debugPrint('AuthNotifier: Sign out failed. Safe map to failure. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('sign out', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
   }
 
@@ -175,8 +186,40 @@ class AuthNotifier extends Notifier<AuthState> {
         state = const AuthUnauthenticated();
       }
     } catch (e) {
-      debugPrint('AuthNotifier: Session refresh failed. Safe map to failure. Type: ${e.runtimeType}');
-      state = AuthFailure(AuthErrorMapper.map(e));
+      _logAuthFailure('session refresh', e);
+      final result = AuthErrorMapper.map(e);
+      state = AuthFailure(result.key, reason: result.reason);
     }
+  }
+
+  void _logAuthFailure(String operation, Object error) {
+    debugPrint(
+      'AuthNotifier: $operation failed. '
+      'Type: ${error.runtimeType}. Detail: ${_sanitizeAuthLog(error)}',
+    );
+  }
+
+  String _sanitizeAuthLog(Object error) {
+    var text = error.toString();
+    final sensitivePatterns = <RegExp>[
+      RegExp(r'access_token=([^&\s]+)', caseSensitive: false),
+      RegExp(r'refresh_token=([^&\s]+)', caseSensitive: false),
+      RegExp(r'apikey[:=]\s*([^,\s}]+)', caseSensitive: false),
+      RegExp(r'authorization[:=]\s*bearer\s+([^,\s}]+)', caseSensitive: false),
+      RegExp(r'sb_publishable_[A-Za-z0-9_\-.]+', caseSensitive: false),
+      RegExp(r'eyJ[A-Za-z0-9_\-.]+'),
+    ];
+    for (final pattern in sensitivePatterns) {
+      text = text.replaceAllMapped(pattern, (match) {
+        final source = match.group(0) ?? '';
+        final separator = source.contains(':') ? ':' : '=';
+        final key = source.split(RegExp(r'[:=]')).first;
+        if (source.startsWith('sb_publishable_') || source.startsWith('eyJ')) {
+          return '[redacted]';
+        }
+        return '$key$separator [redacted]';
+      });
+    }
+    return text;
   }
 }
