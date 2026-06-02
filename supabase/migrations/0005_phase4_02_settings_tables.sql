@@ -3,7 +3,7 @@
 --------------------------------------------------------------------------------
 -- 1. app_settings
 --------------------------------------------------------------------------------
-create table public.app_settings (
+create table if not exists public.app_settings (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -24,17 +24,22 @@ create table public.app_settings (
   constraint app_settings_user_id_key unique (user_id)
 );
 
-create index app_settings_user_id_idx on public.app_settings(user_id);
-create index app_settings_user_id_updated_at_idx on public.app_settings(user_id, updated_at);
-create index app_settings_user_id_deleted_at_idx on public.app_settings(user_id, deleted_at);
+create index if not exists app_settings_user_id_idx on public.app_settings(user_id);
+create index if not exists app_settings_user_id_updated_at_idx on public.app_settings(user_id, updated_at);
+create index if not exists app_settings_user_id_deleted_at_idx on public.app_settings(user_id, deleted_at);
 
 alter table public.app_settings enable row level security;
 
+drop policy if exists "Users can select own app_settings" on public.app_settings;
 create policy "Users can select own app_settings" on public.app_settings for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own app_settings" on public.app_settings;
 create policy "Users can insert own app_settings" on public.app_settings for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own app_settings" on public.app_settings;
 create policy "Users can update own app_settings" on public.app_settings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own app_settings" on public.app_settings;
 create policy "Users can delete own app_settings" on public.app_settings for delete using (user_id = auth.uid());
 
+drop trigger if exists set_app_settings_updated_at on public.app_settings;
 create trigger set_app_settings_updated_at
   before update on public.app_settings
   for each row execute function public.set_updated_at();
@@ -43,7 +48,7 @@ create trigger set_app_settings_updated_at
 --------------------------------------------------------------------------------
 -- 2. prayer_time_settings
 --------------------------------------------------------------------------------
-create table public.prayer_time_settings (
+create table if not exists public.prayer_time_settings (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -65,17 +70,22 @@ create table public.prayer_time_settings (
   constraint prayer_time_settings_user_id_key unique (user_id)
 );
 
-create index prayer_time_settings_user_id_idx on public.prayer_time_settings(user_id);
-create index prayer_time_settings_user_id_updated_at_idx on public.prayer_time_settings(user_id, updated_at);
-create index prayer_time_settings_user_id_deleted_at_idx on public.prayer_time_settings(user_id, deleted_at);
+create index if not exists prayer_time_settings_user_id_idx on public.prayer_time_settings(user_id);
+create index if not exists prayer_time_settings_user_id_updated_at_idx on public.prayer_time_settings(user_id, updated_at);
+create index if not exists prayer_time_settings_user_id_deleted_at_idx on public.prayer_time_settings(user_id, deleted_at);
 
 alter table public.prayer_time_settings enable row level security;
 
+drop policy if exists "Users can select own prayer_time_settings" on public.prayer_time_settings;
 create policy "Users can select own prayer_time_settings" on public.prayer_time_settings for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own prayer_time_settings" on public.prayer_time_settings;
 create policy "Users can insert own prayer_time_settings" on public.prayer_time_settings for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own prayer_time_settings" on public.prayer_time_settings;
 create policy "Users can update own prayer_time_settings" on public.prayer_time_settings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own prayer_time_settings" on public.prayer_time_settings;
 create policy "Users can delete own prayer_time_settings" on public.prayer_time_settings for delete using (user_id = auth.uid());
 
+drop trigger if exists set_prayer_time_settings_updated_at on public.prayer_time_settings;
 create trigger set_prayer_time_settings_updated_at
   before update on public.prayer_time_settings
   for each row execute function public.set_updated_at();
@@ -84,7 +94,7 @@ create trigger set_prayer_time_settings_updated_at
 --------------------------------------------------------------------------------
 -- 3. notification_settings
 --------------------------------------------------------------------------------
-create table public.notification_settings (
+create table if not exists public.notification_settings (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -106,17 +116,22 @@ create table public.notification_settings (
   constraint notification_settings_user_id_key unique (user_id)
 );
 
-create index notification_settings_user_id_idx on public.notification_settings(user_id);
-create index notification_settings_user_id_updated_at_idx on public.notification_settings(user_id, updated_at);
-create index notification_settings_user_id_deleted_at_idx on public.notification_settings(user_id, deleted_at);
+create index if not exists notification_settings_user_id_idx on public.notification_settings(user_id);
+create index if not exists notification_settings_user_id_updated_at_idx on public.notification_settings(user_id, updated_at);
+create index if not exists notification_settings_user_id_deleted_at_idx on public.notification_settings(user_id, deleted_at);
 
 alter table public.notification_settings enable row level security;
 
+drop policy if exists "Users can select own notification_settings" on public.notification_settings;
 create policy "Users can select own notification_settings" on public.notification_settings for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own notification_settings" on public.notification_settings;
 create policy "Users can insert own notification_settings" on public.notification_settings for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own notification_settings" on public.notification_settings;
 create policy "Users can update own notification_settings" on public.notification_settings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own notification_settings" on public.notification_settings;
 create policy "Users can delete own notification_settings" on public.notification_settings for delete using (user_id = auth.uid());
 
+drop trigger if exists set_notification_settings_updated_at on public.notification_settings;
 create trigger set_notification_settings_updated_at
   before update on public.notification_settings
   for each row execute function public.set_updated_at();

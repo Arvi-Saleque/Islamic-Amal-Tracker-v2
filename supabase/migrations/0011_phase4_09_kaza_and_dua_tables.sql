@@ -3,7 +3,7 @@
 --------------------------------------------------------------------------------
 -- 1. kaza_trackers
 --------------------------------------------------------------------------------
-create table public.kaza_trackers (
+create table if not exists public.kaza_trackers (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -21,22 +21,27 @@ create table public.kaza_trackers (
   constraint kaza_trackers_user_prayer_key unique (user_id, prayer_name)
 );
 
-create index kaza_trackers_user_id_idx on public.kaza_trackers(user_id);
-create index kaza_trackers_user_id_updated_at_idx on public.kaza_trackers(user_id, updated_at);
-create index kaza_trackers_user_id_deleted_at_idx on public.kaza_trackers(user_id, deleted_at);
+create index if not exists kaza_trackers_user_id_idx on public.kaza_trackers(user_id);
+create index if not exists kaza_trackers_user_id_updated_at_idx on public.kaza_trackers(user_id, updated_at);
+create index if not exists kaza_trackers_user_id_deleted_at_idx on public.kaza_trackers(user_id, deleted_at);
 
 alter table public.kaza_trackers enable row level security;
+drop policy if exists "Users can select own kaza_trackers" on public.kaza_trackers;
 create policy "Users can select own kaza_trackers" on public.kaza_trackers for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own kaza_trackers" on public.kaza_trackers;
 create policy "Users can insert own kaza_trackers" on public.kaza_trackers for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own kaza_trackers" on public.kaza_trackers;
 create policy "Users can update own kaza_trackers" on public.kaza_trackers for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own kaza_trackers" on public.kaza_trackers;
 create policy "Users can delete own kaza_trackers" on public.kaza_trackers for delete using (user_id = auth.uid());
 
+drop trigger if exists set_kaza_trackers_updated_at on public.kaza_trackers;
 create trigger set_kaza_trackers_updated_at before update on public.kaza_trackers for each row execute function public.set_updated_at();
 
 --------------------------------------------------------------------------------
 -- 2. kaza_logs
 --------------------------------------------------------------------------------
-create table public.kaza_logs (
+create table if not exists public.kaza_logs (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -53,24 +58,29 @@ create table public.kaza_logs (
   metadata_json jsonb not null default '{}'::jsonb
 );
 
-create index kaza_logs_user_id_idx on public.kaza_logs(user_id);
-create index kaza_logs_user_id_updated_at_idx on public.kaza_logs(user_id, updated_at);
-create index kaza_logs_user_id_deleted_at_idx on public.kaza_logs(user_id, deleted_at);
-create index kaza_logs_user_id_local_date_idx on public.kaza_logs(user_id, local_date);
-create index kaza_logs_user_prayer_idx on public.kaza_logs(user_id, prayer_name);
+create index if not exists kaza_logs_user_id_idx on public.kaza_logs(user_id);
+create index if not exists kaza_logs_user_id_updated_at_idx on public.kaza_logs(user_id, updated_at);
+create index if not exists kaza_logs_user_id_deleted_at_idx on public.kaza_logs(user_id, deleted_at);
+create index if not exists kaza_logs_user_id_local_date_idx on public.kaza_logs(user_id, local_date);
+create index if not exists kaza_logs_user_prayer_idx on public.kaza_logs(user_id, prayer_name);
 
 alter table public.kaza_logs enable row level security;
+drop policy if exists "Users can select own kaza_logs" on public.kaza_logs;
 create policy "Users can select own kaza_logs" on public.kaza_logs for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own kaza_logs" on public.kaza_logs;
 create policy "Users can insert own kaza_logs" on public.kaza_logs for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own kaza_logs" on public.kaza_logs;
 create policy "Users can update own kaza_logs" on public.kaza_logs for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own kaza_logs" on public.kaza_logs;
 create policy "Users can delete own kaza_logs" on public.kaza_logs for delete using (user_id = auth.uid());
 
+drop trigger if exists set_kaza_logs_updated_at on public.kaza_logs;
 create trigger set_kaza_logs_updated_at before update on public.kaza_logs for each row execute function public.set_updated_at();
 
 --------------------------------------------------------------------------------
 -- 3. dua_user_states
 --------------------------------------------------------------------------------
-create table public.dua_user_states (
+create table if not exists public.dua_user_states (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
@@ -87,14 +97,19 @@ create table public.dua_user_states (
   constraint dua_user_states_user_dua_key unique (user_id, dua_id)
 );
 
-create index dua_user_states_user_id_idx on public.dua_user_states(user_id);
-create index dua_user_states_user_id_updated_at_idx on public.dua_user_states(user_id, updated_at);
-create index dua_user_states_user_id_deleted_at_idx on public.dua_user_states(user_id, deleted_at);
+create index if not exists dua_user_states_user_id_idx on public.dua_user_states(user_id);
+create index if not exists dua_user_states_user_id_updated_at_idx on public.dua_user_states(user_id, updated_at);
+create index if not exists dua_user_states_user_id_deleted_at_idx on public.dua_user_states(user_id, deleted_at);
 
 alter table public.dua_user_states enable row level security;
+drop policy if exists "Users can select own dua_user_states" on public.dua_user_states;
 create policy "Users can select own dua_user_states" on public.dua_user_states for select using (user_id = auth.uid());
+drop policy if exists "Users can insert own dua_user_states" on public.dua_user_states;
 create policy "Users can insert own dua_user_states" on public.dua_user_states for insert with check (user_id = auth.uid());
+drop policy if exists "Users can update own dua_user_states" on public.dua_user_states;
 create policy "Users can update own dua_user_states" on public.dua_user_states for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "Users can delete own dua_user_states" on public.dua_user_states;
 create policy "Users can delete own dua_user_states" on public.dua_user_states for delete using (user_id = auth.uid());
 
+drop trigger if exists set_dua_user_states_updated_at on public.dua_user_states;
 create trigger set_dua_user_states_updated_at before update on public.dua_user_states for each row execute function public.set_updated_at();

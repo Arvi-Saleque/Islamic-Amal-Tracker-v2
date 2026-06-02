@@ -24,12 +24,17 @@ comment on column public.reminder_rules.category_remote_id is 'The resolved remo
 --------------------------------------------------------------------------------
 -- 3. Correct Dhikr Logs item columns and FK cascade behaviour
 --------------------------------------------------------------------------------
--- Drop existing constraint to allow column drop/recreation
+-- Drop existing constraints before recreating them with stable definitions.
 alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_item_log_date_key;
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_tracker_item_id_fkey;
 
--- Drop foreign key column and recreate with SET NULL cascade mode
-alter table public.dhikr_logs drop column if exists tracker_item_id;
-alter table public.dhikr_logs add column tracker_item_id uuid references public.tracker_items(id) on delete set null;
+-- Preserve any existing tracker_item_id values while correcting FK behavior.
+alter table public.dhikr_logs add column if not exists tracker_item_id uuid;
+alter table public.dhikr_logs
+  add constraint dhikr_logs_tracker_item_id_fkey
+  foreign key (tracker_item_id)
+  references public.tracker_items(id)
+  on delete set null;
 
 -- Re-apply uniqueness constraint
 alter table public.dhikr_logs add constraint dhikr_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
@@ -45,9 +50,14 @@ comment on column public.dhikr_logs.tracker_item_remote_id is 'The resolved remo
 -- 4. Correct Reading Logs item columns and FK cascade behaviour
 --------------------------------------------------------------------------------
 alter table public.reading_logs drop constraint if exists reading_logs_user_item_log_date_key;
+alter table public.reading_logs drop constraint if exists reading_logs_tracker_item_id_fkey;
 
-alter table public.reading_logs drop column if exists tracker_item_id;
-alter table public.reading_logs add column tracker_item_id uuid references public.tracker_items(id) on delete set null;
+alter table public.reading_logs add column if not exists tracker_item_id uuid;
+alter table public.reading_logs
+  add constraint reading_logs_tracker_item_id_fkey
+  foreign key (tracker_item_id)
+  references public.tracker_items(id)
+  on delete set null;
 
 alter table public.reading_logs add constraint reading_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
 
@@ -61,9 +71,14 @@ comment on column public.reading_logs.tracker_item_remote_id is 'The resolved re
 -- 5. Correct Reflection Logs item columns and FK cascade behaviour
 --------------------------------------------------------------------------------
 alter table public.reflection_logs drop constraint if exists reflection_logs_user_item_log_date_key;
+alter table public.reflection_logs drop constraint if exists reflection_logs_tracker_item_id_fkey;
 
-alter table public.reflection_logs drop column if exists tracker_item_id;
-alter table public.reflection_logs add column tracker_item_id uuid references public.tracker_items(id) on delete set null;
+alter table public.reflection_logs add column if not exists tracker_item_id uuid;
+alter table public.reflection_logs
+  add constraint reflection_logs_tracker_item_id_fkey
+  foreign key (tracker_item_id)
+  references public.tracker_items(id)
+  on delete set null;
 
 alter table public.reflection_logs add constraint reflection_logs_user_item_log_date_key unique (user_id, tracker_item_id, log_date);
 
