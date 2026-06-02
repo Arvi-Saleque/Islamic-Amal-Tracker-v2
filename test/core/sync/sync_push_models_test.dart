@@ -1,0 +1,218 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_enums.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_models.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+
+void main() {
+  group('PendingSyncOperation', () {
+    test('serializes to the Phase 6 push operation shape', () {
+      final createdAt = DateTime.utc(2026, 6, 1, 4, 30);
+      final operation = PendingSyncOperation(
+        operationId: _operationId,
+        tableName: SyncTableNames.appSettings,
+        recordRemoteId: _recordRemoteId,
+        operationType: SyncOperationType.upsert,
+        baseVersion: 2,
+        payloadJson: '{"key":"app.theme","value":"iam_dark"}',
+        createdAt: createdAt,
+      );
+
+      expect(operation.toJson(), {
+        'operationId': _operationId,
+        'tableName': SyncTableNames.appSettings,
+        'recordRemoteId': _recordRemoteId,
+        'operationType': 'upsert',
+        'baseVersion': 2,
+        'payloadJson': '{"key":"app.theme","value":"iam_dark"}',
+        'createdAt': '2026-06-01T04:30:00.000Z',
+      });
+    });
+
+    test('strictly parses valid operation JSON', () {
+      final operation = PendingSyncOperation.fromJson(_operationJson());
+
+      expect(operation.operationId, _operationId);
+      expect(operation.tableName, SyncTableNames.trackerItems);
+      expect(operation.recordRemoteId, _recordRemoteId);
+      expect(operation.operationType, SyncOperationType.upsert);
+      expect(operation.baseVersion, 4);
+      expect(operation.payloadJson, '{"title":"Read notes"}');
+      expect(operation.createdAt, DateTime.utc(2026, 6, 1, 4, 30));
+    });
+
+    test('rejects missing keys, extra keys, and wrong value types', () {
+      final missingKey = Map<String, dynamic>.from(_operationJson())
+        ..remove('payloadJson');
+      final extraKey = Map<String, dynamic>.from(_operationJson())
+        ..['unexpected'] = true;
+      final wrongType = Map<String, dynamic>.from(_operationJson())
+        ..['baseVersion'] = '4';
+
+      expect(
+        () => PendingSyncOperation.fromJson(missingKey),
+        throwsFormatException,
+      );
+      expect(
+        () => PendingSyncOperation.fromJson(extraKey),
+        throwsFormatException,
+      );
+      expect(
+        () => PendingSyncOperation.fromJson(wrongType),
+        throwsFormatException,
+      );
+    });
+
+    test('rejects non-Phase-6 operation tables', () {
+      for (final tableName in const [
+        SyncTableNames.prayerLogs,
+        SyncTableNames.dhikrLogs,
+        SyncTableNames.reflectionLogs,
+        SyncTableNames.reminderRules,
+      ]) {
+        final json = Map<String, dynamic>.from(_operationJson())
+          ..['tableName'] = tableName;
+
+        expect(() => PendingSyncOperation.fromJson(json), throwsArgumentError);
+      }
+    });
+  });
+
+  group('SyncPushRequest', () {
+    test('serializes to deviceId and operations only', () {
+      final request = SyncPushRequest(
+        deviceId: _deviceId,
+        operations: [PendingSyncOperation.fromJson(_operationJson())],
+      );
+
+      expect(request.toJson(), {
+        'deviceId': _deviceId,
+        'operations': [_operationJson()],
+      });
+    });
+
+    test('strictly parses request JSON', () {
+      final request = SyncPushRequest.fromJson({
+        'deviceId': _deviceId,
+        'operations': [_operationJson()],
+      });
+
+      expect(request.deviceId, _deviceId);
+      expect(request.operations, hasLength(1));
+      expect(request.operations.single.operationId, _operationId);
+    });
+
+    test('rejects extra keys and non-list operations', () {
+      expect(
+        () => SyncPushRequest.fromJson({
+          'deviceId': _deviceId,
+          'operations': [_operationJson()],
+          'serverCursor': 'not-phase-6',
+        }),
+        throwsFormatException,
+      );
+
+      expect(
+        () => SyncPushRequest.fromJson({
+          'deviceId': _deviceId,
+          'operations': 'not-a-list',
+        }),
+        throwsFormatException,
+      );
+    });
+  });
+
+  group('SyncPushResponse', () {
+    test('strictly parses accepted, conflict, and rejected entries', () {
+      final response = SyncPushResponse.fromJson(_responseJson());
+
+      expect(response.accepted.single.operationId, _operationId);
+      expect(response.conflicts.single.operationId, _conflictOperationId);
+      expect(response.conflicts.single.tableName, SyncTableNames.trackerItems);
+      expect(response.conflicts.single.serverVersion, 8);
+      expect(response.conflicts.single.serverPayloadJson['title'], 'Server');
+      expect(response.rejected.single.operationId, _rejectedOperationId);
+      expect(response.rejected.single.reasonCode, 'invalid_payload');
+    });
+
+    test('serializes to accepted, conflicts, and rejected only', () {
+      final response = SyncPushResponse.fromJson(_responseJson());
+
+      expect(response.toJson(), _responseJson());
+    });
+
+    test('rejects missing keys, extra keys, and wrong list entry types', () {
+      final missingKey = Map<String, dynamic>.from(_responseJson())
+        ..remove('rejected');
+      final extraKey = Map<String, dynamic>.from(_responseJson())
+        ..['serverCursor'] = 'not-phase-6';
+      final wrongType = Map<String, dynamic>.from(_responseJson())
+        ..['accepted'] = [_operationId];
+
+      expect(
+        () => SyncPushResponse.fromJson(missingKey),
+        throwsFormatException,
+      );
+      expect(() => SyncPushResponse.fromJson(extraKey), throwsFormatException);
+      expect(() => SyncPushResponse.fromJson(wrongType), throwsFormatException);
+    });
+
+    test('rejects non-Phase-6 conflict tables', () {
+      for (final tableName in const [
+        SyncTableNames.prayerLogs,
+        SyncTableNames.dhikrLogs,
+        SyncTableNames.reflectionLogs,
+        SyncTableNames.reminderRules,
+      ]) {
+        final conflict = Map<String, dynamic>.from(
+          (_responseJson()['conflicts'] as List).single as Map,
+        )..['tableName'] = tableName;
+        final response = Map<String, dynamic>.from(_responseJson())
+          ..['conflicts'] = [conflict];
+
+        expect(() => SyncPushResponse.fromJson(response), throwsArgumentError);
+      }
+    });
+  });
+}
+
+const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
+const _operationId = '123e4567-e89b-42d3-a456-426614174002';
+const _conflictOperationId = '123e4567-e89b-42d3-a456-426614174003';
+const _rejectedOperationId = '123e4567-e89b-42d3-a456-426614174004';
+const _recordRemoteId = '123e4567-e89b-42d3-a456-426614174005';
+
+Map<String, dynamic> _operationJson() {
+  return {
+    'operationId': _operationId,
+    'tableName': SyncTableNames.trackerItems,
+    'recordRemoteId': _recordRemoteId,
+    'operationType': 'upsert',
+    'baseVersion': 4,
+    'payloadJson': '{"title":"Read notes"}',
+    'createdAt': '2026-06-01T04:30:00.000Z',
+  };
+}
+
+Map<String, dynamic> _responseJson() {
+  return {
+    'accepted': [
+      {'operationId': _operationId},
+    ],
+    'conflicts': [
+      {
+        'operationId': _conflictOperationId,
+        'tableName': SyncTableNames.trackerItems,
+        'recordRemoteId': _recordRemoteId,
+        'serverVersion': 8,
+        'serverPayloadJson': {'title': 'Server'},
+      },
+    ],
+    'rejected': [
+      {
+        'operationId': _rejectedOperationId,
+        'reasonCode': 'invalid_payload',
+        'message': 'Payload was rejected.',
+      },
+    ],
+  };
+}

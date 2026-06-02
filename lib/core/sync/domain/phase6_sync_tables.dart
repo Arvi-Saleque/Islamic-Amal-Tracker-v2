@@ -1,0 +1,23 @@
+import 'sync_table_names.dart';
+
+abstract final class Phase6SyncTables {
+  const Phase6SyncTables._();
+
+  static const Set<String> allowed = {
+    SyncTableNames.appSettings,
+    SyncTableNames.trackerCategories,
+    SyncTableNames.trackerItems,
+  };
+
+  static bool isAllowed(String tableName) => allowed.contains(tableName);
+
+  static void requireAllowed(String tableName) {
+    if (!isAllowed(tableName)) {
+      throw ArgumentError.value(
+        tableName,
+        'tableName',
+        'Table "$tableName" is not allowed in Backend Phase 6 push sync.',
+      );
+    }
+  }
+}
