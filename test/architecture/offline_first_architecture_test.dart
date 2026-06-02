@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/phase6_sync_tables.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 void main() {
@@ -31,6 +32,54 @@ void main() {
         reason: '$tableName must remain registered for sync.',
       );
     }
+  });
+
+  test('Phase 6 push whitelist contains only low-risk tables', () {
+    const expectedPhase6Tables = {
+      SyncTableNames.appSettings,
+      SyncTableNames.trackerCategories,
+      SyncTableNames.trackerItems,
+    };
+
+    expect(Phase6SyncTables.allowed, expectedPhase6Tables);
+    for (final tableName in expectedPhase6Tables) {
+      expect(
+        Phase6SyncTables.isAllowed(tableName),
+        isTrue,
+        reason: '$tableName must remain allowed for Phase 6 push sync.',
+      );
+    }
+  });
+
+  test('Phase 6 push whitelist excludes all non-Phase-6 tables', () {
+    final nonPhase6Tables = SyncTableNames.all.difference(
+      Phase6SyncTables.allowed,
+    );
+
+    expect(nonPhase6Tables, isNotEmpty);
+    for (final tableName in nonPhase6Tables) {
+      expect(
+        Phase6SyncTables.isAllowed(tableName),
+        isFalse,
+        reason: '$tableName must not be pushed by Backend Phase 6.',
+      );
+    }
+
+    expect(
+      Phase6SyncTables.allowed,
+      isNot(
+        containsAll({
+          SyncTableNames.prayerLogs,
+          SyncTableNames.dhikrItems,
+          SyncTableNames.dhikrLogs,
+          SyncTableNames.reflectionLogs,
+          SyncTableNames.kazaTrackers,
+          SyncTableNames.kazaLogs,
+          SyncTableNames.reminderCategories,
+          SyncTableNames.reminderRules,
+        }),
+      ),
+    );
   });
 
   test('app_settings mutations stay behind SettingsRepository', () {
@@ -453,6 +502,74 @@ void main() {
       expect(violations, isEmpty, reason: _failureMessage(violations));
     },
   );
+
+  test(
+    'presentation layers and feature controllers never use SyncPushClient directly',
+    () {
+      final violations = <_ArchitectureViolation>[];
+
+      for (final file in _dartFilesUnderLib()) {
+        final normalizedPath = _normalizePath(file.path);
+        if (_isGeneratedFile(normalizedPath) ||
+            !_isSyncPushClientRestrictedPath(normalizedPath)) {
+          continue;
+        }
+
+        final lines = file.readAsLinesSync();
+        for (var index = 0; index < lines.length; index += 1) {
+          final line = lines[index];
+          for (final pattern in _forbiddenSyncPushClientPatterns) {
+            if (!line.contains(pattern)) continue;
+
+            violations.add(
+              _ArchitectureViolation(
+                path: normalizedPath,
+                lineNumber: index + 1,
+                pattern: pattern,
+                explanation:
+                    'Screens and feature controllers must trigger sync through the manual sync controller/service boundary, not SyncPushClient or Supabase RPC clients directly.',
+                sourceLine: line.trim(),
+              ),
+            );
+          }
+        }
+      }
+
+      expect(violations, isEmpty, reason: _failureMessage(violations));
+    },
+  );
+
+  test('Flutter code does not contain Supabase service-role secrets', () {
+    final violations = <_ArchitectureViolation>[];
+
+    for (final file in _dartFilesUnderLib()) {
+      final normalizedPath = _normalizePath(file.path);
+      if (_isGeneratedFile(normalizedPath)) {
+        continue;
+      }
+
+      final lines = file.readAsLinesSync();
+      for (var index = 0; index < lines.length; index += 1) {
+        final line = lines[index];
+        for (final pattern in _forbiddenSupabaseSecretPatterns) {
+          if (!pattern.regex.hasMatch(line)) continue;
+
+          violations.add(
+            _ArchitectureViolation(
+              path: normalizedPath,
+              lineNumber: index + 1,
+              pattern: pattern.description,
+              explanation:
+                  'Flutter code must never contain Supabase service-role keys or backend secrets. Use environment-provided public anon keys only.',
+              sourceLine: _redactPotentialSecret(line.trim()),
+            ),
+          );
+        }
+      }
+    }
+
+    expect(violations, isEmpty, reason: _failureMessage(violations));
+  });
 }
 
 const _allowedPrayerLogMutationPaths = <String>{
@@ -730,6 +847,33 @@ final _forbiddenBackendPatterns = <_ForbiddenBackendPattern>[
   _ForbiddenBackendPattern.literal('auth.signOut'),
 ];
 
+const _forbiddenSyncPushClientPatterns = <String>{
+  'SyncPushClient',
+  'syncPushClientProvider',
+  'SupabaseSyncPushClient',
+};
+
+final _forbiddenSupabaseSecretPatterns = <_ForbiddenSecretPattern>[
+  _ForbiddenSecretPattern(
+    description: 'Supabase service-role reference',
+    regex: RegExp(
+      r'\b(?:SUPABASE_)?SERVICE[_-]?ROLE\b|serviceRole|service[_-]?role',
+      caseSensitive: false,
+    ),
+  ),
+  _ForbiddenSecretPattern(
+    description: 'Supabase secret key reference',
+    regex: RegExp(
+      r'\b(?:SUPABASE_)?SECRET(?:[_-]?KEY)?\b|sb_secret|secret[_-]?key',
+      caseSensitive: false,
+    ),
+  ),
+  _ForbiddenSecretPattern(
+    description: 'Hard-coded Supabase JWT-like key',
+    regex: RegExp(r'''['"]eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.'''),
+  ),
+];
+
 final _forbiddenDirectDataPatterns = <_ForbiddenDirectDataPattern>[
   _ForbiddenDirectDataPattern.importPathContainingDao(),
   _ForbiddenDirectDataPattern.daoClassName(),
@@ -783,6 +927,18 @@ bool _isSyncWriteRestrictedFeatureLayer(String path) {
   final fileName = path.split('/').last;
   return (fileName.contains('controller') || fileName.contains('notifier')) &&
       !path.contains('/repository');
+}
+
+bool _isSyncPushClientRestrictedPath(String path) {
+  if (!path.startsWith('lib/src/features/')) return false;
+  if (path.contains('/data/') || path.contains('/debug/')) return false;
+
+  return path.contains('/presentation/') ||
+      path.contains('/application/') ||
+      path.contains('/screens/') ||
+      RegExp(r'^lib/src/features/[^/]+/widgets/').hasMatch(path) ||
+      path.split('/').last.contains('controller') ||
+      path.split('/').last.contains('notifier');
 }
 
 bool _isGeneratedFile(String path) {
@@ -917,6 +1073,16 @@ final class _ForbiddenSyncLayerPattern {
   final String explanation;
 }
 
+final class _ForbiddenSecretPattern {
+  const _ForbiddenSecretPattern({
+    required this.description,
+    required this.regex,
+  });
+
+  final String description;
+  final RegExp regex;
+}
+
 final class _ArchitectureViolation {
   const _ArchitectureViolation({
     required this.path,
@@ -960,4 +1126,11 @@ bool _containsDaoClassName(String line) {
 bool _containsDaoProviderUsage(String line) {
   return RegExp(r'\b[A-Za-z0-9_]*DaoProvider\b').hasMatch(line) ||
       RegExp(r'\bref\.(?:watch|read|listen)\([^)]*Dao[^)]*\)').hasMatch(line);
+}
+
+String _redactPotentialSecret(String line) {
+  return line.replaceAll(
+    RegExp(r'''(['"])(eyJ[A-Za-z0-9._-]{16,}|[A-Za-z0-9._-]{32,})\1'''),
+    r'$1<redacted>$1',
+  );
 }

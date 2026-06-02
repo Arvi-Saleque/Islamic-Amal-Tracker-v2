@@ -192,46 +192,47 @@ final class _ForbiddenPattern {
   });
 
   final String description;
-  final bool Function(String line, bool fileHasSupabaseContext, String filePath) matches;
+  final bool Function(String line, bool fileHasSupabaseContext, String filePath)
+  matches;
   final String explanation;
 }
 
 final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
   _ForbiddenPattern(
     description: 'supabase_flutter import',
-    matches: (line, _, __) =>
+    matches: (line, _, _) =>
         line.contains('import') && line.contains('package:supabase_flutter'),
     explanation:
         'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'supabase package import',
-    matches: (line, _, __) =>
+    matches: (line, _, _) =>
         line.contains('import') && line.contains('package:supabase/'),
     explanation:
         'Direct Supabase client/package imports must never be in UI or presentation code.',
   ),
   _ForbiddenPattern(
     description: 'Supabase.instance reference',
-    matches: (line, _, __) => line.contains('Supabase.instance'),
+    matches: (line, _, _) => line.contains('Supabase.instance'),
     explanation:
         'UI code must never reference Supabase.instance directly. Route through core/auth or repositories.',
   ),
   _ForbiddenPattern(
     description: 'SupabaseClient reference',
-    matches: (line, _, __) => line.contains('SupabaseClient'),
+    matches: (line, _, _) => line.contains('SupabaseClient'),
     explanation:
         'UI code must never reference SupabaseClient directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestFilterBuilder reference',
-    matches: (line, _, __) => line.contains('PostgrestFilterBuilder'),
+    matches: (line, _, _) => line.contains('PostgrestFilterBuilder'),
     explanation:
         'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
   _ForbiddenPattern(
     description: 'PostgrestQueryBuilder reference',
-    matches: (line, _, __) => line.contains('PostgrestQueryBuilder'),
+    matches: (line, _, _) => line.contains('PostgrestQueryBuilder'),
     explanation:
         'UI code must never reference Postgrest types directly. Route through repositories.',
   ),
@@ -243,13 +244,14 @@ final _forbiddenSupabasePatterns = <_ForbiddenPattern>[
   ),
   _ForbiddenPattern(
     description: 'Direct Supabase client wrapper import',
-    matches: (line, _, __) => line.contains('import') && line.contains('supabase'),
+    matches: (line, _, _) =>
+        line.contains('import') && line.contains('supabase'),
     explanation:
         'Presentation layer must not import any Supabase wrappers or configurations.',
   ),
   _ForbiddenPattern(
     description: "Supabase .rpc(...) function call",
-    matches: (line, _, __) => line.contains('.rpc('),
+    matches: (line, _, _) => line.contains('.rpc('),
     explanation:
         'UI must never call Supabase RPC functions directly. All remote procedural calls belong behind the sync or repository layers.',
   ),
