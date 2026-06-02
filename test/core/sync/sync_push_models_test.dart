@@ -126,18 +126,39 @@ void main() {
       final response = SyncPushResponse.fromJson(_responseJson());
 
       expect(response.accepted.single.operationId, _operationId);
+      expect(response.accepted.single.tableName, SyncTableNames.appSettings);
+      expect(response.accepted.single.serverVersion, 5);
+      expect(
+        response.accepted.single.serverUpdatedAt,
+        DateTime.utc(2026, 6, 1, 5),
+      );
       expect(response.conflicts.single.operationId, _conflictOperationId);
       expect(response.conflicts.single.tableName, SyncTableNames.trackerItems);
       expect(response.conflicts.single.serverVersion, 8);
+      expect(
+        response.conflicts.single.serverUpdatedAt,
+        DateTime.utc(2026, 6, 1, 6),
+      );
       expect(response.conflicts.single.serverPayloadJson['title'], 'Server');
       expect(response.rejected.single.operationId, _rejectedOperationId);
+      expect(response.rejected.single.tableName, SyncTableNames.trackerItems);
       expect(response.rejected.single.reasonCode, 'invalid_payload');
     });
 
     test('serializes to accepted, conflicts, and rejected only', () {
       final response = SyncPushResponse.fromJson(_responseJson());
+      final expectedJson = Map<String, dynamic>.from(_responseJson());
+      expectedJson['rejected'] = [
+        {
+          'operationId': _rejectedOperationId,
+          'tableName': SyncTableNames.trackerItems,
+          'recordRemoteId': _recordRemoteId,
+          'reasonCode': 'invalid_payload',
+          'message': 'Payload was rejected.',
+        },
+      ];
 
-      expect(response.toJson(), _responseJson());
+      expect(response.toJson(), expectedJson);
     });
 
     test('rejects missing keys, extra keys, and wrong list entry types', () {
@@ -196,7 +217,13 @@ Map<String, dynamic> _operationJson() {
 Map<String, dynamic> _responseJson() {
   return {
     'accepted': [
-      {'operationId': _operationId},
+      {
+        'operationId': _operationId,
+        'tableName': SyncTableNames.appSettings,
+        'recordRemoteId': _recordRemoteId,
+        'serverVersion': 5,
+        'serverUpdatedAt': '2026-06-01T05:00:00.000Z',
+      },
     ],
     'conflicts': [
       {
@@ -204,13 +231,16 @@ Map<String, dynamic> _responseJson() {
         'tableName': SyncTableNames.trackerItems,
         'recordRemoteId': _recordRemoteId,
         'serverVersion': 8,
+        'serverUpdatedAt': '2026-06-01T06:00:00.000Z',
         'serverPayloadJson': {'title': 'Server'},
       },
     ],
     'rejected': [
       {
         'operationId': _rejectedOperationId,
-        'reasonCode': 'invalid_payload',
+        'tableName': SyncTableNames.trackerItems,
+        'recordRemoteId': _recordRemoteId,
+        'reason': 'invalid_payload',
         'message': 'Payload was rejected.',
       },
     ],

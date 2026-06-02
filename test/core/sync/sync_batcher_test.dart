@@ -173,6 +173,43 @@ void main() {
       expect(retryRequest.operations, hasLength(1));
       expect(retryRequest.operations.single.operationId, _operationId(1));
     });
+
+    test(
+      'ineligible failed operations do not crowd out pending rows',
+      () async {
+        final now = DateTime.utc(2026, 6, 1, 12);
+        final oldest = DateTime.utc(2026, 6, 1, 9);
+        for (var index = 0; index < 50; index += 1) {
+          await _insertOutboxOperation(
+            database,
+            index: index,
+            tableName: SyncTableNames.appSettings,
+            status: SyncOutboxStatuses.failed,
+            createdAt: oldest.add(Duration(minutes: index)),
+            attemptCount: 1,
+            lastAttemptAt: now.subtract(const Duration(seconds: 5)),
+          );
+        }
+        await _insertOutboxOperation(
+          database,
+          index: 99,
+          tableName: SyncTableNames.trackerItems,
+          createdAt: now,
+        );
+
+        final retryingBatcher = SyncBatcher(
+          outboxDao,
+          includeFailed: true,
+          clock: () => now,
+        );
+        final request = await retryingBatcher.buildNextPushRequest(
+          deviceId: _deviceId,
+        );
+
+        expect(request.operations, hasLength(1));
+        expect(request.operations.single.operationId, _operationId(99));
+      },
+    );
   });
 }
 
@@ -184,6 +221,8 @@ Future<void> _insertOutboxOperation(
   required String tableName,
   required DateTime createdAt,
   String status = SyncOutboxStatuses.pending,
+  int attemptCount = 0,
+  DateTime? lastAttemptAt,
 }) {
   return database
       .into(database.syncOutbox)
@@ -197,6 +236,8 @@ Future<void> _insertOutboxOperation(
           payloadJson: '{"index":$index}',
           baseVersion: Value(index),
           createdAt: Value(createdAt),
+          attemptCount: Value(attemptCount),
+          lastAttemptAt: Value(lastAttemptAt),
           status: Value(status),
         ),
       );

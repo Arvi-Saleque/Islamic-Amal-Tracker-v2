@@ -1,0 +1,88 @@
+import 'package:drift/drift.dart';
+
+import '../../../src/core/database/app_database.dart';
+import '../../../src/core/database/database_enums.dart';
+import '../domain/phase6_sync_tables.dart';
+import '../domain/sync_table_names.dart';
+
+final class Phase6SyncLocalApplier {
+  const Phase6SyncLocalApplier(this._database);
+
+  final AppDatabase _database;
+
+  Future<void> markSynced({
+    required String tableName,
+    required String recordRemoteId,
+    required DateTime lastSyncedAt,
+    int? serverVersion,
+  }) {
+    Phase6SyncTables.requireAllowed(tableName);
+    return _updateSyncState(
+      tableName: tableName,
+      recordRemoteId: recordRemoteId,
+      syncStatus: SyncRecordStatuses.synced,
+      lastSyncedAt: Value(lastSyncedAt),
+      version: serverVersion == null
+          ? const Value.absent()
+          : Value(serverVersion),
+    );
+  }
+
+  Future<void> markConflict({
+    required String tableName,
+    required String recordRemoteId,
+  }) {
+    Phase6SyncTables.requireAllowed(tableName);
+    return _updateSyncState(
+      tableName: tableName,
+      recordRemoteId: recordRemoteId,
+      syncStatus: SyncRecordStatuses.conflict,
+    );
+  }
+
+  Future<void> _updateSyncState({
+    required String tableName,
+    required String recordRemoteId,
+    required String syncStatus,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    Value<int> version = const Value.absent(),
+  }) {
+    return switch (tableName) {
+      SyncTableNames.appSettings =>
+        (_database.update(
+          _database.appSettings,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          AppSettingsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.trackerCategories =>
+        (_database.update(
+          _database.trackerCategories,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          TrackerCategoriesCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.trackerItems =>
+        (_database.update(
+          _database.trackerItems,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          TrackerItemsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      _ => throw ArgumentError.value(
+        tableName,
+        'tableName',
+        'Table "$tableName" is not allowed in Backend Phase 6 push sync.',
+      ),
+    };
+  }
+}

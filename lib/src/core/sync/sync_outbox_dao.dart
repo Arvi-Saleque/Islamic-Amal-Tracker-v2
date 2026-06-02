@@ -132,7 +132,7 @@ class SyncOutboxDao {
   Future<List<SyncOutboxData>> getRetryableOperations({
     required Set<String> tableNames,
     bool includeFailed = false,
-    int limit = 50,
+    int? limit = 50,
   }) {
     if (tableNames.isEmpty) {
       return Future.value(const <SyncOutboxData>[]);
@@ -146,7 +146,7 @@ class SyncOutboxDao {
         );
       }
     }
-    if (limit < 1) {
+    if (limit != null && limit < 1) {
       throw ArgumentError.value(limit, 'limit', 'Must be positive.');
     }
 
@@ -160,8 +160,10 @@ class SyncOutboxDao {
             operation.recordTableName.isIn(tableNames) &
             operation.status.isIn(statuses),
       )
-      ..orderBy([(operation) => OrderingTerm.asc(operation.createdAt)])
-      ..limit(limit);
+      ..orderBy([(operation) => OrderingTerm.asc(operation.createdAt)]);
+    if (limit != null) {
+      query.limit(limit);
+    }
 
     return query.get();
   }

@@ -114,16 +114,56 @@ final class SyncPushRequest {
 }
 
 final class SyncPushAccepted {
-  const SyncPushAccepted({required this.operationId});
+  const SyncPushAccepted({
+    required this.operationId,
+    this.tableName,
+    this.recordRemoteId,
+    this.serverVersion,
+    this.serverUpdatedAt,
+  });
 
   factory SyncPushAccepted.fromJson(Map<String, dynamic> json) {
-    _expectKeys(json, const {'operationId'}, 'SyncPushAccepted');
-    return SyncPushAccepted(operationId: _readString(json, 'operationId'));
+    _expectRequiredAndAllowedKeys(
+      json,
+      requiredKeys: const {'operationId'},
+      allowedKeys: const {
+        'operationId',
+        'tableName',
+        'recordRemoteId',
+        'serverVersion',
+        'serverUpdatedAt',
+      },
+      typeName: 'SyncPushAccepted',
+    );
+    final tableName = _readOptionalString(json, 'tableName');
+    if (tableName != null) {
+      Phase6SyncTables.requireAllowed(tableName);
+    }
+    return SyncPushAccepted(
+      operationId: _readString(json, 'operationId'),
+      tableName: tableName,
+      recordRemoteId: _readOptionalString(json, 'recordRemoteId'),
+      serverVersion: _readOptionalInt(json, 'serverVersion'),
+      serverUpdatedAt: _readOptionalDateTime(json, 'serverUpdatedAt'),
+    );
   }
 
   final String operationId;
+  final String? tableName;
+  final String? recordRemoteId;
+  final int? serverVersion;
+  final DateTime? serverUpdatedAt;
 
-  Map<String, dynamic> toJson() => {'operationId': operationId};
+  Map<String, dynamic> toJson() {
+    return {
+      'operationId': operationId,
+      if (tableName != null) 'tableName': tableName,
+      if (recordRemoteId != null) 'recordRemoteId': recordRemoteId,
+      if (serverVersion != null) 'serverVersion': serverVersion,
+      if (serverUpdatedAt != null)
+        'serverUpdatedAt': serverUpdatedAt!.toUtc().toIso8601String(),
+    };
+  }
 }
 
 final class SyncPushRejected {
@@ -131,17 +171,33 @@ final class SyncPushRejected {
     required this.operationId,
     required this.reasonCode,
     required this.message,
+    this.tableName,
+    this.recordRemoteId,
   });
 
   factory SyncPushRejected.fromJson(Map<String, dynamic> json) {
-    _expectKeys(json, const {
-      'operationId',
-      'reasonCode',
-      'message',
-    }, 'SyncPushRejected');
+    _expectRequiredAndAllowedKeys(
+      json,
+      requiredKeys: const {'operationId', 'message'},
+      allowedKeys: const {
+        'operationId',
+        'tableName',
+        'recordRemoteId',
+        'reasonCode',
+        'reason',
+        'message',
+      },
+      typeName: 'SyncPushRejected',
+    );
+    final tableName = _readOptionalString(json, 'tableName');
+    if (tableName != null) {
+      Phase6SyncTables.requireAllowed(tableName);
+    }
     return SyncPushRejected(
       operationId: _readString(json, 'operationId'),
-      reasonCode: _readString(json, 'reasonCode'),
+      tableName: tableName,
+      recordRemoteId: _readOptionalString(json, 'recordRemoteId'),
+      reasonCode: _readStringFromAny(json, const ['reasonCode', 'reason']),
       message: _readString(json, 'message'),
     );
   }
@@ -149,10 +205,14 @@ final class SyncPushRejected {
   final String operationId;
   final String reasonCode;
   final String message;
+  final String? tableName;
+  final String? recordRemoteId;
 
   Map<String, dynamic> toJson() {
     return {
       'operationId': operationId,
+      if (tableName != null) 'tableName': tableName,
+      if (recordRemoteId != null) 'recordRemoteId': recordRemoteId,
       'reasonCode': reasonCode,
       'message': message,
     };
@@ -166,6 +226,7 @@ final class SyncPushConflict {
     required this.recordRemoteId,
     required this.serverVersion,
     required Map<String, dynamic> serverPayloadJson,
+    this.serverUpdatedAt,
   }) : serverPayloadJson = Map<String, dynamic>.unmodifiable(
          serverPayloadJson,
        ) {
@@ -173,19 +234,32 @@ final class SyncPushConflict {
   }
 
   factory SyncPushConflict.fromJson(Map<String, dynamic> json) {
-    _expectKeys(json, const {
-      'operationId',
-      'tableName',
-      'recordRemoteId',
-      'serverVersion',
-      'serverPayloadJson',
-    }, 'SyncPushConflict');
+    _expectRequiredAndAllowedKeys(
+      json,
+      requiredKeys: const {
+        'operationId',
+        'tableName',
+        'recordRemoteId',
+        'serverVersion',
+        'serverPayloadJson',
+      },
+      allowedKeys: const {
+        'operationId',
+        'tableName',
+        'recordRemoteId',
+        'serverVersion',
+        'serverUpdatedAt',
+        'serverPayloadJson',
+      },
+      typeName: 'SyncPushConflict',
+    );
 
     return SyncPushConflict(
       operationId: _readString(json, 'operationId'),
       tableName: _readString(json, 'tableName'),
       recordRemoteId: _readString(json, 'recordRemoteId'),
       serverVersion: _readInt(json, 'serverVersion'),
+      serverUpdatedAt: _readOptionalDateTime(json, 'serverUpdatedAt'),
       serverPayloadJson: _readMap(json, 'serverPayloadJson'),
     );
   }
@@ -194,6 +268,7 @@ final class SyncPushConflict {
   final String tableName;
   final String recordRemoteId;
   final int serverVersion;
+  final DateTime? serverUpdatedAt;
   final Map<String, dynamic> serverPayloadJson;
 
   Map<String, dynamic> toJson() {
@@ -202,6 +277,8 @@ final class SyncPushConflict {
       'tableName': tableName,
       'recordRemoteId': recordRemoteId,
       'serverVersion': serverVersion,
+      if (serverUpdatedAt != null)
+        'serverUpdatedAt': serverUpdatedAt!.toUtc().toIso8601String(),
       'serverPayloadJson': serverPayloadJson,
     };
   }
@@ -304,12 +381,46 @@ void _expectKeys(
   }
 }
 
+void _expectRequiredAndAllowedKeys(
+  Map<String, dynamic> json, {
+  required Set<String> requiredKeys,
+  required Set<String> allowedKeys,
+  required String typeName,
+}) {
+  final actualKeys = json.keys.toSet();
+  if (!actualKeys.containsAll(requiredKeys) ||
+      actualKeys.difference(allowedKeys).isNotEmpty) {
+    throw FormatException(
+      '$typeName JSON keys must contain ${requiredKeys.join(', ')} and only '
+      '${allowedKeys.join(', ')}.',
+      json,
+    );
+  }
+}
+
 String _readString(Map<String, dynamic> json, String key) {
   final value = json[key];
   if (value is! String || value.trim().isEmpty) {
     throw FormatException('Expected "$key" to be a non-empty string.', value);
   }
   return value;
+}
+
+String? _readOptionalString(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key) || json[key] == null) return null;
+  return _readString(json, key);
+}
+
+String _readStringFromAny(Map<String, dynamic> json, List<String> keys) {
+  for (final key in keys) {
+    if (json.containsKey(key) && json[key] != null) {
+      return _readString(json, key);
+    }
+  }
+  throw FormatException(
+    'Expected one of ${keys.join(', ')} to be a non-empty string.',
+    json,
+  );
 }
 
 int _readInt(Map<String, dynamic> json, String key) {
@@ -329,6 +440,11 @@ int? _readNullableInt(Map<String, dynamic> json, String key) {
   return value;
 }
 
+int? _readOptionalInt(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) return null;
+  return _readNullableInt(json, key);
+}
+
 DateTime _readDateTime(Map<String, dynamic> json, String key) {
   final value = _readString(json, key);
   final parsed = DateTime.tryParse(value);
@@ -339,6 +455,11 @@ DateTime _readDateTime(Map<String, dynamic> json, String key) {
     );
   }
   return parsed.toUtc();
+}
+
+DateTime? _readOptionalDateTime(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key) || json[key] == null) return null;
+  return _readDateTime(json, key);
 }
 
 List<Object?> _readList(Map<String, dynamic> json, String key) {

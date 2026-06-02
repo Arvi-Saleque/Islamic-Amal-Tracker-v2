@@ -18,7 +18,13 @@ void main() {
         final httpClient = _FakeHttpClient(
           responseBody: jsonEncode({
             'accepted': [
-              {'operationId': _operationId},
+              {
+                'operationId': _operationId,
+                'tableName': SyncTableNames.appSettings,
+                'recordRemoteId': _recordRemoteId,
+                'serverVersion': 4,
+                'serverUpdatedAt': '2026-06-02T12:00:00.000Z',
+              },
             ],
             'conflicts': [
               {
@@ -26,13 +32,16 @@ void main() {
                 'tableName': SyncTableNames.trackerItems,
                 'recordRemoteId': _recordRemoteId,
                 'serverVersion': 7,
+                'serverUpdatedAt': '2026-06-02T12:01:00.000Z',
                 'serverPayloadJson': {'title': 'Server title'},
               },
             ],
             'rejected': [
               {
                 'operationId': _rejectedOperationId,
-                'reasonCode': 'validation_failed',
+                'tableName': SyncTableNames.trackerItems,
+                'recordRemoteId': _recordRemoteId,
+                'reason': 'validation_failed',
                 'message': 'Invalid payload.',
               },
             ],
@@ -48,6 +57,7 @@ void main() {
         expect(request.url.path, '/rest/v1/rpc/sync_push_v1');
         expect(jsonDecode(request.body), _request.toJson());
         expect(response.accepted.single.operationId, _operationId);
+        expect(response.accepted.single.serverVersion, 4);
         expect(response.conflicts.single.serverVersion, 7);
         expect(response.rejected.single.reasonCode, 'validation_failed');
       },
