@@ -381,6 +381,8 @@ BootstrapRestoreResponse _response({
       appSettings: appSettings ?? [_settingRow()],
       trackerCategories: trackerCategories ?? [_categoryRow()],
       trackerItems: trackerItems ?? [_itemRow()],
+      dhikrItems: const [],
+      readingItems: const [],
     ),
   );
 }

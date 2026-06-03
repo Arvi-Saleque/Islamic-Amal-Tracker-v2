@@ -81,6 +81,22 @@ final class BootstrapRestoreApplicator {
           ),
           lastSyncedAt: appliedAt,
         );
+        await _remoteApplier.applyChanges(
+          _tableMapper.dhikrItemChanges(
+            response.tables.dhikrItems,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
+          _tableMapper.readingItemChanges(
+            response.tables.readingItems,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
 
         await _writeRestoreMetadata(
           userId: userId,
@@ -89,6 +105,8 @@ final class BootstrapRestoreApplicator {
           appSettingsCount: response.tables.appSettings.length,
           trackerCategoriesCount: response.tables.trackerCategories.length,
           trackerItemsCount: response.tables.trackerItems.length,
+          dhikrItemsCount: response.tables.dhikrItems.length,
+          readingItemsCount: response.tables.readingItems.length,
           restoredAt: appliedAt,
         );
       });
@@ -115,6 +133,8 @@ final class BootstrapRestoreApplicator {
     required int appSettingsCount,
     required int trackerCategoriesCount,
     required int trackerItemsCount,
+    required int dhikrItemsCount,
+    required int readingItemsCount,
     required DateTime restoredAt,
   }) async {
     await _setMetadata(SyncMetadataKeys.currentUserId, userId, restoredAt);
@@ -149,6 +169,16 @@ final class BootstrapRestoreApplicator {
     await _setMetadata(
       SyncMetadataKeys.lastBootstrapTrackerItemsCount,
       '$trackerItemsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_dhikr_items_count',
+      '$dhikrItemsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_reading_items_count',
+      '$readingItemsCount',
       restoredAt,
     );
     await _setMetadata(

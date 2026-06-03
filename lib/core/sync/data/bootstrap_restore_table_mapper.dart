@@ -59,6 +59,38 @@ final class BootstrapRestoreTableMapper {
     ];
   }
 
+  List<SyncPullChange> dhikrItemChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        trackerItemChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+          tableName: SyncTableNames.dhikrItems,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> readingItemChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        trackerItemChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+          tableName: SyncTableNames.readingItems,
+        ),
+    ];
+  }
+
   SyncPullChange appSettingChange(
     Map<String, dynamic> row, {
     required String authenticatedUserId,
@@ -142,6 +174,7 @@ final class BootstrapRestoreTableMapper {
     Map<String, dynamic> row, {
     required String authenticatedUserId,
     required String deviceId,
+    String tableName = SyncTableNames.trackerItems,
   }) {
     final remoteId = _remoteId(row);
     final categoryRemoteId = _categoryRemoteId(row);
@@ -187,7 +220,7 @@ final class BootstrapRestoreTableMapper {
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
     return _changeFromRow(
-      tableName: SyncTableNames.trackerItems,
+      tableName: tableName,
       row: row,
       remoteId: remoteId,
       deletedAt: deletedAt,

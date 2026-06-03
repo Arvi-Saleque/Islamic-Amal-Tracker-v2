@@ -7,6 +7,8 @@ abstract final class Phase6SyncTables {
     SyncTableNames.appSettings,
     SyncTableNames.trackerCategories,
     SyncTableNames.trackerItems,
+    SyncTableNames.dhikrItems,
+    SyncTableNames.readingItems,
   };
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

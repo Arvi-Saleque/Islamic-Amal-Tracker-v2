@@ -34,6 +34,8 @@ void main() {
       expect(response.tables.appSettings, hasLength(1));
       expect(response.tables.trackerCategories, hasLength(1));
       expect(response.tables.trackerItems, hasLength(1));
+      expect(response.tables.dhikrItems, hasLength(1));
+      expect(response.tables.readingItems, hasLength(1));
     });
 
     test('throws typed exception for invalid response shape', () async {
@@ -125,6 +127,8 @@ void main() {
       expect(log, contains('appSettings=1'));
       expect(log, contains('trackerCategories=1'));
       expect(log, contains('trackerItems=1'));
+      expect(log, contains('dhikrItems=1'));
+      expect(log, contains('readingItems=1'));
       expect(log, isNot(contains('Read Quran')));
       expect(log, isNot(contains(_deviceId)));
     });
@@ -186,6 +190,18 @@ Map<String, dynamic> _response() {
           'id': 'item-remote-id',
           'title': 'Read Quran',
           'category_remote_id': 'category-remote-id',
+        },
+      ],
+      'dhikr_items': [
+        {
+          'id': 'dhikr-remote-id',
+          'title': 'Dhikr',
+        },
+      ],
+      'reading_items': [
+        {
+          'id': 'reading-remote-id',
+          'title': 'Reading',
         },
       ],
     },

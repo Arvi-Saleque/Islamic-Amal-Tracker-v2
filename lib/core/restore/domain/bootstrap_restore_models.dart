@@ -66,9 +66,13 @@ final class BootstrapRestoreTables {
     required List<Map<String, dynamic>> appSettings,
     required List<Map<String, dynamic>> trackerCategories,
     required List<Map<String, dynamic>> trackerItems,
+    required List<Map<String, dynamic>> dhikrItems,
+    required List<Map<String, dynamic>> readingItems,
   }) : appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
-       trackerItems = _immutableRows(trackerItems);
+       trackerItems = _immutableRows(trackerItems),
+       dhikrItems = _immutableRows(dhikrItems),
+       readingItems = _immutableRows(readingItems);
 
   factory BootstrapRestoreTables.fromJson(Map<String, dynamic> json) {
     try {
@@ -76,12 +80,16 @@ final class BootstrapRestoreTables {
         appSettingsKey,
         trackerCategoriesKey,
         trackerItemsKey,
+        dhikrItemsKey,
+        readingItemsKey,
       }, typeName);
 
       return BootstrapRestoreTables(
         appSettings: _readRowList(json, appSettingsKey),
         trackerCategories: _readRowList(json, trackerCategoriesKey),
         trackerItems: _readRowList(json, trackerItemsKey),
+        dhikrItems: _readRowList(json, dhikrItemsKey),
+        readingItems: _readRowList(json, readingItemsKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -104,16 +112,22 @@ final class BootstrapRestoreTables {
   static const appSettingsKey = 'app_settings';
   static const trackerCategoriesKey = 'tracker_categories';
   static const trackerItemsKey = 'tracker_items';
+  static const dhikrItemsKey = 'dhikr_items';
+  static const readingItemsKey = 'reading_items';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
   final List<Map<String, dynamic>> trackerItems;
+  final List<Map<String, dynamic>> dhikrItems;
+  final List<Map<String, dynamic>> readingItems;
 
   Map<String, dynamic> toJson() {
     return {
       appSettingsKey: appSettings,
       trackerCategoriesKey: trackerCategories,
       trackerItemsKey: trackerItems,
+      dhikrItemsKey: dhikrItems,
+      readingItemsKey: readingItems,
     };
   }
 }

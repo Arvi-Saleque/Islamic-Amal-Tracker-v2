@@ -39,6 +39,8 @@ void main() {
       SyncTableNames.appSettings,
       SyncTableNames.trackerCategories,
       SyncTableNames.trackerItems,
+      SyncTableNames.dhikrItems,
+      SyncTableNames.readingItems,
     };
 
     expect(Phase6SyncTables.allowed, expectedPhase6Tables);
@@ -70,7 +72,6 @@ void main() {
       isNot(
         containsAll({
           SyncTableNames.prayerLogs,
-          SyncTableNames.dhikrItems,
           SyncTableNames.dhikrLogs,
           SyncTableNames.reflectionLogs,
           SyncTableNames.kazaTrackers,

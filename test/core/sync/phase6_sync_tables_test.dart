@@ -9,6 +9,8 @@ void main() {
         SyncTableNames.appSettings,
         SyncTableNames.trackerCategories,
         SyncTableNames.trackerItems,
+        SyncTableNames.dhikrItems,
+        SyncTableNames.readingItems,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);
@@ -17,6 +19,8 @@ void main() {
         isTrue,
       );
       expect(Phase6SyncTables.isAllowed(SyncTableNames.trackerItems), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.dhikrItems), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.readingItems), isTrue);
     });
 
     test('rejects non-Phase-6 tables', () {

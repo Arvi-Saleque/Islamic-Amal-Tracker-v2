@@ -68,7 +68,9 @@ final class Phase6SyncLocalApplier {
             version: version,
           ),
         ),
-      SyncTableNames.trackerItems =>
+      SyncTableNames.trackerItems ||
+      SyncTableNames.dhikrItems ||
+      SyncTableNames.readingItems =>
         (_database.update(
           _database.trackerItems,
         )..where((row) => row.remoteId.equals(recordRemoteId))).write(

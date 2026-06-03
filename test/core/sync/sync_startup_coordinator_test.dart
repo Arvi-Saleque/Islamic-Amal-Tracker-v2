@@ -291,6 +291,8 @@ void main() {
           ],
           trackerCategories: const [],
           trackerItems: const [],
+          dhikrItems: const [],
+          readingItems: const [],
         ),
       );
       final coordinator = _buildCoordinator(
@@ -329,6 +331,8 @@ void main() {
           ],
           trackerCategories: const [],
           trackerItems: const [],
+          dhikrItems: const [],
+          readingItems: const [],
         ),
       );
       final coordinator = _buildCoordinator(
@@ -432,6 +436,8 @@ BootstrapRestoreResponse _bootstrapResponse() {
       ],
       trackerCategories: const [],
       trackerItems: const [],
+      dhikrItems: const [],
+      readingItems: const [],
     ),
   );
 }

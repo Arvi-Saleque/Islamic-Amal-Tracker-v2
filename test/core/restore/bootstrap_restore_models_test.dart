@@ -41,6 +41,18 @@ void main() {
           'category_remote_id': 'category-remote-id',
         },
       ]);
+      expect(response.tables.dhikrItems, [
+        {
+          'id': 'dhikr-item-remote-id',
+          'title': 'Astaghfirullah',
+        },
+      ]);
+      expect(response.tables.readingItems, [
+        {
+          'id': 'reading-item-remote-id',
+          'title': 'Surah Yaseen',
+        },
+      ]);
       expect(response.toJson(), _validResponseJson());
     });
 
@@ -153,6 +165,18 @@ Map<String, dynamic> _validResponseJson() {
           'id': 'item-remote-id',
           'title': 'Read Quran',
           'category_remote_id': 'category-remote-id',
+        },
+      ],
+      'dhikr_items': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'dhikr-item-remote-id',
+          'title': 'Astaghfirullah',
+        },
+      ],
+      'reading_items': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'reading-item-remote-id',
+          'title': 'Surah Yaseen',
         },
       ],
     },

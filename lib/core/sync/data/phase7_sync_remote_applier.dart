@@ -48,7 +48,9 @@ final class Phase7SyncRemoteApplier {
         change,
         lastSyncedAt: lastSyncedAt,
       ),
-      SyncTableNames.trackerItems => _applyTrackerItem(
+      SyncTableNames.trackerItems ||
+      SyncTableNames.dhikrItems ||
+      SyncTableNames.readingItems => _applyTrackerItem(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
