@@ -588,6 +588,7 @@ const _allowedPrayerLogMutationPaths = <String>{
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
@@ -640,6 +641,7 @@ const _allowedReadingLogMutationPaths = <String>{
   'lib/src/features/tracker/data/tracker_repository_reading.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
@@ -693,6 +695,7 @@ const _allowedKazaMutationPaths = <String>{
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
@@ -752,6 +755,7 @@ const _allowedDuaUserStateMutationPaths = <String>{
   'lib/src/features/dua/data/dua_repository.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 

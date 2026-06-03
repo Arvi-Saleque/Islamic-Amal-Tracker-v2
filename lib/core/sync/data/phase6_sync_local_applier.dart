@@ -100,6 +100,56 @@ final class Phase6SyncLocalApplier {
             version: version,
           ),
         ),
+      SyncTableNames.readingLogs =>
+        (_database.update(
+          _database.readingLogs,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          ReadingLogsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.prayerLogs =>
+        (_database.update(
+          _database.prayerLogs,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          PrayerLogsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.kazaTrackers =>
+        (_database.update(
+          _database.kazaTrackers,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          KazaTrackersCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.kazaLogs =>
+        (_database.update(
+          _database.kazaLogs,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          KazaLogsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.duaUserStates =>
+        (_database.update(
+          _database.duaUserStates,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          DuaUserStatesCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
       SyncTableNames.reminderCategories =>
         (_database.update(
           _database.reminderCategories,
