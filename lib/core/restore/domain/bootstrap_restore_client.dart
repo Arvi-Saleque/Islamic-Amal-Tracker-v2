@@ -33,4 +33,12 @@ final class TransientBootstrapRestoreException
     super.cause,
     super.stackTrace,
   });
+
+  @override
+  String toString() {
+    if (cause != null) {
+      return '$message ($cause)';
+    }
+    return message;
+  }
 }

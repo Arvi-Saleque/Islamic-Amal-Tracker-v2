@@ -177,6 +177,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         userId: userId,
         schemaVersion: schemaVersion,
       );
+      await _writeStatus(SyncStartupStatus.bootstrapRestorePendingOffline.name);
       return SyncStartupResult(
         status: SyncStartupStatus.bootstrapRestorePendingOffline,
         eligibilityState: decision.state,
@@ -200,6 +201,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       await _postRestoreRebuilder.rebuildAfterBootstrapRestore();
       await _cancelPendingBootstrapRetry();
       await _clearError();
+      await _writeStatus(SyncStartupStatus.bootstrapRestored.name);
       return SyncStartupResult(
         status: SyncStartupStatus.bootstrapRestored,
         eligibilityState: decision.state,
@@ -207,6 +209,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     } on Object catch (error) {
       final message = _safeErrorMessage(error);
       await _writeError(message);
+      await _writeStatus(SyncStartupStatus.bootstrapRestoreFailed.name);
       return SyncStartupResult(
         status: SyncStartupStatus.bootstrapRestoreFailed,
         eligibilityState: decision.state,
@@ -221,6 +224,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     BootstrapRestoreDecision decision,
   ) async {
     if (!await _connectivityChecker.isOnline()) {
+      await _writeStatus(SyncStartupStatus.normalPullSkippedOffline.name);
       return SyncStartupResult(
         status: SyncStartupStatus.normalPullSkippedOffline,
         eligibilityState: decision.state,
@@ -233,6 +237,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     } else {
       await _clearError();
     }
+    await _writeStatus(SyncStartupStatus.normalPullRan.name);
     return SyncStartupResult(
       status: SyncStartupStatus.normalPullRan,
       eligibilityState: decision.state,
@@ -247,6 +252,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     String message,
   ) async {
     await _writeError(message);
+    await _writeStatus(status.name);
     return SyncStartupResult(
       status: status,
       eligibilityState: decision.state,
@@ -265,6 +271,13 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     return _metadataDao.setValue(
       SyncMetadataKeys.lastBootstrapRestoreState,
       state,
+    );
+  }
+
+  Future<void> _writeStatus(String status) {
+    return _metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoreStatus,
+      status,
     );
   }
 
@@ -296,11 +309,11 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     _onlineSubscription = null;
   }
 
-  static const _supabaseSecretPrefix = 'sb_' 'secret_';
+  static const _supabaseSecretPrefix =
+      'sb_'
+      'secret_';
   static final _secretRedactionRegex = RegExp(
-    r'(eyJ[A-Za-z0-9._-]{16,}|' +
-        _supabaseSecretPrefix +
-        r'[A-Za-z0-9._-]+)',
+    r'(eyJ[A-Za-z0-9._-]{16,}|' + _supabaseSecretPrefix + r'[A-Za-z0-9._-]+)',
   );
 
   String _safeErrorMessage(Object error) {

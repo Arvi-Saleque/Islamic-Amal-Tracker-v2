@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/supabase_auth_repository.dart';
+import '../../restore/application/bootstrap_restore_gate.dart';
 import '../../supabase/supabase_client_provider.dart';
 import '../data/phase6_sync_local_applier.dart';
 import '../data/phase7_sync_remote_applier.dart';
@@ -22,6 +26,7 @@ import '../../../src/core/sync/sync_outbox_dao.dart';
 import 'sync_batcher.dart';
 import 'sync_connectivity_checker.dart';
 import 'sync_engine.dart';
+import 'sync_startup_coordinator.dart';
 
 final syncOutboxDaoProvider = Provider<SyncOutboxDao>((ref) {
   return SyncOutboxDao(ref.watch(appDatabaseProvider));
@@ -95,7 +100,16 @@ final class Phase6ManualPushState {
     this.lastPushSuccessAt,
     this.lastPullSuccessAt,
     this.lastSyncSuccessAt,
+    this.lastFullRestoreAt,
+    this.lastBootstrapRestoreStatus,
+    this.lastBootstrapRestoreError,
+    this.lastBootstrapRestoreEligibilityState,
+    this.lastRestoreActionMessage,
     this.lastPullCursor,
+    required this.lastPullCursorExists,
+    this.currentUserId,
+    this.deviceId,
+    required this.bootstrapTableCounts,
     this.lastResult,
     this.lastPullResult,
   });
@@ -107,9 +121,38 @@ final class Phase6ManualPushState {
   final DateTime? lastPushSuccessAt;
   final DateTime? lastPullSuccessAt;
   final DateTime? lastSyncSuccessAt;
+  final DateTime? lastFullRestoreAt;
+  final String? lastBootstrapRestoreStatus;
+  final String? lastBootstrapRestoreError;
+  final String? lastBootstrapRestoreEligibilityState;
+  final String? lastRestoreActionMessage;
   final String? lastPullCursor;
+  final bool lastPullCursorExists;
+  final String? currentUserId;
+  final String? deviceId;
+  final Phase8BootstrapTableCounts bootstrapTableCounts;
   final Phase6ManualPushResult? lastResult;
   final Phase7ManualPullResult? lastPullResult;
+}
+
+final class Phase8BootstrapTableCounts {
+  const Phase8BootstrapTableCounts({
+    required this.appSettings,
+    required this.trackerCategories,
+    required this.trackerItems,
+  });
+
+  final int appSettings;
+  final int trackerCategories;
+  final int trackerItems;
+
+  Map<String, int> toJson() {
+    return {
+      'app_settings': appSettings,
+      'tracker_categories': trackerCategories,
+      'tracker_items': trackerItems,
+    };
+  }
 }
 
 final class Phase6OutboxCounts {
@@ -179,7 +222,7 @@ final class Phase6ManualPushResult {
       SyncPushRunStatus.skippedOffline => 'Skipped: offline',
       SyncPushRunStatus.skippedNoAuth => 'Skipped: no auth',
       SyncPushRunStatus.skippedNoDeviceId => 'Skipped: no device ID',
-      SyncPushRunStatus.noOp => 'No Phase 6 operations to push',
+      SyncPushRunStatus.noOp => 'No Phase 6-supported pending operations to push.',
       SyncPushRunStatus.pushed =>
         'Accepted $acceptedCount, rejected $rejectedCount, conflicts $conflictCount',
       SyncPushRunStatus.failed =>
@@ -331,11 +374,150 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     state = AsyncData(refreshed);
   }
 
+  Future<void> forceBootstrapRestore() async {
+    if (!kDebugMode) return;
+
+    state = const AsyncLoading<Phase6ManualPushState>();
+    final userId = await _debugSignedInUserId();
+    if (userId == null) {
+      state = AsyncData(
+        await _loadState(
+          lastRestoreActionMessage:
+              'Refused bootstrap restore: no signed-in user ID available.',
+        ),
+      );
+      return;
+    }
+
+    try {
+      final decision = await ref
+          .read(bootstrapRestoreGateProvider)
+          .evaluate(signedInUserId: userId);
+      if (!decision.shouldRunBootstrapRestore || !decision.freshLocalDatabase) {
+        state = AsyncData(
+          await _loadState(
+            lastRestoreEligibilityState: decision.state.name,
+            lastRestoreActionMessage:
+                'Refused bootstrap restore: ${decision.state.name}. '
+                'Debug force restore only runs on a fresh local database.',
+          ),
+        );
+        return;
+      }
+
+      final result = await ref
+          .read(syncStartupCoordinatorProvider)
+          .handleSuccessfulLogin(userId: userId);
+      state = AsyncData(
+        await _loadState(
+          lastRestoreEligibilityState: result.eligibilityState.name,
+          lastRestoreActionMessage:
+              'Bootstrap restore path completed: ${result.status.name}.',
+        ),
+      );
+    } on Object catch (error) {
+      state = AsyncData(
+        await _loadState(
+          lastRestoreActionMessage:
+              'Bootstrap restore diagnostic failed: ${_safeErrorMessage(error.toString())}',
+        ),
+      );
+    }
+  }
+
+  Future<void> runRestoreEligibilityCheck() async {
+    if (!kDebugMode) return;
+
+    state = const AsyncLoading<Phase6ManualPushState>();
+    final userId = await _debugSignedInUserId();
+    if (userId == null) {
+      state = AsyncData(
+        await _loadState(
+          lastRestoreActionMessage:
+              'Restore eligibility unavailable: no signed-in user ID.',
+        ),
+      );
+      return;
+    }
+
+    try {
+      final decision = await ref
+          .read(bootstrapRestoreGateProvider)
+          .evaluate(signedInUserId: userId);
+      state = AsyncData(
+        await _loadState(
+          lastRestoreEligibilityState: decision.state.name,
+          lastRestoreActionMessage:
+              'Restore eligibility: ${decision.state.name} '
+              '(signed-in rows ${decision.signedInUserRowCount}, '
+              'other-user rows ${decision.otherUserRowCount}, '
+              'anonymous rows ${decision.anonymousUserDataRowCount}, '
+              'unsynced outbox ${decision.unsyncedOutboxCount}).',
+        ),
+      );
+    } on Object catch (error) {
+      state = AsyncData(
+        await _loadState(
+          lastRestoreActionMessage:
+              'Restore eligibility failed: ${_safeErrorMessage(error.toString())}',
+        ),
+      );
+    }
+  }
+
+  Future<void> clearRestoreMetadataOnly() async {
+    if (!kDebugMode) return;
+
+    state = const AsyncLoading<Phase6ManualPushState>();
+    final metadataDao = ref.read(syncMetadataDaoProvider);
+    for (final key in _restoreMetadataOnlyKeys) {
+      await metadataDao.removeValue(key);
+    }
+    state = AsyncData(
+      await _loadState(
+        lastRestoreActionMessage:
+            'Dangerous debug action completed: restore metadata only cleared.',
+      ),
+    );
+  }
+
+  Future<String> exportRestoreDiagnostics() async {
+    final current = await _loadState();
+    final safeExport = <String, Object?>{
+      'lastFullRestoreAt': current.lastFullRestoreAt?.toUtc().toIso8601String(),
+      'lastBootstrapRestoreStatus': current.lastBootstrapRestoreStatus,
+      'lastBootstrapRestoreError': current.lastBootstrapRestoreError,
+      'lastBootstrapRestoreEligibilityState':
+          current.lastBootstrapRestoreEligibilityState,
+      'lastBootstrapTableCounts': current.bootstrapTableCounts.toJson(),
+      'lastPullCursorExists': current.lastPullCursorExists,
+      'currentUserId': current.currentUserId,
+      'deviceId': current.deviceId,
+      'pendingOutboxCount': current.diagnostics.totalPendingOutboxCount,
+      'conflictCount': current.counts.conflict,
+    };
+    return const JsonEncoder.withIndent('  ').convert(safeExport);
+  }
+
   Future<Phase6ManualPushState> _loadState({
     Phase6ManualPushResult? lastResult,
     Phase7ManualPullResult? lastPullResult,
+    String? lastRestoreEligibilityState,
+    String? lastRestoreActionMessage,
   }) async {
     final metadataDao = ref.read(syncMetadataDaoProvider);
+    final lastPullCursor = await metadataDao.getValue(
+      SyncMetadataKeys.lastPullCursor,
+    );
+    final appSettingsCount = await metadataDao.getValue(
+      SyncMetadataKeys.lastBootstrapAppSettingsCount,
+    );
+    final trackerCategoriesCount = await metadataDao.getValue(
+      SyncMetadataKeys.lastBootstrapTrackerCategoriesCount,
+    );
+    final trackerItemsCount = await metadataDao.getValue(
+      SyncMetadataKeys.lastBootstrapTrackerItemsCount,
+    );
     return Phase6ManualPushState(
       counts: await _loadCounts(),
       diagnostics: await _loadDiagnostics(lastResult: lastResult),
@@ -354,8 +536,38 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       lastSyncSuccessAt: _parseMetadataTime(
         await metadataDao.getValue(SyncMetadataKeys.lastSyncSuccessAt),
       ),
-      lastPullCursor: await metadataDao.getValue(
-        SyncMetadataKeys.lastPullCursor,
+      lastFullRestoreAt: _parseMetadataTime(
+        await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt),
+      ),
+      lastBootstrapRestoreStatus: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreStatus),
+      ),
+      lastBootstrapRestoreError: _safeErrorMessage(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreError),
+      ),
+      lastBootstrapRestoreEligibilityState:
+          lastRestoreEligibilityState ??
+          _blankToNull(
+            await metadataDao.getValue(
+              SyncMetadataKeys.lastBootstrapRestoreState,
+            ),
+          ) ??
+          state.asData?.value.lastBootstrapRestoreEligibilityState,
+      lastRestoreActionMessage:
+          lastRestoreActionMessage ??
+          state.asData?.value.lastRestoreActionMessage,
+      lastPullCursor: lastPullCursor,
+      lastPullCursorExists: _blankToNull(lastPullCursor) != null,
+      currentUserId: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.currentUserId),
+      ),
+      deviceId: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.deviceId),
+      ),
+      bootstrapTableCounts: Phase8BootstrapTableCounts(
+        appSettings: _parseMetadataInt(appSettingsCount),
+        trackerCategories: _parseMetadataInt(trackerCategoriesCount),
+        trackerItems: _parseMetadataInt(trackerItemsCount),
       ),
       lastResult: lastResult ?? state.asData?.value.lastResult,
       lastPullResult: lastPullResult ?? state.asData?.value.lastPullResult,
@@ -436,6 +648,23 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     return DateTime.tryParse(value)?.toLocal();
   }
 
+  int _parseMetadataInt(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return 0;
+    return int.tryParse(trimmed) ?? 0;
+  }
+
+  Future<String?> _debugSignedInUserId() async {
+    final currentAuthUserId = ref.read(authRepositoryProvider).currentUser?.id;
+    final authUserId = _blankToNull(currentAuthUserId);
+    if (authUserId != null) return authUserId;
+    return _blankToNull(
+      await ref
+          .read(syncMetadataDaoProvider)
+          .getValue(SyncMetadataKeys.currentUserId),
+    );
+  }
+
   List<Phase6OutboxValueCount> _countValues(Iterable<String> values) {
     final counts = <String, int>{};
     for (final value in values) {
@@ -470,6 +699,23 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     if (redacted.length <= maxLength) return redacted;
     return '${redacted.substring(0, maxLength)}...';
   }
+}
+
+const _restoreMetadataOnlyKeys = {
+  SyncMetadataKeys.lastFullRestoreAt,
+  SyncMetadataKeys.bootstrapRestorePending,
+  SyncMetadataKeys.lastBootstrapRestoreError,
+  SyncMetadataKeys.lastBootstrapRestoreState,
+  SyncMetadataKeys.lastBootstrapRestoreStatus,
+  SyncMetadataKeys.lastBootstrapAppSettingsCount,
+  SyncMetadataKeys.lastBootstrapTrackerCategoriesCount,
+  SyncMetadataKeys.lastBootstrapTrackerItemsCount,
+};
+
+String? _blankToNull(String? value) {
+  final trimmed = value?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  return trimmed;
 }
 
 final class _UnavailableSyncPushClient implements SyncPushClient {

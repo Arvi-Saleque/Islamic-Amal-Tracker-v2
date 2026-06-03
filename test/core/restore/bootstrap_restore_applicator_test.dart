@@ -85,6 +85,48 @@ void main() {
       expect(settings.single.syncStatus, SyncRecordStatuses.synced);
     });
 
+    test('restores category before dependent item', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: const [],
+          trackerCategories: [_categoryRow(name: 'Dependency category')],
+          trackerItems: [_itemRow(title: 'Dependency item')],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final category = await _categoryByRemoteId(database, _categoryRemoteId);
+      final item = await _itemByRemoteId(database, _itemRemoteId);
+      expect(category.name, 'Dependency category');
+      expect(item.categoryId, category.id);
+    });
+
+    test(
+      'item links to existing local category resolved by remoteId',
+      () async {
+        await _insertExistingCategory(database);
+
+        await applicator.applyBootstrapRestore(
+          response: _response(
+            appSettings: const [],
+            trackerCategories: [_categoryRow(name: 'Updated category')],
+            trackerItems: [_itemRow(title: 'Remote linked item')],
+          ),
+          userId: _userId,
+          deviceId: _deviceId,
+          freshLocalDatabase: false,
+        );
+
+        final category = await _categoryByRemoteId(database, _categoryRemoteId);
+        final item = await _itemByRemoteId(database, _itemRemoteId);
+        expect(category.id, 'local-category-id');
+        expect(category.name, 'Updated category');
+        expect(item.categoryId, 'local-category-id');
+      },
+    );
+
     test('does not duplicate rows when applied repeatedly', () async {
       await applicator.applyBootstrapRestore(
         response: _response(),
@@ -105,6 +147,38 @@ void main() {
         hasLength(1),
       );
       expect(await database.select(database.trackerItems).get(), hasLength(1));
+    });
+
+    test('missing category causes rollback without orphan items', () async {
+      final missingCategoryId = '30000000-0000-4000-8000-000000000099';
+
+      await expectLater(
+        applicator.applyBootstrapRestore(
+          response: _response(
+            appSettings: [_settingRow(key: 'rollback.setting')],
+            trackerCategories: const [],
+            trackerItems: [_itemRow(categoryRemoteId: missingCategoryId)],
+          ),
+          userId: _userId,
+          deviceId: _deviceId,
+          freshLocalDatabase: true,
+        ),
+        throwsA(
+          isA<BootstrapRestoreApplyException>().having(
+            (error) => error.message,
+            'message',
+            contains('Remote tracker item references a category'),
+          ),
+        ),
+      );
+
+      expect(await database.select(database.appSettings).get(), isEmpty);
+      expect(await database.select(database.trackerCategories).get(), isEmpty);
+      expect(await database.select(database.trackerItems).get(), isEmpty);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
+        isNull,
+      );
     });
 
     test('does not enqueue outbox operations', () async {
@@ -151,6 +225,24 @@ void main() {
         _userId,
       );
       expect(await metadataDao.getValue(SyncMetadataKeys.deviceId), _deviceId);
+      expect(
+        await metadataDao.getValue(
+          SyncMetadataKeys.lastBootstrapAppSettingsCount,
+        ),
+        '1',
+      );
+      expect(
+        await metadataDao.getValue(
+          SyncMetadataKeys.lastBootstrapTrackerCategoriesCount,
+        ),
+        '1',
+      );
+      expect(
+        await metadataDao.getValue(
+          SyncMetadataKeys.lastBootstrapTrackerItemsCount,
+        ),
+        '1',
+      );
     });
 
     test('preserves deletedAt from server', () async {
@@ -342,6 +434,7 @@ Map<String, dynamic> _categoryRow({
 
 Map<String, dynamic> _itemRow({
   String remoteId = _itemRemoteId,
+  String categoryRemoteId = _categoryRemoteId,
   String title = 'Remote item',
   int version = 5,
   DateTime? deletedAt,
@@ -351,8 +444,8 @@ Map<String, dynamic> _itemRow({
     'remote_id': remoteId,
     'server_version': 12,
     'section': TrackerSection.dailyAmal.value,
-    'category_remote_id': _categoryRemoteId,
-    'category_id': _categoryRemoteId,
+    'category_remote_id': categoryRemoteId,
+    'category_id': categoryRemoteId,
     'title': title,
     'description': null,
     'tracker_type': TrackerType.boolean.value,

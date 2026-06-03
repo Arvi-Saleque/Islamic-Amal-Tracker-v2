@@ -84,7 +84,7 @@ void main() {
     );
 
     test(
-      'same user with cursor but no full restore needs normal pull',
+      'same user with cursor but no full restore allows fresh bootstrap',
       () async {
         await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
         await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
@@ -93,9 +93,9 @@ void main() {
 
         expect(
           decision.state,
-          BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
+          BootstrapRestoreEligibilityState.freshLocalDatabase,
         );
-        expect(decision.shouldRunBootstrapRestore, isFalse);
+        expect(decision.shouldRunBootstrapRestore, isTrue);
       },
     );
 
@@ -136,7 +136,7 @@ void main() {
           SyncMetadataKeys.currentUserId,
           _otherUserId,
         );
-        await _insertSetting(database, userId: _otherUserId);
+        await _insertTrackerCategory(database, userId: _otherUserId);
 
         final decision = await gate.evaluate(signedInUserId: _userId);
 
@@ -152,7 +152,7 @@ void main() {
     test(
       'anonymous offline data returns localUnsyncedAnonymousDataExists',
       () async {
-        await _insertSetting(database, userId: null, sourceDeviceId: _deviceId);
+        await _insertTrackerCategory(database, userId: null, sourceDeviceId: _deviceId);
 
         final decision = await gate.evaluate(signedInUserId: _userId);
 
@@ -184,17 +184,21 @@ const _userId = '123e4567-e89b-42d3-a456-426614174099';
 const _otherUserId = '123e4567-e89b-42d3-a456-426614174088';
 const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
 
-Future<void> _insertSetting(
+Future<void> _insertTrackerCategory(
   AppDatabase database, {
   required String? userId,
   String? sourceDeviceId,
 }) {
   return database
-      .into(database.appSettings)
+      .into(database.trackerCategories)
       .insert(
-        AppSettingsCompanion.insert(
-          key: 'app.theme.${userId ?? 'anonymous'}',
-          value: 'iamLight',
+        TrackerCategoriesCompanion.insert(
+          id: 'test-category-${userId ?? 'anonymous'}',
+          section: TrackerSection.dailyAmal.value,
+          name: 'Test Category',
+          iconKey: 'star',
+          colorToken: 'amal',
+          sortOrder: 1,
           userId: Value(userId),
           sourceDeviceId: Value(sourceDeviceId),
         ),

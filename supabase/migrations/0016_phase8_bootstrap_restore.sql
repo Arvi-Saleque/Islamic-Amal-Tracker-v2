@@ -7,17 +7,15 @@
 -- app_settings, tracker_categories, and tracker_items. The Flutter app must
 -- apply these rows into local Drift first; screens continue reading from Drift.
 
-create or replace function public.sync_bootstrap_restore_v1(jsonb)
+create or replace function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer)
 returns jsonb
 language plpgsql
 security invoker
 set search_path = public, auth
 as $$
 declare
-  request alias for $1;
   owner_user_id uuid;
   device_id uuid;
-  schema_version numeric;
   supported_schema_version constant integer := 1;
   server_cursor bigint;
   app_settings_rows jsonb;
@@ -30,42 +28,29 @@ begin
       using errcode = '28000';
   end if;
 
-  if request is null or jsonb_typeof(request) <> 'object' then
-    raise exception 'sync_bootstrap_restore_v1 request must be a JSON object'
-      using errcode = '22023';
-  end if;
-
-  if nullif(request->>'deviceId', '') is null then
+  if nullif("deviceId", '') is null then
     raise exception 'sync_bootstrap_restore_v1 requires deviceId'
       using errcode = '22023';
   end if;
 
-  device_id := public.sync_phase6_try_uuid(request->>'deviceId');
+  device_id := public.sync_phase6_try_uuid("deviceId");
   if device_id is null then
     raise exception 'sync_bootstrap_restore_v1 requires a valid deviceId UUID'
       using errcode = '22023';
   end if;
 
-  if not request ? 'schemaVersion'
-    or request->'schemaVersion' is null
-    or jsonb_typeof(request->'schemaVersion') <> 'number' then
+  if "schemaVersion" is null then
     raise exception 'sync_bootstrap_restore_v1 requires numeric schemaVersion'
       using errcode = '22023';
   end if;
 
-  schema_version := (request->>'schemaVersion')::numeric;
-  if schema_version <> trunc(schema_version) then
-    raise exception 'sync_bootstrap_restore_v1 requires integer schemaVersion'
-      using errcode = '22023';
-  end if;
-
-  if schema_version::integer <> supported_schema_version then
+  if "schemaVersion" <> supported_schema_version then
     raise exception 'unsupported_bootstrap_schema_version'
       using
         errcode = '22023',
         detail = jsonb_build_object(
           'reason', 'unsupported_schema_version',
-          'schemaVersion', schema_version::integer,
+          'schemaVersion', "schemaVersion",
           'supportedSchemaVersion', supported_schema_version
         )::text;
   end if;
@@ -233,8 +218,8 @@ begin
 end;
 $$;
 
-comment on function public.sync_bootstrap_restore_v1(jsonb) is
+comment on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) is
   'Backend Phase 8 full bootstrap restore RPC. Authenticated full restore only for app_settings, tracker_categories, and tracker_items; not incremental pull sync.';
 
-revoke all on function public.sync_bootstrap_restore_v1(jsonb) from public;
-grant execute on function public.sync_bootstrap_restore_v1(jsonb) to authenticated;
+revoke all on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) from public;
+grant execute on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) to authenticated;

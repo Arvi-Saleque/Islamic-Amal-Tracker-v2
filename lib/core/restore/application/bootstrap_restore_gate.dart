@@ -174,7 +174,7 @@ final class BootstrapRestoreGate {
     }
 
     if (currentUserId == signedInUserId &&
-        lastPullCursor == null &&
+        lastFullRestoreAt == null &&
         !hasSignedInUserRows &&
         !hasOtherUserRows &&
         anonymousUserDataRowCount == 0 &&
@@ -234,16 +234,22 @@ final class BootstrapRestoreGate {
   }
 
   Future<int> _countRowsForUser(String userId) {
-    return _sumSyncableRows('user_id = ?', [userId]);
+    return _sumSyncableRows(
+      "user_id = ? AND sync_status != 'local_only'",
+      [userId],
+    );
   }
 
   Future<int> _countRowsForOtherUsers(String userId) {
-    return _sumSyncableRows('user_id IS NOT NULL AND user_id <> ?', [userId]);
+    return _sumSyncableRows(
+      "user_id IS NOT NULL AND user_id <> ? AND sync_status != 'local_only'",
+      [userId],
+    );
   }
 
   Future<int> _countAnonymousUserDataRows() {
     return _sumSyncableRows(
-      "user_id IS NULL AND source_device_id IS NOT NULL AND TRIM(source_device_id) <> ''",
+      "user_id IS NULL AND source_device_id IS NOT NULL AND TRIM(source_device_id) <> '' AND sync_status != 'local_only'",
       const [],
     );
   }
@@ -300,6 +306,7 @@ final class BootstrapRestoreGate {
 }
 
 const _localSyncableTableNames = [
+  'app_settings',
   'prayer_logs',
   'tracker_categories',
   'tracker_items',
@@ -312,7 +319,6 @@ const _localSyncableTableNames = [
   'reminder_categories',
   'reminder_rules',
   'dua_user_states',
-  'app_settings',
   'tracker_action_events',
   'home_recommendation_events',
   'habit_insight_cache',

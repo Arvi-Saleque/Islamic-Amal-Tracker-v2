@@ -1,0 +1,281 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/bootstrap_restore_table_mapper.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
+
+void main() {
+  group('BootstrapRestoreTableMapper', () {
+    const mapper = BootstrapRestoreTableMapper();
+
+    test('app_settings payload maps correctly', () {
+      final change = mapper.appSettingChange(
+        _settingRow(userId: _userId, lastSyncedAt: _lastSyncedAt),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.appSettings);
+      expect(change.remoteId, _settingRemoteId);
+      expect(change.version, 3);
+      expect(change.serverVersion, 10);
+      expect(change.payload['remote_id'], _settingRemoteId);
+      expect(change.payload['user_id'], _userId);
+      expect(change.payload['key'], 'app.theme');
+      expect(change.payload['value'], 'iamLight');
+      expect(change.payload['created_at'], _createdAt.toIso8601String());
+      expect(change.payload['updated_at'], _updatedAt.toIso8601String());
+      expect(change.payload['source_device_id'], _deviceId);
+      expect(change.payload['last_synced_at'], _lastSyncedAt.toIso8601String());
+    });
+
+    test('tracker_categories payload maps correctly', () {
+      final change = mapper.trackerCategoryChange(
+        _categoryRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.trackerCategories);
+      expect(change.remoteId, _categoryRemoteId);
+      expect(change.version, 4);
+      expect(change.payload['remote_id'], _categoryRemoteId);
+      expect(change.payload['user_id'], _userId);
+      expect(change.payload['section'], TrackerSection.dailyAmal.value);
+      expect(change.payload['name'], 'Remote category');
+      expect(change.payload['icon_key'], 'school');
+      expect(change.payload['color_token'], 'amal');
+      expect(change.payload['is_archived'], isFalse);
+    });
+
+    test('tracker_items payload maps correctly with category relationship', () {
+      final change = mapper.trackerItemChange(
+        _itemRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.trackerItems);
+      expect(change.remoteId, _itemRemoteId);
+      expect(change.version, 5);
+      expect(change.payload['remote_id'], _itemRemoteId);
+      expect(change.payload['category_id'], _categoryRemoteId);
+      expect(change.payload['category_remote_id'], _categoryRemoteId);
+      expect(change.payload['title'], 'Remote item');
+      expect(change.payload['tracker_type'], TrackerType.boolean.value);
+    });
+
+    test('deletedAt and version are preserved', () {
+      final deletedAt = DateTime.utc(2026, 6, 1, 6);
+
+      final change = mapper.trackerCategoryChange(
+        _categoryRow(deletedAt: deletedAt, version: 17),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.deletedAt, deletedAt);
+      expect(change.version, 17);
+      expect(change.payload['deleted_at'], deletedAt.toIso8601String());
+      expect(change.payload['version'], 17);
+      expect(change.payload['is_archived'], isTrue);
+    });
+
+    test('injects authenticated userId when server row omits user_id', () {
+      final change = mapper.appSettingChange(
+        _settingRow(),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.payload['user_id'], _userId);
+    });
+
+    test('rejects mismatched server user_id', () {
+      expect(
+        () => mapper.appSettingChange(
+          _settingRow(userId: _otherUserId),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('malformed remoteId is rejected', () {
+      expect(
+        () => mapper.appSettingChange(
+          _settingRow(remoteId: 'local-auto-id-1'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('missing required fields are rejected', () {
+      expect(
+        () => mapper.appSettingChange(
+          _settingRow()..remove('key'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => mapper.trackerCategoryChange(
+          _categoryRow()..remove('name'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => mapper.trackerItemChange(
+          _itemRow()..remove('title'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
+    test('mapper output applies without creating outbox operations', () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final applier = Phase7SyncRemoteApplier(database);
+
+      await applier.applyChanges([
+        mapper.trackerCategoryChange(
+          _categoryRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        mapper.trackerItemChange(
+          _itemRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+      ], lastSyncedAt: _lastSyncedAt);
+
+      final categories = await database
+          .select(database.trackerCategories)
+          .get();
+      final items = await database.select(database.trackerItems).get();
+      final outbox = await database.select(database.syncOutbox).get();
+
+      expect(categories.single.syncStatus, SyncRecordStatuses.synced);
+      expect(categories.single.version, 4);
+      expect(categories.single.lastSyncedAt?.toUtc(), _lastSyncedAt);
+      expect(items.single.categoryId, _categoryRemoteId);
+      expect(items.single.syncStatus, SyncRecordStatuses.synced);
+      expect(items.single.version, 5);
+      expect(outbox, isEmpty);
+    });
+  });
+}
+
+const _userId = '123e4567-e89b-42d3-a456-426614174099';
+const _otherUserId = '123e4567-e89b-42d3-a456-426614174098';
+const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
+const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
+const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
+const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
+final _createdAt = DateTime.utc(2026, 5, 30, 8);
+final _updatedAt = DateTime.utc(2026, 6, 1, 9);
+final _lastSyncedAt = DateTime.utc(2026, 6, 2, 10);
+
+Map<String, dynamic> _settingRow({
+  String remoteId = _settingRemoteId,
+  String? userId,
+  String key = 'app.theme',
+  String value = 'iamLight',
+  int version = 3,
+  DateTime? deletedAt,
+  DateTime? lastSyncedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 10,
+    'key': key,
+    'value': value,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _categoryRow({
+  String remoteId = _categoryRemoteId,
+  String? userId,
+  String name = 'Remote category',
+  int version = 4,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 11,
+    'section': TrackerSection.dailyAmal.value,
+    'name': name,
+    'description': null,
+    'icon_key': 'school',
+    'color_token': 'amal',
+    'sort_order': 1,
+    'is_default': false,
+    'is_archived': deletedAt != null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _itemRow({
+  String remoteId = _itemRemoteId,
+  String? userId,
+  String title = 'Remote item',
+  int version = 5,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 12,
+    'section': TrackerSection.dailyAmal.value,
+    'category_remote_id': _categoryRemoteId,
+    'category_id': _categoryRemoteId,
+    'title': title,
+    'description': null,
+    'tracker_type': TrackerType.boolean.value,
+    'target_value': null,
+    'unit': null,
+    'icon_key': 'checklist',
+    'color_token': 'amal',
+    'sort_order': 1,
+    'is_default': false,
+    'is_favorite': false,
+    'is_archived': deletedAt != null,
+    'reminder_enabled': false,
+    'routine_slot': null,
+    'metadata_json': null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}

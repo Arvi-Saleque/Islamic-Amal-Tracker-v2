@@ -69,56 +69,121 @@ class LocalDataAdoptionService {
       // First login! Adopt rows where userId is null inside a transaction
       await _database.transaction(() async {
         // Adopt all 13 physical required Drift SQLite tables
-        await (_database.update(_database.prayerLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.prayerLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(PrayerLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.trackerCategories)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.trackerCategories)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(TrackerCategoriesCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.trackerItems)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.trackerItems)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(TrackerItemsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.dailyAmalLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.dailyAmalLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(DailyAmalLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.dhikrLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.dhikrLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(DhikrLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.readingLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.readingLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(ReadingLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.gunahLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.gunahLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(GunahLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.kazaTrackers)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.kazaTrackers)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(KazaTrackersCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.kazaLogs)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.kazaLogs)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(KazaLogsCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.reminderCategories)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.reminderCategories)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(ReminderCategoriesCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.reminderRules)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.reminderRules)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(ReminderRulesCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.duaUserStates)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.duaUserStates)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(DuaUserStatesCompanion(userId: Value(currentUserId)));
 
-        await (_database.update(_database.appSettings)
-              ..where((tbl) => tbl.userId.isNull()))
+        await (_database.update(_database.appSettings)..where(
+              (tbl) => _adoptableUserRow(
+                tbl.userId,
+                tbl.syncStatus,
+                tbl.sourceDeviceId,
+              ),
+            ))
             .write(AppSettingsCompanion(userId: Value(currentUserId)));
 
         // Refresh all pending outbox payloads
@@ -453,4 +518,14 @@ class LocalDataAdoptionService {
       }
     }
   }
+}
+
+Expression<bool> _adoptableUserRow(
+  Expression<String> userId,
+  Expression<String> syncStatus,
+  Expression<String> sourceDeviceId,
+) {
+  return userId.isNull() &
+      (syncStatus.equals(SyncRecordStatuses.localOnly).not() |
+          sourceDeviceId.isNotNull());
 }
