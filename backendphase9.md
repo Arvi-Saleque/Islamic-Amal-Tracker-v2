@@ -6,18 +6,15 @@ Scope: audit the current repository before implementing Backend Phase 9, "Sync a
 
 ## Executive Summary
 
-Backend Phase 9 is not ready to ship yet.
+Backend Phase 9 is partially complete and the currently enabled Phase 9 table set passes automated verification.
 
-Local Drift and repository write paths are mostly Phase 9-ready: the important user-owned tables have sync columns, local writes usually update the local row and enqueue `sync_outbox` in the same transaction, and feature mappers already exist for most Phase 9 tables.
+The live push/pull/bootstrap set now covers settings through `app_settings`, tracker definitions, prayer logs, daily amal logs, dhikr items/logs, reading items/logs, kaza trackers/logs, reminder categories/rules, and dua user states. Screens remain local-first: presentation code does not read Supabase directly, and feature writes stay behind repositories or approved sync/restore infrastructure.
 
-The blocking gaps are in the sync engine and Supabase RPC layer:
+Phase 9 is not fully complete for the original "every important data item" goal because:
 
-- Push batching only selects `app_settings`, `tracker_categories`, and `tracker_items`.
-- Push local apply only marks those three tables as synced/conflict.
-- Pull parsing/apply only accepts those three tables.
-- Bootstrap restore only returns and applies those three tables.
-- Supabase `server_version` exists only on those three tables.
-- `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` intentionally reject or omit the remaining Phase 9 tables.
+- `reflection_logs` are security-audited but still intentionally excluded from live push/pull/bootstrap allowlists.
+- Cloud `prayer_time_settings` and `notification_settings` tables exist, but the local app currently stores these preferences through generic `app_settings` keys rather than standalone sync tables.
+- Supabase CLI is not installed locally, so migration execution has not been verified against a live local Supabase instance from this machine.
 
 ## Implementation Update: Backend Phase 9D Daily Amal Logs
 
@@ -363,6 +360,129 @@ Remaining gaps after Phase 9H:
 - `reflection_logs` still need full push/pull/bootstrap/local-applier coverage.
 - `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
 - Supabase CLI is still not installed locally, so migration changes are verified through repository SQL contract tests rather than Supabase CLI migration tooling.
+
+## Final Backend Phase 9 Verification
+
+Status: completed on 2026-06-03.
+
+Final verdict: the enabled Phase 9 sync set is verified, but Phase 9 is not fully complete for the broad "all important user-owned data" goal. It is not safe to mark Phase 9 done until reflection sync is either implemented or formally deferred, and until prayer/notification settings are documented as `app_settings`-backed or implemented as standalone sync tables.
+
+### Files Changed During Final Verification
+
+- Added `docs/backend/phase9_manual_smoke_checklist.md`.
+- Updated `backendphase9.md` with this final verification report.
+
+No production Dart code or SQL migrations were changed during final verification.
+
+### Migrations Present
+
+- `0001_core_helpers.sql`
+- `0002_user_profiles.sql`
+- `0003_user_devices.sql`
+- `0004_phase4_01_sync_helpers.sql`
+- `0005_phase4_02_settings_tables.sql`
+- `0006_phase4_03_tracker_core_tables.sql`
+- `0007_phase4_05_sync_operation_log.sql`
+- `0008_phase4_06_rls_normalization.sql`
+- `0009_phase4_07_log_tables_part1.sql`
+- `0010_phase4_08_log_tables_part2.sql`
+- `0011_phase4_09_kaza_and_dua_tables.sql`
+- `0012_phase4_10_mapper_alignment.sql`
+- `0013_phase4_11_relationship_id_alignment.sql`
+- `0014_phase6_push_rpc.sql`
+- `0015_phase7_pull_sync.sql`
+- `0016_phase8_bootstrap_restore.sql`
+- `0017_phase9_settings_definitions.sql`
+- `0018_phase9_prayer_kaza.sql`
+- `0019_phase9f_reading_logs.sql`
+- `0020_phase9g_dua_user_states.sql`
+- `0021_phase9h_reminders.sql`
+- `0022_phase9h_reminder_rpc_coverage.sql`
+
+### Code Audit Result
+
+- UI/presentation Supabase access: passed by architecture tests. Direct Supabase clients/RPC/table reads are confined to auth, sync, restore, device registration, and backend infrastructure.
+- Controller/application write bypass: passed by architecture tests for the covered syncable tables. Approved sync/restore infrastructure can write Drift during pull/bootstrap.
+- Atomic local writes: covered by repository atomicity tests for critical paths including settings, daily amal, reminder rule/category, and kaza multi-row writes. Feature repository tests also cover tracker, dhikr, reading, prayer, reminder, dua, and reflection outbox writes.
+- Stable remote ids: local syncable rows have `remoteId` and repositories generate/use it before enqueue.
+- Stable relationships: enabled cloud payloads use stable remote UUID relationships for tracker item logs and reminder categories. Local integer ids are retained only as local/diagnostic fields.
+- Bootstrap restore order: verified for categories before items/logs, dhikr items before dhikr logs, reading items before reading logs, reminder categories before reminder rules, and parent tables before dependent rows.
+- Post-restore rebuild: full bootstrap restore invalidates broad providers/caches, refreshes Android widgets where available, reschedules fixed-time reminders, and reconciles prayer-relative reminder alarms. Post-pull reminder changes call the same reminder/prayer-relative reconciliation path.
+
+### Cloud / Schema Audit Result
+
+- RLS exists on the user-owned Phase 9 cloud tables from migrations, with ownership policies scoped to `auth.uid()` or normalized `(select auth.uid()) = user_id` policies.
+- Insert/update policies include `with check` ownership guards, preventing clients from spoofing another `user_id` on direct table access.
+- `sync_operation_log.operation_id` and RPC duplicate-operation checks protect push retries/idempotency.
+- Required uniqueness:
+  - `prayer_logs`: `unique(user_id, local_date, prayer_key)` exists.
+  - `daily_amal_logs`: `unique(user_id, tracker_item_remote_id, local_date)` exists after Phase 9D.
+  - `dhikr_logs`: `unique(user_id, dhikr_item_remote_id, local_date)` exists after Phase 9E.
+  - `reading_logs`: `unique(user_id, tracker_item_remote_id, log_date)` exists after Phase 9F; this is equivalent to one reading log per item/day.
+  - `dua_user_states`: `unique(user_id, dua_id)` exists; `dua_id` is the stable local dua content key.
+- Required indexes: user ownership, server-version cursor, date, and relationship indexes exist for enabled sync tables based on migrations and SQL contract tests.
+
+### Table-By-Table Sync Coverage Matrix
+
+| Area | Local write/outbox | Push allowlist/local apply | Pull apply | Bootstrap restore | Cloud schema/RPC | Final status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `app_settings` | Yes | Yes | Yes | Yes | Yes | Verified. Prayer/notification preferences currently flow through this table as keys. |
+| `prayer_time_settings` | No standalone Drift table | No standalone sync | No standalone sync | No standalone sync | Cloud table exists | Not complete as standalone; current app stores prayer time settings in `app_settings`. |
+| `notification_settings` | No standalone Drift table | No standalone sync | No standalone sync | No standalone sync | Cloud table exists | Not complete as standalone; current app stores notification-related preferences in `app_settings`/reminders. |
+| `tracker_categories` | Yes | Yes | Yes | Yes | Yes | Verified. |
+| `tracker_items` | Yes | Yes | Yes | Yes | Yes | Verified. Includes logical `dhikr_items` and `reading_items` definitions via sectioned tracker items locally. |
+| `prayer_logs` | Yes for user edits | Yes | Yes | Yes | Yes | Verified. Some system-generated maintenance remains intentionally local unless user-edited/pending. |
+| `daily_amal_logs` | Yes | Yes | Yes | Yes | Yes | Verified with stable `tracker_item_remote_id`. |
+| `dhikr_items` | Yes through `tracker_items` | Yes | Yes | Yes | Cloud table plus local sectioned tracker strategy | Verified for current strategy, but cloud/local definition-table mismatch remains a design risk. |
+| `dhikr_logs` | Yes | Yes | Yes | Yes | Yes | Verified as final-state upsert, not additive events. |
+| `reading_items` | Yes through `tracker_items` | Yes | Yes | Yes | Cloud table plus local sectioned tracker strategy | Verified for current strategy, but cloud/local definition-table mismatch remains a design risk. |
+| `reading_logs` | Yes | Yes | Yes | Yes | Yes | Verified with stable `tracker_item_remote_id`. |
+| `kaza_trackers` | Yes | Yes | Yes | Yes | Yes | Verified. |
+| `kaza_logs` | Yes | Yes | Yes | Yes | Yes | Verified with `unique(user_id, prayer_name, log_date)`. |
+| `reminder_categories` | Yes | Yes | Yes | Yes | Yes | Verified. |
+| `reminder_rules` | Yes | Yes | Yes | Yes | Yes | Verified with stable `category_remote_id` and post-restore rescheduling. |
+| `dua_user_states` | Yes | Yes | Yes | Yes | Yes | Verified. Global dua content is not uploaded per user. |
+| `reflection_logs` | Yes locally and mapper privacy tests pass | No live push allowlist | No live pull allowlist | Not in restore model | Cloud table exists | Not complete. Security audit says safe to proceed, but live sync remains deferred. |
+
+### Automated Verification Commands
+
+- `supabase --version` - failed; Supabase CLI is not installed locally.
+- `flutter analyze` - passed; no issues found.
+- `flutter test test/features/sync/sync_mappers_test.dart test/core/sync/syncable_repository_atomicity_test.dart test/core/sync/sync_batcher_test.dart test/core/sync/sync_push_models_test.dart test/core/sync/phase6_manual_push_controller_test.dart test/core/sync/phase7_pull_sync_test.dart test/core/restore/bootstrap_restore_models_test.dart test/core/restore/bootstrap_restore_table_mapper_test.dart test/core/restore/bootstrap_restore_applicator_test.dart test/core/restore/infrastructure/supabase_bootstrap_restore_client_test.dart test/core/restore/post_restore_rebuilder_test.dart test/core/sync/backend_phase6_sql_contract_test.dart test/core/sync/backend_phase7_sql_contract_test.dart test/core/sync/backend_phase8_sql_contract_test.dart test/core/sync/backend_phase9d_sql_contract_test.dart test/core/sync/backend_phase9e_sql_contract_test.dart test/core/sync/backend_phase9h_sql_contract_test.dart -r compact` - passed, 152 tests.
+- `flutter test test/architecture test/core/sync/sync_architecture_test.dart -r compact` - passed, 25 tests.
+- `flutter test -r compact` - passed, 657 tests.
+
+Security/RLS verification is currently by architecture tests, SQL contract tests, and migration audit. There is no live Supabase RLS integration test in this repository because the Supabase CLI/local stack is unavailable.
+
+### Manual Tests Still Needed
+
+Use `docs/backend/phase9_manual_smoke_checklist.md`.
+
+- Settings restore on device/emulator.
+- Tracker/category/item/daily completion restore.
+- Prayer history restore and duplicate check.
+- Dhikr final-state retry/idempotency check against Supabase.
+- Reading progress restore.
+- Kaza totals/history restore.
+- Reminder restore plus actual Android alarm reschedule/trigger.
+- Dua state restore with no per-user upload of global dua content.
+- Reflection restore only after live reflection sync is implemented.
+
+### Unresolved Risks
+
+- `reflection_logs` contain sensitive private text and remain outside live Phase 9 sync despite passing mapper/logging privacy tests.
+- `prayer_time_settings` and `notification_settings` exist in Supabase but not as standalone local sync tables; this should be documented as intentional `app_settings` key/value sync or implemented separately.
+- `dhikr_items` and `reading_items` cloud tables coexist with local sectioned `tracker_items`; current tests verify the chosen compatibility path, but the product should eventually settle on one canonical definition model.
+- SQL migrations are verified by static/contract tests only; no local Supabase migration apply or RLS runtime test was possible without the CLI.
+
+### Phase 10 Readiness
+
+Do not mark Phase 9 fully complete yet.
+
+It is safe to start Phase 10 conflict handling for the currently enabled table set, but not safe to declare Phase 9 complete or freeze the sync surface until one of these is done:
+
+1. Implement Phase 9I for `reflection_logs`, or formally defer reflection sync from Phase 9.
+2. Decide and document whether prayer time and notification settings are intentionally `app_settings`-backed, or add standalone local sync tables for the existing cloud tables.
 
 ## Recommended Implementation Order
 
