@@ -110,6 +110,37 @@ void main() {
       expect(dailyLog.isCompleted, isTrue);
     });
 
+    test('restores dhikr item before dependent dhikr log', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: const [],
+          trackerCategories: [
+            _categoryRow(section: TrackerSection.dhikr.value),
+          ],
+          trackerItems: const [],
+          dailyAmalLogs: const [],
+          dhikrItems: [
+            _itemRow(
+              remoteId: _dhikrItemRemoteId,
+              section: TrackerSection.dhikr.value,
+              title: 'Restored dhikr',
+              trackerType: TrackerType.counter.value,
+            ),
+          ],
+          dhikrLogs: [_dhikrLogRow()],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final item = await _itemByRemoteId(database, _dhikrItemRemoteId);
+      final log = await database.select(database.dhikrLogs).getSingle();
+      expect(item.section, TrackerSection.dhikr.value);
+      expect(log.trackerItemId, item.id);
+      expect(log.completedCount, 33);
+    });
+
     test(
       'item links to existing local category resolved by remoteId',
       () async {
@@ -132,11 +163,11 @@ void main() {
         final dailyLog = await database
             .select(database.dailyAmalLogs)
             .getSingle();
-      expect(category.id, 'local-category-id');
-      expect(category.name, 'Updated category');
-      expect(item.categoryId, 'local-category-id');
-      expect(dailyLog.trackerItemId, item.id);
-    },
+        expect(category.id, 'local-category-id');
+        expect(category.name, 'Updated category');
+        expect(item.categoryId, 'local-category-id');
+        expect(dailyLog.trackerItemId, item.id);
+      },
     );
 
     test('does not duplicate rows when applied repeatedly', () async {
@@ -386,6 +417,8 @@ const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
 const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
 const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
+const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000014';
+const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000015';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _restoredAt = DateTime.utc(2026, 6, 2, 10);
@@ -396,6 +429,8 @@ BootstrapRestoreResponse _response({
   List<Map<String, dynamic>>? trackerCategories,
   List<Map<String, dynamic>>? trackerItems,
   List<Map<String, dynamic>>? dailyAmalLogs,
+  List<Map<String, dynamic>>? dhikrItems,
+  List<Map<String, dynamic>>? dhikrLogs,
 }) {
   return BootstrapRestoreResponse(
     serverCursor: serverCursor,
@@ -404,7 +439,8 @@ BootstrapRestoreResponse _response({
       trackerCategories: trackerCategories ?? [_categoryRow()],
       trackerItems: trackerItems ?? [_itemRow()],
       dailyAmalLogs: dailyAmalLogs ?? [_dailyAmalLogRow()],
-      dhikrItems: const [],
+      dhikrItems: dhikrItems ?? const [],
+      dhikrLogs: dhikrLogs ?? const [],
       readingItems: const [],
       prayerLogs: const [],
       kazaTrackers: const [],
@@ -437,6 +473,7 @@ Map<String, dynamic> _settingRow({
 Map<String, dynamic> _categoryRow({
   String remoteId = _categoryRemoteId,
   String name = 'Remote category',
+  String section = 'daily_amal',
   int version = 4,
   DateTime? deletedAt,
 }) {
@@ -444,7 +481,7 @@ Map<String, dynamic> _categoryRow({
     'id': remoteId,
     'remote_id': remoteId,
     'server_version': 11,
-    'section': TrackerSection.dailyAmal.value,
+    'section': section,
     'name': name,
     'description': null,
     'icon_key': 'school',
@@ -464,6 +501,8 @@ Map<String, dynamic> _itemRow({
   String remoteId = _itemRemoteId,
   String categoryRemoteId = _categoryRemoteId,
   String title = 'Remote item',
+  String section = 'daily_amal',
+  String trackerType = 'boolean',
   int version = 5,
   DateTime? deletedAt,
 }) {
@@ -471,12 +510,12 @@ Map<String, dynamic> _itemRow({
     'id': remoteId,
     'remote_id': remoteId,
     'server_version': 12,
-    'section': TrackerSection.dailyAmal.value,
+    'section': section,
     'category_remote_id': categoryRemoteId,
     'category_id': categoryRemoteId,
     'title': title,
     'description': null,
-    'tracker_type': TrackerType.boolean.value,
+    'tracker_type': trackerType,
     'target_value': null,
     'unit': null,
     'icon_key': 'checklist',
@@ -492,6 +531,37 @@ Map<String, dynamic> _itemRow({
     'updated_at': _updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),
     'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Map<String, dynamic> _dhikrLogRow({
+  String remoteId = _dhikrLogRemoteId,
+  String dhikrItemRemoteId = _dhikrItemRemoteId,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 14,
+    'dhikr_item_id': dhikrItemRemoteId,
+    'dhikr_item_remote_id': dhikrItemRemoteId,
+    'tracker_item_id': dhikrItemRemoteId,
+    'tracker_item_remote_id': dhikrItemRemoteId,
+    'local_date': DateTime.utc(2026, 6, 3).toIso8601String(),
+    'log_date': DateTime.utc(2026, 6, 3).toIso8601String(),
+    'target_count': 99,
+    'completed_count': 33,
+    'current_count': 33,
+    'session_count': 4,
+    'is_completed': false,
+    'logged_at': _updatedAt.toIso8601String(),
+    'completed_at': null,
+    'note': 'restored dhikr count',
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': 2,
     'source_device_id': _deviceId,
   };
 }

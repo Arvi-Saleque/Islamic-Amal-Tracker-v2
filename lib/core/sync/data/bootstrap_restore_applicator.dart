@@ -98,6 +98,14 @@ final class BootstrapRestoreApplicator {
           lastSyncedAt: appliedAt,
         );
         await _remoteApplier.applyChanges(
+          _tableMapper.dhikrLogChanges(
+            response.tables.dhikrLogs,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
           _tableMapper.readingItemChanges(
             response.tables.readingItems,
             authenticatedUserId: userId,
@@ -140,6 +148,7 @@ final class BootstrapRestoreApplicator {
           trackerItemsCount: response.tables.trackerItems.length,
           dailyAmalLogsCount: response.tables.dailyAmalLogs.length,
           dhikrItemsCount: response.tables.dhikrItems.length,
+          dhikrLogsCount: response.tables.dhikrLogs.length,
           readingItemsCount: response.tables.readingItems.length,
           prayerLogsCount: response.tables.prayerLogs.length,
           kazaTrackersCount: response.tables.kazaTrackers.length,
@@ -160,6 +169,7 @@ final class BootstrapRestoreApplicator {
 
   Future<void> _clearSupportedTables() async {
     await _database.delete(_database.dailyAmalLogs).go();
+    await _database.delete(_database.dhikrLogs).go();
     await _database.delete(_database.trackerItems).go();
     await _database.delete(_database.trackerCategories).go();
     await _database.delete(_database.prayerLogs).go();
@@ -176,6 +186,7 @@ final class BootstrapRestoreApplicator {
     required int trackerItemsCount,
     required int dailyAmalLogsCount,
     required int dhikrItemsCount,
+    required int dhikrLogsCount,
     required int readingItemsCount,
     required int prayerLogsCount,
     required int kazaTrackersCount,
@@ -224,6 +235,11 @@ final class BootstrapRestoreApplicator {
     await _setMetadata(
       'last_bootstrap_dhikr_items_count',
       '$dhikrItemsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_dhikr_logs_count',
+      '$dhikrLogsCount',
       restoredAt,
     );
     await _setMetadata(

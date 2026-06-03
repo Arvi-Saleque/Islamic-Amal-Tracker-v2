@@ -87,7 +87,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 2,
-        tableName: SyncTableNames.dhikrLogs,
+        tableName: SyncTableNames.readingLogs,
         createdAt: DateTime.utc(2026, 6, 1, 10),
       );
       await _insertOutboxOperation(

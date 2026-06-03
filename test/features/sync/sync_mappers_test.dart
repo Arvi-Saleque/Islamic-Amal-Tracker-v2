@@ -177,19 +177,63 @@ void main() {
       );
 
       const mapper = DhikrSyncMapper();
-      final payload = mapper.toPayload(log);
+      final payload = mapper.toPayload(
+        log,
+        trackerItemRemoteId: _otherRemoteId,
+      );
 
       _expectCommonPayload(payload, version: 3);
-      _expectStableRemoteId(mapper.toPayload(log), payload);
-      expect(payload, containsPair('tracker_item_id', 'local_dhikr_item_1'));
+      _expectStableRemoteId(
+        mapper.toPayload(log, trackerItemRemoteId: _otherRemoteId),
+        payload,
+      );
+      expect(payload, containsPair('tracker_item_id', _otherRemoteId));
+      expect(
+        payload,
+        containsPair('tracker_item_local_id', 'local_dhikr_item_1'),
+      );
+      expect(payload, containsPair('tracker_item_remote_id', _otherRemoteId));
+      expect(payload, containsPair('dhikr_item_id', _otherRemoteId));
+      expect(
+        payload,
+        containsPair('dhikr_item_local_id', 'local_dhikr_item_1'),
+      );
+      expect(payload, containsPair('dhikr_item_remote_id', _otherRemoteId));
+      expect(payload['tracker_item_id'], isNot('local_dhikr_item_1'));
+      expect(payload['dhikr_item_id'], isNot('local_dhikr_item_1'));
+      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
       expect(payload, containsPair('log_date', _logDate.toIso8601String()));
       expect(payload, containsPair('target_count', 33));
       expect(payload, containsPair('completed_count', 33));
+      expect(payload, containsPair('current_count', 33));
       expect(payload, containsPair('session_count', 3));
+      expect(payload, containsPair('is_completed', true));
       _expectNoLocalOnlyFields(payload);
       _expectNoCacheSnapshotFields(payload);
       _expectNoLocalizedUiLeak(payload);
       _expectNoValues(payload, const ['Counter', 'Completed']);
+    });
+
+    test('DhikrSyncMapper rejects log payload without parent remote ID', () {
+      final log = DhikrLog(
+        id: 'local_dhikr_log_1',
+        remoteId: _remoteId,
+        userId: _userId,
+        trackerItemId: 'local_dhikr_item_1',
+        logDate: _logDate,
+        targetCount: 33,
+        completedCount: 33,
+        sessionCount: 3,
+        syncStatus: SyncRecordStatuses.pending,
+        createdAt: _createdAt,
+        updatedAt: _updatedAt,
+        version: 3,
+        sourceDeviceId: _deviceId,
+      );
+
+      const mapper = DhikrSyncMapper();
+
+      expect(() => mapper.toPayload(log), throwsArgumentError);
     });
 
     test('DhikrSyncMapper maps dhikr item payload without display labels', () {

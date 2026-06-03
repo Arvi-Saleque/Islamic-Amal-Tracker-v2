@@ -36,6 +36,7 @@ void main() {
       expect(response.tables.trackerItems, hasLength(1));
       expect(response.tables.dailyAmalLogs, isEmpty);
       expect(response.tables.dhikrItems, hasLength(1));
+      expect(response.tables.dhikrLogs, isEmpty);
       expect(response.tables.readingItems, hasLength(1));
       expect(response.tables.prayerLogs, isEmpty);
       expect(response.tables.kazaTrackers, isEmpty);
@@ -133,6 +134,7 @@ void main() {
       expect(log, contains('trackerItems=1'));
       expect(log, contains('dailyAmalLogs=0'));
       expect(log, contains('dhikrItems=1'));
+      expect(log, contains('dhikrLogs=0'));
       expect(log, contains('readingItems=1'));
       expect(log, contains('prayerLogs=0'));
       expect(log, contains('kazaTrackers=0'));
@@ -204,6 +206,7 @@ Map<String, dynamic> _response() {
       'dhikr_items': [
         {'id': 'dhikr-remote-id', 'title': 'Dhikr'},
       ],
+      'dhikr_logs': <Map<String, dynamic>>[],
       'reading_items': [
         {'id': 'reading-remote-id', 'title': 'Reading'},
       ],

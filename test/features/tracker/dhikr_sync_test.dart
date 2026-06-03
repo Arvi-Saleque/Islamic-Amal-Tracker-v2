@@ -235,6 +235,18 @@ void main() {
         expect(op.recordTableName, 'dhikr_logs');
         expect(op.operationType, 'upsert');
         expect(op.baseVersion, 0);
+        final payload = jsonDecode(op.payloadJson);
+        expect(
+          payload['dhikr_item_remote_id'],
+          '123e4567-e89b-42d3-a456-426614174001',
+        );
+        expect(
+          payload['dhikr_item_id'],
+          '123e4567-e89b-42d3-a456-426614174001',
+        );
+        expect(payload['dhikr_item_id'], isNot(itemId));
+        expect(payload['completed_count'], 33);
+        expect(payload['current_count'], 33);
 
         // Decrement (existing != null)
         await trackerRepository.addDhikrCount(

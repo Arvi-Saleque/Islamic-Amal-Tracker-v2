@@ -65,7 +65,7 @@ void main() {
     test('rejects non-Phase-6 operation tables', () {
       for (final tableName in const [
         SyncTableNames.reminderCategories,
-        SyncTableNames.dhikrLogs,
+        SyncTableNames.readingLogs,
         SyncTableNames.reflectionLogs,
         SyncTableNames.reminderRules,
       ]) {
@@ -180,7 +180,7 @@ void main() {
     test('rejects non-Phase-6 conflict tables', () {
       for (final tableName in const [
         SyncTableNames.reminderCategories,
-        SyncTableNames.dhikrLogs,
+        SyncTableNames.readingLogs,
         SyncTableNames.reflectionLogs,
         SyncTableNames.reminderRules,
       ]) {

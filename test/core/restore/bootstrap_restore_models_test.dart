@@ -51,6 +51,13 @@ void main() {
       expect(response.tables.dhikrItems, [
         {'id': 'dhikr-item-remote-id', 'title': 'Astaghfirullah'},
       ]);
+      expect(response.tables.dhikrLogs, [
+        {
+          'id': 'dhikr-log-remote-id',
+          'tracker_item_remote_id': 'dhikr-item-remote-id',
+          'local_date': '2026-06-03',
+        },
+      ]);
       expect(response.tables.readingItems, [
         {'id': 'reading-item-remote-id', 'title': 'Surah Yaseen'},
       ]);
@@ -182,6 +189,13 @@ Map<String, dynamic> _validResponseJson() {
         <String, dynamic>{
           'id': 'dhikr-item-remote-id',
           'title': 'Astaghfirullah',
+        },
+      ],
+      'dhikr_logs': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'dhikr-log-remote-id',
+          'tracker_item_remote_id': 'dhikr-item-remote-id',
+          'local_date': '2026-06-03',
         },
       ],
       'reading_items': <Map<String, dynamic>>[

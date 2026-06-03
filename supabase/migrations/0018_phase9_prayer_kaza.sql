@@ -1,4 +1,4 @@
--- Migration 0018: Phase 9C/9D Prayer, Kaza, and Daily Amal Sync
+-- Migration 0018: Phase 9C/9D/9E Prayer, Kaza, Daily Amal, and Dhikr Log Sync
 
 --------------------------------------------------------------------------------
 -- 1. Add server_version, stable relationships, and unique constraints
@@ -54,6 +54,81 @@ create index if not exists daily_amal_logs_user_id_server_version_idx on public.
 drop trigger if exists set_daily_amal_logs_server_version on public.daily_amal_logs;
 create trigger set_daily_amal_logs_server_version
   before insert or update on public.daily_amal_logs
+  for each row execute function public.sync_set_server_version();
+
+alter table public.dhikr_logs add column if not exists tracker_item_remote_id uuid;
+alter table public.dhikr_logs add column if not exists tracker_item_local_id text;
+alter table public.dhikr_logs add column if not exists dhikr_item_remote_id uuid;
+alter table public.dhikr_logs add column if not exists dhikr_item_local_id text;
+alter table public.dhikr_logs add column if not exists log_date date;
+alter table public.dhikr_logs add column if not exists target_count integer;
+alter table public.dhikr_logs add column if not exists completed_count integer not null default 0;
+alter table public.dhikr_logs add column if not exists session_count integer not null default 0;
+alter table public.dhikr_logs add column if not exists note text;
+alter table public.dhikr_logs add column if not exists completed_at timestamptz;
+
+update public.dhikr_logs
+set dhikr_item_remote_id = coalesce(dhikr_item_remote_id, tracker_item_remote_id, tracker_item_id, dhikr_item_id),
+    tracker_item_remote_id = coalesce(tracker_item_remote_id, dhikr_item_remote_id, tracker_item_id, dhikr_item_id),
+    local_date = coalesce(local_date, log_date),
+    log_date = coalesce(log_date, local_date),
+    completed_count = greatest(coalesce(completed_count, count, 0), 0)
+where dhikr_item_remote_id is null
+   or tracker_item_remote_id is null
+   or local_date is null
+   or log_date is null
+   or completed_count is null;
+
+with duplicates as (
+  select id,
+         row_number() over (
+           partition by user_id, coalesce(dhikr_item_remote_id, tracker_item_remote_id, tracker_item_id, dhikr_item_id), coalesce(local_date, log_date)
+           order by updated_at desc
+         ) as rn
+  from public.dhikr_logs
+)
+delete from public.dhikr_logs
+where id in (select id from duplicates where rn > 1);
+
+delete from public.dhikr_logs row
+where row.dhikr_item_remote_id is null
+   or row.local_date is null
+   or row.log_date is null
+   or not exists (
+     select 1
+     from public.dhikr_items item
+     where item.id = row.dhikr_item_remote_id
+       and item.user_id = row.user_id
+   );
+
+alter table public.dhikr_logs alter column dhikr_item_remote_id set not null;
+alter table public.dhikr_logs alter column tracker_item_remote_id set not null;
+alter table public.dhikr_logs alter column local_date set not null;
+alter table public.dhikr_logs alter column log_date set not null;
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_item_date_key;
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_item_log_date_key;
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_dhikr_item_remote_local_date_key;
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_user_tracker_item_remote_local_date_key;
+drop index if exists public.dhikr_logs_user_item_log_date_key;
+alter table public.dhikr_logs add constraint dhikr_logs_user_dhikr_item_remote_local_date_key
+  unique (user_id, dhikr_item_remote_id, local_date);
+
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_dhikr_item_remote_id_fkey;
+alter table public.dhikr_logs add constraint dhikr_logs_dhikr_item_remote_id_fkey
+  foreign key (dhikr_item_remote_id) references public.dhikr_items(id) on delete cascade;
+
+alter table public.dhikr_logs drop constraint if exists dhikr_logs_tracker_item_remote_id_fkey;
+
+create index if not exists dhikr_logs_user_id_dhikr_item_remote_local_date_idx
+  on public.dhikr_logs(user_id, dhikr_item_remote_id, local_date);
+create index if not exists dhikr_logs_user_id_tracker_item_remote_local_date_idx
+  on public.dhikr_logs(user_id, tracker_item_remote_id, local_date);
+
+alter table public.dhikr_logs add column if not exists server_version bigint not null default nextval('public.sync_server_version_seq'::regclass);
+create index if not exists dhikr_logs_user_id_server_version_idx on public.dhikr_logs(user_id, server_version);
+drop trigger if exists set_dhikr_logs_server_version on public.dhikr_logs;
+create trigger set_dhikr_logs_server_version
+  before insert or update on public.dhikr_logs
   for each row execute function public.sync_set_server_version();
 
 with duplicates as (
@@ -157,6 +232,15 @@ begin
     into state
     from public.daily_amal_logs r
     where r.id = record_id and r.user_id = owner_user_id;
+  elsif table_name = 'dhikr_logs' then
+    select jsonb_build_object(
+      'serverVersion', r.version,
+      'serverUpdatedAt', r.updated_at,
+      'serverPayloadJson', to_jsonb(r) - 'user_id'
+    )
+    into state
+    from public.dhikr_logs r
+    where r.id = record_id and r.user_id = owner_user_id;
   elsif table_name = 'prayer_logs' then
     select jsonb_build_object(
       'serverVersion', r.version,
@@ -227,6 +311,7 @@ declare
   category_remote_id uuid;
   category_local_id text;
   tracker_item_remote_id uuid;
+  dhikr_item_remote_id uuid;
 
   accepted jsonb := '[]'::jsonb;
   conflicts jsonb := '[]'::jsonb;
@@ -272,6 +357,7 @@ begin
     category_remote_id := null;
     category_local_id := null;
     tracker_item_remote_id := null;
+    dhikr_item_remote_id := null;
 
     begin
       if operation is null or jsonb_typeof(operation) <> 'object' then
@@ -321,14 +407,14 @@ begin
         continue;
       end if;
 
-      if table_name not in ('app_settings', 'tracker_categories', 'tracker_items', 'daily_amal_logs', 'dhikr_items', 'reading_items', 'prayer_logs', 'kaza_trackers', 'kaza_logs') then
+      if table_name not in ('app_settings', 'tracker_categories', 'tracker_items', 'daily_amal_logs', 'dhikr_items', 'dhikr_logs', 'reading_items', 'prayer_logs', 'kaza_trackers', 'kaza_logs') then
         rejected := rejected || jsonb_build_array(
           public.sync_phase6_rejected_operation(
             operation_id_text,
             table_name,
             record_remote_id_text,
             'table_not_allowed',
-            'Backend Phase 9 only accepts app_settings, tracker_categories, tracker_items, daily_amal_logs, dhikr_items, reading_items, prayer_logs, kaza_trackers, kaza_logs.'
+            'Backend Phase 9 only accepts app_settings, tracker_categories, tracker_items, daily_amal_logs, dhikr_items, dhikr_logs, reading_items, prayer_logs, kaza_trackers, kaza_logs.'
           )
         );
         continue;
@@ -502,6 +588,13 @@ begin
           where target.id = record_remote_uuid and target.user_id = owner_user_id;
         elsif table_name = 'daily_amal_logs' then
           update public.daily_amal_logs as target
+          set deleted_at = coalesce(deleted_at_value, now()),
+              updated_at = updated_at_value,
+              version = target.version + 1,
+              source_device_id = device_id
+          where target.id = record_remote_uuid and target.user_id = owner_user_id;
+        elsif table_name = 'dhikr_logs' then
+          update public.dhikr_logs as target
           set deleted_at = coalesce(deleted_at_value, now()),
               updated_at = updated_at_value,
               version = target.version + 1,
@@ -1128,6 +1221,147 @@ begin
             note = excluded.note,
             metadata_json = excluded.metadata_json;
 
+      elsif table_name = 'dhikr_logs' then
+        dhikr_item_remote_id := public.sync_phase6_try_uuid(
+          coalesce(payload->>'dhikr_item_remote_id', payload->>'dhikrItemRemoteId')
+        );
+        if dhikr_item_remote_id is null then
+          dhikr_item_remote_id := public.sync_phase6_try_uuid(payload->>'dhikr_item_id');
+        end if;
+        if dhikr_item_remote_id is null then
+          dhikr_item_remote_id := public.sync_phase6_try_uuid(
+            coalesce(payload->>'tracker_item_remote_id', payload->>'trackerItemRemoteId', payload->>'tracker_item_id')
+          );
+        end if;
+        tracker_item_remote_id := coalesce(
+          public.sync_phase6_try_uuid(coalesce(payload->>'tracker_item_remote_id', payload->>'trackerItemRemoteId')),
+          public.sync_phase6_try_uuid(payload->>'tracker_item_id'),
+          dhikr_item_remote_id
+        );
+
+        if dhikr_item_remote_id is null then
+          rejected := rejected || jsonb_build_array(
+            public.sync_phase6_rejected_operation(
+              operation_id_text,
+              table_name,
+              record_remote_id_text,
+              'invalid_payload',
+              'dhikr_logs payload requires dhikr_item_remote_id.'
+            )
+          );
+          continue;
+        end if;
+
+        if not exists (
+          select 1
+          from public.dhikr_items parent
+          where parent.id = dhikr_item_remote_id
+            and parent.user_id = owner_user_id
+        ) then
+          rejected := rejected || jsonb_build_array(
+            public.sync_phase6_rejected_operation(
+              operation_id_text,
+              table_name,
+              record_remote_id_text,
+              'missing_parent',
+              'dhikr_logs dhikr_item_remote_id must reference an existing dhikr_items row for the user.'
+            )
+          );
+          continue;
+        end if;
+
+        if nullif(coalesce(payload->>'local_date', payload->>'log_date'), '') is null then
+          rejected := rejected || jsonb_build_array(
+            public.sync_phase6_rejected_operation(
+              operation_id_text,
+              table_name,
+              record_remote_id_text,
+              'invalid_payload',
+              'dhikr_logs payload requires local_date.'
+            )
+          );
+          continue;
+        end if;
+
+        insert into public.dhikr_logs (
+          id,
+          user_id,
+          created_at,
+          updated_at,
+          deleted_at,
+          version,
+          source_device_id,
+          dhikr_item_id,
+          dhikr_item_local_id,
+          dhikr_item_remote_id,
+          tracker_item_id,
+          tracker_item_local_id,
+          tracker_item_remote_id,
+          local_date,
+          log_date,
+          count,
+          target_count,
+          completed_count,
+          session_count,
+          logged_at,
+          completed_at,
+          note,
+          metadata_json
+        )
+        values (
+          record_remote_uuid,
+          owner_user_id,
+          created_at_value,
+          updated_at_value,
+          deleted_at_value,
+          payload_version,
+          device_id,
+          dhikr_item_remote_id,
+          coalesce(payload->>'dhikr_item_local_id', payload->>'tracker_item_local_id'),
+          dhikr_item_remote_id,
+          tracker_item_remote_id,
+          payload->>'tracker_item_local_id',
+          tracker_item_remote_id,
+          (coalesce(payload->>'local_date', payload->>'log_date'))::date,
+          (coalesce(payload->>'log_date', payload->>'local_date'))::date,
+          greatest(coalesce((payload->>'completed_count')::integer, (payload->>'current_count')::integer, 0), 0),
+          case when jsonb_typeof(payload->'target_count') = 'number' then (payload->>'target_count')::integer else null end,
+          greatest(coalesce((payload->>'completed_count')::integer, (payload->>'current_count')::integer, 0), 0),
+          case when jsonb_typeof(payload->'session_count') = 'number' then greatest((payload->>'session_count')::integer, 0) else 0 end,
+          public.sync_phase6_try_timestamptz(payload->>'logged_at'),
+          public.sync_phase6_try_timestamptz(payload->>'completed_at'),
+          payload->>'note',
+          case
+            when jsonb_typeof(payload->'metadata_json') = 'object' then payload->'metadata_json'
+            else '{}'::jsonb
+          end
+        )
+        on conflict on constraint dhikr_logs_user_dhikr_item_remote_local_date_key do update
+        set id = excluded.id,
+            updated_at = excluded.updated_at,
+            deleted_at = case
+              when payload ? 'deleted_at' or payload ? 'deletedAt' then excluded.deleted_at
+              else dhikr_logs.deleted_at
+            end,
+            version = dhikr_logs.version + 1,
+            source_device_id = excluded.source_device_id,
+            dhikr_item_id = excluded.dhikr_item_id,
+            dhikr_item_local_id = excluded.dhikr_item_local_id,
+            dhikr_item_remote_id = excluded.dhikr_item_remote_id,
+            tracker_item_id = excluded.tracker_item_id,
+            tracker_item_local_id = excluded.tracker_item_local_id,
+            tracker_item_remote_id = excluded.tracker_item_remote_id,
+            local_date = excluded.local_date,
+            log_date = excluded.log_date,
+            count = excluded.count,
+            target_count = excluded.target_count,
+            completed_count = excluded.completed_count,
+            session_count = excluded.session_count,
+            logged_at = excluded.logged_at,
+            completed_at = excluded.completed_at,
+            note = excluded.note,
+            metadata_json = excluded.metadata_json;
+
       elsif table_name = 'prayer_logs' then
         if nullif(payload->>'prayer_key', '') is null then
           rejected := rejected || jsonb_build_array(
@@ -1416,7 +1650,7 @@ end;
 $$;
 
 comment on function public.sync_push_v1(jsonb) is
-  'Backend Phase 9 push sync RPC for app_settings, tracker definitions, daily_amal_logs, prayer_logs, and kaza tables. Missing delete targets are accepted as idempotent no-ops.';
+  'Backend Phase 9 push sync RPC for app_settings, tracker definitions, daily_amal_logs, dhikr_logs, prayer_logs, and kaza tables. Missing delete targets are accepted as idempotent no-ops.';
 
 revoke all on function public.sync_phase6_try_uuid(text) from public;
 revoke all on function public.sync_phase6_try_timestamptz(text) from public;
@@ -1593,6 +1827,9 @@ begin
         'version', row.version,
         'source_device_id', row.source_device_id::text,
         'server_version', row.server_version,
+        'dhikr_item_id', row.dhikr_item_remote_id::text,
+        'dhikr_item_local_id', row.dhikr_item_local_id,
+        'dhikr_item_remote_id', row.dhikr_item_remote_id::text,
         'tracker_item_id', row.tracker_item_remote_id::text,
         'tracker_item_local_id', row.tracker_item_local_id,
         'tracker_item_remote_id', row.tracker_item_remote_id::text,
@@ -1605,6 +1842,46 @@ begin
         'metadata_json', row.metadata_json
       ) as payload
     from public.daily_amal_logs row
+    where row.user_id = owner_user_id
+      and row.server_version > since_cursor
+
+    union all
+
+    select
+      'dhikr_logs'::text as table_name,
+      row.id as remote_id,
+      row.server_version,
+      row.version,
+      row.deleted_at,
+      jsonb_build_object(
+        'remote_id', row.id::text,
+        'user_id', row.user_id::text,
+        'created_at', row.created_at,
+        'updated_at', row.updated_at,
+        'deleted_at', row.deleted_at,
+        'version', row.version,
+        'source_device_id', row.source_device_id::text,
+        'server_version', row.server_version,
+        'tracker_item_id', row.tracker_item_remote_id::text,
+        'tracker_item_local_id', row.tracker_item_local_id,
+        'tracker_item_remote_id', row.tracker_item_remote_id::text,
+        'local_date', row.local_date,
+        'log_date', row.log_date,
+        'target_count', row.target_count,
+        'completed_count', row.completed_count,
+        'current_count', row.completed_count,
+        'session_count', row.session_count,
+        'logged_at', row.logged_at,
+        'completed_at', row.completed_at,
+        'is_completed', case
+          when row.completed_at is not null then true
+          when row.target_count is not null and row.target_count > 0 then row.completed_count >= row.target_count
+          else false
+        end,
+        'note', row.note,
+        'metadata_json', row.metadata_json
+      ) as payload
+    from public.dhikr_logs row
     where row.user_id = owner_user_id
       and row.server_version > since_cursor
   ),
@@ -1642,7 +1919,7 @@ end;
 $$;
 
 comment on function public.sync_pull_v1(jsonb) is
-  'Backend Phase 9 cloud-to-local pull RPC for app_settings, tracker_categories, tracker_items, and daily_amal_logs. Returns changes ordered by monotonic server_version ascending.';
+  'Backend Phase 9 cloud-to-local pull RPC for app_settings, tracker_categories, tracker_items, daily_amal_logs, and dhikr_logs. Returns changes ordered by monotonic server_version ascending.';
 
 revoke all on function public.sync_set_server_version() from public;
 revoke all on function public.sync_phase7_try_bigint(text) from public;
@@ -1672,6 +1949,7 @@ declare
   tracker_item_rows jsonb;
   daily_amal_log_rows jsonb;
   dhikr_item_rows jsonb;
+  dhikr_log_rows jsonb;
   reading_item_rows jsonb;
   prayer_logs_rows jsonb;
   kaza_trackers_rows jsonb;
@@ -1740,6 +2018,7 @@ begin
       coalesce((select max(row.server_version) from public.tracker_items row where row.user_id = owner_user_id), 0),
       coalesce((select max(row.server_version) from public.daily_amal_logs row where row.user_id = owner_user_id), 0),
       coalesce((select max(row.server_version) from public.dhikr_items row where row.user_id = owner_user_id), 0),
+      coalesce((select max(row.server_version) from public.dhikr_logs row where row.user_id = owner_user_id), 0),
       coalesce((select max(row.server_version) from public.reading_items row where row.user_id = owner_user_id), 0),
       coalesce((select max(row.server_version) from public.prayer_logs row where row.user_id = owner_user_id), 0),
       coalesce((select max(row.server_version) from public.kaza_trackers row where row.user_id = owner_user_id), 0),
@@ -1868,6 +2147,9 @@ begin
           'source_device_id', row.source_device_id::text,
           'server_version', row.server_version,
           'serverVersion', row.server_version,
+          'dhikr_item_id', row.dhikr_item_remote_id::text,
+          'dhikr_item_local_id', row.dhikr_item_local_id,
+          'dhikr_item_remote_id', row.dhikr_item_remote_id::text,
           'tracker_item_id', row.tracker_item_remote_id::text,
           'tracker_item_local_id', row.tracker_item_local_id,
           'tracker_item_remote_id', row.tracker_item_remote_id::text,
@@ -1930,6 +2212,48 @@ begin
       '[]'::jsonb
     ) as rows
     from public.dhikr_items row, restore_cursor restore_limit
+    where row.user_id = owner_user_id
+      and row.server_version <= restore_limit.cursor_value
+  ),
+  dhikr_logs_restore as (
+    select coalesce(
+      jsonb_agg(
+        jsonb_build_object(
+          'id', row.id::text,
+          'remote_id', row.id::text,
+          'remoteId', row.id::text,
+          'user_id', row.user_id::text,
+          'created_at', row.created_at,
+          'updated_at', row.updated_at,
+          'deleted_at', row.deleted_at,
+          'version', row.version,
+          'source_device_id', row.source_device_id::text,
+          'server_version', row.server_version,
+          'serverVersion', row.server_version,
+          'tracker_item_id', row.tracker_item_remote_id::text,
+          'tracker_item_local_id', row.tracker_item_local_id,
+          'tracker_item_remote_id', row.tracker_item_remote_id::text,
+          'local_date', row.local_date,
+          'log_date', row.log_date,
+          'target_count', row.target_count,
+          'completed_count', row.completed_count,
+          'current_count', row.completed_count,
+          'session_count', row.session_count,
+          'logged_at', row.logged_at,
+          'completed_at', row.completed_at,
+          'is_completed', case
+            when row.completed_at is not null then true
+            when row.target_count is not null and row.target_count > 0 then row.completed_count >= row.target_count
+            else false
+          end,
+          'note', row.note,
+          'metadata_json', row.metadata_json
+        )
+        order by row.server_version asc, row.local_date asc, row.id asc
+      ),
+      '[]'::jsonb
+    ) as rows
+    from public.dhikr_logs row, restore_cursor restore_limit
     where row.user_id = owner_user_id
       and row.server_version <= restore_limit.cursor_value
   ),
@@ -2085,6 +2409,7 @@ begin
     tracker_items_restore.rows,
     daily_amal_logs_restore.rows,
     dhikr_items_restore.rows,
+    dhikr_logs_restore.rows,
     reading_items_restore.rows,
     prayer_logs_restore.rows,
     kaza_trackers_restore.rows,
@@ -2096,6 +2421,7 @@ begin
     tracker_item_rows,
     daily_amal_log_rows,
     dhikr_item_rows,
+    dhikr_log_rows,
     reading_item_rows,
     prayer_logs_rows,
     kaza_trackers_rows,
@@ -2106,6 +2432,7 @@ begin
   cross join tracker_items_restore
   cross join daily_amal_logs_restore
   cross join dhikr_items_restore
+  cross join dhikr_logs_restore
   cross join reading_items_restore
   cross join prayer_logs_restore
   cross join kaza_trackers_restore
@@ -2119,6 +2446,7 @@ begin
       'tracker_items', tracker_item_rows,
       'daily_amal_logs', daily_amal_log_rows,
       'dhikr_items', dhikr_item_rows,
+      'dhikr_logs', dhikr_log_rows,
       'reading_items', reading_item_rows,
       'prayer_logs', prayer_logs_rows,
       'kaza_trackers', kaza_trackers_rows,
@@ -2129,7 +2457,7 @@ end;
 $$;
 
 comment on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) is
-  'Backend Phase 9 full bootstrap restore RPC. Authenticated full restore for app_settings, tracker definitions, daily_amal_logs, prayer_logs, and kaza tables; not incremental pull sync.';
+  'Backend Phase 9 full bootstrap restore RPC. Authenticated full restore for app_settings, tracker definitions, daily_amal_logs, dhikr_logs, prayer_logs, and kaza tables; not incremental pull sync.';
 
 revoke all on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) from public;
 grant execute on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) to authenticated;

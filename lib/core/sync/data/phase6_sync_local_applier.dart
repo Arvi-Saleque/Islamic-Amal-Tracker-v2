@@ -90,6 +90,16 @@ final class Phase6SyncLocalApplier {
             version: version,
           ),
         ),
+      SyncTableNames.dhikrLogs =>
+        (_database.update(
+          _database.dhikrLogs,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          DhikrLogsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',

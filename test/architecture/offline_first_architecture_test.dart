@@ -41,6 +41,7 @@ void main() {
       SyncTableNames.trackerItems,
       SyncTableNames.dailyAmalLogs,
       SyncTableNames.dhikrItems,
+      SyncTableNames.dhikrLogs,
       SyncTableNames.readingItems,
       SyncTableNames.prayerLogs,
       SyncTableNames.kazaTrackers,

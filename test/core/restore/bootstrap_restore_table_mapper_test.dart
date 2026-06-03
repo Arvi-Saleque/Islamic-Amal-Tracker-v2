@@ -97,6 +97,39 @@ void main() {
       );
     });
 
+    test('dhikr_logs payload maps dhikr item remote relationship', () {
+      final change = mapper.dhikrLogChange(
+        _dhikrLogRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.dhikrLogs);
+      expect(change.remoteId, _dhikrLogRemoteId);
+      expect(change.version, 7);
+      expect(change.payload['remote_id'], _dhikrLogRemoteId);
+      expect(change.payload['dhikr_item_id'], _dhikrItemRemoteId);
+      expect(change.payload['dhikr_item_remote_id'], _dhikrItemRemoteId);
+      expect(change.payload['dhikr_item_local_id'], _dhikrItemRemoteId);
+      expect(change.payload['tracker_item_id'], _dhikrItemRemoteId);
+      expect(change.payload['tracker_item_remote_id'], _dhikrItemRemoteId);
+      expect(change.payload['local_date'], _logDate.toIso8601String());
+      expect(change.payload['completed_count'], 33);
+      expect(change.payload['current_count'], 33);
+      expect(change.payload['target_count'], 99);
+    });
+
+    test('dhikr_logs rejects local dhikr item relationship IDs', () {
+      expect(
+        () => mapper.dhikrLogChange(
+          _dhikrLogRow(dhikrItemRemoteId: 'local-dhikr-item-id'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('deletedAt and version are preserved', () {
       final deletedAt = DateTime.utc(2026, 6, 1, 6);
 
@@ -193,6 +226,21 @@ void main() {
           authenticatedUserId: _userId,
           deviceId: _deviceId,
         ),
+        mapper.dhikrItemChange(
+          _itemRow(
+            remoteId: _dhikrItemRemoteId,
+            title: 'Remote dhikr',
+            section: TrackerSection.dhikr.value,
+            trackerType: TrackerType.counter.value,
+          ),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        mapper.dhikrLogChange(
+          _dhikrLogRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
       ], lastSyncedAt: _lastSyncedAt);
 
       final categories = await database
@@ -200,16 +248,27 @@ void main() {
           .get();
       final items = await database.select(database.trackerItems).get();
       final dailyLogs = await database.select(database.dailyAmalLogs).get();
+      final dhikrLogs = await database.select(database.dhikrLogs).get();
       final outbox = await database.select(database.syncOutbox).get();
 
       expect(categories.single.syncStatus, SyncRecordStatuses.synced);
       expect(categories.single.version, 4);
       expect(categories.single.lastSyncedAt?.toUtc(), _lastSyncedAt);
-      expect(items.single.categoryId, _categoryRemoteId);
-      expect(items.single.syncStatus, SyncRecordStatuses.synced);
-      expect(items.single.version, 5);
+      expect(items, hasLength(2));
+      final dailyItem = items.singleWhere(
+        (item) => item.remoteId == _itemRemoteId,
+      );
+      final dhikrItem = items.singleWhere(
+        (item) => item.remoteId == _dhikrItemRemoteId,
+      );
+      expect(dailyItem.categoryId, _categoryRemoteId);
+      expect(dailyItem.syncStatus, SyncRecordStatuses.synced);
+      expect(dailyItem.version, 5);
+      expect(dhikrItem.section, TrackerSection.dhikr.value);
       expect(dailyLogs.single.trackerItemId, _itemRemoteId);
       expect(dailyLogs.single.isCompleted, isTrue);
+      expect(dhikrLogs.single.trackerItemId, _dhikrItemRemoteId);
+      expect(dhikrLogs.single.completedCount, 33);
       expect(outbox, isEmpty);
     });
   });
@@ -222,6 +281,8 @@ const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
 const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
 const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
+const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000014';
+const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000015';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _lastSyncedAt = DateTime.utc(2026, 6, 2, 10);
@@ -286,6 +347,8 @@ Map<String, dynamic> _itemRow({
   String remoteId = _itemRemoteId,
   String? userId,
   String title = 'Remote item',
+  String section = 'daily_amal',
+  String trackerType = 'boolean',
   int version = 5,
   DateTime? deletedAt,
 }) {
@@ -293,12 +356,12 @@ Map<String, dynamic> _itemRow({
     'id': remoteId,
     'remote_id': remoteId,
     'server_version': 12,
-    'section': TrackerSection.dailyAmal.value,
+    'section': section,
     'category_remote_id': _categoryRemoteId,
     'category_id': _categoryRemoteId,
     'title': title,
     'description': null,
-    'tracker_type': TrackerType.boolean.value,
+    'tracker_type': trackerType,
     'target_value': null,
     'unit': null,
     'icon_key': 'checklist',
@@ -310,6 +373,41 @@ Map<String, dynamic> _itemRow({
     'reminder_enabled': false,
     'routine_slot': null,
     'metadata_json': null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _dhikrLogRow({
+  String remoteId = _dhikrLogRemoteId,
+  String dhikrItemRemoteId = _dhikrItemRemoteId,
+  String? userId,
+  int version = 7,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 14,
+    'dhikr_item_id': dhikrItemRemoteId,
+    'dhikr_item_remote_id': dhikrItemRemoteId,
+    'tracker_item_id': dhikrItemRemoteId,
+    'tracker_item_remote_id': dhikrItemRemoteId,
+    'local_date': _logDate.toIso8601String(),
+    'log_date': _logDate.toIso8601String(),
+    'target_count': 99,
+    'completed_count': 33,
+    'current_count': 33,
+    'session_count': 4,
+    'logged_at': _updatedAt.toIso8601String(),
+    'completed_at': null,
+    'is_completed': false,
+    'note': 'restored dhikr count',
     'created_at': _createdAt.toIso8601String(),
     'updated_at': _updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),

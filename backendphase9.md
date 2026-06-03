@@ -73,6 +73,57 @@ Remaining gaps after Phase 9D:
 - `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
 - Supabase CLI was not installed, so no `supabase migration new` command could be used; the migration was edited using the repository's current numbered migration convention.
 
+## Implementation Update: Backend Phase 9E Dhikr Logs
+
+Status: implemented and verified on 2026-06-03.
+
+Phase 9E adds v1 final-state sync coverage for `dhikr_logs` only. It does not add event-based `dhikr_count_events`.
+
+What changed:
+
+- `dhikr_logs` is now in the backend push and pull table allowlists.
+- Push acknowledgement/conflict local apply now updates `DhikrLogs`.
+- Pull apply now handles `dhikr_logs` upsert/delete, resolves `dhikr_item_remote_id`/compatible tracker aliases to the local Drift `TrackerItems.id`, and merges same item/date rows to avoid duplicates.
+- Bootstrap restore models now require the exact `dhikr_logs` table key.
+- Bootstrap restore mapper and applicator now apply `dhikr_items` before `dhikr_logs`.
+- `DhikrSyncMapper` now requires a stable parent remote ID for log payloads; it emits `dhikr_item_remote_id` plus compatibility tracker aliases and no longer falls back to the local item id.
+- Supabase migration `0018_phase9_prayer_kaza.sql` was extended for Phase 9E because it already replaces the active Phase 9 RPCs in the current worktree.
+- Added manual verification checklist: `docs/backend/phase9e_dhikr_logs_manual_verification_checklist.md`.
+
+Migration changes:
+
+- `dhikr_logs.dhikr_item_remote_id` is added and normalized to `uuid`.
+- Cloud uniqueness is enforced with `unique(user_id, dhikr_item_remote_id, local_date)`.
+- `dhikr_logs.dhikr_item_remote_id` references `dhikr_items(id)`.
+- `dhikr_logs` now has `server_version`, `(user_id, server_version)` index, and server-version trigger.
+- `sync_phase6_row_state`, `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` now include `dhikr_logs`.
+- Push rejects dhikr log payloads that do not provide a valid parent `dhikr_item_remote_id`.
+- Push uses final-state upsert semantics for `completed_count`/`current_count`; it does not add deltas on retry.
+
+Tests added/updated:
+
+- Mapper tests verify dhikr log payloads use `dhikr_item_remote_id`, include final count fields, and reject missing parent remote IDs.
+- Dhikr feature sync tests verify increment/decrement/reset outbox payloads contain stable parent remote UUIDs and final count values.
+- Repository atomicity tests verify a dhikr increment rolls back when outbox enqueue fails.
+- Pull tests verify `dhikr_item_remote_id` resolves to the local dhikr item row, duplicate same item/date rows are merged, and soft delete is applied.
+- Bootstrap restore tests verify dhikr logs restore after dhikr item definitions and do not enqueue outbox rows.
+- Restore model/client tests include the exact `dhikr_logs` table key and safe diagnostics count logging.
+- SQL contract test verifies dhikr stable relationship, uniqueness, RPC coverage, and final-state/idempotency expectations.
+
+Verification commands:
+
+- `flutter analyze` - passed.
+- `flutter test test/features/sync/sync_mappers_test.dart test/features/tracker/dhikr_sync_test.dart test/core/sync/syncable_repository_atomicity_test.dart test/core/sync/phase7_pull_sync_test.dart test/core/restore/bootstrap_restore_models_test.dart test/core/restore/bootstrap_restore_table_mapper_test.dart test/core/restore/bootstrap_restore_applicator_test.dart test/core/restore/infrastructure/supabase_bootstrap_restore_client_test.dart test/core/sync/backend_phase9e_sql_contract_test.dart test/core/sync/phase6_sync_tables_test.dart test/architecture test/core/sync/sync_architecture_test.dart -r compact` - passed.
+- `flutter test test/core/sync/sync_batcher_test.dart test/core/sync/sync_push_models_test.dart -r compact` - passed.
+- `flutter test -r compact` - passed, 643 tests.
+
+Remaining gaps after Phase 9E:
+
+- `reading_logs`, `reflection_logs`, `reminder_categories`, `reminder_rules`, and `dua_user_states` still need full push/pull/bootstrap/local-applier coverage.
+- `reading_items` still needs the same final cloud strategy confirmation as the dhikr definitions path.
+- `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
+- Supabase CLI is still not installed locally, so migration changes are verified through repository SQL contract tests rather than Supabase CLI migration tooling.
+
 ## Drift Table Sync Columns
 
 Required columns checked: `remoteId`, `userId`, `syncStatus`, `createdAt`, `updatedAt`, `deletedAt`, `version`, `lastSyncedAt`, `sourceDeviceId`.

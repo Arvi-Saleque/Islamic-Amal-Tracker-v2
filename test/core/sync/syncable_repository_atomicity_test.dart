@@ -155,6 +155,44 @@ void main() {
     );
 
     test(
+      'dhikr increment rolls back log creation when outbox enqueue fails',
+      () async {
+        final normalRepository = buildTestTrackerRepository(
+          database: database,
+          outboxWriter: SyncOutboxWriter(outboxDao),
+        );
+        final category = (await normalRepository.getCategories(
+          TrackerSection.dhikr,
+        )).first;
+        final itemId = await normalRepository.createTrackerItem(
+          section: TrackerSection.dhikr,
+          categoryId: category.id,
+          title: 'Atomic dhikr',
+          trackerType: TrackerType.counter,
+          iconKey: 'beads',
+          colorToken: 'dhikr',
+        );
+        await clearOutbox();
+        final failingRepository = buildTestTrackerRepository(
+          database: database,
+          outboxWriter: _ThrowingSyncOutboxWriter(outboxDao),
+        );
+
+        await expectLater(
+          failingRepository.addDhikrCount(
+            trackerItemId: itemId,
+            date: DateTime(2026, 5, 16),
+            amount: 33,
+          ),
+          throwsStateError,
+        );
+
+        expect(await database.select(database.dhikrLogs).get(), isEmpty);
+        expect(await outboxDao.getPendingOperations(), isEmpty);
+      },
+    );
+
+    test(
       'reminder rule update rolls back and skips scheduling after enqueue fail',
       () async {
         final normalTrackerRepository = buildTestTrackerRepository(

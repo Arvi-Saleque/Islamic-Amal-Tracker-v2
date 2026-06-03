@@ -189,6 +189,89 @@ void main() {
     );
 
     test(
+      'remote inserted dhikr log resolves dhikr item remote ID locally',
+      () async {
+        pullClient.response = SyncPullResponse(
+          serverCursor: '16',
+          changes: [
+            _categoryChange(
+              serverVersion: 11,
+              section: TrackerSection.dhikr.value,
+            ),
+            _dhikrItemChange(serverVersion: 12),
+            _dhikrLogChange(serverVersion: 16),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final item = await _itemByRemoteId(database, _dhikrItemRemoteId);
+        final logs = await database.select(database.dhikrLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.remoteId, _dhikrLogRemoteId);
+        expect(logs.single.trackerItemId, item.id);
+        expect(logs.single.logDate.year, _logDate.year);
+        expect(logs.single.completedCount, 33);
+        expect(logs.single.targetCount, 99);
+        expect(logs.single.syncStatus, SyncRecordStatuses.synced);
+      },
+    );
+
+    test(
+      'remote dhikr log with same item and date updates existing row',
+      () async {
+        await _insertSyncedCategory(
+          database,
+          section: TrackerSection.dhikr.value,
+        );
+        await _insertSyncedDhikrItem(database, title: 'Local dhikr');
+        await _insertSyncedDhikrLog(database, remoteId: _dhikrLogRemoteId);
+        pullClient.response = SyncPullResponse(
+          serverCursor: '17',
+          changes: [
+            _dhikrLogChange(
+              remoteId: _otherDhikrLogRemoteId,
+              serverVersion: 17,
+              completedCount: 77,
+            ),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final logs = await database.select(database.dhikrLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.remoteId, _otherDhikrLogRemoteId);
+        expect(logs.single.completedCount, 77);
+      },
+    );
+
+    test('remote soft-deleted dhikr log marks local row deleted', () async {
+      await _insertSyncedCategory(
+        database,
+        section: TrackerSection.dhikr.value,
+      );
+      await _insertSyncedDhikrItem(database, title: 'Local dhikr');
+      await _insertSyncedDhikrLog(database, remoteId: _dhikrLogRemoteId);
+      pullClient.response = SyncPullResponse(
+        serverCursor: '18',
+        changes: [
+          _dhikrLogChange(
+            operation: SyncOperationType.delete,
+            serverVersion: 18,
+            deletedAt: _deletedAt,
+          ),
+        ],
+      );
+
+      await engine.runPullOnce();
+
+      final log = await _dhikrLogByRemoteId(database, _dhikrLogRemoteId);
+      expect(log.deletedAt?.toUtc(), _deletedAt);
+      expect(log.syncStatus, SyncRecordStatuses.synced);
+    });
+
+    test(
       'remote updated tracker item updates existing local row by remoteId',
       () async {
         await _insertSyncedCategory(database);
@@ -331,9 +414,13 @@ const _categoryRemoteId = '30000000-0000-4000-8000-000000000001';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000002';
 const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000003';
 const _otherDailyLogRemoteId = '30000000-0000-4000-8000-000000000004';
+const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000005';
+const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000006';
+const _otherDhikrLogRemoteId = '30000000-0000-4000-8000-000000000007';
 const _missingCategoryId = '30000000-0000-4000-8000-000000000099';
 const _localCategoryId = 'local-category';
 const _localItemId = 'local-item';
+const _localDhikrItemId = 'local-dhikr-item';
 final _now = DateTime.utc(2026, 6, 2, 12);
 final _deletedAt = DateTime.utc(2026, 6, 2, 13);
 final _logDate = DateTime.utc(2026, 6, 2);
@@ -360,7 +447,10 @@ SyncEngine _buildEngine({
   );
 }
 
-SyncPullChange _categoryChange({required int serverVersion}) {
+SyncPullChange _categoryChange({
+  required int serverVersion,
+  String section = 'daily_amal',
+}) {
   return SyncPullChange(
     tableName: SyncTableNames.trackerCategories,
     remoteId: _categoryRemoteId,
@@ -376,7 +466,7 @@ SyncPullChange _categoryChange({required int serverVersion}) {
       'deleted_at': null,
       'version': 3,
       'source_device_id': _deviceId,
-      'section': 'daily_amal',
+      'section': section,
       'name': 'Remote category',
       'description': null,
       'icon_key': 'school',
@@ -394,33 +484,39 @@ SyncPullChange _itemChange({
   int version = 4,
   String title = 'Remote item',
   String categoryRemoteId = _categoryRemoteId,
+  String tableName = SyncTableNames.trackerItems,
+  String remoteId = _itemRemoteId,
+  String section = 'daily_amal',
+  String trackerType = 'boolean',
+  String iconKey = 'checklist',
+  String colorToken = 'amal',
   DateTime? deletedAt,
 }) {
   return SyncPullChange(
-    tableName: SyncTableNames.trackerItems,
-    remoteId: _itemRemoteId,
+    tableName: tableName,
+    remoteId: remoteId,
     operation: operation,
     serverVersion: serverVersion,
     version: version,
     deletedAt: deletedAt,
     payload: {
-      'remote_id': _itemRemoteId,
+      'remote_id': remoteId,
       'user_id': _userId,
       'created_at': '2026-06-02T10:00:00.000Z',
       'updated_at': '2026-06-02T11:00:00.000Z',
       'deleted_at': deletedAt?.toIso8601String(),
       'version': version,
       'source_device_id': _deviceId,
-      'section': 'daily_amal',
+      'section': section,
       'category_id': categoryRemoteId,
       'category_remote_id': categoryRemoteId,
       'title': title,
       'description': null,
-      'tracker_type': 'boolean',
+      'tracker_type': trackerType,
       'target_value': null,
       'unit': null,
-      'icon_key': 'checklist',
-      'color_token': 'amal',
+      'icon_key': iconKey,
+      'color_token': colorToken,
       'sort_order': 1,
       'is_default': false,
       'is_favorite': false,
@@ -468,7 +564,67 @@ SyncPullChange _dailyAmalLogChange({
   );
 }
 
-Future<void> _insertSyncedCategory(AppDatabase database) {
+SyncPullChange _dhikrItemChange({required int serverVersion}) {
+  return _itemChange(
+    serverVersion: serverVersion,
+    tableName: SyncTableNames.dhikrItems,
+    remoteId: _dhikrItemRemoteId,
+    section: TrackerSection.dhikr.value,
+    title: 'Remote dhikr',
+    trackerType: TrackerType.counter.value,
+    iconKey: 'beads',
+    colorToken: 'dhikr',
+  );
+}
+
+SyncPullChange _dhikrLogChange({
+  int serverVersion = 16,
+  SyncOperationType operation = SyncOperationType.upsert,
+  String remoteId = _dhikrLogRemoteId,
+  int version = 2,
+  int completedCount = 33,
+  int targetCount = 99,
+  DateTime? deletedAt,
+}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.dhikrLogs,
+    remoteId: remoteId,
+    operation: operation,
+    serverVersion: serverVersion,
+    version: version,
+    deletedAt: deletedAt,
+    payload: {
+      'remote_id': remoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': deletedAt?.toIso8601String(),
+      'version': version,
+      'source_device_id': _deviceId,
+      'dhikr_item_id': _dhikrItemRemoteId,
+      'dhikr_item_remote_id': _dhikrItemRemoteId,
+      'tracker_item_id': _dhikrItemRemoteId,
+      'tracker_item_remote_id': _dhikrItemRemoteId,
+      'local_date': _logDate.toIso8601String(),
+      'log_date': _logDate.toIso8601String(),
+      'target_count': targetCount,
+      'completed_count': completedCount,
+      'current_count': completedCount,
+      'session_count': 4,
+      'logged_at': '2026-06-02T11:00:00.000Z',
+      'completed_at': completedCount >= targetCount
+          ? '2026-06-02T11:00:00.000Z'
+          : null,
+      'is_completed': completedCount >= targetCount,
+      'note': 'remote dhikr count',
+    },
+  );
+}
+
+Future<void> _insertSyncedCategory(
+  AppDatabase database, {
+  String section = 'daily_amal',
+}) {
   return database
       .into(database.trackerCategories)
       .insert(
@@ -476,13 +632,39 @@ Future<void> _insertSyncedCategory(AppDatabase database) {
           id: _localCategoryId,
           remoteId: const Value(_categoryRemoteId),
           userId: const Value(_userId),
-          section: TrackerSection.dailyAmal.value,
+          section: section,
           name: 'Local category',
           iconKey: 'school',
           colorToken: 'amal',
           sortOrder: 1,
           syncStatus: const Value(SyncRecordStatuses.synced),
           version: const Value(3),
+        ),
+      );
+}
+
+Future<void> _insertSyncedDhikrItem(
+  AppDatabase database, {
+  required String title,
+  String syncStatus = SyncRecordStatuses.synced,
+  int version = 4,
+}) {
+  return database
+      .into(database.trackerItems)
+      .insert(
+        TrackerItemsCompanion.insert(
+          id: _localDhikrItemId,
+          remoteId: const Value(_dhikrItemRemoteId),
+          userId: const Value(_userId),
+          section: TrackerSection.dhikr.value,
+          categoryId: _localCategoryId,
+          title: title,
+          trackerType: TrackerType.counter.value,
+          iconKey: 'beads',
+          colorToken: 'dhikr',
+          sortOrder: 1,
+          syncStatus: Value(syncStatus),
+          version: Value(version),
         ),
       );
 }
@@ -535,6 +717,29 @@ Future<void> _insertSyncedDailyAmalLog(
       );
 }
 
+Future<void> _insertSyncedDhikrLog(
+  AppDatabase database, {
+  required String remoteId,
+  String syncStatus = SyncRecordStatuses.synced,
+}) {
+  return database
+      .into(database.dhikrLogs)
+      .insert(
+        DhikrLogsCompanion.insert(
+          id: remoteId,
+          remoteId: Value(remoteId),
+          userId: const Value(_userId),
+          trackerItemId: _localDhikrItemId,
+          logDate: _logDate,
+          targetCount: const Value(99),
+          completedCount: const Value(33),
+          sessionCount: const Value(4),
+          syncStatus: Value(syncStatus),
+          version: const Value(2),
+        ),
+      );
+}
+
 Future<TrackerCategory> _categoryByRemoteId(
   AppDatabase database,
   String remoteId,
@@ -556,6 +761,12 @@ Future<DailyAmalLog> _dailyAmalLogByRemoteId(
 ) {
   return (database.select(
     database.dailyAmalLogs,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<DhikrLog> _dhikrLogByRemoteId(AppDatabase database, String remoteId) {
+  return (database.select(
+    database.dhikrLogs,
   )..where((row) => row.remoteId.equals(remoteId))).getSingle();
 }
 

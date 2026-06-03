@@ -121,6 +121,7 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
       'trackerItems=${response.tables.trackerItems.length} '
       'dailyAmalLogs=${response.tables.dailyAmalLogs.length} '
       'dhikrItems=${response.tables.dhikrItems.length} '
+      'dhikrLogs=${response.tables.dhikrLogs.length} '
       'readingItems=${response.tables.readingItems.length} '
       'prayerLogs=${response.tables.prayerLogs.length} '
       'kazaTrackers=${response.tables.kazaTrackers.length} '

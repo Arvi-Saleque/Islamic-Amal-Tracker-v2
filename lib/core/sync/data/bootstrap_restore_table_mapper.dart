@@ -4,6 +4,7 @@ import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
 import '../../../src/features/settings/data/sync/settings_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
@@ -17,6 +18,7 @@ final class BootstrapRestoreTableMapper {
   static const _settingsMapper = SettingsSyncMapper();
   static const _trackerMapper = TrackerSyncMapper();
   static const _dailyAmalMapper = DailyAmalSyncMapper();
+  static const _dhikrMapper = DhikrSyncMapper();
   static const _prayerMapper = PrayerSyncMapper();
   static const _kazaMapper = KazaSyncMapper();
 
@@ -77,6 +79,34 @@ final class BootstrapRestoreTableMapper {
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
           tableName: SyncTableNames.dhikrItems,
+        ),
+    ];
+  }
+
+  SyncPullChange dhikrItemChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return trackerItemChange(
+      row,
+      authenticatedUserId: authenticatedUserId,
+      deviceId: deviceId,
+      tableName: SyncTableNames.dhikrItems,
+    );
+  }
+
+  List<SyncPullChange> dhikrLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        dhikrLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
         ),
     ];
   }
@@ -336,6 +366,55 @@ final class BootstrapRestoreTableMapper {
     );
   }
 
+  SyncPullChange dhikrLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final trackerItemRemoteId = _trackerItemRemoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _dhikrMapper.toPayload(
+      DhikrLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        trackerItemId: trackerItemRemoteId,
+        logDate: _requiredDate(
+          row,
+          row.containsKey('local_date') ? 'local_date' : 'log_date',
+        ),
+        loggedAt: _optionalDate(row, 'logged_at'),
+        completedAt: _optionalDate(row, 'completed_at'),
+        targetCount: _intValue(row, 'target_count'),
+        completedCount:
+            _intValue(row, 'completed_count') ??
+            _intValue(row, 'current_count') ??
+            0,
+        sessionCount: _intValue(row, 'session_count') ?? 0,
+        note: _stringValue(row, 'note'),
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+      trackerItemRemoteId: trackerItemRemoteId,
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.dhikrLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
   SyncPullChange prayerLogChange(
     Map<String, dynamic> row, {
     required String authenticatedUserId,
@@ -522,6 +601,8 @@ final class BootstrapRestoreTableMapper {
   String _trackerItemRemoteId(Map<String, dynamic> row) {
     return _requiredUuid(
       _requiredFirstString(row, const [
+        'dhikr_item_remote_id',
+        'dhikr_item_id',
         'tracker_item_remote_id',
         'tracker_item_id',
       ]),
