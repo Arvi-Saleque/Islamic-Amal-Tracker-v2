@@ -1,0 +1,269 @@
+# Backend Phase 9 Readiness Report
+
+Date: 2026-06-03
+
+Scope: audit the current repository before implementing Backend Phase 9, "Sync all important feature data." This report intentionally makes no broad code changes. Screens already follow the local-first rule: they read Drift through repositories/providers; Supabase is used through sync, backup, restore, auth, and backend repair paths.
+
+## Executive Summary
+
+Backend Phase 9 is not ready to ship yet.
+
+Local Drift and repository write paths are mostly Phase 9-ready: the important user-owned tables have sync columns, local writes usually update the local row and enqueue `sync_outbox` in the same transaction, and feature mappers already exist for most Phase 9 tables.
+
+The blocking gaps are in the sync engine and Supabase RPC layer:
+
+- Push batching only selects `app_settings`, `tracker_categories`, and `tracker_items`.
+- Push local apply only marks those three tables as synced/conflict.
+- Pull parsing/apply only accepts those three tables.
+- Bootstrap restore only returns and applies those three tables.
+- Supabase `server_version` exists only on those three tables.
+- `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` intentionally reject or omit the remaining Phase 9 tables.
+
+## Drift Table Sync Columns
+
+Required columns checked: `remoteId`, `userId`, `syncStatus`, `createdAt`, `updatedAt`, `deletedAt`, `version`, `lastSyncedAt`, `sourceDeviceId`.
+
+| Wire table | Local Drift table | Sync columns | Notes |
+| --- | --- | --- | --- |
+| `app_settings` | `AppSettings` | Complete | In `lib/src/core/database/tables/settings_tables.dart`. |
+| `prayer_time_settings` | None | Missing table | Cloud table exists, local settings are not modeled as a standalone sync table. |
+| `notification_settings` | None | Missing table | Cloud table exists, local settings are not modeled as a standalone sync table. |
+| `tracker_categories` | `TrackerCategories` | Complete | In `tracker_tables.dart`. |
+| `tracker_items` | `TrackerItems` | Complete | Base local table for daily amal item definitions. |
+| `daily_amal_logs` | `DailyAmalLogs` | Complete | Local relationship is `trackerItemId` to local `TrackerItems.id`. |
+| `dhikr_items` | `TrackerItems` filtered by `section == dhikr` | Complete through `TrackerItems` | No separate Drift table. |
+| `dhikr_logs` | `DhikrLogs` | Complete | Local relationship is `trackerItemId` to local `TrackerItems.id`. |
+| `reading_items` | `TrackerItems` filtered by `section == reading` | Complete through `TrackerItems` | No separate Drift table. |
+| `reading_logs` | `ReadingLogs` | Complete | Local relationship is `trackerItemId` to local `TrackerItems.id`. |
+| `reflection_logs` | `GunahLogs` | Complete | Logical sync name maps to `gunah_logs`. |
+| `kaza_trackers` | `KazaTrackers` | Complete | Relationship identity is by `prayerName`, not parent id. |
+| `kaza_logs` | `KazaLogs` | Complete | Relationship identity is by `prayerName`, not parent tracker id. |
+| `reminder_categories` | `ReminderCategories` | Complete | In `reminder_tables.dart`. |
+| `reminder_rules` | `ReminderRules` | Complete | Local `categoryId` is local-only; mapper can include remote category id. |
+| `dua_user_states` | `DuaUserStates` | Complete | References seeded `duaId`, which is stable app content id. |
+| `prayer_logs` | `PrayerLogs` | Complete | In `prayer_tables.dart`. |
+
+## Repository Atomicity
+
+Current pattern: local row mutation and `sync_outbox` enqueue are wrapped in `SyncRepositoryTransaction.runSyncWrite(...)` or a Drift `transaction`.
+
+| Table | Repository write path | Atomic? | Notes |
+| --- | --- | --- | --- |
+| `app_settings` | `lib/src/features/settings/data/settings_repository.dart` | Yes | Uses `_database.transaction` around setting update/delete and outbox enqueue. |
+| `tracker_categories` | `lib/src/features/tracker/data/tracker_repository_categories.dart` | Yes | Create/update/archive use sync transaction. |
+| `tracker_items`, `dhikr_items`, `reading_items` | `tracker_repository_items.dart` plus shared helpers in `tracker_repository.dart` | Yes | Logical wire table is chosen from `TrackerItems.section`. |
+| `daily_amal_logs` | `tracker_repository_daily_amal.dart` | Yes | Create/update plus outbox enqueue in one sync transaction. |
+| `dhikr_logs` | `tracker_repository_dhikr.dart` | Yes | Create/update plus outbox enqueue in one sync transaction. |
+| `reading_logs` | `tracker_repository_reading.dart` | Yes | Create/update plus outbox enqueue in one sync transaction. |
+| `reflection_logs` | `tracker_repository_reflection.dart` | Yes | Upsert/delete plus outbox enqueue in one sync transaction. |
+| `kaza_trackers`, `kaza_logs` | `lib/src/features/prayer/data/kaza_repository.dart` | Yes | Multi-row kaza updates enqueue all affected rows in one transaction. System-generated initial trackers intentionally skip enqueue. |
+| `reminder_categories` | `lib/src/features/reminders/data/reminder_category_repository.dart` | Yes | Create/update/delete use sync transaction. |
+| `reminder_rules` | `lib/src/features/reminders/data/reminder_repository*.dart` | Yes | Save/disable/repair paths use sync transaction. Some tracker reminder flag updates cascade through `TrackerRepository`. |
+| `dua_user_states` | `lib/src/features/dua/data/dua_repository.dart` | Yes | Upsert/delete use sync transaction. |
+| `prayer_logs` | `lib/src/features/prayer/data/prayer_repository.dart` | Yes | User edits enqueue. System-generated daily log creation and some elapsed auto-updates intentionally avoid outbox unless the row is already pending. |
+
+Existing atomicity test coverage is strongest for `app_settings`, `prayer_logs`, `daily_amal_logs`, `reminder_rules`, and `kaza_trackers/kaza_logs` in `test/core/sync/syncable_repository_atomicity_test.dart`. Add missing failure-rollback tests for `dhikr_logs`, `reading_logs`, `reflection_logs`, `tracker_categories`, `tracker_items`, `reminder_categories`, and `dua_user_states`.
+
+## File Inventory By Table
+
+There are no dedicated Drift DAO files for each feature table. Repositories generally use `AppDatabase` directly. Shared sync DAOs are `lib/src/core/sync/sync_outbox_dao.dart` and `lib/src/core/sync/sync_metadata_dao.dart`.
+
+| Table | Repository file | DAO file | Mapper file | Cloud migration files | Existing tests | Missing tests |
+| --- | --- | --- | --- | --- | --- | --- |
+| `app_settings` | `settings_repository.dart` | Direct `AppDatabase`; sync DAOs only | `settings_sync_mapper.dart` | `0005`, `0012`, `0014`, `0015`, `0016` | `settings_sync_test.dart`, `phase6_local_write_outbox_test.dart`, `phase7_pull_sync_test.dart`, restore tests | Phase 9 all-table push/pull/restore regression after expansion. |
+| `prayer_time_settings` | None | None | None | `0005` | None | Decide whether to sync as standalone table or store in `app_settings`; add mapper/repo/RPC tests if standalone. |
+| `notification_settings` | None | None | None | `0005` | None | Same decision as prayer time settings. |
+| `tracker_categories` | `tracker_repository_categories.dart` | Direct `AppDatabase`; sync DAOs only | `tracker_sync_mapper.dart` | `0006`, `0012`, `0014`, `0015`, `0016` | `tracker_repository_test.dart`, `phase6_local_write_outbox_test.dart`, pull/restore tests | Atomic rollback test and Phase 9 restore-all regression. |
+| `tracker_items` | `tracker_repository_items.dart` | Direct `AppDatabase`; sync DAOs only | `tracker_sync_mapper.dart` | `0006`, `0012`, `0013`, `0014`, `0015`, `0016` | `tracker_repository_test.dart`, `phase6_local_write_outbox_test.dart`, pull/restore tests | Atomic rollback test and parent-missing pull diagnostics. |
+| `daily_amal_logs` | `tracker_repository_daily_amal.dart` | Direct `AppDatabase`; sync DAOs only | `daily_amal_sync_mapper.dart` | `0009`, `0012` | `tracker_repository_test.dart`, `sync_mappers_test.dart`, atomicity test | Push/pull/local-applier/bootstrap tests. |
+| `dhikr_items` | `tracker_repository_items.dart` | Direct `AppDatabase`; sync DAOs only | `dhikr_sync_mapper.dart` | `0006` plus likely needs alignment with `tracker_items` approach | `dhikr_sync_test.dart`, `sync_mappers_test.dart` | Decide whether cloud table remains separate or aliases `tracker_items`; add push/pull/bootstrap tests. |
+| `dhikr_logs` | `tracker_repository_dhikr.dart` | Direct `AppDatabase`; sync DAOs only | `dhikr_sync_mapper.dart` | `0010`, `0012`, `0013` | `dhikr_sync_test.dart`, `sync_mappers_test.dart` | Atomic rollback, push/pull/local-applier/bootstrap tests. |
+| `reading_items` | `tracker_repository_items.dart` | Direct `AppDatabase`; sync DAOs only | `reading_sync_mapper.dart` | `0006` plus likely needs alignment with `tracker_items` approach | `reading_sync_test.dart`, `sync_mappers_test.dart` | Decide whether cloud table remains separate or aliases `tracker_items`; add push/pull/bootstrap tests. |
+| `reading_logs` | `tracker_repository_reading.dart` | Direct `AppDatabase`; sync DAOs only | `reading_sync_mapper.dart` | `0010`, `0012`, `0013` | `reading_sync_test.dart`, `sync_mappers_test.dart` | Atomic rollback, push/pull/local-applier/bootstrap tests. |
+| `reflection_logs` | `tracker_repository_reflection.dart` | Direct `AppDatabase`; sync DAOs only | `reflection_sync_mapper.dart` | `0010`, `0012`, `0013` | `reflection_sync_test.dart`, `sync_mappers_test.dart` | Atomic rollback, push/pull/local-applier/bootstrap tests with privacy expectations. |
+| `kaza_trackers` | `kaza_repository.dart` | Direct `AppDatabase`; sync DAOs only | `kaza_sync_mapper.dart` | `0011` | `kaza_sync_test.dart`, atomicity test | Push/pull/local-applier/bootstrap tests. |
+| `kaza_logs` | `kaza_repository.dart` | Direct `AppDatabase`; sync DAOs only | `kaza_sync_mapper.dart` | `0011`, `0012`, `0013` | `kaza_sync_test.dart`, atomicity test | Push/pull/local-applier/bootstrap tests; decide if kaza tracker remote FK is needed. |
+| `reminder_categories` | `reminder_category_repository.dart` | Direct `AppDatabase`; sync DAOs only | `reminder_sync_mapper.dart` | `0006`, `0012` | `reminder_repository_test.dart` covers category outbox | Atomic rollback, push/pull/local-applier/bootstrap tests. |
+| `reminder_rules` | `reminder_repository*.dart` | Direct `AppDatabase`; sync DAOs only | `reminder_sync_mapper.dart` | `0006`, `0012`, `0013` | `reminder_repository_test.dart`, atomicity test | Push/pull/local-applier/bootstrap tests and category remote-id resolution tests. |
+| `dua_user_states` | `dua_repository.dart` | Direct `AppDatabase`; sync DAOs only | `dua_user_state_sync_mapper.dart` | `0011` | `dua_repository_test.dart`, `sync_mappers_test.dart` | Atomic rollback, push/pull/local-applier/bootstrap tests. |
+| `prayer_logs` | `prayer_repository.dart` | Direct `AppDatabase`; sync DAOs only | `prayer_sync_mapper.dart` | `0009`, `0012` | `prayer_repository_test.dart`, `sync_mappers_test.dart`, atomicity test | Push/pull/local-applier/bootstrap tests. |
+
+## Relationship Identity Audit
+
+Rule: cloud payloads and cloud relationships must not depend on local auto-increment/local-only IDs for cross-table relationships. Stable remote UUID relationships must be used.
+
+Current findings:
+
+- `daily_amal_logs`: repository resolves parent tracker item and passes `trackerItemRemoteId`; payload contains `tracker_item_id` and `tracker_item_remote_id` as the remote UUID. Risk: `DailyAmalSyncMapper` falls back to `row.trackerItemId` if the caller does not supply `trackerItemRemoteId`.
+- `dhikr_logs`: same pattern as daily amal logs. Repository path is good; mapper fallback is risky.
+- `reading_logs`: same pattern as daily amal logs. Repository path is good; mapper fallback is risky.
+- `reflection_logs`: same pattern as daily amal logs. Repository path is good; mapper fallback is risky.
+- `reminder_rules`: repository resolves `ReminderCategory.remoteId` and passes `categoryRemoteId`; payload contains `category_id` and `category_remote_id` as remote UUID when category exists. Risk: mapper falls back to local `categoryId` if no remote category is supplied.
+- `tracker_items`, `dhikr_items`, `reading_items`: repositories resolve `TrackerCategory.remoteId`; mapper fallback to local category id is risky if called without remote id.
+- `kaza_logs`: local and cloud schemas relate by `prayer_name`, not by `kaza_tracker_id`. This avoids local-id leakage, but if Phase 9 wants explicit kaza tracker relationships, add `kaza_tracker_id`, `kaza_tracker_local_id`, and `kaza_tracker_remote_id` columns and payload tests.
+
+Recommended Phase 9 hardening: make parent remote IDs required for log/item/rule mappers that write cloud FK columns, or have mappers throw when required parent remote IDs are missing. Existing repository tests should then assert this invariant.
+
+## Sync Engine Coverage
+
+| Area | Currently included | Missing for Phase 9 |
+| --- | --- | --- |
+| Push batching | `Phase6SyncTables.allowed`: `app_settings`, `tracker_categories`, `tracker_items` | All remaining Phase 9 tables. |
+| Push request validation | `SyncPushRequest` and `PendingSyncOperation` still call `Phase6SyncTables.requireAllowed` | Replace with Phase 9 table set or configurable sync version table set. |
+| Push local apply | `Phase6SyncLocalApplier` marks synced/conflict for only `app_settings`, `tracker_categories`, `tracker_items` | Mark synced/conflict for every Phase 9 local table, including logical mappings. |
+| Pull change parsing | `SyncPullChange.fromJson` calls `Phase7PullTables.requireAllowed` | Add Phase 9 tables. |
+| Pull local apply | `Phase7SyncRemoteApplier` handles only app settings, tracker categories, tracker items | Implement dependency-ordered upsert/delete for every Phase 9 table. |
+| Bootstrap restore client/model | Models currently accept only `app_settings`, `tracker_categories`, `tracker_items` and reject unexpected table keys | Extend models to Phase 9 table set. |
+| Bootstrap restore table mapper | Maps only app settings/categories/items | Add all Phase 9 row-to-change mappers. |
+| Bootstrap restore applicator | Clears/applies only tracker categories/items plus app settings | Add dependency-ordered restore for all Phase 9 tables. |
+| Local restore transaction | Exists and is atomic, but only for Phase 8 table set | Expand clear/apply order and metadata counts. |
+| Post-restore hooks | Provider invalidation is broad; full bootstrap restore request has `rescheduleReminders=false`, `reschedulePrayerRelativeAlarms=false` | Set reminder reschedule hooks true once `reminder_rules` restore is included; consider prayer/kaza/stat rebuild after logs restore. |
+
+## Supabase Migration Audit
+
+All listed cloud tables use `id uuid primary key` as remote identity and have `user_id`, `updated_at`, `deleted_at`, `version`, `source_device_id`, RLS enabled, user-owned policies, and useful user/date/update indexes from Phase 4 migrations. The main missing sync-incremental column is `server_version`.
+
+| Cloud table | Exists | RLS/auth.uid policies | Useful indexes | `server_version` | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `app_settings` | Yes | Yes | `user_id`, `user_id/key`, `user_id/updated_at`, `user_id/deleted_at`, `user_id/server_version` | Yes | Aligned to key/value in `0012`. |
+| `prayer_time_settings` | Yes | Yes | `user_id`, `updated_at`, `deleted_at` | No | No local table/mapper. |
+| `notification_settings` | Yes | Yes | `user_id`, `updated_at`, `deleted_at` | No | No local table/mapper. |
+| `tracker_categories` | Yes | Yes | `user_id`, sort, updated/deleted, server_version | Yes | `section`, `color_token` added in `0012`. |
+| `tracker_items` | Yes | Yes | `user_id/category_id`, sort, updated/deleted, server_version | Yes | Relationship columns added in `0013`. |
+| `dhikr_items` | Yes | Yes | `user_id`, sort, updated/deleted | No | Local app uses `tracker_items` with section `dhikr`, so cloud strategy needs a decision. |
+| `reading_items` | Yes | Yes | `user_id`, sort, updated/deleted | No | Local app uses `tracker_items` with section `reading`, so cloud strategy needs a decision. |
+| `prayer_logs` | Yes | Yes | `user_id/local_date`, updated/deleted | No | Mapper fields added in `0012`, but not in RPCs. |
+| `daily_amal_logs` | Yes | Yes | `user_id/local_date`, `user_id/tracker_item_id`, updated/deleted | No | Needs FK/remote id enforcement in push RPC. |
+| `dhikr_logs` | Yes | Yes | `user_id/log_date`, `user_id/tracker_item_id/log_date`, updated/deleted | No | Relationship alignment added in `0012`/`0013`. |
+| `reading_logs` | Yes | Yes | `user_id/log_date`, `user_id/tracker_item_id/log_date`, updated/deleted | No | Relationship alignment added in `0012`/`0013`. |
+| `reflection_logs` | Yes | Yes | `user_id/log_date`, `user_id/tracker_item_id/log_date`, updated/deleted | No | Sensitive/private table; keep privacy tests. |
+| `kaza_trackers` | Yes | Yes | `user_id`, updated/deleted | No | Unique `(user_id, prayer_name)`. |
+| `kaza_logs` | Yes | Yes | `user_id/log_date`, `user_id/prayer_name`, `user_id/prayer_name/log_date` | No | No unique `(user_id, prayer_name, log_date)` in initial migration; local has unique `prayer_name, log_date`. |
+| `reminder_categories` | Yes | Yes | `user_id`, sort, updated/deleted | No | Mapper uses `name`, migration originally used `title`; `0012` adds name. |
+| `reminder_rules` | Yes | Yes | `user_id/category_id`, updated/deleted | No | Relationship mapping columns added in `0013`. |
+| `dua_user_states` | Yes | Yes | `user_id`, updated/deleted | No | Unique `(user_id, dua_id)`. |
+
+Important SQL gap: `sync_push_v1` in `0014_phase6_push_rpc.sql` explicitly rejects every table except `app_settings`, `tracker_categories`, and `tracker_items`. `sync_pull_v1` in `0015_phase7_pull_sync.sql` and `sync_bootstrap_restore_v1` in `0016_phase8_bootstrap_restore.sql` also only emit those three tables.
+
+## Exact Missing Pieces By Table
+
+- `app_settings`: mostly complete; only needs Phase 9 regression coverage when all-table sync is introduced.
+- `prayer_time_settings`: decide local model. Either add Drift table/repository/mapper/outbox and RPC support, or document it as stored in `app_settings` and remove it from Phase 9 table scope.
+- `notification_settings`: same as prayer time settings.
+- `tracker_categories`: complete locally/cloud/RPC; keep as dependency root.
+- `tracker_items`: complete locally/cloud/RPC; ensure category remote id is required in cloud writes.
+- `daily_amal_logs`: add Phase 9 push RPC branch, local synced/conflict applier, pull apply, bootstrap row mapper/apply, server_version trigger/index, SQL contract tests.
+- `dhikr_items`: resolve cloud architecture. Current local writes use `dhikr_items` wire name but local rows live in `tracker_items`. Current Phase 6 push rejects `dhikr_items`, and cloud has a separate `dhikr_items` table whose shape does not match `TrackerItems`.
+- `dhikr_logs`: same work as daily amal logs, with stable `tracker_item_remote_id` enforcement.
+- `reading_items`: same architecture decision as `dhikr_items`.
+- `reading_logs`: same work as daily amal logs, with stable `tracker_item_remote_id` enforcement.
+- `reflection_logs`: same work as daily amal logs, with privacy/sensitivity tests.
+- `kaza_trackers`: add push/pull/bootstrap/local applier/server_version.
+- `kaza_logs`: add push/pull/bootstrap/local applier/server_version; decide whether to add unique cloud guard and optional kaza tracker remote relation.
+- `reminder_categories`: add push/pull/bootstrap/local applier/server_version.
+- `reminder_rules`: add push/pull/bootstrap/local applier/server_version and stable `category_remote_id` enforcement.
+- `dua_user_states`: add push/pull/bootstrap/local applier/server_version.
+- `prayer_logs`: add push/pull/bootstrap/local applier/server_version.
+
+## Recommended Implementation Order
+
+1. Define the Phase 9 table set and dependency order in code, replacing `Phase6SyncTables`/`Phase7PullTables` usage where the live engine should now support all important tables.
+2. Add `server_version`, triggers, and `(user_id, server_version)` indexes for every Phase 9 cloud table.
+3. Expand `sync_push_v1` table validation and upsert/delete branches for low-risk independent tables first: `prayer_logs`, `kaza_trackers`, `kaza_logs`, `dua_user_states`.
+4. Add relationship-dependent push branches: `reminder_categories`, `reminder_rules`, then tracker item/log tables.
+5. Resolve `dhikr_items` and `reading_items` cloud strategy before enabling their wire names in backend RPCs. Prefer one canonical definitions table if local Drift keeps using `tracker_items`.
+6. Expand `Phase6SyncLocalApplier` or rename it to a generic local push-result applier and add all Phase 9 table updates.
+7. Expand `sync_pull_v1`, `SyncPullChange` allowed tables, and `Phase7SyncRemoteApplier` in dependency order.
+8. Expand bootstrap restore RPC, models, table mapper, applicator, and post-restore rebuild flags.
+9. Add SQL contract tests and repository/engine integration tests before manual verification.
+
+## Exact Files That Need Modification
+
+Core sync:
+
+- `lib/core/sync/domain/phase6_sync_tables.dart`
+- `lib/core/sync/domain/phase7_pull_tables.dart`
+- `lib/core/sync/domain/sync_push_models.dart`
+- `lib/core/sync/domain/sync_pull_models.dart`
+- `lib/core/sync/application/sync_batcher.dart`
+- `lib/core/sync/application/phase6_manual_push_controller.dart`
+- `lib/core/sync/data/phase6_sync_local_applier.dart`
+- `lib/core/sync/data/phase7_sync_remote_applier.dart`
+- `lib/core/sync/data/bootstrap_restore_table_mapper.dart`
+- `lib/core/sync/data/bootstrap_restore_applicator.dart`
+- `lib/core/restore/domain/bootstrap_restore_models.dart`
+- `lib/core/restore/infrastructure/supabase_bootstrap_restore_client.dart`
+- `lib/core/restore/domain/post_restore_rebuilder.dart`
+- `lib/core/restore/application/post_restore_rebuilder_provider.dart`
+
+Mappers/repositories to harden relationship identity:
+
+- `lib/src/features/tracker/data/sync/tracker_sync_mapper.dart`
+- `lib/src/features/tracker/data/sync/daily_amal_sync_mapper.dart`
+- `lib/src/features/tracker/data/sync/dhikr_sync_mapper.dart`
+- `lib/src/features/tracker/data/sync/reading_sync_mapper.dart`
+- `lib/src/features/tracker/data/sync/reflection_sync_mapper.dart`
+- `lib/src/features/reminders/data/sync/reminder_sync_mapper.dart`
+- `lib/src/features/tracker/data/tracker_repository.dart`
+- `lib/src/features/reminders/data/reminder_repository.dart`
+
+Supabase migrations:
+
+- Add a new migration after `supabase/migrations/0016_phase8_bootstrap_restore.sql`.
+- The new migration should extend `server_version`, `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` for Phase 9 tables.
+
+Optional local schema decision files:
+
+- `lib/src/core/database/tables/settings_tables.dart` if adding local `PrayerTimeSettings` or `NotificationSettings`.
+- `lib/src/core/database/app_database.dart` if adding local tables or increasing schema version.
+- New mapper/repository files if standalone settings tables are chosen.
+
+## Tests To Add
+
+Core engine and RPC contract:
+
+- `test/core/sync/phase9_sync_tables_test.dart`
+- `test/core/sync/backend_phase9_sql_contract_test.dart`
+- `test/core/sync/phase9_push_sync_test.dart`
+- `test/core/sync/phase9_pull_sync_test.dart`
+- `test/core/restore/phase9_bootstrap_restore_models_test.dart`
+- `test/core/restore/phase9_bootstrap_restore_table_mapper_test.dart`
+- `test/core/restore/phase9_bootstrap_restore_applicator_test.dart`
+- `test/core/restore/infrastructure/phase9_supabase_bootstrap_restore_client_test.dart`
+
+Repository atomicity:
+
+- Extend `test/core/sync/syncable_repository_atomicity_test.dart` for `tracker_categories`, `tracker_items`, `dhikr_logs`, `reading_logs`, `reflection_logs`, `reminder_categories`, and `dua_user_states`.
+
+Relationship identity:
+
+- Extend `test/features/sync/sync_mappers_test.dart` to fail when required parent remote IDs are missing for cloud FK payloads.
+- Add repository-level assertions that daily amal, dhikr, reading, reflection, reminder rule, and tracker item payloads use remote UUIDs in FK fields.
+
+Feature table coverage:
+
+- Extend existing feature tests: `prayer_repository_test.dart`, `tracker_repository_test.dart`, `dhikr_sync_test.dart`, `reading_sync_test.dart`, `reflection_sync_test.dart`, `kaza_sync_test.dart`, `reminder_repository_test.dart`, `dua_repository_test.dart`, `settings_sync_test.dart`.
+
+Post-restore:
+
+- Extend `test/core/restore/post_restore_rebuilder_test.dart` for reminder rescheduling once `reminder_rules` are restored.
+
+## Risks
+
+- Enabling outbox rows before the cloud RPC accepts them will cause sync failures because current pending rows may include Phase 9 table names while `sync_push_v1` rejects them.
+- Mapper fallback to local IDs can silently corrupt cloud relationship identity if any future code calls the mapper without resolving parent remote IDs.
+- `dhikr_items` and `reading_items` have a mismatch: local Drift represents them as filtered `tracker_items`, while cloud migrations created standalone tables. Phase 9 should resolve this before backend enablement.
+- `reflection_logs` contain sensitive/private user content; sync, restore, logs, diagnostics, and tests must avoid leaking note/content payloads.
+- Bootstrap restore table clearing must be dependency ordered to avoid local FK failures and stale child rows.
+- Post-restore reminder rescheduling should not be turned on until restored `reminder_rules` are complete and local notification services can safely reschedule from Drift.
+
+## What Was Done In This Audit
+
+- Audited Drift table definitions under `lib/src/core/database/tables/`.
+- Audited local sync table registry/mapping under `lib/core/sync/domain/` and `lib/src/core/sync/`.
+- Audited repository write paths for settings, tracker, prayer, kaza, reminders, and dua.
+- Audited sync mappers for all requested Phase 9 tables.
+- Audited current SyncEngine push, pull, local apply, bootstrap restore, and post-restore rebuild paths.
+- Audited Supabase migrations `0005` through `0016` for cloud tables, RLS, indexes, server cursor support, and RPC scope.
+- Audited existing tests to identify current coverage and missing Phase 9 tests.
+- Created this readiness report only; no production code or SQL behavior was changed.
