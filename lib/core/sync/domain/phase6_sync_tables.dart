@@ -11,6 +11,7 @@ abstract final class Phase6SyncTables {
     SyncTableNames.dhikrItems,
     SyncTableNames.dhikrLogs,
     SyncTableNames.readingItems,
+    SyncTableNames.readingLogs,
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,

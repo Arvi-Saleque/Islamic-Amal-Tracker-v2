@@ -12,6 +12,7 @@ import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 
 final class Phase7SyncRemoteApplier {
   const Phase7SyncRemoteApplier(this._database);
@@ -63,6 +64,10 @@ final class Phase7SyncRemoteApplier {
         lastSyncedAt: lastSyncedAt,
       ),
       SyncTableNames.dhikrLogs => _applyDhikrLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.readingLogs => _applyReadingLog(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -634,6 +639,86 @@ final class Phase7SyncRemoteApplier {
     await _database.into(_database.dhikrLogs).insert(companion);
   }
 
+  Future<void> _applyReadingLog(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findReadingLogByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.readingLogs,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          ReadingLogsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final trackerItemId = await _resolveTrackerItemId(
+      change.payload,
+      fallbackLocalId: existing?.trackerItemId,
+    );
+    final companion = const ReadingSyncMapper()
+        .payloadToCompanion(change.payload, trackerItemLocalId: trackerItemId)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.readingLogs,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    final logDate = _dateValue(
+      change.payload,
+      change.payload.containsKey('local_date') ? 'local_date' : 'log_date',
+    );
+    final duplicate = await _findReadingLogByItemAndDate(
+      trackerItemId: trackerItemId,
+      logDate: logDate,
+    );
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.readingLogs,
+      )..where((row) => row.id.equals(duplicate.id))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.readingLogs).insert(companion);
+  }
+
   Future<void> _applyKazaTracker(
     SyncPullChange change, {
     required DateTime lastSyncedAt,
@@ -774,6 +859,12 @@ final class Phase7SyncRemoteApplier {
     )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
   }
 
+  Future<ReadingLog?> _findReadingLogByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.readingLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
   Future<DailyAmalLog?> _findDailyAmalLogByItemAndDate({
     required String trackerItemId,
     required DateTime logDate,
@@ -791,6 +882,18 @@ final class Phase7SyncRemoteApplier {
     required DateTime logDate,
   }) {
     return (_database.select(_database.dhikrLogs)..where(
+          (row) =>
+              row.trackerItemId.equals(trackerItemId) &
+              row.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
+  }
+
+  Future<ReadingLog?> _findReadingLogByItemAndDate({
+    required String trackerItemId,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.readingLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
               row.logDate.equals(logDate),

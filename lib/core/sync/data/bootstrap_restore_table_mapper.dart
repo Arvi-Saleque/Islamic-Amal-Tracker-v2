@@ -5,6 +5,7 @@ import '../../../src/core/database/database_enums.dart';
 import '../../../src/features/settings/data/sync/settings_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
@@ -19,6 +20,7 @@ final class BootstrapRestoreTableMapper {
   static const _trackerMapper = TrackerSyncMapper();
   static const _dailyAmalMapper = DailyAmalSyncMapper();
   static const _dhikrMapper = DhikrSyncMapper();
+  static const _readingMapper = ReadingSyncMapper();
   static const _prayerMapper = PrayerSyncMapper();
   static const _kazaMapper = KazaSyncMapper();
 
@@ -123,6 +125,21 @@ final class BootstrapRestoreTableMapper {
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
           tableName: SyncTableNames.readingItems,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> readingLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        readingLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
         ),
     ];
   }
@@ -408,6 +425,57 @@ final class BootstrapRestoreTableMapper {
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
     return _changeFromRow(
       tableName: SyncTableNames.dhikrLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange readingLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final trackerItemRemoteId = _trackerItemRemoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _readingMapper.toPayload(
+      ReadingLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        trackerItemId: trackerItemRemoteId,
+        logDate: _requiredDate(
+          row,
+          row.containsKey('local_date') ? 'local_date' : 'log_date',
+        ),
+        loggedAt: _optionalDate(row, 'logged_at'),
+        completedAt: _optionalDate(row, 'completed_at'),
+        readingType: _stringValue(row, 'reading_type') ?? 'custom',
+        targetValue: _doubleValue(row, 'target_value'),
+        completedValue: _doubleValue(row, 'completed_value') ?? 0,
+        unit: _stringValue(row, 'unit') ?? 'custom',
+        sourceName: _stringValue(row, 'source_name'),
+        startReference: _stringValue(row, 'start_reference'),
+        endReference: _stringValue(row, 'end_reference'),
+        durationMinutes: _intValue(row, 'duration_minutes'),
+        note: _stringValue(row, 'note'),
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+      trackerItemRemoteId: trackerItemRemoteId,
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.readingLogs,
       row: row,
       remoteId: remoteId,
       deletedAt: deletedAt,

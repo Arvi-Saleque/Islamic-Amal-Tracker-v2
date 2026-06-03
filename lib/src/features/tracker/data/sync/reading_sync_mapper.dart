@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
@@ -34,6 +35,36 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'duration_minutes': row.durationMinutes,
       'note': row.note,
     };
+  }
+
+  ReadingLogsCompanion payloadToCompanion(
+    Map<String, dynamic> payload, {
+    required String trackerItemLocalId,
+  }) {
+    return ReadingLogsCompanion.insert(
+      id: '', // Will be assigned by applier if new
+      remoteId: Value(payload['remote_id'] as String),
+      userId: Value(payload['user_id'] as String?),
+      trackerItemId: trackerItemLocalId,
+      logDate: DateTime.parse(payload['log_date'] as String),
+      loggedAt: payload['logged_at'] != null ? Value(DateTime.parse(payload['logged_at'] as String)) : const Value.absent(),
+      completedAt: payload['completed_at'] != null ? Value(DateTime.parse(payload['completed_at'] as String)) : const Value.absent(),
+      readingType: payload['reading_type'] != null ? Value(payload['reading_type'] as String) : const Value.absent(),
+      targetValue: Value(payload['target_value'] as double?),
+      completedValue: payload['completed_value'] != null ? Value((payload['completed_value'] as num).toDouble()) : const Value.absent(),
+      unit: payload['unit'] != null ? Value(payload['unit'] as String) : const Value.absent(),
+      sourceName: Value(payload['source_name'] as String?),
+      startReference: Value(payload['start_reference'] as String?),
+      endReference: Value(payload['end_reference'] as String?),
+      durationMinutes: Value(payload['duration_minutes'] as int?),
+      note: Value(payload['note'] as String?),
+      syncStatus: const Value('synced'),
+      createdAt: Value(DateTime.parse(payload['created_at'] as String)),
+      updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
+      deletedAt: payload['deleted_at'] != null ? Value(DateTime.parse(payload['deleted_at'] as String)) : const Value.absent(),
+      version: Value(payload['version'] as int),
+      sourceDeviceId: Value(payload['source_device_id'] as String?),
+    );
   }
 
   Map<String, dynamic> itemToPayload(

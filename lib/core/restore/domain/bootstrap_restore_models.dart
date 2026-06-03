@@ -70,6 +70,7 @@ final class BootstrapRestoreTables {
     required List<Map<String, dynamic>> dhikrItems,
     required List<Map<String, dynamic>> dhikrLogs,
     required List<Map<String, dynamic>> readingItems,
+    required List<Map<String, dynamic>> readingLogs,
     required List<Map<String, dynamic>> prayerLogs,
     required List<Map<String, dynamic>> kazaTrackers,
     required List<Map<String, dynamic>> kazaLogs,
@@ -80,6 +81,7 @@ final class BootstrapRestoreTables {
        dhikrItems = _immutableRows(dhikrItems),
        dhikrLogs = _immutableRows(dhikrLogs),
        readingItems = _immutableRows(readingItems),
+       readingLogs = _immutableRows(readingLogs),
        prayerLogs = _immutableRows(prayerLogs),
        kazaTrackers = _immutableRows(kazaTrackers),
        kazaLogs = _immutableRows(kazaLogs);
@@ -94,6 +96,7 @@ final class BootstrapRestoreTables {
         dhikrItemsKey,
         dhikrLogsKey,
         readingItemsKey,
+        readingLogsKey,
         prayerLogsKey,
         kazaTrackersKey,
         kazaLogsKey,
@@ -107,6 +110,7 @@ final class BootstrapRestoreTables {
         dhikrItems: _readRowList(json, dhikrItemsKey),
         dhikrLogs: _readRowList(json, dhikrLogsKey),
         readingItems: _readRowList(json, readingItemsKey),
+        readingLogs: _readRowList(json, readingLogsKey),
         prayerLogs: _readRowList(json, prayerLogsKey),
         kazaTrackers: _readRowList(json, kazaTrackersKey),
         kazaLogs: _readRowList(json, kazaLogsKey),
@@ -136,6 +140,7 @@ final class BootstrapRestoreTables {
   static const dhikrItemsKey = 'dhikr_items';
   static const dhikrLogsKey = 'dhikr_logs';
   static const readingItemsKey = 'reading_items';
+  static const readingLogsKey = 'reading_logs';
   static const prayerLogsKey = 'prayer_logs';
   static const kazaTrackersKey = 'kaza_trackers';
   static const kazaLogsKey = 'kaza_logs';
@@ -147,6 +152,7 @@ final class BootstrapRestoreTables {
   final List<Map<String, dynamic>> dhikrItems;
   final List<Map<String, dynamic>> dhikrLogs;
   final List<Map<String, dynamic>> readingItems;
+  final List<Map<String, dynamic>> readingLogs;
   final List<Map<String, dynamic>> prayerLogs;
   final List<Map<String, dynamic>> kazaTrackers;
   final List<Map<String, dynamic>> kazaLogs;
@@ -160,6 +166,7 @@ final class BootstrapRestoreTables {
       dhikrItemsKey: dhikrItems,
       dhikrLogsKey: dhikrLogs,
       readingItemsKey: readingItems,
+      readingLogsKey: readingLogs,
       prayerLogsKey: prayerLogs,
       kazaTrackersKey: kazaTrackers,
       kazaLogsKey: kazaLogs,
