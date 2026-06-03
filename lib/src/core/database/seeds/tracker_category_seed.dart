@@ -93,6 +93,7 @@ List<TrackerCategoriesCompanion> _categorySet({
         colorToken: colorToken,
         sortOrder: index + 1,
         isDefault: const Value(true),
+        syncStatus: const Value(SyncRecordStatuses.localOnly),
         createdAt: Value(now),
         updatedAt: Value(now),
       ),

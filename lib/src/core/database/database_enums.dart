@@ -32,12 +32,13 @@ class SyncOutboxStatuses {
 }
 
 class SyncRecordStatuses {
+  static const localOnly = 'local_only';
   static const pending = 'pending';
   static const synced = 'synced';
   static const failed = 'failed';
   static const conflict = 'conflict';
 
-  static const allowed = {pending, synced, failed, conflict};
+  static const allowed = {localOnly, pending, synced, failed, conflict};
 }
 
 class SyncMetadataKeys {
@@ -50,6 +51,13 @@ class SyncMetadataKeys {
   static const bootstrapRestorePending = 'bootstrap_restore_pending';
   static const lastBootstrapRestoreError = 'last_bootstrap_restore_error';
   static const lastBootstrapRestoreState = 'last_bootstrap_restore_state';
+  static const lastBootstrapRestoreStatus = 'last_bootstrap_restore_status';
+  static const lastBootstrapAppSettingsCount =
+      'last_bootstrap_app_settings_count';
+  static const lastBootstrapTrackerCategoriesCount =
+      'last_bootstrap_tracker_categories_count';
+  static const lastBootstrapTrackerItemsCount =
+      'last_bootstrap_tracker_items_count';
   static const lastPushAt = 'last_push_at';
   static const lastPushSuccessAt = 'last_push_success_at';
   static const lastSyncSuccessAt = 'last_sync_success_at';

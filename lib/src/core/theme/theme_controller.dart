@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/settings/data/settings_repository.dart';
+import '../sync/sync_write_identity.dart';
 import 'app_theme_preset.dart';
 
 export 'app_theme_preset.dart';
@@ -31,7 +32,11 @@ class ThemeSettingsRepository {
   }
 
   Future<void> setThemeName(String themeName) {
-    return _settingsRepository.setSettingValue(appThemeSettingKey, themeName);
+    return _settingsRepository.setSettingValue(
+      appThemeSettingKey,
+      themeName,
+      intent: SyncWriteIntent.systemGenerated,
+    );
   }
 }
 

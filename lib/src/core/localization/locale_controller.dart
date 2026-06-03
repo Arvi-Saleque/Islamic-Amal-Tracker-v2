@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/settings/data/settings_repository.dart';
+import '../sync/sync_write_identity.dart';
 
 const appLocaleSettingKey = 'app.locale';
 
@@ -30,11 +31,18 @@ class LocaleSettingsRepository {
   }
 
   Future<void> setLocaleCode(String localeCode) {
-    return _settingsRepository.setSettingValue(appLocaleSettingKey, localeCode);
+    return _settingsRepository.setSettingValue(
+      appLocaleSettingKey,
+      localeCode,
+      intent: SyncWriteIntent.systemGenerated,
+    );
   }
 
   Future<void> clearLocaleCode() {
-    return _settingsRepository.clearSettingValue(appLocaleSettingKey);
+    return _settingsRepository.clearSettingValue(
+      appLocaleSettingKey,
+      intent: SyncWriteIntent.systemGenerated,
+    );
   }
 }
 
