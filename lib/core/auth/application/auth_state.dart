@@ -17,22 +17,46 @@ class AuthLoading extends AuthState {
 
 /// State when the user is successfully authenticated.
 class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated(this.user);
+  const AuthAuthenticated(
+    this.user, {
+    this.restoreStatus = AuthRestoreStatus.idle,
+    this.restoreMessage,
+  });
 
   final AuthUser user;
+  final AuthRestoreStatus restoreStatus;
+  final String? restoreMessage;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AuthAuthenticated &&
           runtimeType == other.runtimeType &&
-          user == other.user;
+          user == other.user &&
+          restoreStatus == other.restoreStatus &&
+          restoreMessage == other.restoreMessage;
 
   @override
-  int get hashCode => user.hashCode;
+  int get hashCode => Object.hash(user, restoreStatus, restoreMessage);
 
   @override
-  String toString() => 'AuthAuthenticated(user: $user)';
+  String toString() {
+    return 'AuthAuthenticated('
+        'user: $user, '
+        'restoreStatus: $restoreStatus, '
+        'restoreMessage: $restoreMessage'
+        ')';
+  }
+}
+
+enum AuthRestoreStatus {
+  idle,
+  restoring,
+  bootstrapRestored,
+  normalPullComplete,
+  pendingOffline,
+  blocked,
+  failed,
 }
 
 /// State when there is no authenticated user session.

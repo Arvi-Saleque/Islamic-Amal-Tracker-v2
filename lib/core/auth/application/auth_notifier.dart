@@ -10,6 +10,7 @@ import '../../sync/application/sync_startup_coordinator.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_repository.dart';
 import '../domain/auth_user.dart';
+import '../../sync/application/phase6_manual_push_controller.dart';
 import 'auth_error_mapper.dart';
 import 'auth_state.dart';
 
@@ -27,6 +28,8 @@ class AuthNotifier extends Notifier<AuthState> {
   late final SyncStartupCoordinatorContract _syncStartupCoordinator;
   StreamSubscription<AuthUser?>? _subscription;
   String? _lastAdoptedUserId;
+  String? _loginSuccessInFlightUserId;
+  Future<void>? _loginSuccessInFlight;
 
   @override
   AuthState build() {
@@ -50,8 +53,10 @@ class AuthNotifier extends Notifier<AuthState> {
       // Ensure that device_id is generated and stable before anything else
       await _metadataRepository.ensureDeviceId();
 
-      // Check if there is an active session
-      final user = _repository.currentUser;
+      // Refresh first so restored app sessions are validated when possible.
+      // SupabaseAuthRepository falls back to the local session when offline.
+      final user =
+          await _repository.refreshSession() ?? _repository.currentUser;
       if (user != null) {
         // Validate account attachment on app startup (Requirement 4)
         await _handleLoginSuccess(user);
@@ -85,10 +90,30 @@ class AuthNotifier extends Notifier<AuthState> {
     });
   }
 
-  Future<void> _handleLoginSuccess(AuthUser user) async {
+  Future<void> _handleLoginSuccess(AuthUser user) {
+    final inFlight = _loginSuccessInFlight;
+    if (_loginSuccessInFlightUserId == user.id && inFlight != null) {
+      return inFlight;
+    }
+
+    final future = _handleLoginSuccessOnce(user);
+    _loginSuccessInFlightUserId = user.id;
+    _loginSuccessInFlight = future;
+    future.whenComplete(() {
+      if (identical(_loginSuccessInFlight, future)) {
+        _loginSuccessInFlight = null;
+        _loginSuccessInFlightUserId = null;
+      }
+    });
+    return future;
+  }
+
+  Future<void> _handleLoginSuccessOnce(AuthUser user) async {
     // Skip duplicate adoption/registration calls (Requirement 1)
     if (_lastAdoptedUserId == user.id) {
-      state = AuthAuthenticated(user);
+      if (state is! AuthAuthenticated) {
+        state = AuthAuthenticated(user);
+      }
       return;
     }
 
@@ -106,7 +131,10 @@ class AuthNotifier extends Notifier<AuthState> {
         );
       } else {
         _lastAdoptedUserId = user.id;
-        state = AuthAuthenticated(user);
+        state = AuthAuthenticated(
+          user,
+          restoreStatus: AuthRestoreStatus.restoring,
+        );
         // Background best-effort device registration (fails gracefully on offline/network errors)
         unawaited(
           _registrationService.registerDevice(user.id).catchError((Object e) {
@@ -114,14 +142,8 @@ class AuthNotifier extends Notifier<AuthState> {
             return;
           }),
         );
-        unawaited(
-          _syncStartupCoordinator
-              .handleSuccessfulLogin(userId: user.id)
-              .then<void>((_) {})
-              .catchError((Object e) {
-                _logAuthFailure('sync startup', e);
-              }),
-        );
+        ref.invalidate(phase6ManualPushControllerProvider);
+        unawaited(_runPostLoginSync(user));
       }
     } catch (e) {
       _logAuthFailure('transactional guest adoption', e);
@@ -201,6 +223,60 @@ class AuthNotifier extends Notifier<AuthState> {
       final result = AuthErrorMapper.map(e);
       state = AuthFailure(result.key, reason: result.reason);
     }
+  }
+
+  Future<void> retryBootstrapRestore() async {
+    final current = state;
+    final user = current is AuthAuthenticated
+        ? current.user
+        : _repository.currentUser ?? await _repository.refreshSession();
+    if (user == null) {
+      state = const AuthUnauthenticated();
+      return;
+    }
+    await _runPostLoginSync(user);
+  }
+
+  Future<void> _runPostLoginSync(AuthUser user) async {
+    state = AuthAuthenticated(user, restoreStatus: AuthRestoreStatus.restoring);
+    try {
+      final result = await _syncStartupCoordinator.handleSuccessfulLogin(
+        userId: user.id,
+      );
+      final current = state;
+      if (current is AuthAuthenticated && current.user.id == user.id) {
+        state = AuthAuthenticated(
+          current.user,
+          restoreStatus: _restoreStatusFor(result.status),
+          restoreMessage: result.errorMessage,
+        );
+      }
+    } catch (e) {
+      _logAuthFailure('sync startup', e);
+      final current = state;
+      if (current is AuthAuthenticated && current.user.id == user.id) {
+        state = AuthAuthenticated(
+          current.user,
+          restoreStatus: AuthRestoreStatus.failed,
+          restoreMessage: 'Bootstrap restore failed.',
+        );
+      }
+    }
+  }
+
+  AuthRestoreStatus _restoreStatusFor(SyncStartupStatus status) {
+    return switch (status) {
+      SyncStartupStatus.bootstrapRestored =>
+        AuthRestoreStatus.bootstrapRestored,
+      SyncStartupStatus.normalPullRan => AuthRestoreStatus.normalPullComplete,
+      SyncStartupStatus.bootstrapRestorePendingOffline ||
+      SyncStartupStatus.normalPullSkippedOffline =>
+        AuthRestoreStatus.pendingOffline,
+      SyncStartupStatus.differentUserLocalDataExists ||
+      SyncStartupStatus.localUnsyncedAnonymousDataExists =>
+        AuthRestoreStatus.blocked,
+      SyncStartupStatus.bootstrapRestoreFailed => AuthRestoreStatus.failed,
+    };
   }
 
   void _logAuthFailure(String operation, Object error) {

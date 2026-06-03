@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_error_mapper.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_validator.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    hide AuthState, AuthUser;
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/data/supabase_auth_repository.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_repository.dart';
@@ -80,6 +81,97 @@ void main() {
     expect(registrationService.registerCalledWith, equals('mock_uid'));
     expect(syncStartupCoordinator.calledWith, equals('mock_uid'));
   });
+
+  test(
+    'first login fresh DB triggers bootstrap restore automatically',
+    () async {
+      syncStartupCoordinator.result = const SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestored,
+        eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      final authState = container.read(authNotifierProvider);
+      expect(authState, isA<AuthAuthenticated>());
+      expect(syncStartupCoordinator.calledWith, equals('mock_uid'));
+      expect(syncStartupCoordinator.calls, 1);
+      expect(
+        (authState as AuthAuthenticated).restoreStatus,
+        AuthRestoreStatus.bootstrapRestored,
+      );
+    },
+  );
+
+  test(
+    'sign in exposes non-blocking restore state while bootstrap runs',
+    () async {
+      syncStartupCoordinator.completer = Completer<SyncStartupResult>();
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+      final restoringState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(restoringState.restoreStatus, AuthRestoreStatus.restoring);
+
+      syncStartupCoordinator.completer!.complete(
+        const SyncStartupResult(
+          status: SyncStartupStatus.bootstrapRestored,
+          eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final restoredState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(restoredState.restoreStatus, AuthRestoreStatus.bootstrapRestored);
+    },
+  );
+
+  test(
+    'failed bootstrap restore remains authenticated and allows retry',
+    () async {
+      syncStartupCoordinator.result = const SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestoreFailed,
+        eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
+        errorMessage: 'network timeout',
+      );
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      final failedState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(failedState.restoreStatus, AuthRestoreStatus.failed);
+      expect(failedState.restoreMessage, 'network timeout');
+
+      syncStartupCoordinator.result = const SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestored,
+        eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      await notifier.retryBootstrapRestore();
+
+      final retriedState =
+          container.read(authNotifierProvider) as AuthAuthenticated;
+      expect(syncStartupCoordinator.calls, 2);
+      expect(retriedState.restoreStatus, AuthRestoreStatus.bootstrapRestored);
+    },
+  );
 
   test('mismatch account blocks login and signs out user', () async {
     final container = createContainer();
@@ -286,6 +378,7 @@ void main() {
       expect(authState.user.id, equals('startup_uid'));
       expect(adoptionService.adoptCalledWith, equals('startup_uid'));
       expect(registrationService.registerCalledWith, equals('startup_uid'));
+      expect(syncStartupCoordinator.calledWith, equals('startup_uid'));
     },
   );
 
@@ -782,6 +875,12 @@ class MockSyncMetadataRepository implements SyncMetadataRepository {
 
 class MockSyncStartupCoordinator implements SyncStartupCoordinatorContract {
   String? calledWith;
+  int calls = 0;
+  Completer<SyncStartupResult>? completer;
+  SyncStartupResult result = const SyncStartupResult(
+    status: SyncStartupStatus.normalPullRan,
+    eligibilityState: BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
+  );
 
   @override
   bool get isBootstrapRestoreRunning => false;
@@ -792,10 +891,9 @@ class MockSyncStartupCoordinator implements SyncStartupCoordinatorContract {
     int schemaVersion = 1,
   }) async {
     calledWith = userId;
-    return const SyncStartupResult(
-      status: SyncStartupStatus.normalPullRan,
-      eligibilityState:
-          BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
-    );
+    calls += 1;
+    final completer = this.completer;
+    if (completer != null) return completer.future;
+    return result;
   }
 }
