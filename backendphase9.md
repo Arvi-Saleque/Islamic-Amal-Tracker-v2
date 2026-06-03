@@ -330,12 +330,15 @@ What changed:
 
 Migration changes:
 
-- Added Supabase migration `0021_phase9h_reminders.sql`.
+- Added Supabase migrations `0021_phase9h_reminders.sql` and `0022_phase9h_reminder_rpc_coverage.sql`.
 - Added `server_version` support and `(user_id, server_version)` indexes for `reminder_categories` and `reminder_rules`.
 - Added/normalized `reminder_rules.category_remote_id` as the stable UUID relationship to `reminder_categories(id)`.
 - Kept `category_local_id` as diagnostic/local-only metadata, not as the cloud relationship.
 - Reinforced authenticated RLS ownership policies for reminder tables.
 - Updated `sync_phase6_row_state` coverage for reminder categories/rules.
+- Added real `sync_push_v1` reminder upsert/delete handling for `reminder_categories` and `reminder_rules`, while delegating previously supported Phase 9 tables to the prior RPC body.
+- Replaced `sync_pull_v1` output with combined server-version changes that include reminders.
+- Replaced the two-argument `sync_bootstrap_restore_v1` output so restore includes `reminder_categories` before `reminder_rules`.
 
 Tests added/updated:
 
@@ -345,7 +348,7 @@ Tests added/updated:
 - Bootstrap restore tests verify categories restore before rules and disabled restored rules stay disabled.
 - Post-restore rebuilder tests verify full bootstrap restore invokes reminder and prayer-relative reconciliation hooks.
 - Repository atomicity tests verify reminder category creation rolls back if outbox enqueue fails.
-- SQL contract tests verify Phase 9H reminder schema/RPC contract markers.
+- SQL contract tests verify Phase 9H reminder schema plus actual reminder push/pull/bootstrap RPC coverage.
 
 Verification commands:
 

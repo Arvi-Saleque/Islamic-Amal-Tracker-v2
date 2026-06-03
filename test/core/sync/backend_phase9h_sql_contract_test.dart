@@ -7,9 +7,13 @@ void main() {
     late String migrationSql;
 
     setUpAll(() {
-      migrationSql = File(
+      final schemaSql = File(
         'supabase/migrations/0021_phase9h_reminders.sql',
       ).readAsStringSync();
+      final rpcSql = File(
+        'supabase/migrations/0022_phase9h_reminder_rpc_coverage.sql',
+      ).readAsStringSync();
+      migrationSql = '$schemaSql\n$rpcSql';
     });
 
     test('reminder_rules uses stable category remote relationship', () {
@@ -57,9 +61,21 @@ void main() {
       );
     });
 
-    test('row state and RPC comments include reminder tables', () {
+    test('row state and RPC bodies include reminder tables', () {
       expect(migrationSql, contains("'reminder_categories'"));
       expect(migrationSql, contains("'reminder_rules'"));
+      expect(migrationSql, contains("table_name = 'reminder_categories'"));
+      expect(migrationSql, contains("table_name = 'reminder_rules'"));
+      expect(
+        migrationSql,
+        contains('insert into public.reminder_categories'),
+      );
+      expect(migrationSql, contains('insert into public.reminder_rules'));
+      expect(
+        migrationSql,
+        contains('from public.reminder_categories row'),
+      );
+      expect(migrationSql, contains('from public.reminder_rules row'));
       expect(
         migrationSql,
         contains(
