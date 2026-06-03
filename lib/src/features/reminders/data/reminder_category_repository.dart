@@ -10,6 +10,7 @@ import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/sync/sync_outbox_dao.dart';
 import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import 'sync/reminder_sync_mapper.dart';
@@ -17,11 +18,14 @@ import 'sync/reminder_sync_mapper.dart';
 final reminderCategoryRepositoryProvider = Provider<ReminderCategoryRepository>(
   (ref) {
     final database = ref.watch(appDatabaseProvider);
+    final metadataDao = SyncMetadataDao(database);
     return ReminderCategoryRepository(
       database: database,
       idGenerator: ref.watch(idGeneratorProvider),
       outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
       deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+      currentUserIdReader: () =>
+          metadataDao.getValue(SyncMetadataKeys.currentUserId),
     );
   },
 );
@@ -32,18 +36,23 @@ class ReminderCategoryRepository {
     required IdGenerator idGenerator,
     SyncOutboxWriter? outboxWriter,
     SyncDeviceIdService? deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter =
            outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
        _deviceIdService =
            deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
        _syncTransaction = SyncRepositoryTransaction(database);
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
   final SyncRepositoryTransaction _syncTransaction;
   static const _syncMapper = ReminderSyncMapper();
 
@@ -51,6 +60,17 @@ class ReminderCategoryRepository {
     return (_database.select(
       _database.reminderCategories,
     )..where((category) => category.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<SyncWriteIdentity> _syncIdentity({
+    SyncWriteIntent intent = SyncWriteIntent.userEdit,
+  }) {
+    return resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: intent,
+    );
   }
 
   Future<void> _enqueueCategoryUpsert(
@@ -103,9 +123,10 @@ class ReminderCategoryRepository {
     String? colorToken,
     bool isDefault = false,
     int sortOrder = 0,
+    SyncWriteIntent intent = SyncWriteIntent.userEdit,
   }) async {
     final id = _idGenerator.newId();
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity(intent: intent);
 
     await _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -114,21 +135,24 @@ class ReminderCategoryRepository {
           .insert(
             ReminderCategoriesCompanion.insert(
               id: id,
+              userId: Value(syncIdentity.userId),
               name: name,
               iconKey: Value(iconKey),
               colorToken: Value(colorToken),
               isDefault: Value(isDefault),
               sortOrder: Value(sortOrder),
-              syncStatus: const Value(SyncRecordStatuses.pending),
+              syncStatus: Value(syncIdentity.syncStatus),
               createdAt: Value(now),
               updatedAt: Value(now),
               version: const Value(1),
-              sourceDeviceId: Value(deviceId),
+              sourceDeviceId: Value(syncIdentity.deviceId),
             ),
           );
 
       final inserted = (await _getReminderCategory(id))!;
-      await _enqueueCategoryUpsert(inserted, baseVersion: 0);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueCategoryUpsert(inserted, baseVersion: 0);
+      }
     });
 
     return id;
@@ -142,7 +166,7 @@ class ReminderCategoryRepository {
     bool? isDefault,
     int? sortOrder,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getReminderCategory(id);
@@ -151,25 +175,34 @@ class ReminderCategoryRepository {
       final now = DateTime.now().toUtc();
       final updated = existing.copyWith(
         name: name,
+        userId: Value(existing.userId ?? syncIdentity.userId),
         iconKey: Value(iconKey),
         colorToken: Value(colorToken),
         isDefault: isDefault ?? existing.isDefault,
         sortOrder: sortOrder ?? existing.sortOrder,
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database
           .into(_database.reminderCategories)
           .insertOnConflictUpdate(updated);
-      await _enqueueCategoryUpsert(updated, baseVersion: existing.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueCategoryUpsert(
+          updated,
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
     });
   }
 
   Future<void> softDeleteReminderCategory(String id) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getReminderCategory(id);
@@ -177,17 +210,26 @@ class ReminderCategoryRepository {
 
       final now = DateTime.now().toUtc();
       final deleted = existing.copyWith(
-        syncStatus: SyncRecordStatuses.pending,
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         deletedAt: Value(now),
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database
           .into(_database.reminderCategories)
           .insertOnConflictUpdate(deleted);
-      await _enqueueCategoryDelete(deleted, baseVersion: existing.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueCategoryDelete(
+          deleted,
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
     });
   }
 
@@ -225,8 +267,11 @@ class ReminderCategoryRepository {
           colorToken: def.$3,
           isDefault: true,
           sortOrder: def.$4,
+          intent: SyncWriteIntent.systemGenerated,
         );
       }
     }
   }
 }
+
+Future<String?> _noCurrentUserId() async => null;

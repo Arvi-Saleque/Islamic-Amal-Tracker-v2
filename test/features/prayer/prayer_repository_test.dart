@@ -52,7 +52,7 @@ void main() {
     expect(isha.witrStatus, WitrStatus.notMarked.value);
   });
 
-  test('bootstraps prayer logs with mapped outbox upserts', () async {
+  test('bootstraps prayer logs as local only without outbox upserts', () async {
     final date = DateTime(2026, 5, 16);
 
     await repository.ensurePrayerLogsForDate(date);
@@ -60,14 +60,9 @@ void main() {
     final logs = await repository.getPrayerLogsForDate(date);
     final operations = await outboxDao.getPendingOperations();
 
-    expect(operations, hasLength(5));
+    expect(operations, isEmpty);
     expect(
-      operations.every(
-        (operation) =>
-            operation.recordTableName == SyncTableNames.prayerLogs &&
-            operation.operationType == SyncOperationTypes.upsert &&
-            operation.baseVersion == 0,
-      ),
+      logs.every((log) => log.syncStatus == SyncRecordStatuses.localOnly),
       isTrue,
     );
     expect(logs.every((log) => log.sourceDeviceId != null), isTrue);
@@ -100,7 +95,7 @@ void main() {
     expect(operation.recordTableName, SyncTableNames.prayerLogs);
     expect(operation.recordRemoteId, updated.remoteId);
     expect(operation.operationType, SyncOperationTypes.upsert);
-    expect(operation.baseVersion, 1);
+    expect(operation.baseVersion, 0);
     expect(payload['local_date'], updated.prayerDate.toIso8601String());
     expect(payload['prayer_key'], PrayerName.fajr.value);
     expect(payload['fard_status'], FardStatus.prayed.value);
@@ -143,7 +138,7 @@ void main() {
 
     expect(updated.fardStatus, FardStatus.kaza.value);
     expect(updated.version, 3);
-    expect(operations.map((operation) => operation.baseVersion), [1, 2]);
+    expect(operations.map((operation) => operation.baseVersion), [0, 2]);
   });
 
   test('updates sunnah before, sunnah after, and witr with upserts', () async {
@@ -415,6 +410,13 @@ void main() {
       punctualityStatus: PunctualityStatus.onTime,
       jamaatStatus: JamaatStatus.congregation,
     );
+    final dhuhrOriginal = (await repository.getPrayerLogsForDate(
+      date,
+    )).singleWhere((log) => log.prayerName == PrayerName.dhuhr.value);
+    await repository.updateSunnahBeforeStatus(
+      prayerLogId: dhuhrOriginal.id,
+      status: SunnahStatus.prayed,
+    );
     await clearOutbox();
 
     await repository.markElapsedPendingPrayerPartsMissed(
@@ -439,7 +441,7 @@ void main() {
     final asr = logs.singleWhere(
       (log) => log.prayerName == PrayerName.asr.value,
     );
-    expect(dhuhr.sunnahBeforeStatus, SunnahStatus.missed.value);
+    expect(dhuhr.sunnahBeforeStatus, SunnahStatus.prayed.value);
     expect(dhuhr.sunnahAfterStatus, SunnahStatus.missed.value);
     expect(asr.sunnahBeforeStatus, SunnahStatus.notApplicable.value);
 
@@ -451,18 +453,18 @@ void main() {
     final payload =
         jsonDecode(dhuhrOperation.payloadJson) as Map<String, dynamic>;
 
-    expect(dhuhr.version, 2);
+    expect(dhuhr.version, 3);
     expect(dhuhr.sourceDeviceId, isNotNull);
     expect(dhuhrOperation.recordTableName, SyncTableNames.prayerLogs);
     expect(dhuhrOperation.operationType, SyncOperationTypes.upsert);
-    expect(dhuhrOperation.baseVersion, 1);
+    expect(dhuhrOperation.baseVersion, 2);
     expect(payload['local_date'], dhuhr.prayerDate.toIso8601String());
     expect(payload['prayer_key'], PrayerName.dhuhr.value);
     expect(payload['fard_status'], FardStatus.missed.value);
-    expect(payload['sunnah_before_status'], SunnahStatus.missed.value);
+    expect(payload['sunnah_before_status'], SunnahStatus.prayed.value);
     expect(payload['sunnah_after_status'], SunnahStatus.missed.value);
     expect(payload['remote_id'], dhuhr.remoteId);
-    expect(payload['version'], 2);
+    expect(payload['version'], 3);
     expect(payload['updated_at'], isNotNull);
   });
 
@@ -483,6 +485,13 @@ void main() {
       );
 
       await repository.ensurePrayerLogsForDate(date);
+      final fajr = (await repository.getPrayerLogsForDate(date)).singleWhere(
+        (log) => log.prayerName == PrayerName.fajr.value,
+      );
+      await repository.updateSunnahBeforeStatus(
+        prayerLogId: fajr.id,
+        status: SunnahStatus.prayed,
+      );
       await clearOutbox();
       final failingRepository = buildTestPrayerRepository(
         database: database,
@@ -498,12 +507,12 @@ void main() {
         throwsStateError,
       );
 
-      final fajr = (await repository.getPrayerLogsForDate(
+      final updatedFajr = (await repository.getPrayerLogsForDate(
         date,
       )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
-      expect(fajr.fardStatus, FardStatus.notMarked.value);
-      expect(fajr.sunnahBeforeStatus, SunnahStatus.notMarked.value);
-      expect(fajr.version, 1);
+      expect(updatedFajr.fardStatus, FardStatus.notMarked.value);
+      expect(updatedFajr.sunnahBeforeStatus, SunnahStatus.prayed.value);
+      expect(updatedFajr.version, 2);
       expect(await outboxDao.getPendingOperations(), isEmpty);
     },
   );

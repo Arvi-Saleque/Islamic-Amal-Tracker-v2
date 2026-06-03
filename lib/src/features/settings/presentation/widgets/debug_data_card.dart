@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../../../core/sync/application/sync_engine.dart';
@@ -107,6 +108,10 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               onForcePush: _runForcePush,
               onForcePull: _runForcePull,
               onForceSync: _runForceSync,
+              onForceBootstrapRestore: _runForceBootstrapRestore,
+              onRunRestoreEligibilityCheck: _runRestoreEligibilityCheck,
+              onClearRestoreMetadataOnly: _clearRestoreMetadataOnly,
+              onExportRestoreDiagnostics: _exportRestoreDiagnostics,
             ),
             loading: () => _Phase6PushSyncPanel(
               state: manualPush.asData?.value,
@@ -114,6 +119,10 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               onForcePush: () {},
               onForcePull: () {},
               onForceSync: () {},
+              onForceBootstrapRestore: () {},
+              onRunRestoreEligibilityCheck: () {},
+              onClearRestoreMetadataOnly: () {},
+              onExportRestoreDiagnostics: () {},
             ),
             error: (_, _) => const _Phase6PushErrorPanel(),
           ),
@@ -181,6 +190,65 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
     );
   }
 
+  Future<void> _runForceBootstrapRestore() async {
+    await ref
+        .read(phase6ManualPushControllerProvider.notifier)
+        .forceBootstrapRestore();
+    final message = ref
+        .read(phase6ManualPushControllerProvider)
+        .asData
+        ?.value
+        .lastRestoreActionMessage;
+    if (!mounted || message == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _runRestoreEligibilityCheck() async {
+    await ref
+        .read(phase6ManualPushControllerProvider.notifier)
+        .runRestoreEligibilityCheck();
+    final message = ref
+        .read(phase6ManualPushControllerProvider)
+        .asData
+        ?.value
+        .lastRestoreActionMessage;
+    if (!mounted || message == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _clearRestoreMetadataOnly() async {
+    await ref
+        .read(phase6ManualPushControllerProvider.notifier)
+        .clearRestoreMetadataOnly();
+    final message = ref
+        .read(phase6ManualPushControllerProvider)
+        .asData
+        ?.value
+        .lastRestoreActionMessage;
+    if (!mounted || message == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _exportRestoreDiagnostics() async {
+    final diagnostics = await ref
+        .read(phase6ManualPushControllerProvider.notifier)
+        .exportRestoreDiagnostics();
+    await Clipboard.setData(ClipboardData(text: diagnostics));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Restore diagnostics copied without sync payloads.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _runPhase6SmokeSeed() async {
     if (_isPhase6SmokeLoading) return;
     setState(() => _isPhase6SmokeLoading = true);
@@ -241,6 +309,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
     required this.onForcePush,
     required this.onForcePull,
     required this.onForceSync,
+    required this.onForceBootstrapRestore,
+    required this.onRunRestoreEligibilityCheck,
+    required this.onClearRestoreMetadataOnly,
+    required this.onExportRestoreDiagnostics,
   });
 
   final Phase6ManualPushState? state;
@@ -248,6 +320,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
   final VoidCallback onForcePush;
   final VoidCallback onForcePull;
   final VoidCallback onForceSync;
+  final VoidCallback onForceBootstrapRestore;
+  final VoidCallback onRunRestoreEligibilityCheck;
+  final VoidCallback onClearRestoreMetadataOnly;
+  final VoidCallback onExportRestoreDiagnostics;
 
   @override
   Widget build(BuildContext context) {
@@ -256,6 +332,7 @@ class _Phase6PushSyncPanel extends StatelessWidget {
     final result = state?.lastResult;
     final pullResult = state?.lastPullResult;
     final diagnostics = state?.diagnostics;
+    final bootstrapCounts = state?.bootstrapTableCounts;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,6 +358,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           value:
               '${diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0}',
         ),
+        _DiagnosticRow(
+          label: 'Unsupported pending',
+          value: '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
+        ),
         _DiagnosticRow(label: 'Failed', value: '${counts?.failed ?? 0}'),
         _DiagnosticRow(label: 'Conflicts', value: '${counts?.conflict ?? 0}'),
         _DiagnosticRow(
@@ -304,6 +385,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           value: _formatMetadataValue(state?.lastPullCursor),
         ),
         _DiagnosticRow(
+          label: 'Current last_pull_cursor exists',
+          value: state?.lastPullCursorExists == true ? 'yes' : 'no',
+        ),
+        _DiagnosticRow(
           label: 'Last pull attempt',
           value: _formatDateTime(state?.lastPullAttemptAt),
         ),
@@ -315,6 +400,48 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           label: 'Last sync success',
           value: _formatDateTime(state?.lastSyncSuccessAt),
         ),
+        _DiagnosticRow(
+          label: 'Last full restore at',
+          value: _formatDateTime(state?.lastFullRestoreAt),
+        ),
+        _DiagnosticRow(
+          label: 'Last bootstrap restore status',
+          value: _formatMetadataValue(state?.lastBootstrapRestoreStatus),
+        ),
+        _DiagnosticRow(
+          label: 'Last bootstrap restore error',
+          value: _formatMetadataValue(state?.lastBootstrapRestoreError),
+        ),
+        _DiagnosticRow(
+          label: 'Bootstrap app_settings rows',
+          value: '${bootstrapCounts?.appSettings ?? 0}',
+        ),
+        _DiagnosticRow(
+          label: 'Bootstrap tracker_categories rows',
+          value: '${bootstrapCounts?.trackerCategories ?? 0}',
+        ),
+        _DiagnosticRow(
+          label: 'Bootstrap tracker_items rows',
+          value: '${bootstrapCounts?.trackerItems ?? 0}',
+        ),
+        _DiagnosticRow(
+          label: 'Current user ID',
+          value: _formatMetadataValue(state?.currentUserId),
+        ),
+        _DiagnosticRow(
+          label: 'Device ID',
+          value: _formatMetadataValue(state?.deviceId),
+        ),
+
+        _DiagnosticRow(
+          label: 'Conflict count',
+          value: '${counts?.conflict ?? 0}',
+        ),
+        if (state?.lastBootstrapRestoreEligibilityState != null)
+          _DiagnosticRow(
+            label: 'Last restore eligibility',
+            value: state!.lastBootstrapRestoreEligibilityState!,
+          ),
         if (result != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -341,6 +468,16 @@ class _Phase6PushSyncPanel extends StatelessWidget {
             'Last safe error: ${diagnostics!.lastSafeErrorMessage}',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.error,
+              height: AppLineHeights.normal,
+            ),
+          ),
+        ],
+        if (state?.lastRestoreActionMessage != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            state!.lastRestoreActionMessage!,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: AppLineHeights.normal,
             ),
           ),
@@ -376,6 +513,26 @@ class _Phase6PushSyncPanel extends StatelessWidget {
               onPressed: isRunning ? null : onForceSync,
               icon: const Icon(Icons.sync_rounded),
               label: const Text('Force Sync'),
+            ),
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onForceBootstrapRestore,
+              icon: const Icon(Icons.restore_rounded),
+              label: const Text('Force Bootstrap Restore'),
+            ),
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onRunRestoreEligibilityCheck,
+              icon: const Icon(Icons.rule_rounded),
+              label: const Text('Run Restore Eligibility Check'),
+            ),
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onClearRestoreMetadataOnly,
+              icon: const Icon(Icons.warning_amber_rounded),
+              label: const Text('Clear Restore Metadata Only - Dangerous'),
+            ),
+            OutlinedButton.icon(
+              onPressed: isRunning ? null : onExportRestoreDiagnostics,
+              icon: const Icon(Icons.ios_share_rounded),
+              label: const Text('Export Restore Diagnostics'),
             ),
           ],
         ),

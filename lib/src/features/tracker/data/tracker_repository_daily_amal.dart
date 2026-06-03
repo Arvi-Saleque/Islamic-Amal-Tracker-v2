@@ -37,7 +37,7 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now().toUtc();
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
     final normalizedNote = _blankToNull(note);
     final resolvedActionAt = actionAt ?? now;
@@ -89,10 +89,10 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
                 completedAt: Value(isCompleted ? now : null),
                 isCompleted: Value(isCompleted),
                 note: Value(normalizedNote),
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(syncIdentity.syncStatus),
                 createdAt: Value(now),
                 updatedAt: Value(now),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
         final created =
@@ -101,7 +101,9 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
               logDate: logDate,
             ) ??
             (throw StateError('Inserted daily amal log was not found.'));
-        await _enqueueDailyAmalLogUpsert(created, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDailyAmalLogUpsert(created, baseVersion: 0);
+        }
         return;
       }
 
@@ -174,10 +176,10 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
           completedAt: Value(isCompleted ? existing!.completedAt ?? now : null),
           isCompleted: Value(isCompleted),
           note: note == null ? const Value.absent() : Value(normalizedNote),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(existing!.version + 1),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         ),
       );
       final updated =
@@ -186,7 +188,12 @@ extension TrackerRepositoryDailyAmalExtension on TrackerRepository {
             logDate: logDate,
           ) ??
           (throw StateError('Updated daily amal log was not found.'));
-      await _enqueueDailyAmalLogUpsert(updated, baseVersion: existing!.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueDailyAmalLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalSyncRow(existing!),
+        );
+      }
     });
 
     await _recordDailyAmalCompletionChange(

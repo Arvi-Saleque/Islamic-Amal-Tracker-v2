@@ -5,7 +5,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     required ReminderTargetType targetType,
     required String targetId,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
     final key = ReminderTargetKey.local(
       targetType: targetType,
@@ -29,16 +29,24 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
         )) {
           final deleted = rule.copyWith(
             isEnabled: false,
-            syncStatus: SyncRecordStatuses.pending,
+            userId: Value(rule.userId ?? syncIdentity.userId),
+            syncStatus: syncIdentity.shouldEnqueueSync
+                ? SyncRecordStatuses.pending
+                : SyncRecordStatuses.localOnly,
             updatedAt: now,
             deletedAt: Value(now),
             version: rule.version + 1,
-            sourceDeviceId: Value(deviceId),
+            sourceDeviceId: Value(syncIdentity.deviceId),
           );
           await _database
               .into(_database.reminderRules)
               .insertOnConflictUpdate(deleted);
-          await _enqueueReminderRuleDelete(deleted, baseVersion: rule.version);
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueReminderRuleDelete(
+              deleted,
+              baseVersion: _baseVersionForLocalReminderRule(rule),
+            );
+          }
         }
       }
       await _setTrackerItemReminderFlag(
@@ -54,7 +62,7 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
     final duplicateGroups = await getActiveDuplicateRuleGroups();
     if (duplicateGroups.isEmpty) return 0;
 
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
     var fixedCount = 0;
 
@@ -63,19 +71,24 @@ extension ReminderRepositoryDisableExtension on ReminderRepository {
         for (final duplicate in group.duplicates) {
           final deleted = duplicate.copyWith(
             isEnabled: false,
-            syncStatus: SyncRecordStatuses.pending,
+            userId: Value(duplicate.userId ?? syncIdentity.userId),
+            syncStatus: syncIdentity.shouldEnqueueSync
+                ? SyncRecordStatuses.pending
+                : SyncRecordStatuses.localOnly,
             updatedAt: now,
             deletedAt: Value(now),
             version: duplicate.version + 1,
-            sourceDeviceId: Value(deviceId),
+            sourceDeviceId: Value(syncIdentity.deviceId),
           );
           await _database
               .into(_database.reminderRules)
               .insertOnConflictUpdate(deleted);
-          await _enqueueReminderRuleDelete(
-            deleted,
-            baseVersion: duplicate.version,
-          );
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueReminderRuleDelete(
+              deleted,
+              baseVersion: _baseVersionForLocalReminderRule(duplicate),
+            );
+          }
           fixedCount++;
         }
       }

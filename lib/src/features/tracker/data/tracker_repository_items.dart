@@ -47,8 +47,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
     required String colorToken,
     String? metadataJson,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     return _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -60,7 +59,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
           .insert(
             TrackerItemsCompanion.insert(
               id: id,
-              userId: Value(currentUserId),
+              userId: Value(syncIdentity.userId),
               section: section.value,
               categoryId: categoryId,
               title: title,
@@ -72,14 +71,16 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
               colorToken: colorToken,
               metadataJson: Value(metadataJson),
               sortOrder: existingItems.length + 1,
-              syncStatus: const Value(SyncRecordStatuses.pending),
+              syncStatus: Value(syncIdentity.syncStatus),
               createdAt: Value(now),
               updatedAt: Value(now),
-              sourceDeviceId: Value(deviceId),
+              sourceDeviceId: Value(syncIdentity.deviceId),
             ),
           );
       final item = (await _getTrackerItem(id))!;
-      await _enqueueTrackerItemUpsert(item, baseVersion: 0);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueTrackerItemUpsert(item, baseVersion: 0);
+      }
 
       return id;
     });
@@ -98,8 +99,8 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
   }) async {
     await _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
-        userId: Value(existing.userId ?? currentUserId),
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
         categoryId: categoryId,
         title: title,
         description: Value(description),
@@ -108,17 +109,16 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
         iconKey: iconKey,
         colorToken: colorToken,
         metadataJson: Value(metadataJson),
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       ),
     );
   }
 
   Future<void> archiveTrackerItem(String trackerItemId) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final item = await _getTrackerItem(trackerItemId);
@@ -127,8 +127,7 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
       await _softDeleteTrackerItem(
         item: item,
         now: DateTime.now().toUtc(),
-        deviceId: deviceId,
-        currentUserId: currentUserId,
+        syncIdentity: syncIdentity,
       );
     });
   }
@@ -143,13 +142,13 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
 
     await _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
-        userId: Value(existing.userId ?? currentUserId),
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
         sortOrder: sortOrder,
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       ),
     );
   }
@@ -160,13 +159,13 @@ extension TrackerRepositoryItemsExtension on TrackerRepository {
   }) {
     return _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
-        userId: Value(existing.userId ?? currentUserId),
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
         reminderEnabled: enabled,
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       ),
     );
   }

@@ -12,6 +12,7 @@ import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/sync/sync_outbox_dao.dart';
 import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
@@ -23,12 +24,15 @@ import 'sync/prayer_sync_mapper.dart';
 
 final prayerRepositoryProvider = Provider<PrayerRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
   return PrayerRepository(
     database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     actionEventRepository: ref.watch(trackerActionEventRepositoryProvider),
     outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
-    deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+    deviceIdService: SyncDeviceIdService(metadataDao),
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
   );
 });
 
@@ -38,11 +42,14 @@ class PrayerRepository {
     required IdGenerator idGenerator,
     required SyncOutboxWriter outboxWriter,
     required SyncDeviceIdService deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
     TrackerActionEventRepository? actionEventRepository,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
        _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
@@ -55,6 +62,8 @@ class PrayerRepository {
   final IdGenerator _idGenerator;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = PrayerSyncMapper();
@@ -75,29 +84,29 @@ class PrayerRepository {
     PrayerLog log, {
     required DateTime now,
     required int version,
-    required String deviceId,
+    required SyncWriteIdentity syncIdentity,
   }) {
     return log.copyWith(
-      syncStatus: SyncRecordStatuses.pending,
+      userId: Value(log.userId ?? syncIdentity.userId),
+      syncStatus: syncIdentity.syncStatus,
       updatedAt: now,
       version: version,
-      sourceDeviceId: Value(deviceId),
+      sourceDeviceId: Value(syncIdentity.deviceId),
     );
   }
 
-  Future<void> _writePrayerLogUpsert(
-    PrayerLog log, {
-    required int baseVersion,
-  }) async {
-    await _database.into(_database.prayerLogs).insertOnConflictUpdate(log);
-    await _enqueuePrayerLogUpsert(log, baseVersion: baseVersion);
-  }
+
 
   Future<_PrayerLogMutation?> _updatePrayerLogAndEnqueue({
     required String prayerLogId,
     required PrayerLog? Function(PrayerLog existing, DateTime now) update,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: SyncWriteIntent.userEdit,
+    );
 
     return _syncTransaction.runSyncWrite(() async {
       final existing = await _getPrayerLog(prayerLogId);
@@ -111,9 +120,16 @@ class PrayerRepository {
         changed,
         now: now,
         version: existing.version + 1,
-        deviceId: deviceId,
+        syncIdentity: syncIdentity,
       );
-      await _writePrayerLogUpsert(updated, baseVersion: existing.version);
+
+      await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueuePrayerLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalRow(existing),
+        );
+      }
 
       return _PrayerLogMutation(previous: existing, updated: updated);
     });
@@ -150,7 +166,12 @@ class PrayerRepository {
     bool jumuahTrackingEnabled = false,
   }) async {
     final prayerDate = AppDateUtils.dateOnly(date);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final baseIdentity = await resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: SyncWriteIntent.systemGenerated,
+    );
 
     await _syncTransaction.runSyncWrite(() async {
       final definitions = await (_database.select(
@@ -171,6 +192,15 @@ class PrayerRepository {
 
         if (existingLog != null) {
           if (existingLog.isJumuah != shouldUseJumuah) {
+            final identityToUse =
+                existingLog.syncStatus == SyncRecordStatuses.pending
+                    ? baseIdentity
+                    : SyncWriteIdentity(
+                        userId: baseIdentity.userId,
+                        deviceId: baseIdentity.deviceId,
+                        shouldEnqueueSync: false,
+                      );
+
             final updated = _withPendingSyncMetadata(
               existingLog.copyWith(
                 fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
@@ -200,17 +230,28 @@ class PrayerRepository {
               ),
               now: now,
               version: existingLog.version + 1,
-              deviceId: deviceId,
+              syncIdentity: identityToUse,
             );
-            await _writePrayerLogUpsert(
-              updated,
-              baseVersion: existingLog.version,
-            );
+            await _database
+                .into(_database.prayerLogs)
+                .insertOnConflictUpdate(updated);
+            if (identityToUse.shouldEnqueueSync) {
+              await _enqueuePrayerLogUpsert(
+                updated,
+                baseVersion: _baseVersionForLocalRow(existingLog),
+              );
+            }
           }
           continue;
         }
 
         final id = _idGenerator.newId();
+        final identityToUse = SyncWriteIdentity(
+          userId: baseIdentity.userId,
+          deviceId: baseIdentity.deviceId,
+          shouldEnqueueSync: false,
+        );
+
         await _database
             .into(_database.prayerLogs)
             .insert(
@@ -218,6 +259,7 @@ class PrayerRepository {
                 id: id,
                 prayerDate: prayerDate,
                 prayerName: definition.prayerName,
+                userId: Value(identityToUse.userId),
                 fardRakat: shouldUseJumuah ? 2 : definition.fardRakat,
                 sunnahBeforeRakat: Value(
                   shouldUseJumuah ? 4 : definition.sunnahBeforeRakat,
@@ -243,14 +285,18 @@ class PrayerRepository {
                 ),
                 isJumuah: Value(shouldUseJumuah),
                 jumuahStatus: Value(JumuahStatus.notMarked.value),
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(
+                  identityToUse.syncStatus,
+                ),
                 createdAt: Value(now),
                 updatedAt: Value(now),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(identityToUse.deviceId),
               ),
             );
-        final created = (await _getPrayerLog(id))!;
-        await _enqueuePrayerLogUpsert(created, baseVersion: 0);
+        if (identityToUse.shouldEnqueueSync) {
+          final created = (await _getPrayerLog(id))!;
+          await _enqueuePrayerLogUpsert(created, baseVersion: 0);
+        }
       }
     });
   }
@@ -319,7 +365,12 @@ class PrayerRepository {
         .toSet();
     if (elapsedPrayerNames.isEmpty) return;
 
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: SyncWriteIntent.systemGenerated,
+    );
     final autoMissedLogs = <PrayerLog>[];
     await _syncTransaction.runSyncWrite(() async {
       final currentLogs = await getPrayerLogsForDate(prayerDate);
@@ -339,13 +390,24 @@ class PrayerRepository {
           autoMissedLogs.add(log);
         }
 
+        final identityToUse = log.syncStatus == SyncRecordStatuses.pending
+            ? syncIdentity
+            : SyncWriteIdentity(
+                userId: syncIdentity.userId,
+                deviceId: syncIdentity.deviceId,
+                shouldEnqueueSync: false,
+              );
+
         final updated = _withPendingSyncMetadata(
           changed,
           now: updatedAt,
           version: log.version + 1,
-          deviceId: deviceId,
+          syncIdentity: identityToUse,
         );
-        await _writePrayerLogUpsert(updated, baseVersion: log.version);
+        await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
+        if (identityToUse.shouldEnqueueSync) {
+          await _enqueuePrayerLogUpsert(updated, baseVersion: _baseVersionForLocalRow(log));
+        }
       }
     });
     for (final log in autoMissedLogs) {
@@ -615,4 +677,13 @@ class _PrayerLogMutation {
 
   final PrayerLog previous;
   final PrayerLog updated;
+}
+
+Future<String?> _noCurrentUserId() async => null;
+
+int _baseVersionForLocalRow(dynamic row) {
+  return baseVersionForLocalOnlyRow(
+    syncStatus: row.syncStatus as String,
+    version: row.version as int,
+  );
 }

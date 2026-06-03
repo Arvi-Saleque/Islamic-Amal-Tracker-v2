@@ -32,31 +32,19 @@ void main() {
 
   Future<void> clearOutbox() => database.delete(database.syncOutbox).go();
 
-  test('adds kaza trackers and enqueues upserts', () async {
+  test('adds kaza trackers as local only', () async {
     await repository.ensureKazaTrackersExist();
 
     final trackers = await database.select(database.kazaTrackers).get();
     final operations = await outboxDao.getPendingOperations();
 
     expect(trackers, hasLength(5));
-    expect(operations, hasLength(5));
+    expect(operations, isEmpty);
     expect(
-      operations.every(
-        (operation) =>
-            operation.recordTableName == SyncTableNames.kazaTrackers &&
-            operation.operationType == SyncOperationTypes.upsert &&
-            operation.baseVersion == 0,
-      ),
+      trackers.every((t) => t.syncStatus == SyncRecordStatuses.localOnly),
       isTrue,
     );
     expect(trackers.every((tracker) => tracker.sourceDeviceId != null), isTrue);
-
-    final payload =
-        jsonDecode(operations.first.payloadJson) as Map<String, dynamic>;
-    expect(payload['remote_id'], operations.first.recordRemoteId);
-    expect(payload['source_device_id'], isNotNull);
-    expect(payload['version'], 1);
-    expect(payload['prayer_name'], isNotEmpty);
   });
 
   test('completes kaza and enqueues upserts for log and tracker', () async {

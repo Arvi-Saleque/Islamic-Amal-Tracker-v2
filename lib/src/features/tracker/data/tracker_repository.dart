@@ -12,6 +12,7 @@ import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/sync/sync_outbox_dao.dart';
 import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
@@ -63,6 +64,7 @@ class TrackerRepository {
        _outboxWriter = outboxWriter,
        _deviceIdService = deviceIdService,
        _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
        _syncTransaction = SyncRepositoryTransaction(database),
        _actionEventRepository =
            actionEventRepository ??
@@ -76,6 +78,7 @@ class TrackerRepository {
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
   final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
   final SyncRepositoryTransaction _syncTransaction;
   final TrackerActionEventRepository _actionEventRepository;
   static const _syncMapper = TrackerSyncMapper();
@@ -87,6 +90,17 @@ class TrackerRepository {
     return (_database.select(
       _database.trackerCategories,
     )..where((category) => category.id.equals(categoryId))).getSingleOrNull();
+  }
+
+  Future<SyncWriteIdentity> _syncIdentity({
+    SyncWriteIntent intent = SyncWriteIntent.userEdit,
+  }) {
+    return resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: intent,
+    );
   }
 
   Future<void> _enqueueTrackerCategoryUpsert(
@@ -246,13 +260,11 @@ class TrackerRepository {
     required TrackerItem Function(
       TrackerItem existing,
       DateTime now,
-      String deviceId,
-      String? currentUserId,
+      SyncWriteIdentity syncIdentity,
     )
     update,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getTrackerItem(trackerItemId);
@@ -261,16 +273,17 @@ class TrackerRepository {
       final updatedItem = update(
         existing,
         DateTime.now().toUtc(),
-        deviceId,
-        currentUserId,
+        syncIdentity,
       );
       await _database
           .into(_database.trackerItems)
           .insertOnConflictUpdate(updatedItem);
-      await _enqueueTrackerItemUpsert(
-        updatedItem,
-        baseVersion: existing.version,
-      );
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueTrackerItemUpsert(
+          updatedItem,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
     });
   }
 
@@ -280,13 +293,13 @@ class TrackerRepository {
   }) {
     return _updateTrackerItemAndEnqueue(
       trackerItemId: trackerItemId,
-      update: (existing, now, deviceId, currentUserId) => existing.copyWith(
-        userId: Value(existing.userId ?? currentUserId),
+      update: (existing, now, syncIdentity) => existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
         routineSlot: Value(routineSlot),
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       ),
     );
   }
@@ -294,44 +307,44 @@ class TrackerRepository {
   Future<void> _softDeleteTrackerCategory({
     required TrackerCategory category,
     required DateTime now,
-    required String deviceId,
-    required String? currentUserId,
+    required SyncWriteIdentity syncIdentity,
   }) async {
     final deletedCategory = category.copyWith(
-      userId: Value(category.userId ?? currentUserId),
+      userId: Value(category.userId ?? syncIdentity.userId),
       isArchived: true,
-      syncStatus: SyncRecordStatuses.pending,
+      syncStatus: syncIdentity.syncStatus,
       updatedAt: now,
       deletedAt: Value(now),
       version: category.version + 1,
-      sourceDeviceId: Value(deviceId),
+      sourceDeviceId: Value(syncIdentity.deviceId),
     );
 
     await _database
         .into(_database.trackerCategories)
         .insertOnConflictUpdate(deletedCategory);
-    await _outboxWriter.enqueueDelete(
-      tableName: SyncTableNames.trackerCategories,
-      recordRemoteId: deletedCategory.remoteId,
-      payloadJson: _syncMapper.categoryToPayload(deletedCategory),
-      baseVersion: category.version,
-    );
+    if (syncIdentity.shouldEnqueueSync) {
+      await _outboxWriter.enqueueDelete(
+        tableName: SyncTableNames.trackerCategories,
+        recordRemoteId: deletedCategory.remoteId,
+        payloadJson: _syncMapper.categoryToPayload(deletedCategory),
+        baseVersion: _baseVersionForLocalSyncRow(category),
+      );
+    }
   }
 
   Future<void> _softDeleteTrackerItem({
     required TrackerItem item,
     required DateTime now,
-    required String deviceId,
-    required String? currentUserId,
+    required SyncWriteIdentity syncIdentity,
   }) async {
     final deletedItem = item.copyWith(
-      userId: Value(item.userId ?? currentUserId),
+      userId: Value(item.userId ?? syncIdentity.userId),
       isArchived: true,
-      syncStatus: SyncRecordStatuses.pending,
+      syncStatus: syncIdentity.syncStatus,
       updatedAt: now,
       deletedAt: Value(now),
       version: item.version + 1,
-      sourceDeviceId: Value(deviceId),
+      sourceDeviceId: Value(syncIdentity.deviceId),
     );
 
     await _database
@@ -359,12 +372,14 @@ class TrackerRepository {
       ),
     };
 
-    await _outboxWriter.enqueueDelete(
-      tableName: tableName,
-      recordRemoteId: deletedItem.remoteId,
-      payloadJson: payloadJson,
-      baseVersion: item.version,
-    );
+    if (syncIdentity.shouldEnqueueSync) {
+      await _outboxWriter.enqueueDelete(
+        tableName: tableName,
+        recordRemoteId: deletedItem.remoteId,
+        payloadJson: payloadJson,
+        baseVersion: _baseVersionForLocalSyncRow(item),
+      );
+    }
   }
 
   Future<void> _recordTrackerAction({
@@ -403,6 +418,13 @@ String? _blankToNull(String? value) {
     return null;
   }
   return trimmed;
+}
+
+int _baseVersionForLocalSyncRow(dynamic row) {
+  return baseVersionForLocalOnlyRow(
+    syncStatus: row.syncStatus as String,
+    version: row.version as int,
+  );
 }
 
 Value<T?> _snapshotValueIfMissing<T>(T? existingValue, T? snapshotValue) {

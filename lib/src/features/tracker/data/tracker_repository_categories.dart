@@ -34,8 +34,7 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
     required String iconKey,
     required String colorToken,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     return _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -47,21 +46,23 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
           .insert(
             TrackerCategoriesCompanion.insert(
               id: id,
-              userId: Value(currentUserId),
+              userId: Value(syncIdentity.userId),
               section: section.value,
               name: name,
               description: Value(description),
               iconKey: iconKey,
               colorToken: colorToken,
               sortOrder: existingCategories.length + 1,
-              syncStatus: const Value(SyncRecordStatuses.pending),
+              syncStatus: Value(syncIdentity.syncStatus),
               createdAt: Value(now),
               updatedAt: Value(now),
-              sourceDeviceId: Value(deviceId),
+              sourceDeviceId: Value(syncIdentity.deviceId),
             ),
           );
       final category = (await _getTrackerCategory(id))!;
-      await _enqueueTrackerCategoryUpsert(category, baseVersion: 0);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueTrackerCategoryUpsert(category, baseVersion: 0);
+      }
 
       return id;
     });
@@ -74,38 +75,38 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
     required String iconKey,
     required String colorToken,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getTrackerCategory(categoryId);
       if (existing == null || existing.deletedAt != null) return;
 
       final updatedCategory = existing.copyWith(
-        userId: Value(existing.userId ?? currentUserId),
+        userId: Value(existing.userId ?? syncIdentity.userId),
         name: name,
         description: Value(description),
         iconKey: iconKey,
         colorToken: colorToken,
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: DateTime.now().toUtc(),
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database
           .into(_database.trackerCategories)
           .insertOnConflictUpdate(updatedCategory);
-      await _enqueueTrackerCategoryUpsert(
-        updatedCategory,
-        baseVersion: existing.version,
-      );
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueTrackerCategoryUpsert(
+          updatedCategory,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
     });
   }
 
   Future<void> archiveCategory(String categoryId) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
-    final currentUserId = await _currentUserIdReader();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final category = await _getTrackerCategory(categoryId);
@@ -124,15 +125,13 @@ extension TrackerRepositoryCategoriesExtension on TrackerRepository {
         await _softDeleteTrackerItem(
           item: item,
           now: now,
-          deviceId: deviceId,
-          currentUserId: currentUserId,
+          syncIdentity: syncIdentity,
         );
       }
       await _softDeleteTrackerCategory(
         category: category,
         now: now,
-        deviceId: deviceId,
-        currentUserId: currentUserId,
+        syncIdentity: syncIdentity,
       );
     });
   }

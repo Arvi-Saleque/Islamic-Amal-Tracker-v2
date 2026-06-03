@@ -13,6 +13,7 @@ TrackerRepository buildTestTrackerRepository({
   IdGenerator? idGenerator,
   SyncOutboxWriter? outboxWriter,
   SyncDeviceIdService? deviceIdService,
+  bool requireAttachedUserForSync = false,
 }) {
   final metadataDao = SyncMetadataDao(database);
   return TrackerRepository(
@@ -25,7 +26,8 @@ TrackerRepository buildTestTrackerRepository({
           metadataDao,
           localStore: MemorySyncDeviceIdLocalStore(),
         ),
-    currentUserIdReader: () =>
-        metadataDao.getValue(SyncMetadataKeys.currentUserId),
+    currentUserIdReader: requireAttachedUserForSync
+        ? () => metadataDao.getValue(SyncMetadataKeys.currentUserId)
+        : null,
   );
 }

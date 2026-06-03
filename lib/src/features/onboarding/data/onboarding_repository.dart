@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../settings/data/settings_repository.dart';
 
 const onboardingCompletedSettingKey = 'onboarding.completed';
@@ -44,6 +45,7 @@ class OnboardingRepository {
     return _settingsRepository.setSettingValue(
       onboardingCompletedSettingKey,
       completed ? 'true' : 'false',
+      intent: SyncWriteIntent.systemGenerated,
     );
   }
 

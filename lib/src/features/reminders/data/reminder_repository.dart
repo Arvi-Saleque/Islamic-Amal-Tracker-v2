@@ -12,6 +12,7 @@ import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/sync/sync_outbox_dao.dart';
 import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import '../../tracker/data/tracker_repository.dart';
@@ -27,12 +28,15 @@ part 'reminder_repository_core_repair.dart';
 
 final reminderRepositoryProvider = Provider<ReminderRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
   return ReminderRepository(
     database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     trackerRepository: ref.watch(trackerRepositoryProvider),
     outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
     deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
   );
 });
 
@@ -43,6 +47,7 @@ class ReminderRepository {
     required TrackerRepository trackerRepository,
     SyncOutboxWriter? outboxWriter,
     SyncDeviceIdService? deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
   }) : _database = database,
        _idGenerator = idGenerator,
        _trackerRepository = trackerRepository,
@@ -50,6 +55,8 @@ class ReminderRepository {
            outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
        _deviceIdService =
            deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
        _syncTransaction = SyncRepositoryTransaction(database);
 
   final AppDatabase _database;
@@ -57,6 +64,8 @@ class ReminderRepository {
   final TrackerRepository _trackerRepository;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
   final SyncRepositoryTransaction _syncTransaction;
   static const _syncMapper = ReminderSyncMapper();
 
@@ -64,6 +73,17 @@ class ReminderRepository {
     return (_database.select(
       _database.reminderRules,
     )..where((rule) => rule.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<SyncWriteIdentity> _syncIdentity({
+    SyncWriteIntent intent = SyncWriteIntent.userEdit,
+  }) {
+    return resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+      intent: intent,
+    );
   }
 
   Future<void> _enqueueReminderRuleUpsert(
@@ -116,14 +136,18 @@ class ReminderRepository {
     required String keepRuleId,
     required List<ReminderRule> duplicateRules,
     required DateTime now,
-    required String deviceId,
+    required String? deviceId,
+    required SyncWriteIdentity syncIdentity,
   }) async {
     for (final duplicate in duplicateRules) {
       if (duplicate.id == keepRuleId || duplicate.deletedAt != null) continue;
 
       final deleted = duplicate.copyWith(
         isEnabled: false,
-        syncStatus: SyncRecordStatuses.pending,
+        userId: Value(duplicate.userId ?? syncIdentity.userId),
+        syncStatus: syncIdentity.shouldEnqueueSync
+            ? SyncRecordStatuses.pending
+            : SyncRecordStatuses.localOnly,
         updatedAt: now,
         deletedAt: Value(now),
         version: duplicate.version + 1,
@@ -133,9 +157,23 @@ class ReminderRepository {
       await _database
           .into(_database.reminderRules)
           .insertOnConflictUpdate(deleted);
-      await _enqueueReminderRuleDelete(deleted, baseVersion: duplicate.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReminderRuleDelete(
+          deleted,
+          baseVersion: _baseVersionForLocalReminderRule(duplicate),
+        );
+      }
     }
   }
+}
+
+Future<String?> _noCurrentUserId() async => null;
+
+int _baseVersionForLocalReminderRule(ReminderRule row) {
+  if (row.syncStatus == SyncRecordStatuses.localOnly) {
+    return 0;
+  }
+  return row.version;
 }
 
 class ReminderCoreDefinition {

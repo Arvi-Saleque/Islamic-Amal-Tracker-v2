@@ -10,17 +10,21 @@ import '../../../core/sync/sync_metadata_dao.dart';
 import '../../../core/sync/sync_outbox_dao.dart';
 import '../../../core/sync/sync_outbox_writer.dart';
 import '../../../core/sync/sync_repository_transaction.dart';
+import '../../../core/sync/sync_write_identity.dart';
 import '../../../core/utils/id_generator.dart';
 import '../../../core/utils/id_generator_provider.dart';
 import 'sync/dua_user_state_sync_mapper.dart';
 
 final duaRepositoryProvider = Provider<DuaRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final metadataDao = SyncMetadataDao(database);
   return DuaRepository(
     database: database,
     idGenerator: ref.watch(idGeneratorProvider),
     outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
     deviceIdService: SyncDeviceIdService(SyncMetadataDao(database)),
+    currentUserIdReader: () =>
+        metadataDao.getValue(SyncMetadataKeys.currentUserId),
   );
 });
 
@@ -30,20 +34,33 @@ class DuaRepository {
     required IdGenerator idGenerator,
     SyncOutboxWriter? outboxWriter,
     SyncDeviceIdService? deviceIdService,
+    Future<String?> Function()? currentUserIdReader,
   }) : _database = database,
        _idGenerator = idGenerator,
        _outboxWriter =
            outboxWriter ?? SyncOutboxWriter(SyncOutboxDao(database)),
        _deviceIdService =
            deviceIdService ?? SyncDeviceIdService(SyncMetadataDao(database)),
+       _currentUserIdReader = currentUserIdReader ?? _noCurrentUserId,
+       _requiresAttachedUserForSync = currentUserIdReader != null,
        _syncTransaction = SyncRepositoryTransaction(database);
 
   final AppDatabase _database;
   final IdGenerator _idGenerator;
   final SyncOutboxWriter _outboxWriter;
   final SyncDeviceIdService _deviceIdService;
+  final Future<String?> Function() _currentUserIdReader;
+  final bool _requiresAttachedUserForSync;
   final SyncRepositoryTransaction _syncTransaction;
   static const _syncMapper = DuaUserStateSyncMapper();
+
+  Future<SyncWriteIdentity> _syncIdentity() {
+    return resolveSyncWriteIdentity(
+      currentUserIdReader: _currentUserIdReader,
+      requiresAttachedUserForSync: _requiresAttachedUserForSync,
+      deviceIdService: _deviceIdService,
+    );
+  }
 
   Stream<List<DuaCategory>> watchCategories() {
     final query = _database.select(_database.duaCategories)
@@ -88,7 +105,7 @@ class DuaRepository {
   }
 
   Future<void> resetUserState({required String duaId}) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing = await _getUserState(duaId);
@@ -96,17 +113,26 @@ class DuaRepository {
 
       final now = DateTime.now().toUtc();
       final deleted = existing.copyWith(
-        syncStatus: SyncRecordStatuses.pending,
+        userId: Value(existing.userId ?? syncIdentity.userId),
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         deletedAt: Value(now),
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database
           .into(_database.duaUserStates)
           .insertOnConflictUpdate(deleted);
-      await _enqueueDelete(deleted, baseVersion: existing.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueDelete(
+          deleted,
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
     });
   }
 
@@ -115,7 +141,7 @@ class DuaRepository {
     Value<bool> isFavorite = const Value.absent(),
     Value<String?> personalNote = const Value.absent(),
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final now = DateTime.now().toUtc();
@@ -128,37 +154,49 @@ class DuaRepository {
             .insert(
               DuaUserStatesCompanion.insert(
                 id: id,
+                userId: Value(syncIdentity.userId),
                 duaId: duaId,
                 isFavorite: isFavorite.present
                     ? isFavorite
                     : const Value(false),
                 personalNote: personalNote,
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(syncIdentity.syncStatus),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 version: const Value(1),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
         final inserted = (await _getUserState(duaId))!;
-        await _enqueueUpsert(inserted, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueUpsert(inserted, baseVersion: 0);
+        }
         return;
       }
 
       final updated = existing.copyWith(
+        userId: Value(existing.userId ?? syncIdentity.userId),
         isFavorite: isFavorite.present ? isFavorite.value : existing.isFavorite,
         personalNote: personalNote,
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         deletedAt: const Value(null),
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database
           .into(_database.duaUserStates)
           .insertOnConflictUpdate(updated);
-      await _enqueueUpsert(updated, baseVersion: existing.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueUpsert(
+          updated,
+          baseVersion: baseVersionForLocalOnlyRow(
+            syncStatus: existing.syncStatus,
+            version: existing.version,
+          ),
+        );
+      }
     });
   }
 
@@ -186,3 +224,5 @@ class DuaRepository {
     );
   }
 }
+
+Future<String?> _noCurrentUserId() async => null;

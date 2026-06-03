@@ -27,7 +27,7 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final safeCompletedValue = completedValue < 0 ? 0.0 : completedValue;
     final effectiveTargetValue = clearTargetValue
         ? snapshot.targetValue
@@ -93,16 +93,18 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
                 endReference: Value(_blankToNull(endReference)),
                 durationMinutes: Value(durationMinutes),
                 note: Value(_blankToNull(note)),
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(syncIdentity.syncStatus),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 version: const Value(1),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
 
         final inserted = (await _getReadingLog(logId))!;
-        await _enqueueReadingLogUpsert(inserted, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueReadingLogUpsert(inserted, baseVersion: 0);
+        }
         await _recordReadingProgressChange(
           snapshot: snapshot,
           trackerItemId: trackerItemId,
@@ -200,15 +202,20 @@ extension TrackerRepositoryReadingExtension on TrackerRepository {
           endReference: Value(_blankToNull(endReference)),
           durationMinutes: Value(durationMinutes),
           note: Value(_blankToNull(note)),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(newVersion),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         ),
       );
 
       final updated = (await _getReadingLog(existing.id))!;
-      await _enqueueReadingLogUpsert(updated, baseVersion: previousVersion);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReadingLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
       await _recordReadingProgressChange(
         snapshot: snapshot,
         trackerItemId: trackerItemId,

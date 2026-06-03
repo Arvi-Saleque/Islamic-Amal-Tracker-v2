@@ -19,7 +19,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final safeResistanceCount = resistanceCount == null
         ? null
         : resistanceCount < 0
@@ -72,16 +72,18 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
                 resistanceCount: Value(safeResistanceCount),
                 note: Value(_blankToNull(note)),
                 isPrivate: Value(isPrivate),
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(syncIdentity.syncStatus),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 version: const Value(1),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
 
         final inserted = (await _getGunahLog(logId))!;
-        await _enqueueReflectionLogUpsert(inserted, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueReflectionLogUpsert(inserted, baseVersion: 0);
+        }
         return;
       }
 
@@ -166,16 +168,21 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
           resistanceCount: Value(safeResistanceCount),
           note: Value(_blankToNull(note)),
           isPrivate: Value(isPrivate),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           deletedAt: const Value(null),
           version: Value(newVersion),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         ),
       );
 
       final updated = (await _getGunahLog(existing.id))!;
-      await _enqueueReflectionLogUpsert(updated, baseVersion: previousVersion);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReflectionLogUpsert(
+          updated,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
     });
   }
 
@@ -184,7 +191,7 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
     required DateTime date,
   }) async {
     final logDate = AppDateUtils.dateOnly(date);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -199,15 +206,20 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
 
       final now = DateTime.now().toUtc();
       final deleted = existing.copyWith(
-        syncStatus: SyncRecordStatuses.pending,
+        syncStatus: syncIdentity.syncStatus,
         updatedAt: now,
         deletedAt: Value(now),
         version: existing.version + 1,
-        sourceDeviceId: Value(deviceId),
+        sourceDeviceId: Value(syncIdentity.deviceId),
       );
 
       await _database.into(_database.gunahLogs).insertOnConflictUpdate(deleted);
-      await _enqueueReflectionLogDelete(deleted, baseVersion: existing.version);
+      if (syncIdentity.shouldEnqueueSync) {
+        await _enqueueReflectionLogDelete(
+          deleted,
+          baseVersion: _baseVersionForLocalSyncRow(existing),
+        );
+      }
     });
   }
 }

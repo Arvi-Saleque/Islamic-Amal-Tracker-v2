@@ -20,7 +20,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -71,11 +71,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(targetCount),
           completedCount: Value(insertedCompletedCount),
           sessionCount: Value(amount > 0 ? 1 : 0),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           createdAt: Value(now),
           updatedAt: Value(now),
           version: const Value(1),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         );
 
         await _database.into(_database.dhikrLogs).insert(newLog);
@@ -114,14 +114,16 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: targetCount,
           completedCount: insertedCompletedCount,
           sessionCount: amount > 0 ? 1 : 0,
-          syncStatus: SyncRecordStatuses.pending,
+          syncStatus: syncIdentity.syncStatus,
           createdAt: now,
           updatedAt: now,
           version: 1,
-          sourceDeviceId: deviceId,
+          sourceDeviceId: syncIdentity.deviceId,
         );
 
-        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
+        }
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -223,10 +225,10 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sessionCount: Value(
             amount > 0 ? existing.sessionCount + 1 : existing.sessionCount,
           ),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(newVersion),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         );
 
         await (_database.update(
@@ -281,14 +283,19 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           sessionCount: amount > 0
               ? existing.sessionCount + 1
               : existing.sessionCount,
-          syncStatus: SyncRecordStatuses.pending,
+          syncStatus: syncIdentity.syncStatus,
           createdAt: existing.createdAt,
           updatedAt: now,
           version: newVersion,
-          sourceDeviceId: deviceId,
+          sourceDeviceId: syncIdentity.deviceId,
         );
 
-        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: previousVersion);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(
+            mappedLog,
+            baseVersion: _baseVersionForLocalSyncRow(existing),
+          );
+        }
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -314,7 +321,7 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
     final logDate = AppDateUtils.dateOnly(date);
     final now = DateTime.now();
     final snapshot = await loadTrackerLogSnapshot(_database, trackerItemId);
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
 
     await _syncTransaction.runSyncWrite(() async {
       final existing =
@@ -365,11 +372,11 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: Value(targetCount),
           completedCount: Value(safeCompletedCount),
           sessionCount: Value(safeCompletedCount > 0 ? 1 : 0),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           createdAt: Value(now),
           updatedAt: Value(now),
           version: const Value(1),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         );
 
         await _database.into(_database.dhikrLogs).insert(newLog);
@@ -408,14 +415,16 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: targetCount,
           completedCount: safeCompletedCount,
           sessionCount: safeCompletedCount > 0 ? 1 : 0,
-          syncStatus: SyncRecordStatuses.pending,
+          syncStatus: syncIdentity.syncStatus,
           createdAt: now,
           updatedAt: now,
           version: 1,
-          sourceDeviceId: deviceId,
+          sourceDeviceId: syncIdentity.deviceId,
         );
 
-        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(mappedLog, baseVersion: 0);
+        }
 
         await _recordDhikrCountChange(
           snapshot: snapshot,
@@ -511,10 +520,10 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           ),
           targetCount: Value(targetCount ?? existing.targetCount),
           completedCount: Value(safeCompletedCount),
-          syncStatus: const Value(SyncRecordStatuses.pending),
+          syncStatus: Value(syncIdentity.syncStatus),
           updatedAt: Value(now),
           version: Value(newVersion),
-          sourceDeviceId: Value(deviceId),
+          sourceDeviceId: Value(syncIdentity.deviceId),
         );
 
         await (_database.update(
@@ -567,14 +576,19 @@ extension TrackerRepositoryDhikrExtension on TrackerRepository {
           targetCount: targetCount ?? existing.targetCount,
           completedCount: safeCompletedCount,
           sessionCount: existing.sessionCount,
-          syncStatus: SyncRecordStatuses.pending,
+          syncStatus: syncIdentity.syncStatus,
           createdAt: existing.createdAt,
           updatedAt: now,
           version: newVersion,
-          sourceDeviceId: deviceId,
+          sourceDeviceId: syncIdentity.deviceId,
         );
 
-        await _enqueueDhikrLogUpsert(mappedLog, baseVersion: previousVersion);
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueDhikrLogUpsert(
+            mappedLog,
+            baseVersion: _baseVersionForLocalSyncRow(existing),
+          );
+        }
 
         await _recordDhikrCountChange(
           snapshot: snapshot,

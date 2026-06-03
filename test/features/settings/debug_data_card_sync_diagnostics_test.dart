@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/restore/application/bootstrap_restore_gate.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
@@ -110,6 +114,139 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('developer sync diagnostics shows last full restore metadata', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final metadataDao = SyncMetadataDao(database);
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastFullRestoreAt,
+      '2026-06-02T10:11:00.000Z',
+    );
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapRestoreStatus,
+      SyncStartupStatus.bootstrapRestored.name,
+    );
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapAppSettingsCount,
+      '2',
+    );
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapTrackerCategoriesCount,
+      '3',
+    );
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastBootstrapTrackerItemsCount,
+      '4',
+    );
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Last full restore at'), findsOneWidget);
+    expect(find.text('Last bootstrap restore status'), findsOneWidget);
+    expect(find.text(SyncStartupStatus.bootstrapRestored.name), findsOneWidget);
+    expect(find.text('Bootstrap app_settings rows'), findsOneWidget);
+    expect(find.text('Bootstrap tracker_categories rows'), findsOneWidget);
+    expect(find.text('Bootstrap tracker_items rows'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('force bootstrap restore delegates to startup coordinator', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    await SyncMetadataDao(
+      database,
+    ).setValue(SyncMetadataKeys.currentUserId, _userId);
+    final coordinator = _FakeSyncStartupCoordinator();
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        startupCoordinator: coordinator,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Force Bootstrap Restore'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(coordinator.calls, [_userId]);
+    expect(
+      find.textContaining(
+        'Bootstrap restore path completed: bootstrapRestored',
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('restore eligibility check displays current gate state', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final metadataDao = SyncMetadataDao(database);
+    await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+    await metadataDao.setValue(
+      SyncMetadataKeys.lastFullRestoreAt,
+      DateTime.utc(2026, 6, 2, 10, 11).toIso8601String(),
+    );
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Run Restore Eligibility Check'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining(
+        BootstrapRestoreEligibilityState.sameUserAlreadyRestored.name,
+      ),
+      findsWidgets,
+    );
+  });
+
+  test('debug controls are guarded from production builds', () {
+    final source = File(
+      'lib/src/features/settings/presentation/widgets/debug_data_card.dart',
+    ).readAsStringSync();
+
+    expect(
+      source,
+      contains('if (!kDebugMode) return const SizedBox.shrink();'),
+    );
+    expect(source, contains('Force Bootstrap Restore'));
+    expect(source, contains('Clear Restore Metadata Only - Dangerous'));
+  });
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -128,11 +265,13 @@ class _TestApp extends StatelessWidget {
     required this.database,
     required this.pushRunner,
     required this.pullRunner,
+    this.startupCoordinator,
   });
 
   final AppDatabase database;
   final Future<SyncPushRunResult> Function() pushRunner;
   final Future<SyncPullRunResult> Function() pullRunner;
+  final SyncStartupCoordinatorContract? startupCoordinator;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +280,8 @@ class _TestApp extends StatelessWidget {
         appDatabaseProvider.overrideWithValue(database),
         syncRunPushOnceProvider.overrideWithValue(pushRunner),
         syncRunPullOnceProvider.overrideWithValue(pullRunner),
+        if (startupCoordinator != null)
+          syncStartupCoordinatorProvider.overrideWithValue(startupCoordinator!),
       ],
       child: MaterialApp(
         theme: AppTheme.fromPreset(AppThemePreset.iamLight),
@@ -151,6 +292,28 @@ class _TestApp extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+const _userId = 'user-a';
+
+final class _FakeSyncStartupCoordinator
+    implements SyncStartupCoordinatorContract {
+  final calls = <String>[];
+
+  @override
+  bool get isBootstrapRestoreRunning => false;
+
+  @override
+  Future<SyncStartupResult> handleSuccessfulLogin({
+    required String userId,
+    int schemaVersion = 1,
+  }) async {
+    calls.add(userId);
+    return const SyncStartupResult(
+      status: SyncStartupStatus.bootstrapRestored,
+      eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
     );
   }
 }

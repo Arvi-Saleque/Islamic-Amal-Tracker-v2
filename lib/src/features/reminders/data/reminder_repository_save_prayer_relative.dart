@@ -17,7 +17,7 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
     String? titleKey,
     String? descriptionKey,
   }) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity();
     final now = DateTime.now().toUtc();
     final existingRules = await getRulesForTarget(
       targetType: targetType,
@@ -36,6 +36,7 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             .insert(
               ReminderRulesCompanion.insert(
                 id: id,
+                userId: Value(syncIdentity.userId),
                 targetType: targetType.value,
                 targetId: targetId,
                 title: title.trim(),
@@ -58,15 +59,21 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
                 vibrationEnabled: vibrationEnabled != null
                     ? Value(vibrationEnabled)
                     : const Value.absent(),
-                syncStatus: const Value('pending'),
+                syncStatus: Value(
+                  syncIdentity.shouldEnqueueSync
+                      ? SyncRecordStatuses.pending
+                      : SyncRecordStatuses.localOnly,
+                ),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 version: const Value(1),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
-        final inserted = (await _getReminderRule(id))!;
-        await _enqueueReminderRuleUpsert(inserted, baseVersion: 0);
+        if (syncIdentity.shouldEnqueueSync) {
+          final inserted = (await _getReminderRule(id))!;
+          await _enqueueReminderRuleUpsert(inserted, baseVersion: 0);
+        }
         await _setTrackerItemReminderFlag(
           _trackerRepository,
           targetType,
@@ -78,13 +85,15 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
           keepRuleId: existing.id,
           duplicateRules: existingRules,
           now: now,
-          deviceId: deviceId,
+          deviceId: syncIdentity.deviceId,
+          syncIdentity: syncIdentity,
         );
 
         await (_database.update(
           _database.reminderRules,
         )..where((rule) => rule.id.equals(existing.id))).write(
           ReminderRulesCompanion(
+            userId: Value(existing.userId ?? syncIdentity.userId),
             title: Value(title.trim()),
             titleKey: Value(titleKey),
             descriptionKey: Value(descriptionKey),
@@ -111,18 +120,24 @@ extension ReminderRepositorySavePrayerRelativeExtension on ReminderRepository {
             vibrationEnabled: vibrationEnabled != null
                 ? Value(vibrationEnabled)
                 : const Value.absent(),
-            syncStatus: const Value(SyncRecordStatuses.pending),
+            syncStatus: Value(
+              syncIdentity.shouldEnqueueSync
+                  ? SyncRecordStatuses.pending
+                  : SyncRecordStatuses.localOnly,
+            ),
             updatedAt: Value(now),
             deletedAt: const Value(null),
             version: Value(existing.version + 1),
-            sourceDeviceId: Value(deviceId),
+            sourceDeviceId: Value(syncIdentity.deviceId),
           ),
         );
         final updated = (await _getReminderRule(existing.id))!;
-        await _enqueueReminderRuleUpsert(
-          updated,
-          baseVersion: existing.version,
-        );
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueReminderRuleUpsert(
+            updated,
+            baseVersion: _baseVersionForLocalReminderRule(existing),
+          );
+        }
         await _setTrackerItemReminderFlag(
           _trackerRepository,
           targetType,

@@ -4,7 +4,9 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
   Future<bool> ensureCoreReminderRules(
     List<ReminderCoreDefinition> coreDefinitions,
   ) async {
-    final deviceId = await _deviceIdService.getOrCreateDeviceId();
+    final syncIdentity = await _syncIdentity(
+      intent: SyncWriteIntent.systemGenerated,
+    );
     final now = DateTime.now().toUtc();
     var changed = false;
 
@@ -29,6 +31,7 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
               .insert(
                 ReminderRulesCompanion.insert(
                   id: definition.id,
+                  userId: Value(syncIdentity.userId),
                   targetType: definition.targetType,
                   targetId: definition.targetId,
                   title: definition.title,
@@ -45,15 +48,21 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
                   canDisable: const Value(false),
                   isEnabled: const Value(true),
                   deliveryMode: Value(definition.deliveryMode),
-                  syncStatus: const Value(SyncRecordStatuses.pending),
+                  syncStatus: Value(
+                    syncIdentity.shouldEnqueueSync
+                        ? SyncRecordStatuses.pending
+                        : SyncRecordStatuses.localOnly,
+                  ),
                   createdAt: Value(now),
                   updatedAt: Value(now),
                   version: const Value(1),
-                  sourceDeviceId: Value(deviceId),
+                  sourceDeviceId: Value(syncIdentity.deviceId),
                 ),
               );
-          final inserted = (await _getReminderRule(definition.id))!;
-          await _enqueueReminderRuleUpsert(inserted, baseVersion: 0);
+          if (syncIdentity.shouldEnqueueSync) {
+            final inserted = (await _getReminderRule(definition.id))!;
+            await _enqueueReminderRuleUpsert(inserted, baseVersion: 0);
+          }
           changed = true;
           continue;
         }
@@ -64,18 +73,23 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
         if (existingByTarget != null && existingById == null) {
           final migrated = existingByTarget.copyWith(
             id: definition.id,
-            syncStatus: SyncRecordStatuses.pending,
+            userId: Value(existingByTarget.userId ?? syncIdentity.userId),
+            syncStatus: syncIdentity.shouldEnqueueSync
+                ? SyncRecordStatuses.pending
+                : SyncRecordStatuses.localOnly,
             updatedAt: now,
             version: existingByTarget.version + 1,
-            sourceDeviceId: Value(deviceId),
+            sourceDeviceId: Value(syncIdentity.deviceId),
           );
           await _database
               .into(_database.reminderRules)
               .insertOnConflictUpdate(migrated);
-          await _enqueueReminderRuleUpsert(
-            migrated,
-            baseVersion: existingByTarget.version,
-          );
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueReminderRuleUpsert(
+              migrated,
+              baseVersion: _baseVersionForLocalReminderRule(existingByTarget),
+            );
+          }
           existing = migrated;
           resolvedCreatedAt = existingByTarget.createdAt;
           changed = true;
@@ -88,18 +102,23 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
             targetId: migratedTargetId,
             isCore: false,
             canDisable: true,
-            syncStatus: SyncRecordStatuses.pending,
+            userId: Value(existingByTarget.userId ?? syncIdentity.userId),
+            syncStatus: syncIdentity.shouldEnqueueSync
+                ? SyncRecordStatuses.pending
+                : SyncRecordStatuses.localOnly,
             updatedAt: now,
             version: existingByTarget.version + 1,
-            sourceDeviceId: Value(deviceId),
+            sourceDeviceId: Value(syncIdentity.deviceId),
           );
           await _database
               .into(_database.reminderRules)
               .insertOnConflictUpdate(migrated);
-          await _enqueueReminderRuleUpsert(
-            migrated,
-            baseVersion: existingByTarget.version,
-          );
+          if (syncIdentity.shouldEnqueueSync) {
+            await _enqueueReminderRuleUpsert(
+              migrated,
+              baseVersion: _baseVersionForLocalReminderRule(existingByTarget),
+            );
+          }
           changed = true;
         }
 
@@ -172,7 +191,7 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
               ReminderRulesCompanion(
                 id: Value(definition.id),
                 remoteId: Value(existing.remoteId),
-                userId: Value(existing.userId),
+                userId: Value(existing.userId ?? syncIdentity.userId),
                 targetType: Value(definition.targetType),
                 targetId: Value(definition.targetId),
                 title: Value(definition.title),
@@ -197,20 +216,26 @@ extension ReminderRepositoryCoreRepairExtension on ReminderRepository {
                 snoozePolicy: Value(existing.snoozePolicy),
                 vibrationEnabled: Value(existing.vibrationEnabled),
                 soundKey: Value(existing.soundKey),
-                syncStatus: const Value(SyncRecordStatuses.pending),
+                syncStatus: Value(
+                  syncIdentity.shouldEnqueueSync
+                      ? SyncRecordStatuses.pending
+                      : SyncRecordStatuses.localOnly,
+                ),
                 note: Value(existing.note),
                 categoryId: Value(existing.categoryId),
                 createdAt: Value(resolvedCreatedAt),
                 updatedAt: Value(now),
                 version: Value(existing.version + 1),
-                sourceDeviceId: Value(deviceId),
+                sourceDeviceId: Value(syncIdentity.deviceId),
               ),
             );
         final repaired = (await _getReminderRule(definition.id))!;
-        await _enqueueReminderRuleUpsert(
-          repaired,
-          baseVersion: existing.version,
-        );
+        if (syncIdentity.shouldEnqueueSync) {
+          await _enqueueReminderRuleUpsert(
+            repaired,
+            baseVersion: _baseVersionForLocalReminderRule(existing),
+          );
+        }
         changed = true;
       }
     });

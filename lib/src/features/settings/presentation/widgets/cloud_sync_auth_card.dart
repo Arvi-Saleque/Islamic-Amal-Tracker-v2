@@ -29,22 +29,53 @@ class CloudSyncAuthCard extends ConsumerWidget {
         children: [
           if (authState is AuthAuthenticated) ...[
             SettingsActionTile(
-              icon: Icons.cloud_done_rounded,
+              icon: _cloudIcon(authState.restoreStatus),
               title: authState.user.displayName ?? 'Linked Cloud Account',
-              subtitle: 'Status: Connected (${authState.user.email})',
-              accent: tokens.primaryAccent,
+              subtitle:
+                  '${_cloudStatusLabel(authState.restoreStatus)} '
+                  '(${authState.user.email})',
+              accent: _cloudAccent(
+                authState.restoreStatus,
+                tokens.primaryAccent,
+                colorScheme,
+              ),
               onTap: () {},
-              trailing: TextButton(
-                onPressed: () {
-                  ref.read(authNotifierProvider.notifier).signOut();
-                },
-                child: Text(
-                  l10n.signOut,
-                  style: TextStyle(
-                    color: colorScheme.error,
-                    fontWeight: FontWeight.bold,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (authState.restoreStatus == AuthRestoreStatus.restoring)
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          tokens.primaryAccent,
+                        ),
+                      ),
+                    )
+                  else if (_canRetryRestore(authState.restoreStatus))
+                    TextButton(
+                      onPressed: () {
+                        ref
+                            .read(authNotifierProvider.notifier)
+                            .retryBootstrapRestore();
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  TextButton(
+                    onPressed: () {
+                      ref.read(authNotifierProvider.notifier).signOut();
+                    },
+                    child: Text(
+                      l10n.signOut,
+                      style: TextStyle(
+                        color: colorScheme.error,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ] else if (authState is AuthAccountMismatch) ...[
@@ -76,4 +107,45 @@ class CloudSyncAuthCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+IconData _cloudIcon(AuthRestoreStatus status) {
+  return switch (status) {
+    AuthRestoreStatus.restoring => Icons.cloud_sync_rounded,
+    AuthRestoreStatus.pendingOffline => Icons.cloud_off_rounded,
+    AuthRestoreStatus.failed ||
+    AuthRestoreStatus.blocked => Icons.cloud_off_rounded,
+    AuthRestoreStatus.bootstrapRestored ||
+    AuthRestoreStatus.normalPullComplete ||
+    AuthRestoreStatus.idle => Icons.cloud_done_rounded,
+  };
+}
+
+String _cloudStatusLabel(AuthRestoreStatus status) {
+  return switch (status) {
+    AuthRestoreStatus.restoring => 'Status: Restoring cloud backup',
+    AuthRestoreStatus.bootstrapRestored => 'Status: Restore complete',
+    AuthRestoreStatus.normalPullComplete => 'Status: Connected',
+    AuthRestoreStatus.pendingOffline => 'Status: Restore pending offline',
+    AuthRestoreStatus.failed => 'Status: Restore failed',
+    AuthRestoreStatus.blocked => 'Status: Restore blocked',
+    AuthRestoreStatus.idle => 'Status: Connected',
+  };
+}
+
+Color _cloudAccent(
+  AuthRestoreStatus status,
+  Color defaultAccent,
+  ColorScheme colorScheme,
+) {
+  return switch (status) {
+    AuthRestoreStatus.failed || AuthRestoreStatus.blocked => colorScheme.error,
+    AuthRestoreStatus.pendingOffline => colorScheme.tertiary,
+    _ => defaultAccent,
+  };
+}
+
+bool _canRetryRestore(AuthRestoreStatus status) {
+  return status == AuthRestoreStatus.failed ||
+      status == AuthRestoreStatus.pendingOffline;
 }
