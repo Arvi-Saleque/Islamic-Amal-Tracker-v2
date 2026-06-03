@@ -10,6 +10,7 @@ import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
+import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
@@ -25,6 +26,7 @@ final class BootstrapRestoreTableMapper {
   static const _prayerMapper = PrayerSyncMapper();
   static const _kazaMapper = KazaSyncMapper();
   static const _duaUserStateMapper = DuaUserStateSyncMapper();
+  static const _reminderMapper = ReminderSyncMapper();
 
   List<SyncPullChange> appSettingChanges(
     List<Map<String, dynamic>> rows, {
@@ -214,6 +216,36 @@ final class BootstrapRestoreTableMapper {
     return [
       for (final row in rows)
         kazaLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> reminderCategoryChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        reminderCategoryChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> reminderRuleChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        reminderRuleChange(
           row,
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
@@ -626,6 +658,115 @@ final class BootstrapRestoreTableMapper {
     );
   }
 
+  SyncPullChange reminderCategoryChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _reminderMapper.categoryToPayload(
+      ReminderCategory(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        name: _requiredString(row, 'name'),
+        iconKey: _stringValue(row, 'icon_key'),
+        colorToken: _stringValue(row, 'color_token'),
+        isDefault: _boolValue(row, 'is_default') ?? false,
+        sortOrder: _intValue(row, 'sort_order') ?? 0,
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.reminderCategories,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange reminderRuleChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final categoryRemoteId = _optionalUuidFirstString(row, const [
+      'category_remote_id',
+      'reminder_category_remote_id',
+      'category_id',
+    ]);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _reminderMapper.ruleToPayload(
+      ReminderRule(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        targetType: _requiredString(row, 'target_type'),
+        targetId: _requiredString(row, 'target_id'),
+        title: _requiredString(row, 'title'),
+        titleKey: _stringValue(row, 'title_key'),
+        descriptionKey: _stringValue(row, 'description_key'),
+        isCore: _boolValue(row, 'is_core') ?? false,
+        canDisable: _boolValue(row, 'can_disable') ?? true,
+        deliveryMode:
+            _stringValue(row, 'delivery_mode') ?? DeliveryMode.gentleBeep.value,
+        prayerName: _stringValue(row, 'prayer_name'),
+        fixedTimeMinutes: _intValue(row, 'fixed_time_minutes'),
+        offsetMinutes: _intValue(row, 'offset_minutes'),
+        repeatDays: _stringValue(row, 'repeat_days'),
+        snoozePolicy:
+            _stringValue(row, 'snooze_policy') ?? SnoozePolicy.disabled.value,
+        vibrationEnabled: _boolValue(row, 'vibration_enabled') ?? true,
+        soundKey: _stringValue(row, 'sound_key'),
+        scheduleType:
+            _stringValue(row, 'schedule_type') ??
+            ReminderScheduleType.fixedTime.value,
+        hour: _intValue(row, 'hour'),
+        minute: _intValue(row, 'minute'),
+        daysOfWeek: _stringValue(row, 'days_of_week'),
+        anchorPrayer: _stringValue(row, 'anchor_prayer'),
+        anchorOffset: _intValue(row, 'anchor_offset'),
+        tone: _stringValue(row, 'tone') ?? ReminderTone.gentle.value,
+        isEnabled: _boolValue(row, 'is_enabled') ?? true,
+        syncStatus: SyncRecordStatuses.synced,
+        note: _stringValue(row, 'note'),
+        categoryId: categoryRemoteId,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+      categoryRemoteId: categoryRemoteId,
+    );
+    if (categoryRemoteId != null) {
+      payload['reminder_category_remote_id'] = categoryRemoteId;
+    }
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.reminderRules,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
   SyncPullChange _changeFromRow({
     required String tableName,
     required Map<String, dynamic> row,
@@ -694,6 +835,19 @@ final class BootstrapRestoreTableMapper {
       'tracker_item_remote_id',
       row,
     );
+  }
+
+  String? _optionalUuidFirstString(
+    Map<String, dynamic> row,
+    List<String> keys,
+  ) {
+    for (final key in keys) {
+      final value = _stringValue(row, key);
+      if (value != null) {
+        return _requiredUuid(value, key, row);
+      }
+    }
+    return null;
   }
 
   String _sourceDeviceId(Map<String, dynamic> row, String deviceId) {

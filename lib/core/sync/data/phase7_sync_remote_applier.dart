@@ -12,12 +12,14 @@ import '../domain/sync_table_names.dart';
 import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
+import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 
 final class Phase7SyncRemoteApplier {
-  const Phase7SyncRemoteApplier(this._database, {
+  const Phase7SyncRemoteApplier(
+    this._database, {
     this.duaUserStateMapper = const DuaUserStateSyncMapper(),
   });
 
@@ -85,6 +87,14 @@ final class Phase7SyncRemoteApplier {
         lastSyncedAt: lastSyncedAt,
       ),
       SyncTableNames.kazaLogs => _applyKazaLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.reminderCategories => _applyReminderCategory(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.reminderRules => _applyReminderRule(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -838,6 +848,202 @@ final class Phase7SyncRemoteApplier {
     await _database.into(_database.kazaLogs).insert(companion);
   }
 
+  Future<void> _applyReminderCategory(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findReminderCategoryByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.reminderCategories,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          ReminderCategoriesCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final companion = const ReminderSyncMapper()
+        .categoryPayloadToCompanion(change.payload)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.reminderCategories,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database
+        .into(_database.reminderCategories)
+        .insert(
+          ReminderCategoriesCompanion.insert(
+            id: change.remoteId,
+            name: _requiredString(change.payload, 'name'),
+          ).copyWith(
+            remoteId: Value(change.remoteId),
+            userId: Value(_stringValue(change.payload, 'user_id')),
+            iconKey: Value(_stringValue(change.payload, 'icon_key')),
+            colorToken: Value(_stringValue(change.payload, 'color_token')),
+            isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
+            sortOrder: Value(_intValue(change.payload, 'sort_order') ?? 0),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            createdAt: Value(_dateValue(change.payload, 'created_at')),
+            updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+            deletedAt: Value(change.deletedAt),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+            sourceDeviceId: Value(
+              _stringValue(change.payload, 'source_device_id'),
+            ),
+          ),
+        );
+  }
+
+  Future<void> _applyReminderRule(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findReminderRuleByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.reminderRules,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          ReminderRulesCompanion(
+            isEnabled: const Value(false),
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final categoryLocalId = await _resolveReminderCategoryId(
+      change.payload,
+      fallbackLocalId: existing?.categoryId,
+    );
+    final companion = const ReminderSyncMapper()
+        .rulePayloadToCompanion(
+          change.payload,
+          categoryLocalId: categoryLocalId,
+        )
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.reminderRules,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database
+        .into(_database.reminderRules)
+        .insert(
+          ReminderRulesCompanion.insert(
+            id: change.remoteId,
+            targetType: _requiredString(change.payload, 'target_type'),
+            targetId: _requiredString(change.payload, 'target_id'),
+            title: _requiredString(change.payload, 'title'),
+          ).copyWith(
+            remoteId: Value(change.remoteId),
+            userId: Value(_stringValue(change.payload, 'user_id')),
+            titleKey: Value(_stringValue(change.payload, 'title_key')),
+            descriptionKey: Value(
+              _stringValue(change.payload, 'description_key'),
+            ),
+            isCore: Value(_boolValue(change.payload, 'is_core') ?? false),
+            canDisable: Value(
+              _boolValue(change.payload, 'can_disable') ?? true,
+            ),
+            deliveryMode: Value(
+              _stringValue(change.payload, 'delivery_mode') ?? 'gentle_beep',
+            ),
+            prayerName: Value(_stringValue(change.payload, 'prayer_name')),
+            fixedTimeMinutes: Value(
+              _intValue(change.payload, 'fixed_time_minutes'),
+            ),
+            offsetMinutes: Value(_intValue(change.payload, 'offset_minutes')),
+            repeatDays: Value(_stringValue(change.payload, 'repeat_days')),
+            snoozePolicy: Value(
+              _stringValue(change.payload, 'snooze_policy') ?? 'disabled',
+            ),
+            vibrationEnabled: Value(
+              _boolValue(change.payload, 'vibration_enabled') ?? true,
+            ),
+            soundKey: Value(_stringValue(change.payload, 'sound_key')),
+            scheduleType: Value(
+              _stringValue(change.payload, 'schedule_type') ?? 'fixed_time',
+            ),
+            hour: Value(_intValue(change.payload, 'hour')),
+            minute: Value(_intValue(change.payload, 'minute')),
+            daysOfWeek: Value(_stringValue(change.payload, 'days_of_week')),
+            anchorPrayer: Value(_stringValue(change.payload, 'anchor_prayer')),
+            anchorOffset: Value(_intValue(change.payload, 'anchor_offset')),
+            tone: Value(_stringValue(change.payload, 'tone') ?? 'gentle'),
+            isEnabled: Value(_boolValue(change.payload, 'is_enabled') ?? true),
+            note: Value(_stringValue(change.payload, 'note')),
+            categoryId: Value(categoryLocalId),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            createdAt: Value(_dateValue(change.payload, 'created_at')),
+            updatedAt: Value(_dateValue(change.payload, 'updated_at')),
+            deletedAt: Value(change.deletedAt),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+            sourceDeviceId: Value(
+              _stringValue(change.payload, 'source_device_id'),
+            ),
+          ),
+        );
+  }
+
   Future<PrayerLog?> _findPrayerLogByRemoteId(String remoteId) {
     return (_database.select(
       _database.prayerLogs,
@@ -853,6 +1059,18 @@ final class Phase7SyncRemoteApplier {
   Future<KazaLog?> _findKazaLogByRemoteId(String remoteId) {
     return (_database.select(
       _database.kazaLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<ReminderCategory?> _findReminderCategoryByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.reminderCategories,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<ReminderRule?> _findReminderRuleByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.reminderRules,
     )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
   }
 
@@ -984,6 +1202,34 @@ final class Phase7SyncRemoteApplier {
     );
   }
 
+  Future<String?> _resolveReminderCategoryId(
+    Map<String, dynamic> payload, {
+    String? fallbackLocalId,
+  }) async {
+    final categoryRemoteId =
+        _stringValue(payload, 'category_remote_id') ??
+        _stringValue(payload, 'reminder_category_remote_id') ??
+        _stringValue(payload, 'category_id');
+    if (categoryRemoteId != null) {
+      final category = await _findReminderCategoryByRemoteId(categoryRemoteId);
+      if (category != null) return category.id;
+      throw FormatException(
+        'Remote reminder rule references a category that is not in local Drift.',
+        payload,
+      );
+    }
+
+    final categoryLocalId = _stringValue(payload, 'category_local_id');
+    if (categoryLocalId != null) {
+      final category = await (_database.select(
+        _database.reminderCategories,
+      )..where((row) => row.id.equals(categoryLocalId))).getSingleOrNull();
+      if (category != null) return category.id;
+    }
+
+    return fallbackLocalId;
+  }
+
   bool _canApplyRemote(String syncStatus) {
     return syncStatus == SyncRecordStatuses.synced;
   }
@@ -1112,9 +1358,9 @@ final class Phase7SyncRemoteApplier {
     if (change.operation == SyncOperationType.delete) {
       final remoteId = change.payload['remote_id'] as String?;
       if (remoteId != null) {
-        await (_database.delete(_database.duaUserStates)
-              ..where((tbl) => tbl.remoteId.equals(remoteId)))
-            .go();
+        await (_database.delete(
+          _database.duaUserStates,
+        )..where((tbl) => tbl.remoteId.equals(remoteId))).go();
       }
       return;
     }
@@ -1124,16 +1370,21 @@ final class Phase7SyncRemoteApplier {
       return;
     }
 
-    final localRow = await (_database.select(_database.duaUserStates)
-          ..where((tbl) => tbl.duaId.equals(duaId))
-          ..limit(1))
-        .getSingleOrNull();
+    final localRow =
+        await (_database.select(_database.duaUserStates)
+              ..where((tbl) => tbl.duaId.equals(duaId))
+              ..limit(1))
+            .getSingleOrNull();
 
-    final companion = duaUserStateMapper.payloadToCompanion(change.payload).copyWith(
-      id: Value(localRow?.id ?? const Uuid().v4()),
-      lastSyncedAt: Value(effectiveLastSyncedAt),
-    );
+    final companion = duaUserStateMapper
+        .payloadToCompanion(change.payload)
+        .copyWith(
+          id: Value(localRow?.id ?? const Uuid().v4()),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
 
-    await _database.into(_database.duaUserStates).insertOnConflictUpdate(companion);
+    await _database
+        .into(_database.duaUserStates)
+        .insertOnConflictUpdate(companion);
   }
 }

@@ -63,12 +63,7 @@ void main() {
     });
 
     test('rejects non-Phase-6 operation tables', () {
-      for (final tableName in const [
-        SyncTableNames.reminderCategories,
-        SyncTableNames.readingLogs,
-        SyncTableNames.reflectionLogs,
-        SyncTableNames.reminderRules,
-      ]) {
+      for (final tableName in const [SyncTableNames.reflectionLogs]) {
         final json = Map<String, dynamic>.from(_operationJson())
           ..['tableName'] = tableName;
 
@@ -178,12 +173,7 @@ void main() {
     });
 
     test('rejects non-Phase-6 conflict tables', () {
-      for (final tableName in const [
-        SyncTableNames.reminderCategories,
-        SyncTableNames.readingLogs,
-        SyncTableNames.reflectionLogs,
-        SyncTableNames.reminderRules,
-      ]) {
+      for (final tableName in const [SyncTableNames.reflectionLogs]) {
         final conflict = Map<String, dynamic>.from(
           (_responseJson()['conflicts'] as List).single as Map,
         )..['tableName'] = tableName;

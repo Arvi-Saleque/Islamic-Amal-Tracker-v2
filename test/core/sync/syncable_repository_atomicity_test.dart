@@ -11,6 +11,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 import 'package:islamic_amal_tracker_v2/src/core/utils/id_generator.dart';
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/kaza_repository.dart';
+import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_category_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/reminders/data/reminder_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/data/settings_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
@@ -248,6 +249,31 @@ void main() {
     );
 
     test(
+      'reminder category create rolls back when outbox enqueue fails',
+      () async {
+        final repository = _buildReminderCategoryRepository(
+          database,
+          _ThrowingSyncOutboxWriter(outboxDao),
+        );
+
+        await expectLater(
+          repository.createReminderCategory(
+            name: 'Atomic reminder category',
+            iconKey: 'alarm',
+            colorToken: 'reminder',
+          ),
+          throwsStateError,
+        );
+
+        expect(
+          await database.select(database.reminderCategories).get(),
+          isEmpty,
+        );
+        expect(await outboxDao.getPendingOperations(), isEmpty);
+      },
+    );
+
+    test(
       'kaza completion rolls back log and tracker when second enqueue fails',
       () async {
         final normalRepository = _buildKazaRepository(
@@ -313,6 +339,18 @@ ReminderRepository _buildReminderRepository(
     database: database,
     idGenerator: IdGenerator(),
     trackerRepository: trackerRepository,
+    outboxWriter: outboxWriter,
+    deviceIdService: _buildDeviceIdService(database),
+  );
+}
+
+ReminderCategoryRepository _buildReminderCategoryRepository(
+  AppDatabase database,
+  SyncOutboxWriter outboxWriter,
+) {
+  return ReminderCategoryRepository(
+    database: database,
+    idGenerator: IdGenerator(),
     outboxWriter: outboxWriter,
     deviceIdService: _buildDeviceIdService(database),
   );

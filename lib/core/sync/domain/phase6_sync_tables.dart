@@ -15,6 +15,8 @@ abstract final class Phase6SyncTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.reminderCategories,
+    SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
   };
 

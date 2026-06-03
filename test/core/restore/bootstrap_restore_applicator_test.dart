@@ -141,6 +141,53 @@ void main() {
       expect(log.completedCount, 33);
     });
 
+    test('restores reminder category before dependent reminder rule', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: const [],
+          trackerCategories: const [],
+          trackerItems: const [],
+          dailyAmalLogs: const [],
+          reminderCategories: [_reminderCategoryRow()],
+          reminderRules: [_reminderRuleRow()],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final category = await _reminderCategoryByRemoteId(
+        database,
+        _reminderCategoryRemoteId,
+      );
+      final rule = await database.select(database.reminderRules).getSingle();
+      expect(category.remoteId, _reminderCategoryRemoteId);
+      expect(rule.remoteId, _reminderRuleRemoteId);
+      expect(rule.categoryId, category.id);
+      expect(rule.isEnabled, isTrue);
+      expect(rule.syncStatus, SyncRecordStatuses.synced);
+    });
+
+    test('restores disabled reminder rule without enabling it', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: const [],
+          trackerCategories: const [],
+          trackerItems: const [],
+          dailyAmalLogs: const [],
+          reminderCategories: [_reminderCategoryRow()],
+          reminderRules: [_reminderRuleRow(isEnabled: false)],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final rule = await database.select(database.reminderRules).getSingle();
+      expect(rule.isEnabled, isFalse);
+      expect(rule.deletedAt, isNull);
+    });
+
     test(
       'item links to existing local category resolved by remoteId',
       () async {
@@ -191,6 +238,11 @@ void main() {
       );
       expect(await database.select(database.trackerItems).get(), hasLength(1));
       expect(await database.select(database.dailyAmalLogs).get(), hasLength(1));
+      expect(
+        await database.select(database.reminderCategories).get(),
+        hasLength(1),
+      );
+      expect(await database.select(database.reminderRules).get(), hasLength(1));
     });
 
     test('missing category causes rollback without orphan items', () async {
@@ -291,6 +343,14 @@ void main() {
       );
       expect(
         await metadataDao.getValue('last_bootstrap_daily_amal_logs_count'),
+        '1',
+      );
+      expect(
+        await metadataDao.getValue('last_bootstrap_reminder_categories_count'),
+        '1',
+      );
+      expect(
+        await metadataDao.getValue('last_bootstrap_reminder_rules_count'),
         '1',
       );
     });
@@ -419,6 +479,8 @@ const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
 const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
 const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000014';
 const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000015';
+const _reminderCategoryRemoteId = '30000000-0000-4000-8000-000000000016';
+const _reminderRuleRemoteId = '30000000-0000-4000-8000-000000000017';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _restoredAt = DateTime.utc(2026, 6, 2, 10);
@@ -431,6 +493,8 @@ BootstrapRestoreResponse _response({
   List<Map<String, dynamic>>? dailyAmalLogs,
   List<Map<String, dynamic>>? dhikrItems,
   List<Map<String, dynamic>>? dhikrLogs,
+  List<Map<String, dynamic>>? reminderCategories,
+  List<Map<String, dynamic>>? reminderRules,
 }) {
   return BootstrapRestoreResponse(
     serverCursor: serverCursor,
@@ -444,6 +508,8 @@ BootstrapRestoreResponse _response({
       readingItems: const [],
       readingLogs: const [],
       duaUserStates: const [],
+      reminderCategories: reminderCategories ?? [_reminderCategoryRow()],
+      reminderRules: reminderRules ?? [_reminderRuleRow()],
       prayerLogs: const [],
       kazaTrackers: const [],
       kazaLogs: const [],
@@ -593,6 +659,73 @@ Map<String, dynamic> _dailyAmalLogRow({
   };
 }
 
+Map<String, dynamic> _reminderCategoryRow({
+  String remoteId = _reminderCategoryRemoteId,
+  String name = 'Custom restore reminders',
+  int version = 3,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 15,
+    'name': name,
+    'icon_key': 'alarm',
+    'color_token': 'reminder',
+    'is_default': false,
+    'sort_order': 7,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Map<String, dynamic> _reminderRuleRow({
+  String remoteId = _reminderRuleRemoteId,
+  String categoryRemoteId = _reminderCategoryRemoteId,
+  bool isEnabled = true,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 16,
+    'target_type': ReminderTargetType.custom.value,
+    'target_id': 'restore_custom_reminder',
+    'title': 'Restored reminder',
+    'title_key': null,
+    'description_key': null,
+    'is_core': false,
+    'can_disable': true,
+    'delivery_mode': DeliveryMode.gentleBeep.value,
+    'prayer_name': null,
+    'fixed_time_minutes': 9 * 60,
+    'offset_minutes': null,
+    'repeat_days': '1,2,3,4,5,6,7',
+    'snooze_policy': SnoozePolicy.disabled.value,
+    'vibration_enabled': true,
+    'sound_key': 'gentle',
+    'schedule_type': ReminderScheduleType.fixedTime.value,
+    'hour': 9,
+    'minute': 0,
+    'days_of_week': '1,2,3,4,5,6,7',
+    'anchor_prayer': null,
+    'anchor_offset': null,
+    'tone': ReminderTone.gentle.value,
+    'is_enabled': isEnabled,
+    'note': 'restore note',
+    'category_id': categoryRemoteId,
+    'category_remote_id': categoryRemoteId,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': 4,
+    'source_device_id': _deviceId,
+  };
+}
+
 Future<void> _insertExistingSetting(
   AppDatabase database, {
   String remoteId = _settingRemoteId,
@@ -688,5 +821,14 @@ Future<TrackerCategory> _categoryByRemoteId(
 Future<TrackerItem> _itemByRemoteId(AppDatabase database, String remoteId) {
   return (database.select(
     database.trackerItems,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<ReminderCategory> _reminderCategoryByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.reminderCategories,
   )..where((row) => row.remoteId.equals(remoteId))).getSingle();
 }

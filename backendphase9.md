@@ -308,12 +308,58 @@ Important SQL gap: `sync_push_v1` in `0014_phase6_push_rpc.sql` explicitly rejec
    - Added trigger `set_dua_user_states_server_version`.
    - Updated `sync_bootstrap_restore_v1` to extract `dua_user_states`.
 
-### Phase 9H: `prayer_logs`, `kaza_trackers`, `kaza_logs`, `dua_user_states`.
-4. Add relationship-dependent push branches: `reminder_categories`, `reminder_rules`, then tracker item/log tables.
-5. Resolve `dhikr_items` and `reading_items` cloud strategy before enabling their wire names in backend RPCs. Prefer one canonical definitions table if local Drift keeps using `tracker_items`.
-6. Expand `Phase6SyncLocalApplier` or rename it to a generic local push-result applier and add all Phase 9 table updates.
-7. Expand `sync_pull_v1`, `SyncPullChange` allowed tables, and `Phase7SyncRemoteApplier` in dependency order.
-8. Expand bootstrap restore RPC, models, table mapper, applicator, and post-restore rebuild flags.
+### Phase 9H: `reminder_categories` and `reminder_rules` (Completed)
+
+Status: implemented and verified on 2026-06-03.
+
+What changed:
+
+- Added `reminder_categories` and `reminder_rules` to push and pull table coverage.
+- Push acknowledgement/conflict local apply now updates `ReminderCategories` and `ReminderRules`.
+- Pull apply now handles reminder category/rule upsert and soft delete.
+- Pull rule apply resolves `category_remote_id` / `reminder_category_remote_id` to the correct local reminder category row before writing local `categoryId`.
+- `ReminderSyncMapper` now requires a stable category remote ID when a rule has a category; it no longer writes the local category id into the cloud relationship field.
+- Bootstrap restore models, table mapper, diagnostics, and applicator now include exact `reminder_categories` and `reminder_rules` keys.
+- Bootstrap restore order now applies `reminder_categories` before `reminder_rules`.
+- Full bootstrap restore now enables reminder and prayer-relative alarm reconciliation.
+- Pull changes for `reminder_categories` or `reminder_rules` now call the post-restore rebuilder in reminder-pull mode after local Drift apply succeeds.
+- Fixed-time reminder reconciliation now cancels disabled/deleted reminders and schedules only active fixed-time reminders.
+- Prayer-relative reconciliation now cancels the rolling prayer-relative window first, then schedules only active prayer-relative rules when prayer settings have a location.
+- Android widgets and reminder providers are refreshed through the existing post-restore/provider invalidation path.
+- Added manual verification checklist: `docs/backend/phase9h_reminders_manual_verification_checklist.md`.
+
+Migration changes:
+
+- Added Supabase migration `0021_phase9h_reminders.sql`.
+- Added `server_version` support and `(user_id, server_version)` indexes for `reminder_categories` and `reminder_rules`.
+- Added/normalized `reminder_rules.category_remote_id` as the stable UUID relationship to `reminder_categories(id)`.
+- Kept `category_local_id` as diagnostic/local-only metadata, not as the cloud relationship.
+- Reinforced authenticated RLS ownership policies for reminder tables.
+- Updated `sync_phase6_row_state` coverage for reminder categories/rules.
+
+Tests added/updated:
+
+- Mapper tests verify reminder rules use category remote UUIDs and reject missing category remote IDs.
+- Pull tests verify reminder rules resolve category remote UUIDs to local category IDs and soft-deleted rules become disabled/deleted locally.
+- Pull engine tests verify reminder-table changes invoke the post-pull side-effect hook after local apply.
+- Bootstrap restore tests verify categories restore before rules and disabled restored rules stay disabled.
+- Post-restore rebuilder tests verify full bootstrap restore invokes reminder and prayer-relative reconciliation hooks.
+- Repository atomicity tests verify reminder category creation rolls back if outbox enqueue fails.
+- SQL contract tests verify Phase 9H reminder schema/RPC contract markers.
+
+Verification commands:
+
+- `flutter test test/features/sync/sync_mappers_test.dart test/core/sync/phase7_pull_sync_test.dart test/core/restore/bootstrap_restore_models_test.dart test/core/restore/bootstrap_restore_table_mapper_test.dart test/core/restore/bootstrap_restore_applicator_test.dart test/core/restore/infrastructure/supabase_bootstrap_restore_client_test.dart test/core/restore/post_restore_rebuilder_test.dart test/core/sync/syncable_repository_atomicity_test.dart test/core/sync/phase6_sync_tables_test.dart test/core/sync/sync_batcher_test.dart test/core/sync/sync_push_models_test.dart -r compact` - passed.
+- `flutter test test/core/sync/backend_phase9h_sql_contract_test.dart -r compact` - passed.
+- `flutter test test/architecture test/core/sync/sync_architecture_test.dart -r compact` - passed.
+- `flutter analyze` - passed.
+- `flutter test -r compact` - passed, 657 tests.
+
+Remaining gaps after Phase 9H:
+
+- `reflection_logs` still need full push/pull/bootstrap/local-applier coverage.
+- `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
+- Supabase CLI is still not installed locally, so migration changes are verified through repository SQL contract tests rather than Supabase CLI migration tooling.
 
 ## Recommended Implementation Order
 

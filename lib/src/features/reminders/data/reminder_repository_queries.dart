@@ -48,6 +48,37 @@ extension ReminderRepositoryQueriesExtension on ReminderRepository {
     return query.watch();
   }
 
+  Future<List<ReminderRule>> getAllRulesForAlarmReconciliation() {
+    final query = _database.select(_database.reminderRules)
+      ..orderBy([
+        (rule) => OrderingTerm.asc(rule.updatedAt),
+        (rule) => OrderingTerm.asc(rule.id),
+      ]);
+    return query.get();
+  }
+
+  Future<List<ReminderRule>> getAllPrayerRelativeRulesForAlarmReconciliation() {
+    final query = _database.select(_database.reminderRules)
+      ..where(
+        (rule) =>
+            (rule.anchorPrayer.isNotNull() | rule.prayerName.isNotNull()) &
+            rule.scheduleType.isIn(const [
+              'before_prayer',
+              'after_prayer',
+              'before_prayer_start',
+              'after_prayer_start',
+              'before_prayer_end',
+              'before_jamaah',
+              'after_jamaah',
+            ]),
+      )
+      ..orderBy([
+        (rule) => OrderingTerm.asc(rule.updatedAt),
+        (rule) => OrderingTerm.asc(rule.id),
+      ]);
+    return query.get();
+  }
+
   Future<List<ReminderRule>> getPrayerRelativeRules() {
     final query = _database.select(_database.reminderRules)
       ..where(

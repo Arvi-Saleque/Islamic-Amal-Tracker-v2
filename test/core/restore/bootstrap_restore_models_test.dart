@@ -63,6 +63,15 @@ void main() {
       ]);
       expect(response.tables.readingLogs, isEmpty);
       expect(response.tables.duaUserStates, isEmpty);
+      expect(response.tables.reminderCategories, [
+        {'id': 'reminder-category-remote-id', 'name': 'Custom reminders'},
+      ]);
+      expect(response.tables.reminderRules, [
+        {
+          'id': 'reminder-rule-remote-id',
+          'category_remote_id': 'reminder-category-remote-id',
+        },
+      ]);
       expect(response.tables.prayerLogs, isEmpty);
       expect(response.tables.kazaTrackers, isEmpty);
       expect(response.tables.kazaLogs, isEmpty);
@@ -208,6 +217,18 @@ Map<String, dynamic> _validResponseJson() {
       ],
       'reading_logs': <Map<String, dynamic>>[],
       'dua_user_states': <Map<String, dynamic>>[],
+      'reminder_categories': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'reminder-category-remote-id',
+          'name': 'Custom reminders',
+        },
+      ],
+      'reminder_rules': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'reminder-rule-remote-id',
+          'category_remote_id': 'reminder-category-remote-id',
+        },
+      ],
       'prayer_logs': <Map<String, dynamic>>[],
       'kaza_trackers': <Map<String, dynamic>>[],
       'kaza_logs': <Map<String, dynamic>>[],

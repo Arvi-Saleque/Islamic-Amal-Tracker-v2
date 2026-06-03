@@ -75,6 +75,8 @@ final class BootstrapRestoreTables {
     required List<Map<String, dynamic>> prayerLogs,
     required List<Map<String, dynamic>> kazaTrackers,
     required List<Map<String, dynamic>> kazaLogs,
+    required List<Map<String, dynamic>> reminderCategories,
+    required List<Map<String, dynamic>> reminderRules,
   }) : appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
        trackerItems = _immutableRows(trackerItems),
@@ -86,7 +88,9 @@ final class BootstrapRestoreTables {
        duaUserStates = _immutableRows(duaUserStates),
        prayerLogs = _immutableRows(prayerLogs),
        kazaTrackers = _immutableRows(kazaTrackers),
-       kazaLogs = _immutableRows(kazaLogs);
+       kazaLogs = _immutableRows(kazaLogs),
+       reminderCategories = _immutableRows(reminderCategories),
+       reminderRules = _immutableRows(reminderRules);
 
   factory BootstrapRestoreTables.fromJson(Map<String, dynamic> json) {
     try {
@@ -103,6 +107,8 @@ final class BootstrapRestoreTables {
         prayerLogsKey,
         kazaTrackersKey,
         kazaLogsKey,
+        reminderCategoriesKey,
+        reminderRulesKey,
       }, typeName);
 
       return BootstrapRestoreTables(
@@ -118,6 +124,8 @@ final class BootstrapRestoreTables {
         prayerLogs: _readRowList(json, prayerLogsKey),
         kazaTrackers: _readRowList(json, kazaTrackersKey),
         kazaLogs: _readRowList(json, kazaLogsKey),
+        reminderCategories: _readRowList(json, reminderCategoriesKey),
+        reminderRules: _readRowList(json, reminderRulesKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -149,6 +157,8 @@ final class BootstrapRestoreTables {
   static const prayerLogsKey = 'prayer_logs';
   static const kazaTrackersKey = 'kaza_trackers';
   static const kazaLogsKey = 'kaza_logs';
+  static const reminderCategoriesKey = 'reminder_categories';
+  static const reminderRulesKey = 'reminder_rules';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
@@ -162,6 +172,8 @@ final class BootstrapRestoreTables {
   final List<Map<String, dynamic>> prayerLogs;
   final List<Map<String, dynamic>> kazaTrackers;
   final List<Map<String, dynamic>> kazaLogs;
+  final List<Map<String, dynamic>> reminderCategories;
+  final List<Map<String, dynamic>> reminderRules;
 
   Map<String, dynamic> toJson() {
     return {
@@ -177,6 +189,8 @@ final class BootstrapRestoreTables {
       prayerLogsKey: prayerLogs,
       kazaTrackersKey: kazaTrackers,
       kazaLogsKey: kazaLogs,
+      reminderCategoriesKey: reminderCategories,
+      reminderRulesKey: reminderRules,
     };
   }
 }

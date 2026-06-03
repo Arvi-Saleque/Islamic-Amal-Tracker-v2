@@ -131,6 +131,22 @@ final class BootstrapRestoreApplicator {
         );
 
         await _remoteApplier.applyChanges(
+          _tableMapper.reminderCategoryChanges(
+            response.tables.reminderCategories,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
+          _tableMapper.reminderRuleChanges(
+            response.tables.reminderRules,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
           _tableMapper.prayerLogChanges(
             response.tables.prayerLogs,
             authenticatedUserId: userId,
@@ -171,6 +187,8 @@ final class BootstrapRestoreApplicator {
           prayerLogsCount: response.tables.prayerLogs.length,
           kazaTrackersCount: response.tables.kazaTrackers.length,
           kazaLogsCount: response.tables.kazaLogs.length,
+          reminderCategoriesCount: response.tables.reminderCategories.length,
+          reminderRulesCount: response.tables.reminderRules.length,
           restoredAt: appliedAt,
         );
       });
@@ -190,6 +208,8 @@ final class BootstrapRestoreApplicator {
     await _database.delete(_database.dhikrLogs).go();
     await _database.delete(_database.readingLogs).go();
     await _database.delete(_database.duaUserStates).go();
+    await _database.delete(_database.reminderRules).go();
+    await _database.delete(_database.reminderCategories).go();
     await _database.delete(_database.trackerItems).go();
     await _database.delete(_database.trackerCategories).go();
     await _database.delete(_database.prayerLogs).go();
@@ -213,6 +233,8 @@ final class BootstrapRestoreApplicator {
     required int prayerLogsCount,
     required int kazaTrackersCount,
     required int kazaLogsCount,
+    required int reminderCategoriesCount,
+    required int reminderRulesCount,
     required DateTime restoredAt,
   }) async {
     await _setMetadata(SyncMetadataKeys.currentUserId, userId, restoredAt);
@@ -292,6 +314,16 @@ final class BootstrapRestoreApplicator {
     await _setMetadata(
       'last_bootstrap_kaza_logs_count',
       '$kazaLogsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_reminder_categories_count',
+      '$reminderCategoriesCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_reminder_rules_count',
+      '$reminderRulesCount',
       restoredAt,
     );
     await _setMetadata(

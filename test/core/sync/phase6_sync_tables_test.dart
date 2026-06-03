@@ -13,9 +13,13 @@ void main() {
         SyncTableNames.dhikrItems,
         SyncTableNames.dhikrLogs,
         SyncTableNames.readingItems,
+        SyncTableNames.readingLogs,
         SyncTableNames.prayerLogs,
         SyncTableNames.kazaTrackers,
         SyncTableNames.kazaLogs,
+        SyncTableNames.reminderCategories,
+        SyncTableNames.reminderRules,
+        SyncTableNames.duaUserStates,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);
@@ -28,17 +32,20 @@ void main() {
       expect(Phase6SyncTables.isAllowed(SyncTableNames.dhikrItems), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.dhikrLogs), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.readingItems), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.readingLogs), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.prayerLogs), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.kazaTrackers), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.kazaLogs), isTrue);
+      expect(
+        Phase6SyncTables.isAllowed(SyncTableNames.reminderCategories),
+        isTrue,
+      );
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.reminderRules), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.duaUserStates), isTrue);
     });
 
     test('rejects non-Phase-6 tables', () {
-      for (final tableName in const [
-        SyncTableNames.reminderCategories,
-        SyncTableNames.reflectionLogs,
-        SyncTableNames.reminderRules,
-      ]) {
+      for (final tableName in const [SyncTableNames.reflectionLogs]) {
         expect(Phase6SyncTables.isAllowed(tableName), isFalse);
         expect(
           () => Phase6SyncTables.requireAllowed(tableName),

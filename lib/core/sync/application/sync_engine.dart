@@ -128,6 +128,7 @@ final class SyncEngine {
     required Phase6SyncLocalApplier localApplier,
     required Phase7SyncRemoteApplier remoteApplier,
     required AppDatabase database,
+    Future<void> Function(List<SyncPullChange> changes)? postPullChangeHandler,
     DateTime Function()? clock,
   }) : _authRepository = authRepository,
        _metadataRepository = metadataRepository,
@@ -139,6 +140,7 @@ final class SyncEngine {
        _localApplier = localApplier,
        _remoteApplier = remoteApplier,
        _database = database,
+       _postPullChangeHandler = postPullChangeHandler,
        _clock = clock ?? _utcNow;
 
   final AuthRepository _authRepository;
@@ -151,6 +153,8 @@ final class SyncEngine {
   final Phase6SyncLocalApplier _localApplier;
   final Phase7SyncRemoteApplier _remoteApplier;
   final AppDatabase _database;
+  final Future<void> Function(List<SyncPullChange> changes)?
+  _postPullChangeHandler;
   final DateTime Function() _clock;
 
   static const omittedOperationResultMessage =
@@ -279,6 +283,19 @@ final class SyncEngine {
 
     if (response.changes.isEmpty) {
       return SyncPullRunResult.noOp(serverCursor: response.serverCursor);
+    }
+
+    if (_postPullChangeHandler != null) {
+      try {
+        await _postPullChangeHandler(response.changes);
+      } on Object catch (error) {
+        return SyncPullRunResult(
+          status: SyncPullRunStatus.failed,
+          changeCount: response.changes.length,
+          serverCursor: response.serverCursor,
+          errorMessage: 'Failed to run post-pull side effects: $error',
+        );
+      }
     }
 
     return SyncPullRunResult(

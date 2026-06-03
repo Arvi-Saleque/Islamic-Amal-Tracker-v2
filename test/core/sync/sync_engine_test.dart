@@ -324,7 +324,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 1,
-        tableName: SyncTableNames.reminderCategories,
+        tableName: SyncTableNames.reflectionLogs,
       );
       await _insertOutboxOperation(
         database,

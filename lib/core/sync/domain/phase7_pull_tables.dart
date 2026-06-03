@@ -15,6 +15,8 @@ abstract final class Phase7PullTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.reminderCategories,
+    SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
   };
 
@@ -30,6 +32,8 @@ abstract final class Phase7PullTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.reminderCategories,
+    SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
   ];
 

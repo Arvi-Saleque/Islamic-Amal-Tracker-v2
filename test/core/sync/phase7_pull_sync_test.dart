@@ -272,6 +272,85 @@ void main() {
     });
 
     test(
+      'remote inserted reminder rule resolves category remote ID locally',
+      () async {
+        pullClient.response = SyncPullResponse(
+          serverCursor: '19',
+          changes: [
+            _reminderCategoryChange(serverVersion: 19),
+            _reminderRuleChange(serverVersion: 20),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final category = await _reminderCategoryByRemoteId(
+          database,
+          _reminderCategoryRemoteId,
+        );
+        final rules = await database.select(database.reminderRules).get();
+        expect(rules, hasLength(1));
+        expect(rules.single.remoteId, _reminderRuleRemoteId);
+        expect(rules.single.categoryId, category.id);
+        expect(rules.single.isEnabled, isTrue);
+        expect(rules.single.syncStatus, SyncRecordStatuses.synced);
+      },
+    );
+
+    test('remote soft-deleted reminder rule disables local row', () async {
+      await _insertSyncedReminderCategory(database);
+      await _insertSyncedReminderRule(database);
+      pullClient.response = SyncPullResponse(
+        serverCursor: '20',
+        changes: [
+          _reminderRuleChange(
+            operation: SyncOperationType.delete,
+            serverVersion: 21,
+            deletedAt: _deletedAt,
+            isEnabled: false,
+          ),
+        ],
+      );
+
+      await engine.runPullOnce();
+
+      final rule = await _reminderRuleByRemoteId(
+        database,
+        _reminderRuleRemoteId,
+      );
+      expect(rule.deletedAt?.toUtc(), _deletedAt);
+      expect(rule.isEnabled, isFalse);
+      expect(rule.syncStatus, SyncRecordStatuses.synced);
+    });
+
+    test('post-pull hook runs after reminder changes apply', () async {
+      final calls = <List<SyncPullChange>>[];
+      engine = _buildEngine(
+        database: database,
+        metadataRepository: metadataRepository,
+        pullClient: pullClient,
+        postPullChangeHandler: (changes) async => calls.add(changes),
+      );
+      pullClient.response = SyncPullResponse(
+        serverCursor: '21',
+        changes: [
+          _reminderCategoryChange(serverVersion: 21),
+          _reminderRuleChange(serverVersion: 22),
+        ],
+      );
+
+      final result = await engine.runPullOnce();
+
+      expect(result.status, SyncPullRunStatus.pulled);
+      expect(calls, hasLength(1));
+      expect(calls.single.map((change) => change.tableName), [
+        SyncTableNames.reminderCategories,
+        SyncTableNames.reminderRules,
+      ]);
+      expect(await metadataRepository.getLastPullCursor(), '21');
+    });
+
+    test(
       'remote updated tracker item updates existing local row by remoteId',
       () async {
         await _insertSyncedCategory(database);
@@ -417,10 +496,14 @@ const _otherDailyLogRemoteId = '30000000-0000-4000-8000-000000000004';
 const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000005';
 const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000006';
 const _otherDhikrLogRemoteId = '30000000-0000-4000-8000-000000000007';
+const _reminderCategoryRemoteId = '30000000-0000-4000-8000-000000000008';
+const _reminderRuleRemoteId = '30000000-0000-4000-8000-000000000009';
 const _missingCategoryId = '30000000-0000-4000-8000-000000000099';
 const _localCategoryId = 'local-category';
 const _localItemId = 'local-item';
 const _localDhikrItemId = 'local-dhikr-item';
+const _localReminderCategoryId = 'local-reminder-category';
+const _localReminderRuleId = 'local-reminder-rule';
 final _now = DateTime.utc(2026, 6, 2, 12);
 final _deletedAt = DateTime.utc(2026, 6, 2, 13);
 final _logDate = DateTime.utc(2026, 6, 2);
@@ -430,6 +513,7 @@ SyncEngine _buildEngine({
   required AppDatabase database,
   required SyncMetadataRepository metadataRepository,
   required _FakeSyncPullClient pullClient,
+  Future<void> Function(List<SyncPullChange> changes)? postPullChangeHandler,
 }) {
   final outboxDao = SyncOutboxDao(database);
   return SyncEngine(
@@ -443,6 +527,7 @@ SyncEngine _buildEngine({
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
+    postPullChangeHandler: postPullChangeHandler,
     clock: () => _now,
   );
 }
@@ -621,6 +706,87 @@ SyncPullChange _dhikrLogChange({
   );
 }
 
+SyncPullChange _reminderCategoryChange({
+  required int serverVersion,
+  SyncOperationType operation = SyncOperationType.upsert,
+  DateTime? deletedAt,
+}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.reminderCategories,
+    remoteId: _reminderCategoryRemoteId,
+    operation: operation,
+    serverVersion: serverVersion,
+    version: 3,
+    deletedAt: deletedAt,
+    payload: {
+      'remote_id': _reminderCategoryRemoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': deletedAt?.toIso8601String(),
+      'version': 3,
+      'source_device_id': _deviceId,
+      'name': 'Remote reminder category',
+      'icon_key': 'alarm',
+      'color_token': 'reminder',
+      'is_default': false,
+      'sort_order': 2,
+    },
+  );
+}
+
+SyncPullChange _reminderRuleChange({
+  int serverVersion = 20,
+  SyncOperationType operation = SyncOperationType.upsert,
+  bool isEnabled = true,
+  DateTime? deletedAt,
+}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.reminderRules,
+    remoteId: _reminderRuleRemoteId,
+    operation: operation,
+    serverVersion: serverVersion,
+    version: 4,
+    deletedAt: deletedAt,
+    payload: {
+      'remote_id': _reminderRuleRemoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': deletedAt?.toIso8601String(),
+      'version': 4,
+      'source_device_id': _deviceId,
+      'target_type': ReminderTargetType.custom.value,
+      'target_id': 'remote_reminder',
+      'title': 'Remote reminder',
+      'title_key': null,
+      'description_key': null,
+      'is_core': false,
+      'can_disable': true,
+      'delivery_mode': DeliveryMode.gentleBeep.value,
+      'prayer_name': null,
+      'fixed_time_minutes': 9 * 60,
+      'offset_minutes': null,
+      'repeat_days': '1,2,3,4,5,6,7',
+      'snooze_policy': SnoozePolicy.disabled.value,
+      'vibration_enabled': true,
+      'sound_key': 'gentle',
+      'schedule_type': ReminderScheduleType.fixedTime.value,
+      'hour': 9,
+      'minute': 0,
+      'days_of_week': '1,2,3,4,5,6,7',
+      'anchor_prayer': null,
+      'anchor_offset': null,
+      'tone': ReminderTone.gentle.value,
+      'is_enabled': isEnabled,
+      'note': 'remote reminder note',
+      'category_id': _reminderCategoryRemoteId,
+      'category_remote_id': _reminderCategoryRemoteId,
+      'reminder_category_remote_id': _reminderCategoryRemoteId,
+    },
+  );
+}
+
 Future<void> _insertSyncedCategory(
   AppDatabase database, {
   String section = 'daily_amal',
@@ -740,6 +906,49 @@ Future<void> _insertSyncedDhikrLog(
       );
 }
 
+Future<void> _insertSyncedReminderCategory(AppDatabase database) {
+  return database
+      .into(database.reminderCategories)
+      .insert(
+        ReminderCategoriesCompanion.insert(
+          id: _localReminderCategoryId,
+          remoteId: const Value(_reminderCategoryRemoteId),
+          userId: const Value(_userId),
+          name: 'Local reminder category',
+          iconKey: const Value('alarm'),
+          colorToken: const Value('reminder'),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          version: const Value(3),
+        ),
+      );
+}
+
+Future<void> _insertSyncedReminderRule(AppDatabase database) {
+  return database
+      .into(database.reminderRules)
+      .insert(
+        ReminderRulesCompanion.insert(
+          id: _localReminderRuleId,
+          remoteId: const Value(_reminderRuleRemoteId),
+          userId: const Value(_userId),
+          targetType: ReminderTargetType.custom.value,
+          targetId: 'remote_reminder',
+          title: 'Local reminder',
+          deliveryMode: Value(DeliveryMode.gentleBeep.value),
+          snoozePolicy: Value(SnoozePolicy.disabled.value),
+          vibrationEnabled: const Value(true),
+          scheduleType: Value(ReminderScheduleType.fixedTime.value),
+          hour: const Value(9),
+          minute: const Value(0),
+          tone: Value(ReminderTone.gentle.value),
+          isEnabled: const Value(true),
+          categoryId: const Value(_localReminderCategoryId),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          version: const Value(4),
+        ),
+      );
+}
+
 Future<TrackerCategory> _categoryByRemoteId(
   AppDatabase database,
   String remoteId,
@@ -767,6 +976,24 @@ Future<DailyAmalLog> _dailyAmalLogByRemoteId(
 Future<DhikrLog> _dhikrLogByRemoteId(AppDatabase database, String remoteId) {
   return (database.select(
     database.dhikrLogs,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<ReminderCategory> _reminderCategoryByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.reminderCategories,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<ReminderRule> _reminderRuleByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.reminderRules,
   )..where((row) => row.remoteId.equals(remoteId))).getSingle();
 }
 

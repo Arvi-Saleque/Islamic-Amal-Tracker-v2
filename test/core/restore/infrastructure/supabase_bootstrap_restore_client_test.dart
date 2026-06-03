@@ -38,6 +38,10 @@ void main() {
       expect(response.tables.dhikrItems, hasLength(1));
       expect(response.tables.dhikrLogs, isEmpty);
       expect(response.tables.readingItems, hasLength(1));
+      expect(response.tables.readingLogs, isEmpty);
+      expect(response.tables.duaUserStates, isEmpty);
+      expect(response.tables.reminderCategories, hasLength(1));
+      expect(response.tables.reminderRules, isEmpty);
       expect(response.tables.prayerLogs, isEmpty);
       expect(response.tables.kazaTrackers, isEmpty);
       expect(response.tables.kazaLogs, isEmpty);
@@ -136,6 +140,10 @@ void main() {
       expect(log, contains('dhikrItems=1'));
       expect(log, contains('dhikrLogs=0'));
       expect(log, contains('readingItems=1'));
+      expect(log, contains('readingLogs=0'));
+      expect(log, contains('duaUserStates=0'));
+      expect(log, contains('reminderCategories=1'));
+      expect(log, contains('reminderRules=0'));
       expect(log, contains('prayerLogs=0'));
       expect(log, contains('kazaTrackers=0'));
       expect(log, contains('kazaLogs=0'));
@@ -210,6 +218,12 @@ Map<String, dynamic> _response() {
       'reading_items': [
         {'id': 'reading-remote-id', 'title': 'Reading'},
       ],
+      'reading_logs': <Map<String, dynamic>>[],
+      'dua_user_states': <Map<String, dynamic>>[],
+      'reminder_categories': [
+        {'id': 'reminder-category-remote-id', 'name': 'Custom reminders'},
+      ],
+      'reminder_rules': <Map<String, dynamic>>[],
       'prayer_logs': <Map<String, dynamic>>[],
       'kaza_trackers': <Map<String, dynamic>>[],
       'kaza_logs': <Map<String, dynamic>>[],

@@ -43,9 +43,13 @@ void main() {
       SyncTableNames.dhikrItems,
       SyncTableNames.dhikrLogs,
       SyncTableNames.readingItems,
+      SyncTableNames.readingLogs,
       SyncTableNames.prayerLogs,
       SyncTableNames.kazaTrackers,
       SyncTableNames.kazaLogs,
+      SyncTableNames.reminderCategories,
+      SyncTableNames.reminderRules,
+      SyncTableNames.duaUserStates,
     };
 
     expect(Phase6SyncTables.allowed, expectedPushTables);
@@ -74,17 +78,7 @@ void main() {
 
     expect(
       Phase6SyncTables.allowed,
-      isNot(
-        containsAll({
-          SyncTableNames.prayerLogs,
-          SyncTableNames.dhikrLogs,
-          SyncTableNames.reflectionLogs,
-          SyncTableNames.kazaTrackers,
-          SyncTableNames.kazaLogs,
-          SyncTableNames.reminderCategories,
-          SyncTableNames.reminderRules,
-        }),
-      ),
+      isNot(contains(SyncTableNames.reflectionLogs)),
     );
   });
 
@@ -645,6 +639,8 @@ const _allowedReadingLogMutationPaths = <String>{
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reading.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _readingLogMutationPatterns = <RegExp>[
@@ -728,6 +724,9 @@ const _allowedReminderMutationPaths = <String>{
   'lib/src/features/reminders/data/reminder_repository_save_fixed_time.dart',
   'lib/src/features/reminders/data/reminder_repository_save_prayer_relative.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _reminderMutationPatterns = <RegExp>[
@@ -752,6 +751,8 @@ const _allowedDuaUserStateMutationPaths = <String>{
   'lib/src/core/database/app_database.dart',
   'lib/src/features/dua/data/dua_repository.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _duaUserStateMutationPatterns = <RegExp>[

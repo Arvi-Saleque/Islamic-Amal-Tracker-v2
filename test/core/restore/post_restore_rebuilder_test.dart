@@ -65,23 +65,24 @@ void main() {
       );
     });
 
-    test(
-      'reminder reschedule is not invoked for initial Phase 8 scope',
-      () async {
-        var reminderCalls = 0;
-        final rebuilder = DefaultPostRestoreRebuilder(
-          providerInvalidator: () {},
-          dashboardRebuilder: () {},
-          reminderRescheduler: () => reminderCalls += 1,
-          shouldRefreshWidgets: () => false,
-        );
+    test('bootstrap restore invokes reminder reconciliation hooks', () async {
+      var reminderCalls = 0;
+      var prayerCalls = 0;
+      final rebuilder = DefaultPostRestoreRebuilder(
+        providerInvalidator: () {},
+        dashboardRebuilder: () {},
+        reminderRescheduler: () => reminderCalls += 1,
+        prayerAlarmsRescheduler: () => prayerCalls += 1,
+        shouldRefreshWidgets: () => false,
+      );
 
-        final result = await rebuilder.rebuildAfterBootstrapRestore();
+      final result = await rebuilder.rebuildAfterBootstrapRestore();
 
-        expect(reminderCalls, 0);
-        expect(result.remindersRescheduled, isFalse);
-      },
-    );
+      expect(reminderCalls, 1);
+      expect(prayerCalls, 1);
+      expect(result.remindersRescheduled, isTrue);
+      expect(result.prayerAlarmsRescheduled, isTrue);
+    });
 
     test(
       'reminder and prayer reschedule run when explicitly enabled',

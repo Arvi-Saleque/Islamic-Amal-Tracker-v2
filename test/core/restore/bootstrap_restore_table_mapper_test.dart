@@ -130,6 +130,58 @@ void main() {
       );
     });
 
+    test('reminder_categories payload maps correctly', () {
+      final change = mapper.reminderCategoryChange(
+        _reminderCategoryRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.reminderCategories);
+      expect(change.remoteId, _reminderCategoryRemoteId);
+      expect(change.version, 8);
+      expect(change.payload['remote_id'], _reminderCategoryRemoteId);
+      expect(change.payload['name'], 'Custom restore reminders');
+      expect(change.payload['icon_key'], 'alarm');
+      expect(change.payload['color_token'], 'reminder');
+    });
+
+    test('reminder_rules payload maps category remote relationship', () {
+      final change = mapper.reminderRuleChange(
+        _reminderRuleRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.reminderRules);
+      expect(change.remoteId, _reminderRuleRemoteId);
+      expect(change.version, 9);
+      expect(change.payload['remote_id'], _reminderRuleRemoteId);
+      expect(change.payload['category_id'], _reminderCategoryRemoteId);
+      expect(change.payload['category_remote_id'], _reminderCategoryRemoteId);
+      expect(
+        change.payload['reminder_category_remote_id'],
+        _reminderCategoryRemoteId,
+      );
+      expect(change.payload['category_local_id'], _reminderCategoryRemoteId);
+      expect(change.payload['target_type'], ReminderTargetType.custom.value);
+      expect(
+        change.payload['schedule_type'],
+        ReminderScheduleType.fixedTime.value,
+      );
+    });
+
+    test('reminder_rules rejects local category relationship IDs', () {
+      expect(
+        () => mapper.reminderRuleChange(
+          _reminderRuleRow(categoryRemoteId: 'local-reminder-category-id'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('deletedAt and version are preserved', () {
       final deletedAt = DateTime.utc(2026, 6, 1, 6);
 
@@ -241,6 +293,16 @@ void main() {
           authenticatedUserId: _userId,
           deviceId: _deviceId,
         ),
+        mapper.reminderCategoryChange(
+          _reminderCategoryRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        mapper.reminderRuleChange(
+          _reminderRuleRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
       ], lastSyncedAt: _lastSyncedAt);
 
       final categories = await database
@@ -249,6 +311,10 @@ void main() {
       final items = await database.select(database.trackerItems).get();
       final dailyLogs = await database.select(database.dailyAmalLogs).get();
       final dhikrLogs = await database.select(database.dhikrLogs).get();
+      final reminderCategories = await database
+          .select(database.reminderCategories)
+          .get();
+      final reminderRules = await database.select(database.reminderRules).get();
       final outbox = await database.select(database.syncOutbox).get();
 
       expect(categories.single.syncStatus, SyncRecordStatuses.synced);
@@ -269,6 +335,8 @@ void main() {
       expect(dailyLogs.single.isCompleted, isTrue);
       expect(dhikrLogs.single.trackerItemId, _dhikrItemRemoteId);
       expect(dhikrLogs.single.completedCount, 33);
+      expect(reminderCategories.single.remoteId, _reminderCategoryRemoteId);
+      expect(reminderRules.single.categoryId, reminderCategories.single.id);
       expect(outbox, isEmpty);
     });
   });
@@ -283,6 +351,8 @@ const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
 const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
 const _dhikrItemRemoteId = '30000000-0000-4000-8000-000000000014';
 const _dhikrLogRemoteId = '30000000-0000-4000-8000-000000000015';
+const _reminderCategoryRemoteId = '30000000-0000-4000-8000-000000000016';
+const _reminderRuleRemoteId = '30000000-0000-4000-8000-000000000017';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _lastSyncedAt = DateTime.utc(2026, 6, 2, 10);
@@ -437,6 +507,78 @@ Map<String, dynamic> _dailyAmalLogRow({
     'completed_at': _updatedAt.toIso8601String(),
     'is_completed': true,
     'note': 'restored daily completion',
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _reminderCategoryRow({
+  String remoteId = _reminderCategoryRemoteId,
+  String? userId,
+  int version = 8,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 15,
+    'name': 'Custom restore reminders',
+    'icon_key': 'alarm',
+    'color_token': 'reminder',
+    'is_default': false,
+    'sort_order': 7,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _reminderRuleRow({
+  String remoteId = _reminderRuleRemoteId,
+  String categoryRemoteId = _reminderCategoryRemoteId,
+  String? userId,
+  int version = 9,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 16,
+    'target_type': ReminderTargetType.custom.value,
+    'target_id': 'restore_custom_reminder',
+    'title': 'Restored reminder',
+    'title_key': null,
+    'description_key': null,
+    'is_core': false,
+    'can_disable': true,
+    'delivery_mode': DeliveryMode.gentleBeep.value,
+    'prayer_name': null,
+    'fixed_time_minutes': 9 * 60,
+    'offset_minutes': null,
+    'repeat_days': '1,2,3,4,5,6,7',
+    'snooze_policy': SnoozePolicy.disabled.value,
+    'vibration_enabled': true,
+    'sound_key': 'gentle',
+    'schedule_type': ReminderScheduleType.fixedTime.value,
+    'hour': 9,
+    'minute': 0,
+    'days_of_week': '1,2,3,4,5,6,7',
+    'anchor_prayer': null,
+    'anchor_offset': null,
+    'tone': ReminderTone.gentle.value,
+    'is_enabled': true,
+    'note': 'restore note',
+    'category_id': categoryRemoteId,
+    'category_remote_id': categoryRemoteId,
     'created_at': _createdAt.toIso8601String(),
     'updated_at': _updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../src/core/database/database_enums.dart';
 import '../../../src/features/home/presentation/providers/home_dashboard_provider.dart';
 import '../../../src/features/home/presentation/providers/home_smart_context_provider.dart';
 import '../../../src/features/home/presentation/providers/today_dashboard_providers.dart';
@@ -165,11 +166,11 @@ final class DefaultPostRestoreRebuilder implements PostRestoreRebuilder {
     }
   }
 
-  static const _supabaseSecretPrefix = 'sb_' 'secret_';
+  static const _supabaseSecretPrefix =
+      'sb_'
+      'secret_';
   static final _secretRedactionRegex = RegExp(
-    r'(eyJ[A-Za-z0-9._-]{16,}|' +
-        _supabaseSecretPrefix +
-        r'[A-Za-z0-9._-]+)',
+    r'(eyJ[A-Za-z0-9._-]{16,}|' + _supabaseSecretPrefix + r'[A-Za-z0-9._-]+)',
   );
 
   String _safeWarning(Object error) {
@@ -259,26 +260,37 @@ Future<void> _rebuildDashboardAndStats(Ref ref) async {
 Future<void> _rescheduleFixedTimeReminders(Ref ref) async {
   final rules = await ref
       .read(reminderRepositoryProvider)
-      .watchEnabledRules()
-      .first;
-  await ref
-      .read(reminderNotificationServiceProvider)
-      .rescheduleAllActiveReminders(rules);
+      .getAllRulesForAlarmReconciliation();
+  final notificationService = ref.read(reminderNotificationServiceProvider);
+  for (final rule in rules) {
+    if (rule.scheduleType != ReminderScheduleType.fixedTime.value) continue;
+    if (!rule.isEnabled || rule.deletedAt != null) {
+      await notificationService.cancelReminder(rule);
+      continue;
+    }
+    await notificationService.scheduleReminder(rule);
+  }
 }
 
 Future<void> _reschedulePrayerRelativeReminders(Ref ref) async {
+  final repository = ref.read(reminderRepositoryProvider);
+  final scheduler = ref.read(prayerNotificationSchedulerProvider);
+  final rules = await repository
+      .getAllPrayerRelativeRulesForAlarmReconciliation();
+  for (final rule in rules) {
+    await scheduler.cancelPrayerRelativeRuleForDays(rule);
+  }
+
   final settings = await ref.read(prayerTimeSettingsProvider.future);
   if (!settings.hasLocation) return;
-  final rules = await ref
-      .read(reminderRepositoryProvider)
-      .getPrayerRelativeRules();
-  if (rules.isEmpty) return;
-  await ref
-      .read(prayerNotificationSchedulerProvider)
-      .rescheduleAllPrayerLinked(
-        settings: settings,
-        prayerRelativeRules: rules,
-      );
+  final activeRules = rules
+      .where((rule) => rule.isEnabled && rule.deletedAt == null)
+      .toList(growable: false);
+  if (activeRules.isEmpty) return;
+  await scheduler.rescheduleAllPrayerLinked(
+    settings: settings,
+    prayerRelativeRules: activeRules,
+  );
 }
 
 bool _defaultWidgetGuard() => Platform.isAndroid;

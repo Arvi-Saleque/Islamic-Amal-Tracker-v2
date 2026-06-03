@@ -27,11 +27,23 @@ final class PostRestoreRebuildRequest {
     return const PostRestoreRebuildRequest(
       rebuildDashboardCache: true,
       rebuildHabitInsights: true,
-      rescheduleReminders: false,
-      reschedulePrayerRelativeAlarms: false,
+      rescheduleReminders: true,
+      reschedulePrayerRelativeAlarms: true,
       refreshAndroidWidgets: true,
       reloadProviders: true,
       reason: 'bootstrap_restore',
+    );
+  }
+
+  factory PostRestoreRebuildRequest.reminderPullChanges() {
+    return const PostRestoreRebuildRequest(
+      rebuildDashboardCache: false,
+      rebuildHabitInsights: false,
+      rescheduleReminders: true,
+      reschedulePrayerRelativeAlarms: true,
+      refreshAndroidWidgets: true,
+      reloadProviders: true,
+      reason: 'pull_reminder_changes',
     );
   }
 

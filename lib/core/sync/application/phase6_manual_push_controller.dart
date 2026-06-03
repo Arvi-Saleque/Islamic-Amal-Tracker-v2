@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/supabase_auth_repository.dart';
 import '../../restore/application/bootstrap_restore_gate.dart';
+import '../../restore/application/post_restore_rebuilder_provider.dart';
+import '../../restore/domain/post_restore_rebuilder.dart';
 import '../../supabase/supabase_client_provider.dart';
 import '../data/phase6_sync_local_applier.dart';
 import '../data/phase7_sync_remote_applier.dart';
@@ -15,6 +17,7 @@ import '../domain/sync_pull_client.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_push_client.dart';
 import '../domain/sync_push_models.dart';
+import '../domain/sync_table_names.dart';
 import '../infrastructure/connectivity_sync_checker.dart';
 import '../infrastructure/supabase_sync_pull_client.dart';
 import '../infrastructure/supabase_sync_push_client.dart';
@@ -71,6 +74,12 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
+    postPullChangeHandler: (changes) async {
+      if (!_hasReminderTableChange(changes)) return;
+      await ref
+          .read(postRestoreRebuilderProvider)
+          .rebuildAfterRestore(PostRestoreRebuildRequest.reminderPullChanges());
+    },
   );
 });
 
@@ -85,6 +94,14 @@ final syncRunPullOnceProvider = Provider<Future<SyncPullRunResult> Function()>((
 ) {
   return ref.watch(syncEngineProvider).runPullOnce;
 });
+
+bool _hasReminderTableChange(List<SyncPullChange> changes) {
+  return changes.any(
+    (change) =>
+        change.tableName == SyncTableNames.reminderCategories ||
+        change.tableName == SyncTableNames.reminderRules,
+  );
+}
 
 final phase6ManualPushControllerProvider =
     AsyncNotifierProvider<Phase6ManualPushController, Phase6ManualPushState>(
@@ -222,7 +239,8 @@ final class Phase6ManualPushResult {
       SyncPushRunStatus.skippedOffline => 'Skipped: offline',
       SyncPushRunStatus.skippedNoAuth => 'Skipped: no auth',
       SyncPushRunStatus.skippedNoDeviceId => 'Skipped: no device ID',
-      SyncPushRunStatus.noOp => 'No Phase 6-supported pending operations to push.',
+      SyncPushRunStatus.noOp =>
+        'No Phase 6-supported pending operations to push.',
       SyncPushRunStatus.pushed =>
         'Accepted $acceptedCount, rejected $rejectedCount, conflicts $conflictCount',
       SyncPushRunStatus.failed =>

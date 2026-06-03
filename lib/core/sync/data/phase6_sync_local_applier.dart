@@ -100,6 +100,26 @@ final class Phase6SyncLocalApplier {
             version: version,
           ),
         ),
+      SyncTableNames.reminderCategories =>
+        (_database.update(
+          _database.reminderCategories,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          ReminderCategoriesCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
+      SyncTableNames.reminderRules =>
+        (_database.update(
+          _database.reminderRules,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          ReminderRulesCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',

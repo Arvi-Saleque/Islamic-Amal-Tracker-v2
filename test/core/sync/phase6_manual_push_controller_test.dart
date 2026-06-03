@@ -72,11 +72,11 @@ void main() {
         phase6ManualPushControllerProvider.future,
       );
 
-      expect(state.counts.pending, 1);
+      expect(state.counts.pending, 2);
       expect(state.counts.failed, 2);
       expect(state.counts.conflict, 1);
       expect(state.diagnostics.totalPendingOutboxCount, 2);
-      expect(state.diagnostics.phase6PendingOutboxCount, 1);
+      expect(state.diagnostics.phase6PendingOutboxCount, 2);
       expect(
         state.diagnostics.pendingTableCounts.map((count) => count.label),
         [

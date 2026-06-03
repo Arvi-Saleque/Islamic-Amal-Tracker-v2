@@ -77,7 +77,7 @@ void main() {
       ]);
     });
 
-    test('excludes non-Phase-6 tables', () async {
+    test('includes Phase 9 tables and excludes unsupported tables', () async {
       await _insertOutboxOperation(
         database,
         index: 1,
@@ -111,9 +111,18 @@ void main() {
 
       final request = await batcher.buildNextPushRequest(deviceId: _deviceId);
 
-      expect(request.operations, hasLength(1));
-      expect(request.operations.single.tableName, SyncTableNames.appSettings);
-      expect(request.operations.single.operationId, _operationId(5));
+      expect(request.operations.map((operation) => operation.tableName), [
+        SyncTableNames.reminderCategories,
+        SyncTableNames.readingLogs,
+        SyncTableNames.reminderRules,
+        SyncTableNames.appSettings,
+      ]);
+      expect(request.operations.map((operation) => operation.operationId), [
+        _operationId(1),
+        _operationId(2),
+        _operationId(4),
+        _operationId(5),
+      ]);
     });
 
     test('excludes synced operations', () async {

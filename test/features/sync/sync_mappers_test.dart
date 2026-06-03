@@ -488,11 +488,17 @@ void main() {
       );
 
       const mapper = ReminderSyncMapper();
-      final rulePayload = mapper.ruleToPayload(rule);
+      final rulePayload = mapper.ruleToPayload(
+        rule,
+        categoryRemoteId: _otherRemoteId,
+      );
       final categoryPayload = mapper.categoryToPayload(category);
 
       _expectCommonPayload(rulePayload, version: 9);
-      _expectStableRemoteId(mapper.ruleToPayload(rule), rulePayload);
+      _expectStableRemoteId(
+        mapper.ruleToPayload(rule, categoryRemoteId: _otherRemoteId),
+        rulePayload,
+      );
       expect(
         rulePayload,
         containsPair('target_type', ReminderTargetType.prayer.value),
@@ -522,6 +528,12 @@ void main() {
         ),
       );
       expect(rulePayload, containsPair('tone', ReminderTone.gentle.value));
+      expect(rulePayload, containsPair('category_id', _otherRemoteId));
+      expect(
+        rulePayload,
+        containsPair('category_local_id', 'category_remote_or_local'),
+      );
+      expect(rulePayload, containsPair('category_remote_id', _otherRemoteId));
       _expectNoLocalOnlyFields(rulePayload);
       _expectNoLocalizedUiLeak(rulePayload);
       _expectNoValues(rulePayload, const [
@@ -850,6 +862,37 @@ void main() {
         },
       );
     });
+
+    test(
+      'ReminderSyncMapper rejects category relationship without remote ID',
+      () {
+        final rule = ReminderRule(
+          id: 'local_reminder_rule_1',
+          remoteId: _remoteId,
+          userId: _userId,
+          targetType: ReminderTargetType.custom.value,
+          targetId: 'custom_reminder',
+          title: 'user reminder title',
+          isCore: false,
+          canDisable: true,
+          deliveryMode: DeliveryMode.gentleBeep.value,
+          snoozePolicy: SnoozePolicy.disabled.value,
+          vibrationEnabled: true,
+          scheduleType: ReminderScheduleType.fixedTime.value,
+          tone: ReminderTone.gentle.value,
+          isEnabled: true,
+          categoryId: 'local_category_id',
+          syncStatus: SyncRecordStatuses.pending,
+          createdAt: _createdAt,
+          updatedAt: _updatedAt,
+          version: 1,
+        );
+
+        const mapper = ReminderSyncMapper();
+
+        expect(() => mapper.ruleToPayload(rule), throwsArgumentError);
+      },
+    );
   });
 }
 
