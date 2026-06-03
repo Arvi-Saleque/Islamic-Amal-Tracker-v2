@@ -61,6 +61,8 @@ void main() {
       expect(response.tables.readingItems, [
         {'id': 'reading-item-remote-id', 'title': 'Surah Yaseen'},
       ]);
+      expect(response.tables.readingLogs, isEmpty);
+      expect(response.tables.duaUserStates, isEmpty);
       expect(response.tables.prayerLogs, isEmpty);
       expect(response.tables.kazaTrackers, isEmpty);
       expect(response.tables.kazaLogs, isEmpty);
@@ -204,6 +206,8 @@ Map<String, dynamic> _validResponseJson() {
           'title': 'Surah Yaseen',
         },
       ],
+      'reading_logs': <Map<String, dynamic>>[],
+      'dua_user_states': <Map<String, dynamic>>[],
       'prayer_logs': <Map<String, dynamic>>[],
       'kaza_trackers': <Map<String, dynamic>>[],
       'kaza_logs': <Map<String, dynamic>>[],

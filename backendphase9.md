@@ -124,6 +124,28 @@ Remaining gaps after Phase 9E:
 - `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
 - Supabase CLI is still not installed locally, so migration changes are verified through repository SQL contract tests rather than Supabase CLI migration tooling.
 
+## Implementation Update: Backend Phase 9F Reading Logs
+
+Status: implemented and verified on 2026-06-03.
+
+Phase 9F adds sync coverage for `reading_logs`.
+
+What changed:
+
+- `reading_logs` is now in the backend push and pull table allowlists.
+- Push acknowledgement/conflict local apply now updates `ReadingLogs`.
+- Pull apply now handles `reading_logs` upsert/delete, resolves `tracker_item_remote_id` to local `TrackerItems.id`, and merges same item/date rows to avoid duplicates.
+- Bootstrap restore models now require the exact `reading_logs` table key.
+- Bootstrap restore mapper and applicator now apply `reading_logs` after `reading_items`.
+- `ReadingSyncMapper` requires a stable parent remote ID for payloads.
+- Added Supabase migration `0019_phase9f_reading_logs.sql` for constraints, server_version, and RPC `sync_bootstrap_restore_v1`.
+
+Remaining gaps after Phase 9F:
+
+- `reflection_logs`, `reminder_categories`, `reminder_rules`, and `dua_user_states` still need full push/pull/bootstrap/local-applier coverage.
+- `reading_items` needs the same cloud strategy confirmation as dhikr.
+- `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
+
 ## Drift Table Sync Columns
 
 Required columns checked: `remoteId`, `userId`, `syncStatus`, `createdAt`, `updatedAt`, `deletedAt`, `version`, `lastSyncedAt`, `sourceDeviceId`.
@@ -217,6 +239,7 @@ Recommended Phase 9 hardening: make parent remote IDs required for log/item/rule
 | Push request validation | `SyncPushRequest` and `PendingSyncOperation` still call `Phase6SyncTables.requireAllowed` | Replace with Phase 9 table set or configurable sync version table set. |
 | Push local apply | `Phase6SyncLocalApplier` marks synced/conflict for only `app_settings`, `tracker_categories`, `tracker_items` | Mark synced/conflict for every Phase 9 local table, including logical mappings. |
 | Pull change parsing | `SyncPullChange.fromJson` calls `Phase7PullTables.requireAllowed` | Add Phase 9 tables. |
+| Pull local apply | `SyncPullChange` calls `Phase7PullTables.requireAllowed` | Add Phase 9 tables. |
 | Pull local apply | `Phase7SyncRemoteApplier` handles only app settings, tracker categories, tracker items | Implement dependency-ordered upsert/delete for every Phase 9 table. |
 | Bootstrap restore client/model | Models currently accept only `app_settings`, `tracker_categories`, `tracker_items` and reject unexpected table keys | Extend models to Phase 9 table set. |
 | Bootstrap restore table mapper | Maps only app settings/categories/items | Add all Phase 9 row-to-change mappers. |
@@ -269,6 +292,28 @@ Important SQL gap: `sync_push_v1` in `0014_phase6_push_rpc.sql` explicitly rejec
 - `reminder_rules`: add push/pull/bootstrap/local applier/server_version and stable `category_remote_id` enforcement.
 - `dua_user_states`: add push/pull/bootstrap/local applier/server_version.
 - `prayer_logs`: add push/pull/bootstrap/local applier/server_version.
+
+### Phase 9G: `dua_user_states` (Completed)
+
+1. **`Phase6SyncTables`**: Added `SyncTableNames.duaUserStates` to the `allowed` list.
+2. **`Phase7PullTables`**: Added `SyncTableNames.duaUserStates` to `allowed` set and appended it to `applyOrder`.
+3. **Mappers & Appliers**:
+   - Registered `DuaUserStateSyncMapper` logic.
+   - Updated `BootstrapRestoreModels` and `BootstrapRestoreTableMapper` to parse and format `dua_user_states` arrays.
+   - Added `_applyDuaUserState` logic to `Phase7SyncRemoteApplier`.
+   - Wired `duaUserStateChanges` into `BootstrapRestoreApplicator`.
+4. **Database Migration (`0020_phase9g_dua_user_states.sql`)**:
+   - Added `server_version` column.
+   - Added `(user_id, server_version)` index.
+   - Added trigger `set_dua_user_states_server_version`.
+   - Updated `sync_bootstrap_restore_v1` to extract `dua_user_states`.
+
+### Phase 9H: `prayer_logs`, `kaza_trackers`, `kaza_logs`, `dua_user_states`.
+4. Add relationship-dependent push branches: `reminder_categories`, `reminder_rules`, then tracker item/log tables.
+5. Resolve `dhikr_items` and `reading_items` cloud strategy before enabling their wire names in backend RPCs. Prefer one canonical definitions table if local Drift keeps using `tracker_items`.
+6. Expand `Phase6SyncLocalApplier` or rename it to a generic local push-result applier and add all Phase 9 table updates.
+7. Expand `sync_pull_v1`, `SyncPullChange` allowed tables, and `Phase7SyncRemoteApplier` in dependency order.
+8. Expand bootstrap restore RPC, models, table mapper, applicator, and post-restore rebuild flags.
 
 ## Recommended Implementation Order
 

@@ -15,6 +15,7 @@ abstract final class Phase7PullTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.duaUserStates,
   };
 
   static const List<String> applyOrder = [
@@ -29,6 +30,7 @@ abstract final class Phase7PullTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.duaUserStates,
   ];
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

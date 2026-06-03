@@ -442,6 +442,8 @@ BootstrapRestoreResponse _response({
       dhikrItems: dhikrItems ?? const [],
       dhikrLogs: dhikrLogs ?? const [],
       readingItems: const [],
+      readingLogs: const [],
+      duaUserStates: const [],
       prayerLogs: const [],
       kazaTrackers: const [],
       kazaLogs: const [],

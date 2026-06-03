@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart';
 
 import '../../../src/core/database/app_database.dart';
@@ -8,6 +9,7 @@ import '../domain/phase7_pull_tables.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
+import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
@@ -15,12 +17,15 @@ import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 
 final class Phase7SyncRemoteApplier {
-  const Phase7SyncRemoteApplier(this._database);
+  const Phase7SyncRemoteApplier(this._database, {
+    this.duaUserStateMapper = const DuaUserStateSyncMapper(),
+  });
 
   static const protectedRemoteChangeMetadataKey =
       'phase7_pull_protected_remote_change';
 
   final AppDatabase _database;
+  final DuaUserStateSyncMapper duaUserStateMapper;
 
   Future<void> applyChanges(
     List<SyncPullChange> changes, {
@@ -80,6 +85,10 @@ final class Phase7SyncRemoteApplier {
         lastSyncedAt: lastSyncedAt,
       ),
       SyncTableNames.kazaLogs => _applyKazaLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.duaUserStates => _applyDuaUserState(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -1089,5 +1098,42 @@ final class Phase7SyncRemoteApplier {
     if (value == null) return null;
     if (value is String) return value;
     return jsonEncode(value);
+  }
+
+  Future<void> _applyDuaUserState(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+
+    if (change.operation == SyncOperationType.delete) {
+      final remoteId = change.payload['remote_id'] as String?;
+      if (remoteId != null) {
+        await (_database.delete(_database.duaUserStates)
+              ..where((tbl) => tbl.remoteId.equals(remoteId)))
+            .go();
+      }
+      return;
+    }
+
+    final duaId = change.payload['dua_id'] as String?;
+    if (duaId == null) {
+      return;
+    }
+
+    final localRow = await (_database.select(_database.duaUserStates)
+          ..where((tbl) => tbl.duaId.equals(duaId))
+          ..limit(1))
+        .getSingleOrNull();
+
+    final companion = duaUserStateMapper.payloadToCompanion(change.payload).copyWith(
+      id: Value(localRow?.id ?? const Uuid().v4()),
+      lastSyncedAt: Value(effectiveLastSyncedAt),
+    );
+
+    await _database.into(_database.duaUserStates).insertOnConflictUpdate(companion);
   }
 }

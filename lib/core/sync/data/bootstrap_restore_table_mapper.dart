@@ -9,6 +9,7 @@ import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
+import '../../../src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
@@ -23,6 +24,7 @@ final class BootstrapRestoreTableMapper {
   static const _readingMapper = ReadingSyncMapper();
   static const _prayerMapper = PrayerSyncMapper();
   static const _kazaMapper = KazaSyncMapper();
+  static const _duaUserStateMapper = DuaUserStateSyncMapper();
 
   List<SyncPullChange> appSettingChanges(
     List<Map<String, dynamic>> rows, {
@@ -137,6 +139,21 @@ final class BootstrapRestoreTableMapper {
     return [
       for (final row in rows)
         readingLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> duaUserStateChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        duaUserStateChange(
           row,
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
@@ -826,6 +843,63 @@ final class BootstrapRestoreTableMapper {
       );
     }
     return normalized;
+  }
+
+  SyncPullChange duaUserStateChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _requiredString(row, 'id');
+    final userId = _requiredString(row, 'user_id');
+    if (userId != authenticatedUserId) {
+      throw ArgumentError.value(
+        userId,
+        'user_id',
+        'Does not match authenticated user.',
+      );
+    }
+
+    final createdAt = _requiredDate(row, 'created_at');
+    final updatedAt = _requiredDate(row, 'updated_at');
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final version = _requiredInt(row, 'version');
+    final serverVersion = _requiredInt(row, 'server_version');
+    final sourceDeviceId = row['source_device_id'] as String?;
+
+    final duaId = _requiredString(row, 'dua_id');
+    final isFavorite = _boolValue(row, 'is_favorite') ?? false;
+    final personalNote = row['personal_note'] as String?;
+
+    final payload = _duaUserStateMapper.toPayload(
+      DuaUserState(
+        id: '', // Will be assigned by local applier if inserted
+        remoteId: remoteId,
+        userId: userId,
+        duaId: duaId,
+        isFavorite: isFavorite,
+        personalNote: personalNote,
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        deletedAt: deletedAt,
+        version: version,
+        lastSyncedAt: null,
+        sourceDeviceId: sourceDeviceId,
+      ),
+    );
+
+    return SyncPullChange(
+      tableName: SyncTableNames.duaUserStates,
+      remoteId: remoteId,
+      operation: deletedAt != null
+          ? SyncOperationType.delete
+          : SyncOperationType.upsert,
+      serverVersion: serverVersion,
+      version: version,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
   }
 }
 

@@ -121,6 +121,14 @@ final class BootstrapRestoreApplicator {
           ),
           lastSyncedAt: appliedAt,
         );
+        await _remoteApplier.applyChanges(
+          _tableMapper.duaUserStateChanges(
+            response.tables.duaUserStates,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
 
         await _remoteApplier.applyChanges(
           _tableMapper.prayerLogChanges(
@@ -159,6 +167,7 @@ final class BootstrapRestoreApplicator {
           dhikrLogsCount: response.tables.dhikrLogs.length,
           readingItemsCount: response.tables.readingItems.length,
           readingLogsCount: response.tables.readingLogs.length,
+          duaUserStatesCount: response.tables.duaUserStates.length,
           prayerLogsCount: response.tables.prayerLogs.length,
           kazaTrackersCount: response.tables.kazaTrackers.length,
           kazaLogsCount: response.tables.kazaLogs.length,
@@ -180,6 +189,7 @@ final class BootstrapRestoreApplicator {
     await _database.delete(_database.dailyAmalLogs).go();
     await _database.delete(_database.dhikrLogs).go();
     await _database.delete(_database.readingLogs).go();
+    await _database.delete(_database.duaUserStates).go();
     await _database.delete(_database.trackerItems).go();
     await _database.delete(_database.trackerCategories).go();
     await _database.delete(_database.prayerLogs).go();
@@ -199,6 +209,7 @@ final class BootstrapRestoreApplicator {
     required int dhikrLogsCount,
     required int readingItemsCount,
     required int readingLogsCount,
+    required int duaUserStatesCount,
     required int prayerLogsCount,
     required int kazaTrackersCount,
     required int kazaLogsCount,
@@ -261,6 +272,11 @@ final class BootstrapRestoreApplicator {
     await _setMetadata(
       'last_bootstrap_reading_logs_count',
       '$readingLogsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_dua_user_states_count',
+      '$duaUserStatesCount',
       restoredAt,
     );
     await _setMetadata(

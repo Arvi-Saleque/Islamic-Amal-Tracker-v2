@@ -15,6 +15,7 @@ abstract final class Phase6SyncTables {
     SyncTableNames.prayerLogs,
     SyncTableNames.kazaTrackers,
     SyncTableNames.kazaLogs,
+    SyncTableNames.duaUserStates,
   };
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);
