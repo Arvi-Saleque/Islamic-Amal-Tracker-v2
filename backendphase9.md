@@ -374,6 +374,9 @@ Remaining gaps after Phase 9H:
 6. Expand `Phase6SyncLocalApplier` or rename it to a generic local push-result applier and add all Phase 9 table updates.
 7. Expand `sync_pull_v1`, `SyncPullChange` allowed tables, and `Phase7SyncRemoteApplier` in dependency order.
 8. Expand bootstrap restore RPC, models, table mapper, applicator, and post-restore rebuild flags.
+
+### Security Audit (Reflection Logs)
+- [x] Completed pre-sync security and privacy audit for `reflection_logs`. RLS, payload validation, and logging safety verified. Safe to proceed when scheduled.
 9. Add SQL contract tests and repository/engine integration tests before manual verification.
 
 ## Exact Files That Need Modification
