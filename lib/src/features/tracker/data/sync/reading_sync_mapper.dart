@@ -41,9 +41,13 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
     Map<String, dynamic> payload, {
     required String trackerItemLocalId,
   }) {
+    final remoteId = (payload['remote_id'] ?? payload['id']) as String?;
+    if (remoteId == null) {
+      throw FormatException('Reading log payload requires "remote_id" or "id".', payload);
+    }
     return ReadingLogsCompanion.insert(
       id: '', // Will be assigned by applier if new
-      remoteId: Value(payload['remote_id'] as String),
+      remoteId: Value(remoteId),
       userId: Value(payload['user_id'] as String?),
       trackerItemId: trackerItemLocalId,
       logDate: DateTime.parse(payload['log_date'] as String),

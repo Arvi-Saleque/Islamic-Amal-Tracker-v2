@@ -893,6 +893,78 @@ void main() {
         expect(() => mapper.ruleToPayload(rule), throwsArgumentError);
       },
     );
+
+    test('PrayerSyncMapper payloadToCompanion sets id to remote_id', () {
+      final payload = {
+        'id': 'remote-uuid-1',
+        'remote_id': 'remote-uuid-1',
+        'user_id': 'user-1',
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'version': 2,
+        'source_device_id': 'device-1',
+        'local_date': DateTime.now().toUtc().toIso8601String(),
+        'prayer_key': 'fajr',
+        'fard_rakat': 2,
+        'fard_status': 'prayed',
+        'punctuality_status': 'on_time',
+        'jamaat_status': 'alone',
+        'sunnah_before_rakat': 2,
+        'sunnah_before_status': 'prayed',
+        'sunnah_after_rakat': 0,
+        'sunnah_after_status': 'not_applicable',
+        'witr_rakat': 0,
+        'witr_status': 'not_applicable',
+        'is_jumuah': false,
+        'jumuah_status': 'not_marked',
+        'is_archived': false,
+      };
+
+      const mapper = PrayerSyncMapper();
+      final companion = mapper.payloadToCompanion(payload);
+
+      expect(companion.id.value, 'remote-uuid-1');
+      expect(companion.remoteId.value, 'remote-uuid-1');
+      expect(companion.userId.value, 'user-1');
+    });
+
+    test('KazaSyncMapper payloadToCompanion sets id to remote_id', () {
+      final trackerPayload = {
+        'id': 'remote-uuid-tracker',
+        'remote_id': 'remote-uuid-tracker',
+        'user_id': 'user-1',
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'version': 3,
+        'source_device_id': 'device-1',
+        'prayer_name': 'asr',
+        'pending_count': 10,
+        'completed_count': 3,
+        'daily_target': 1,
+      };
+
+      final logPayload = {
+        'id': 'remote-uuid-log',
+        'remote_id': 'remote-uuid-log',
+        'user_id': 'user-1',
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+        'version': 1,
+        'source_device_id': 'device-1',
+        'prayer_name': 'asr',
+        'log_date': DateTime.now().toUtc().toIso8601String(),
+        'count': 1,
+      };
+
+      const mapper = KazaSyncMapper();
+      final trackerCompanion = mapper.trackerPayloadToCompanion(trackerPayload);
+      final logCompanion = mapper.logPayloadToCompanion(logPayload);
+
+      expect(trackerCompanion.id.value, 'remote-uuid-tracker');
+      expect(trackerCompanion.remoteId.value, 'remote-uuid-tracker');
+      expect(logCompanion.id.value, 'remote-uuid-log');
+      expect(logCompanion.remoteId.value, 'remote-uuid-log');
+    });
   });
 }
 

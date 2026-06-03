@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/restore/domain/bootstrap_restore_models.dart';
@@ -264,7 +264,7 @@ void main() {
           isA<BootstrapRestoreApplyException>().having(
             (error) => error.message,
             'message',
-            contains('Remote tracker item references a category'),
+            contains('Restore failed while applying table: tracker_items'),
           ),
         ),
       );
@@ -468,6 +468,115 @@ void main() {
         );
       },
     );
+
+    test('malformed prayer_logs restore data throws BootstrapRestoreApplyException with details', () async {
+      await expectLater(
+        applicator.applyBootstrapRestore(
+          response: _response(
+            prayerLogs: [
+              _prayerLogRow()..remove('prayer_key'),
+            ],
+          ),
+          userId: _userId,
+          deviceId: _deviceId,
+          freshLocalDatabase: true,
+        ),
+        throwsA(
+          isA<BootstrapRestoreApplyException>().having(
+            (error) => error.message,
+            'message',
+            contains('Restore failed while applying table: prayer_logs'),
+          ).having(
+            (error) => error.tableName,
+            'tableName',
+            'prayer_logs',
+          ).having(
+            (error) => error.originalExceptionType,
+            'originalExceptionType',
+            isNotNull,
+          ).having(
+            (error) => error.originalExceptionMessage,
+            'originalExceptionMessage',
+            contains('prayer_key'),
+          ),
+        ),
+      );
+    });
+
+    test('valid prayer_logs payload maps into local Drift successfully', () async {
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          prayerLogs: [
+            _prayerLogRow(remoteId: '30000000-0000-4000-8000-000000000098', prayerKey: 'fajr'),
+          ],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: true,
+      );
+
+      final logs = await database.select(database.prayerLogs).get();
+      expect(logs, hasLength(1));
+      expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000098');
+      expect(logs.single.prayerName, 'fajr');
+      expect(logs.single.fardStatus, 'prayed');
+      expect(logs.single.version, 2);
+    });
+
+    test('duplicate same user/localDate/prayerKey does not crash restore; it upserts/updates correctly', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: '30000000-0000-4000-8000-000000000088',
+          remoteId: const Value('30000000-0000-4000-8000-000000000088'),
+          userId: const Value(_userId),
+          prayerDate: DateTime.utc(2026, 6, 3),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          fardStatus: const Value('not_marked'),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          createdAt: Value(_createdAt),
+          updatedAt: Value(_updatedAt),
+        ),
+      );
+
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          prayerLogs: [
+            _prayerLogRow(remoteId: '30000000-0000-4000-8000-000000000089', prayerKey: 'fajr', fardStatus: 'prayed'),
+          ],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: false,
+      );
+
+      final logs = await database.select(database.prayerLogs).get();
+      expect(logs, hasLength(1));
+      expect(logs.single.id, '30000000-0000-4000-8000-000000000088');
+      expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000089');
+      expect(logs.single.fardStatus, 'prayed');
+    });
+
+    test('restore after previous partial failed attempt works', () async {
+      await _insertExistingSetting(database, value: 'old-theme');
+
+      await applicator.applyBootstrapRestore(
+        response: _response(
+          appSettings: [_settingRow(value: 'new-theme')],
+          prayerLogs: [_prayerLogRow()],
+        ),
+        userId: _userId,
+        deviceId: _deviceId,
+        freshLocalDatabase: false,
+      );
+
+      final settings = await database.select(database.appSettings).get();
+      expect(settings, hasLength(1));
+      expect(settings.single.value, 'new-theme');
+
+      final prayerLogs = await database.select(database.prayerLogs).get();
+      expect(prayerLogs, hasLength(1));
+    });
   });
 }
 
@@ -495,6 +604,9 @@ BootstrapRestoreResponse _response({
   List<Map<String, dynamic>>? dhikrLogs,
   List<Map<String, dynamic>>? reminderCategories,
   List<Map<String, dynamic>>? reminderRules,
+  List<Map<String, dynamic>>? prayerLogs,
+  List<Map<String, dynamic>>? kazaTrackers,
+  List<Map<String, dynamic>>? kazaLogs,
 }) {
   return BootstrapRestoreResponse(
     serverCursor: serverCursor,
@@ -510,9 +622,9 @@ BootstrapRestoreResponse _response({
       duaUserStates: const [],
       reminderCategories: reminderCategories ?? [_reminderCategoryRow()],
       reminderRules: reminderRules ?? [_reminderRuleRow()],
-      prayerLogs: const [],
-      kazaTrackers: const [],
-      kazaLogs: const [],
+      prayerLogs: prayerLogs ?? const [],
+      kazaTrackers: kazaTrackers ?? const [],
+      kazaLogs: kazaLogs ?? const [],
     ),
   );
 }
@@ -831,4 +943,41 @@ Future<ReminderCategory> _reminderCategoryByRemoteId(
   return (database.select(
     database.reminderCategories,
   )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Map<String, dynamic> _prayerLogRow({
+  String remoteId = '30000000-0000-4000-8000-000000000098',
+  DateTime? deletedAt,
+  String prayerKey = 'fajr',
+  String fardStatus = 'prayed',
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 20,
+    'local_date': DateTime.utc(2026, 6, 3).toIso8601String(),
+    'prayer_key': prayerKey,
+    'fard_rakat': 2,
+    'fard_status': fardStatus,
+    'punctuality_status': 'on_time',
+    'jamaat_status': 'alone',
+    'sunnah_before_rakat': 2,
+    'sunnah_before_status': 'prayed',
+    'sunnah_after_rakat': 0,
+    'sunnah_after_status': 'not_applicable',
+    'witr_rakat': 0,
+    'witr_status': 'not_applicable',
+    'is_jumuah': false,
+    'jumuah_status': 'not_marked',
+    'is_archived': false,
+    'note': 'restored prayer log note',
+    'logged_at': _updatedAt.toIso8601String(),
+    'completed_at': _updatedAt.toIso8601String(),
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': 2,
+    'source_device_id': _deviceId,
+    'user_id': _userId,
+  };
 }

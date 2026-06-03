@@ -118,14 +118,12 @@ void main() {
       );
     });
 
-    test('rejects missing expected table key', () {
+    test('missing expected table key defaults to empty list', () {
       final json = _validResponseJson();
       (json['tables'] as Map<String, dynamic>).remove('tracker_items');
 
-      expect(
-        () => BootstrapRestoreResponse.fromJson(json),
-        throwsA(isA<InvalidBootstrapRestoreResponseException>()),
-      );
+      final response = BootstrapRestoreResponse.fromJson(json);
+      expect(response.tables.trackerItems, isEmpty);
     });
 
     test('rejects table value that is not a list', () {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../src/core/database/database_enums.dart';
@@ -208,6 +209,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       );
     } on Object catch (error) {
       final message = _safeErrorMessage(error);
+      debugPrint('BOOTSTRAP RESTORE FAILED: $message');
       await _writeError(message);
       await _writeStatus(SyncStartupStatus.bootstrapRestoreFailed.name);
       return SyncStartupResult(
@@ -317,6 +319,16 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
   );
 
   String _safeErrorMessage(Object error) {
+    if (error is BootstrapRestoreApplyException) {
+      final base = 'BootstrapRestoreApplyException: Restore failed while applying table: ${error.tableName}';
+      if (error.originalExceptionMessage != null) {
+        final rawCause = error.originalExceptionMessage!;
+        final cause = rawCause.replaceAll(_secretRedactionRegex, '<redacted>');
+        final safeCause = cause.length > 200 ? '${cause.substring(0, 197)}...' : cause;
+        return '$base\nTable: ${error.tableName}\nCause: $safeCause';
+      }
+      return base;
+    }
     final text = error.toString().trim();
     if (text.isEmpty) return 'Bootstrap restore failed.';
     final redacted = text.replaceAll(_secretRedactionRegex, '<redacted>');

@@ -23,9 +23,13 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
   }
 
   DuaUserStatesCompanion payloadToCompanion(Map<String, dynamic> payload) {
+    final remoteId = (payload['remote_id'] ?? payload['id']) as String?;
+    if (remoteId == null) {
+      throw FormatException('Dua user state payload requires "remote_id" or "id".', payload);
+    }
     return DuaUserStatesCompanion.insert(
       id: '', // Will be assigned by applier if new
-      remoteId: Value(payload['remote_id'] as String),
+      remoteId: Value(remoteId),
       userId: Value(payload['user_id'] as String?),
       duaId: payload['dua_id'] as String,
       isFavorite: Value(

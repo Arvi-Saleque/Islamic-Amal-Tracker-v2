@@ -571,7 +571,31 @@ final class Phase7SyncRemoteApplier {
       }
       await (_database.update(
         _database.prayerLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
+      return;
+    }
+
+    final prayerDate = _dateValue(change.payload, 'local_date');
+    final prayerName = _requiredString(change.payload, 'prayer_key');
+    final duplicate = await _findPrayerLogByDateAndName(
+      prayerDate: prayerDate,
+      prayerName: prayerName,
+    );
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.prayerLogs,
+      )..where((row) => row.id.equals(duplicate.id))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
       return;
     }
 
@@ -786,7 +810,27 @@ final class Phase7SyncRemoteApplier {
       }
       await (_database.update(
         _database.kazaTrackers,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
+      return;
+    }
+
+    final prayerName = _requiredString(change.payload, 'prayer_name');
+    final duplicate = await _findKazaTrackerByPrayerName(prayerName);
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.kazaTrackers,
+      )..where((row) => row.id.equals(duplicate.id))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
       return;
     }
 
@@ -841,7 +885,31 @@ final class Phase7SyncRemoteApplier {
       }
       await (_database.update(
         _database.kazaLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
+      return;
+    }
+
+    final prayerName = _requiredString(change.payload, 'prayer_name');
+    final logDate = _dateValue(change.payload, 'log_date');
+    final duplicate = await _findKazaLogByPrayerNameAndDate(
+      prayerName: prayerName,
+      logDate: logDate,
+    );
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.kazaLogs,
+      )..where((row) => row.id.equals(duplicate.id))).write(
+        companion.copyWith(id: const Value.absent()),
+      );
       return;
     }
 
@@ -1060,6 +1128,34 @@ final class Phase7SyncRemoteApplier {
     return (_database.select(
       _database.kazaLogs,
     )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<PrayerLog?> _findPrayerLogByDateAndName({
+    required DateTime prayerDate,
+    required String prayerName,
+  }) {
+    return (_database.select(_database.prayerLogs)..where(
+          (row) =>
+              row.prayerDate.equals(prayerDate) &
+              row.prayerName.equals(prayerName),
+        )).getSingleOrNull();
+  }
+
+  Future<KazaTracker?> _findKazaTrackerByPrayerName(String prayerName) {
+    return (_database.select(_database.kazaTrackers)..where(
+          (row) => row.prayerName.equals(prayerName),
+        )).getSingleOrNull();
+  }
+
+  Future<KazaLog?> _findKazaLogByPrayerNameAndDate({
+    required String prayerName,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.kazaLogs)..where(
+          (row) =>
+              row.prayerName.equals(prayerName) &
+              row.logDate.equals(logDate),
+        )).getSingleOrNull();
   }
 
   Future<ReminderCategory?> _findReminderCategoryByRemoteId(String remoteId) {

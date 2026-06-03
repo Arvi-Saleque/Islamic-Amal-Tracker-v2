@@ -33,7 +33,8 @@ class CloudSyncAuthCard extends ConsumerWidget {
               title: authState.user.displayName ?? 'Linked Cloud Account',
               subtitle:
                   '${_cloudStatusLabel(authState.restoreStatus)} '
-                  '(${authState.user.email})',
+                  '(${authState.user.email})'
+                  '${authState.restoreStatus == AuthRestoreStatus.failed && authState.restoreMessage != null ? '\nError: ${authState.restoreMessage}' : ''}',
               accent: _cloudAccent(
                 authState.restoreStatus,
                 tokens.primaryAccent,
@@ -127,7 +128,7 @@ String _cloudStatusLabel(AuthRestoreStatus status) {
     AuthRestoreStatus.bootstrapRestored => 'Status: Restore complete',
     AuthRestoreStatus.normalPullComplete => 'Status: Connected',
     AuthRestoreStatus.pendingOffline => 'Status: Restore pending offline',
-    AuthRestoreStatus.failed => 'Status: Restore failed',
+    AuthRestoreStatus.failed => 'Signed in, but restore failed',
     AuthRestoreStatus.blocked => 'Status: Restore blocked',
     AuthRestoreStatus.idle => 'Status: Connected',
   };

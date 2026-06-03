@@ -94,7 +94,7 @@ final class BootstrapRestoreTables {
 
   factory BootstrapRestoreTables.fromJson(Map<String, dynamic> json) {
     try {
-      _expectKeys(json, const {
+      final supportedKeys = {
         appSettingsKey,
         trackerCategoriesKey,
         trackerItemsKey,
@@ -109,23 +109,36 @@ final class BootstrapRestoreTables {
         kazaLogsKey,
         reminderCategoriesKey,
         reminderRulesKey,
-      }, typeName);
+      };
+      final extraKeys = json.keys.toSet().difference(supportedKeys);
+      if (extraKeys.isNotEmpty) {
+        throw FormatException(
+          'Unsupported table keys: ${extraKeys.join(', ')}.',
+          json,
+        );
+      }
+
+      List<Map<String, dynamic>> readRows(String key) {
+        final value = json[key];
+        if (value == null) return const [];
+        return _readRowList(json, key);
+      }
 
       return BootstrapRestoreTables(
-        appSettings: _readRowList(json, appSettingsKey),
-        trackerCategories: _readRowList(json, trackerCategoriesKey),
-        trackerItems: _readRowList(json, trackerItemsKey),
-        dailyAmalLogs: _readRowList(json, dailyAmalLogsKey),
-        dhikrItems: _readRowList(json, dhikrItemsKey),
-        dhikrLogs: _readRowList(json, dhikrLogsKey),
-        readingItems: _readRowList(json, readingItemsKey),
-        readingLogs: _readRowList(json, readingLogsKey),
-        duaUserStates: _readRowList(json, duaUserStatesKey),
-        prayerLogs: _readRowList(json, prayerLogsKey),
-        kazaTrackers: _readRowList(json, kazaTrackersKey),
-        kazaLogs: _readRowList(json, kazaLogsKey),
-        reminderCategories: _readRowList(json, reminderCategoriesKey),
-        reminderRules: _readRowList(json, reminderRulesKey),
+        appSettings: readRows(appSettingsKey),
+        trackerCategories: readRows(trackerCategoriesKey),
+        trackerItems: readRows(trackerItemsKey),
+        dailyAmalLogs: readRows(dailyAmalLogsKey),
+        dhikrItems: readRows(dhikrItemsKey),
+        dhikrLogs: readRows(dhikrLogsKey),
+        readingItems: readRows(readingItemsKey),
+        readingLogs: readRows(readingLogsKey),
+        duaUserStates: readRows(duaUserStatesKey),
+        prayerLogs: readRows(prayerLogsKey),
+        kazaTrackers: readRows(kazaTrackersKey),
+        kazaLogs: readRows(kazaLogsKey),
+        reminderCategories: readRows(reminderCategoriesKey),
+        reminderRules: readRows(reminderRulesKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;

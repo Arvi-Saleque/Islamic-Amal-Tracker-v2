@@ -43,9 +43,14 @@ class KazaSyncMapper {
     Map<String, dynamic> payload,
   ) {
     final deletedAtStr = _stringValue(payload, 'deleted_at');
+    final remoteId = _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
+    if (remoteId == null) {
+      throw FormatException('Kaza tracker payload requires "remote_id" or "id".', payload);
+    }
 
     return KazaTrackersCompanion(
-      remoteId: Value(_stringValue(payload, 'remote_id')!),
+      id: Value(remoteId),
+      remoteId: Value(remoteId),
       userId: Value(_stringValue(payload, 'user_id')!),
       createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
       updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
@@ -65,9 +70,14 @@ class KazaSyncMapper {
     final deletedAtStr = _stringValue(payload, 'deleted_at');
     final loggedAtStr = _stringValue(payload, 'logged_at');
     final logDateStr = _stringValue(payload, 'log_date')!;
+    final remoteId = _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
+    if (remoteId == null) {
+      throw FormatException('Kaza log payload requires "remote_id" or "id".', payload);
+    }
 
     return KazaLogsCompanion(
-      remoteId: Value(_stringValue(payload, 'remote_id')!),
+      id: Value(remoteId),
+      remoteId: Value(remoteId),
       userId: Value(_stringValue(payload, 'user_id')!),
       createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
       updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../src/core/database/app_database.dart';
@@ -8,6 +9,7 @@ import '../../../src/core/sync/sync_metadata_dao.dart';
 import '../../restore/domain/bootstrap_restore_models.dart';
 import 'bootstrap_restore_table_mapper.dart';
 import 'phase7_sync_remote_applier.dart';
+import '../domain/sync_pull_models.dart';
 
 final bootstrapRestoreApplicatorProvider = Provider<BootstrapRestoreApplicator>(
   (ref) {
@@ -55,120 +57,146 @@ final class BootstrapRestoreApplicator {
           await _clearSupportedTables();
         }
 
+        Future<void> applyTable(
+          String tableName,
+          List<SyncPullChange> Function() getChanges,
+        ) async {
+          try {
+            final changes = getChanges();
+            await _remoteApplier.applyChanges(changes, lastSyncedAt: appliedAt);
+          } catch (error, stackTrace) {
+            if (kDebugMode) {
+              print('Bootstrap restore failed while applying table: $tableName');
+              print('original exception runtimeType: ${error.runtimeType}');
+              print('original exception message: $error');
+              print('original stack trace:\n$stackTrace');
+              print('current restore phase: Phase 9');
+            }
+            throw BootstrapRestoreApplyException(
+              'Restore failed while applying table: $tableName',
+              tableName: tableName,
+              originalExceptionType: error.runtimeType.toString(),
+              originalExceptionMessage: error.toString(),
+              cause: error,
+              stackTrace: stackTrace,
+            );
+          }
+        }
+
         // Phase 8 restore is dependency ordered. Tracker items resolve their
         // category by category remoteId after tracker_categories are present.
-        await _remoteApplier.applyChanges(
-          _tableMapper.appSettingChanges(
+        await applyTable(
+          'app_settings',
+          () => _tableMapper.appSettingChanges(
             response.tables.appSettings,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.trackerCategoryChanges(
+        await applyTable(
+          'tracker_categories',
+          () => _tableMapper.trackerCategoryChanges(
             response.tables.trackerCategories,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.trackerItemChanges(
+        await applyTable(
+          'tracker_items',
+          () => _tableMapper.trackerItemChanges(
             response.tables.trackerItems,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.dailyAmalLogChanges(
+        await applyTable(
+          'daily_amal_logs',
+          () => _tableMapper.dailyAmalLogChanges(
             response.tables.dailyAmalLogs,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.dhikrItemChanges(
+        await applyTable(
+          'dhikr_items',
+          () => _tableMapper.dhikrItemChanges(
             response.tables.dhikrItems,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.dhikrLogChanges(
+        await applyTable(
+          'dhikr_logs',
+          () => _tableMapper.dhikrLogChanges(
             response.tables.dhikrLogs,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.readingItemChanges(
+        await applyTable(
+          'reading_items',
+          () => _tableMapper.readingItemChanges(
             response.tables.readingItems,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.readingLogChanges(
+        await applyTable(
+          'reading_logs',
+          () => _tableMapper.readingLogChanges(
             response.tables.readingLogs,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.duaUserStateChanges(
+        await applyTable(
+          'dua_user_states',
+          () => _tableMapper.duaUserStateChanges(
             response.tables.duaUserStates,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
 
-        await _remoteApplier.applyChanges(
-          _tableMapper.reminderCategoryChanges(
+        await applyTable(
+          'reminder_categories',
+          () => _tableMapper.reminderCategoryChanges(
             response.tables.reminderCategories,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.reminderRuleChanges(
+        await applyTable(
+          'reminder_rules',
+          () => _tableMapper.reminderRuleChanges(
             response.tables.reminderRules,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.prayerLogChanges(
+        await applyTable(
+          'prayer_logs',
+          () => _tableMapper.prayerLogChanges(
             response.tables.prayerLogs,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.kazaTrackerChanges(
+        await applyTable(
+          'kaza_trackers',
+          () => _tableMapper.kazaTrackerChanges(
             response.tables.kazaTrackers,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
-        await _remoteApplier.applyChanges(
-          _tableMapper.kazaLogChanges(
+        await applyTable(
+          'kaza_logs',
+          () => _tableMapper.kazaLogChanges(
             response.tables.kazaLogs,
             authenticatedUserId: userId,
             deviceId: deviceId,
           ),
-          lastSyncedAt: appliedAt,
         );
 
         await _writeRestoreMetadata(
@@ -197,6 +225,9 @@ final class BootstrapRestoreApplicator {
     } on Object catch (error, stackTrace) {
       throw BootstrapRestoreApplyException(
         _restoreFailureMessage(error),
+        tableName: 'unknown',
+        originalExceptionType: error.runtimeType.toString(),
+        originalExceptionMessage: error.toString(),
         cause: error,
         stackTrace: stackTrace,
       );
@@ -356,11 +387,17 @@ String _restoreFailureMessage(Object error) {
 final class BootstrapRestoreApplyException implements Exception {
   const BootstrapRestoreApplyException(
     this.message, {
+    this.tableName,
+    this.originalExceptionType,
+    this.originalExceptionMessage,
     this.cause,
     this.stackTrace,
   });
 
   final String message;
+  final String? tableName;
+  final String? originalExceptionType;
+  final String? originalExceptionMessage;
   final Object? cause;
   final StackTrace? stackTrace;
 

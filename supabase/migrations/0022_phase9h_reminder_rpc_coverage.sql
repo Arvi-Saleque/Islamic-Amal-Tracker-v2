@@ -4,6 +4,7 @@
 
 -- Keep the large Phase 9 push RPC for previously supported tables and wrap it
 -- with reminder_categories/reminder_rules handling.
+drop function if exists public.sync_push_v1_phase9h_base(jsonb);
 alter function public.sync_push_v1(jsonb) rename to sync_push_v1_phase9h_base;
 
 create or replace function public.sync_push_v1(jsonb)
@@ -546,6 +547,7 @@ begin
 end;
 $$;
 
+drop function if exists public.sync_pull_v1_phase9h_base(jsonb);
 alter function public.sync_pull_v1(jsonb) rename to sync_pull_v1_phase9h_base;
 
 create or replace function public.sync_pull_v1(jsonb)
@@ -753,3 +755,4 @@ revoke all on function public.sync_pull_v1(jsonb) from public;
 grant execute on function public.sync_pull_v1(jsonb) to authenticated;
 revoke all on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) from public;
 grant execute on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) to authenticated;
+
