@@ -7,8 +7,12 @@ abstract final class Phase6SyncTables {
     SyncTableNames.appSettings,
     SyncTableNames.trackerCategories,
     SyncTableNames.trackerItems,
+    SyncTableNames.dailyAmalLogs,
     SyncTableNames.dhikrItems,
     SyncTableNames.readingItems,
+    SyncTableNames.prayerLogs,
+    SyncTableNames.kazaTrackers,
+    SyncTableNames.kazaLogs,
   };
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

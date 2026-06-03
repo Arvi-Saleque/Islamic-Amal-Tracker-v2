@@ -119,8 +119,12 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
       'appSettings=${response.tables.appSettings.length} '
       'trackerCategories=${response.tables.trackerCategories.length} '
       'trackerItems=${response.tables.trackerItems.length} '
+      'dailyAmalLogs=${response.tables.dailyAmalLogs.length} '
       'dhikrItems=${response.tables.dhikrItems.length} '
-      'readingItems=${response.tables.readingItems.length}',
+      'readingItems=${response.tables.readingItems.length} '
+      'prayerLogs=${response.tables.prayerLogs.length} '
+      'kazaTrackers=${response.tables.kazaTrackers.length} '
+      'kazaLogs=${response.tables.kazaLogs.length}',
     );
   }
 

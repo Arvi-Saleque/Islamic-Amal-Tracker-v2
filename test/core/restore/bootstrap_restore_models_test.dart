@@ -41,18 +41,22 @@ void main() {
           'category_remote_id': 'category-remote-id',
         },
       ]);
-      expect(response.tables.dhikrItems, [
+      expect(response.tables.dailyAmalLogs, [
         {
-          'id': 'dhikr-item-remote-id',
-          'title': 'Astaghfirullah',
+          'id': 'daily-log-remote-id',
+          'tracker_item_remote_id': 'item-remote-id',
+          'local_date': '2026-06-03',
         },
+      ]);
+      expect(response.tables.dhikrItems, [
+        {'id': 'dhikr-item-remote-id', 'title': 'Astaghfirullah'},
       ]);
       expect(response.tables.readingItems, [
-        {
-          'id': 'reading-item-remote-id',
-          'title': 'Surah Yaseen',
-        },
+        {'id': 'reading-item-remote-id', 'title': 'Surah Yaseen'},
       ]);
+      expect(response.tables.prayerLogs, isEmpty);
+      expect(response.tables.kazaTrackers, isEmpty);
+      expect(response.tables.kazaLogs, isEmpty);
       expect(response.toJson(), _validResponseJson());
     });
 
@@ -167,6 +171,13 @@ Map<String, dynamic> _validResponseJson() {
           'category_remote_id': 'category-remote-id',
         },
       ],
+      'daily_amal_logs': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'daily-log-remote-id',
+          'tracker_item_remote_id': 'item-remote-id',
+          'local_date': '2026-06-03',
+        },
+      ],
       'dhikr_items': <Map<String, dynamic>>[
         <String, dynamic>{
           'id': 'dhikr-item-remote-id',
@@ -179,6 +190,9 @@ Map<String, dynamic> _validResponseJson() {
           'title': 'Surah Yaseen',
         },
       ],
+      'prayer_logs': <Map<String, dynamic>>[],
+      'kaza_trackers': <Map<String, dynamic>>[],
+      'kaza_logs': <Map<String, dynamic>>[],
     },
   };
 }

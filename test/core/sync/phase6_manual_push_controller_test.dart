@@ -49,7 +49,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 4,
-        tableName: SyncTableNames.prayerLogs,
+        tableName: SyncTableNames.reminderCategories,
         status: SyncOutboxStatuses.pending,
       );
       await _insertOutboxOperation(
@@ -81,7 +81,7 @@ void main() {
         state.diagnostics.pendingTableCounts.map((count) => count.label),
         [
           SyncTableNames.appSettings,
-          SyncTableNames.prayerLogs,
+          SyncTableNames.reminderCategories,
         ].map((tableName) => '$tableName (1)'),
       );
       expect(

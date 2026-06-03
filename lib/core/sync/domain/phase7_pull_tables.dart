@@ -7,12 +7,24 @@ abstract final class Phase7PullTables {
     SyncTableNames.appSettings,
     SyncTableNames.trackerCategories,
     SyncTableNames.trackerItems,
+    SyncTableNames.dailyAmalLogs,
+    SyncTableNames.dhikrItems,
+    SyncTableNames.readingItems,
+    SyncTableNames.prayerLogs,
+    SyncTableNames.kazaTrackers,
+    SyncTableNames.kazaLogs,
   };
 
   static const List<String> applyOrder = [
     SyncTableNames.appSettings,
     SyncTableNames.trackerCategories,
     SyncTableNames.trackerItems,
+    SyncTableNames.dailyAmalLogs,
+    SyncTableNames.dhikrItems,
+    SyncTableNames.readingItems,
+    SyncTableNames.prayerLogs,
+    SyncTableNames.kazaTrackers,
+    SyncTableNames.kazaLogs,
   ];
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);

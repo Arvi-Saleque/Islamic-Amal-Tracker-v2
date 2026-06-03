@@ -81,7 +81,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 1,
-        tableName: SyncTableNames.prayerLogs,
+        tableName: SyncTableNames.reminderCategories,
         createdAt: DateTime.utc(2026, 6, 1, 9),
       );
       await _insertOutboxOperation(

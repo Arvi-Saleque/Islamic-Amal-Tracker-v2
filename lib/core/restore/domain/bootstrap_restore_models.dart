@@ -66,13 +66,21 @@ final class BootstrapRestoreTables {
     required List<Map<String, dynamic>> appSettings,
     required List<Map<String, dynamic>> trackerCategories,
     required List<Map<String, dynamic>> trackerItems,
+    required List<Map<String, dynamic>> dailyAmalLogs,
     required List<Map<String, dynamic>> dhikrItems,
     required List<Map<String, dynamic>> readingItems,
+    required List<Map<String, dynamic>> prayerLogs,
+    required List<Map<String, dynamic>> kazaTrackers,
+    required List<Map<String, dynamic>> kazaLogs,
   }) : appSettings = _immutableRows(appSettings),
        trackerCategories = _immutableRows(trackerCategories),
        trackerItems = _immutableRows(trackerItems),
+       dailyAmalLogs = _immutableRows(dailyAmalLogs),
        dhikrItems = _immutableRows(dhikrItems),
-       readingItems = _immutableRows(readingItems);
+       readingItems = _immutableRows(readingItems),
+       prayerLogs = _immutableRows(prayerLogs),
+       kazaTrackers = _immutableRows(kazaTrackers),
+       kazaLogs = _immutableRows(kazaLogs);
 
   factory BootstrapRestoreTables.fromJson(Map<String, dynamic> json) {
     try {
@@ -80,16 +88,24 @@ final class BootstrapRestoreTables {
         appSettingsKey,
         trackerCategoriesKey,
         trackerItemsKey,
+        dailyAmalLogsKey,
         dhikrItemsKey,
         readingItemsKey,
+        prayerLogsKey,
+        kazaTrackersKey,
+        kazaLogsKey,
       }, typeName);
 
       return BootstrapRestoreTables(
         appSettings: _readRowList(json, appSettingsKey),
         trackerCategories: _readRowList(json, trackerCategoriesKey),
         trackerItems: _readRowList(json, trackerItemsKey),
+        dailyAmalLogs: _readRowList(json, dailyAmalLogsKey),
         dhikrItems: _readRowList(json, dhikrItemsKey),
         readingItems: _readRowList(json, readingItemsKey),
+        prayerLogs: _readRowList(json, prayerLogsKey),
+        kazaTrackers: _readRowList(json, kazaTrackersKey),
+        kazaLogs: _readRowList(json, kazaLogsKey),
       );
     } on InvalidBootstrapRestoreResponseException {
       rethrow;
@@ -112,22 +128,34 @@ final class BootstrapRestoreTables {
   static const appSettingsKey = 'app_settings';
   static const trackerCategoriesKey = 'tracker_categories';
   static const trackerItemsKey = 'tracker_items';
+  static const dailyAmalLogsKey = 'daily_amal_logs';
   static const dhikrItemsKey = 'dhikr_items';
   static const readingItemsKey = 'reading_items';
+  static const prayerLogsKey = 'prayer_logs';
+  static const kazaTrackersKey = 'kaza_trackers';
+  static const kazaLogsKey = 'kaza_logs';
 
   final List<Map<String, dynamic>> appSettings;
   final List<Map<String, dynamic>> trackerCategories;
   final List<Map<String, dynamic>> trackerItems;
+  final List<Map<String, dynamic>> dailyAmalLogs;
   final List<Map<String, dynamic>> dhikrItems;
   final List<Map<String, dynamic>> readingItems;
+  final List<Map<String, dynamic>> prayerLogs;
+  final List<Map<String, dynamic>> kazaTrackers;
+  final List<Map<String, dynamic>> kazaLogs;
 
   Map<String, dynamic> toJson() {
     return {
       appSettingsKey: appSettings,
       trackerCategoriesKey: trackerCategories,
       trackerItemsKey: trackerItems,
+      dailyAmalLogsKey: dailyAmalLogs,
       dhikrItemsKey: dhikrItems,
       readingItemsKey: readingItems,
+      prayerLogsKey: prayerLogs,
+      kazaTrackersKey: kazaTrackers,
+      kazaLogsKey: kazaLogs,
     };
   }
 }

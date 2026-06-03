@@ -67,6 +67,36 @@ void main() {
       expect(change.payload['tracker_type'], TrackerType.boolean.value);
     });
 
+    test('daily_amal_logs payload maps tracker item remote relationship', () {
+      final change = mapper.dailyAmalLogChange(
+        _dailyAmalLogRow(userId: _userId),
+        authenticatedUserId: _userId,
+        deviceId: _deviceId,
+      );
+
+      expect(change.tableName, SyncTableNames.dailyAmalLogs);
+      expect(change.remoteId, _dailyLogRemoteId);
+      expect(change.version, 6);
+      expect(change.payload['remote_id'], _dailyLogRemoteId);
+      expect(change.payload['tracker_item_id'], _itemRemoteId);
+      expect(change.payload['tracker_item_remote_id'], _itemRemoteId);
+      expect(change.payload['tracker_item_local_id'], _itemRemoteId);
+      expect(change.payload['local_date'], _logDate.toIso8601String());
+      expect(change.payload['completed_value'], 1);
+      expect(change.payload['is_completed'], isTrue);
+    });
+
+    test('daily_amal_logs rejects local tracker item relationship IDs', () {
+      expect(
+        () => mapper.dailyAmalLogChange(
+          _dailyAmalLogRow(trackerItemRemoteId: 'local-item-id'),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
+        throwsFormatException,
+      );
+    });
+
     test('deletedAt and version are preserved', () {
       final deletedAt = DateTime.utc(2026, 6, 1, 6);
 
@@ -158,12 +188,18 @@ void main() {
           authenticatedUserId: _userId,
           deviceId: _deviceId,
         ),
+        mapper.dailyAmalLogChange(
+          _dailyAmalLogRow(),
+          authenticatedUserId: _userId,
+          deviceId: _deviceId,
+        ),
       ], lastSyncedAt: _lastSyncedAt);
 
       final categories = await database
           .select(database.trackerCategories)
           .get();
       final items = await database.select(database.trackerItems).get();
+      final dailyLogs = await database.select(database.dailyAmalLogs).get();
       final outbox = await database.select(database.syncOutbox).get();
 
       expect(categories.single.syncStatus, SyncRecordStatuses.synced);
@@ -172,6 +208,8 @@ void main() {
       expect(items.single.categoryId, _categoryRemoteId);
       expect(items.single.syncStatus, SyncRecordStatuses.synced);
       expect(items.single.version, 5);
+      expect(dailyLogs.single.trackerItemId, _itemRemoteId);
+      expect(dailyLogs.single.isCompleted, isTrue);
       expect(outbox, isEmpty);
     });
   });
@@ -183,9 +221,11 @@ const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
 const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
 const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
+const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _lastSyncedAt = DateTime.utc(2026, 6, 2, 10);
+final _logDate = DateTime.utc(2026, 6, 3);
 
 Map<String, dynamic> _settingRow({
   String remoteId = _settingRemoteId,
@@ -270,6 +310,35 @@ Map<String, dynamic> _itemRow({
     'reminder_enabled': false,
     'routine_slot': null,
     'metadata_json': null,
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': version,
+    'source_device_id': _deviceId,
+  };
+  if (userId != null) row['user_id'] = userId;
+  return row;
+}
+
+Map<String, dynamic> _dailyAmalLogRow({
+  String remoteId = _dailyLogRemoteId,
+  String trackerItemRemoteId = _itemRemoteId,
+  String? userId,
+  int version = 6,
+  DateTime? deletedAt,
+}) {
+  final row = <String, dynamic>{
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 13,
+    'tracker_item_id': trackerItemRemoteId,
+    'tracker_item_remote_id': trackerItemRemoteId,
+    'local_date': _logDate.toIso8601String(),
+    'completed_value': 1,
+    'logged_at': _updatedAt.toIso8601String(),
+    'completed_at': _updatedAt.toIso8601String(),
+    'is_completed': true,
+    'note': 'restored daily completion',
     'created_at': _createdAt.toIso8601String(),
     'updated_at': _updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),

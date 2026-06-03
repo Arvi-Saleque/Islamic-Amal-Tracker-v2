@@ -291,8 +291,12 @@ void main() {
           ],
           trackerCategories: const [],
           trackerItems: const [],
+          dailyAmalLogs: const [],
           dhikrItems: const [],
           readingItems: const [],
+          prayerLogs: const [],
+          kazaTrackers: const [],
+          kazaLogs: const [],
         ),
       );
       final coordinator = _buildCoordinator(
@@ -331,8 +335,12 @@ void main() {
           ],
           trackerCategories: const [],
           trackerItems: const [],
+          dailyAmalLogs: const [],
           dhikrItems: const [],
           readingItems: const [],
+          prayerLogs: const [],
+          kazaTrackers: const [],
+          kazaLogs: const [],
         ),
       );
       final coordinator = _buildCoordinator(
@@ -436,8 +444,12 @@ BootstrapRestoreResponse _bootstrapResponse() {
       ],
       trackerCategories: const [],
       trackerItems: const [],
+      dailyAmalLogs: const [],
       dhikrItems: const [],
       readingItems: const [],
+      prayerLogs: const [],
+      kazaTrackers: const [],
+      kazaLogs: const [],
     ),
   );
 }

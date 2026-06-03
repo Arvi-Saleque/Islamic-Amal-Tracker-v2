@@ -19,6 +19,60 @@ The blocking gaps are in the sync engine and Supabase RPC layer:
 - Supabase `server_version` exists only on those three tables.
 - `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` intentionally reject or omit the remaining Phase 9 tables.
 
+## Implementation Update: Backend Phase 9D Daily Amal Logs
+
+Status: implemented and verified on 2026-06-03.
+
+Phase 9D adds sync coverage for `daily_amal_logs` only, building on the existing Phase 9A/9B settings/definitions work and the in-progress Phase 9C prayer/kaza working tree.
+
+What changed:
+
+- `daily_amal_logs` is now in the backend push and pull table allowlists.
+- Push acknowledgement/conflict local apply now updates `DailyAmalLogs`.
+- Pull apply now handles `daily_amal_logs` upsert/delete, resolves `tracker_item_remote_id` to local `TrackerItems.id`, and merges same item/date rows to avoid duplicates.
+- Bootstrap restore models now require the exact `daily_amal_logs` table key.
+- Bootstrap restore mapper and applicator now apply restore order: `tracker_categories` -> `tracker_items` -> `daily_amal_logs`.
+- `DailyAmalSyncMapper` now requires a stable tracker item remote ID for cloud payloads; it no longer falls back to local `trackerItemId`.
+- Supabase migration `0018_phase9_prayer_kaza.sql` was extended for Phase 9D because it already replaces the active Phase 9 RPCs in the current worktree.
+- Added manual verification checklist: `docs/backend/phase9d_daily_amal_manual_verification_checklist.md`.
+
+Migration changes:
+
+- `daily_amal_logs.tracker_item_remote_id` is normalized to `uuid`.
+- Cloud uniqueness is enforced with `unique(user_id, tracker_item_remote_id, local_date)`.
+- `daily_amal_logs.tracker_item_remote_id` references `tracker_items(id)`.
+- `daily_amal_logs` now has `server_version`, `(user_id, server_version)` index, and server-version trigger.
+- `sync_phase6_row_state`, `sync_push_v1`, `sync_pull_v1`, and `sync_bootstrap_restore_v1` now include `daily_amal_logs`.
+- Push rejects daily amal payloads that do not provide a valid parent `tracker_item_remote_id`.
+
+Tests added/updated:
+
+- Mapper tests verify daily amal payloads use `tracker_item_remote_id` and reject missing parent remote IDs.
+- Pull tests verify `tracker_item_remote_id` resolves to the local tracker item row, duplicate same item/date rows are merged, and soft delete is applied.
+- Bootstrap restore tests verify daily logs restore after tracker items and do not enqueue outbox rows.
+- Restore model/client tests include the exact `daily_amal_logs` table key and safe diagnostics count logging.
+- SQL contract test verifies daily amal stable relationship, uniqueness, and RPC coverage.
+- Architecture tests now allow backend sync/restore infrastructure to mutate Drift directly while preserving the presentation/offline-first rules.
+
+Verification commands:
+
+- `flutter analyze` - passed.
+- `flutter test test/features/sync/sync_mappers_test.dart` - passed.
+- `flutter test test/core/sync/phase7_pull_sync_test.dart` - passed.
+- `flutter test test/core/restore/bootstrap_restore_applicator_test.dart test/core/restore/bootstrap_restore_table_mapper_test.dart test/core/restore/bootstrap_restore_models_test.dart` - passed.
+- `flutter test test/features/tracker/tracker_repository_test.dart -r compact` - passed.
+- `flutter test test/architecture test/core/sync/sync_architecture_test.dart -r compact` - passed.
+- `flutter test test/core/sync/backend_phase9d_sql_contract_test.dart -r compact` - passed.
+- `flutter test -r compact` - passed, 631 tests.
+
+Remaining gaps after Phase 9D:
+
+- Phase 9C prayer/kaza code and migration were already present in the worktree before Phase 9D; this pass preserved and tested around it, but did not complete a separate Phase 9C audit.
+- `dhikr_logs`, `reading_logs`, `reflection_logs`, `reminder_categories`, `reminder_rules`, and `dua_user_states` still need full push/pull/bootstrap/local-applier coverage.
+- `dhikr_items` and `reading_items` still need a final cloud strategy decision because local Drift uses `tracker_items` section rows while cloud has separate definition tables.
+- `prayer_time_settings` and `notification_settings` still need a local-table-vs-`app_settings` decision.
+- Supabase CLI was not installed, so no `supabase migration new` command could be used; the migration was edited using the repository's current numbered migration convention.
+
 ## Drift Table Sync Columns
 
 Required columns checked: `remoteId`, `userId`, `syncStatus`, `createdAt`, `updatedAt`, `deletedAt`, `version`, `lastSyncedAt`, `sourceDeviceId`.

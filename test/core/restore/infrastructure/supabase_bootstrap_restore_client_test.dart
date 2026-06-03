@@ -34,8 +34,12 @@ void main() {
       expect(response.tables.appSettings, hasLength(1));
       expect(response.tables.trackerCategories, hasLength(1));
       expect(response.tables.trackerItems, hasLength(1));
+      expect(response.tables.dailyAmalLogs, isEmpty);
       expect(response.tables.dhikrItems, hasLength(1));
       expect(response.tables.readingItems, hasLength(1));
+      expect(response.tables.prayerLogs, isEmpty);
+      expect(response.tables.kazaTrackers, isEmpty);
+      expect(response.tables.kazaLogs, isEmpty);
     });
 
     test('throws typed exception for invalid response shape', () async {
@@ -127,8 +131,12 @@ void main() {
       expect(log, contains('appSettings=1'));
       expect(log, contains('trackerCategories=1'));
       expect(log, contains('trackerItems=1'));
+      expect(log, contains('dailyAmalLogs=0'));
       expect(log, contains('dhikrItems=1'));
       expect(log, contains('readingItems=1'));
+      expect(log, contains('prayerLogs=0'));
+      expect(log, contains('kazaTrackers=0'));
+      expect(log, contains('kazaLogs=0'));
       expect(log, isNot(contains('Read Quran')));
       expect(log, isNot(contains(_deviceId)));
     });
@@ -192,18 +200,16 @@ Map<String, dynamic> _response() {
           'category_remote_id': 'category-remote-id',
         },
       ],
+      'daily_amal_logs': <Map<String, dynamic>>[],
       'dhikr_items': [
-        {
-          'id': 'dhikr-remote-id',
-          'title': 'Dhikr',
-        },
+        {'id': 'dhikr-remote-id', 'title': 'Dhikr'},
       ],
       'reading_items': [
-        {
-          'id': 'reading-remote-id',
-          'title': 'Reading',
-        },
+        {'id': 'reading-remote-id', 'title': 'Reading'},
       ],
+      'prayer_logs': <Map<String, dynamic>>[],
+      'kaza_trackers': <Map<String, dynamic>>[],
+      'kaza_logs': <Map<String, dynamic>>[],
     },
   };
 }

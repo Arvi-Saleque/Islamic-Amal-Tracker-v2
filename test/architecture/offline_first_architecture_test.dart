@@ -34,36 +34,40 @@ void main() {
     }
   });
 
-  test('Phase 6 push whitelist contains only low-risk tables', () {
-    const expectedPhase6Tables = {
+  test('push whitelist contains currently enabled backend sync tables', () {
+    const expectedPushTables = {
       SyncTableNames.appSettings,
       SyncTableNames.trackerCategories,
       SyncTableNames.trackerItems,
+      SyncTableNames.dailyAmalLogs,
       SyncTableNames.dhikrItems,
       SyncTableNames.readingItems,
+      SyncTableNames.prayerLogs,
+      SyncTableNames.kazaTrackers,
+      SyncTableNames.kazaLogs,
     };
 
-    expect(Phase6SyncTables.allowed, expectedPhase6Tables);
-    for (final tableName in expectedPhase6Tables) {
+    expect(Phase6SyncTables.allowed, expectedPushTables);
+    for (final tableName in expectedPushTables) {
       expect(
         Phase6SyncTables.isAllowed(tableName),
         isTrue,
-        reason: '$tableName must remain allowed for Phase 6 push sync.',
+        reason: '$tableName must remain allowed for backend push sync.',
       );
     }
   });
 
-  test('Phase 6 push whitelist excludes all non-Phase-6 tables', () {
-    final nonPhase6Tables = SyncTableNames.all.difference(
+  test('push whitelist excludes tables that are not enabled yet', () {
+    final notYetEnabledTables = SyncTableNames.all.difference(
       Phase6SyncTables.allowed,
     );
 
-    expect(nonPhase6Tables, isNotEmpty);
-    for (final tableName in nonPhase6Tables) {
+    expect(notYetEnabledTables, isNotEmpty);
+    for (final tableName in notYetEnabledTables) {
       expect(
         Phase6SyncTables.isAllowed(tableName),
         isFalse,
-        reason: '$tableName must not be pushed by Backend Phase 6.',
+        reason: '$tableName must not be pushed until its backend phase lands.',
       );
     }
 
@@ -588,6 +592,8 @@ const _allowedPrayerLogMutationPaths = <String>{
   'lib/src/features/prayer/data/prayer_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _prayerLogMutationPatterns = <RegExp>[
@@ -609,6 +615,9 @@ const _allowedDailyAmalLogMutationPaths = <String>{
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_daily_amal.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase6_sync_local_applier.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _dailyAmalLogMutationPatterns = <RegExp>[
@@ -686,6 +695,8 @@ const _allowedKazaMutationPaths = <String>{
   'lib/src/features/prayer/data/kaza_repository.dart',
   'lib/src/features/stats/data/april_2026_demo_seed.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/bootstrap_restore_applicator.dart',
+  'lib/core/sync/data/phase7_sync_remote_applier.dart',
 };
 
 final _kazaMutationPatterns = <RegExp>[

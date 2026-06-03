@@ -9,8 +9,12 @@ void main() {
         SyncTableNames.appSettings,
         SyncTableNames.trackerCategories,
         SyncTableNames.trackerItems,
+        SyncTableNames.dailyAmalLogs,
         SyncTableNames.dhikrItems,
         SyncTableNames.readingItems,
+        SyncTableNames.prayerLogs,
+        SyncTableNames.kazaTrackers,
+        SyncTableNames.kazaLogs,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);
@@ -19,13 +23,17 @@ void main() {
         isTrue,
       );
       expect(Phase6SyncTables.isAllowed(SyncTableNames.trackerItems), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.dailyAmalLogs), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.dhikrItems), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.readingItems), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.prayerLogs), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.kazaTrackers), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.kazaLogs), isTrue);
     });
 
     test('rejects non-Phase-6 tables', () {
       for (final tableName in const [
-        SyncTableNames.prayerLogs,
+        SyncTableNames.reminderCategories,
         SyncTableNames.dhikrLogs,
         SyncTableNames.reflectionLogs,
         SyncTableNames.reminderRules,

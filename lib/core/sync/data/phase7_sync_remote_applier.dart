@@ -8,6 +8,9 @@ import '../domain/phase7_pull_tables.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
+import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
+import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 
 final class Phase7SyncRemoteApplier {
   const Phase7SyncRemoteApplier(this._database);
@@ -51,6 +54,22 @@ final class Phase7SyncRemoteApplier {
       SyncTableNames.trackerItems ||
       SyncTableNames.dhikrItems ||
       SyncTableNames.readingItems => _applyTrackerItem(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.dailyAmalLogs => _applyDailyAmalLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.prayerLogs => _applyPrayerLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.kazaTrackers => _applyKazaTracker(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.kazaLogs => _applyKazaLog(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -398,6 +417,284 @@ final class Phase7SyncRemoteApplier {
         );
   }
 
+  Future<void> _applyDailyAmalLog(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findDailyAmalLogByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.dailyAmalLogs,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          DailyAmalLogsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final trackerItemId = await _resolveTrackerItemId(
+      change.payload,
+      fallbackLocalId: existing?.trackerItemId,
+    );
+    final companion = const DailyAmalSyncMapper()
+        .payloadToCompanion(change.payload, trackerItemLocalId: trackerItemId)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.dailyAmalLogs,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    final logDate = _dateValue(change.payload, 'local_date');
+    final duplicate = await _findDailyAmalLogByItemAndDate(
+      trackerItemId: trackerItemId,
+      logDate: logDate,
+    );
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.dailyAmalLogs,
+      )..where((row) => row.id.equals(duplicate.id))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.dailyAmalLogs).insert(companion);
+  }
+
+  Future<void> _applyPrayerLog(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findPrayerLogByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.prayerLogs,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          PrayerLogsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final mapper = const PrayerSyncMapper();
+    final companion = mapper
+        .payloadToCompanion(change.payload)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.prayerLogs,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.prayerLogs).insert(companion);
+  }
+
+  Future<void> _applyKazaTracker(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findKazaTrackerByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.kazaTrackers,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          KazaTrackersCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final mapper = const KazaSyncMapper();
+    final companion = mapper
+        .trackerPayloadToCompanion(change.payload)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.kazaTrackers,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.kazaTrackers).insert(companion);
+  }
+
+  Future<void> _applyKazaLog(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findKazaLogByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.kazaLogs,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          KazaLogsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final mapper = const KazaSyncMapper();
+    final companion = mapper
+        .logPayloadToCompanion(change.payload)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.kazaLogs,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.kazaLogs).insert(companion);
+  }
+
+  Future<PrayerLog?> _findPrayerLogByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.prayerLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<KazaTracker?> _findKazaTrackerByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.kazaTrackers,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<KazaLog?> _findKazaLogByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.kazaLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<DailyAmalLog?> _findDailyAmalLogByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.dailyAmalLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
+  Future<DailyAmalLog?> _findDailyAmalLogByItemAndDate({
+    required String trackerItemId,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.dailyAmalLogs)..where(
+          (row) =>
+              row.trackerItemId.equals(trackerItemId) &
+              row.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
+  }
+
   Future<AppSetting?> _findAppSettingByRemoteId(String remoteId) {
     return (_database.select(
       _database.appSettings,
@@ -446,6 +743,26 @@ final class Phase7SyncRemoteApplier {
 
     throw FormatException(
       'Remote tracker item references a category that is not in local Drift.',
+      payload,
+    );
+  }
+
+  Future<String> _resolveTrackerItemId(
+    Map<String, dynamic> payload, {
+    String? fallbackLocalId,
+  }) async {
+    final trackerItemRemoteId =
+        _stringValue(payload, 'tracker_item_remote_id') ??
+        _stringValue(payload, 'tracker_item_id');
+    if (trackerItemRemoteId != null) {
+      final trackerItem = await _findTrackerItemByRemoteId(trackerItemRemoteId);
+      if (trackerItem != null) return trackerItem.id;
+    }
+
+    if (fallbackLocalId != null) return fallbackLocalId;
+
+    throw FormatException(
+      'Remote daily amal log references a tracker item that is not in local Drift.',
       payload,
     );
   }

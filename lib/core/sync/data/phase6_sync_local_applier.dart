@@ -80,6 +80,16 @@ final class Phase6SyncLocalApplier {
             version: version,
           ),
         ),
+      SyncTableNames.dailyAmalLogs =>
+        (_database.update(
+          _database.dailyAmalLogs,
+        )..where((row) => row.remoteId.equals(recordRemoteId))).write(
+          DailyAmalLogsCompanion(
+            syncStatus: Value(syncStatus),
+            lastSyncedAt: lastSyncedAt,
+            version: version,
+          ),
+        ),
       _ => throw ArgumentError.value(
         tableName,
         'tableName',

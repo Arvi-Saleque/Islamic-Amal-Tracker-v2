@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
 class KazaSyncMapper {
@@ -36,5 +37,75 @@ class KazaSyncMapper {
       'logged_at': row.loggedAt?.toIso8601String(),
       'note': row.note,
     };
+  }
+
+  KazaTrackersCompanion trackerPayloadToCompanion(
+    Map<String, dynamic> payload,
+  ) {
+    final deletedAtStr = _stringValue(payload, 'deleted_at');
+
+    return KazaTrackersCompanion(
+      remoteId: Value(_stringValue(payload, 'remote_id')!),
+      userId: Value(_stringValue(payload, 'user_id')!),
+      createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
+      updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
+      version: Value(_intValue(payload, 'version')!),
+      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
+      prayerName: Value(_stringValue(payload, 'prayer_name')!),
+      pendingCount: Value(_intValue(payload, 'pending_count')!),
+      completedCount: Value(_intValue(payload, 'completed_count')!),
+      dailyTarget: Value(_intValue(payload, 'daily_target')),
+      deletedAt: Value(
+        deletedAtStr != null ? DateTime.parse(deletedAtStr) : null,
+      ),
+    );
+  }
+
+  KazaLogsCompanion logPayloadToCompanion(Map<String, dynamic> payload) {
+    final deletedAtStr = _stringValue(payload, 'deleted_at');
+    final loggedAtStr = _stringValue(payload, 'logged_at');
+    final logDateStr = _stringValue(payload, 'log_date')!;
+
+    return KazaLogsCompanion(
+      remoteId: Value(_stringValue(payload, 'remote_id')!),
+      userId: Value(_stringValue(payload, 'user_id')!),
+      createdAt: Value(DateTime.parse(_stringValue(payload, 'created_at')!)),
+      updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
+      version: Value(_intValue(payload, 'version')!),
+      sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
+      prayerName: Value(_stringValue(payload, 'prayer_name')!),
+      logDate: Value(DateTime.parse(logDateStr)),
+      count: Value(_intValue(payload, 'count')!),
+      note: Value(_stringValue(payload, 'note')),
+      deletedAt: Value(
+        deletedAtStr != null ? DateTime.parse(deletedAtStr) : null,
+      ),
+      loggedAt: Value(loggedAtStr != null ? DateTime.parse(loggedAtStr) : null),
+    );
+  }
+
+  String? _stringValue(Map<String, dynamic> payload, String key) {
+    final val = payload[key] ?? payload[_camelCase(key)];
+    return val?.toString();
+  }
+
+  int? _intValue(Map<String, dynamic> payload, String key) {
+    final val = payload[key] ?? payload[_camelCase(key)];
+    if (val is int) return val;
+    if (val is String) return int.tryParse(val);
+    return null;
+  }
+
+  String _camelCase(String snakeCase) {
+    final parts = snakeCase.split('_');
+    if (parts.isEmpty) return snakeCase;
+    return parts.first +
+        parts
+            .skip(1)
+            .map(
+              (e) =>
+                  e.isEmpty ? '' : '\${e[0].toUpperCase()}\${e.substring(1)}',
+            )
+            .join('');
   }
 }

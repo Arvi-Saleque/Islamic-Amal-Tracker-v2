@@ -324,7 +324,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 1,
-        tableName: SyncTableNames.prayerLogs,
+        tableName: SyncTableNames.reminderCategories,
       );
       await _insertOutboxOperation(
         database,
@@ -339,13 +339,13 @@ void main() {
 
       final result = await engine.runPushOnce();
 
-      final prayerOperation = await _operation(database, 1);
+      final nonPhase6Operation = await _operation(database, 1);
       expect(result.selectedCount, 1);
       expect(
         pushClient.requests.single.operations.single.tableName,
         SyncTableNames.appSettings,
       );
-      expect(prayerOperation.status, SyncOutboxStatuses.pending);
+      expect(nonPhase6Operation.status, SyncOutboxStatuses.pending);
     });
   });
 }

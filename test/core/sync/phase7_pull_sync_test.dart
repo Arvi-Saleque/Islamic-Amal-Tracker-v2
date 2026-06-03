@@ -109,6 +109,86 @@ void main() {
     });
 
     test(
+      'remote inserted daily amal log resolves tracker item remote ID locally',
+      () async {
+        pullClient.response = SyncPullResponse(
+          serverCursor: '13',
+          changes: [
+            _categoryChange(serverVersion: 11),
+            _itemChange(serverVersion: 12),
+            _dailyAmalLogChange(serverVersion: 13),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final item = await _itemByRemoteId(database, _itemRemoteId);
+        final logs = await database.select(database.dailyAmalLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.remoteId, _dailyLogRemoteId);
+        expect(logs.single.trackerItemId, item.id);
+        expect(logs.single.logDate.year, _logDate.year);
+        expect(logs.single.logDate.month, _logDate.month);
+        expect(logs.single.logDate.day, _logDate.day);
+        expect(logs.single.isCompleted, isTrue);
+        expect(logs.single.syncStatus, SyncRecordStatuses.synced);
+      },
+    );
+
+    test(
+      'remote daily amal log with same item and date updates existing row',
+      () async {
+        await _insertSyncedCategory(database);
+        await _insertSyncedItem(database, title: 'Local item');
+        await _insertSyncedDailyAmalLog(database, remoteId: _dailyLogRemoteId);
+        pullClient.response = SyncPullResponse(
+          serverCursor: '14',
+          changes: [
+            _dailyAmalLogChange(
+              remoteId: _otherDailyLogRemoteId,
+              serverVersion: 14,
+              completedValue: 0,
+              isCompleted: false,
+            ),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final logs = await database.select(database.dailyAmalLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.remoteId, _otherDailyLogRemoteId);
+        expect(logs.single.completedValue, 0);
+        expect(logs.single.isCompleted, isFalse);
+      },
+    );
+
+    test(
+      'remote soft-deleted daily amal log marks local row deleted',
+      () async {
+        await _insertSyncedCategory(database);
+        await _insertSyncedItem(database, title: 'Local item');
+        await _insertSyncedDailyAmalLog(database, remoteId: _dailyLogRemoteId);
+        pullClient.response = SyncPullResponse(
+          serverCursor: '15',
+          changes: [
+            _dailyAmalLogChange(
+              operation: SyncOperationType.delete,
+              serverVersion: 15,
+              deletedAt: _deletedAt,
+            ),
+          ],
+        );
+
+        await engine.runPullOnce();
+
+        final log = await _dailyAmalLogByRemoteId(database, _dailyLogRemoteId);
+        expect(log.deletedAt?.toUtc(), _deletedAt);
+        expect(log.syncStatus, SyncRecordStatuses.synced);
+      },
+    );
+
+    test(
       'remote updated tracker item updates existing local row by remoteId',
       () async {
         await _insertSyncedCategory(database);
@@ -249,11 +329,14 @@ const _userId = '123e4567-e89b-42d3-a456-426614174099';
 const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
 const _categoryRemoteId = '30000000-0000-4000-8000-000000000001';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000002';
+const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000003';
+const _otherDailyLogRemoteId = '30000000-0000-4000-8000-000000000004';
 const _missingCategoryId = '30000000-0000-4000-8000-000000000099';
 const _localCategoryId = 'local-category';
 const _localItemId = 'local-item';
 final _now = DateTime.utc(2026, 6, 2, 12);
 final _deletedAt = DateTime.utc(2026, 6, 2, 13);
+final _logDate = DateTime.utc(2026, 6, 2);
 const _authUser = AuthUser(id: _userId, email: 'test@example.com');
 
 SyncEngine _buildEngine({
@@ -349,6 +432,42 @@ SyncPullChange _itemChange({
   );
 }
 
+SyncPullChange _dailyAmalLogChange({
+  int serverVersion = 13,
+  SyncOperationType operation = SyncOperationType.upsert,
+  String remoteId = _dailyLogRemoteId,
+  int version = 2,
+  double completedValue = 1,
+  bool isCompleted = true,
+  DateTime? deletedAt,
+}) {
+  return SyncPullChange(
+    tableName: SyncTableNames.dailyAmalLogs,
+    remoteId: remoteId,
+    operation: operation,
+    serverVersion: serverVersion,
+    version: version,
+    deletedAt: deletedAt,
+    payload: {
+      'remote_id': remoteId,
+      'user_id': _userId,
+      'created_at': '2026-06-02T10:00:00.000Z',
+      'updated_at': '2026-06-02T11:00:00.000Z',
+      'deleted_at': deletedAt?.toIso8601String(),
+      'version': version,
+      'source_device_id': _deviceId,
+      'tracker_item_id': _itemRemoteId,
+      'tracker_item_remote_id': _itemRemoteId,
+      'local_date': _logDate.toIso8601String(),
+      'completed_value': completedValue,
+      'logged_at': '2026-06-02T11:00:00.000Z',
+      'completed_at': isCompleted ? '2026-06-02T11:00:00.000Z' : null,
+      'is_completed': isCompleted,
+      'note': 'remote daily completion',
+    },
+  );
+}
+
 Future<void> _insertSyncedCategory(AppDatabase database) {
   return database
       .into(database.trackerCategories)
@@ -394,6 +513,28 @@ Future<void> _insertSyncedItem(
       );
 }
 
+Future<void> _insertSyncedDailyAmalLog(
+  AppDatabase database, {
+  required String remoteId,
+  String syncStatus = SyncRecordStatuses.synced,
+}) {
+  return database
+      .into(database.dailyAmalLogs)
+      .insert(
+        DailyAmalLogsCompanion.insert(
+          id: remoteId,
+          remoteId: Value(remoteId),
+          userId: const Value(_userId),
+          trackerItemId: _localItemId,
+          logDate: _logDate,
+          completedValue: const Value(1),
+          isCompleted: const Value(true),
+          syncStatus: Value(syncStatus),
+          version: const Value(2),
+        ),
+      );
+}
+
 Future<TrackerCategory> _categoryByRemoteId(
   AppDatabase database,
   String remoteId,
@@ -406,6 +547,15 @@ Future<TrackerCategory> _categoryByRemoteId(
 Future<TrackerItem> _itemByRemoteId(AppDatabase database, String remoteId) {
   return (database.select(
     database.trackerItems,
+  )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+}
+
+Future<DailyAmalLog> _dailyAmalLogByRemoteId(
+  AppDatabase database,
+  String remoteId,
+) {
+  return (database.select(
+    database.dailyAmalLogs,
   )..where((row) => row.remoteId.equals(remoteId))).getSingle();
 }
 

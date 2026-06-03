@@ -135,13 +135,17 @@ void main() {
       );
 
       _expectCommonPayload(payload, version: 2);
-      _expectStableRemoteId(mapper.toPayload(log), payload);
+      _expectStableRemoteId(
+        mapper.toPayload(log, trackerItemRemoteId: _otherRemoteId),
+        payload,
+      );
       expect(payload, containsPair('tracker_item_id', _otherRemoteId));
       expect(payload, containsPair('tracker_item_local_id', 'local_item_1'));
       expect(payload, containsPair('tracker_item_remote_id', _otherRemoteId));
       expect(payload, containsPair('local_date', _logDate.toIso8601String()));
       expect(payload, containsPair('completed_value', 1));
       expect(payload, containsPair('is_completed', true));
+      expect(payload['tracker_item_id'], isNot('local_item_1'));
       _expectNoLocalOnlyFields(payload);
       _expectNoCacheSnapshotFields(payload);
       _expectNoLocalizedUiLeak(payload);
@@ -658,8 +662,28 @@ void main() {
           expect(payload['tracker_item_id'], 'item-uuid-456');
           expect(payload['tracker_item_local_id'], 'local-item-123');
           expect(payload['tracker_item_remote_id'], 'item-uuid-456');
+          expect(payload['tracker_item_id'], isNot('local-item-123'));
         },
       );
+
+      test('Daily amal payload rejects missing tracker item remote ID', () {
+        final log = DailyAmalLog(
+          id: 'log-1',
+          remoteId: _remoteId,
+          userId: _userId,
+          trackerItemId: 'local-item-123',
+          logDate: _logDate,
+          completedValue: 1,
+          isCompleted: true,
+          createdAt: _createdAt,
+          updatedAt: _updatedAt,
+          version: 1,
+          syncStatus: SyncRecordStatuses.pending,
+        );
+        const mapper = DailyAmalSyncMapper();
+
+        expect(() => mapper.toPayload(log), throwsArgumentError);
+      });
 
       test(
         'Dhikr log payload maps remote tracker item ID and keeps local fallback',

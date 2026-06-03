@@ -82,6 +82,14 @@ final class BootstrapRestoreApplicator {
           lastSyncedAt: appliedAt,
         );
         await _remoteApplier.applyChanges(
+          _tableMapper.dailyAmalLogChanges(
+            response.tables.dailyAmalLogs,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
           _tableMapper.dhikrItemChanges(
             response.tables.dhikrItems,
             authenticatedUserId: userId,
@@ -98,6 +106,31 @@ final class BootstrapRestoreApplicator {
           lastSyncedAt: appliedAt,
         );
 
+        await _remoteApplier.applyChanges(
+          _tableMapper.prayerLogChanges(
+            response.tables.prayerLogs,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
+          _tableMapper.kazaTrackerChanges(
+            response.tables.kazaTrackers,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+        await _remoteApplier.applyChanges(
+          _tableMapper.kazaLogChanges(
+            response.tables.kazaLogs,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+          lastSyncedAt: appliedAt,
+        );
+
         await _writeRestoreMetadata(
           userId: userId,
           deviceId: deviceId,
@@ -105,8 +138,12 @@ final class BootstrapRestoreApplicator {
           appSettingsCount: response.tables.appSettings.length,
           trackerCategoriesCount: response.tables.trackerCategories.length,
           trackerItemsCount: response.tables.trackerItems.length,
+          dailyAmalLogsCount: response.tables.dailyAmalLogs.length,
           dhikrItemsCount: response.tables.dhikrItems.length,
           readingItemsCount: response.tables.readingItems.length,
+          prayerLogsCount: response.tables.prayerLogs.length,
+          kazaTrackersCount: response.tables.kazaTrackers.length,
+          kazaLogsCount: response.tables.kazaLogs.length,
           restoredAt: appliedAt,
         );
       });
@@ -122,8 +159,12 @@ final class BootstrapRestoreApplicator {
   }
 
   Future<void> _clearSupportedTables() async {
+    await _database.delete(_database.dailyAmalLogs).go();
     await _database.delete(_database.trackerItems).go();
     await _database.delete(_database.trackerCategories).go();
+    await _database.delete(_database.prayerLogs).go();
+    await _database.delete(_database.kazaTrackers).go();
+    await _database.delete(_database.kazaLogs).go();
   }
 
   Future<void> _writeRestoreMetadata({
@@ -133,8 +174,12 @@ final class BootstrapRestoreApplicator {
     required int appSettingsCount,
     required int trackerCategoriesCount,
     required int trackerItemsCount,
+    required int dailyAmalLogsCount,
     required int dhikrItemsCount,
     required int readingItemsCount,
+    required int prayerLogsCount,
+    required int kazaTrackersCount,
+    required int kazaLogsCount,
     required DateTime restoredAt,
   }) async {
     await _setMetadata(SyncMetadataKeys.currentUserId, userId, restoredAt);
@@ -172,6 +217,11 @@ final class BootstrapRestoreApplicator {
       restoredAt,
     );
     await _setMetadata(
+      'last_bootstrap_daily_amal_logs_count',
+      '$dailyAmalLogsCount',
+      restoredAt,
+    );
+    await _setMetadata(
       'last_bootstrap_dhikr_items_count',
       '$dhikrItemsCount',
       restoredAt,
@@ -179,6 +229,21 @@ final class BootstrapRestoreApplicator {
     await _setMetadata(
       'last_bootstrap_reading_items_count',
       '$readingItemsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_prayer_logs_count',
+      '$prayerLogsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_kaza_trackers_count',
+      '$kazaTrackersCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_kaza_logs_count',
+      '$kazaLogsCount',
       restoredAt,
     );
     await _setMetadata(

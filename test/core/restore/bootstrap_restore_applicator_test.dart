@@ -72,6 +72,7 @@ void main() {
           appSettings: [_settingRow(value: 'new', version: 9)],
           trackerCategories: const [],
           trackerItems: const [],
+          dailyAmalLogs: const [],
         ),
         userId: _userId,
         deviceId: _deviceId,
@@ -91,6 +92,7 @@ void main() {
           appSettings: const [],
           trackerCategories: [_categoryRow(name: 'Dependency category')],
           trackerItems: [_itemRow(title: 'Dependency item')],
+          dailyAmalLogs: [_dailyAmalLogRow()],
         ),
         userId: _userId,
         deviceId: _deviceId,
@@ -99,8 +101,13 @@ void main() {
 
       final category = await _categoryByRemoteId(database, _categoryRemoteId);
       final item = await _itemByRemoteId(database, _itemRemoteId);
+      final dailyLog = await database
+          .select(database.dailyAmalLogs)
+          .getSingle();
       expect(category.name, 'Dependency category');
       expect(item.categoryId, category.id);
+      expect(dailyLog.trackerItemId, item.id);
+      expect(dailyLog.isCompleted, isTrue);
     });
 
     test(
@@ -113,6 +120,7 @@ void main() {
             appSettings: const [],
             trackerCategories: [_categoryRow(name: 'Updated category')],
             trackerItems: [_itemRow(title: 'Remote linked item')],
+            dailyAmalLogs: [_dailyAmalLogRow()],
           ),
           userId: _userId,
           deviceId: _deviceId,
@@ -121,10 +129,14 @@ void main() {
 
         final category = await _categoryByRemoteId(database, _categoryRemoteId);
         final item = await _itemByRemoteId(database, _itemRemoteId);
-        expect(category.id, 'local-category-id');
-        expect(category.name, 'Updated category');
-        expect(item.categoryId, 'local-category-id');
-      },
+        final dailyLog = await database
+            .select(database.dailyAmalLogs)
+            .getSingle();
+      expect(category.id, 'local-category-id');
+      expect(category.name, 'Updated category');
+      expect(item.categoryId, 'local-category-id');
+      expect(dailyLog.trackerItemId, item.id);
+    },
     );
 
     test('does not duplicate rows when applied repeatedly', () async {
@@ -147,6 +159,7 @@ void main() {
         hasLength(1),
       );
       expect(await database.select(database.trackerItems).get(), hasLength(1));
+      expect(await database.select(database.dailyAmalLogs).get(), hasLength(1));
     });
 
     test('missing category causes rollback without orphan items', () async {
@@ -158,6 +171,7 @@ void main() {
             appSettings: [_settingRow(key: 'rollback.setting')],
             trackerCategories: const [],
             trackerItems: [_itemRow(categoryRemoteId: missingCategoryId)],
+            dailyAmalLogs: [_dailyAmalLogRow()],
           ),
           userId: _userId,
           deviceId: _deviceId,
@@ -175,6 +189,7 @@ void main() {
       expect(await database.select(database.appSettings).get(), isEmpty);
       expect(await database.select(database.trackerCategories).get(), isEmpty);
       expect(await database.select(database.trackerItems).get(), isEmpty);
+      expect(await database.select(database.dailyAmalLogs).get(), isEmpty);
       expect(
         await metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
         isNull,
@@ -243,6 +258,10 @@ void main() {
         ),
         '1',
       );
+      expect(
+        await metadataDao.getValue('last_bootstrap_daily_amal_logs_count'),
+        '1',
+      );
     });
 
     test('preserves deletedAt from server', () async {
@@ -308,6 +327,7 @@ void main() {
                   ..remove('category_remote_id')
                   ..remove('category_id'),
               ],
+              dailyAmalLogs: [_dailyAmalLogRow()],
             ),
             userId: _userId,
             deviceId: _deviceId,
@@ -365,6 +385,7 @@ const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
 const _settingRemoteId = '30000000-0000-4000-8000-000000000010';
 const _categoryRemoteId = '30000000-0000-4000-8000-000000000011';
 const _itemRemoteId = '30000000-0000-4000-8000-000000000012';
+const _dailyLogRemoteId = '30000000-0000-4000-8000-000000000013';
 final _createdAt = DateTime.utc(2026, 5, 30, 8);
 final _updatedAt = DateTime.utc(2026, 6, 1, 9);
 final _restoredAt = DateTime.utc(2026, 6, 2, 10);
@@ -374,6 +395,7 @@ BootstrapRestoreResponse _response({
   List<Map<String, dynamic>>? appSettings,
   List<Map<String, dynamic>>? trackerCategories,
   List<Map<String, dynamic>>? trackerItems,
+  List<Map<String, dynamic>>? dailyAmalLogs,
 }) {
   return BootstrapRestoreResponse(
     serverCursor: serverCursor,
@@ -381,8 +403,12 @@ BootstrapRestoreResponse _response({
       appSettings: appSettings ?? [_settingRow()],
       trackerCategories: trackerCategories ?? [_categoryRow()],
       trackerItems: trackerItems ?? [_itemRow()],
+      dailyAmalLogs: dailyAmalLogs ?? [_dailyAmalLogRow()],
       dhikrItems: const [],
       readingItems: const [],
+      prayerLogs: const [],
+      kazaTrackers: const [],
+      kazaLogs: const [],
     ),
   );
 }
@@ -466,6 +492,31 @@ Map<String, dynamic> _itemRow({
     'updated_at': _updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),
     'version': version,
+    'source_device_id': _deviceId,
+  };
+}
+
+Map<String, dynamic> _dailyAmalLogRow({
+  String remoteId = _dailyLogRemoteId,
+  String trackerItemRemoteId = _itemRemoteId,
+  DateTime? deletedAt,
+}) {
+  return {
+    'id': remoteId,
+    'remote_id': remoteId,
+    'server_version': 13,
+    'tracker_item_id': trackerItemRemoteId,
+    'tracker_item_remote_id': trackerItemRemoteId,
+    'local_date': DateTime.utc(2026, 6, 3).toIso8601String(),
+    'completed_value': 1,
+    'is_completed': true,
+    'logged_at': _updatedAt.toIso8601String(),
+    'completed_at': _updatedAt.toIso8601String(),
+    'note': 'restored completion',
+    'created_at': _createdAt.toIso8601String(),
+    'updated_at': _updatedAt.toIso8601String(),
+    'deleted_at': deletedAt?.toIso8601String(),
+    'version': 2,
     'source_device_id': _deviceId,
   };
 }

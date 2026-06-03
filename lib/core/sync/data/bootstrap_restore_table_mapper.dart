@@ -3,7 +3,10 @@ import 'dart:convert';
 import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
 import '../../../src/features/settings/data/sync/settings_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
+import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
+import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
 import '../domain/sync_enums.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_table_names.dart';
@@ -13,6 +16,9 @@ final class BootstrapRestoreTableMapper {
 
   static const _settingsMapper = SettingsSyncMapper();
   static const _trackerMapper = TrackerSyncMapper();
+  static const _dailyAmalMapper = DailyAmalSyncMapper();
+  static const _prayerMapper = PrayerSyncMapper();
+  static const _kazaMapper = KazaSyncMapper();
 
   List<SyncPullChange> appSettingChanges(
     List<Map<String, dynamic>> rows, {
@@ -87,6 +93,66 @@ final class BootstrapRestoreTableMapper {
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
           tableName: SyncTableNames.readingItems,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> dailyAmalLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        dailyAmalLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> prayerLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        prayerLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> kazaTrackerChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        kazaTrackerChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> kazaLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        kazaLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
         ),
     ];
   }
@@ -228,6 +294,174 @@ final class BootstrapRestoreTableMapper {
     );
   }
 
+  SyncPullChange dailyAmalLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final trackerItemRemoteId = _trackerItemRemoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _dailyAmalMapper.toPayload(
+      DailyAmalLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        trackerItemId: trackerItemRemoteId,
+        logDate: _requiredDate(row, 'local_date'),
+        completedValue: _doubleValue(row, 'completed_value'),
+        loggedAt: _optionalDate(row, 'logged_at'),
+        completedAt: _optionalDate(row, 'completed_at'),
+        isCompleted: _boolValue(row, 'is_completed') ?? false,
+        note: _stringValue(row, 'note'),
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+      trackerItemRemoteId: trackerItemRemoteId,
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.dailyAmalLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange prayerLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _prayerMapper.toPayload(
+      PrayerLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        prayerDate: _requiredDate(row, 'local_date'),
+        prayerName: _requiredString(row, 'prayer_key'),
+        fardRakat: _intValue(row, 'fard_rakat') ?? 0,
+        fardStatus: _requiredString(row, 'fard_status'),
+        punctualityStatus: _requiredString(row, 'punctuality_status'),
+        jamaatStatus: _requiredString(row, 'jamaat_status'),
+        sunnahBeforeRakat: _intValue(row, 'sunnah_before_rakat') ?? 0,
+        sunnahBeforeStatus: _requiredString(row, 'sunnah_before_status'),
+        sunnahAfterRakat: _intValue(row, 'sunnah_after_rakat') ?? 0,
+        sunnahAfterStatus: _requiredString(row, 'sunnah_after_status'),
+        witrRakat: _intValue(row, 'witr_rakat') ?? 0,
+        witrStatus: _requiredString(row, 'witr_status'),
+        isJumuah: _boolValue(row, 'is_jumuah') ?? false,
+        jumuahStatus: _requiredString(row, 'jumuah_status'),
+        isArchived: _boolValue(row, 'is_archived') ?? false,
+        note: _stringValue(row, 'note'),
+        loggedAt: _optionalDate(row, 'logged_at'),
+        completedAt: _optionalDate(row, 'completed_at'),
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.prayerLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange kazaTrackerChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _kazaMapper.trackerToPayload(
+      KazaTracker(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        prayerName: _requiredString(row, 'prayer_name'),
+        pendingCount: _intValue(row, 'pending_count') ?? 0,
+        completedCount: _intValue(row, 'completed_count') ?? 0,
+        dailyTarget: _intValue(row, 'daily_target') ?? 0,
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.kazaTrackers,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange kazaLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _kazaMapper.logToPayload(
+      KazaLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        prayerName: _requiredString(row, 'prayer_name'),
+        logDate: _requiredDate(row, 'log_date'),
+        count: _intValue(row, 'count') ?? 1,
+        note: _stringValue(row, 'note'),
+        loggedAt: _optionalDate(row, 'logged_at'),
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    return _changeFromRow(
+      tableName: SyncTableNames.kazaLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
   SyncPullChange _changeFromRow({
     required String tableName,
     required Map<String, dynamic> row,
@@ -281,6 +515,17 @@ final class BootstrapRestoreTableMapper {
         'category_local_id',
       ]),
       'category_remote_id',
+      row,
+    );
+  }
+
+  String _trackerItemRemoteId(Map<String, dynamic> row) {
+    return _requiredUuid(
+      _requiredFirstString(row, const [
+        'tracker_item_remote_id',
+        'tracker_item_id',
+      ]),
+      'tracker_item_remote_id',
       row,
     );
   }
