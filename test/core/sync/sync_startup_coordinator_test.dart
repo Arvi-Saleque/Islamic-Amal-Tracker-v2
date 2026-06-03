@@ -111,9 +111,34 @@ void main() {
       },
     );
 
-    test('same user with cursor runs normal pull', () async {
+    test('same user with cursor but no real data runs bootstrap', () async {
       await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
       await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+      expect(result.status, SyncStartupStatus.bootstrapRestored);
+      expect(
+        result.eligibilityState,
+        BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      expect(restoreClient.calls, 1);
+      expect(pullRecorder.calls, 0);
+    });
+
+    test('same user with real local data runs normal pull', () async {
+      await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+      await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
+      await _insertSetting(database, userId: _userId);
       final coordinator = _buildCoordinator(
         database: database,
         metadataDao: metadataDao,
@@ -130,6 +155,30 @@ void main() {
       expect(
         result.eligibilityState,
         BootstrapRestoreEligibilityState.sameUserNeedsNormalPull,
+      );
+      expect(restoreClient.calls, 0);
+      expect(pullRecorder.calls, 1);
+    });
+
+    test('same user with last_full_restore_at runs normal pull', () async {
+      await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
+      await metadataDao.setValue(SyncMetadataKeys.lastFullRestoreAt, 'date');
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+      expect(result.status, SyncStartupStatus.normalPullRan);
+      expect(
+        result.eligibilityState,
+        BootstrapRestoreEligibilityState.sameUserAlreadyRestored,
       );
       expect(restoreClient.calls, 0);
       expect(pullRecorder.calls, 1);
@@ -262,6 +311,72 @@ void main() {
         await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt),
         isNull,
       );
+    });
+
+    test('failed bootstrap does not write last_full_restore_at', () async {
+      restoreClient.response = BootstrapRestoreResponse(
+        serverCursor: '79',
+        tables: BootstrapRestoreTables(
+          appSettings: [
+            {
+              'remote_id': _settingRemoteId,
+              'server_version': 7,
+              'value': 'missing required key',
+              'created_at': '2026-06-03T09:00:00.000Z',
+              'updated_at': '2026-06-03T09:00:00.000Z',
+              'version': 1,
+            },
+          ],
+          trackerCategories: const [],
+          trackerItems: const [],
+        ),
+      );
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+      expect(result.status, SyncStartupStatus.bootstrapRestoreFailed);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt),
+        isNull,
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
+        isNull,
+      );
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreError),
+        isNotNull,
+      );
+    });
+
+    test('successful bootstrap writes last_full_restore_at', () async {
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+
+      expect(result.status, SyncStartupStatus.bootstrapRestored);
+      expect(
+        await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt),
+        DateTime.utc(2026, 6, 3, 10).toIso8601String(),
+      );
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastPullCursor), '77');
     });
   });
 }

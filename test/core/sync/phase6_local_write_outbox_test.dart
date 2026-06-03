@@ -43,6 +43,7 @@ void main() {
         database: database,
         deviceIdService: deviceIdService,
         outboxWriter: SyncOutboxWriter(outboxDao),
+        requireAttachedUserForSync: true,
       );
       await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
       await database.seedInitialData();

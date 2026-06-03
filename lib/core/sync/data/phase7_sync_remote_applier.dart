@@ -64,6 +64,10 @@ final class Phase7SyncRemoteApplier {
     SyncPullChange change, {
     required DateTime lastSyncedAt,
   }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
     final existing = await _findAppSettingByRemoteId(change.remoteId);
     if (change.operation == SyncOperationType.delete) {
       if (existing != null && _canApplyRemote(existing.syncStatus)) {
@@ -74,7 +78,7 @@ final class Phase7SyncRemoteApplier {
             deletedAt: Value(_deletedAt(change)),
             syncStatus: const Value(SyncRecordStatuses.synced),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
           ),
         );
       } else if (existing != null) {
@@ -97,7 +101,7 @@ final class Phase7SyncRemoteApplier {
       updatedAt: Value(_dateValue(change.payload, 'updated_at')),
       deletedAt: Value(change.deletedAt),
       version: Value(change.version),
-      lastSyncedAt: Value(lastSyncedAt),
+      lastSyncedAt: Value(effectiveLastSyncedAt),
       sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
     );
 
@@ -141,7 +145,7 @@ final class Phase7SyncRemoteApplier {
             updatedAt: Value(_dateValue(change.payload, 'updated_at')),
             deletedAt: Value(change.deletedAt),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
             sourceDeviceId: Value(
               _stringValue(change.payload, 'source_device_id'),
             ),
@@ -153,6 +157,10 @@ final class Phase7SyncRemoteApplier {
     SyncPullChange change, {
     required DateTime lastSyncedAt,
   }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
     final existing = await _findTrackerCategoryByRemoteId(change.remoteId);
     if (change.operation == SyncOperationType.delete) {
       if (existing != null && _canApplyRemote(existing.syncStatus)) {
@@ -164,7 +172,7 @@ final class Phase7SyncRemoteApplier {
             deletedAt: Value(_deletedAt(change)),
             syncStatus: const Value(SyncRecordStatuses.synced),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
           ),
         );
       } else if (existing != null) {
@@ -199,7 +207,7 @@ final class Phase7SyncRemoteApplier {
       updatedAt: Value(_dateValue(change.payload, 'updated_at')),
       deletedAt: Value(change.deletedAt),
       version: Value(change.version),
-      lastSyncedAt: Value(lastSyncedAt),
+      lastSyncedAt: Value(effectiveLastSyncedAt),
       sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
     );
 
@@ -244,7 +252,7 @@ final class Phase7SyncRemoteApplier {
             updatedAt: Value(_dateValue(change.payload, 'updated_at')),
             deletedAt: Value(change.deletedAt),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
             sourceDeviceId: Value(
               _stringValue(change.payload, 'source_device_id'),
             ),
@@ -256,6 +264,10 @@ final class Phase7SyncRemoteApplier {
     SyncPullChange change, {
     required DateTime lastSyncedAt,
   }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
     final existing = await _findTrackerItemByRemoteId(change.remoteId);
     if (change.operation == SyncOperationType.delete) {
       if (existing != null && _canApplyRemote(existing.syncStatus)) {
@@ -267,7 +279,7 @@ final class Phase7SyncRemoteApplier {
             deletedAt: Value(_deletedAt(change)),
             syncStatus: const Value(SyncRecordStatuses.synced),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
           ),
         );
       } else if (existing != null) {
@@ -325,7 +337,7 @@ final class Phase7SyncRemoteApplier {
       updatedAt: Value(_dateValue(change.payload, 'updated_at')),
       deletedAt: Value(change.deletedAt),
       version: Value(change.version),
-      lastSyncedAt: Value(lastSyncedAt),
+      lastSyncedAt: Value(effectiveLastSyncedAt),
       sourceDeviceId: Value(_stringValue(change.payload, 'source_device_id')),
     );
 
@@ -376,7 +388,7 @@ final class Phase7SyncRemoteApplier {
             updatedAt: Value(_dateValue(change.payload, 'updated_at')),
             deletedAt: Value(change.deletedAt),
             version: Value(change.version),
-            lastSyncedAt: Value(lastSyncedAt),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
             sourceDeviceId: Value(
               _stringValue(change.payload, 'source_device_id'),
             ),
@@ -467,6 +479,23 @@ final class Phase7SyncRemoteApplier {
 
   DateTime _deletedAt(SyncPullChange change) {
     return change.deletedAt ?? _dateValue(change.payload, 'deleted_at');
+  }
+
+  DateTime _lastSyncedAt(
+    Map<String, dynamic> payload, {
+    required DateTime fallback,
+  }) {
+    final value = payload['last_synced_at'] ?? payload['lastSyncedAt'];
+    if (value == null) return fallback;
+    if (value is DateTime) return value.toUtc();
+    if (value is String && value.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null) return parsed.toUtc();
+    }
+    throw FormatException(
+      'Remote payload field "last_synced_at" must be an ISO timestamp.',
+      payload,
+    );
   }
 
   String _requiredString(Map<String, dynamic> payload, String key) {

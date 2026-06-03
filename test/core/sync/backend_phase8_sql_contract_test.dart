@@ -16,7 +16,7 @@ void main() {
       expect(
         migrationSql,
         contains(
-          'create or replace function public.sync_bootstrap_restore_v1(jsonb)',
+          'create or replace function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer)',
         ),
       );
       expect(migrationSql, contains('security invoker'));
@@ -28,7 +28,7 @@ void main() {
       expect(
         migrationSql,
         contains(
-          'grant execute on function public.sync_bootstrap_restore_v1(jsonb) to authenticated',
+          'grant execute on function public.sync_bootstrap_restore_v1("deviceId" text, "schemaVersion" integer) to authenticated',
         ),
       );
     });
@@ -38,13 +38,11 @@ void main() {
       () {
         expect(
           migrationSql,
-          contains("if nullif(request->>'deviceId', '') is null then"),
+          contains('if nullif("deviceId", \'\') is null then'),
         );
         expect(
           migrationSql,
-          contains(
-            "device_id := public.sync_phase6_try_uuid(request->>'deviceId')",
-          ),
+          contains('device_id := public.sync_phase6_try_uuid("deviceId")'),
         );
         expect(
           migrationSql,
@@ -52,7 +50,7 @@ void main() {
         );
         expect(
           migrationSql,
-          contains("or jsonb_typeof(request->'schemaVersion') <> 'number'"),
+          contains('if "schemaVersion" is null then'),
         );
         expect(
           migrationSql,

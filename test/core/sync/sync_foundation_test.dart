@@ -458,6 +458,7 @@ void main() {
   group('Phase 1 Sync Foundation Hardening', () {
     test('1. Sync Status Model constraints and sets validation', () {
       expect(SyncRecordStatuses.allowed, {
+        'local_only',
         'pending',
         'synced',
         'failed',
@@ -465,7 +466,6 @@ void main() {
       });
       expect(
         SyncRecordStatuses.allowed.intersection({
-          'local_only',
           'pending_create',
           'pending_update',
           'pending_delete',
