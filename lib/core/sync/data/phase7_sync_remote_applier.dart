@@ -1006,7 +1006,7 @@ final class Phase7SyncRemoteApplier {
       if (existing != null && _canApplyRemote(existing.syncStatus)) {
         await (_database.update(
           _database.reminderRules,
-        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+        )..where((row) => row.id.equals(existing.id))).write(
           ReminderRulesCompanion(
             isEnabled: const Value(false),
             deletedAt: Value(_deletedAt(change)),
@@ -1048,7 +1048,7 @@ final class Phase7SyncRemoteApplier {
       }
       await (_database.update(
         _database.reminderRules,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      )..where((row) => row.id.equals(existing.id))).write(companion);
       return;
     }
 
@@ -1164,10 +1164,52 @@ final class Phase7SyncRemoteApplier {
     )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
   }
 
-  Future<ReminderRule?> _findReminderRuleByRemoteId(String remoteId) {
+  Future<List<ReminderRule>> _findReminderRulesByRemoteId(String remoteId) {
     return (_database.select(
       _database.reminderRules,
-    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+    )..where((row) => row.remoteId.equals(remoteId))).get();
+  }
+
+  Future<ReminderRule?> _findReminderRuleByRemoteId(String remoteId) async {
+    final rules = await _findReminderRulesByRemoteId(remoteId);
+    if (rules.isEmpty) return null;
+    if (rules.length == 1) return rules.first;
+
+    // Selection policy:
+    // - Prefer an active/non-deleted row if one exists.
+    // - If multiple active rows exist, prefer the most recently updated row.
+    // - Otherwise prefer the most recently updated soft-deleted row.
+    final sorted = List<ReminderRule>.from(rules)..sort((a, b) {
+      final aDeleted = a.deletedAt != null;
+      final bDeleted = b.deletedAt != null;
+      if (aDeleted != bDeleted) {
+        return aDeleted ? 1 : -1;
+      }
+      final cmpUpdated = b.updatedAt.compareTo(a.updatedAt);
+      if (cmpUpdated != 0) return cmpUpdated;
+      return a.id.compareTo(b.id);
+    });
+
+    final canonical = sorted.first;
+
+    // Collapse extra duplicates.
+    for (final extra in sorted.skip(1)) {
+      final tombstoneId = 'tombstone_${extra.remoteId}_${extra.id}';
+      await (_database.update(_database.reminderRules)
+            ..where((row) => row.id.equals(extra.id)))
+          .write(
+        ReminderRulesCompanion(
+          remoteId: Value(tombstoneId),
+          deletedAt: extra.deletedAt != null
+              ? Value(extra.deletedAt)
+              : Value(DateTime.now().toUtc()),
+          isEnabled: const Value(false),
+          syncStatus: const Value(SyncRecordStatuses.synced),
+        ),
+      );
+    }
+
+    return canonical;
   }
 
   Future<DailyAmalLog?> _findDailyAmalLogByRemoteId(String remoteId) {
