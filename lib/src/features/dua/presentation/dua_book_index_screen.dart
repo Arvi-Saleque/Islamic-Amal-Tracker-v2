@@ -11,29 +11,27 @@ import '../utils/dua_search_helper.dart';
 import '../utils/dua_l10n_helper.dart';
 import '../utils/dua_icon_helper.dart';
 
+import '../domain/models/dua_book_hierarchy.dart';
+
 class DuaBookIndexScreen extends ConsumerWidget {
   const DuaBookIndexScreen({
-    required this.bookId,
-    required this.bookTitle,
-    required this.bookSubtitle,
-    required this.accentColor,
+    required this.book,
     super.key,
   });
 
-  final String bookId;
-  final String bookTitle;
-  final String bookSubtitle;
-  final Color accentColor;
+  final DuaBook book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categoriesAsync = ref.watch(duaCategoriesProvider);
-    final entriesAsync = ref.watch(duaEntriesProvider);
+    // Only need states and reminders for detail sheet
     final statesAsync = ref.watch(duaStatesProvider);
     final remindersAsync = ref.watch(duaReminderRulesProvider);
 
     final tokens = context.tokens;
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
+    final bookTitle = book.getTitle(context);
+    final bookSubtitle = book.getSubtitle(context);
+    final accentColor = _getAccentColor(context, book.id);
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -62,79 +60,38 @@ class DuaBookIndexScreen extends ConsumerWidget {
         ),
         centerTitle: true,
       ),
-      body: categoriesAsync.when(
-        data: (categories) => entriesAsync.when(
-          data: (entries) => statesAsync.when(
-            data: (states) => remindersAsync.when(
-              data: (reminders) {
-                final statesByDuaId = {for (final s in states) s.duaId: s};
-                final remindersByDuaId = {for (final r in reminders) r.targetId: r};
-                final categoryMap = {for (final c in categories) c.id: c};
+      body: statesAsync.when(
+        data: (states) => remindersAsync.when(
+          data: (reminders) {
+            final statesByDuaId = {for (final s in states) s.duaId: s};
+            final remindersByDuaId = {for (final r in reminders) r.targetId: r};
 
-                // 1. Filter entries that belong to this book
-                final bookEntries = entries.where((entry) {
-                  final catName = categoryMap[entry.categoryId]?.name ?? '';
-                  if (bookId == '__collection_saved__') {
-                    return statesByDuaId[entry.id]?.isFavorite ?? false;
-                  } else if (bookId == '__collection_quranic__') {
-                    return DuaSearchHelper.matchesQuranicCollection(entry, catName);
-                  } else if (bookId == '__collection_hisnul_muslim__') {
-                    final src = DuaSearchHelper.normalize(entry.sourceReference);
-                    return src.contains('hisnul') || src.contains('hisn') || src.contains('হিসনুল');
-                  } else if (bookId == '__collection_protection__') {
-                    return DuaSearchHelper.matchesVirtualFilter(
-                      entry: entry,
-                      categoryName: catName,
-                      virtualFilterId: '__need_protection__',
-                    );
-                  } else if (bookId == '__collection_forgiveness__') {
-                    return DuaSearchHelper.matchesVirtualFilter(
-                      entry: entry,
-                      categoryName: catName,
-                      virtualFilterId: '__need_forgiveness__',
-                    );
-                  } else {
-                    return DuaSearchHelper.matchesVirtualFilter(
-                      entry: entry,
-                      categoryName: catName,
-                      virtualFilterId: bookId,
-                    );
-                  }
-                }).toList();
-
-                if (bookEntries.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(tokens.pagePadding),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.menu_book_rounded,
-                            color: tokens.textSecondary.withOpacity(0.3),
-                            size: 64,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            isBn ? 'এই বইয়ে কোনো দুআ পাওয়া যায়নি' : 'No Duas found in this book',
-                            style: TextStyle(
-                              color: tokens.textSecondary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
+            if (book.totalDuas == 0) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.all(tokens.pagePadding),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.menu_book_rounded,
+                        color: tokens.textSecondary.withOpacity(0.3),
+                        size: 64,
                       ),
-                    ),
-                  );
-                }
-
-                // 2. Group bookEntries by category
-                final categoryIds = bookEntries.map((e) => e.categoryId).toSet();
-                final bookCategories = categories
-                    .where((c) => categoryIds.contains(c.id))
-                    .toList()
-                  ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+                      const SizedBox(height: 16),
+                      Text(
+                        isBn ? 'এই বইয়ে কোনো দুআ পাওয়া যায়নি' : 'No Duas found in this book',
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
 
                 return CustomScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -208,8 +165,8 @@ class DuaBookIndexScreen extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   isBn
-                                      ? '$bookTitle — মোট ${bookEntries.length} টি দুআ'
-                                      : '$bookTitle — ${bookEntries.length} Duas Total',
+                                      ? '$bookTitle — মোট ${book.totalDuas} টি দুআ'
+                                      : '$bookTitle — ${book.totalDuas} Duas Total',
                                   style: TextStyle(
                                     color: accentColor,
                                     fontWeight: FontWeight.bold,
@@ -227,18 +184,17 @@ class DuaBookIndexScreen extends ConsumerWidget {
                     SliverPadding(
                       padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
                       sliver: SliverList.builder(
-                        itemCount: bookCategories.length,
+                        itemCount: book.groups.length,
                         itemBuilder: (context, index) {
-                          final category = bookCategories[index];
-                          final categoryEntries = bookEntries
-                              .where((e) => e.categoryId == category.id)
-                              .toList()
+                          final group = book.groups[index];
+                          // Sort entries by sort order
+                          final categoryEntries = List<DuaEntry>.from(group.entries)
                             ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
                           final categoryTitle = DuaL10nHelper.categoryNameById(
                             context,
-                            category.id,
-                            category.name,
+                            group.id,
+                            group.title,
                           );
 
                           return Card(
@@ -256,7 +212,8 @@ class DuaBookIndexScreen extends ConsumerWidget {
                               ),
                               child: ExpansionTile(
                                 leading: Icon(
-                                  duaIconForKey(category.iconKey),
+                                  // Fallback to library icon if group icon logic requires it
+                                  duaIconForKey(group.category?.iconKey ?? 'menu_book'),
                                   color: accentColor,
                                   size: 20,
                                 ),
@@ -342,7 +299,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                                           showDuaDetailSheet(
                                             context,
                                             entry,
-                                            category,
+                                            group.category,
                                             state,
                                             reminder,
                                           );
@@ -365,15 +322,36 @@ class DuaBookIndexScreen extends ConsumerWidget {
               loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
               error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
             ),
-            loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
-            error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
-          ),
           loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
           error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
         ),
-        loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
-        error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
-      ),
     );
+  }
+}
+
+/// Accent color mapping for the bookshelf cards
+Color _getAccentColor(BuildContext context, String id) {
+  final tokens = context.tokens;
+  switch (id) {
+    case '__collection_morning_evening__':
+      return tokens.warning;
+    case '__collection_ahmadullah__':
+      return tokens.primaryAccent;
+    case '__collection_other_authors__':
+      return tokens.mutedAccent;
+    case '__collection_life_moments__':
+      return tokens.dhikr;
+    case '__collection_quranic__':
+      return tokens.dua;
+    case '__collection_hisnul_muslim__':
+      return tokens.primaryAccent;
+    case '__collection_protection__':
+      return tokens.successColor;
+    case '__collection_forgiveness__':
+      return tokens.warning;
+    case '__collection_saved__':
+      return tokens.dangerColor;
+    default:
+      return tokens.dua;
   }
 }

@@ -9,6 +9,8 @@ import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
+import 'providers/dua_books_provider.dart';
+import '../domain/models/dua_book_hierarchy.dart';
 import 'widgets/dua_library_body.dart';
 import 'dua_book_index_screen.dart';
 import 'widgets/dua_search_field.dart';
@@ -26,7 +28,6 @@ class DuaScreen extends ConsumerStatefulWidget {
 class _DuaScreenState extends ConsumerState<DuaScreen> {
   final _searchController = TextEditingController();
   String _query = '';
-  String? _virtualFilterId;
 
   @override
   void initState() {
@@ -42,62 +43,13 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     super.dispose();
   }
 
-  void _onVirtualFilterSelected(String? id) {
-    ref.read(selectedDuaFilterProvider.notifier).select(null);
-    setState(() => _virtualFilterId = id);
-  }
-
-  /// Calculates how many Duas are mapped to each bookshelf book card
-  int _countBookEntries({
-    required String bookId,
-    required List<DuaEntry> allEntries,
-    required List<DuaUserState> allStates,
-    required List<DuaCategory> allCategories,
-    required List<ReminderRule> allReminders,
-  }) {
-    final statesByDuaId = {for (final s in allStates) s.duaId: s};
-    final remindersByDuaId = {for (final r in allReminders) r.targetId: r};
-    final categoryMap = {for (final c in allCategories) c.id: c.name};
-
-    return allEntries.where((entry) {
-      final catName = categoryMap[entry.categoryId] ?? '';
-      if (bookId == '__collection_saved__') {
-        return statesByDuaId[entry.id]?.isFavorite ?? false;
-      } else if (bookId == '__collection_reminders__') {
-        return remindersByDuaId[entry.id]?.isEnabled ?? false;
-      } else if (bookId == '__collection_quranic__') {
-        return DuaSearchHelper.matchesQuranicCollection(entry, catName);
-      } else if (bookId == '__collection_hisnul_muslim__') {
-        final src = DuaSearchHelper.normalize(entry.sourceReference);
-        return src.contains('hisnul') || src.contains('hisn') || src.contains('হিসনুল');
-      } else if (bookId == '__collection_protection__') {
-        return DuaSearchHelper.matchesVirtualFilter(
-          entry: entry,
-          categoryName: catName,
-          virtualFilterId: '__need_protection__',
-        );
-      } else if (bookId == '__collection_forgiveness__') {
-        return DuaSearchHelper.matchesVirtualFilter(
-          entry: entry,
-          categoryName: catName,
-          virtualFilterId: '__need_forgiveness__',
-        );
-      } else {
-        return DuaSearchHelper.matchesVirtualFilter(
-          entry: entry,
-          categoryName: catName,
-          virtualFilterId: bookId,
-        );
-      }
-    }).length;
-  }
-
   @override
   Widget build(BuildContext context) {
     final categories = ref.watch(duaCategoriesProvider);
     final entries = ref.watch(duaEntriesProvider);
     final states = ref.watch(duaStatesProvider);
     final reminders = ref.watch(duaReminderRulesProvider);
+    final booksAsync = ref.watch(duaBooksProvider);
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
 
     final l10n = AppLocalizations.of(context);
@@ -127,18 +79,13 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Book Explorer Header when inside a bookshelf book
-                  if (_virtualFilterId != null && _query.isEmpty) ...[
-                    _buildBookExplorerHeader(context, tokens, isBn),
-                  ] else ...[
-                    // Standard Core Screen Header
-                    DuaOasisHeader(title: l10n.dua, subtitle: l10n.duaSubtitle),
-                    const SizedBox(height: AppSpacing.lg),
-                    DuaSearchField(controller: _searchController),
-                    if (_query.isEmpty) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      _buildEmotionalChips(context, tokens),
-                    ],
+                  // Standard Core Screen Header
+                  DuaOasisHeader(title: l10n.dua, subtitle: l10n.duaSubtitle),
+                  const SizedBox(height: AppSpacing.lg),
+                  DuaSearchField(controller: _searchController),
+                  if (_query.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildEmotionalChips(context, tokens),
                   ],
                   const SizedBox(height: AppSpacing.md),
                 ],
@@ -146,8 +93,8 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
             ),
           ),
 
-          // 2. Bookshelf Landing Area (Visible ONLY when search is empty and no book is chosen)
-          if (_query.isEmpty && _virtualFilterId == null)
+          // 2. Bookshelf Landing Area (Visible ONLY when search is empty)
+          if (_query.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
@@ -176,22 +123,16 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                     // Render beautiful Bookshelf immediately without blocking
                     _buildBookshelf(
                       context: context,
-                      allEntries: entries.value ?? const [],
-                      allStates: states.value ?? const [],
-                      allCategories: categories.value ?? const [],
-                      allReminders: reminders.value ?? const [],
-                      isLoading:
-                          categories.isLoading ||
-                          entries.isLoading ||
-                          states.isLoading,
+                      books: booksAsync.value ?? const [],
+                      isLoading: booksAsync.isLoading,
                     ),
                   ],
                 ),
               ),
             ),
 
-          // 3. Search Results or Book Explorer Content List
-          if (_query.isNotEmpty || _virtualFilterId != null)
+          // 3. Search Results
+          if (_query.isNotEmpty)
             if (categories.isLoading || entries.isLoading || states.isLoading)
               SliverToBoxAdapter(
                 child: Padding(
@@ -219,99 +160,18 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                 states: states.value ?? const [],
                 reminders: reminders.value ?? const [],
                 selectedFilter: selectedFilter,
-                virtualFilterId: _virtualFilterId,
+                virtualFilterId: null,
                 query: _query,
                 onCategoryFilterSelected: (filterId) {
                   ref.read(selectedDuaFilterProvider.notifier).select(filterId);
                 },
                 onClearSearch: () {
                   _searchController.clear();
-                  _onVirtualFilterSelected(null);
                 },
               ),
 
           // Bottom padding
           const SliverToBoxAdapter(child: SizedBox(height: 96)),
-        ],
-      ),
-    );
-  }
-
-  /// Builds a focused header panel when exploring a specific bookshelf book
-  Widget _buildBookExplorerHeader(
-    BuildContext context,
-    AppThemeTokens tokens,
-    bool isBn,
-  ) {
-    final spec = _books.firstWhere(
-      (b) => b.id == _virtualFilterId,
-      orElse: () => _books.first,
-    );
-    final title = spec.getTitle(context);
-    final subtitle = spec.getSubtitle(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: tokens.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: tokens.borderColor),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: tokens.textSecondary,
-              size: 20,
-            ),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              _onVirtualFilterSelected(null);
-            },
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      spec.icon,
-                      color: spec.getAccentColor(context),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: tokens.textPrimary,
-                              fontWeight: FontWeight.w900,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
         ],
       ),
     );
@@ -355,35 +215,20 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
   /// Renders the bookshelf cards shelf
   Widget _buildBookshelf({
     required BuildContext context,
-    required List<DuaEntry> allEntries,
-    required List<DuaUserState> allStates,
-    required List<DuaCategory> allCategories,
-    required List<ReminderRule> allReminders,
+    required List<DuaBook> books,
     required bool isLoading,
   }) {
     return Column(
       children: [
-        for (final spec in _books) ...[
+        for (final book in books) ...[
           _DuaBookCardWidget(
-            spec: spec,
-            count: _countBookEntries(
-              bookId: spec.id,
-              allEntries: allEntries,
-              allStates: allStates,
-              allCategories: allCategories,
-              allReminders: allReminders,
-            ),
+            book: book,
             isLoading: isLoading,
             onTap: () {
               HapticFeedback.mediumImpact();
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => DuaBookIndexScreen(
-                    bookId: spec.id,
-                    bookTitle: spec.getTitle(context),
-                    bookSubtitle: spec.getSubtitle(context),
-                    accentColor: spec.getAccentColor(context),
-                  ),
+                  builder: (context) => DuaBookIndexScreen(book: book),
                 ),
               );
             },
@@ -394,121 +239,52 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
   }
 }
 
-/// Bookshelf Card Specs Model
-class _DuaBookSpec {
-  final String id;
-  final String Function(BuildContext) getTitle;
-  final String Function(BuildContext) getSubtitle;
-  final IconData icon;
-
-  const _DuaBookSpec({
-    required this.id,
-    required this.getTitle,
-    required this.getSubtitle,
-    required this.icon,
-  });
-
-  Color getAccentColor(BuildContext context) {
-    final tokens = context.tokens;
-    switch (id) {
-      case '__collection_morning_evening__':
-        return tokens.warning;
-      case '__collection_ahmadullah__':
-        return tokens.primaryAccent;
-      case '__collection_other_authors__':
-        return tokens.mutedAccent;
-      case '__collection_life_moments__':
-        return tokens.dhikr;
-      case '__collection_quranic__':
-        return tokens.dua;
-      case '__collection_hisnul_muslim__':
-        return tokens.primaryAccent;
-      case '__collection_protection__':
-        return tokens.successColor;
-      case '__collection_forgiveness__':
-        return tokens.warning;
-      case '__collection_saved__':
-        return tokens.dangerColor;
-      default:
-        return tokens.dua;
-    }
+/// Accent color mapping for the bookshelf cards
+Color _getAccentColor(BuildContext context, String id) {
+  final tokens = context.tokens;
+  switch (id) {
+    case '__collection_morning_evening__':
+      return tokens.warning;
+    case '__collection_ahmadullah__':
+      return tokens.primaryAccent;
+    case '__collection_other_authors__':
+      return tokens.mutedAccent;
+    case '__collection_life_moments__':
+      return tokens.dhikr;
+    case '__collection_quranic__':
+      return tokens.dua;
+    case '__collection_hisnul_muslim__':
+      return tokens.primaryAccent;
+    case '__collection_protection__':
+      return tokens.successColor;
+    case '__collection_forgiveness__':
+      return tokens.warning;
+    case '__collection_saved__':
+      return tokens.dangerColor;
+    default:
+      return tokens.dua;
   }
 }
 
-/// Bookshelf books specification
-final _books = [
-  _DuaBookSpec(
-    id: '__collection_morning_evening__',
-    getTitle: DuaL10nHelper.collectionMorningEvening,
-    getSubtitle: DuaL10nHelper.collectionMorningEveningDesc,
-    icon: Icons.wb_sunny_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_ahmadullah__',
-    getTitle: DuaL10nHelper.collectionAhmadullah,
-    getSubtitle: DuaL10nHelper.collectionAhmadullahDesc,
-    icon: Icons.verified_user_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_other_authors__',
-    getTitle: DuaL10nHelper.collectionOtherAuthors,
-    getSubtitle: DuaL10nHelper.collectionOtherAuthorsDesc,
-    icon: Icons.book_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_life_moments__',
-    getTitle: DuaL10nHelper.collectionLifeMoments,
-    getSubtitle: DuaL10nHelper.collectionLifeMomentsDesc,
-    icon: Icons.self_improvement_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_quranic__',
-    getTitle: DuaL10nHelper.collectionQuranicNew,
-    getSubtitle: DuaL10nHelper.collectionQuranicNewDesc,
-    icon: Icons.menu_book_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_hisnul_muslim__',
-    getTitle: DuaL10nHelper.collectionHisnulMuslim,
-    getSubtitle: DuaL10nHelper.collectionHisnulMuslimDesc,
-    icon: Icons.shield_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_protection__',
-    getTitle: DuaL10nHelper.collectionProtection,
-    getSubtitle: DuaL10nHelper.collectionProtectionDesc,
-    icon: Icons.gpp_good_rounded,
-  ),
-  _DuaBookSpec(
-    id: '__collection_forgiveness__',
-    getTitle: DuaL10nHelper.collectionForgiveness,
-    getSubtitle: DuaL10nHelper.collectionForgivenessDesc,
-    icon: Icons.auto_awesome_rounded,
-  ),
-];
-
 /// Reusable books card banner widget
 class _DuaBookCardWidget extends StatelessWidget {
-  final _DuaBookSpec spec;
-  final int count;
+  final DuaBook book;
   final bool isLoading;
   final VoidCallback onTap;
 
   const _DuaBookCardWidget({
-    required this.spec,
-    required this.count,
+    required this.book,
     required this.isLoading,
     required this.onTap,
   });
 
-  @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
-    final title = spec.getTitle(context);
-    final subtitle = spec.getSubtitle(context);
-    final accentColor = spec.getAccentColor(context);
+    final title = book.getTitle(context);
+    final subtitle = book.getSubtitle(context);
+    final accentColor = _getAccentColor(context, book.id);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -575,7 +351,7 @@ class _DuaBookCardWidget extends StatelessWidget {
                           color: accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(spec.icon, color: accentColor, size: 26),
+                        child: Icon(book.icon, color: accentColor, size: 26),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       // Text Contents
@@ -626,9 +402,9 @@ class _DuaBookCardWidget extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          isLoading && count == 0
+                          isLoading && book.totalDuas == 0
                               ? '...'
-                              : (isBn ? '$count টি দুআ' : '$count Duas'),
+                              : (isBn ? '${book.totalDuas} টি দুআ' : '${book.totalDuas} Duas'),
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: isDark
