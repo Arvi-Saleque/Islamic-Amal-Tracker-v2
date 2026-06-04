@@ -2,17 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/app_database.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'sheets/dua_detail_sheet.dart';
-import '../utils/dua_l10n_helper.dart';
-import '../utils/dua_icon_helper.dart';
-
 import '../domain/models/dua_book_hierarchy.dart';
+import 'widgets/dua_book_index_header.dart';
+import 'widgets/dua_index_expandable_section.dart';
 
-class DuaBookIndexScreen extends ConsumerWidget {
+class DuaBookIndexScreen extends ConsumerStatefulWidget {
   const DuaBookIndexScreen({
     required this.book,
     super.key,
@@ -21,16 +19,35 @@ class DuaBookIndexScreen extends ConsumerWidget {
   final DuaBook book;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Only need states and reminders for detail sheet
+  ConsumerState<DuaBookIndexScreen> createState() => _DuaBookIndexScreenState();
+}
+
+class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() => _query = _searchController.text.trim().toLowerCase());
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final statesAsync = ref.watch(duaStatesProvider);
     final remindersAsync = ref.watch(duaReminderRulesProvider);
 
     final tokens = context.tokens;
+    final accentColor = _getAccentColor(context, widget.book.id);
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
-    final bookTitle = book.getTitle(context);
-    final bookSubtitle = book.getSubtitle(context);
-    final accentColor = _getAccentColor(context, book.id);
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -50,7 +67,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
           },
         ),
         title: Text(
-          isBn ? 'সূচিপত্র' : 'Book Index',
+          widget.book.getTitle(context),
           style: TextStyle(
             color: tokens.textPrimary,
             fontWeight: FontWeight.w900,
@@ -65,265 +82,182 @@ class DuaBookIndexScreen extends ConsumerWidget {
             final statesByDuaId = {for (final s in states) s.duaId: s};
             final remindersByDuaId = {for (final r in reminders) r.targetId: r};
 
-            if (book.totalDuas == 0) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.all(tokens.pagePadding),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.menu_book_rounded,
-                        color: tokens.textSecondary.withValues(alpha: 0.3),
-                        size: 64,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        isBn ? 'এই বইয়ে কোনো দুআ পাওয়া যায়নি' : 'No Duas found in this book',
-                        style: TextStyle(
-                          color: tokens.textSecondary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
+            // Calculate progress count (favorited Duas in this book)
+            final bookDuaIds = widget.book.groups.expand((g) => g.entries.map((e) => e.id)).toSet();
+            final favoriteCount = states
+                .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
+                .length;
+
+            // Filter groups and entries based on search query
+            final filteredGroups = widget.book.groups.map((group) {
+              final matchingEntries = group.entries.where((entry) {
+                if (_query.isEmpty) return true;
+                final titleMatch = entry.title.toLowerCase().contains(_query);
+                final arabicMatch = entry.arabicText.contains(_query);
+                final transMatch = (entry.transliteration ?? '').toLowerCase().contains(_query);
+                final meaningMatch = entry.englishMeaning.toLowerCase().contains(_query) ||
+                    (entry.banglaMeaning ?? '').toLowerCase().contains(_query);
+                return titleMatch || arabicMatch || transMatch || meaningMatch;
+              }).toList();
+
+              return MapEntry(group, matchingEntries);
+            }).where((entry) => entry.value.isNotEmpty).toList();
+
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // 1. Book Index Header Card
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(tokens.pagePadding),
+                    child: DuaBookIndexHeader(
+                      book: widget.book,
+                      favoriteCount: favoriteCount,
+                      accentColor: accentColor,
+                    ),
                   ),
                 ),
-              );
-            }
 
-                return CustomScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  slivers: [
-                    // Book Title Header
-                    SliverToBoxAdapter(
+                // 2. Compact Search Field
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: tokens.cardBackground,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: tokens.borderColor),
+                          ),
+                          child: TextField(
+                            controller: _searchController,
+                            style: TextStyle(
+                              color: tokens.textPrimary,
+                              fontSize: 14,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: isBn ? 'এই বইয়ের মধ্যে খুঁজুন...' : 'Search within this book...',
+                              hintStyle: TextStyle(
+                                color: tokens.textSecondary.withValues(alpha: 0.5),
+                                fontSize: 14,
+                              ),
+                              prefixIcon: Icon(
+                                Icons.search_rounded,
+                                color: tokens.textSecondary.withValues(alpha: 0.7),
+                                size: 20,
+                              ),
+                              suffixIcon: _query.isNotEmpty
+                                  ? IconButton(
+                                      icon: Icon(
+                                        Icons.clear_rounded,
+                                        color: tokens.textSecondary.withValues(alpha: 0.7),
+                                        size: 18,
+                                      ),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                      },
+                                    )
+                                  : null,
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 12,
+                                horizontal: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // Contents Header label
+                        Text(
+                          isBn ? 'সূচিপত্র' : 'Contents',
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // 3. Filtered list empty state
+                if (filteredGroups.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
                       child: Padding(
                         padding: EdgeInsets.all(tokens.pagePadding),
-                        child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                tokens.cardBackground,
-                                Color.lerp(tokens.cardBackground, accentColor, 0.04)!,
-                              ],
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              color: tokens.textSecondary.withValues(alpha: 0.3),
+                              size: 48,
                             ),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: tokens.borderColor),
-                            boxShadow: [
-                              BoxShadow(
-                                color: tokens.shadowColor.withValues(alpha: 0.02),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                            const SizedBox(height: 12),
+                            Text(
+                              isBn
+                                  ? 'কোনো আমল বা দুআ পাওয়া যায়নি'
+                                  : 'No Duas found matching search',
+                              style: TextStyle(
+                                color: tokens.textSecondary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
                               ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.auto_stories_rounded,
-                                    color: accentColor,
-                                    size: 20,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      bookTitle,
-                                      style: TextStyle(
-                                        color: tokens.textPrimary,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 18,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                bookSubtitle,
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: 13,
-                                  height: 1.4,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: accentColor.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  isBn
-                                      ? '$bookTitle — মোট ${book.totalDuas} টি দুআ'
-                                      : '$bookTitle — ${book.totalDuas} Duas Total',
-                                  style: TextStyle(
-                                    color: accentColor,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
+                  )
+                else
+                  // 4. Expandable Sections List
+                  SliverPadding(
+                    padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                    sliver: SliverList.builder(
+                      itemCount: filteredGroups.length,
+                      itemBuilder: (context, index) {
+                        final mapEntry = filteredGroups[index];
+                        final group = mapEntry.key;
+                        final entries = mapEntry.value;
 
-                    // Expandable Index Groups list
-                    SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-                      sliver: SliverList.builder(
-                        itemCount: book.groups.length,
-                        itemBuilder: (context, index) {
-                          final group = book.groups[index];
-                          // Sort entries by sort order
-                          final categoryEntries = List<DuaEntry>.from(group.entries)
-                            ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-
-                          final categoryTitle = DuaL10nHelper.categoryNameById(
-                            context,
-                            group.id,
-                            group.title,
-                          );
-
-                          return Card(
-                            color: tokens.cardBackground,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              side: BorderSide(color: tokens.borderColor),
-                            ),
-                            elevation: 0,
-                            margin: const EdgeInsets.only(bottom: 12),
-                            clipBehavior: Clip.antiAlias,
-                            child: Theme(
-                              data: Theme.of(context).copyWith(
-                                dividerColor: Colors.transparent,
-                              ),
-                              child: ExpansionTile(
-                                leading: Icon(
-                                  // Fallback to library icon if group icon logic requires it
-                                  duaIconForKey(group.category?.iconKey ?? 'menu_book'),
-                                  color: accentColor,
-                                  size: 20,
-                                ),
-                                title: Text(
-                                  categoryTitle,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  isBn
-                                      ? '${categoryEntries.length} টি দুআ সংকলিত'
-                                      : '${categoryEntries.length} Duas compiled',
-                                  style: TextStyle(
-                                    color: tokens.textSecondary,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                children: [
-                                  const Divider(height: 1, indent: 16, endIndent: 16),
-                                  ListView.separated(
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: categoryEntries.length,
-                                    separatorBuilder: (context, index) => const Divider(
-                                      height: 1,
-                                      indent: 16,
-                                      endIndent: 16,
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      final entry = categoryEntries[index];
-                                      return ListTile(
-                                        contentPadding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 6,
-                                        ),
-                                        leading: Container(
-                                          width: 28,
-                                          height: 28,
-                                          decoration: BoxDecoration(
-                                            color: accentColor.withValues(alpha: 0.08),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              '${index + 1}',
-                                              style: TextStyle(
-                                                color: accentColor,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        title: Text(
-                                          entry.title,
-                                          style: TextStyle(
-                                            color: tokens.textPrimary,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        subtitle: entry.sourceReference.isNotEmpty
-                                            ? Text(
-                                                entry.sourceReference,
-                                                style: TextStyle(
-                                                  color: tokens.textSecondary,
-                                                  fontSize: 11.5,
-                                                ),
-                                              )
-                                            : null,
-                                        trailing: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          size: 13,
-                                          color: tokens.textSecondary.withValues(alpha: 0.7),
-                                        ),
-                                        onTap: () {
-                                          HapticFeedback.lightImpact();
-                                          final state = statesByDuaId[entry.id];
-                                          final reminder = remindersByDuaId[entry.id];
-                                          showDuaDetailSheet(
-                                            context,
-                                            entry,
-                                            group.category,
-                                            state,
-                                            reminder,
-                                          );
-                                        },
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(height: 8),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                        return DuaIndexExpandableSection(
+                          group: group,
+                          entries: entries,
+                          statesByDuaId: statesByDuaId,
+                          remindersByDuaId: remindersByDuaId,
+                          accentColor: accentColor,
+                          onDuaTap: (entry) {
+                            final state = statesByDuaId[entry.id];
+                            final reminder = remindersByDuaId[entry.id];
+                            showDuaDetailSheet(
+                              context,
+                              entry,
+                              group.category,
+                              state,
+                              reminder,
+                            );
+                          },
+                        );
+                      },
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 32)),
-                  ],
-                );
-              },
-              loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
-              error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
-            ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+              ],
+            );
+          },
           loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
           error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
         ),
+        loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
+        error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
+      ),
     );
   }
 }
