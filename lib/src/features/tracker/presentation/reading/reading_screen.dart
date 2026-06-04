@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../../../core/database/app_database.dart';
@@ -24,6 +26,13 @@ class ReadingScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(readingItemsProvider);
+            ref.invalidate(readingLogsProvider);
+            ref.invalidate(readingCategoriesProvider);
+            ref.invalidate(readingReminderRulesProvider);
+      },
       children: [
         ReadingSanctuaryHeader(
           onAddPressed: () => showAddReadingSheet(context),

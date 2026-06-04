@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -23,6 +25,13 @@ class DhikrScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(dhikrItemsProvider);
+            ref.invalidate(dhikrLogsProvider);
+            ref.invalidate(dhikrCategoriesProvider);
+            ref.invalidate(dhikrReminderRulesProvider);
+      },
       children: [
         DhikrSanctuaryHeader(onAddPressed: () => _showAddDhikrSheet(context)),
         const SizedBox(height: AppSpacing.lg),

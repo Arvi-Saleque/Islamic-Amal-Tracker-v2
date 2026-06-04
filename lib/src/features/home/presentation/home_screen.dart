@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'providers/home_smart_context_provider.dart';
+import 'providers/home_dashboard_provider.dart';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -9,14 +15,24 @@ import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
 /// Premium Islamic daily dashboard — the main Today screen.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final bottomPad = MediaQuery.paddingOf(context).bottom + AppSpacing.md;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(homeSmartContextProvider);
+            ref.invalidate(homeOverallProgressProvider);
+            ref.invalidate(homePrayerSummaryProvider);
+            ref.invalidate(homeAmalSummaryProvider);
+            ref.invalidate(homeDhikrSummaryProvider);
+            ref.invalidate(yesterdayProgressProvider);
+            ref.invalidate(homePrayerHeroProvider);
+      },
       bottomPadding: bottomPad,
       children: const [
         // ── Greeting + Cover image ────────────────────────────────────────

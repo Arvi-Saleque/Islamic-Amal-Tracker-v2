@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -87,6 +89,10 @@ class StatsScreen extends ConsumerWidget {
     }
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(statsPeriodProvider);
+      },
       header: StatsScreenHeader(
         dateLabel: _dateLabel(normalizedDate, l10n),
         onTodayPressed: () {
@@ -276,7 +282,7 @@ class StatsMonthContent extends ConsumerWidget {
   }
 }
 
-class StatsCalendarContent extends StatelessWidget {
+class StatsCalendarContent extends ConsumerWidget {
   const StatsCalendarContent({
     required this.report,
     required this.anchor,
@@ -288,7 +294,7 @@ class StatsCalendarContent extends StatelessWidget {
   final ValueChanged<DateTime> onSelectedDate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final visibleMonth = DateTime(anchor.year, anchor.month);
 
     return StatsCalendarView(
@@ -303,7 +309,7 @@ class StatsCalendarContent extends StatelessWidget {
   }
 }
 
-class StatsMainContent extends StatelessWidget {
+class StatsMainContent extends ConsumerWidget {
   const StatsMainContent({
     required this.mode,
     required this.report,
@@ -318,7 +324,7 @@ class StatsMainContent extends StatelessWidget {
   final ValueChanged<DateTime> onSelectedDate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return switch (mode) {
       StatsViewMode.today => StatsTodayContent(report: report, anchor: anchor),
       StatsViewMode.week => StatsWeekContent(report: report, anchor: anchor),

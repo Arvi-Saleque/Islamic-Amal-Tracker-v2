@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -36,6 +38,13 @@ class ReflectionScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(reflectionItemsProvider);
+            ref.invalidate(reflectionLogsProvider);
+            ref.invalidate(reflectionCategoriesProvider);
+            ref.invalidate(reflectionReminderRulesProvider);
+      },
       children: [
         PremiumScreenHeader(
           title: l10n.reflection,

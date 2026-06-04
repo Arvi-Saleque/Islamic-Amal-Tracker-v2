@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
@@ -44,6 +46,11 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(allRemindersProvider);
+            ref.invalidate(todayReminderOccurrencesProvider);
+      },
       background: IgnorePointer(
         ignoring: true,
         child: Container(

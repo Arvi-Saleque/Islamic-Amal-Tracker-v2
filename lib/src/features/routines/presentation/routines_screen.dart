@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'providers/routine_items_provider.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -21,6 +25,11 @@ class RoutinesScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(routineProgressProvider);
+            ref.invalidate(routineItemsProvider);
+      },
       children: [
         PremiumScreenHeader(
           title: l10n.routines,
@@ -72,7 +81,7 @@ class RoutinesScreen extends ConsumerWidget {
   }
 }
 
-class _RoutineSummaryCard extends StatelessWidget {
+class _RoutineSummaryCard extends ConsumerWidget {
   const _RoutineSummaryCard({
     required this.completed,
     required this.total,
@@ -84,7 +93,7 @@ class _RoutineSummaryCard extends StatelessWidget {
   final double progress;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;

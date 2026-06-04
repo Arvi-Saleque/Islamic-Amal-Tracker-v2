@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -43,6 +45,12 @@ class PrayerScreen extends ConsumerWidget {
     final timesAsync = ref.watch(prayerTimesProvider(selectedDate));
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(prayerScreenLogsProvider);
+            ref.invalidate(prayerTimesProvider);
+            ref.invalidate(prayerLogsForDateBootstrapProvider);
+      },
       children: [
         // 1. Header
         PrayerScreenHeader(selectedDate: selectedDate),
@@ -165,11 +173,11 @@ class PrayerScreen extends ConsumerWidget {
   }
 }
 
-class _PrayerScreenSetupCard extends StatelessWidget {
+class _PrayerScreenSetupCard extends ConsumerWidget {
   const _PrayerScreenSetupCard();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;

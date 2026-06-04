@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
+
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -26,6 +28,13 @@ class DailyAmalScreen extends ConsumerWidget {
     final tokens = context.tokens;
 
     return PremiumPageScaffold(
+      onRefresh: () async {
+        await ref.read(syncRunPullOnceProvider)();
+            ref.invalidate(dailyAmalItemsProvider);
+            ref.invalidate(dailyAmalLogsProvider);
+            ref.invalidate(dailyAmalScreenCategoriesProvider);
+            ref.invalidate(dailyAmalReminderRulesProvider);
+      },
       children: [
         const DailyAmalScreenHeader(),
         const SizedBox(height: AppSpacing.lg),
