@@ -4,19 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
-import '../../../core/database/app_database.dart';
-import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'providers/dua_books_provider.dart';
-import '../domain/models/dua_book_hierarchy.dart';
 import 'widgets/dua_library_body.dart';
 import 'dua_book_index_screen.dart';
 import 'widgets/dua_search_field.dart';
 import '../utils/dua_l10n_helper.dart';
-import 'widgets/dua_oasis_header.dart';
-import '../utils/dua_search_helper.dart';
+import 'widgets/dua_library_header.dart';
+import 'widgets/dua_book_grid.dart';
 
 class DuaScreen extends ConsumerStatefulWidget {
   const DuaScreen({super.key});
@@ -52,9 +49,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
     final booksAsync = ref.watch(duaBooksProvider);
     final selectedFilter = ref.watch(selectedDuaFilterProvider);
 
-    final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -80,10 +75,10 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Standard Core Screen Header
-                  DuaOasisHeader(title: l10n.dua, subtitle: l10n.duaSubtitle),
+                  const DuaLibraryHeader(),
                   const SizedBox(height: AppSpacing.lg),
                   DuaSearchField(controller: _searchController),
-                  if (_query.isEmpty) ...[
+                  if (_query.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     _buildEmotionalChips(context, tokens),
                   ],
@@ -94,42 +89,58 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
           ),
 
           // 2. Bookshelf Landing Area (Visible ONLY when search is empty)
-          if (_query.isEmpty)
+          if (_query.isEmpty) ...[
+            // Bookshelf Section Header
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                padding: EdgeInsets.fromLTRB(
+                  tokens.pagePadding,
+                  tokens.pagePadding,
+                  tokens.pagePadding,
+                  AppSpacing.md,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       DuaL10nHelper.libraryTitle(context),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: tokens.textPrimary,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 19,
-                      ),
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 19,
+                          ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       DuaL10nHelper.librarySubtitle(context),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md + 2),
-
-                    // Render beautiful Bookshelf immediately without blocking
-                    _buildBookshelf(
-                      context: context,
-                      books: booksAsync.value ?? const [],
-                      isLoading: booksAsync.isLoading,
+                            color: tokens.textSecondary,
+                            fontSize: 12.5,
+                          ),
                     ),
                   ],
                 ),
               ),
             ),
+
+            // Bookshelf Grid (responsive and scrolls cleanly)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+              sliver: DuaBookGrid(
+                books: booksAsync.value ?? const [],
+                userStates: states.value ?? const [],
+                isLoading: booksAsync.isLoading,
+                onBookTap: (book) {
+                  HapticFeedback.mediumImpact();
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => DuaBookIndexScreen(book: book),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
 
           // 3. Search Results
           if (_query.isNotEmpty)
@@ -208,220 +219,6 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
             const SizedBox(width: AppSpacing.sm),
           ],
         ],
-      ),
-    );
-  }
-
-  /// Renders the bookshelf cards shelf
-  Widget _buildBookshelf({
-    required BuildContext context,
-    required List<DuaBook> books,
-    required bool isLoading,
-  }) {
-    return Column(
-      children: [
-        for (final book in books) ...[
-          _DuaBookCardWidget(
-            book: book,
-            isLoading: isLoading,
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => DuaBookIndexScreen(book: book),
-                ),
-              );
-            },
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Accent color mapping for the bookshelf cards
-Color _getAccentColor(BuildContext context, String id) {
-  final tokens = context.tokens;
-  switch (id) {
-    case '__collection_morning_evening__':
-      return tokens.warning;
-    case '__collection_ahmadullah__':
-      return tokens.primaryAccent;
-    case '__collection_other_authors__':
-      return tokens.mutedAccent;
-    case '__collection_life_moments__':
-      return tokens.dhikr;
-    case '__collection_quranic__':
-      return tokens.dua;
-    case '__collection_hisnul_muslim__':
-      return tokens.primaryAccent;
-    case '__collection_protection__':
-      return tokens.successColor;
-    case '__collection_forgiveness__':
-      return tokens.warning;
-    case '__collection_saved__':
-      return tokens.dangerColor;
-    default:
-      return tokens.dua;
-  }
-}
-
-/// Reusable books card banner widget
-class _DuaBookCardWidget extends StatelessWidget {
-  final DuaBook book;
-  final bool isLoading;
-  final VoidCallback onTap;
-
-  const _DuaBookCardWidget({
-    required this.book,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isBn = Localizations.localeOf(context).languageCode == 'bn';
-    final title = book.getTitle(context);
-    final subtitle = book.getSubtitle(context);
-    final accentColor = _getAccentColor(context, book.id);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.shadowColor.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            // Background subtle gradient
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      tokens.cardBackground,
-                      Color.lerp(tokens.cardBackground, accentColor, 0.05)!,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Pattern Cover on the right
-            Positioned(
-              top: 0,
-              bottom: 0,
-              right: 0,
-              width: 140,
-              child: Opacity(
-                opacity: isDark ? 0.04 : 0.08,
-                child: Image.asset(
-                  'assets/images/home/cover.webp',
-                  fit: BoxFit.cover,
-                  alignment: Alignment.centerRight,
-                ),
-              ),
-            ),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.lg - 2,
-                  ),
-                  child: Row(
-                    children: [
-                      // Icon Circle
-                      Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: accentColor.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(book.icon, color: accentColor, size: 26),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      // Text Contents
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(
-                                    color: tokens.textPrimary,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 16.5,
-                                  ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: tokens.textSecondary,
-                                    fontSize: 12.0,
-                                    height: 1.3,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      // Pill showing count of Duas
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm + 2,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? tokens.cardBackgroundSoft
-                              : accentColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: accentColor.withValues(alpha: 0.15),
-                            width: 1.0,
-                          ),
-                        ),
-                        child: Text(
-                          isLoading && book.totalDuas == 0
-                              ? '...'
-                              : (isBn ? '${book.totalDuas} টি দুআ' : '${book.totalDuas} Duas'),
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: isDark
-                                    ? tokens.textSecondary
-                                    : accentColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

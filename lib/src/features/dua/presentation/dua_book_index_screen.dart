@@ -7,7 +7,6 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'sheets/dua_detail_sheet.dart';
-import '../utils/dua_search_helper.dart';
 import '../utils/dua_l10n_helper.dart';
 import '../utils/dua_icon_helper.dart';
 
@@ -75,7 +74,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                     children: [
                       Icon(
                         Icons.menu_book_rounded,
-                        color: tokens.textSecondary.withOpacity(0.3),
+                        color: tokens.textSecondary.withValues(alpha: 0.3),
                         size: 64,
                       ),
                       const SizedBox(height: 16),
@@ -115,7 +114,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                             border: Border.all(color: tokens.borderColor),
                             boxShadow: [
                               BoxShadow(
-                                color: tokens.shadowColor.withOpacity(0.02),
+                                color: tokens.shadowColor.withValues(alpha: 0.02),
                                 blurRadius: 10,
                                 offset: const Offset(0, 4),
                               ),
@@ -160,7 +159,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: accentColor.withOpacity(0.08),
+                                  color: accentColor.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -256,7 +255,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                                           width: 28,
                                           height: 28,
                                           decoration: BoxDecoration(
-                                            color: accentColor.withOpacity(0.08),
+                                            color: accentColor.withValues(alpha: 0.08),
                                             shape: BoxShape.circle,
                                           ),
                                           child: Center(
@@ -290,7 +289,7 @@ class DuaBookIndexScreen extends ConsumerWidget {
                                         trailing: Icon(
                                           Icons.arrow_forward_ios_rounded,
                                           size: 13,
-                                          color: tokens.textSecondary.withOpacity(0.7),
+                                          color: tokens.textSecondary.withValues(alpha: 0.7),
                                         ),
                                         onTap: () {
                                           HapticFeedback.lightImpact();
