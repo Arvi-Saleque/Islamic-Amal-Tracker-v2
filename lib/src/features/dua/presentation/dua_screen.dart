@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dua_filter_controller.dart';
 import 'widgets/dua_library_body.dart';
+import 'dua_book_index_screen.dart';
 import 'widgets/dua_search_field.dart';
 import '../utils/dua_l10n_helper.dart';
 import 'widgets/dua_oasis_header.dart';
@@ -64,9 +65,23 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
         return statesByDuaId[entry.id]?.isFavorite ?? false;
       } else if (bookId == '__collection_reminders__') {
         return remindersByDuaId[entry.id]?.isEnabled ?? false;
-      } else if (bookId == '__collection_quranic_prophetic__') {
-        return DuaSearchHelper.matchesQuranicCollection(entry, catName) ||
-            DuaSearchHelper.matchesPropheticCollection(entry, catName);
+      } else if (bookId == '__collection_quranic__') {
+        return DuaSearchHelper.matchesQuranicCollection(entry, catName);
+      } else if (bookId == '__collection_hisnul_muslim__') {
+        final src = DuaSearchHelper.normalize(entry.sourceReference);
+        return src.contains('hisnul') || src.contains('hisn') || src.contains('হিসনুল');
+      } else if (bookId == '__collection_protection__') {
+        return DuaSearchHelper.matchesVirtualFilter(
+          entry: entry,
+          categoryName: catName,
+          virtualFilterId: '__need_protection__',
+        );
+      } else if (bookId == '__collection_forgiveness__') {
+        return DuaSearchHelper.matchesVirtualFilter(
+          entry: entry,
+          categoryName: catName,
+          virtualFilterId: '__need_forgiveness__',
+        );
       } else {
         return DuaSearchHelper.matchesVirtualFilter(
           entry: entry,
@@ -232,8 +247,8 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
       (b) => b.id == _virtualFilterId,
       orElse: () => _books.first,
     );
-    final title = isBn ? spec.titleBn : spec.titleEn;
-    final subtitle = isBn ? spec.subtitleBn : spec.subtitleEn;
+    final title = spec.getTitle(context);
+    final subtitle = spec.getSubtitle(context);
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -361,7 +376,16 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
             isLoading: isLoading,
             onTap: () {
               HapticFeedback.mediumImpact();
-              _onVirtualFilterSelected(spec.id);
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => DuaBookIndexScreen(
+                    bookId: spec.id,
+                    bookTitle: spec.getTitle(context),
+                    bookSubtitle: spec.getSubtitle(context),
+                    accentColor: spec.getAccentColor(context),
+                  ),
+                ),
+              );
             },
           ),
         ],
@@ -373,18 +397,14 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
 /// Bookshelf Card Specs Model
 class _DuaBookSpec {
   final String id;
-  final String titleBn;
-  final String titleEn;
-  final String subtitleBn;
-  final String subtitleEn;
+  final String Function(BuildContext) getTitle;
+  final String Function(BuildContext) getSubtitle;
   final IconData icon;
 
   const _DuaBookSpec({
     required this.id,
-    required this.titleBn,
-    required this.titleEn,
-    required this.subtitleBn,
-    required this.subtitleEn,
+    required this.getTitle,
+    required this.getSubtitle,
     required this.icon,
   });
 
@@ -399,8 +419,14 @@ class _DuaBookSpec {
         return tokens.mutedAccent;
       case '__collection_life_moments__':
         return tokens.dhikr;
-      case '__collection_quranic_prophetic__':
+      case '__collection_quranic__':
         return tokens.dua;
+      case '__collection_hisnul_muslim__':
+        return tokens.primaryAccent;
+      case '__collection_protection__':
+        return tokens.successColor;
+      case '__collection_forgiveness__':
+        return tokens.warning;
       case '__collection_saved__':
         return tokens.dangerColor;
       default:
@@ -410,54 +436,54 @@ class _DuaBookSpec {
 }
 
 /// Bookshelf books specification
-const _books = [
+final _books = [
   _DuaBookSpec(
     id: '__collection_morning_evening__',
-    titleBn: 'সকাল-সন্ধ্যার দুআ ও আমল',
-    titleEn: 'Morning & Evening Duas',
-    subtitleBn: 'সকাল ও সন্ধ্যার অত্যন্ত গুরুত্বপূর্ণ মাসনুন আমল ও দুআ সমূহ',
-    subtitleEn: 'Essential morning and evening supplications',
+    getTitle: DuaL10nHelper.collectionMorningEvening,
+    getSubtitle: DuaL10nHelper.collectionMorningEveningDesc,
     icon: Icons.wb_sunny_rounded,
   ),
   _DuaBookSpec(
     id: '__collection_ahmadullah__',
-    titleBn: 'শায়খ আহমাদুল্লাহ্‌র সংকলিত দুআ',
-    titleEn: "Shaykh Ahmadullah's Duas",
-    subtitleBn: 'শায়খ আহমাদুল্লাহ্‌র বই ও লেকচার থেকে সংকলিত গুরুত্বপূর্ণ আমল',
-    subtitleEn: 'Duas recommended by Shaykh Ahmadullah',
+    getTitle: DuaL10nHelper.collectionAhmadullah,
+    getSubtitle: DuaL10nHelper.collectionAhmadullahDesc,
     icon: Icons.verified_user_rounded,
   ),
   _DuaBookSpec(
     id: '__collection_other_authors__',
-    titleBn: 'প্রখ্যাত লেখকদের সংকলিত দুআ',
-    titleEn: 'Duas by Renowned Authors',
-    subtitleBn: 'হিসনুল মুসলিম, ইমাম নববী ও অন্যান্য প্রখ্যাত শায়খদের দুআ',
-    subtitleEn: 'Duas compiled by Hisnul Muslim, Imam Nawawi & others',
+    getTitle: DuaL10nHelper.collectionOtherAuthors,
+    getSubtitle: DuaL10nHelper.collectionOtherAuthorsDesc,
     icon: Icons.book_rounded,
   ),
   _DuaBookSpec(
     id: '__collection_life_moments__',
-    titleBn: 'প্রাত্যহিক কাজের সকল দুআ',
-    titleEn: 'Duas for Daily Actions',
-    subtitleBn: 'ঘুম, সফর, পরিবার ও দ্বীনি-দুনিয়াবি গুরুত্বপূর্ণ কাজের দুআ',
-    subtitleEn: 'Supplications for daily actions, travel, and knowledge',
+    getTitle: DuaL10nHelper.collectionLifeMoments,
+    getSubtitle: DuaL10nHelper.collectionLifeMomentsDesc,
     icon: Icons.self_improvement_rounded,
   ),
   _DuaBookSpec(
-    id: '__collection_quranic_prophetic__',
-    titleBn: 'কুরআনিক ও হাদিসের দুআ',
-    titleEn: 'Quranic & Prophetic Duas',
-    subtitleBn: 'পবিত্র কুরআন এবং রাসূলুল্লাহর (সা.) সুন্নাহ থেকে সংকলিত',
-    subtitleEn: 'Direct supplications from Quran & Sunnah',
+    id: '__collection_quranic__',
+    getTitle: DuaL10nHelper.collectionQuranicNew,
+    getSubtitle: DuaL10nHelper.collectionQuranicNewDesc,
     icon: Icons.menu_book_rounded,
   ),
   _DuaBookSpec(
-    id: '__collection_saved__',
-    titleBn: 'আমার প্রিয় ও সংরক্ষিত দুআ',
-    titleEn: 'My Favorite Duas',
-    subtitleBn: 'আপনার বুকমার্ক করা ও প্রতিনিয়ত পঠিতব্য সংরক্ষিত দুআ',
-    subtitleEn: 'Your bookmarked and saved supplications',
-    icon: Icons.favorite_rounded,
+    id: '__collection_hisnul_muslim__',
+    getTitle: DuaL10nHelper.collectionHisnulMuslim,
+    getSubtitle: DuaL10nHelper.collectionHisnulMuslimDesc,
+    icon: Icons.shield_rounded,
+  ),
+  _DuaBookSpec(
+    id: '__collection_protection__',
+    getTitle: DuaL10nHelper.collectionProtection,
+    getSubtitle: DuaL10nHelper.collectionProtectionDesc,
+    icon: Icons.gpp_good_rounded,
+  ),
+  _DuaBookSpec(
+    id: '__collection_forgiveness__',
+    getTitle: DuaL10nHelper.collectionForgiveness,
+    getSubtitle: DuaL10nHelper.collectionForgivenessDesc,
+    icon: Icons.auto_awesome_rounded,
   ),
 ];
 
@@ -480,8 +506,8 @@ class _DuaBookCardWidget extends StatelessWidget {
     final tokens = context.tokens;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isBn = Localizations.localeOf(context).languageCode == 'bn';
-    final title = isBn ? spec.titleBn : spec.titleEn;
-    final subtitle = isBn ? spec.subtitleBn : spec.subtitleEn;
+    final title = spec.getTitle(context);
+    final subtitle = spec.getSubtitle(context);
     final accentColor = spec.getAccentColor(context);
 
     return Container(

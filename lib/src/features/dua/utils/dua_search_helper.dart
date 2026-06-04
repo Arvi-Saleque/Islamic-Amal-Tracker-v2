@@ -345,6 +345,31 @@ class DuaSearchHelper {
           normalizedTitle.contains('ahmadullah');
     }
 
+    if (virtualFilterId == '__collection_quranic__') {
+      return matchesQuranicCollection(entry, categoryName);
+    }
+
+    if (virtualFilterId == '__collection_hisnul_muslim__') {
+      final src = normalize(entry.sourceReference);
+      return src.contains('hisnul') || src.contains('hisn') || src.contains('হিসনুল');
+    }
+
+    if (virtualFilterId == '__collection_protection__') {
+      return matchesVirtualFilter(
+        entry: entry,
+        categoryName: categoryName,
+        virtualFilterId: '__need_protection__',
+      );
+    }
+
+    if (virtualFilterId == '__collection_forgiveness__') {
+      return matchesVirtualFilter(
+        entry: entry,
+        categoryName: categoryName,
+        virtualFilterId: '__need_forgiveness__',
+      );
+    }
+
     if (virtualFilterId == '__collection_quranic_prophetic__') {
       return matchesQuranicCollection(entry, categoryName) ||
           matchesPropheticCollection(entry, categoryName);
