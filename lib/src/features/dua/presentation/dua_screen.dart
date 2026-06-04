@@ -51,17 +51,20 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
 
     final tokens = context.tokens;
 
-    return PremiumPageScaffold(
-      onRefresh: () async {
-        await ref.read(syncRunPullOnceProvider)();
+    return Scaffold(
+      backgroundColor: tokens.pageBackground,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(syncRunPullOnceProvider)();
             ref.invalidate(duaCategoriesProvider);
             ref.invalidate(duaEntriesProvider);
             ref.invalidate(duaStatesProvider);
             ref.invalidate(duaReminderRulesProvider);
-      },
-      padding: EdgeInsets.zero, // Padding handled inside slivers
-      child: CustomScrollView(
-        slivers: [
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
           // 1. Top Core Area: Header and Global Search
           SliverToBoxAdapter(
             child: Padding(
@@ -185,7 +188,7 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
           const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       ),
-    );
+    )));
   }
 
   /// Builds the action chips to trigger quick emotional search queries
