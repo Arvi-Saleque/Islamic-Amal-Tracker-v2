@@ -590,6 +590,7 @@ const _allowedPrayerLogMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _prayerLogMutationPatterns = <RegExp>[
@@ -614,6 +615,7 @@ const _allowedDailyAmalLogMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _dailyAmalLogMutationPatterns = <RegExp>[
@@ -643,6 +645,7 @@ const _allowedReadingLogMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _readingLogMutationPatterns = <RegExp>[
@@ -669,6 +672,7 @@ const _allowedReflectionLogMutationPaths = <String>{
   'lib/src/features/stats/data/stats_snapshot_backfill_service.dart',
   'lib/src/features/tracker/data/tracker_repository_reflection.dart',
   'lib/core/sync/data/local_data_adoption_service.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _reflectionLogMutationPatterns = <RegExp>[
@@ -697,6 +701,7 @@ const _allowedKazaMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _kazaMutationPatterns = <RegExp>[
@@ -730,6 +735,7 @@ const _allowedReminderMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _reminderMutationPatterns = <RegExp>[
@@ -757,6 +763,7 @@ const _allowedDuaUserStateMutationPaths = <String>{
   'lib/core/sync/data/bootstrap_restore_applicator.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _duaUserStateMutationPatterns = <RegExp>[
@@ -783,6 +790,7 @@ const _allowedAppSettingsMutationPaths = <String>{
   'lib/core/sync/data/local_data_adoption_service.dart',
   'lib/core/sync/data/phase6_sync_local_applier.dart',
   'lib/core/sync/data/phase7_sync_remote_applier.dart',
+  'lib/core/sync/data/sync_conflict_resolver.dart',
 };
 
 final _appSettingsMutationPatterns = <RegExp>[

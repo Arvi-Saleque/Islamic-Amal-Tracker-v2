@@ -24,6 +24,8 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dar
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/tracker_repository.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/sync_conflict_resolver.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
 
 import '../../helpers/tracker_repository_test_factory.dart';
 
@@ -685,6 +687,10 @@ SyncEngine _buildEngine({
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
+    conflictResolver: SyncConflictResolver(
+      database: database,
+      outboxWriter: SyncOutboxWriter(outboxDao),
+    ),
     postPullChangeHandler: postPullChangeHandler,
     clock: () => _now,
   );

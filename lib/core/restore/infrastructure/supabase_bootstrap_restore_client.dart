@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/bootstrap_restore_client.dart';
 import '../domain/bootstrap_restore_models.dart';
+import '../../utils/log_sanitizer.dart';
 
 final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
   const SupabaseBootstrapRestoreClient(
@@ -144,24 +145,8 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
   String _safeLogValue(String? value) {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) return 'none';
+    final redacted = LogSanitizer.sanitizeString(trimmed);
     const maxLength = 180;
-    const jwtPrefix =
-        'ey'
-        'J';
-    const supabaseSecretPrefix =
-        'sb_'
-        'secret_';
-    final redacted = trimmed.replaceAll(
-      RegExp(
-        '($jwtPrefix[A-Za-z0-9._-]{16,}|'
-        '$supabaseSecretPrefix[A-Za-z0-9._-]+|'
-        r'access_token=([^&\s]+)|'
-        r'refresh_token=([^&\s]+)|'
-        r'authorization[:=]\s*bearer\s+([^,\s}]+))',
-        caseSensitive: false,
-      ),
-      '<redacted>',
-    );
     if (redacted.length <= maxLength) return redacted;
     return '${redacted.substring(0, maxLength)}...';
   }

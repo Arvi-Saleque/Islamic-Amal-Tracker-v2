@@ -143,6 +143,20 @@ void main() {
     test('serializes to accepted, conflicts, and rejected only', () {
       final response = SyncPushResponse.fromJson(_responseJson());
       final expectedJson = Map<String, dynamic>.from(_responseJson());
+      expectedJson['conflicts'] = [
+        {
+          'operationId': _conflictOperationId,
+          'tableName': SyncTableNames.trackerItems,
+          'recordRemoteId': _recordRemoteId,
+          'operationType': 'upsert',
+          'baseVersion': null,
+          'serverVersion': 8,
+          'serverUpdatedAt': '2026-06-01T06:00:00.000Z',
+          'localPayload': <String, dynamic>{},
+          'serverPayload': {'title': 'Server'},
+          'resolutionHint': 'version_mismatch',
+        },
+      ];
       expectedJson['rejected'] = [
         {
           'operationId': _rejectedOperationId,

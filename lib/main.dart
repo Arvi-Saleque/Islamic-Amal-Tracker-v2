@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/supabase/secure_storage.dart';
 import 'core/supabase/supabase_config.dart';
+import 'core/utils/log_sanitizer.dart';
 import 'src/app/amal_tracker_app.dart';
 
 Future<void> main() async {
@@ -13,9 +15,12 @@ Future<void> main() async {
       await Supabase.initialize(
         url: SupabaseConfig.url,
         anonKey: SupabaseConfig.anonKey,
+        authOptions: const FlutterAuthClientOptions(
+          localStorage: SecureStorage(),
+        ),
       );
     } catch (e) {
-      debugPrint('Error initializing Supabase: $e');
+      debugPrint('Error initializing Supabase: ${LogSanitizer.sanitizeString(e.toString())}');
     }
   } else {
     debugPrint(

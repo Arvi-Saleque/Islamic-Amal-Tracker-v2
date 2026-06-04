@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:drift/drift.dart' show Value, DoUpdate;
 
 import '../../../src/core/database/app_database.dart';
 import '../../../src/core/database/database_enums.dart';
@@ -11,8 +12,10 @@ import '../domain/sync_pull_client.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_push_client.dart';
 import '../domain/sync_push_models.dart';
+import '../data/sync_conflict_resolver.dart';
 import 'sync_batcher.dart';
 import 'sync_connectivity_checker.dart';
+import '../../utils/log_sanitizer.dart';
 
 enum SyncPushRunStatus {
   skippedNoAuth,
@@ -128,6 +131,7 @@ final class SyncEngine {
     required Phase6SyncLocalApplier localApplier,
     required Phase7SyncRemoteApplier remoteApplier,
     required AppDatabase database,
+    required SyncConflictResolver conflictResolver,
     Future<void> Function(List<SyncPullChange> changes)? postPullChangeHandler,
     DateTime Function()? clock,
   }) : _authRepository = authRepository,
@@ -140,6 +144,7 @@ final class SyncEngine {
        _localApplier = localApplier,
        _remoteApplier = remoteApplier,
        _database = database,
+       _conflictResolver = conflictResolver,
        _postPullChangeHandler = postPullChangeHandler,
        _clock = clock ?? _utcNow;
 
@@ -153,6 +158,7 @@ final class SyncEngine {
   final Phase6SyncLocalApplier _localApplier;
   final Phase7SyncRemoteApplier _remoteApplier;
   final AppDatabase _database;
+  final SyncConflictResolver _conflictResolver;
   final Future<void> Function(List<SyncPullChange> changes)?
   _postPullChangeHandler;
   final DateTime Function() _clock;
@@ -399,10 +405,26 @@ final class SyncEngine {
       for (final conflict in response.conflicts) {
         final operation = operationsById[conflict.operationId];
         if (operation == null) continue;
+        // Sanitize local/server payloads to redact sensitive details
+        final sanitizedLocal = _redactSensitiveFields(conflict.tableName, conflict.localPayload);
+        final sanitizedServer = _redactSensitiveFields(conflict.tableName, conflict.serverPayload);
+        
+        final sanitizedConflict = SyncPushConflict(
+          operationId: conflict.operationId,
+          tableName: conflict.tableName,
+          recordRemoteId: conflict.recordRemoteId,
+          operationType: conflict.operationType,
+          baseVersion: conflict.baseVersion,
+          serverVersion: conflict.serverVersion,
+          localPayload: sanitizedLocal,
+          serverPayload: sanitizedServer,
+          resolutionHint: conflict.resolutionHint,
+        );
+
         await _outboxDao.updateOperationStatus(
           operationId: operation.operationId,
           status: SyncOutboxStatuses.conflict,
-          errorMessage: jsonEncode(conflict.toJson()),
+          errorMessage: jsonEncode(sanitizedConflict.toJson()),
           lastAttemptAt: attemptedAt,
           incrementAttempt: true,
         );
@@ -410,6 +432,29 @@ final class SyncEngine {
           tableName: conflict.tableName,
           recordRemoteId: conflict.recordRemoteId,
         );
+
+        // Log the push conflict details locally into SQLite
+        final companion = SyncConflictsCompanion.insert(
+          operationId: conflict.operationId,
+          recordTableName: conflict.tableName,
+          recordRemoteId: conflict.recordRemoteId,
+          operationType: conflict.operationType.wireName,
+          baseVersion: Value(conflict.baseVersion),
+          serverVersion: conflict.serverVersion,
+          localPayloadJson: jsonEncode(sanitizedLocal),
+          serverPayloadJson: jsonEncode(sanitizedServer),
+          resolutionStatus: const Value('pending'),
+        );
+        await _database.into(_database.syncConflicts).insert(
+          companion,
+          onConflict: DoUpdate(
+            (old) => companion,
+            target: [_database.syncConflicts.operationId],
+          ),
+        );
+
+        // Auto-resolve conflict locally
+        await _conflictResolver.resolveConflict(conflict);
       }
 
       for (final operation in operations) {
@@ -430,6 +475,10 @@ final class SyncEngine {
 
   String _rejectionMessage(SyncPushRejected rejected) {
     return '${rejected.reasonCode}: ${rejected.message}';
+  }
+
+  Map<String, dynamic> _redactSensitiveFields(String tableName, Map<String, dynamic> payload) {
+    return LogSanitizer.sanitizeMap(payload, tableName: tableName);
   }
 }
 

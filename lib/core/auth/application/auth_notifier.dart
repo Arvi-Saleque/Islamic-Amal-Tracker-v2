@@ -13,6 +13,7 @@ import '../domain/auth_user.dart';
 import '../../sync/application/phase6_manual_push_controller.dart';
 import 'auth_error_mapper.dart';
 import 'auth_state.dart';
+import '../../utils/log_sanitizer.dart';
 
 /// Riverpod provider for [AuthNotifier] and [AuthState].
 final authNotifierProvider = NotifierProvider<AuthNotifier, AuthState>(
@@ -287,26 +288,6 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   String _sanitizeAuthLog(Object error) {
-    var text = error.toString();
-    final sensitivePatterns = <RegExp>[
-      RegExp(r'access_token=([^&\s]+)', caseSensitive: false),
-      RegExp(r'refresh_token=([^&\s]+)', caseSensitive: false),
-      RegExp(r'apikey[:=]\s*([^,\s}]+)', caseSensitive: false),
-      RegExp(r'authorization[:=]\s*bearer\s+([^,\s}]+)', caseSensitive: false),
-      RegExp(r'sb_publishable_[A-Za-z0-9_\-.]+', caseSensitive: false),
-      RegExp(r'eyJ[A-Za-z0-9_\-.]+'),
-    ];
-    for (final pattern in sensitivePatterns) {
-      text = text.replaceAllMapped(pattern, (match) {
-        final source = match.group(0) ?? '';
-        final separator = source.contains(':') ? ':' : '=';
-        final key = source.split(RegExp(r'[:=]')).first;
-        if (source.startsWith('sb_publishable_') || source.startsWith('eyJ')) {
-          return '[redacted]';
-        }
-        return '$key$separator [redacted]';
-      });
-    }
-    return text;
+    return LogSanitizer.sanitizeString(error.toString());
   }
 }

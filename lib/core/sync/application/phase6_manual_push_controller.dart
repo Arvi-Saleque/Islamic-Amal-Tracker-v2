@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/supabase_auth_repository.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../../restore/application/bootstrap_restore_gate.dart';
 import '../../restore/application/post_restore_rebuilder_provider.dart';
 import '../../restore/domain/post_restore_rebuilder.dart';
@@ -28,8 +29,10 @@ import '../../../src/core/sync/sync_metadata_dao.dart';
 import '../../../src/core/sync/sync_outbox_dao.dart';
 import 'sync_batcher.dart';
 import 'sync_connectivity_checker.dart';
+import '../data/sync_conflict_resolver.dart';
 import 'sync_engine.dart';
 import 'sync_startup_coordinator.dart';
+import '../../utils/log_sanitizer.dart';
 
 final syncOutboxDaoProvider = Provider<SyncOutboxDao>((ref) {
   return SyncOutboxDao(ref.watch(appDatabaseProvider));
@@ -74,6 +77,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
+    conflictResolver: ref.watch(syncConflictResolverProvider),
     postPullChangeHandler: (changes) async {
       if (!_hasReminderTableChange(changes)) return;
       await ref
@@ -287,159 +291,247 @@ final class Phase7ManualPullResult {
 class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
   @override
   Future<Phase6ManualPushState> build() {
+    // Watch authentication state changes to refresh identity (user ID / device ID)
+    ref.watch(authNotifierProvider);
+
+    final database = ref.watch(appDatabaseProvider);
+
+    // Watch outbox changes reactively
+    final outboxSubscription = database.select(database.syncOutbox).watch().listen((_) {
+      if (state.hasValue && !state.isLoading) {
+        _reactiveReload();
+      }
+    });
+
+    // Watch metadata changes reactively
+    final metadataSubscription = database.select(database.syncMetadata).watch().listen((_) {
+      if (state.hasValue && !state.isLoading) {
+        _reactiveReload();
+      }
+    });
+
+    ref.onDispose(() {
+      outboxSubscription.cancel();
+      metadataSubscription.cancel();
+    });
+
     return _loadState();
+  }
+
+  Future<void> _reactiveReload() async {
+    final currentResult = state.asData?.value.lastResult;
+    final currentPullResult = state.asData?.value.lastPullResult;
+    final currentRestoreEligibilityState = state.asData?.value.lastBootstrapRestoreEligibilityState;
+    final currentRestoreActionMessage = state.asData?.value.lastRestoreActionMessage;
+
+    final refreshed = await _loadState(
+      lastResult: currentResult,
+      lastPullResult: currentPullResult,
+      lastRestoreEligibilityState: currentRestoreEligibilityState,
+      lastRestoreActionMessage: currentRestoreActionMessage,
+    );
+    state = AsyncData(refreshed);
+  }
+
+  Future<void> refreshDiagnostics() async {
+    final currentResult = state.asData?.value.lastResult;
+    final currentPullResult = state.asData?.value.lastPullResult;
+    final currentRestoreEligibilityState = state.asData?.value.lastBootstrapRestoreEligibilityState;
+    final currentRestoreActionMessage = state.asData?.value.lastRestoreActionMessage;
+
+    final refreshed = await _loadState(
+      lastResult: currentResult,
+      lastPullResult: currentPullResult,
+      lastRestoreEligibilityState: currentRestoreEligibilityState,
+      lastRestoreActionMessage: currentRestoreActionMessage,
+    );
+    state = AsyncData(refreshed);
   }
 
   Future<void> forcePush() async {
     state = const AsyncLoading<Phase6ManualPushState>();
 
-    final metadataDao = ref.read(syncMetadataDaoProvider);
-    final now = DateTime.now().toUtc();
-    await metadataDao.setValue(
-      SyncMetadataKeys.lastPushAt,
-      now.toIso8601String(),
-    );
+    Phase6ManualPushResult? pushResult;
+    try {
+      final metadataDao = ref.read(syncMetadataDaoProvider);
+      final now = DateTime.now().toUtc();
+      await metadataDao.setValue(
+        SyncMetadataKeys.lastPushAt,
+        now.toIso8601String(),
+      );
 
-    final result = await ref.read(syncRunPushOnceProvider)();
-    if (_isSuccessful(result.status)) {
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastPushSuccessAt,
-        now.toIso8601String(),
+      final result = await ref.read(syncRunPushOnceProvider)();
+      pushResult = Phase6ManualPushResult.fromRunResult(result);
+
+      if (_isSuccessful(result.status)) {
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastPushSuccessAt,
+          now.toIso8601String(),
+        );
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastSyncSuccessAt,
+          now.toIso8601String(),
+        );
+      }
+    } on Object catch (error) {
+      pushResult = Phase6ManualPushResult(
+        status: SyncPushRunStatus.failed,
+        acceptedCount: 0,
+        rejectedCount: 0,
+        conflictCount: 0,
+        errorMessage: error.toString(),
       );
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastSyncSuccessAt,
-        now.toIso8601String(),
+    } finally {
+      final refreshed = await _loadState(
+        lastResult: pushResult,
+        lastPullResult: state.asData?.value.lastPullResult,
       );
+      state = AsyncData(refreshed);
     }
-
-    final refreshed = await _loadState(
-      lastResult: Phase6ManualPushResult.fromRunResult(result),
-    );
-    state = AsyncData(refreshed);
   }
 
   Future<void> forcePull() async {
     state = const AsyncLoading<Phase6ManualPushState>();
 
-    final metadataDao = ref.read(syncMetadataDaoProvider);
-    final now = DateTime.now().toUtc();
-    await metadataDao.setValue(
-      SyncMetadataKeys.lastPullAt,
-      now.toIso8601String(),
-    );
+    Phase7ManualPullResult? pullResult;
+    try {
+      final metadataDao = ref.read(syncMetadataDaoProvider);
+      final now = DateTime.now().toUtc();
+      await metadataDao.setValue(
+        SyncMetadataKeys.lastPullAt,
+        now.toIso8601String(),
+      );
 
-    final result = await ref.read(syncRunPullOnceProvider)();
-    if (_isPullSuccessful(result.status)) {
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastPullSuccessAt,
-        now.toIso8601String(),
+      final result = await ref.read(syncRunPullOnceProvider)();
+      pullResult = Phase7ManualPullResult.fromRunResult(result);
+
+      if (_isPullSuccessful(result.status)) {
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastPullSuccessAt,
+          now.toIso8601String(),
+        );
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastSyncSuccessAt,
+          now.toIso8601String(),
+        );
+      }
+    } on Object catch (error) {
+      pullResult = Phase7ManualPullResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: 0,
+        errorMessage: error.toString(),
       );
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastSyncSuccessAt,
-        now.toIso8601String(),
+    } finally {
+      final refreshed = await _loadState(
+        lastResult: state.asData?.value.lastResult,
+        lastPullResult: pullResult,
       );
+      state = AsyncData(refreshed);
     }
-
-    final refreshed = await _loadState(
-      lastPullResult: Phase7ManualPullResult.fromRunResult(result),
-    );
-    state = AsyncData(refreshed);
   }
 
   Future<void> forceSync() async {
     state = const AsyncLoading<Phase6ManualPushState>();
 
-    final metadataDao = ref.read(syncMetadataDaoProvider);
-    final now = DateTime.now().toUtc();
-    await metadataDao.setValue(
-      SyncMetadataKeys.lastPushAt,
-      now.toIso8601String(),
-    );
-
-    final pushResult = await ref.read(syncRunPushOnceProvider)();
-    final afterPush = DateTime.now().toUtc();
-    await metadataDao.setValue(
-      SyncMetadataKeys.lastPullAt,
-      afterPush.toIso8601String(),
-    );
-    final pullResult = await ref.read(syncRunPullOnceProvider)();
-    final successAt = DateTime.now().toUtc();
-
-    if (_isSuccessful(pushResult.status)) {
+    Phase6ManualPushResult? pushResult;
+    Phase7ManualPullResult? pullResult;
+    try {
+      final metadataDao = ref.read(syncMetadataDaoProvider);
+      final now = DateTime.now().toUtc();
       await metadataDao.setValue(
-        SyncMetadataKeys.lastPushSuccessAt,
-        successAt.toIso8601String(),
+        SyncMetadataKeys.lastPushAt,
+        now.toIso8601String(),
       );
-    }
-    if (_isPullSuccessful(pullResult.status)) {
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastPullSuccessAt,
-        successAt.toIso8601String(),
-      );
-    }
-    if (_isSuccessful(pushResult.status) &&
-        _isPullSuccessful(pullResult.status)) {
-      await metadataDao.setValue(
-        SyncMetadataKeys.lastSyncSuccessAt,
-        successAt.toIso8601String(),
-      );
-    }
 
-    final refreshed = await _loadState(
-      lastResult: Phase6ManualPushResult.fromRunResult(pushResult),
-      lastPullResult: Phase7ManualPullResult.fromRunResult(pullResult),
-    );
-    state = AsyncData(refreshed);
+      final pushRunResult = await ref.read(syncRunPushOnceProvider)();
+      pushResult = Phase6ManualPushResult.fromRunResult(pushRunResult);
+
+      final afterPush = DateTime.now().toUtc();
+      await metadataDao.setValue(
+        SyncMetadataKeys.lastPullAt,
+        afterPush.toIso8601String(),
+      );
+      final pullRunResult = await ref.read(syncRunPullOnceProvider)();
+      pullResult = Phase7ManualPullResult.fromRunResult(pullRunResult);
+      final successAt = DateTime.now().toUtc();
+
+      if (_isSuccessful(pushRunResult.status)) {
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastPushSuccessAt,
+          successAt.toIso8601String(),
+        );
+      }
+      if (_isPullSuccessful(pullRunResult.status)) {
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastPullSuccessAt,
+          successAt.toIso8601String(),
+        );
+      }
+      if (_isSuccessful(pushRunResult.status) &&
+          _isPullSuccessful(pullRunResult.status)) {
+        await metadataDao.setValue(
+          SyncMetadataKeys.lastSyncSuccessAt,
+          successAt.toIso8601String(),
+        );
+      }
+    } on Object catch (error) {
+      pushResult ??= Phase6ManualPushResult(
+        status: SyncPushRunStatus.failed,
+        acceptedCount: 0,
+        rejectedCount: 0,
+        conflictCount: 0,
+        errorMessage: error.toString(),
+      );
+      pullResult ??= Phase7ManualPullResult(
+        status: SyncPullRunStatus.failed,
+        changeCount: 0,
+        errorMessage: error.toString(),
+      );
+    } finally {
+      final refreshed = await _loadState(
+        lastResult: pushResult,
+        lastPullResult: pullResult,
+      );
+      state = AsyncData(refreshed);
+    }
   }
 
   Future<void> forceBootstrapRestore() async {
     if (!kDebugMode) return;
 
     state = const AsyncLoading<Phase6ManualPushState>();
-    final userId = await _debugSignedInUserId();
-    if (userId == null) {
-      state = AsyncData(
-        await _loadState(
-          lastRestoreActionMessage:
-              'Refused bootstrap restore: no signed-in user ID available.',
-        ),
-      );
-      return;
-    }
-
+    String? message;
+    String? eligibilityState;
     try {
+      final userId = await _debugSignedInUserId();
+      if (userId == null) {
+        message = 'Refused bootstrap restore: no signed-in user ID available.';
+        return;
+      }
+
       final decision = await ref
           .read(bootstrapRestoreGateProvider)
           .evaluate(signedInUserId: userId);
       if (!decision.shouldRunBootstrapRestore || !decision.freshLocalDatabase) {
-        state = AsyncData(
-          await _loadState(
-            lastRestoreEligibilityState: decision.state.name,
-            lastRestoreActionMessage:
-                'Refused bootstrap restore: ${decision.state.name}. '
-                'Debug force restore only runs on a fresh local database.',
-          ),
-        );
+        eligibilityState = decision.state.name;
+        message = 'Refused bootstrap restore: ${decision.state.name}. '
+            'Debug force restore only runs on a fresh local database.';
         return;
       }
 
       final result = await ref
           .read(syncStartupCoordinatorProvider)
           .handleSuccessfulLogin(userId: userId);
-      state = AsyncData(
-        await _loadState(
-          lastRestoreEligibilityState: result.eligibilityState.name,
-          lastRestoreActionMessage:
-              'Bootstrap restore path completed: ${result.status.name}.',
-        ),
-      );
+      eligibilityState = result.eligibilityState.name;
+      message = 'Bootstrap restore path completed: ${result.status.name}.';
     } on Object catch (error) {
-      state = AsyncData(
-        await _loadState(
-          lastRestoreActionMessage:
-              'Bootstrap restore diagnostic failed: ${_safeErrorMessage(error.toString())}',
-        ),
+      message = 'Bootstrap restore diagnostic failed: ${_safeErrorMessage(error.toString())}';
+    } finally {
+      final refreshed = await _loadState(
+        lastRestoreEligibilityState: eligibilityState,
+        lastRestoreActionMessage: message,
       );
+      state = AsyncData(refreshed);
     }
   }
 
@@ -447,39 +539,32 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     if (!kDebugMode) return;
 
     state = const AsyncLoading<Phase6ManualPushState>();
-    final userId = await _debugSignedInUserId();
-    if (userId == null) {
-      state = AsyncData(
-        await _loadState(
-          lastRestoreActionMessage:
-              'Restore eligibility unavailable: no signed-in user ID.',
-        ),
-      );
-      return;
-    }
-
+    String? message;
+    String? eligibilityState;
     try {
+      final userId = await _debugSignedInUserId();
+      if (userId == null) {
+        message = 'Restore eligibility unavailable: no signed-in user ID.';
+        return;
+      }
+
       final decision = await ref
           .read(bootstrapRestoreGateProvider)
           .evaluate(signedInUserId: userId);
-      state = AsyncData(
-        await _loadState(
-          lastRestoreEligibilityState: decision.state.name,
-          lastRestoreActionMessage:
-              'Restore eligibility: ${decision.state.name} '
-              '(signed-in rows ${decision.signedInUserRowCount}, '
-              'other-user rows ${decision.otherUserRowCount}, '
-              'anonymous rows ${decision.anonymousUserDataRowCount}, '
-              'unsynced outbox ${decision.unsyncedOutboxCount}).',
-        ),
-      );
+      eligibilityState = decision.state.name;
+      message = 'Restore eligibility: ${decision.state.name} '
+          '(signed-in rows ${decision.signedInUserRowCount}, '
+          'other-user rows ${decision.otherUserRowCount}, '
+          'anonymous rows ${decision.anonymousUserDataRowCount}, '
+          'unsynced outbox ${decision.unsyncedOutboxCount}).';
     } on Object catch (error) {
-      state = AsyncData(
-        await _loadState(
-          lastRestoreActionMessage:
-              'Restore eligibility failed: ${_safeErrorMessage(error.toString())}',
-        ),
+      message = 'Restore eligibility failed: ${_safeErrorMessage(error.toString())}';
+    } finally {
+      final refreshed = await _loadState(
+        lastRestoreEligibilityState: eligibilityState,
+        lastRestoreActionMessage: message,
       );
+      state = AsyncData(refreshed);
     }
   }
 
@@ -487,16 +572,21 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     if (!kDebugMode) return;
 
     state = const AsyncLoading<Phase6ManualPushState>();
-    final metadataDao = ref.read(syncMetadataDaoProvider);
-    for (final key in _restoreMetadataOnlyKeys) {
-      await metadataDao.removeValue(key);
+    String? message;
+    try {
+      final metadataDao = ref.read(syncMetadataDaoProvider);
+      for (final key in _restoreMetadataOnlyKeys) {
+        await metadataDao.removeValue(key);
+      }
+      message = 'Dangerous debug action completed: restore metadata only cleared.';
+    } on Object catch (error) {
+      message = 'Clear restore metadata failed: ${_safeErrorMessage(error.toString())}';
+    } finally {
+      final refreshed = await _loadState(
+        lastRestoreActionMessage: message,
+      );
+      state = AsyncData(refreshed);
     }
-    state = AsyncData(
-      await _loadState(
-        lastRestoreActionMessage:
-            'Dangerous debug action completed: restore metadata only cleared.',
-      ),
-    );
   }
 
   Future<String> exportRestoreDiagnostics() async {
@@ -578,7 +668,7 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       lastPullCursorExists: _blankToNull(lastPullCursor) != null,
       currentUserId: _blankToNull(
         await metadataDao.getValue(SyncMetadataKeys.currentUserId),
-      ),
+      ) ?? _blankToNull(ref.read(authRepositoryProvider).currentUser?.id),
       deviceId: _blankToNull(
         await metadataDao.getValue(SyncMetadataKeys.deviceId),
       ),
@@ -700,20 +790,8 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
   String? _safeErrorMessage(String? message) {
     final trimmed = message?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
+    final redacted = LogSanitizer.sanitizeString(trimmed);
     const maxLength = 180;
-    const jwtPrefix =
-        'ey'
-        'J';
-    const supabaseSecretPrefix =
-        'sb_'
-        'secret_';
-    final redacted = trimmed.replaceAll(
-      RegExp(
-        '($jwtPrefix[A-Za-z0-9._-]{16,}|'
-        '$supabaseSecretPrefix[A-Za-z0-9._-]+)',
-      ),
-      '<redacted>',
-    );
     if (redacted.length <= maxLength) return redacted;
     return '${redacted.substring(0, maxLength)}...';
   }

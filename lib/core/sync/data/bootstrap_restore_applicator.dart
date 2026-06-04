@@ -10,6 +10,7 @@ import '../../restore/domain/bootstrap_restore_models.dart';
 import 'bootstrap_restore_table_mapper.dart';
 import 'phase7_sync_remote_applier.dart';
 import '../domain/sync_pull_models.dart';
+import '../../utils/log_sanitizer.dart';
 
 final bootstrapRestoreApplicatorProvider = Provider<BootstrapRestoreApplicator>(
   (ref) {
@@ -68,7 +69,7 @@ final class BootstrapRestoreApplicator {
             if (kDebugMode) {
               print('Bootstrap restore failed while applying table: $tableName');
               print('original exception runtimeType: ${error.runtimeType}');
-              print('original exception message: $error');
+              print('original exception message: ${LogSanitizer.sanitizeString(error.toString())}');
               print('original stack trace:\n$stackTrace');
               print('current restore phase: Phase 9');
             }

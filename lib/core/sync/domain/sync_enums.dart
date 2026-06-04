@@ -154,3 +154,11 @@ enum SyncableTable {
     };
   }
 }
+
+class SyncConflictResolutionStatus {
+  static const String pending = 'pending';
+  static const String autoResolved = 'auto_resolved';
+  static const String manualRequired = 'manual_required';
+  static const String failedResolution = 'failed_resolution';
+}
+

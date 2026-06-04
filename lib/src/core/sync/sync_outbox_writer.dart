@@ -30,11 +30,13 @@ class SyncOutboxWriter {
       );
     }
 
+    final finalPayload = Map<String, dynamic>.from(payloadJson);
+
     return _outboxDao.insertOperation(
       tableName: tableName,
       recordRemoteId: recordRemoteId,
       operationType: SyncOperationTypes.upsert,
-      payloadJson: jsonEncode(payloadJson),
+      payloadJson: jsonEncode(finalPayload),
       baseVersion: baseVersion,
     );
   }
@@ -120,22 +122,39 @@ class SyncOutboxWriter {
       recordRemoteId: recordRemoteId,
     );
 
+    final finalPayload = Map<String, dynamic>.from(payloadJson);
     if (existing != null) {
       await _outboxDao.deletePendingUpsertDuplicates(
         tableName: tableName,
         recordRemoteId: recordRemoteId,
         keepOperationId: existing.operationId,
       );
+
+      // Merge changedFields if both exist
+      final newFieldsList = finalPayload['changedFields'];
+      if (newFieldsList is List && newFieldsList.isNotEmpty) {
+        var mergedChangedFields = List<String>.from(newFieldsList.cast<String>());
+        try {
+          final existingPayload = jsonDecode(existing.payloadJson) as Map;
+          final existingFields = existingPayload['changedFields'] as List?;
+          if (existingFields != null) {
+            final union = (existingFields.cast<String>().toSet()..addAll(mergedChangedFields)).toList();
+            mergedChangedFields = union;
+          }
+        } catch (_) {}
+        finalPayload['changedFields'] = mergedChangedFields;
+      }
+
       await _outboxDao.updatePayload(
         operationId: existing.operationId,
-        payloadJson: jsonEncode(payloadJson),
+        payloadJson: jsonEncode(finalPayload),
       );
     } else {
       await _outboxDao.insertOperation(
         tableName: tableName,
         recordRemoteId: recordRemoteId,
         operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode(payloadJson),
+        payloadJson: jsonEncode(finalPayload),
         baseVersion: baseVersion,
       );
     }

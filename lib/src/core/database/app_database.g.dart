@@ -27854,6 +27854,758 @@ class SyncMetadataCompanion extends UpdateCompanion<SyncMetadataData> {
   }
 }
 
+class $SyncConflictsTable extends SyncConflicts
+    with TableInfo<$SyncConflictsTable, SyncConflict> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncConflictsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: () => const Uuid().v4(),
+  );
+  static const VerificationMeta _operationIdMeta = const VerificationMeta(
+    'operationId',
+  );
+  @override
+  late final GeneratedColumn<String> operationId = GeneratedColumn<String>(
+    'operation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordTableNameMeta = const VerificationMeta(
+    'recordTableName',
+  );
+  @override
+  late final GeneratedColumn<String> recordTableName = GeneratedColumn<String>(
+    'table_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recordRemoteIdMeta = const VerificationMeta(
+    'recordRemoteId',
+  );
+  @override
+  late final GeneratedColumn<String> recordRemoteId = GeneratedColumn<String>(
+    'record_remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _operationTypeMeta = const VerificationMeta(
+    'operationType',
+  );
+  @override
+  late final GeneratedColumn<String> operationType = GeneratedColumn<String>(
+    'operation_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
+    'baseVersion',
+  );
+  @override
+  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
+    'base_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+    'server_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localPayloadJsonMeta = const VerificationMeta(
+    'localPayloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> localPayloadJson = GeneratedColumn<String>(
+    'local_payload_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverPayloadJsonMeta = const VerificationMeta(
+    'serverPayloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> serverPayloadJson =
+      GeneratedColumn<String>(
+        'server_payload_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _resolutionStatusMeta = const VerificationMeta(
+    'resolutionStatus',
+  );
+  @override
+  late final GeneratedColumn<String> resolutionStatus = GeneratedColumn<String>(
+    'resolution_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: () => DateTime.now().toUtc(),
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    operationId,
+    recordTableName,
+    recordRemoteId,
+    operationType,
+    baseVersion,
+    serverVersion,
+    localPayloadJson,
+    serverPayloadJson,
+    resolutionStatus,
+    createdAt,
+    resolvedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_conflicts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncConflict> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('operation_id')) {
+      context.handle(
+        _operationIdMeta,
+        operationId.isAcceptableOrUnknown(
+          data['operation_id']!,
+          _operationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationIdMeta);
+    }
+    if (data.containsKey('table_name')) {
+      context.handle(
+        _recordTableNameMeta,
+        recordTableName.isAcceptableOrUnknown(
+          data['table_name']!,
+          _recordTableNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordTableNameMeta);
+    }
+    if (data.containsKey('record_remote_id')) {
+      context.handle(
+        _recordRemoteIdMeta,
+        recordRemoteId.isAcceptableOrUnknown(
+          data['record_remote_id']!,
+          _recordRemoteIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordRemoteIdMeta);
+    }
+    if (data.containsKey('operation_type')) {
+      context.handle(
+        _operationTypeMeta,
+        operationType.isAcceptableOrUnknown(
+          data['operation_type']!,
+          _operationTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationTypeMeta);
+    }
+    if (data.containsKey('base_version')) {
+      context.handle(
+        _baseVersionMeta,
+        baseVersion.isAcceptableOrUnknown(
+          data['base_version']!,
+          _baseVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_serverVersionMeta);
+    }
+    if (data.containsKey('local_payload_json')) {
+      context.handle(
+        _localPayloadJsonMeta,
+        localPayloadJson.isAcceptableOrUnknown(
+          data['local_payload_json']!,
+          _localPayloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_localPayloadJsonMeta);
+    }
+    if (data.containsKey('server_payload_json')) {
+      context.handle(
+        _serverPayloadJsonMeta,
+        serverPayloadJson.isAcceptableOrUnknown(
+          data['server_payload_json']!,
+          _serverPayloadJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_serverPayloadJsonMeta);
+    }
+    if (data.containsKey('resolution_status')) {
+      context.handle(
+        _resolutionStatusMeta,
+        resolutionStatus.isAcceptableOrUnknown(
+          data['resolution_status']!,
+          _resolutionStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {operationId},
+  ];
+  @override
+  SyncConflict map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncConflict(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      operationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_id'],
+      )!,
+      recordTableName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}table_name'],
+      )!,
+      recordRemoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}record_remote_id'],
+      )!,
+      operationType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_type'],
+      )!,
+      baseVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_version'],
+      ),
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_version'],
+      )!,
+      localPayloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_payload_json'],
+      )!,
+      serverPayloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_payload_json'],
+      )!,
+      resolutionStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}resolution_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncConflictsTable createAlias(String alias) {
+    return $SyncConflictsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncConflict extends DataClass implements Insertable<SyncConflict> {
+  final String id;
+  final String operationId;
+  final String recordTableName;
+  final String recordRemoteId;
+  final String operationType;
+  final int? baseVersion;
+  final int serverVersion;
+  final String localPayloadJson;
+  final String serverPayloadJson;
+  final String resolutionStatus;
+  final DateTime createdAt;
+  final DateTime? resolvedAt;
+  const SyncConflict({
+    required this.id,
+    required this.operationId,
+    required this.recordTableName,
+    required this.recordRemoteId,
+    required this.operationType,
+    this.baseVersion,
+    required this.serverVersion,
+    required this.localPayloadJson,
+    required this.serverPayloadJson,
+    required this.resolutionStatus,
+    required this.createdAt,
+    this.resolvedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['operation_id'] = Variable<String>(operationId);
+    map['table_name'] = Variable<String>(recordTableName);
+    map['record_remote_id'] = Variable<String>(recordRemoteId);
+    map['operation_type'] = Variable<String>(operationType);
+    if (!nullToAbsent || baseVersion != null) {
+      map['base_version'] = Variable<int>(baseVersion);
+    }
+    map['server_version'] = Variable<int>(serverVersion);
+    map['local_payload_json'] = Variable<String>(localPayloadJson);
+    map['server_payload_json'] = Variable<String>(serverPayloadJson);
+    map['resolution_status'] = Variable<String>(resolutionStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    return map;
+  }
+
+  SyncConflictsCompanion toCompanion(bool nullToAbsent) {
+    return SyncConflictsCompanion(
+      id: Value(id),
+      operationId: Value(operationId),
+      recordTableName: Value(recordTableName),
+      recordRemoteId: Value(recordRemoteId),
+      operationType: Value(operationType),
+      baseVersion: baseVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseVersion),
+      serverVersion: Value(serverVersion),
+      localPayloadJson: Value(localPayloadJson),
+      serverPayloadJson: Value(serverPayloadJson),
+      resolutionStatus: Value(resolutionStatus),
+      createdAt: Value(createdAt),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+    );
+  }
+
+  factory SyncConflict.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncConflict(
+      id: serializer.fromJson<String>(json['id']),
+      operationId: serializer.fromJson<String>(json['operationId']),
+      recordTableName: serializer.fromJson<String>(json['recordTableName']),
+      recordRemoteId: serializer.fromJson<String>(json['recordRemoteId']),
+      operationType: serializer.fromJson<String>(json['operationType']),
+      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
+      serverVersion: serializer.fromJson<int>(json['serverVersion']),
+      localPayloadJson: serializer.fromJson<String>(json['localPayloadJson']),
+      serverPayloadJson: serializer.fromJson<String>(json['serverPayloadJson']),
+      resolutionStatus: serializer.fromJson<String>(json['resolutionStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'operationId': serializer.toJson<String>(operationId),
+      'recordTableName': serializer.toJson<String>(recordTableName),
+      'recordRemoteId': serializer.toJson<String>(recordRemoteId),
+      'operationType': serializer.toJson<String>(operationType),
+      'baseVersion': serializer.toJson<int?>(baseVersion),
+      'serverVersion': serializer.toJson<int>(serverVersion),
+      'localPayloadJson': serializer.toJson<String>(localPayloadJson),
+      'serverPayloadJson': serializer.toJson<String>(serverPayloadJson),
+      'resolutionStatus': serializer.toJson<String>(resolutionStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+    };
+  }
+
+  SyncConflict copyWith({
+    String? id,
+    String? operationId,
+    String? recordTableName,
+    String? recordRemoteId,
+    String? operationType,
+    Value<int?> baseVersion = const Value.absent(),
+    int? serverVersion,
+    String? localPayloadJson,
+    String? serverPayloadJson,
+    String? resolutionStatus,
+    DateTime? createdAt,
+    Value<DateTime?> resolvedAt = const Value.absent(),
+  }) => SyncConflict(
+    id: id ?? this.id,
+    operationId: operationId ?? this.operationId,
+    recordTableName: recordTableName ?? this.recordTableName,
+    recordRemoteId: recordRemoteId ?? this.recordRemoteId,
+    operationType: operationType ?? this.operationType,
+    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
+    serverVersion: serverVersion ?? this.serverVersion,
+    localPayloadJson: localPayloadJson ?? this.localPayloadJson,
+    serverPayloadJson: serverPayloadJson ?? this.serverPayloadJson,
+    resolutionStatus: resolutionStatus ?? this.resolutionStatus,
+    createdAt: createdAt ?? this.createdAt,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+  );
+  SyncConflict copyWithCompanion(SyncConflictsCompanion data) {
+    return SyncConflict(
+      id: data.id.present ? data.id.value : this.id,
+      operationId: data.operationId.present
+          ? data.operationId.value
+          : this.operationId,
+      recordTableName: data.recordTableName.present
+          ? data.recordTableName.value
+          : this.recordTableName,
+      recordRemoteId: data.recordRemoteId.present
+          ? data.recordRemoteId.value
+          : this.recordRemoteId,
+      operationType: data.operationType.present
+          ? data.operationType.value
+          : this.operationType,
+      baseVersion: data.baseVersion.present
+          ? data.baseVersion.value
+          : this.baseVersion,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      localPayloadJson: data.localPayloadJson.present
+          ? data.localPayloadJson.value
+          : this.localPayloadJson,
+      serverPayloadJson: data.serverPayloadJson.present
+          ? data.serverPayloadJson.value
+          : this.serverPayloadJson,
+      resolutionStatus: data.resolutionStatus.present
+          ? data.resolutionStatus.value
+          : this.resolutionStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflict(')
+          ..write('id: $id, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordTableName: $recordTableName, ')
+          ..write('recordRemoteId: $recordRemoteId, ')
+          ..write('operationType: $operationType, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('localPayloadJson: $localPayloadJson, ')
+          ..write('serverPayloadJson: $serverPayloadJson, ')
+          ..write('resolutionStatus: $resolutionStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    operationId,
+    recordTableName,
+    recordRemoteId,
+    operationType,
+    baseVersion,
+    serverVersion,
+    localPayloadJson,
+    serverPayloadJson,
+    resolutionStatus,
+    createdAt,
+    resolvedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncConflict &&
+          other.id == this.id &&
+          other.operationId == this.operationId &&
+          other.recordTableName == this.recordTableName &&
+          other.recordRemoteId == this.recordRemoteId &&
+          other.operationType == this.operationType &&
+          other.baseVersion == this.baseVersion &&
+          other.serverVersion == this.serverVersion &&
+          other.localPayloadJson == this.localPayloadJson &&
+          other.serverPayloadJson == this.serverPayloadJson &&
+          other.resolutionStatus == this.resolutionStatus &&
+          other.createdAt == this.createdAt &&
+          other.resolvedAt == this.resolvedAt);
+}
+
+class SyncConflictsCompanion extends UpdateCompanion<SyncConflict> {
+  final Value<String> id;
+  final Value<String> operationId;
+  final Value<String> recordTableName;
+  final Value<String> recordRemoteId;
+  final Value<String> operationType;
+  final Value<int?> baseVersion;
+  final Value<int> serverVersion;
+  final Value<String> localPayloadJson;
+  final Value<String> serverPayloadJson;
+  final Value<String> resolutionStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> resolvedAt;
+  final Value<int> rowid;
+  const SyncConflictsCompanion({
+    this.id = const Value.absent(),
+    this.operationId = const Value.absent(),
+    this.recordTableName = const Value.absent(),
+    this.recordRemoteId = const Value.absent(),
+    this.operationType = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.localPayloadJson = const Value.absent(),
+    this.serverPayloadJson = const Value.absent(),
+    this.resolutionStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncConflictsCompanion.insert({
+    this.id = const Value.absent(),
+    required String operationId,
+    required String recordTableName,
+    required String recordRemoteId,
+    required String operationType,
+    this.baseVersion = const Value.absent(),
+    required int serverVersion,
+    required String localPayloadJson,
+    required String serverPayloadJson,
+    this.resolutionStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : operationId = Value(operationId),
+       recordTableName = Value(recordTableName),
+       recordRemoteId = Value(recordRemoteId),
+       operationType = Value(operationType),
+       serverVersion = Value(serverVersion),
+       localPayloadJson = Value(localPayloadJson),
+       serverPayloadJson = Value(serverPayloadJson);
+  static Insertable<SyncConflict> custom({
+    Expression<String>? id,
+    Expression<String>? operationId,
+    Expression<String>? recordTableName,
+    Expression<String>? recordRemoteId,
+    Expression<String>? operationType,
+    Expression<int>? baseVersion,
+    Expression<int>? serverVersion,
+    Expression<String>? localPayloadJson,
+    Expression<String>? serverPayloadJson,
+    Expression<String>? resolutionStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? resolvedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (operationId != null) 'operation_id': operationId,
+      if (recordTableName != null) 'table_name': recordTableName,
+      if (recordRemoteId != null) 'record_remote_id': recordRemoteId,
+      if (operationType != null) 'operation_type': operationType,
+      if (baseVersion != null) 'base_version': baseVersion,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (localPayloadJson != null) 'local_payload_json': localPayloadJson,
+      if (serverPayloadJson != null) 'server_payload_json': serverPayloadJson,
+      if (resolutionStatus != null) 'resolution_status': resolutionStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncConflictsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? operationId,
+    Value<String>? recordTableName,
+    Value<String>? recordRemoteId,
+    Value<String>? operationType,
+    Value<int?>? baseVersion,
+    Value<int>? serverVersion,
+    Value<String>? localPayloadJson,
+    Value<String>? serverPayloadJson,
+    Value<String>? resolutionStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? resolvedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncConflictsCompanion(
+      id: id ?? this.id,
+      operationId: operationId ?? this.operationId,
+      recordTableName: recordTableName ?? this.recordTableName,
+      recordRemoteId: recordRemoteId ?? this.recordRemoteId,
+      operationType: operationType ?? this.operationType,
+      baseVersion: baseVersion ?? this.baseVersion,
+      serverVersion: serverVersion ?? this.serverVersion,
+      localPayloadJson: localPayloadJson ?? this.localPayloadJson,
+      serverPayloadJson: serverPayloadJson ?? this.serverPayloadJson,
+      resolutionStatus: resolutionStatus ?? this.resolutionStatus,
+      createdAt: createdAt ?? this.createdAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (operationId.present) {
+      map['operation_id'] = Variable<String>(operationId.value);
+    }
+    if (recordTableName.present) {
+      map['table_name'] = Variable<String>(recordTableName.value);
+    }
+    if (recordRemoteId.present) {
+      map['record_remote_id'] = Variable<String>(recordRemoteId.value);
+    }
+    if (operationType.present) {
+      map['operation_type'] = Variable<String>(operationType.value);
+    }
+    if (baseVersion.present) {
+      map['base_version'] = Variable<int>(baseVersion.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (localPayloadJson.present) {
+      map['local_payload_json'] = Variable<String>(localPayloadJson.value);
+    }
+    if (serverPayloadJson.present) {
+      map['server_payload_json'] = Variable<String>(serverPayloadJson.value);
+    }
+    if (resolutionStatus.present) {
+      map['resolution_status'] = Variable<String>(resolutionStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflictsCompanion(')
+          ..write('id: $id, ')
+          ..write('operationId: $operationId, ')
+          ..write('recordTableName: $recordTableName, ')
+          ..write('recordRemoteId: $recordRemoteId, ')
+          ..write('operationType: $operationType, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('localPayloadJson: $localPayloadJson, ')
+          ..write('serverPayloadJson: $serverPayloadJson, ')
+          ..write('resolutionStatus: $resolutionStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('resolvedAt: $resolvedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -27889,6 +28641,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $SmartReminderEventsTable(this);
   late final $SyncOutboxTable syncOutbox = $SyncOutboxTable(this);
   late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
+  late final $SyncConflictsTable syncConflicts = $SyncConflictsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -27917,6 +28670,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     smartReminderEvents,
     syncOutbox,
     syncMetadata,
+    syncConflicts,
   ];
 }
 
@@ -41916,6 +42670,359 @@ typedef $$SyncMetadataTableProcessedTableManager =
       SyncMetadataData,
       PrefetchHooks Function()
     >;
+typedef $$SyncConflictsTableCreateCompanionBuilder =
+    SyncConflictsCompanion Function({
+      Value<String> id,
+      required String operationId,
+      required String recordTableName,
+      required String recordRemoteId,
+      required String operationType,
+      Value<int?> baseVersion,
+      required int serverVersion,
+      required String localPayloadJson,
+      required String serverPayloadJson,
+      Value<String> resolutionStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime?> resolvedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncConflictsTableUpdateCompanionBuilder =
+    SyncConflictsCompanion Function({
+      Value<String> id,
+      Value<String> operationId,
+      Value<String> recordTableName,
+      Value<String> recordRemoteId,
+      Value<String> operationType,
+      Value<int?> baseVersion,
+      Value<int> serverVersion,
+      Value<String> localPayloadJson,
+      Value<String> serverPayloadJson,
+      Value<String> resolutionStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime?> resolvedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncConflictsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localPayloadJson => $composableBuilder(
+    column: $table.localPayloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverPayloadJson => $composableBuilder(
+    column: $table.serverPayloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get resolutionStatus => $composableBuilder(
+    column: $table.resolutionStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncConflictsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localPayloadJson => $composableBuilder(
+    column: $table.localPayloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverPayloadJson => $composableBuilder(
+    column: $table.serverPayloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get resolutionStatus => $composableBuilder(
+    column: $table.resolutionStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncConflictsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get operationId => $composableBuilder(
+    column: $table.operationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordTableName => $composableBuilder(
+    column: $table.recordTableName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recordRemoteId => $composableBuilder(
+    column: $table.recordRemoteId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get operationType => $composableBuilder(
+    column: $table.operationType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localPayloadJson => $composableBuilder(
+    column: $table.localPayloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get serverPayloadJson => $composableBuilder(
+    column: $table.serverPayloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get resolutionStatus => $composableBuilder(
+    column: $table.resolutionStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncConflictsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncConflictsTable,
+          SyncConflict,
+          $$SyncConflictsTableFilterComposer,
+          $$SyncConflictsTableOrderingComposer,
+          $$SyncConflictsTableAnnotationComposer,
+          $$SyncConflictsTableCreateCompanionBuilder,
+          $$SyncConflictsTableUpdateCompanionBuilder,
+          (
+            SyncConflict,
+            BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflict>,
+          ),
+          SyncConflict,
+          PrefetchHooks Function()
+        > {
+  $$SyncConflictsTableTableManager(_$AppDatabase db, $SyncConflictsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncConflictsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncConflictsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncConflictsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> operationId = const Value.absent(),
+                Value<String> recordTableName = const Value.absent(),
+                Value<String> recordRemoteId = const Value.absent(),
+                Value<String> operationType = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<int> serverVersion = const Value.absent(),
+                Value<String> localPayloadJson = const Value.absent(),
+                Value<String> serverPayloadJson = const Value.absent(),
+                Value<String> resolutionStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncConflictsCompanion(
+                id: id,
+                operationId: operationId,
+                recordTableName: recordTableName,
+                recordRemoteId: recordRemoteId,
+                operationType: operationType,
+                baseVersion: baseVersion,
+                serverVersion: serverVersion,
+                localPayloadJson: localPayloadJson,
+                serverPayloadJson: serverPayloadJson,
+                resolutionStatus: resolutionStatus,
+                createdAt: createdAt,
+                resolvedAt: resolvedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String operationId,
+                required String recordTableName,
+                required String recordRemoteId,
+                required String operationType,
+                Value<int?> baseVersion = const Value.absent(),
+                required int serverVersion,
+                required String localPayloadJson,
+                required String serverPayloadJson,
+                Value<String> resolutionStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncConflictsCompanion.insert(
+                id: id,
+                operationId: operationId,
+                recordTableName: recordTableName,
+                recordRemoteId: recordRemoteId,
+                operationType: operationType,
+                baseVersion: baseVersion,
+                serverVersion: serverVersion,
+                localPayloadJson: localPayloadJson,
+                serverPayloadJson: serverPayloadJson,
+                resolutionStatus: resolutionStatus,
+                createdAt: createdAt,
+                resolvedAt: resolvedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncConflictsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncConflictsTable,
+      SyncConflict,
+      $$SyncConflictsTableFilterComposer,
+      $$SyncConflictsTableOrderingComposer,
+      $$SyncConflictsTableAnnotationComposer,
+      $$SyncConflictsTableCreateCompanionBuilder,
+      $$SyncConflictsTableUpdateCompanionBuilder,
+      (
+        SyncConflict,
+        BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflict>,
+      ),
+      SyncConflict,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -41969,4 +43076,6 @@ class $AppDatabaseManager {
       $$SyncOutboxTableTableManager(_db, _db.syncOutbox);
   $$SyncMetadataTableTableManager get syncMetadata =>
       $$SyncMetadataTableTableManager(_db, _db.syncMetadata);
+  $$SyncConflictsTableTableManager get syncConflicts =>
+      $$SyncConflictsTableTableManager(_db, _db.syncConflicts);
 }

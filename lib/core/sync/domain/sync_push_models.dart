@@ -224,12 +224,15 @@ final class SyncPushConflict {
     required this.operationId,
     required this.tableName,
     required this.recordRemoteId,
+    required this.operationType,
+    required this.baseVersion,
     required this.serverVersion,
-    required Map<String, dynamic> serverPayloadJson,
+    required Map<String, dynamic> localPayload,
+    required Map<String, dynamic> serverPayload,
+    required this.resolutionHint,
     this.serverUpdatedAt,
-  }) : serverPayloadJson = Map<String, dynamic>.unmodifiable(
-         serverPayloadJson,
-       ) {
+  }) : localPayload = Map<String, dynamic>.unmodifiable(localPayload),
+       serverPayload = Map<String, dynamic>.unmodifiable(serverPayload) {
     Phase6SyncTables.requireAllowed(tableName);
   }
 
@@ -241,45 +244,73 @@ final class SyncPushConflict {
         'tableName',
         'recordRemoteId',
         'serverVersion',
-        'serverPayloadJson',
       },
       allowedKeys: const {
         'operationId',
         'tableName',
         'recordRemoteId',
+        'operationType',
+        'baseVersion',
         'serverVersion',
         'serverUpdatedAt',
+        'localPayload',
+        'serverPayload',
         'serverPayloadJson',
+        'resolutionHint',
       },
       typeName: 'SyncPushConflict',
     );
+
+    final opTypeStr = json['operationType'] as String?;
+    final opType = opTypeStr != null
+        ? SyncOperationType.fromWireName(opTypeStr)
+        : SyncOperationType.upsert;
+
+    final localPayload = (json['localPayload'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    final serverPayload = (json['serverPayload'] as Map?)?.cast<String, dynamic>() ??
+        (json['serverPayloadJson'] as Map?)?.cast<String, dynamic>() ??
+        <String, dynamic>{};
 
     return SyncPushConflict(
       operationId: _readString(json, 'operationId'),
       tableName: _readString(json, 'tableName'),
       recordRemoteId: _readString(json, 'recordRemoteId'),
+      operationType: opType,
+      baseVersion: _readNullableInt(json, 'baseVersion'),
       serverVersion: _readInt(json, 'serverVersion'),
       serverUpdatedAt: _readOptionalDateTime(json, 'serverUpdatedAt'),
-      serverPayloadJson: _readMap(json, 'serverPayloadJson'),
+      localPayload: localPayload,
+      serverPayload: serverPayload,
+      resolutionHint: _readOptionalString(json, 'resolutionHint') ?? 'version_mismatch',
     );
   }
 
   final String operationId;
   final String tableName;
   final String recordRemoteId;
+  final SyncOperationType operationType;
+  final int? baseVersion;
   final int serverVersion;
   final DateTime? serverUpdatedAt;
-  final Map<String, dynamic> serverPayloadJson;
+  final Map<String, dynamic> localPayload;
+  final Map<String, dynamic> serverPayload;
+  final String resolutionHint;
+
+  Map<String, dynamic> get serverPayloadJson => serverPayload;
 
   Map<String, dynamic> toJson() {
     return {
       'operationId': operationId,
       'tableName': tableName,
       'recordRemoteId': recordRemoteId,
+      'operationType': operationType.wireName,
+      'baseVersion': baseVersion,
       'serverVersion': serverVersion,
       if (serverUpdatedAt != null)
         'serverUpdatedAt': serverUpdatedAt!.toUtc().toIso8601String(),
-      'serverPayloadJson': serverPayloadJson,
+      'localPayload': localPayload,
+      'serverPayload': serverPayload,
+      'resolutionHint': resolutionHint,
     };
   }
 }
@@ -470,10 +501,4 @@ List<Object?> _readList(Map<String, dynamic> json, String key) {
   return List<Object?>.unmodifiable(value);
 }
 
-Map<String, dynamic> _readMap(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value is! Map<String, dynamic>) {
-    throw FormatException('Expected "$key" to be a JSON object.', value);
-  }
-  return Map<String, dynamic>.unmodifiable(value);
-}
+

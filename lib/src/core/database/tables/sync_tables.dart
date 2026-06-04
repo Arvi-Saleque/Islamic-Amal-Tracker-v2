@@ -34,3 +34,26 @@ class SyncMetadata extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+class SyncConflicts extends Table {
+  TextColumn get id => text().clientDefault(() => const Uuid().v4())();
+  TextColumn get operationId => text()();
+  TextColumn get recordTableName => text().named('table_name')();
+  TextColumn get recordRemoteId => text()();
+  TextColumn get operationType => text()();
+  IntColumn get baseVersion => integer().nullable()();
+  IntColumn get serverVersion => integer()();
+  TextColumn get localPayloadJson => text()();
+  TextColumn get serverPayloadJson => text()();
+  TextColumn get resolutionStatus => text().withDefault(const Constant('pending'))();
+  DateTimeColumn get createdAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
+  DateTimeColumn get resolvedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {operationId},
+  ];
+}

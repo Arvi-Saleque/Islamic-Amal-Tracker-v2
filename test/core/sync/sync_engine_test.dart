@@ -17,12 +17,15 @@ import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_pull_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_client.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_push_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_local_store.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
+import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/sync_conflict_resolver.dart';
 
 void main() {
   group('SyncEngine.runPushOnce', () {
@@ -192,8 +195,12 @@ void main() {
             operationId: _operationId(1),
             tableName: SyncTableNames.appSettings,
             recordRemoteId: _recordRemoteId(1),
+            operationType: SyncOperationType.upsert,
+            baseVersion: 1,
             serverVersion: 8,
-            serverPayloadJson: const {'key': 'app.theme', 'value': 'server'},
+            localPayload: const {'key': 'app.setting.1', 'value': 'value-1'},
+            serverPayload: const {'key': 'app.setting.1', 'value': 'server'},
+            resolutionHint: 'version_mismatch',
           ),
         ],
         rejected: const [],
@@ -204,12 +211,13 @@ void main() {
       final operation = await _operation(database, 1);
       final setting = await _setting(database, 1);
       expect(result.conflictCount, 1);
-      expect(operation.status, SyncOutboxStatuses.conflict);
-      expect(
-        jsonDecode(operation.errorMessage!),
-        containsPair('serverVersion', 8),
-      );
-      expect(setting.syncStatus, SyncRecordStatuses.conflict);
+      expect(operation.status, SyncOutboxStatuses.pending);
+      expect(setting.syncStatus, SyncRecordStatuses.pending);
+
+      final conflictRecord = await database.select(database.syncConflicts).getSingle();
+      expect(conflictRecord.recordTableName, SyncTableNames.appSettings);
+      expect(conflictRecord.recordRemoteId, _recordRemoteId(1));
+      expect(conflictRecord.resolutionStatus, SyncConflictResolutionStatus.autoResolved);
     });
 
     test('transient error preserves retryable operation payload', () async {
@@ -347,6 +355,59 @@ void main() {
       );
       expect(nonPhase6Operation.status, SyncOutboxStatuses.pending);
     });
+
+    test('sensitive conflict fields are redacted', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertOutboxOperation(
+        database,
+        index: 1,
+        tableName: SyncTableNames.dailyAmalLogs,
+      );
+      pushClient.response = SyncPushResponse(
+        accepted: const [],
+        conflicts: [
+          SyncPushConflict(
+            operationId: _operationId(1),
+            tableName: SyncTableNames.dailyAmalLogs,
+            recordRemoteId: _recordRemoteId(1),
+            operationType: SyncOperationType.upsert,
+            baseVersion: 1,
+            serverVersion: 8,
+            localPayload: {
+              'remote_id': _recordRemoteId(1),
+              'user_id': _userId,
+              'notes': 'Super secret local note',
+            },
+            serverPayload: {
+              'remote_id': _recordRemoteId(1),
+              'user_id': _userId,
+              'notes': 'Super secret server note',
+            },
+            resolutionHint: 'version_mismatch',
+          ),
+        ],
+        rejected: const [],
+      );
+
+      final result = await engine.runPushOnce();
+
+      expect(result.conflictCount, 1);
+      final operation = await _operation(database, 1);
+      
+      // outbox errorMessage should be redacted
+      expect(operation.errorMessage, isNot(contains('Super secret')));
+      expect(operation.errorMessage, contains('[REDACTED]'));
+
+      final conflictRecord = await database.select(database.syncConflicts).getSingle();
+      expect(conflictRecord.recordTableName, SyncTableNames.dailyAmalLogs);
+      expect(conflictRecord.resolutionStatus, SyncConflictResolutionStatus.autoResolved);
+      
+      // localPayloadJson and serverPayloadJson should be redacted
+      expect(conflictRecord.localPayloadJson, isNot(contains('Super secret')));
+      expect(conflictRecord.localPayloadJson, contains('[REDACTED]'));
+      expect(conflictRecord.serverPayloadJson, isNot(contains('Super secret')));
+      expect(conflictRecord.serverPayloadJson, contains('[REDACTED]'));
+    });
   });
 }
 
@@ -376,6 +437,10 @@ SyncEngine _buildEngine({
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
     database: database,
+    conflictResolver: SyncConflictResolver(
+      database: database,
+      outboxWriter: SyncOutboxWriter(outboxDao),
+    ),
     clock: resolvedClock,
   );
 }

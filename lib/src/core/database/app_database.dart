@@ -44,6 +44,7 @@ part 'tables/sync_tables.dart';
     SmartReminderEvents,
     SyncOutbox,
     SyncMetadata,
+    SyncConflicts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -52,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -151,6 +152,9 @@ class AppDatabase extends _$AppDatabase {
         await _createSyncFoundationTablesIfMissing(migrator);
         await _addSyncFoundationColumns();
         await _backfillSyncFoundationRows();
+      }
+      if (from < 17) {
+        await migrator.createTable(syncConflicts);
       }
     },
   );

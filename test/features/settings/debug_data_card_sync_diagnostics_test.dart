@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,8 @@ import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
+import 'package:islamic_amal_tracker_v2/src/shared/widgets/layout/premium_page_scaffold.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:islamic_amal_tracker_v2/src/features/settings/presentation/widgets/debug_data_card.dart';
 
 void main() {
@@ -80,6 +83,9 @@ void main() {
     await _tapVisible(tester, find.widgetWithText(FilledButton, 'Force Sync'));
     await tester.pumpAndSettle();
     expect(calls, ['pull', 'push', 'push', 'pull']);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('developer sync diagnostics shows pull failure message', (
@@ -113,6 +119,9 @@ void main() {
       find.text('Last pull result: Pull failed: backend unavailable'),
       findsOneWidget,
     );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('developer sync diagnostics shows last full restore metadata', (
@@ -161,6 +170,9 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('force bootstrap restore delegates to startup coordinator', (
@@ -197,6 +209,9 @@ void main() {
       ),
       findsWidgets,
     );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   testWidgets('restore eligibility check displays current gate state', (
@@ -233,6 +248,235 @@ void main() {
       ),
       findsWidgets,
     );
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Sync Diagnostics reactively shows updated pending count after database write', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Initially pending is 0
+    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '0');
+
+    // Insert a pending operation directly into outbox
+    await database.into(database.syncOutbox).insert(
+      SyncOutboxCompanion.insert(
+        id: const Value('op-id-1'),
+        operationId: const Value('op-id-1'),
+        recordTableName: 'app_settings',
+        recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
+        operationType: 'upsert',
+        payloadJson: '{}',
+        status: const Value(SyncOutboxStatuses.pending),
+        createdAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+
+    // Let the stream emit and rebuild the widget
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // Now it should show 1 reactively
+    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '1');
+
+    // Clean up to avoid timer leaks
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Pull-to-refresh triggers diagnostics refresh', (tester) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    var refreshCalled = false;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          syncRunPushOnceProvider.overrideWithValue(() async => const SyncPushRunResult.noOp()),
+          syncRunPullOnceProvider.overrideWithValue(() async => const SyncPullRunResult.noOp(serverCursor: 'cursor')),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.fromPreset(AppThemePreset.iamLight),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, child) {
+                return PremiumPageScaffold(
+                  onRefresh: () async {
+                    refreshCalled = true;
+                  },
+                  children: const [
+                    DebugDataCard(),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Trigger pull-to-refresh
+    await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
+    await tester.pump(); // start animation
+    await tester.pump(const Duration(seconds: 1)); // wait for animation
+    await tester.pumpAndSettle();
+
+    expect(refreshCalled, isTrue);
+
+    // Clean up
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Force Push completion refreshes displayed diagnostics count immediately', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    // Start with 1 pending outbox operation in DB
+    await database.into(database.syncOutbox).insert(
+      SyncOutboxCompanion.insert(
+        id: const Value('op-id-1'),
+        operationId: const Value('op-id-1'),
+        recordTableName: 'app_settings',
+        recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
+        operationType: 'upsert',
+        payloadJson: '{}',
+        status: const Value(SyncOutboxStatuses.pending),
+        createdAt: Value(DateTime.now().toUtc()),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async {
+          // When push runs, it clears the pending outbox
+          await database.delete(database.syncOutbox).go();
+          return const SyncPushRunResult(
+            status: SyncPushRunStatus.pushed,
+            selectedCount: 1,
+            acceptedCount: 1,
+            conflictCount: 0,
+            rejectedCount: 0,
+          );
+        },
+        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify initial count is 1
+    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '1');
+
+    // Tap Force Push
+    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Force Push'));
+    await tester.pumpAndSettle();
+
+    // Verify count becomes 0 immediately after push finishes
+    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '0');
+
+    // Clean up
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Failed Force Push does not leave status stuck on Running', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+          throw Exception('network timeout');
+        },
+        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tap Force Push
+    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Force Push'));
+
+    // Pump frames to verify the loading state shows up during execution
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Running'), findsOneWidget);
+
+    // Advanced clock to execute the async throw and let the try-catch-finally block finish
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    // Verify status is updated to Failure and contains the error message
+    expect(find.text('Running'), findsNothing);
+    expect(find.text('Failure'), findsOneWidget);
+    expect(find.text('Last push result: Push failed: Exception: network timeout'), findsOneWidget);
+
+    // Clean up
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Current user ID and device ID display updates reactively', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Initially None
+    expect(find.text('None'), findsWidgets);
+
+    // Write user ID and device ID to metadata table
+    final metadataDao = SyncMetadataDao(database);
+    await metadataDao.setValue(SyncMetadataKeys.currentUserId, 'new-user-123');
+    await metadataDao.setValue(SyncMetadataKeys.deviceId, 'new-device-456');
+
+    // Pump to let streams emit and update UI reactively
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('new-user-123'), findsOneWidget);
+    expect(find.text('new-device-456'), findsOneWidget);
+
+    // Clean up
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
   });
 
   test('debug controls are guarded from production builds', () {
@@ -316,4 +560,14 @@ final class _FakeSyncStartupCoordinator
       eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
     );
   }
+}
+
+Finder _findDiagnosticValue(String label) {
+  return find.descendant(
+    of: find.ancestor(
+      of: find.text(label),
+      matching: find.byType(Row),
+    ),
+    matching: find.byWidgetPredicate((widget) => widget is Text && widget.data != label),
+  );
 }

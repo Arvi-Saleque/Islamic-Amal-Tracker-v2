@@ -16,6 +16,7 @@ import '../data/sync_metadata_repository.dart';
 import 'phase6_manual_push_controller.dart';
 import 'sync_connectivity_checker.dart';
 import 'sync_engine.dart';
+import '../../utils/log_sanitizer.dart';
 
 final syncStartupCoordinatorProvider = Provider<SyncStartupCoordinatorContract>(
   (ref) {
@@ -311,19 +312,12 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     _onlineSubscription = null;
   }
 
-  static const _supabaseSecretPrefix =
-      'sb_'
-      'secret_';
-  static final _secretRedactionRegex = RegExp(
-    r'(eyJ[A-Za-z0-9._-]{16,}|' + _supabaseSecretPrefix + r'[A-Za-z0-9._-]+)',
-  );
-
   String _safeErrorMessage(Object error) {
     if (error is BootstrapRestoreApplyException) {
       final base = 'BootstrapRestoreApplyException: Restore failed while applying table: ${error.tableName}';
       if (error.originalExceptionMessage != null) {
         final rawCause = error.originalExceptionMessage!;
-        final cause = rawCause.replaceAll(_secretRedactionRegex, '<redacted>');
+        final cause = LogSanitizer.sanitizeString(rawCause);
         final safeCause = cause.length > 200 ? '${cause.substring(0, 197)}...' : cause;
         return '$base\nTable: ${error.tableName}\nCause: $safeCause';
       }
@@ -331,7 +325,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     }
     final text = error.toString().trim();
     if (text.isEmpty) return 'Bootstrap restore failed.';
-    final redacted = text.replaceAll(_secretRedactionRegex, '<redacted>');
+    final redacted = LogSanitizer.sanitizeString(text);
     const maxLength = 180;
     if (redacted.length <= maxLength) return redacted;
     return '${redacted.substring(0, maxLength)}...';

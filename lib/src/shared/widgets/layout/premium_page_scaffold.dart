@@ -12,6 +12,8 @@ class PremiumPageScaffold extends StatelessWidget {
     this.bottomPadding = 96,
     this.safeArea = true,
     this.background,
+    this.onRefresh,
+    this.scrollableChild = false,
   }) : assert(
          children != null || child != null,
          'PremiumPageScaffold needs children or child.',
@@ -24,6 +26,8 @@ class PremiumPageScaffold extends StatelessWidget {
   final double bottomPadding;
   final bool safeArea;
   final Widget? background;
+  final Future<void> Function()? onRefresh;
+  final bool scrollableChild;
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +40,36 @@ class PremiumPageScaffold extends StatelessWidget {
           tokens.pagePadding,
           bottomPadding,
         );
-    final body = child != null
-        ? Padding(padding: contentPadding, child: child)
-        : ListView(
-            padding: contentPadding,
-            children: [
-              if (header != null) ...[
-                header!,
-                const SizedBox(height: AppSpacing.xl),
-              ],
-              ...children!,
-            ],
-          );
+    
+    Widget body;
+    if (child != null) {
+      body = Padding(padding: contentPadding, child: child);
+      if (onRefresh != null || scrollableChild) {
+        body = SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: body,
+        );
+      }
+    } else {
+      body = ListView(
+        physics: onRefresh != null ? const AlwaysScrollableScrollPhysics() : null,
+        padding: contentPadding,
+        children: [
+          if (header != null) ...[
+            header!,
+            const SizedBox(height: AppSpacing.xl),
+          ],
+          ...children!,
+        ],
+      );
+    }
+
+    if (onRefresh != null) {
+      body = RefreshIndicator(
+        onRefresh: onRefresh!,
+        child: body,
+      );
+    }
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,

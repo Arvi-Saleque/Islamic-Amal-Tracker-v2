@@ -71,13 +71,35 @@ class PrayerRepository {
   Future<void> _enqueuePrayerLogUpsert(
     PrayerLog log, {
     required int baseVersion,
+    List<String>? changedFields,
   }) {
+    final payload = _syncMapper.toPayload(log);
+    if (changedFields != null && changedFields.isNotEmpty) {
+      payload['changedFields'] = changedFields;
+    }
     return _outboxWriter.enqueueUpsert(
       tableName: SyncTableNames.prayerLogs,
       recordRemoteId: log.remoteId,
-      payloadJson: _syncMapper.toPayload(log),
+      payloadJson: payload,
       baseVersion: baseVersion,
     );
+  }
+
+  List<String> _getChangedFields(PrayerLog existing, PrayerLog updated) {
+    final changed = <String>[];
+    if (existing.fardStatus != updated.fardStatus) changed.add('fard_status');
+    if (existing.punctualityStatus != updated.punctualityStatus) changed.add('punctuality_status');
+    if (existing.jamaatStatus != updated.jamaatStatus) changed.add('jamaat_status');
+    if (existing.sunnahBeforeStatus != updated.sunnahBeforeStatus) changed.add('sunnah_before_status');
+    if (existing.sunnahAfterStatus != updated.sunnahAfterStatus) changed.add('sunnah_after_status');
+    if (existing.witrStatus != updated.witrStatus) changed.add('witr_status');
+    if (existing.jumuahStatus != updated.jumuahStatus) changed.add('jumuah_status');
+    if (existing.note != updated.note) changed.add('note');
+    if (existing.loggedAt != updated.loggedAt) changed.add('logged_at');
+    if (existing.completedAt != updated.completedAt) changed.add('completed_at');
+    if (existing.isArchived != updated.isArchived) changed.add('is_archived');
+    if (existing.deletedAt != updated.deletedAt) changed.add('deleted_at');
+    return changed;
   }
 
   PrayerLog _withPendingSyncMetadata(
@@ -125,9 +147,11 @@ class PrayerRepository {
 
       await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
       if (syncIdentity.shouldEnqueueSync) {
+        final changedFields = _getChangedFields(existing, updated);
         await _enqueuePrayerLogUpsert(
           updated,
           baseVersion: _baseVersionForLocalRow(existing),
+          changedFields: changedFields,
         );
       }
 
@@ -236,9 +260,11 @@ class PrayerRepository {
                 .into(_database.prayerLogs)
                 .insertOnConflictUpdate(updated);
             if (identityToUse.shouldEnqueueSync) {
+              final changedFields = _getChangedFields(existingLog, updated);
               await _enqueuePrayerLogUpsert(
                 updated,
                 baseVersion: _baseVersionForLocalRow(existingLog),
+                changedFields: changedFields,
               );
             }
           }
@@ -406,7 +432,12 @@ class PrayerRepository {
         );
         await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
         if (identityToUse.shouldEnqueueSync) {
-          await _enqueuePrayerLogUpsert(updated, baseVersion: _baseVersionForLocalRow(log));
+          final changedFields = _getChangedFields(log, updated);
+          await _enqueuePrayerLogUpsert(
+            updated,
+            baseVersion: _baseVersionForLocalRow(log),
+            changedFields: changedFields,
+          );
         }
       }
     });

@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../supabase/supabase_client_provider.dart';
 import 'sync_metadata_repository.dart';
+import '../../utils/log_sanitizer.dart';
 
 /// Riverpod provider for [DeviceRegistrationService].
 final deviceRegistrationServiceProvider = Provider<DeviceRegistrationService>((
@@ -87,7 +88,7 @@ class DeviceRegistrationService {
     } catch (e) {
       debugPrint(
         'WARNING: DeviceRegistrationService: Failed to upsert device '
-        'metadata. Error: $e. Continuous offline operations are unaffected.',
+        'metadata. Error: ${LogSanitizer.sanitizeString(e.toString())}. Continuous offline operations are unaffected.',
       );
     }
   }

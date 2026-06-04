@@ -438,7 +438,7 @@ void main() {
           .getSingle();
       final deviceId = await metadataDao.getValue(SyncMetadataKeys.deviceId);
 
-      expect(version.read<int>('user_version'), 16);
+      expect(version.read<int>('user_version'), 17);
       expect(prayer.id, 'legacy_prayer');
       expect(setting.key, 'theme');
       expect(setting.value, 'dark');
