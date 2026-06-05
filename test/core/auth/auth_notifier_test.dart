@@ -871,6 +871,12 @@ class MockSyncMetadataRepository implements SyncMetadataRepository {
 
   @override
   Future<void> setLastPullCursor(String cursor) async {}
+
+  @override
+  Future<String?> getMetadataValue(String key) async => null;
+
+  @override
+  Future<void> setMetadataValue(String key, String? value) async {}
 }
 
 class MockSyncStartupCoordinator implements SyncStartupCoordinatorContract {

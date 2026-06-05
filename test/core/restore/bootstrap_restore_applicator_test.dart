@@ -35,7 +35,7 @@ void main() {
           response: _response(),
           userId: _userId,
           deviceId: _deviceId,
-          freshLocalDatabase: true,
+          clearLocalDatabase: true,
         );
 
         final settings = await database.select(database.appSettings).get();
@@ -76,7 +76,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: false,
+        clearLocalDatabase: false,
       );
 
       final settings = await database.select(database.appSettings).get();
@@ -96,7 +96,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final category = await _categoryByRemoteId(database, _categoryRemoteId);
@@ -131,7 +131,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final item = await _itemByRemoteId(database, _dhikrItemRemoteId);
@@ -153,7 +153,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final category = await _reminderCategoryByRemoteId(
@@ -180,7 +180,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final rule = await database.select(database.reminderRules).getSingle();
@@ -202,7 +202,7 @@ void main() {
           ),
           userId: _userId,
           deviceId: _deviceId,
-          freshLocalDatabase: false,
+          clearLocalDatabase: false,
         );
 
         final category = await _categoryByRemoteId(database, _categoryRemoteId);
@@ -222,13 +222,13 @@ void main() {
         response: _response(),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
       await applicator.applyBootstrapRestore(
         response: _response(),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: false,
+        clearLocalDatabase: false,
       );
 
       expect(await database.select(database.appSettings).get(), hasLength(1));
@@ -258,7 +258,7 @@ void main() {
           ),
           userId: _userId,
           deviceId: _deviceId,
-          freshLocalDatabase: true,
+          clearLocalDatabase: true,
         ),
         throwsA(
           isA<BootstrapRestoreApplyException>().having(
@@ -284,7 +284,7 @@ void main() {
         response: _response(),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       expect(await SyncOutboxDao(database).getPendingOperations(), isEmpty);
@@ -292,22 +292,48 @@ void main() {
     });
 
     test('saves last_pull_cursor metadata', () async {
-      await applicator.applyBootstrapRestore(
-        response: _response(serverCursor: '77'),
+      await applicator.finalizeBootstrapRestore(
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        snapshotCursor: '77',
+        appSettingsCount: 0,
+        trackerCategoriesCount: 0,
+        trackerItemsCount: 0,
+        dailyAmalLogsCount: 0,
+        dhikrItemsCount: 0,
+        dhikrLogsCount: 0,
+        readingItemsCount: 0,
+        readingLogsCount: 0,
+        duaUserStatesCount: 0,
+        prayerLogsCount: 0,
+        kazaTrackersCount: 0,
+        kazaLogsCount: 0,
+        reminderCategoriesCount: 0,
+        reminderRulesCount: 0,
       );
 
       expect(await metadataDao.getValue(SyncMetadataKeys.lastPullCursor), '77');
     });
 
     test('saves last_full_restore_at metadata', () async {
-      await applicator.applyBootstrapRestore(
-        response: _response(),
+      await applicator.finalizeBootstrapRestore(
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        snapshotCursor: '42',
+        appSettingsCount: 1,
+        trackerCategoriesCount: 1,
+        trackerItemsCount: 1,
+        dailyAmalLogsCount: 1,
+        dhikrItemsCount: 1,
+        dhikrLogsCount: 1,
+        readingItemsCount: 1,
+        readingLogsCount: 1,
+        duaUserStatesCount: 1,
+        prayerLogsCount: 1,
+        kazaTrackersCount: 1,
+        kazaLogsCount: 1,
+        reminderCategoriesCount: 1,
+        reminderRulesCount: 1,
       );
 
       expect(
@@ -365,7 +391,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final category = await _categoryByRemoteId(database, _categoryRemoteId);
@@ -392,7 +418,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: false,
+        clearLocalDatabase: false,
       );
 
       final item = await _itemByRemoteId(database, _itemRemoteId);
@@ -422,7 +448,7 @@ void main() {
             ),
             userId: _userId,
             deviceId: _deviceId,
-            freshLocalDatabase: true,
+            clearLocalDatabase: true,
           ),
           throwsA(isA<BootstrapRestoreApplyException>()),
         );
@@ -444,7 +470,7 @@ void main() {
     );
 
     test(
-      'freshLocalDatabase=false does not clear existing local data',
+      'clearLocalDatabase=false does not clear existing local data',
       () async {
         await _insertExtraCategory(database);
 
@@ -452,7 +478,7 @@ void main() {
           response: _response(),
           userId: _userId,
           deviceId: _deviceId,
-          freshLocalDatabase: false,
+          clearLocalDatabase: false,
         );
 
         final categories = await database
@@ -479,7 +505,7 @@ void main() {
           ),
           userId: _userId,
           deviceId: _deviceId,
-          freshLocalDatabase: true,
+          clearLocalDatabase: true,
         ),
         throwsA(
           isA<BootstrapRestoreApplyException>().having(
@@ -512,7 +538,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: true,
+        clearLocalDatabase: true,
       );
 
       final logs = await database.select(database.prayerLogs).get();
@@ -547,7 +573,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: false,
+        clearLocalDatabase: false,
       );
 
       final logs = await database.select(database.prayerLogs).get();
@@ -567,7 +593,7 @@ void main() {
         ),
         userId: _userId,
         deviceId: _deviceId,
-        freshLocalDatabase: false,
+        clearLocalDatabase: false,
       );
 
       final settings = await database.select(database.appSettings).get();
@@ -609,7 +635,9 @@ BootstrapRestoreResponse _response({
   List<Map<String, dynamic>>? kazaLogs,
 }) {
   return BootstrapRestoreResponse(
-    serverCursor: serverCursor,
+    snapshotCursor: serverCursor,
+    nextSinceCursor: serverCursor,
+    hasMore: false,
     tables: BootstrapRestoreTables(
       appSettings: appSettings ?? [_settingRow()],
       trackerCategories: trackerCategories ?? [_categoryRow()],

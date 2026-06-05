@@ -8,6 +8,7 @@ import '../../auth/domain/auth_repository.dart';
 import '../data/phase6_sync_local_applier.dart';
 import '../data/phase7_sync_remote_applier.dart';
 import '../data/sync_metadata_repository.dart';
+import '../domain/sync_limits.dart';
 import '../domain/sync_pull_client.dart';
 import '../domain/sync_pull_models.dart';
 import '../domain/sync_push_client.dart';
@@ -167,6 +168,7 @@ final class SyncEngine {
       'Backend response omitted the operation result.';
 
   Future<SyncPushRunResult> runPushOnce() async {
+    final stopwatch = Stopwatch()..start();
     final user =
         _authRepository.currentUser ?? await _authRepository.refreshSession();
     if (user == null) {
@@ -182,54 +184,101 @@ final class SyncEngine {
       return const SyncPushRunResult.skippedOffline();
     }
 
-    final request = await _batcher.buildNextPushRequest(deviceId: deviceId);
-    if (request.operations.isEmpty) {
-      return const SyncPushRunResult.noOp();
+    final staleThreshold = _clock().subtract(SyncLimits.staleSyncingAfter);
+    final recoveredCount = await _outboxDao.resetStaleSyncingOperations(threshold: staleThreshold);
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastStaleSyncingRecoveredCount,
+      '$recoveredCount',
+    );
+
+    int totalSelected = 0;
+    int totalAccepted = 0;
+    int totalConflict = 0;
+    int totalRejected = 0;
+    int batchesPushed = 0;
+    SyncPushRunStatus finalStatus = SyncPushRunStatus.noOp;
+    String? lastErrorMessage;
+
+    int loopCount = 0;
+    const int maxLoops = 20;
+
+    while (loopCount < maxLoops) {
+      loopCount++;
+      final request = await _batcher.buildNextPushRequest(deviceId: deviceId);
+      if (request.operations.isEmpty) {
+        if (totalSelected == 0) {
+          finalStatus = SyncPushRunStatus.noOp;
+        } else {
+          finalStatus = SyncPushRunStatus.pushed;
+        }
+        break;
+      }
+
+      await _markOperationsSyncing(request.operations);
+
+      SyncPushResponse response;
+      try {
+        response = await _pushClient.push(request);
+      } on SyncPushAuthException {
+        await _restoreOperationsToPending(request.operations);
+        finalStatus = SyncPushRunStatus.skippedNoAuth;
+        break;
+      } on SyncPushException catch (error) {
+        await _markOperationsFailed(request.operations, error.message);
+        finalStatus = SyncPushRunStatus.failed;
+        lastErrorMessage = error.message;
+        totalSelected += request.operations.length;
+        break;
+      } on Object catch (error) {
+        final message = 'Unexpected push sync failure: $error';
+        await _markOperationsFailed(request.operations, message);
+        finalStatus = SyncPushRunStatus.failed;
+        lastErrorMessage = message;
+        totalSelected += request.operations.length;
+        break;
+      }
+
+      await _applyPushResponse(request.operations, response);
+
+      batchesPushed++;
+      totalSelected += request.operations.length;
+      totalAccepted += response.accepted.length;
+      totalConflict += response.conflicts.length;
+      totalRejected += response.rejected.length;
+
+      if (request.operations.length < _batcher.batchSize) {
+        finalStatus = SyncPushRunStatus.pushed;
+        break;
+      }
     }
 
-    await _markOperationsSyncing(request.operations);
-
-    SyncPushResponse response;
-    try {
-      response = await _pushClient.push(request);
-    } on SyncPushAuthException {
-      await _restoreOperationsToPending(request.operations);
-      return const SyncPushRunResult.skippedNoAuth();
-    } on SyncPushException catch (error) {
-      await _markOperationsFailed(request.operations, error.message);
-      return SyncPushRunResult(
-        status: SyncPushRunStatus.failed,
-        selectedCount: request.operations.length,
-        acceptedCount: 0,
-        conflictCount: 0,
-        rejectedCount: 0,
-        errorMessage: error.message,
-      );
-    } on Object catch (error) {
-      final message = 'Unexpected push sync failure: $error';
-      await _markOperationsFailed(request.operations, message);
-      return SyncPushRunResult(
-        status: SyncPushRunStatus.failed,
-        selectedCount: request.operations.length,
-        acceptedCount: 0,
-        conflictCount: 0,
-        rejectedCount: 0,
-        errorMessage: message,
-      );
-    }
-
-    await _applyPushResponse(request.operations, response);
+    stopwatch.stop();
+    final durationMs = stopwatch.elapsedMilliseconds;
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastSyncDurationMs,
+      '$durationMs',
+    );
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastPushBatchCount,
+      '$batchesPushed',
+    );
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastPushedOperationsCount,
+      '$totalAccepted',
+    );
 
     return SyncPushRunResult(
-      status: SyncPushRunStatus.pushed,
-      selectedCount: request.operations.length,
-      acceptedCount: response.accepted.length,
-      conflictCount: response.conflicts.length,
-      rejectedCount: response.rejected.length,
+      status: finalStatus,
+      selectedCount: totalSelected,
+      acceptedCount: totalAccepted,
+      conflictCount: totalConflict,
+      rejectedCount: totalRejected,
+      errorMessage: lastErrorMessage,
     );
   }
 
   Future<SyncPullRunResult> runPullOnce() async {
+    final stopwatch = Stopwatch()..start();
     final user =
         _authRepository.currentUser ?? await _authRepository.refreshSession();
     if (user == null) {
@@ -245,81 +294,119 @@ final class SyncEngine {
       return const SyncPullRunResult.skippedOffline();
     }
 
-    final request = SyncPullRequest(
-      deviceId: deviceId,
-      sinceCursor: await _metadataRepository.getLastPullCursor(),
-    );
+    int totalChanges = 0;
+    String? lastServerCursor;
+    SyncPullRunStatus finalStatus = SyncPullRunStatus.noOp;
+    String? lastErrorMessage;
+    int pagesPulled = 0;
 
-    SyncPullResponse response;
-    try {
-      response = await _pullClient.pull(request);
-    } on SyncPullAuthException {
-      return const SyncPullRunResult.skippedNoAuth();
-    } on SyncPullException catch (error) {
-      return SyncPullRunResult(
-        status: SyncPullRunStatus.failed,
-        changeCount: 0,
-        errorMessage: error.message,
+    int loopCount = 0;
+    const int maxLoops = 20;
+
+    while (loopCount < maxLoops) {
+      loopCount++;
+      final request = SyncPullRequest(
+        deviceId: deviceId,
+        sinceCursor: await _metadataRepository.getLastPullCursor(),
+        limit: SyncLimits.pullPageSize,
       );
-    } on Object catch (error) {
-      return SyncPullRunResult(
-        status: SyncPullRunStatus.failed,
-        changeCount: 0,
-        errorMessage: 'Unexpected pull sync failure: $error',
-      );
-    }
 
-    final appliedAt = _clock();
-    try {
-      await _database.transaction(() async {
-        await _remoteApplier.applyChanges(
-          response.changes,
-          lastSyncedAt: appliedAt,
-        );
-        await _metadataRepository.setLastPullCursor(response.serverCursor);
-      });
-    } on Object catch (error) {
-      return SyncPullRunResult(
-        status: SyncPullRunStatus.failed,
-        changeCount: response.changes.length,
-        serverCursor: response.serverCursor,
-        errorMessage: 'Failed to apply pull changes locally: $error',
-      );
-    }
-
-    if (response.changes.isEmpty) {
-      return SyncPullRunResult.noOp(serverCursor: response.serverCursor);
-    }
-
-    if (_postPullChangeHandler != null) {
+      SyncPullResponse response;
       try {
-        await _postPullChangeHandler(response.changes);
+        response = await _pullClient.pull(request);
+      } on SyncPullAuthException {
+        finalStatus = SyncPullRunStatus.skippedNoAuth;
+        break;
+      } on SyncPullException catch (error) {
+        finalStatus = SyncPullRunStatus.failed;
+        lastErrorMessage = error.message;
+        break;
       } on Object catch (error) {
-        return SyncPullRunResult(
-          status: SyncPullRunStatus.failed,
-          changeCount: response.changes.length,
-          serverCursor: response.serverCursor,
-          errorMessage: 'Failed to run post-pull side effects: $error',
-        );
+        finalStatus = SyncPullRunStatus.failed;
+        lastErrorMessage = 'Unexpected pull sync failure: $error';
+        break;
+      }
+
+      final appliedAt = _clock();
+      try {
+        await _database.transaction(() async {
+          await _remoteApplier.applyChanges(
+            response.changes,
+            lastSyncedAt: appliedAt,
+          );
+          await _metadataRepository.setLastPullCursor(response.serverCursor);
+        });
+      } on Object catch (error) {
+        finalStatus = SyncPullRunStatus.failed;
+        totalChanges += response.changes.length;
+        lastServerCursor = response.serverCursor;
+        lastErrorMessage = 'Failed to apply pull changes locally: $error';
+        break;
+      }
+
+      pagesPulled++;
+
+      if (response.changes.isEmpty) {
+        if (totalChanges == 0) {
+          finalStatus = SyncPullRunStatus.noOp;
+        } else {
+          finalStatus = SyncPullRunStatus.pulled;
+        }
+        lastServerCursor = response.serverCursor;
+        break;
+      }
+
+      if (_postPullChangeHandler != null) {
+        try {
+          await _postPullChangeHandler(response.changes);
+        } on Object catch (error) {
+          finalStatus = SyncPullRunStatus.failed;
+          totalChanges += response.changes.length;
+          lastServerCursor = response.serverCursor;
+          lastErrorMessage = 'Failed to run post-pull side effects: $error';
+          break;
+        }
+      }
+
+      totalChanges += response.changes.length;
+      lastServerCursor = response.serverCursor;
+
+      if (!response.hasMore) {
+        finalStatus = SyncPullRunStatus.pulled;
+        break;
       }
     }
 
+    stopwatch.stop();
+    final durationMs = stopwatch.elapsedMilliseconds;
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastSyncDurationMs,
+      '$durationMs',
+    );
+    await _metadataRepository.setMetadataValue(
+      SyncMetadataKeys.lastPullPageCount,
+      '$pagesPulled',
+    );
+
     return SyncPullRunResult(
-      status: SyncPullRunStatus.pulled,
-      changeCount: response.changes.length,
-      serverCursor: response.serverCursor,
+      status: finalStatus,
+      changeCount: totalChanges,
+      serverCursor: lastServerCursor,
+      errorMessage: lastErrorMessage,
     );
   }
 
   Future<void> _markOperationsSyncing(
     List<PendingSyncOperation> operations,
   ) async {
+    final attemptedAt = _clock();
     await _database.transaction(() async {
       for (final operation in operations) {
         await _outboxDao.updateOperationStatus(
           operationId: operation.operationId,
           status: SyncOutboxStatuses.syncing,
           errorMessage: null,
+          lastAttemptAt: attemptedAt,
         );
       }
     });

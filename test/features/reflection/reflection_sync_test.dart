@@ -74,7 +74,6 @@ void main() {
     expect(operation.operationType, SyncOperationTypes.upsert);
     expect(operation.baseVersion, 0);
     expect(payload['remote_id'], log.remoteId);
-    expect(payload['source_device_id'], log.sourceDeviceId);
     expect(payload['version'], 1);
     expect(payload['status'], GunahStatus.resisted.value);
   });

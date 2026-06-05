@@ -246,7 +246,7 @@ void main() {
         );
         expect(payload['dhikr_item_id'], isNot(itemId));
         expect(payload['completed_count'], 33);
-        expect(payload['current_count'], 33);
+        expect(payload.containsKey('current_count'), isFalse);
 
         // Decrement (existing != null)
         await trackerRepository.addDhikrCount(
@@ -337,3 +337,6 @@ void main() {
     });
   });
 }
+
+
+

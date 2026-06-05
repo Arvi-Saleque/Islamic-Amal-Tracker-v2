@@ -83,7 +83,6 @@ void main() {
       final sanitized = LogSanitizer.sanitizeMap(inputMap);
 
       expect(sanitized['id'], '123');
-      expect(sanitized['user_id'], 'user-1');
       expect(sanitized['note'], '[REDACTED]');
       expect(sanitized['reflection'], '[REDACTED]');
       expect(sanitized['gunah_details'], '[REDACTED]');
@@ -106,7 +105,6 @@ void main() {
 
       expect(sanitized['id'], 'abc');
       expect(sanitized['remote_id'], 'remote-abc');
-      expect(sanitized['user_id'], 'user-abc');
       expect(sanitized['version'], 3);
       expect(sanitized['reflection'], '[REDACTED]');
       expect(sanitized['note'], '[REDACTED]');

@@ -277,7 +277,9 @@ void main() {
 
     test('post-restore rebuilder is not called if local apply fails', () async {
       restoreClient.response = BootstrapRestoreResponse(
-        serverCursor: '78',
+        snapshotCursor: '78',
+        nextSinceCursor: '78',
+        hasMore: false,
         tables: BootstrapRestoreTables(
           appSettings: [
             {
@@ -326,7 +328,9 @@ void main() {
 
     test('failed bootstrap does not write last_full_restore_at', () async {
       restoreClient.response = BootstrapRestoreResponse(
-        serverCursor: '79',
+        snapshotCursor: '79',
+        nextSinceCursor: '79',
+        hasMore: false,
         tables: BootstrapRestoreTables(
           appSettings: [
             {
@@ -378,6 +382,340 @@ void main() {
         await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreError),
         isNotNull,
       );
+    });
+
+    test('failed bootstrap can resume safely on next run without wiping local tables', () async {
+      // 1. Initial run: fail on page 2
+      var pageCount = 0;
+      restoreClient.responseFactory = () {
+        pageCount++;
+        if (pageCount == 2) {
+          throw const FormatException('Simulated network error on page 2');
+        }
+        return BootstrapRestoreResponse(
+          snapshotCursor: 'cursor_page_$pageCount',
+          nextSinceCursor: 'since_page_$pageCount',
+          hasMore: true,
+          tables: BootstrapRestoreTables(
+            appSettings: [
+              {
+                'remote_id': '00000000-0000-4000-8000-00000000000$pageCount',
+                'key': 'test.key.$pageCount',
+                'value': 'val',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+                'version': 1,
+                'server_version': 1,
+              }
+            ],
+            trackerCategories: const [],
+            trackerItems: const [],
+            dailyAmalLogs: const [],
+            dhikrItems: const [],
+            dhikrLogs: const [],
+            readingItems: const [],
+            readingLogs: const [],
+            duaUserStates: const [],
+            prayerLogs: const [],
+            kazaTrackers: const [],
+            kazaLogs: const [],
+            reminderCategories: const [],
+            reminderRules: const [],
+          ),
+        );
+      };
+
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result1 = await coordinator.handleSuccessfulLogin(userId: _userId);
+      expect(result1.status, SyncStartupStatus.bootstrapRestoreFailed);
+
+      // Verify that the cursors were saved
+      expect(await metadataDao.getValue('bootstrap_resume_snapshot_cursor'), 'cursor_page_1');
+      expect(await metadataDao.getValue('bootstrap_resume_since_cursor'), 'since_page_1');
+
+      // 2. Next run: resumes from page 2
+      pageCount = 1; // reset so next is 2
+      restoreClient.responseFactory = () {
+        pageCount++;
+        return BootstrapRestoreResponse(
+          snapshotCursor: 'cursor_page_final',
+          nextSinceCursor: 'since_page_final',
+          hasMore: false,
+          tables: BootstrapRestoreTables(
+            appSettings: [
+              {
+                'remote_id': '00000000-0000-4000-8000-00000000000$pageCount',
+                'key': 'test.key.$pageCount',
+                'value': 'val',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+                'version': 1,
+                'server_version': 1,
+              }
+            ],
+            trackerCategories: const [],
+            trackerItems: const [],
+            dailyAmalLogs: const [],
+            dhikrItems: const [],
+            dhikrLogs: const [],
+            readingItems: const [],
+            readingLogs: const [],
+            duaUserStates: const [],
+            prayerLogs: const [],
+            kazaTrackers: const [],
+            kazaLogs: const [],
+            reminderCategories: const [],
+            reminderRules: const [],
+          ),
+        );
+      };
+
+      final coordinator2 = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result2 = await coordinator2.handleSuccessfulLogin(userId: _userId);
+      expect(result2.status, SyncStartupStatus.bootstrapRestored);
+
+      // 3. Verify it fetched the correct pages
+      expect(restoreClient.calls, 3); // page 1, page 2 (failed), page 2 (resume, success)
+      expect(restoreClient.requests[2].snapshotCursor, 'cursor_page_1');
+      expect(restoreClient.requests[2].sinceCursor, 'since_page_1');
+
+      // 4. Verify resume cursors were cleaned up
+      expect(await metadataDao.getValue('bootstrap_resume_snapshot_cursor'), isNull);
+    });
+
+    test('bootstrap failure does not mark restore complete', () async {
+      var pageCount = 0;
+      restoreClient.responseFactory = () {
+        pageCount++;
+        if (pageCount == 2) {
+          throw const FormatException('Simulated network error on page 2');
+        }
+        return BootstrapRestoreResponse(
+          snapshotCursor: 'cursor_page_$pageCount',
+          nextSinceCursor: 'since_page_$pageCount',
+          hasMore: true,
+          tables: BootstrapRestoreTables(
+            appSettings: [
+              {
+                'remote_id': '00000000-0000-4000-8000-00000000000$pageCount',
+                'key': 'test.key.$pageCount',
+                'value': 'val',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+                'version': 1,
+                'server_version': 1,
+              }
+            ],
+            trackerCategories: const [],
+            trackerItems: const [],
+            dailyAmalLogs: const [],
+            dhikrItems: const [],
+            dhikrLogs: const [],
+            readingItems: const [],
+            readingLogs: const [],
+            duaUserStates: const [],
+            prayerLogs: const [],
+            kazaTrackers: const [],
+            kazaLogs: const [],
+            reminderCategories: const [],
+            reminderRules: const [],
+          ),
+        );
+      };
+
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+      expect(result.status, SyncStartupStatus.bootstrapRestoreFailed);
+
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt), isNull);
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastPullCursor), isNull);
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoreError), isNotNull);
+      expect(postRestoreRebuilder.calls, 0);
+    });
+
+    test('bootstrap restores large table in pages', () async {
+      var pageCount = 0;
+      restoreClient.responseFactory = () {
+        pageCount++;
+        final isLastPage = pageCount == 3;
+        final rowsCount = isLastPage ? 200 : 500;
+        
+        final dailyAmalLogs = List.generate(rowsCount, (i) {
+          final id = (pageCount - 1) * 500 + i;
+          final paddedId = id.toString().padLeft(12, '0');
+          final uniqueDate = DateTime.utc(2020, 1, 1).add(Duration(days: id)).toIso8601String().substring(0, 10);
+          return {
+            'remote_id': '00000000-0000-4000-8000-$paddedId',
+            'tracker_item_remote_id': '00000000-0000-4000-8000-000000000002',
+            'local_date': uniqueDate,
+            'completed_value': 1.0,
+            'is_completed': true,
+            'created_at': '2026-06-01T00:00:00Z',
+            'updated_at': '2026-06-01T00:00:00Z',
+            'user_id': _userId,
+            'version': 1,
+            'server_version': 1,
+          };
+        });
+
+        return BootstrapRestoreResponse(
+          snapshotCursor: 'cursor_page_$pageCount',
+          nextSinceCursor: 'since_page_$pageCount',
+          hasMore: !isLastPage,
+          tables: BootstrapRestoreTables(
+            appSettings: const [],
+            trackerCategories: pageCount == 1 ? [
+              {
+                'remote_id': '00000000-0000-4000-8000-000000000001',
+                'name': 'Test Category',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+                'version': 1,
+                'server_version': 1,
+              }
+            ] : const [],
+            trackerItems: pageCount == 1 ? [
+              {
+                'remote_id': '00000000-0000-4000-8000-000000000002',
+                'category_remote_id': '00000000-0000-4000-8000-000000000001',
+                'title': 'Test Item',
+                'tracking_type': 'boolean',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+                'version': 1,
+                'server_version': 1,
+              }
+            ] : const [],
+            dailyAmalLogs: dailyAmalLogs,
+            dhikrItems: const [],
+            dhikrLogs: const [],
+            readingItems: const [],
+            readingLogs: const [],
+            duaUserStates: const [],
+            prayerLogs: const [],
+            kazaTrackers: const [],
+            kazaLogs: const [],
+            reminderCategories: const [],
+            reminderRules: const [],
+          ),
+        );
+      };
+
+      final coordinator = _buildCoordinator(
+        database: database,
+        metadataDao: metadataDao,
+        metadataRepository: metadataRepository,
+        restoreClient: restoreClient,
+        connectivityChecker: connectivityChecker,
+        postRestoreRebuilder: postRestoreRebuilder,
+        pullRecorder: pullRecorder,
+      );
+
+      final result = await coordinator.handleSuccessfulLogin(userId: _userId);
+      expect(result.status, SyncStartupStatus.bootstrapRestored);
+      
+      expect(restoreClient.calls, 3);
+      
+      final count = await database.customSelect('SELECT COUNT(*) FROM daily_amal_logs').getSingle();
+      expect(count.read<int>('COUNT(*)'), 1200);
+      
+      expect(await metadataDao.getValue(SyncMetadataKeys.lastFullRestoreAt), isNotNull);
+      expect(postRestoreRebuilder.calls, 1);
+    });
+
+    test('bootstrap is idempotent by remoteId', () async {
+      final response = BootstrapRestoreResponse(
+        snapshotCursor: 'cursor',
+        nextSinceCursor: 'cursor',
+        hasMore: false,
+        tables: BootstrapRestoreTables(
+          appSettings: [
+            {
+              'remote_id': '00000000-0000-4000-8000-000000000001',
+              'key': 'test.key',
+              'value': 'val',
+              'created_at': '2026-06-01T00:00:00Z',
+              'updated_at': '2026-06-01T00:00:00Z',
+              'user_id': _userId,
+              'version': 1,
+              'server_version': 1,
+            }
+          ],
+          trackerCategories: const [],
+          trackerItems: const [],
+          dailyAmalLogs: const [],
+          dhikrItems: const [],
+          dhikrLogs: const [],
+          readingItems: const [],
+          readingLogs: const [],
+          duaUserStates: const [],
+          prayerLogs: const [],
+          kazaTrackers: const [],
+          kazaLogs: const [],
+          reminderCategories: const [],
+          reminderRules: const [],
+        ),
+      );
+
+      final applicator = BootstrapRestoreApplicator(
+        database: database,
+        metadataDao: metadataDao,
+        clock: () => DateTime.now(),
+      );
+      
+      // Apply first time
+      await applicator.applyBootstrapRestore(
+        response: response,
+        userId: _userId,
+        deviceId: '11111111-1111-4111-8111-111111111111',
+        clearLocalDatabase: true,
+      );
+      
+      var count = await database.customSelect('SELECT COUNT(*) FROM app_settings').getSingle();
+      expect(count.read<int>('COUNT(*)'), 1);
+
+      // Apply second time (without clearing db)
+      await applicator.applyBootstrapRestore(
+        response: response,
+        userId: _userId,
+        deviceId: '11111111-1111-4111-8111-111111111111',
+        clearLocalDatabase: false,
+      );
+      
+      count = await database.customSelect('SELECT COUNT(*) FROM app_settings').getSingle();
+      expect(count.read<int>('COUNT(*)'), 1); // No duplicates!
     });
 
     test('successful bootstrap writes last_full_restore_at', () async {
@@ -439,7 +777,9 @@ SyncStartupCoordinator _buildCoordinator({
 
 BootstrapRestoreResponse _bootstrapResponse() {
   return BootstrapRestoreResponse(
-    serverCursor: '77',
+    snapshotCursor: '77',
+    nextSinceCursor: '77',
+    hasMore: false,
     tables: BootstrapRestoreTables(
       appSettings: [
         {
@@ -485,17 +825,33 @@ Future<void> _insertSetting(AppDatabase database, {required String userId}) {
 
 final class _FakeBootstrapRestoreClient implements BootstrapRestoreClient {
   int calls = 0;
+  final List<BootstrapRestoreRequest> requests = [];
   Completer<BootstrapRestoreResponse>? completer;
   BootstrapRestoreResponse? response;
+  BootstrapRestoreResponse Function()? responseFactory;
 
   @override
   Future<BootstrapRestoreResponse> bootstrapRestore({
     required String deviceId,
     required int schemaVersion,
+    String? snapshotCursor,
+    String? sinceCursor,
   }) {
     calls += 1;
+    requests.add(
+      BootstrapRestoreRequest(
+        deviceId: deviceId,
+        schemaVersion: schemaVersion,
+        snapshotCursor: snapshotCursor,
+        sinceCursor: sinceCursor,
+      ),
+    );
     final completer = this.completer;
     if (completer != null) return completer.future;
+    
+    final factory = responseFactory;
+    if (factory != null) return Future.value(factory());
+    
     return Future.value(response ?? _bootstrapResponse());
   }
 }

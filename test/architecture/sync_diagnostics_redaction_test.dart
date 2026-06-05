@@ -40,6 +40,14 @@ void main() {
       'deviceId',
       'pendingOutboxCount',
       'conflictCount',
+      'pushBatchSize',
+      'lastPushedBatchCount',
+      'totalPushedOperations',
+      'lastPullPageCount',
+      'lastBootstrapRestoredTable',
+      'lastBootstrapRestoredRowCount',
+      'lastSyncDurationMs',
+      'staleSyncingRecoveredCount',
     };
 
     final violations = <String>[];

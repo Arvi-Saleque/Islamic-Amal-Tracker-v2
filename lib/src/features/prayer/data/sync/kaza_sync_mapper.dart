@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 
 class KazaSyncMapper {
   const KazaSyncMapper();
@@ -7,12 +8,10 @@ class KazaSyncMapper {
   Map<String, dynamic> trackerToPayload(KazaTracker row) {
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
       'prayer_name': row.prayerName,
       'pending_count': row.pendingCount,
@@ -24,15 +23,13 @@ class KazaSyncMapper {
   Map<String, dynamic> logToPayload(KazaLog row) {
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
       'prayer_name': row.prayerName,
-      'log_date': row.logDate.toIso8601String(),
+      'log_date': syncDateOnly(row.logDate),
       'count': row.count,
       'logged_at': row.loggedAt?.toIso8601String(),
       'note': row.note,

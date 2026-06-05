@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
+import '../../../../../core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
 class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
@@ -9,14 +10,12 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
   Map<String, dynamic> toPayload(PrayerLog row) {
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
-      'local_date': row.prayerDate.toIso8601String(),
+      'local_date': syncDateOnly(row.prayerDate),
       'prayer_key': row.prayerName,
       'fard_rakat': row.fardRakat,
       'fard_status': row.fardStatus,

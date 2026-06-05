@@ -62,6 +62,13 @@ class SyncMetadataKeys {
   static const lastPushSuccessAt = 'last_push_success_at';
   static const lastSyncSuccessAt = 'last_sync_success_at';
   static const schemaVersion = 'schema_version';
+  static const lastPushBatchCount = 'last_push_batch_count';
+  static const lastPushedOperationsCount = 'last_pushed_operations_count';
+  static const lastPullPageCount = 'last_pull_page_count';
+  static const lastBootstrapRestoredTable = 'last_bootstrap_restored_table';
+  static const lastBootstrapRestoredRowCount = 'last_bootstrap_restored_row_count';
+  static const lastSyncDurationMs = 'last_sync_duration_ms';
+  static const lastStaleSyncingRecoveredCount = 'last_stale_syncing_recovered_count';
 }
 
 enum PrayerName {

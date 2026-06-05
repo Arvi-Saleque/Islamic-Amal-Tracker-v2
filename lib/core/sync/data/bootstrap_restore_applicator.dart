@@ -42,7 +42,7 @@ final class BootstrapRestoreApplicator {
     required BootstrapRestoreResponse response,
     required String userId,
     required String deviceId,
-    required bool freshLocalDatabase,
+    required bool clearLocalDatabase,
   }) async {
     if (userId.trim().isEmpty) {
       throw ArgumentError.value(userId, 'userId', 'Must not be empty.');
@@ -54,7 +54,7 @@ final class BootstrapRestoreApplicator {
     final appliedAt = _clock().toUtc();
     try {
       await _database.transaction(() async {
-        if (freshLocalDatabase) {
+        if (clearLocalDatabase) {
           await _clearSupportedTables();
         }
 
@@ -65,6 +65,16 @@ final class BootstrapRestoreApplicator {
           try {
             final changes = getChanges();
             await _remoteApplier.applyChanges(changes, lastSyncedAt: appliedAt);
+            if (changes.isNotEmpty) {
+              await _metadataDao.setValue(
+                SyncMetadataKeys.lastBootstrapRestoredTable,
+                tableName,
+              );
+              await _metadataDao.setValue(
+                SyncMetadataKeys.lastBootstrapRestoredRowCount,
+                '${changes.length}',
+              );
+            }
           } catch (error, stackTrace) {
             if (kDebugMode) {
               print('Bootstrap restore failed while applying table: $tableName');
@@ -200,25 +210,15 @@ final class BootstrapRestoreApplicator {
           ),
         );
 
-        await _writeRestoreMetadata(
-          userId: userId,
-          deviceId: deviceId,
-          serverCursor: response.serverCursor,
-          appSettingsCount: response.tables.appSettings.length,
-          trackerCategoriesCount: response.tables.trackerCategories.length,
-          trackerItemsCount: response.tables.trackerItems.length,
-          dailyAmalLogsCount: response.tables.dailyAmalLogs.length,
-          dhikrItemsCount: response.tables.dhikrItems.length,
-          dhikrLogsCount: response.tables.dhikrLogs.length,
-          readingItemsCount: response.tables.readingItems.length,
-          readingLogsCount: response.tables.readingLogs.length,
-          duaUserStatesCount: response.tables.duaUserStates.length,
-          prayerLogsCount: response.tables.prayerLogs.length,
-          kazaTrackersCount: response.tables.kazaTrackers.length,
-          kazaLogsCount: response.tables.kazaLogs.length,
-          reminderCategoriesCount: response.tables.reminderCategories.length,
-          reminderRulesCount: response.tables.reminderRules.length,
-          restoredAt: appliedAt,
+        await _setMetadata(
+          'bootstrap_resume_snapshot_cursor',
+          response.snapshotCursor,
+          appliedAt,
+        );
+        await _setMetadata(
+          'bootstrap_resume_since_cursor',
+          response.nextSinceCursor,
+          appliedAt,
         );
       });
     } on BootstrapRestoreApplyException {
@@ -249,10 +249,10 @@ final class BootstrapRestoreApplicator {
     await _database.delete(_database.kazaLogs).go();
   }
 
-  Future<void> _writeRestoreMetadata({
+  Future<void> finalizeBootstrapRestore({
     required String userId,
     required String deviceId,
-    required String serverCursor,
+    required String snapshotCursor,
     required int appSettingsCount,
     required int trackerCategoriesCount,
     required int trackerItemsCount,
@@ -267,8 +267,12 @@ final class BootstrapRestoreApplicator {
     required int kazaLogsCount,
     required int reminderCategoriesCount,
     required int reminderRulesCount,
-    required DateTime restoredAt,
   }) async {
+    final restoredAt = _clock().toUtc();
+
+    await _metadataDao.removeValue('bootstrap_resume_snapshot_cursor');
+    await _metadataDao.removeValue('bootstrap_resume_since_cursor');
+
     await _setMetadata(SyncMetadataKeys.currentUserId, userId, restoredAt);
 
     final existingDeviceId = await _metadataDao.getValue(
@@ -280,7 +284,7 @@ final class BootstrapRestoreApplicator {
 
     await _setMetadata(
       SyncMetadataKeys.lastPullCursor,
-      serverCursor,
+      snapshotCursor,
       restoredAt,
     );
     await _setMetadata(

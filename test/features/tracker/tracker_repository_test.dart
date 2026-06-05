@@ -84,7 +84,6 @@ void main() {
       expect(operation.baseVersion, 0);
       expect(payload['name'], 'Study');
       expect(payload['version'], 1);
-      expect(payload['source_device_id'], category.sourceDeviceId);
     },
   );
 
@@ -221,7 +220,6 @@ void main() {
     expect(operation.baseVersion, 0);
     expect(payload['title'], 'Read notes');
     expect(payload['version'], 1);
-    expect(payload['source_device_id'], item.sourceDeviceId);
   });
 
   test(
@@ -394,7 +392,7 @@ void main() {
     expect(payload['tracker_item_id'], item.remoteId);
     expect(payload['tracker_item_local_id'], item.id);
     expect(payload['tracker_item_remote_id'], item.remoteId);
-    expect(payload['local_date'], DateTime(2026, 5, 16).toIso8601String());
+    expect(payload['local_date'], '2026-05-16');
     expect(payload['completed_value'], 1);
     expect(payload['is_completed'], isTrue);
     expect(payload['version'], 1);
@@ -998,3 +996,6 @@ class _ThrowingSyncOutboxWriter extends SyncOutboxWriter {
     throw StateError('forced outbox failure');
   }
 }
+
+
+

@@ -2,17 +2,29 @@ import 'phase7_pull_tables.dart';
 import 'sync_enums.dart';
 
 final class SyncPullRequest {
-  SyncPullRequest({required this.deviceId, required this.sinceCursor}) {
+  SyncPullRequest({
+    required this.deviceId,
+    required this.sinceCursor,
+    this.limit,
+  }) {
     if (deviceId.trim().isEmpty) {
       throw ArgumentError.value(deviceId, 'deviceId', 'Must not be empty.');
+    }
+    if (limit != null && limit! <= 0) {
+      throw ArgumentError.value(limit, 'limit', 'Must be positive.');
     }
   }
 
   final String deviceId;
   final String? sinceCursor;
+  final int? limit;
 
   Map<String, dynamic> toJson() {
-    return {'deviceId': deviceId, 'sinceCursor': sinceCursor};
+    return {
+      'deviceId': deviceId,
+      'sinceCursor': sinceCursor,
+      if (limit != null) 'limit': limit,
+    };
   }
 }
 
@@ -89,6 +101,7 @@ final class SyncPullResponse {
   SyncPullResponse({
     required this.serverCursor,
     required List<SyncPullChange> changes,
+    this.hasMore = false,
   }) : changes = List<SyncPullChange>.unmodifiable(changes) {
     if (serverCursor.trim().isEmpty) {
       throw ArgumentError.value(
@@ -100,7 +113,12 @@ final class SyncPullResponse {
   }
 
   factory SyncPullResponse.fromJson(Map<String, dynamic> json) {
-    _expectKeys(json, const {'serverCursor', 'changes'}, 'SyncPullResponse');
+    _expectKeys(
+      json,
+      const {'serverCursor', 'changes'},
+      'SyncPullResponse',
+      allowExtraKeys: {'hasMore'},
+    );
 
     return SyncPullResponse(
       serverCursor: _readString(json, 'serverCursor'),
@@ -108,16 +126,19 @@ final class SyncPullResponse {
         json,
         'changes',
       ).map(_readChangeObject).toList(growable: false),
+      hasMore: _readOptionalBool(json, 'hasMore') ?? false,
     );
   }
 
   final String serverCursor;
   final List<SyncPullChange> changes;
+  final bool hasMore;
 
   Map<String, dynamic> toJson() {
     return {
       'serverCursor': serverCursor,
       'changes': [for (final change in changes) change.toJson()],
+      'hasMore': hasMore,
     };
   }
 }
@@ -132,13 +153,14 @@ SyncPullChange _readChangeObject(Object? value) {
 void _expectKeys(
   Map<String, dynamic> json,
   Set<String> expectedKeys,
-  String typeName,
-) {
+  String typeName, {
+  Set<String> allowExtraKeys = const {},
+}) {
   final actualKeys = json.keys.toSet();
-  if (actualKeys.length != expectedKeys.length ||
-      !actualKeys.containsAll(expectedKeys)) {
+  if (!actualKeys.containsAll(expectedKeys) ||
+      actualKeys.difference(expectedKeys.union(allowExtraKeys)).isNotEmpty) {
     throw FormatException(
-      '$typeName JSON keys must be exactly ${expectedKeys.join(', ')}.',
+      '$typeName JSON keys must contain at least ${expectedKeys.join(', ')}.',
       json,
     );
   }
@@ -192,4 +214,13 @@ List<Object?> _readList(Map<String, dynamic> json, String key) {
     throw FormatException('Expected "$key" to be a list.', value);
   }
   return List<Object?>.unmodifiable(value);
+}
+
+bool? _readOptionalBool(Map<String, dynamic> json, String key) {
+  if (!json.containsKey(key)) return null;
+  final value = json[key];
+  if (value is! bool) {
+    throw FormatException('Expected "$key" to be a boolean.', value);
+  }
+  return value;
 }

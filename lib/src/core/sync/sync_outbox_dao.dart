@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_limits.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 import '../database/app_database.dart';
@@ -118,7 +119,7 @@ class SyncOutboxDao {
         );
   }
 
-  Future<List<SyncOutboxData>> getPendingOperations({int limit = 50}) {
+  Future<List<SyncOutboxData>> getPendingOperations({int limit = SyncLimits.pushBatchSize}) {
     final query = _database.select(_database.syncOutbox)
       ..where(
         (operation) => operation.status.equals(SyncOutboxStatuses.pending),
@@ -132,7 +133,8 @@ class SyncOutboxDao {
   Future<List<SyncOutboxData>> getRetryableOperations({
     required Set<String> tableNames,
     bool includeFailed = false,
-    int? limit = 50,
+    int? limit = SyncLimits.pushBatchSize,
+    int offset = 0,
   }) {
     if (tableNames.isEmpty) {
       return Future.value(const <SyncOutboxData>[]);
@@ -162,7 +164,7 @@ class SyncOutboxDao {
       )
       ..orderBy([(operation) => OrderingTerm.asc(operation.createdAt)]);
     if (limit != null) {
-      query.limit(limit);
+      query.limit(limit, offset: offset);
     }
 
     return query.get();
@@ -187,6 +189,29 @@ class SyncOutboxDao {
       ..where(_database.syncOutbox.status.equals(status));
     final row = await query.getSingle();
     return row.read(countExpression) ?? 0;
+  }
+
+  Future<int> resetStaleSyncingOperations({required DateTime threshold}) async {
+    final statement = await (_database.update(_database.syncOutbox)
+      ..where(
+        (tbl) =>
+            tbl.status.equals(SyncOutboxStatuses.syncing) &
+            tbl.lastAttemptAt.isSmallerThanValue(threshold),
+      ))
+    .write(
+      const SyncOutboxCompanion(
+        status: Value(SyncOutboxStatuses.pending),
+      ),
+    );
+    return statement;
+  }
+
+  Future<int> deletePermanentlyFailedOperations() async {
+    const maxAttempts = 5; // Use same value as SyncRetryPolicy
+    return (_database.delete(_database.syncOutbox)..where(
+          (tbl) => tbl.status.equals(SyncOutboxStatuses.failed) & tbl.attemptCount.isBiggerOrEqualValue(maxAttempts),
+        ))
+        .go();
   }
 
   Future<void> updateOperationStatus({

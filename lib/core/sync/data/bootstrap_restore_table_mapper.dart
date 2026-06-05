@@ -278,6 +278,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.appSettings,
       row: row,
@@ -323,6 +325,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.trackerCategories,
       row: row,
@@ -381,6 +385,8 @@ final class BootstrapRestoreTableMapper {
       categoryRemoteId: categoryRemoteId,
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: tableName,
       row: row,
@@ -423,6 +429,8 @@ final class BootstrapRestoreTableMapper {
       trackerItemRemoteId: trackerItemRemoteId,
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.dailyAmalLogs,
       row: row,
@@ -472,6 +480,8 @@ final class BootstrapRestoreTableMapper {
       trackerItemRemoteId: trackerItemRemoteId,
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.dhikrLogs,
       row: row,
@@ -523,6 +533,8 @@ final class BootstrapRestoreTableMapper {
       trackerItemRemoteId: trackerItemRemoteId,
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.readingLogs,
       row: row,
@@ -574,6 +586,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.prayerLogs,
       row: row,
@@ -611,6 +625,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.kazaTrackers,
       row: row,
@@ -649,6 +665,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.kazaLogs,
       row: row,
@@ -687,6 +705,8 @@ final class BootstrapRestoreTableMapper {
       ),
     );
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.reminderCategories,
       row: row,
@@ -758,6 +778,8 @@ final class BootstrapRestoreTableMapper {
       payload['reminder_category_remote_id'] = categoryRemoteId;
     }
     _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.reminderRules,
       row: row,

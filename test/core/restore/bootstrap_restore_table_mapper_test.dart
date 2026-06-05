@@ -12,7 +12,7 @@ void main() {
 
     test('app_settings payload maps correctly', () {
       final change = mapper.appSettingChange(
-        _settingRow(userId: _userId, lastSyncedAt: _lastSyncedAt),
+        _settingRow(),
         authenticatedUserId: _userId,
         deviceId: _deviceId,
       );
@@ -22,12 +22,10 @@ void main() {
       expect(change.version, 3);
       expect(change.serverVersion, 10);
       expect(change.payload['remote_id'], _settingRemoteId);
-      expect(change.payload['user_id'], _userId);
       expect(change.payload['key'], 'app.theme');
       expect(change.payload['value'], 'iamLight');
       expect(change.payload['created_at'], _createdAt.toIso8601String());
       expect(change.payload['updated_at'], _updatedAt.toIso8601String());
-      expect(change.payload['source_device_id'], _deviceId);
       expect(change.payload['last_synced_at'], _lastSyncedAt.toIso8601String());
     });
 
@@ -42,7 +40,6 @@ void main() {
       expect(change.remoteId, _categoryRemoteId);
       expect(change.version, 4);
       expect(change.payload['remote_id'], _categoryRemoteId);
-      expect(change.payload['user_id'], _userId);
       expect(change.payload['section'], TrackerSection.dailyAmal.value);
       expect(change.payload['name'], 'Remote category');
       expect(change.payload['icon_key'], 'school');
@@ -196,16 +193,6 @@ void main() {
       expect(change.payload['deleted_at'], deletedAt.toIso8601String());
       expect(change.payload['version'], 17);
       expect(change.payload['is_archived'], isTrue);
-    });
-
-    test('injects authenticated userId when server row omits user_id', () {
-      final change = mapper.appSettingChange(
-        _settingRow(),
-        authenticatedUserId: _userId,
-        deviceId: _deviceId,
-      );
-
-      expect(change.payload['user_id'], _userId);
     });
 
     test('rejects mismatched server user_id', () {

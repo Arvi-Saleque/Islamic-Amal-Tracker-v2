@@ -19,12 +19,10 @@ class ReminderSyncMapper {
 
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
       'target_type': row.targetType,
       'target_id': row.targetId,
@@ -59,12 +57,10 @@ class ReminderSyncMapper {
   Map<String, dynamic> categoryToPayload(ReminderCategory row) {
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
       'name': row.name,
       'icon_key': row.iconKey,

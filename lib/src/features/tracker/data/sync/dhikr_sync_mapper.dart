@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
 class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
@@ -11,36 +12,37 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       trackerItemRemoteId,
       'trackerItemRemoteId',
     );
-    final localDate = row.logDate.toIso8601String();
-    final isCompleted = _isCompletedCount(
-      completedCount: row.completedCount,
-      targetCount: row.targetCount,
-      completedAt: row.completedAt,
-    );
+    final localDate = syncDateOnly(row.logDate);
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
-      'tracker_item_id': remoteTrackerItemId,
-      'tracker_item_local_id': row.trackerItemId,
-      'tracker_item_remote_id': remoteTrackerItemId,
-      'dhikr_item_id': remoteTrackerItemId,
-      'dhikr_item_local_id': row.trackerItemId,
-      'dhikr_item_remote_id': remoteTrackerItemId,
+      // Dhikr items are pushed to the cloud dhikr_items table.
+// Do not put the dhikr item remote ID into tracker_item_id,
+// because dhikr_logs.tracker_item_id references cloud tracker_items.id.
+'tracker_item_id': null,
+'tracker_item_local_id': row.trackerItemId,
+
+// Required by the remote dhikr_logs schema.
+// Do not use this as the FK. The FK-safe dhikr parent is dhikr_item_id.
+'tracker_item_remote_id': remoteTrackerItemId,
+
+// This is the actual remote dhikr parent.
+'dhikr_item_id': remoteTrackerItemId,
+'dhikr_item_local_id': row.trackerItemId,
+'dhikr_item_remote_id': remoteTrackerItemId,
+
       'local_date': localDate,
       'log_date': localDate,
       'logged_at': row.loggedAt?.toIso8601String(),
       'completed_at': row.completedAt?.toIso8601String(),
       'target_count': row.targetCount,
+      'count': row.completedCount,
       'completed_count': row.completedCount,
-      'current_count': row.completedCount,
       'session_count': row.sessionCount,
-      'is_completed': isCompleted,
       'note': row.note,
     };
   }
@@ -86,12 +88,10 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
   }) {
     return {
       'remote_id': row.remoteId,
-      'user_id': row.userId,
       'created_at': row.createdAt.toIso8601String(),
       'updated_at': row.updatedAt.toIso8601String(),
       'deleted_at': row.deletedAt?.toIso8601String(),
       'version': row.version,
-      'source_device_id': row.sourceDeviceId,
 
       'section': row.section,
       'category_id': categoryRemoteId ?? row.categoryId,
@@ -113,17 +113,6 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'metadata_json': row.metadataJson,
     };
   }
-}
-
-bool _isCompletedCount({
-  required int completedCount,
-  required int? targetCount,
-  required DateTime? completedAt,
-}) {
-  if (completedAt != null) return true;
-  return targetCount != null &&
-      targetCount > 0 &&
-      completedCount >= targetCount;
 }
 
 String _requiredRemoteId(String? value, String fieldName) {
@@ -185,3 +174,4 @@ DateTime? _optionalDate(Map<String, dynamic> payload, String key) {
     payload,
   );
 }
+

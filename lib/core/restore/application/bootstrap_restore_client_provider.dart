@@ -19,6 +19,8 @@ final class _UnavailableBootstrapRestoreClient
   Future<BootstrapRestoreResponse> bootstrapRestore({
     required String deviceId,
     required int schemaVersion,
+    String? snapshotCursor,
+    String? sinceCursor,
   }) {
     throw const BootstrapRestoreAuthException(
       'Supabase is not configured for bootstrap restore.',

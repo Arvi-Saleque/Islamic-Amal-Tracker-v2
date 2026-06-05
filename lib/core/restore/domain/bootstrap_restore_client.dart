@@ -4,6 +4,8 @@ abstract interface class BootstrapRestoreClient {
   Future<BootstrapRestoreResponse> bootstrapRestore({
     required String deviceId,
     required int schemaVersion,
+    String? snapshotCursor,
+    String? sinceCursor,
   });
 }
 

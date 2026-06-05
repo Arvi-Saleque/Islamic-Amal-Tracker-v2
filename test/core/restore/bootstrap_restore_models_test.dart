@@ -26,8 +26,8 @@ void main() {
   group('BootstrapRestoreResponse', () {
     test('parses valid response with exact backend table keys', () {
       final response = BootstrapRestoreResponse.fromJson(_validResponseJson());
-
-      expect(response.serverCursor, '42');
+      expect(response.snapshotCursor, '42');
+      expect(response.nextSinceCursor, '42');
       expect(response.tables.appSettings, [
         {'id': 'setting-remote-id', 'key': 'app.theme', 'value': 'iamLight'},
       ]);
@@ -91,8 +91,8 @@ void main() {
       );
     });
 
-    test('rejects missing serverCursor', () {
-      final json = _validResponseJson()..remove('serverCursor');
+    test('rejects missing snapshotCursor', () {
+      final json = _validResponseJson()..remove('snapshotCursor');
 
       expect(
         () => BootstrapRestoreResponse.fromJson(json),
@@ -100,8 +100,8 @@ void main() {
       );
     });
 
-    test('rejects empty serverCursor', () {
-      final json = _validResponseJson()..['serverCursor'] = '';
+    test('rejects empty snapshotCursor', () {
+      final json = _validResponseJson()..['snapshotCursor'] = '';
 
       expect(
         () => BootstrapRestoreResponse.fromJson(json),
@@ -164,7 +164,9 @@ void main() {
 
 Map<String, dynamic> _validResponseJson() {
   return <String, dynamic>{
-    'serverCursor': '42',
+    'snapshotCursor': '42',
+    'nextSinceCursor': '42',
+    'hasMore': false,
     'tables': <String, dynamic>{
       'app_settings': <Map<String, dynamic>>[
         <String, dynamic>{

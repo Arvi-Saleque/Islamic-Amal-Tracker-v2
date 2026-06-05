@@ -175,6 +175,54 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('developer sync diagnostics shows new tracking fields', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(database.close);
+    final metadataDao = SyncMetadataDao(database);
+    
+    // Set metadata values for the new tracking fields
+    await metadataDao.setValue(SyncMetadataKeys.lastPushBatchCount, '3');
+    await metadataDao.setValue(SyncMetadataKeys.lastPushedOperationsCount, '15');
+    await metadataDao.setValue(SyncMetadataKeys.lastPullPageCount, '2');
+    await metadataDao.setValue(SyncMetadataKeys.lastBootstrapRestoredTable, 'dhikr_logs');
+    await metadataDao.setValue(SyncMetadataKeys.lastBootstrapRestoredRowCount, '120');
+    await metadataDao.setValue(SyncMetadataKeys.lastSyncDurationMs, '750');
+    await metadataDao.setValue(SyncMetadataKeys.lastStaleSyncingRecoveredCount, '5');
+
+    await tester.pumpWidget(
+      _TestApp(
+        database: database,
+        pushRunner: () async => const SyncPushRunResult.noOp(),
+        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify presence of row labels
+    expect(find.text('Push batch size'), findsOneWidget);
+    expect(find.text('Last pushed batch count'), findsOneWidget);
+    expect(find.text('Total pushed operations'), findsOneWidget);
+    expect(find.text('Last pull page count'), findsOneWidget);
+    expect(find.text('Last bootstrap restored table'), findsOneWidget);
+    expect(find.text('Last bootstrap restored row count'), findsOneWidget);
+    expect(find.text('Last sync duration'), findsOneWidget);
+    expect(find.text('Stale syncing recovered count'), findsOneWidget);
+
+    // Verify correct formatted/raw values are shown
+    expect(find.text('3'), findsOneWidget); // last pushed batch count
+    expect(find.text('15'), findsOneWidget); // total pushed operations
+    expect(find.text('2'), findsOneWidget); // last pull page count
+    expect(find.text('dhikr_logs'), findsOneWidget); // last restored table
+    expect(find.text('120'), findsOneWidget); // last restored table row count
+    expect(find.text('750 ms'), findsOneWidget); // formatted last sync duration
+    expect(find.text('5'), findsOneWidget); // stale syncing recovered count
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('force bootstrap restore delegates to startup coordinator', (
     tester,
   ) async {

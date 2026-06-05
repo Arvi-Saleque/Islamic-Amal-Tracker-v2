@@ -190,16 +190,84 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     try {
       await _metadataRepository.setCurrentUserId(userId);
       await _writePendingRestore(false);
-      final response = await _restoreClient.bootstrapRestore(
-        deviceId: deviceId,
-        schemaVersion: schemaVersion,
-      );
-      await _restoreApplicator.applyBootstrapRestore(
-        response: response,
-        userId: userId,
-        deviceId: deviceId,
-        freshLocalDatabase: true,
-      );
+
+      String? snapshotCursor = await _metadataDao.getValue('bootstrap_resume_snapshot_cursor');
+      String? sinceCursor = await _metadataDao.getValue('bootstrap_resume_since_cursor');
+      bool isFirstPage = snapshotCursor == null;
+
+      int appSettingsCount = 0;
+      int trackerCategoriesCount = 0;
+      int trackerItemsCount = 0;
+      int dailyAmalLogsCount = 0;
+      int dhikrItemsCount = 0;
+      int dhikrLogsCount = 0;
+      int readingItemsCount = 0;
+      int readingLogsCount = 0;
+      int duaUserStatesCount = 0;
+      int prayerLogsCount = 0;
+      int kazaTrackersCount = 0;
+      int kazaLogsCount = 0;
+      int reminderCategoriesCount = 0;
+      int reminderRulesCount = 0;
+
+      while (true) {
+        final response = await _restoreClient.bootstrapRestore(
+          deviceId: deviceId,
+          schemaVersion: schemaVersion,
+          snapshotCursor: snapshotCursor,
+          sinceCursor: sinceCursor,
+        );
+
+        await _restoreApplicator.applyBootstrapRestore(
+          response: response,
+          userId: userId,
+          deviceId: deviceId,
+          clearLocalDatabase: isFirstPage,
+        );
+
+        appSettingsCount += response.tables.appSettings.length;
+        trackerCategoriesCount += response.tables.trackerCategories.length;
+        trackerItemsCount += response.tables.trackerItems.length;
+        dailyAmalLogsCount += response.tables.dailyAmalLogs.length;
+        dhikrItemsCount += response.tables.dhikrItems.length;
+        dhikrLogsCount += response.tables.dhikrLogs.length;
+        readingItemsCount += response.tables.readingItems.length;
+        readingLogsCount += response.tables.readingLogs.length;
+        duaUserStatesCount += response.tables.duaUserStates.length;
+        prayerLogsCount += response.tables.prayerLogs.length;
+        kazaTrackersCount += response.tables.kazaTrackers.length;
+        kazaLogsCount += response.tables.kazaLogs.length;
+        reminderCategoriesCount += response.tables.reminderCategories.length;
+        reminderRulesCount += response.tables.reminderRules.length;
+
+        snapshotCursor = response.snapshotCursor;
+        sinceCursor = response.nextSinceCursor;
+        isFirstPage = false;
+
+        if (!response.hasMore) {
+          await _restoreApplicator.finalizeBootstrapRestore(
+            userId: userId,
+            deviceId: deviceId,
+            snapshotCursor: response.snapshotCursor,
+            appSettingsCount: appSettingsCount,
+            trackerCategoriesCount: trackerCategoriesCount,
+            trackerItemsCount: trackerItemsCount,
+            dailyAmalLogsCount: dailyAmalLogsCount,
+            dhikrItemsCount: dhikrItemsCount,
+            dhikrLogsCount: dhikrLogsCount,
+            readingItemsCount: readingItemsCount,
+            readingLogsCount: readingLogsCount,
+            duaUserStatesCount: duaUserStatesCount,
+            prayerLogsCount: prayerLogsCount,
+            kazaTrackersCount: kazaTrackersCount,
+            kazaLogsCount: kazaLogsCount,
+            reminderCategoriesCount: reminderCategoriesCount,
+            reminderRulesCount: reminderRulesCount,
+          );
+          break;
+        }
+      }
+
       await _postRestoreRebuilder.rebuildAfterBootstrapRestore();
       await _cancelPendingBootstrapRetry();
       await _clearError();

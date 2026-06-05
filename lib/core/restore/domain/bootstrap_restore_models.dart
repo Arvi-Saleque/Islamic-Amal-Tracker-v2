@@ -2,6 +2,8 @@ final class BootstrapRestoreRequest {
   BootstrapRestoreRequest({
     required this.deviceId,
     required this.schemaVersion,
+    this.snapshotCursor,
+    this.sinceCursor,
   }) {
     if (deviceId.trim().isEmpty) {
       throw ArgumentError.value(deviceId, 'deviceId', 'Must not be empty.');
@@ -10,18 +12,30 @@ final class BootstrapRestoreRequest {
 
   final String deviceId;
   final int schemaVersion;
+  final String? snapshotCursor;
+  final String? sinceCursor;
 
   Map<String, dynamic> toJson() {
-    return {'deviceId': deviceId, 'schemaVersion': schemaVersion};
+    return {
+      'deviceId': deviceId,
+      'schemaVersion': schemaVersion,
+      if (snapshotCursor != null) 'snapshotCursor': snapshotCursor,
+      if (sinceCursor != null) 'sinceCursor': sinceCursor,
+    };
   }
 }
 
 final class BootstrapRestoreResponse {
-  BootstrapRestoreResponse({required this.serverCursor, required this.tables}) {
-    if (serverCursor.trim().isEmpty) {
+  BootstrapRestoreResponse({
+    required this.snapshotCursor,
+    required this.nextSinceCursor,
+    required this.hasMore,
+    required this.tables,
+  }) {
+    if (snapshotCursor.trim().isEmpty) {
       throw ArgumentError.value(
-        serverCursor,
-        'serverCursor',
+        snapshotCursor,
+        'snapshotCursor',
         'Must not be empty.',
       );
     }
@@ -29,9 +43,16 @@ final class BootstrapRestoreResponse {
 
   factory BootstrapRestoreResponse.fromJson(Map<String, dynamic> json) {
     try {
-      _expectKeys(json, const {'serverCursor', 'tables'}, typeName);
+      _expectKeys(json, const {
+        'snapshotCursor',
+        'nextSinceCursor',
+        'hasMore',
+        'tables',
+      }, typeName);
       return BootstrapRestoreResponse(
-        serverCursor: _readString(json, 'serverCursor'),
+        snapshotCursor: _readString(json, 'snapshotCursor'),
+        nextSinceCursor: _readString(json, 'nextSinceCursor'),
+        hasMore: json['hasMore'] == true,
         tables: BootstrapRestoreTables.fromJson(_readMap(json, 'tables')),
       );
     } on InvalidBootstrapRestoreResponseException {
@@ -53,11 +74,18 @@ final class BootstrapRestoreResponse {
 
   static const typeName = 'BootstrapRestoreResponse';
 
-  final String serverCursor;
+  final String snapshotCursor;
+  final String nextSinceCursor;
+  final bool hasMore;
   final BootstrapRestoreTables tables;
 
   Map<String, dynamic> toJson() {
-    return {'serverCursor': serverCursor, 'tables': tables.toJson()};
+    return {
+      'snapshotCursor': snapshotCursor,
+      'nextSinceCursor': nextSinceCursor,
+      'hasMore': hasMore,
+      'tables': tables.toJson(),
+    };
   }
 }
 

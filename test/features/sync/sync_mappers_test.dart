@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/features/dua/data/sync/dua_user_state_sync_mapper.dart';
@@ -60,7 +61,7 @@ void main() {
 
       _expectCommonPayload(payload, version: 5);
       _expectStableRemoteId(mapper.toPayload(log), payload);
-      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('local_date', syncDateOnly(_logDate)));
       expect(payload, containsPair('prayer_key', PrayerName.fajr.value));
       expect(payload, containsPair('fard_status', FardStatus.prayed.value));
       expect(
@@ -142,7 +143,7 @@ void main() {
       expect(payload, containsPair('tracker_item_id', _otherRemoteId));
       expect(payload, containsPair('tracker_item_local_id', 'local_item_1'));
       expect(payload, containsPair('tracker_item_remote_id', _otherRemoteId));
-      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('local_date', syncDateOnly(_logDate)));
       expect(payload, containsPair('completed_value', 1));
       expect(payload, containsPair('is_completed', true));
       expect(payload['tracker_item_id'], isNot('local_item_1'));
@@ -187,7 +188,7 @@ void main() {
         mapper.toPayload(log, trackerItemRemoteId: _otherRemoteId),
         payload,
       );
-      expect(payload, containsPair('tracker_item_id', _otherRemoteId));
+      expect(payload, containsPair('tracker_item_id', isNull));
       expect(
         payload,
         containsPair('tracker_item_local_id', 'local_dhikr_item_1'),
@@ -201,13 +202,14 @@ void main() {
       expect(payload, containsPair('dhikr_item_remote_id', _otherRemoteId));
       expect(payload['tracker_item_id'], isNot('local_dhikr_item_1'));
       expect(payload['dhikr_item_id'], isNot('local_dhikr_item_1'));
-      expect(payload, containsPair('local_date', _logDate.toIso8601String()));
-      expect(payload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('local_date', syncDateOnly(_logDate)));
+      expect(payload, containsPair('log_date', syncDateOnly(_logDate)));
       expect(payload, containsPair('target_count', 33));
+      expect(payload, containsPair('count', 33));
       expect(payload, containsPair('completed_count', 33));
-      expect(payload, containsPair('current_count', 33));
+      expect(payload, isNot(contains('current_count')));
       expect(payload, containsPair('session_count', 3));
-      expect(payload, containsPair('is_completed', true));
+      expect(payload, isNot(contains('is_completed')));
       _expectNoLocalOnlyFields(payload);
       _expectNoCacheSnapshotFields(payload);
       _expectNoLocalizedUiLeak(payload);
@@ -293,7 +295,7 @@ void main() {
       _expectCommonPayload(payload, version: 4);
       _expectStableRemoteId(mapper.toPayload(log), payload);
       expect(payload, containsPair('tracker_item_id', 'local_reading_item_1'));
-      expect(payload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(payload, containsPair('log_date', syncDateOnly(_logDate)));
       expect(payload, containsPair('reading_type', ReadingType.quran.value));
       expect(payload, containsPair('unit', ReadingUnit.pages.value));
       expect(payload, containsPair('completed_value', 4));
@@ -423,7 +425,7 @@ void main() {
 
       _expectCommonPayload(logPayload, remoteId: _otherRemoteId, version: 2);
       expect(logPayload, containsPair('prayer_name', PrayerName.asr.value));
-      expect(logPayload, containsPair('log_date', _logDate.toIso8601String()));
+      expect(logPayload, containsPair('log_date', syncDateOnly(_logDate)));
       expect(logPayload, containsPair('count', 1));
       expect(
         logPayload,
@@ -763,7 +765,7 @@ void main() {
             trackerItemRemoteId: 'item-uuid-999',
           );
 
-          expect(payload['tracker_item_id'], 'item-uuid-999');
+          expect(payload['tracker_item_id'], isNull);
           expect(payload['tracker_item_local_id'], 'local-item-789');
           expect(payload['tracker_item_remote_id'], 'item-uuid-999');
         },
@@ -903,7 +905,7 @@ void main() {
         'updated_at': DateTime.now().toUtc().toIso8601String(),
         'version': 2,
         'source_device_id': 'device-1',
-        'local_date': DateTime.now().toUtc().toIso8601String(),
+        'local_date': syncDateOnly(DateTime.now().toUtc()),
         'prayer_key': 'fajr',
         'fard_rakat': 2,
         'fard_status': 'prayed',
@@ -952,7 +954,7 @@ void main() {
         'version': 1,
         'source_device_id': 'device-1',
         'prayer_name': 'asr',
-        'log_date': DateTime.now().toUtc().toIso8601String(),
+        'log_date': syncDateOnly(DateTime.now().toUtc()),
         'count': 1,
       };
 
@@ -1008,17 +1010,24 @@ void _expectCommonPayload(
   DateTime? deletedAt,
 }) {
   expect(payload, containsPair('remote_id', remoteId));
-  expect(payload, containsPair('user_id', _userId));
   expect(payload, containsPair('created_at', _createdAt.toIso8601String()));
   expect(payload, containsPair('updated_at', _updatedAt.toIso8601String()));
   expect(payload, containsPair('deleted_at', deletedAt?.toIso8601String()));
   expect(payload, containsPair('version', version));
-  expect(payload, containsPair('source_device_id', _deviceId));
   expect(DateTime.parse(payload['created_at'] as String), _createdAt);
   expect(DateTime.parse(payload['updated_at'] as String), _updatedAt);
   final deletedAtValue = payload['deleted_at'];
   if (deletedAtValue != null) {
     expect(DateTime.parse(deletedAtValue as String), deletedAt);
+  }
+  
+  for (final dateKey in ['local_date', 'log_date', 'start_date', 'prayer_date']) {
+    if (payload.containsKey(dateKey)) {
+      final value = payload[dateKey];
+      if (value != null) {
+        expect((value as String).contains('T'), isFalse, reason: '$dateKey must not contain time component "T"');
+      }
+    }
   }
 }
 
@@ -1036,6 +1045,7 @@ void _expectTrackerItemPayload(Map<String, dynamic> payload, TrackerItem item) {
   expect(payload, containsPair('description', item.description));
   expect(payload, containsPair('tracker_type', item.trackerType));
   expect(payload, containsPair('target_value', item.targetValue));
+  expect(payload, containsPair('unit', item.unit));
   expect(payload, containsPair('icon_key', item.iconKey));
   expect(payload, containsPair('color_token', item.colorToken));
   expect(payload, containsPair('sort_order', item.sortOrder));
@@ -1051,6 +1061,8 @@ void _expectNoLocalOnlyFields(Map<String, dynamic> payload) {
   expect(payload, isNot(contains('id')));
   expect(payload, isNot(contains('sync_status')));
   expect(payload, isNot(contains('last_synced_at')));
+  expect(payload, isNot(contains('user_id')));
+  expect(payload, isNot(contains('source_device_id')));
 }
 
 void _expectNoCacheSnapshotFields(Map<String, dynamic> payload) {

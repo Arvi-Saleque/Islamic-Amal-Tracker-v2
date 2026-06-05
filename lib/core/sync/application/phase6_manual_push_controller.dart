@@ -61,7 +61,11 @@ final syncPullClientProvider = Provider<SyncPullClient>((ref) {
 });
 
 final syncBatcherProvider = Provider<SyncBatcher>((ref) {
-  return SyncBatcher(ref.watch(syncOutboxDaoProvider), includeFailed: true);
+  return SyncBatcher(
+    ref.watch(syncOutboxDaoProvider),
+    includeFailed: true,
+    database: ref.watch(appDatabaseProvider),
+  );
 });
 
 final syncEngineProvider = Provider<SyncEngine>((ref) {
@@ -133,6 +137,14 @@ final class Phase6ManualPushState {
     required this.bootstrapTableCounts,
     this.lastResult,
     this.lastPullResult,
+    this.pushBatchSize,
+    this.lastPushedBatchCount,
+    this.totalPushedOperations,
+    this.lastPullPageCount,
+    this.lastBootstrapRestoredTable,
+    this.lastBootstrapRestoredRowCount,
+    this.lastSyncDurationMs,
+    this.staleSyncingRecoveredCount,
   });
 
   final Phase6OutboxCounts counts;
@@ -154,6 +166,14 @@ final class Phase6ManualPushState {
   final Phase8BootstrapTableCounts bootstrapTableCounts;
   final Phase6ManualPushResult? lastResult;
   final Phase7ManualPullResult? lastPullResult;
+  final int? pushBatchSize;
+  final int? lastPushedBatchCount;
+  final int? totalPushedOperations;
+  final int? lastPullPageCount;
+  final String? lastBootstrapRestoredTable;
+  final int? lastBootstrapRestoredRowCount;
+  final String? lastSyncDurationMs;
+  final int? staleSyncingRecoveredCount;
 }
 
 final class Phase8BootstrapTableCounts {
@@ -603,6 +623,14 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       'deviceId': current.deviceId,
       'pendingOutboxCount': current.diagnostics.totalPendingOutboxCount,
       'conflictCount': current.counts.conflict,
+      'pushBatchSize': current.pushBatchSize,
+      'lastPushedBatchCount': current.lastPushedBatchCount,
+      'totalPushedOperations': current.totalPushedOperations,
+      'lastPullPageCount': current.lastPullPageCount,
+      'lastBootstrapRestoredTable': current.lastBootstrapRestoredTable,
+      'lastBootstrapRestoredRowCount': current.lastBootstrapRestoredRowCount,
+      'lastSyncDurationMs': current.lastSyncDurationMs,
+      'staleSyncingRecoveredCount': current.staleSyncingRecoveredCount,
     };
     return const JsonEncoder.withIndent('  ').convert(safeExport);
   }
@@ -679,6 +707,28 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       ),
       lastResult: lastResult ?? state.asData?.value.lastResult,
       lastPullResult: lastPullResult ?? state.asData?.value.lastPullResult,
+      pushBatchSize: ref.read(syncBatcherProvider).batchSize,
+      lastPushedBatchCount: _parseMetadataIntOrNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastPushBatchCount),
+      ),
+      totalPushedOperations: _parseMetadataIntOrNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastPushedOperationsCount),
+      ),
+      lastPullPageCount: _parseMetadataIntOrNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastPullPageCount),
+      ),
+      lastBootstrapRestoredTable: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoredTable),
+      ),
+      lastBootstrapRestoredRowCount: _parseMetadataIntOrNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoredRowCount),
+      ),
+      lastSyncDurationMs: _blankToNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastSyncDurationMs),
+      ),
+      staleSyncingRecoveredCount: _parseMetadataIntOrNull(
+        await metadataDao.getValue(SyncMetadataKeys.lastStaleSyncingRecoveredCount),
+      ),
     );
   }
 
@@ -760,6 +810,12 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) return 0;
     return int.tryParse(trimmed) ?? 0;
+  }
+
+  int? _parseMetadataIntOrNull(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return int.tryParse(trimmed);
   }
 
   Future<String?> _debugSignedInUserId() async {

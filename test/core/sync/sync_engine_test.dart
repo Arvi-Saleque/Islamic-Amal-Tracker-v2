@@ -323,8 +323,10 @@ void main() {
 
       final result = await engine.runPushOnce();
 
-      expect(result.selectedCount, SyncBatcher.maxBatchSize);
-      expect(pushClient.requests.single.operations, hasLength(50));
+      expect(result.selectedCount, 55);
+      expect(pushClient.requests, hasLength(2));
+      expect(pushClient.requests.first.operations, hasLength(50));
+      expect(pushClient.requests.last.operations, hasLength(5));
     });
 
     test('non-Phase-6 table is not pushed', () async {
@@ -408,6 +410,348 @@ void main() {
       expect(conflictRecord.serverPayloadJson, isNot(contains('Super secret')));
       expect(conflictRecord.serverPayloadJson, contains('[REDACTED]'));
     });
+    test('push sync sends pending operations in batches of 50', () async {
+      await _persistDeviceId(metadataRepository);
+      for (int i = 0; i < 120; i++) {
+        await _insertSetting(database, index: i);
+        await _insertOutboxOperation(database, index: i);
+      }
+
+      pushClient.responseFactory = (request) {
+        return SyncPushResponse(
+          accepted: request.operations
+              .map((op) => SyncPushAccepted(operationId: op.operationId))
+              .toList(),
+          conflicts: const [],
+          rejected: const [],
+        );
+      };
+
+      final result = await engine.runPushOnce();
+
+      expect(pushClient.requests, hasLength(3));
+      expect(pushClient.requests[0].operations, hasLength(50));
+      expect(pushClient.requests[1].operations, hasLength(50));
+      expect(pushClient.requests[2].operations, hasLength(20));
+
+      expect(result.status, SyncPushRunStatus.pushed);
+      expect(result.selectedCount, 120);
+      expect(result.acceptedCount, 120);
+
+      final pendingCount = await outboxDao.countPendingOperations();
+      expect(pendingCount, 0);
+
+      final syncingCount = await (database.select(database.syncOutbox)
+            ..where((tbl) => tbl.status.equals(SyncOutboxStatuses.syncing)))
+          .get()
+          .then((rows) => rows.length);
+      expect(syncingCount, 0);
+    });
+
+    test('push sync does not load unlimited operations', () async {
+      await _persistDeviceId(metadataRepository);
+      for (int i = 0; i < 51; i++) {
+        await _insertSetting(database, index: i);
+        await _insertOutboxOperation(database, index: i);
+      }
+
+      await engine.runPushOnce();
+
+      expect(pushClient.requests, isNotEmpty);
+      expect(pushClient.requests.first.operations.length, lessThanOrEqualTo(50));
+    });
+
+    test('stale syncing operations are recovered', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(
+        database,
+        index: 1,
+        status: SyncOutboxStatuses.syncing,
+      );
+      await database.update(database.syncOutbox).write(
+        SyncOutboxCompanion(
+          lastAttemptAt: Value(_now.subtract(const Duration(minutes: 20))),
+        ),
+      );
+
+      await engine.runPushOnce();
+
+      final operation = await _operation(database, 1);
+      expect(operation.status, SyncOutboxStatuses.failed);
+      expect(operation.attemptCount, 1);
+    });
+
+    test('conflict operations are not auto-retried as pending', () async {
+      await _persistDeviceId(metadataRepository);
+      await _insertSetting(database, index: 1);
+      await _insertOutboxOperation(
+        database,
+        index: 1,
+        status: SyncOutboxStatuses.conflict,
+      );
+
+      final result = await engine.runPushOnce();
+
+      expect(result.status, SyncPushRunStatus.noOp);
+      expect(pushClient.requests, isEmpty);
+
+      final operation = await _operation(database, 1);
+      expect(operation.status, SyncOutboxStatuses.conflict);
+    });
+
+    test('network failure does not lose operations', () async {
+      await _persistDeviceId(metadataRepository);
+      for (int i = 0; i < 60; i++) {
+        await _insertSetting(database, index: i);
+        await _insertOutboxOperation(database, index: i);
+      }
+
+      pushClient.error = const TransientSyncPushException('Network error');
+
+      final result = await engine.runPushOnce();
+
+      expect(result.status, SyncPushRunStatus.failed);
+      expect(result.selectedCount, 50);
+
+      final pendingCount = await outboxDao.countPendingOperations();
+      final failedCount = await outboxDao.countFailedOperations();
+      
+      expect(pendingCount, 10);
+      expect(failedCount, 50);
+
+      final totalRows = await database.select(database.syncOutbox).get().then((rows) => rows.length);
+      expect(totalRows, 60);
+    });
+  });
+
+  group('SyncEngine.runPullOnce', () {
+    late AppDatabase database;
+    late SyncOutboxDao outboxDao;
+    late SyncMetadataDao metadataDao;
+    late SyncMetadataRepository metadataRepository;
+    late _FakeAuthRepository authRepository;
+    late _FakeConnectivityChecker connectivityChecker;
+    late _FakeSyncPushClient pushClient;
+    late _FakeSyncPullClient pullClient;
+    late SyncEngine engine;
+
+    setUp(() {
+      database = AppDatabase.forTesting(NativeDatabase.memory());
+      outboxDao = SyncOutboxDao(database);
+      metadataDao = SyncMetadataDao(database);
+      metadataRepository = SyncMetadataRepository(
+        metadataDao,
+        SyncDeviceIdService(
+          metadataDao,
+          localStore: MemorySyncDeviceIdLocalStore(),
+        ),
+      );
+      authRepository = _FakeAuthRepository(user: _authUser);
+      connectivityChecker = _FakeConnectivityChecker(isOnlineValue: true);
+      pushClient = _FakeSyncPushClient();
+      pullClient = _FakeSyncPullClient();
+      engine = _buildEngine(
+        database: database,
+        outboxDao: outboxDao,
+        metadataRepository: metadataRepository,
+        authRepository: authRepository,
+        connectivityChecker: connectivityChecker,
+        pushClient: pushClient,
+        pullClient: pullClient,
+      );
+    });
+
+    tearDown(() async {
+      await database.close();
+    });
+
+    test('pull sync processes multiple pages when hasMore is true', () async {
+      await _persistDeviceId(metadataRepository);
+      await metadataRepository.setLastPullCursor('initial_cursor');
+
+      var pageCount = 0;
+      pullClient.responseFactory = (request) {
+        pageCount++;
+        final hasMore = pageCount < 3;
+        final serverCursor = 'cursor_page_$pageCount';
+        return SyncPullResponse(
+          serverCursor: serverCursor,
+          changes: [
+            if (pageCount == 1)
+              SyncPullChange(
+                tableName: SyncTableNames.appSettings,
+                remoteId: 'remote_$pageCount',
+                operation: SyncOperationType.upsert,
+                serverVersion: pageCount,
+                version: pageCount,
+                deletedAt: null,
+                payload: {
+                  'key': 'key_$pageCount',
+                  'value': 'val',
+                  'created_at': '2026-06-01T00:00:00Z',
+                  'updated_at': '2026-06-01T00:00:00Z',
+                  'user_id': _userId,
+                },
+              ),
+            if (pageCount == 2)
+              SyncPullChange(
+                tableName: SyncTableNames.trackerCategories,
+                remoteId: 'cat_$pageCount',
+                operation: SyncOperationType.upsert,
+                serverVersion: pageCount,
+                version: pageCount,
+                deletedAt: null,
+                payload: {
+                  'name': 'Category $pageCount',
+                  'created_at': '2026-06-01T00:00:00Z',
+                  'updated_at': '2026-06-01T00:00:00Z',
+                  'user_id': _userId,
+                },
+              ),
+            if (pageCount == 3)
+              SyncPullChange(
+                tableName: SyncTableNames.appSettings,
+                remoteId: 'remote_$pageCount',
+                operation: SyncOperationType.upsert,
+                serverVersion: pageCount,
+                version: pageCount,
+                deletedAt: null,
+                payload: {
+                  'key': 'key_$pageCount',
+                  'value': 'val',
+                  'created_at': '2026-06-01T00:00:00Z',
+                  'updated_at': '2026-06-01T00:00:00Z',
+                  'user_id': _userId,
+                },
+              ),
+          ],
+          hasMore: hasMore,
+        );
+      };
+
+      final result = await engine.runPullOnce();
+
+
+      expect(result.status, SyncPullRunStatus.pulled);
+      expect(result.changeCount, 3);
+      expect(pullClient.requests, hasLength(3));
+      
+      expect(pullClient.requests[0].sinceCursor, 'initial_cursor');
+      expect(pullClient.requests[1].sinceCursor, 'cursor_page_1');
+      expect(pullClient.requests[2].sinceCursor, 'cursor_page_2');
+
+      final finalCursor = await metadataRepository.getLastPullCursor();
+      expect(finalCursor, 'cursor_page_3');
+    });
+
+    test('pull sync breaks loop when hasMore is false', () async {
+      await _persistDeviceId(metadataRepository);
+      
+      pullClient.responseFactory = (request) {
+        return SyncPullResponse(
+          serverCursor: 'final_cursor',
+          changes: const [],
+          hasMore: false,
+        );
+      };
+
+      final result = await engine.runPullOnce();
+
+      expect(result.status, SyncPullRunStatus.noOp);
+      expect(pullClient.requests, hasLength(1));
+    });
+
+    test('pull sync does not advance cursor if local apply fails', () async {
+      await _persistDeviceId(metadataRepository);
+      await metadataRepository.setLastPullCursor('safe_cursor');
+
+      var pageCount = 0;
+      pullClient.responseFactory = (request) {
+        pageCount++;
+        return SyncPullResponse(
+          serverCursor: 'cursor_page_$pageCount',
+          changes: [
+            SyncPullChange(
+              tableName: SyncTableNames.appSettings,
+              remoteId: 'remote_1',
+              operation: SyncOperationType.upsert,
+              serverVersion: 1,
+              version: 1,
+              deletedAt: null,
+              payload: {
+                'key': 'k_$pageCount',
+                'value': 'v1',
+                // Page 2 has an invalid date to cause a local apply crash
+                'created_at': pageCount == 2 ? 'invalid_date' : '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+              },
+            ),
+          ],
+          hasMore: true,
+        );
+      };
+
+      final result = await engine.runPullOnce();
+
+
+      expect(result.status, SyncPullRunStatus.failed);
+      expect(pullClient.requests, hasLength(2));
+      
+      // The cursor should be safe at cursor_page_1 since the first page succeeded
+      final cursor = await metadataRepository.getLastPullCursor();
+      expect(cursor, 'cursor_page_1');
+    });
+
+    test('pull does not overwrite pending local row', () async {
+      await _persistDeviceId(metadataRepository);
+      
+      // 1. Insert a local row with status = pending
+      await _insertSetting(database, index: 99);
+      final localBefore = await database.select(database.appSettings).getSingle();
+      expect(localBefore.syncStatus, SyncRecordStatuses.pending);
+
+      // 2. Mock a pull response that updates this same row
+      pullClient.responseFactory = (request) {
+        return SyncPullResponse(
+          serverCursor: 'final_cursor',
+          changes: [
+            SyncPullChange(
+              tableName: SyncTableNames.appSettings,
+              remoteId: _recordRemoteId(99),
+              operation: SyncOperationType.upsert,
+              serverVersion: 2,
+              version: 2,
+              deletedAt: null,
+              payload: {
+                'key': 'app.setting.99',
+                'value': 'remote_value_should_not_overwrite',
+                'created_at': '2026-06-01T00:00:00Z',
+                'updated_at': '2026-06-01T00:00:00Z',
+                'user_id': _userId,
+              },
+            ),
+          ],
+          hasMore: false,
+        );
+      };
+
+      final result = await engine.runPullOnce();
+      expect(result.status, SyncPullRunStatus.pulled);
+      
+      // 3. Verify the local row was NOT overwritten
+      final localAfter = await database.select(database.appSettings).getSingle();
+      expect(localAfter.value, 'value-99'); // original local value
+      expect(localAfter.syncStatus, SyncRecordStatuses.pending); // still pending
+
+      // 4. Verify it was recorded as a protected remote change (conflict)
+      final protectedChanges = await database.select(database.syncMetadata).get();
+      expect(
+        protectedChanges.any((m) => m.key == Phase7SyncRemoteApplier.protectedRemoteChangeMetadataKey),
+        isTrue,
+      );
+    });
   });
 }
 
@@ -423,6 +767,7 @@ SyncEngine _buildEngine({
   required _FakeAuthRepository authRepository,
   required _FakeConnectivityChecker connectivityChecker,
   required _FakeSyncPushClient pushClient,
+  _FakeSyncPullClient? pullClient,
   DateTime Function()? clock,
 }) {
   final resolvedClock = clock ?? () => _now;
@@ -432,7 +777,7 @@ SyncEngine _buildEngine({
     connectivityChecker: connectivityChecker,
     batcher: SyncBatcher(outboxDao, includeFailed: true, clock: resolvedClock),
     pushClient: pushClient,
-    pullClient: const _FakeSyncPullClient(),
+    pullClient: pullClient ?? _FakeSyncPullClient(),
     outboxDao: outboxDao,
     localApplier: Phase6SyncLocalApplier(database),
     remoteApplier: Phase7SyncRemoteApplier(database),
@@ -583,10 +928,27 @@ final class _FakeSyncPushClient implements SyncPushClient {
 }
 
 final class _FakeSyncPullClient implements SyncPullClient {
-  const _FakeSyncPullClient();
+  SyncPullResponse? response;
+  SyncPullResponse Function(SyncPullRequest request)? responseFactory;
+  Object? error;
+  final requests = <SyncPullRequest>[];
 
   @override
-  Future<SyncPullResponse> pull(SyncPullRequest request) {
-    throw UnimplementedError();
+  Future<SyncPullResponse> pull(SyncPullRequest request) async {
+    requests.add(request);
+    final error = this.error;
+    if (error != null) {
+      throw error;
+    }
+    final responseFactory = this.responseFactory;
+    if (responseFactory != null) {
+      return responseFactory(request);
+    }
+    return response ??
+        SyncPullResponse(
+          serverCursor: 'default_cursor',
+          changes: const [],
+          hasMore: false,
+        );
   }
 }

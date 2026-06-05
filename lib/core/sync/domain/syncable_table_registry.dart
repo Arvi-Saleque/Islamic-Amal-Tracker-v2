@@ -135,34 +135,6 @@ final class SyncableTableRegistry {
       containsSensitiveUserContent: false,
       requiresPostRestoreRebuild: false,
     ),
-    SyncableTableDefinition(
-      table: SyncableTable.smartRecommendationEvents,
-      wireName: 'smart_recommendation_events',
-      requiredForBackendMvp: false,
-      containsSensitiveUserContent: false,
-      requiresPostRestoreRebuild: false,
-    ),
-    SyncableTableDefinition(
-      table: SyncableTable.habitInsightCache,
-      wireName: 'habit_insight_cache',
-      requiredForBackendMvp: false,
-      containsSensitiveUserContent: false,
-      requiresPostRestoreRebuild: false,
-    ),
-    SyncableTableDefinition(
-      table: SyncableTable.reminderDiagnostics,
-      wireName: 'reminder_diagnostics',
-      requiredForBackendMvp: false,
-      containsSensitiveUserContent: false,
-      requiresPostRestoreRebuild: false,
-    ),
-    SyncableTableDefinition(
-      table: SyncableTable.widgetSnapshotCache,
-      wireName: 'widget_snapshot_cache',
-      requiredForBackendMvp: false,
-      containsSensitiveUserContent: false,
-      requiresPostRestoreRebuild: false,
-    ),
   ];
 
   static const allKnownTables = <SyncableTableDefinition>[

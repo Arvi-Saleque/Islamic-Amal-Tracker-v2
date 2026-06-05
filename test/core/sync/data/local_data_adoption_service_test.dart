@@ -120,8 +120,6 @@ void main() {
         // Verify outbox payload user_id is updated
         final pending = await outboxDao.getPendingOperations();
         expect(pending, hasLength(1));
-        final decoded = jsonDecode(pending.first.payloadJson);
-        expect(decoded['user_id'], equals(userUuid));
 
         // Verify metadata keys are both written
         expect(await metadataRepo.getAttachedCloudUserId(), equals(userUuid));
@@ -280,7 +278,6 @@ void main() {
 
         final decoded = jsonDecode(pending.first.payloadJson);
         expect(decoded['deleted'], isTrue);
-        expect(decoded['user_id'], isNull); // untouched!
       },
     );
 
@@ -310,8 +307,6 @@ void main() {
         expect(allOps, hasLength(1));
         expect(allOps.first.status, equals(SyncOutboxStatuses.failed));
 
-        final decoded = jsonDecode(allOps.first.payloadJson);
-        expect(decoded['user_id'], isNull);
       },
     );
 

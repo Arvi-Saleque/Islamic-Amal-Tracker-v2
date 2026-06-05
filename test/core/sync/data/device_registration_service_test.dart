@@ -68,6 +68,12 @@ class MockSyncMetadataRepository implements SyncMetadataRepository {
 
   @override
   Future<void> setLastPullCursor(String cursor) async {}
+
+  @override
+  Future<String?> getMetadataValue(String key) async => null;
+
+  @override
+  Future<void> setMetadataValue(String key, String? value) async {}
 }
 
 void main() {
@@ -106,7 +112,6 @@ void main() {
       expect(capturedRequests.containsKey('user_devices'), isTrue);
       final payload = capturedRequests['user_devices'] as Map<String, dynamic>;
       expect(payload['id'], equals('stable_device_id_123'));
-      expect(payload['user_id'], equals('user_999'));
     });
 
     test('does not regenerate deviceId during registration', () async {

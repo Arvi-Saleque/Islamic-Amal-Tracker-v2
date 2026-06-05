@@ -14,7 +14,7 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     this.logDiagnostics = false,
   });
 
-  static const String defaultRpcName = 'sync_bootstrap_restore_v1';
+  static const String defaultRpcName = 'sync_bootstrap_restore_v2';
 
   final SupabaseClient _client;
   final String rpcName;
@@ -24,16 +24,20 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
   Future<BootstrapRestoreResponse> bootstrapRestore({
     required String deviceId,
     required int schemaVersion,
+    String? snapshotCursor,
+    String? sinceCursor,
   }) async {
     final request = BootstrapRestoreRequest(
       deviceId: deviceId,
       schemaVersion: schemaVersion,
+      snapshotCursor: snapshotCursor,
+      sinceCursor: sinceCursor,
     );
 
     try {
       final response = await _client.rpc<Object?>(
         rpcName,
-        params: request.toJson(),
+        params: {'request': request.toJson()},
       );
       final parsed = _parseResponse(response);
       _logSuccess(parsed);
@@ -116,7 +120,9 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     if (!logDiagnostics) return;
     debugPrint(
       'BootstrapRestoreClient: operation=$rpcName '
-      'serverCursorPresent=${response.serverCursor.trim().isNotEmpty} '
+      'snapshotCursor=${response.snapshotCursor} '
+      'nextSinceCursor=${response.nextSinceCursor} '
+      'hasMore=${response.hasMore} '
       'appSettings=${response.tables.appSettings.length} '
       'trackerCategories=${response.tables.trackerCategories.length} '
       'trackerItems=${response.tables.trackerItems.length} '
@@ -151,3 +157,4 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     return '${redacted.substring(0, maxLength)}...';
   }
 }
+

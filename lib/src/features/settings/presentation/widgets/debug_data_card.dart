@@ -26,6 +26,7 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
   bool _done = false;
   bool _isPhase6SmokeLoading = false;
   bool _phase6SmokeDone = false;
+  bool _isBatchSeeding = false;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +102,46 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
             onTap: _isPhase6SmokeLoading ? () {} : _runPhase6SmokeSeed,
           ),
           const Divider(height: AppSpacing.lg),
+          SettingsActionTile(
+            icon: Icons.library_add_rounded,
+            title: 'Seed 120 Pending Outbox Ops',
+            subtitle: 'Inserts 120 atomic app settings outbox operations (Test A pagination).',
+            accent: tokens.primaryAccent,
+            trailing: _isBatchSeeding
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        tokens.primaryAccent,
+                      ),
+                    ),
+                  )
+                : null,
+            onTap: _isBatchSeeding ? () {} : () => _runPhase6BatchSeed(120),
+          ),
+          const Divider(height: AppSpacing.lg),
+          SettingsActionTile(
+            icon: Icons.playlist_add_rounded,
+            title: 'Seed 60 Pending Outbox Ops',
+            subtitle: 'Inserts 60 atomic app settings outbox operations (Test B failure).',
+            accent: tokens.warningColor,
+            trailing: _isBatchSeeding
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        tokens.primaryAccent,
+                      ),
+                    ),
+                  )
+                : null,
+            onTap: _isBatchSeeding ? () {} : () => _runPhase6BatchSeed(60),
+          ),
+          const Divider(height: AppSpacing.lg),
           manualPush.when(
             data: (state) => _Phase6PushSyncPanel(
               state: state,
@@ -111,6 +152,7 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               onForceBootstrapRestore: _runForceBootstrapRestore,
               onRunRestoreEligibilityCheck: _runRestoreEligibilityCheck,
               onClearRestoreMetadataOnly: _clearRestoreMetadataOnly,
+              onClearFailedOutboxRows: _clearFailedOutboxRows,
               onExportRestoreDiagnostics: _exportRestoreDiagnostics,
             ),
             loading: () => _Phase6PushSyncPanel(
@@ -122,6 +164,7 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
               onForceBootstrapRestore: () {},
               onRunRestoreEligibilityCheck: () {},
               onClearRestoreMetadataOnly: () {},
+              onClearFailedOutboxRows: () {},
               onExportRestoreDiagnostics: () {},
             ),
             error: (_, _) => const _Phase6PushErrorPanel(),
@@ -235,6 +278,19 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
     );
   }
 
+  Future<void> _clearFailedOutboxRows() async {
+    final dao = ref.read(syncOutboxDaoProvider);
+    final count = await dao.deletePermanentlyFailedOperations();
+    ref.invalidate(phase6ManualPushControllerProvider);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted $count permanently failed outbox rows.'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   Future<void> _exportRestoreDiagnostics() async {
     final diagnostics = await ref
         .read(phase6ManualPushControllerProvider.notifier)
@@ -300,6 +356,42 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
       );
     }
   }
+
+  Future<void> _runPhase6BatchSeed(int count) async {
+    if (_isBatchSeeding) return;
+    setState(() => _isBatchSeeding = true);
+
+    try {
+      final settingsRepository = ref.read(settingsRepositoryProvider);
+      final suffix = DateTime.now().toUtc().millisecondsSinceEpoch;
+
+      final values = <String, String>{};
+      for (int i = 0; i < count; i++) {
+        values['debug.batch_seed_${count}_$i.$suffix'] = 'value_$i';
+      }
+
+      await settingsRepository.setSettingValuesAtomic(values);
+      ref.invalidate(phase6ManualPushControllerProvider);
+
+      if (!mounted) return;
+      setState(() => _isBatchSeeding = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Seeded $count atomic outbox operations.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isBatchSeeding = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Seeding failed: $e'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
 }
 
 class _Phase6PushSyncPanel extends StatelessWidget {
@@ -312,6 +404,7 @@ class _Phase6PushSyncPanel extends StatelessWidget {
     required this.onForceBootstrapRestore,
     required this.onRunRestoreEligibilityCheck,
     required this.onClearRestoreMetadataOnly,
+    required this.onClearFailedOutboxRows,
     required this.onExportRestoreDiagnostics,
   });
 
@@ -323,6 +416,7 @@ class _Phase6PushSyncPanel extends StatelessWidget {
   final VoidCallback onForceBootstrapRestore;
   final VoidCallback onRunRestoreEligibilityCheck;
   final VoidCallback onClearRestoreMetadataOnly;
+  final VoidCallback onClearFailedOutboxRows;
   final VoidCallback onExportRestoreDiagnostics;
 
   @override
@@ -354,6 +448,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           value: '${diagnostics?.totalPendingOutboxCount ?? 0}',
         ),
         _DiagnosticRow(
+          label: 'Stale syncing recovered count',
+          value: '${state?.staleSyncingRecoveredCount ?? 0}',
+        ),
+        _DiagnosticRow(
           label: 'Phase 6 pending',
           value:
               '${diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0}',
@@ -381,6 +479,18 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           value: _formatDateTime(state?.lastPushSuccessAt),
         ),
         _DiagnosticRow(
+          label: 'Push batch size',
+          value: '${state?.pushBatchSize ?? 0}',
+        ),
+        _DiagnosticRow(
+          label: 'Last pushed batch count',
+          value: state?.lastPushedBatchCount?.toString() ?? 'None',
+        ),
+        _DiagnosticRow(
+          label: 'Total pushed operations',
+          value: state?.totalPushedOperations?.toString() ?? 'None',
+        ),
+        _DiagnosticRow(
           label: 'Last pull cursor',
           value: _formatMetadataValue(state?.lastPullCursor),
         ),
@@ -397,8 +507,16 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           value: _formatDateTime(state?.lastPullSuccessAt),
         ),
         _DiagnosticRow(
+          label: 'Last pull page count',
+          value: state?.lastPullPageCount?.toString() ?? 'None',
+        ),
+        _DiagnosticRow(
           label: 'Last sync success',
           value: _formatDateTime(state?.lastSyncSuccessAt),
+        ),
+        _DiagnosticRow(
+          label: 'Last sync duration',
+          value: _formatSyncDuration(state?.lastSyncDurationMs),
         ),
         _DiagnosticRow(
           label: 'Last full restore at',
@@ -411,6 +529,14 @@ class _Phase6PushSyncPanel extends StatelessWidget {
         _DiagnosticRow(
           label: 'Last bootstrap restore error',
           value: _formatMetadataValue(state?.lastBootstrapRestoreError),
+        ),
+        _DiagnosticRow(
+          label: 'Last bootstrap restored table',
+          value: _formatMetadataValue(state?.lastBootstrapRestoredTable),
+        ),
+        _DiagnosticRow(
+          label: 'Last bootstrap restored row count',
+          value: state?.lastBootstrapRestoredRowCount?.toString() ?? 'None',
         ),
         _DiagnosticRow(
           label: 'Bootstrap app_settings rows',
@@ -530,6 +656,11 @@ class _Phase6PushSyncPanel extends StatelessWidget {
               label: const Text('Clear Restore Metadata Only - Dangerous'),
             ),
             OutlinedButton.icon(
+              onPressed: isRunning ? null : onClearFailedOutboxRows,
+              icon: const Icon(Icons.delete_forever_rounded),
+              label: const Text('Clear Failed Outbox Rows'),
+            ),
+            OutlinedButton.icon(
               onPressed: isRunning ? null : onExportRestoreDiagnostics,
               icon: const Icon(Icons.ios_share_rounded),
               label: const Text('Export Restore Diagnostics'),
@@ -644,4 +775,14 @@ String _formatDateTime(DateTime? value) {
       '${local.day.toString().padLeft(2, '0')} '
       '${local.hour.toString().padLeft(2, '0')}:'
       '${local.minute.toString().padLeft(2, '0')}';
+}
+
+String _formatSyncDuration(String? durationMsStr) {
+  if (durationMsStr == null || durationMsStr.trim().isEmpty) return 'None';
+  final ms = int.tryParse(durationMsStr);
+  if (ms == null) return durationMsStr;
+  if (ms < 1000) {
+    return '$ms ms';
+  }
+  return '${(ms / 1000).toStringAsFixed(2)} s';
 }

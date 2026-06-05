@@ -25,12 +25,16 @@ void main() {
       expect(httpClient.requests, hasLength(1));
       final request = httpClient.requests.single;
       expect(request.method, 'POST');
-      expect(request.url.path, '/rest/v1/rpc/sync_bootstrap_restore_v1');
+      expect(request.url.path, '/rest/v1/rpc/sync_bootstrap_restore_v2');
       expect(jsonDecode(request.body), {
-        'deviceId': _deviceId,
-        'schemaVersion': 1,
+        'request': {
+          'deviceId': _deviceId,
+          'schemaVersion': 1,
+        },
       });
-      expect(response.serverCursor, '42');
+      expect(response.snapshotCursor, '42');
+      expect(response.nextSinceCursor, '42');
+      expect(response.hasMore, false);
       expect(response.tables.appSettings, hasLength(1));
       expect(response.tables.trackerCategories, hasLength(1));
       expect(response.tables.trackerItems, hasLength(1));
@@ -49,7 +53,7 @@ void main() {
 
     test('throws typed exception for invalid response shape', () async {
       final httpClient = _FakeHttpClient(
-        responseBody: jsonEncode({'serverCursor': '42'}),
+        responseBody: jsonEncode({'snapshotCursor': '42', 'nextSinceCursor': '42', 'hasMore': false}),
       );
       final client = SupabaseBootstrapRestoreClient(
         _supabaseClient(httpClient),
@@ -131,8 +135,8 @@ void main() {
 
       expect(logs, hasLength(1));
       final log = logs.single;
-      expect(log, contains('operation=sync_bootstrap_restore_v1'));
-      expect(log, contains('serverCursorPresent=true'));
+      expect(log, contains('operation=sync_bootstrap_restore_v2'));
+      expect(log, contains('snapshotCursor=42'));
       expect(log, contains('appSettings=1'));
       expect(log, contains('trackerCategories=1'));
       expect(log, contains('trackerItems=1'));
@@ -182,7 +186,7 @@ void main() {
 
       expect(logs, hasLength(1));
       final log = logs.single;
-      expect(log, contains('operation=sync_bootstrap_restore_v1'));
+      expect(log, contains('operation=sync_bootstrap_restore_v2'));
       expect(log, contains('code=500'));
       expect(log, contains('<redacted>'));
       expect(log, isNot(contains('secret-token')));
@@ -195,7 +199,9 @@ const _deviceId = '123e4567-e89b-42d3-a456-426614174001';
 
 Map<String, dynamic> _response() {
   return {
-    'serverCursor': '42',
+    'snapshotCursor': '42',
+    'nextSinceCursor': '42',
+    'hasMore': false,
     'tables': {
       'app_settings': [
         {'id': 'setting-remote-id', 'key': 'app.theme', 'value': 'iamLight'},

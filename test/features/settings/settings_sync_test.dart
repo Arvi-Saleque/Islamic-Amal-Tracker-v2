@@ -62,7 +62,6 @@ void main() {
         expect(payload['remote_id'], op.recordRemoteId);
         expect(payload['updated_at'], isNotNull);
         expect(payload['version'], 1);
-        expect(payload['source_device_id'], isNotNull);
         expect(payload['key'], 'app.theme');
         expect(payload['value'], 'iam_dark');
 

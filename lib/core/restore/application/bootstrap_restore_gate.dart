@@ -77,6 +77,9 @@ final class BootstrapRestoreGate {
     final lastPullCursor = _blankToNull(
       await _metadataDao.getValue(SyncMetadataKeys.lastPullCursor),
     );
+    final resumeSnapshotCursor = _blankToNull(
+      await _metadataDao.getValue('bootstrap_resume_snapshot_cursor'),
+    );
 
     final signedInUserRowCount = await _countRowsForUser(signedInUserId);
     final otherUserRowCount = await _countRowsForOtherUsers(signedInUserId);
@@ -175,7 +178,7 @@ final class BootstrapRestoreGate {
 
     if (currentUserId == signedInUserId &&
         lastFullRestoreAt == null &&
-        !hasSignedInUserRows &&
+        (!hasSignedInUserRows || resumeSnapshotCursor != null) &&
         !hasOtherUserRows &&
         anonymousUserDataRowCount == 0 &&
         unsyncedOutboxCount == 0) {
@@ -320,8 +323,6 @@ const _localSyncableTableNames = [
   'reminder_rules',
   'dua_user_states',
   'tracker_action_events',
-  'home_recommendation_events',
-  'habit_insight_cache',
   'smart_reminder_events',
 ];
 

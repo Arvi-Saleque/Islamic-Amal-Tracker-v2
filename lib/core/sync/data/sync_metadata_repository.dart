@@ -57,4 +57,12 @@ class SyncMetadataRepository {
   Future<void> setLastPullCursor(String cursor) {
     return _dao.setValue(SyncMetadataKeys.lastPullCursor, cursor);
   }
+
+  Future<String?> getMetadataValue(String key) {
+    return _dao.getValue(key);
+  }
+
+  Future<void> setMetadataValue(String key, String? value) {
+    return _dao.setValue(key, value);
+  }
 }

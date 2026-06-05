@@ -322,12 +322,10 @@ Map<String, dynamic> _payload(SyncOutboxData operation) {
 
 void _expectBackendPayload(Map<String, dynamic> payload, String remoteId) {
   expect(payload['remote_id'], remoteId);
-  expect(payload['user_id'], _userId);
   expect(payload['created_at'], isA<String>());
   expect(payload['updated_at'], isA<String>());
   expect(payload, contains('deleted_at'));
   expect(payload['version'], isA<int>());
-  expect(payload['source_device_id'], isA<String>());
   expect(payload, isNot(contains('remoteId')));
   expect(payload, isNot(contains('userId')));
   expect(payload, isNot(contains('createdAt')));
