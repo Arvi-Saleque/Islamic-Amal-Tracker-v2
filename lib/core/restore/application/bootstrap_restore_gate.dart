@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -252,7 +253,7 @@ final class BootstrapRestoreGate {
 
   Future<int> _countAnonymousUserDataRows() {
     return _sumSyncableRows(
-      "user_id IS NULL AND source_device_id IS NOT NULL AND TRIM(source_device_id) <> '' AND sync_status != 'local_only'",
+      "user_id IS NULL AND id NOT LIKE 'seed-%'",
       const [],
     );
   }
@@ -262,7 +263,7 @@ final class BootstrapRestoreGate {
     List<String> variables,
   ) async {
     var total = 0;
-    for (final tableName in _localSyncableTableNames) {
+    for (final tableName in _significantDataTables) {
       final row = await _database
           .customSelect(
             'SELECT COUNT(*) AS count FROM $tableName WHERE $whereClause',
@@ -280,7 +281,7 @@ final class BootstrapRestoreGate {
   }) async {
     final rows = await (_database.select(
       _database.syncOutbox,
-    )..where((row) => row.status.isIn(_unsyncedOutboxStatuses))).get();
+    )..where((row) => row.status.isIn(_unsyncedOutboxStatuses) & row.recordTableName.isIn(_significantDataTables))).get();
 
     var count = 0;
     for (final row in rows) {
@@ -308,22 +309,19 @@ final class BootstrapRestoreGate {
   }
 }
 
-const _localSyncableTableNames = [
-  'app_settings',
-  'prayer_logs',
+const _significantDataTables = [
   'tracker_categories',
   'tracker_items',
   'daily_amal_logs',
   'dhikr_logs',
   'reading_logs',
   'gunah_logs',
+  'prayer_logs',
   'kaza_trackers',
   'kaza_logs',
   'reminder_categories',
   'reminder_rules',
   'dua_user_states',
-  'tracker_action_events',
-  'smart_reminder_events',
 ];
 
 const _unsyncedOutboxStatuses = {

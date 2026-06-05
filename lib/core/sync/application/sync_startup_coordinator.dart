@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
@@ -10,6 +11,7 @@ import '../../restore/application/bootstrap_restore_client_provider.dart';
 import '../../restore/application/bootstrap_restore_gate.dart';
 import '../../restore/application/post_restore_rebuilder_provider.dart';
 import '../../restore/domain/bootstrap_restore_client.dart';
+import '../../restore/domain/bootstrap_restore_models.dart';
 import '../../restore/domain/post_restore_rebuilder.dart';
 import '../data/bootstrap_restore_applicator.dart';
 import '../data/sync_metadata_repository.dart';
@@ -17,9 +19,11 @@ import 'phase6_manual_push_controller.dart';
 import 'sync_connectivity_checker.dart';
 import 'sync_engine.dart';
 import '../../utils/log_sanitizer.dart';
+import 'app_sync_service.dart';
 
 final syncStartupCoordinatorProvider = Provider<SyncStartupCoordinatorContract>(
   (ref) {
+    ref.watch(appSyncServiceProvider);
     final coordinator = SyncStartupCoordinator(
       metadataRepository: ref.watch(syncMetadataRepositoryProvider),
       metadataDao: ref.watch(syncMetadataDaoProvider),
@@ -27,6 +31,7 @@ final syncStartupCoordinatorProvider = Provider<SyncStartupCoordinatorContract>(
       restoreClient: ref.watch(bootstrapRestoreClientProvider),
       restoreApplicator: ref.watch(bootstrapRestoreApplicatorProvider),
       connectivityChecker: ref.watch(syncConnectivityCheckerProvider),
+      pushRunner: ref.watch(syncRunPushOnceProvider),
       pullRunner: ref.watch(syncRunPullOnceProvider),
       postRestoreRebuilder: ref.watch(postRestoreRebuilderProvider),
       onlineEvents: Connectivity().onConnectivityChanged
@@ -82,6 +87,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     required BootstrapRestoreClient restoreClient,
     required BootstrapRestoreApplicator restoreApplicator,
     required SyncConnectivityChecker connectivityChecker,
+    required Future<SyncPushRunResult> Function() pushRunner,
     required Future<SyncPullRunResult> Function() pullRunner,
     required PostRestoreRebuilder postRestoreRebuilder,
     Stream<void>? onlineEvents,
@@ -91,6 +97,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
        _restoreClient = restoreClient,
        _restoreApplicator = restoreApplicator,
        _connectivityChecker = connectivityChecker,
+       _pushRunner = pushRunner,
        _pullRunner = pullRunner,
        _postRestoreRebuilder = postRestoreRebuilder,
        _onlineEvents = onlineEvents ?? const Stream<void>.empty();
@@ -101,6 +108,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
   final BootstrapRestoreClient _restoreClient;
   final BootstrapRestoreApplicator _restoreApplicator;
   final SyncConnectivityChecker _connectivityChecker;
+  final Future<SyncPushRunResult> Function() _pushRunner;
   final Future<SyncPullRunResult> Function() _pullRunner;
   final PostRestoreRebuilder _postRestoreRebuilder;
   final Stream<void> _onlineEvents;
@@ -193,7 +201,6 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
 
       String? snapshotCursor = await _metadataDao.getValue('bootstrap_resume_snapshot_cursor');
       String? sinceCursor = await _metadataDao.getValue('bootstrap_resume_since_cursor');
-      bool isFirstPage = snapshotCursor == null;
 
       int appSettingsCount = 0;
       int trackerCategoriesCount = 0;
@@ -210,7 +217,24 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       int reminderCategoriesCount = 0;
       int reminderRulesCount = 0;
 
+      final List<Map<String, dynamic>> allAppSettings = [];
+      final List<Map<String, dynamic>> allTrackerCategories = [];
+      final List<Map<String, dynamic>> allTrackerItems = [];
+      final List<Map<String, dynamic>> allDailyAmalLogs = [];
+      final List<Map<String, dynamic>> allDhikrItems = [];
+      final List<Map<String, dynamic>> allDhikrLogs = [];
+      final List<Map<String, dynamic>> allReadingItems = [];
+      final List<Map<String, dynamic>> allReadingLogs = [];
+      final List<Map<String, dynamic>> allDuaUserStates = [];
+      final List<Map<String, dynamic>> allPrayerLogs = [];
+      final List<Map<String, dynamic>> allKazaTrackers = [];
+      final List<Map<String, dynamic>> allKazaLogs = [];
+      final List<Map<String, dynamic>> allReminderCategories = [];
+      final List<Map<String, dynamic>> allReminderRules = [];
+
+      int pagesFetchedCount = 0;
       while (true) {
+        pagesFetchedCount++;
         final response = await _restoreClient.bootstrapRestore(
           deviceId: deviceId,
           schemaVersion: schemaVersion,
@@ -218,12 +242,20 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           sinceCursor: sinceCursor,
         );
 
-        await _restoreApplicator.applyBootstrapRestore(
-          response: response,
-          userId: userId,
-          deviceId: deviceId,
-          clearLocalDatabase: isFirstPage,
-        );
+        allAppSettings.addAll(response.tables.appSettings);
+        allTrackerCategories.addAll(response.tables.trackerCategories);
+        allTrackerItems.addAll(response.tables.trackerItems);
+        allDailyAmalLogs.addAll(response.tables.dailyAmalLogs);
+        allDhikrItems.addAll(response.tables.dhikrItems);
+        allDhikrLogs.addAll(response.tables.dhikrLogs);
+        allReadingItems.addAll(response.tables.readingItems);
+        allReadingLogs.addAll(response.tables.readingLogs);
+        allDuaUserStates.addAll(response.tables.duaUserStates);
+        allPrayerLogs.addAll(response.tables.prayerLogs);
+        allKazaTrackers.addAll(response.tables.kazaTrackers);
+        allKazaLogs.addAll(response.tables.kazaLogs);
+        allReminderCategories.addAll(response.tables.reminderCategories);
+        allReminderRules.addAll(response.tables.reminderRules);
 
         appSettingsCount += response.tables.appSettings.length;
         trackerCategoriesCount += response.tables.trackerCategories.length;
@@ -242,31 +274,94 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
 
         snapshotCursor = response.snapshotCursor;
         sinceCursor = response.nextSinceCursor;
-        isFirstPage = false;
 
         if (!response.hasMore) {
-          await _restoreApplicator.finalizeBootstrapRestore(
-            userId: userId,
-            deviceId: deviceId,
-            snapshotCursor: response.snapshotCursor,
-            appSettingsCount: appSettingsCount,
-            trackerCategoriesCount: trackerCategoriesCount,
-            trackerItemsCount: trackerItemsCount,
-            dailyAmalLogsCount: dailyAmalLogsCount,
-            dhikrItemsCount: dhikrItemsCount,
-            dhikrLogsCount: dhikrLogsCount,
-            readingItemsCount: readingItemsCount,
-            readingLogsCount: readingLogsCount,
-            duaUserStatesCount: duaUserStatesCount,
-            prayerLogsCount: prayerLogsCount,
-            kazaTrackersCount: kazaTrackersCount,
-            kazaLogsCount: kazaLogsCount,
-            reminderCategoriesCount: reminderCategoriesCount,
-            reminderRulesCount: reminderRulesCount,
-          );
           break;
         }
       }
+
+      final combinedResponse = BootstrapRestoreResponse(
+        snapshotCursor: snapshotCursor,
+        nextSinceCursor: sinceCursor,
+        hasMore: false,
+        tables: BootstrapRestoreTables(
+          appSettings: allAppSettings,
+          trackerCategories: allTrackerCategories,
+          trackerItems: allTrackerItems,
+          dailyAmalLogs: allDailyAmalLogs,
+          dhikrItems: allDhikrItems,
+          dhikrLogs: allDhikrLogs,
+          readingItems: allReadingItems,
+          readingLogs: allReadingLogs,
+          duaUserStates: allDuaUserStates,
+          prayerLogs: allPrayerLogs,
+          kazaTrackers: allKazaTrackers,
+          kazaLogs: allKazaLogs,
+          reminderCategories: allReminderCategories,
+          reminderRules: allReminderRules,
+        ),
+      );
+
+      final applyResult = await _restoreApplicator.applyBootstrapRestore(
+        response: combinedResponse,
+        userId: userId,
+        deviceId: deviceId,
+        clearLocalDatabase: true,
+      );
+
+      final fetchedRowsMap = {
+        'app_settings': appSettingsCount,
+        'tracker_categories': trackerCategoriesCount,
+        'tracker_items': trackerItemsCount,
+        'daily_amal_logs': dailyAmalLogsCount,
+        'dhikr_items': dhikrItemsCount,
+        'dhikr_logs': dhikrLogsCount,
+        'reading_items': readingItemsCount,
+        'reading_logs': readingLogsCount,
+        'dua_user_states': duaUserStatesCount,
+        'prayer_logs': prayerLogsCount,
+        'kaza_trackers': kazaTrackersCount,
+        'kaza_logs': kazaLogsCount,
+        'reminder_categories': reminderCategoriesCount,
+        'reminder_rules': reminderRulesCount,
+      };
+
+      await _metadataDao.setValue(
+        SyncMetadataKeys.bootstrapAuditPagesFetched,
+        '$pagesFetchedCount',
+      );
+      await _metadataDao.setValue(
+        SyncMetadataKeys.bootstrapAuditRowsFetchedJson,
+        jsonEncode(fetchedRowsMap),
+      );
+      await _metadataDao.setValue(
+        SyncMetadataKeys.bootstrapAuditRowsAppliedJson,
+        jsonEncode(applyResult.appliedRowsPerTable),
+      );
+      await _metadataDao.setValue(
+        SyncMetadataKeys.bootstrapAuditRowsFailedJson,
+        jsonEncode(applyResult.failedRowsPerTable),
+      );
+
+      await _restoreApplicator.finalizeBootstrapRestore(
+        userId: userId,
+        deviceId: deviceId,
+        snapshotCursor: snapshotCursor,
+        appSettingsCount: appSettingsCount,
+        trackerCategoriesCount: trackerCategoriesCount,
+        trackerItemsCount: trackerItemsCount,
+        dailyAmalLogsCount: dailyAmalLogsCount,
+        dhikrItemsCount: dhikrItemsCount,
+        dhikrLogsCount: dhikrLogsCount,
+        readingItemsCount: readingItemsCount,
+        readingLogsCount: readingLogsCount,
+        duaUserStatesCount: duaUserStatesCount,
+        prayerLogsCount: prayerLogsCount,
+        kazaTrackersCount: kazaTrackersCount,
+        kazaLogsCount: kazaLogsCount,
+        reminderCategoriesCount: reminderCategoriesCount,
+        reminderRulesCount: reminderRulesCount,
+      );
 
       await _postRestoreRebuilder.rebuildAfterBootstrapRestore();
       await _cancelPendingBootstrapRetry();
@@ -302,18 +397,24 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       );
     }
 
+    final pushResult = await _pushRunner();
+    if (pushResult.errorMessage != null) {
+      await _writeError(pushResult.errorMessage!);
+    }
+
     final result = await _pullRunner();
     if (result.errorMessage != null) {
       await _writeError(result.errorMessage!);
-    } else {
+    } else if (pushResult.errorMessage == null) {
       await _clearError();
     }
+    
     await _writeStatus(SyncStartupStatus.normalPullRan.name);
     return SyncStartupResult(
       status: SyncStartupStatus.normalPullRan,
       eligibilityState: decision.state,
       pullResult: result,
-      errorMessage: result.errorMessage,
+      errorMessage: result.errorMessage ?? pushResult.errorMessage,
     );
   }
 

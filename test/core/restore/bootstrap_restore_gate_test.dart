@@ -165,6 +165,60 @@ void main() {
       },
     );
 
+    test('anonymous local_only tracker_item with null sourceDeviceId returns localUnsyncedAnonymousDataExists', () async {
+      await database.into(database.trackerItems).insert(
+        TrackerItemsCompanion.insert(
+          id: 'test-item-anon',
+          remoteId: const Value('40000000-0000-4000-8000-000000000001'),
+          userId: const Value(null),
+          section: 'custom',
+          categoryId: 'some_cat',
+          title: 'Custom Tracker',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(false),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+      );
+      expect(decision.shouldRunBootstrapRestore, isFalse);
+      expect(decision.anonymousUserDataRowCount, 1);
+    });
+
+    test('anonymous local_only prayer_log with null sourceDeviceId returns localUnsyncedAnonymousDataExists', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: 'test-prayer-anon',
+          remoteId: const Value('40000000-0000-4000-8000-000000000002'),
+          userId: const Value(null),
+          prayerDate: DateTime.now().toUtc(),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          fardStatus: const Value('completed'),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+      );
+      expect(decision.shouldRunBootstrapRestore, isFalse);
+      expect(decision.anonymousUserDataRowCount, 1);
+    });
+
     test('anonymous outbox returns localUnsyncedAnonymousDataExists', () async {
       await _insertOutboxOperation(database, userId: null);
 
@@ -210,13 +264,13 @@ Future<void> _insertOutboxOperation(
   required String? userId,
 }) {
   return SyncOutboxDao(database).insertOperation(
-    tableName: 'app_settings',
+    tableName: 'tracker_items',
     recordRemoteId: '30000000-0000-4000-8000-000000000010',
     operationType: SyncOperationTypes.upsert,
     payloadJson: jsonEncode({
       'remote_id': '30000000-0000-4000-8000-000000000010',
-      'key': 'app.theme',
-      'value': 'iamLight',
+      'title': 'Test Item',
+      'tracker_type': 'daily',
       'user_id': userId,
     }),
   );

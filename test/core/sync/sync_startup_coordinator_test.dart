@@ -11,6 +11,7 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/sync_connectivity_
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_startup_coordinator.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/bootstrap_restore_applicator.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
@@ -138,7 +139,7 @@ void main() {
     test('same user with real local data runs normal pull', () async {
       await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
       await metadataDao.setValue(SyncMetadataKeys.lastPullCursor, '42');
-      await _insertSetting(database, userId: _userId);
+      await _insertSignificantData(database, userId: _userId);
       final coordinator = _buildCoordinator(
         database: database,
         metadataDao: metadataDao,
@@ -163,6 +164,7 @@ void main() {
     test('same user with last_full_restore_at runs normal pull', () async {
       await metadataDao.setValue(SyncMetadataKeys.currentUserId, _userId);
       await metadataDao.setValue(SyncMetadataKeys.lastFullRestoreAt, 'date');
+      await _insertSignificantData(database, userId: _userId);
       final coordinator = _buildCoordinator(
         database: database,
         metadataDao: metadataDao,
@@ -185,7 +187,7 @@ void main() {
     });
 
     test('different user local data does not clear data', () async {
-      await _insertSetting(database, userId: _otherUserId);
+      await _insertSignificantData(database, userId: _otherUserId);
       final coordinator = _buildCoordinator(
         database: database,
         metadataDao: metadataDao,
@@ -197,7 +199,7 @@ void main() {
       );
 
       final result = await coordinator.handleSuccessfulLogin(userId: _userId);
-      final settings = await database.select(database.appSettings).get();
+      final settings = await database.select(database.trackerItems).get();
 
       expect(result.status, SyncStartupStatus.differentUserLocalDataExists);
       expect(settings, hasLength(1));
@@ -250,6 +252,7 @@ void main() {
         postRestoreRebuilder: postRestoreRebuilder,
         pullRecorder: pullRecorder,
         onlineEvents: onlineEvents.stream,
+        pushRunner: () async => const SyncPushRunResult.skippedNoAuth(),
       );
 
       final offlineResult = await coordinator.handleSuccessfulLogin(
@@ -439,12 +442,8 @@ void main() {
       final result1 = await coordinator.handleSuccessfulLogin(userId: _userId);
       expect(result1.status, SyncStartupStatus.bootstrapRestoreFailed);
 
-      // Verify that the cursors were saved
-      expect(await metadataDao.getValue('bootstrap_resume_snapshot_cursor'), 'cursor_page_1');
-      expect(await metadataDao.getValue('bootstrap_resume_since_cursor'), 'since_page_1');
-
-      // 2. Next run: resumes from page 2
-      pageCount = 1; // reset so next is 2
+      // 2. Next run: starts from scratch
+      pageCount = 0; // reset so next is 1
       restoreClient.responseFactory = () {
         pageCount++;
         return BootstrapRestoreResponse(
@@ -495,9 +494,7 @@ void main() {
       expect(result2.status, SyncStartupStatus.bootstrapRestored);
 
       // 3. Verify it fetched the correct pages
-      expect(restoreClient.calls, 3); // page 1, page 2 (failed), page 2 (resume, success)
-      expect(restoreClient.requests[2].snapshotCursor, 'cursor_page_1');
-      expect(restoreClient.requests[2].sinceCursor, 'since_page_1');
+      expect(restoreClient.calls, 3); // page 1, page 2 (failed), then page 1 (success)
 
       // 4. Verify resume cursors were cleaned up
       expect(await metadataDao.getValue('bootstrap_resume_snapshot_cursor'), isNull);
@@ -692,6 +689,7 @@ void main() {
       final applicator = BootstrapRestoreApplicator(
         database: database,
         metadataDao: metadataDao,
+        remoteApplier: Phase7SyncRemoteApplier(database),
         clock: () => DateTime.now(),
       );
       
@@ -753,6 +751,7 @@ SyncStartupCoordinator _buildCoordinator({
   required _FakeConnectivityChecker connectivityChecker,
   required _FakePostRestoreRebuilder postRestoreRebuilder,
   required _PullRecorder pullRecorder,
+  Future<SyncPushRunResult> Function()? pushRunner,
   Stream<void>? onlineEvents,
 }) {
   return SyncStartupCoordinator(
@@ -766,9 +765,11 @@ SyncStartupCoordinator _buildCoordinator({
     restoreApplicator: BootstrapRestoreApplicator(
       database: database,
       metadataDao: metadataDao,
+      remoteApplier: Phase7SyncRemoteApplier(database),
       clock: () => DateTime.utc(2026, 6, 3, 10),
     ),
     connectivityChecker: connectivityChecker,
+    pushRunner: pushRunner ?? () async => const SyncPushRunResult(status: SyncPushRunStatus.skippedNoAuth, selectedCount: 0, acceptedCount: 0, conflictCount: 0, rejectedCount: 0),
     pullRunner: pullRecorder.call,
     postRestoreRebuilder: postRestoreRebuilder,
     onlineEvents: onlineEvents,
@@ -792,8 +793,42 @@ BootstrapRestoreResponse _bootstrapResponse() {
           'version': 1,
         },
       ],
-      trackerCategories: const [],
-      trackerItems: const [],
+      trackerCategories: [
+        {
+          'id': 'mock-cat',
+          'remote_id': '30000000-0000-4000-8000-000000000030',
+          'user_id': _userId,
+          'name': 'Test Cat',
+          'section': 'custom',
+          'icon_key': 'icon',
+          'color_token': 'color',
+          'sort_order': 1,
+          'is_default': false,
+          'server_version': 7,
+          'created_at': '2026-06-03T09:00:00.000Z',
+          'updated_at': '2026-06-03T09:00:00.000Z',
+          'version': 1,
+        }
+      ],
+      trackerItems: [
+        {
+          'id': 'mock-tracker',
+          'server_version': 7,
+          'remote_id': '30000000-0000-4000-8000-000000000020',
+          'user_id': _userId,
+          'title': 'Test',
+          'section': 'custom',
+          'category_remote_id': '30000000-0000-4000-8000-000000000030',
+          'tracker_type': 'daily',
+          'icon_key': 'icon',
+          'color_token': 'color',
+          'sort_order': 1,
+          'is_default': false,
+          'created_at': '2026-06-03T09:00:00.000Z',
+          'updated_at': '2026-06-03T09:00:00.000Z',
+          'version': 1,
+        }
+      ],
       dailyAmalLogs: const [],
       dhikrItems: const [],
       dhikrLogs: const [],
@@ -809,16 +844,24 @@ BootstrapRestoreResponse _bootstrapResponse() {
   );
 }
 
-Future<void> _insertSetting(AppDatabase database, {required String userId}) {
+Future<void> _insertSignificantData(AppDatabase database, {required String userId}) {
   return database
-      .into(database.appSettings)
+      .into(database.trackerItems)
       .insert(
-        AppSettingsCompanion.insert(
-          key: 'foreign.theme',
+        TrackerItemsCompanion.insert(
+          id: 'test-tracker-item',
           remoteId: const Value(_settingRemoteId),
-          value: 'foreign',
+          title: 'foreign',
           userId: Value(userId),
+          section: 'custom',
+          categoryId: 'some-cat',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(false),
           sourceDeviceId: const Value('foreign-device'),
+          syncStatus: const Value(SyncRecordStatuses.pending),
         ),
       );
 }
