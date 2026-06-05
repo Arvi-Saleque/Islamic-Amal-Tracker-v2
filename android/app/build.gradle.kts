@@ -14,6 +14,12 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val keyAliasVal = keystoreProperties.getProperty("keyAlias")
+val keyPasswordVal = keystoreProperties.getProperty("keyPassword")
+val storeFileVal = keystoreProperties.getProperty("storeFile")
+val storePasswordVal = keystoreProperties.getProperty("storePassword")
+val hasReleaseSigning = keyAliasVal != null && keyPasswordVal != null && storeFileVal != null && storePasswordVal != null
+
 android {
     namespace = "com.amaltracker.app"
     compileSdk = flutter.compileSdkVersion
@@ -39,16 +45,22 @@ android {
 
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+            if (hasReleaseSigning) {
+                keyAlias = keyAliasVal
+                keyPassword = keyPasswordVal
+                storeFile = file(storeFileVal)
+                storePassword = storePasswordVal
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }
