@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'phase6_sync_tables.dart';
 import 'sync_enums.dart';
 
@@ -68,13 +70,51 @@ final class PendingSyncOperation {
   final DateTime createdAt;
 
   Map<String, dynamic> toJson() {
+    var sanitizedPayloadJson = payloadJson;
+    Map<String, dynamic>? finalPayload;
+    try {
+      final decoded = jsonDecode(payloadJson);
+      if (decoded is Map<String, dynamic>) {
+        if (decoded.containsKey('changedFields')) {
+          decoded.remove('changedFields');
+        }
+
+        if (tableName == 'tracker_items') {
+          final schedule = decoded['schedule_json'];
+          if (schedule == null) {
+            decoded['schedule_json'] = <String, dynamic>{};
+          } else if (schedule is String) {
+            if (schedule.trim().isEmpty) {
+              decoded['schedule_json'] = <String, dynamic>{};
+            } else {
+              try {
+                final parsed = jsonDecode(schedule);
+                if (parsed is Map || parsed is List) {
+                  decoded['schedule_json'] = parsed;
+                } else {
+                  decoded['schedule_json'] = <String, dynamic>{};
+                }
+              } catch (_) {
+                decoded['schedule_json'] = <String, dynamic>{};
+              }
+            }
+          }
+        }
+        finalPayload = decoded;
+        sanitizedPayloadJson = jsonEncode(decoded);
+      }
+    } catch (_) {
+      // Ignore JSON parse errors here, let the server or caller handle it.
+    }
+
     return {
       'operationId': operationId,
       'tableName': tableName,
       'recordRemoteId': recordRemoteId,
       'operationType': operationType.wireName,
       'baseVersion': baseVersion,
-      'payloadJson': payloadJson,
+      'payloadJson': sanitizedPayloadJson,
+      'payload': ?finalPayload,
       'createdAt': createdAt.toUtc().toIso8601String(),
     };
   }

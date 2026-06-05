@@ -49,7 +49,7 @@ void main() {
       expect(request.operations.last.operationId, _operationId(49));
     });
 
-    test('orders oldest first', () async {
+    test('orders by hierarchy first then oldest within table', () async {
       await _insertOutboxOperation(
         database,
         index: 1,
@@ -72,9 +72,9 @@ void main() {
       final request = await batcher.buildNextPushRequest(deviceId: _deviceId);
 
       expect(request.operations.map((operation) => operation.operationId), [
+        _operationId(1),
         _operationId(2),
         _operationId(3),
-        _operationId(1),
       ]);
     });
 
@@ -113,16 +113,18 @@ void main() {
       final request = await batcher.buildNextPushRequest(deviceId: _deviceId);
 
       expect(request.operations.map((operation) => operation.tableName), [
-        SyncTableNames.reminderCategories,
-        SyncTableNames.readingLogs,
-        SyncTableNames.reminderRules,
         SyncTableNames.appSettings,
+        SyncTableNames.readingLogs,
+        SyncTableNames.reminderCategories,
+        SyncTableNames.reminderRules,
+        SyncTableNames.reflectionLogs,
       ]);
       expect(request.operations.map((operation) => operation.operationId), [
-        _operationId(1),
-        _operationId(2),
-        _operationId(4),
         _operationId(5),
+        _operationId(2),
+        _operationId(1),
+        _operationId(4),
+        _operationId(3),
       ]);
     });
 

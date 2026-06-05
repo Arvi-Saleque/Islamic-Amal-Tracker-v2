@@ -9,6 +9,18 @@ import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_provider.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+
+
+
+class _MockAuthNotifier extends AuthNotifier {
+  @override
+  AuthState build() {
+    print('MockAuthNotifier.build was called!');
+    return const AuthInitial();
+  }
+}
 
 void main() {
   group('Phase6ManualPushController', () {
@@ -18,7 +30,10 @@ void main() {
     setUp(() {
       database = AppDatabase.forTesting(NativeDatabase.memory());
       container = ProviderContainer(
-        overrides: [appDatabaseProvider.overrideWithValue(database)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          authNotifierProvider.overrideWith(_MockAuthNotifier.new),
+        ],
       );
     });
 
@@ -105,6 +120,7 @@ void main() {
         container = ProviderContainer(
           overrides: [
             appDatabaseProvider.overrideWithValue(database),
+            authNotifierProvider.overrideWith(_MockAuthNotifier.new),
             syncRunPushOnceProvider.overrideWithValue(() async {
               calls += 1;
               return const SyncPushRunResult(
@@ -153,6 +169,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          authNotifierProvider.overrideWith(_MockAuthNotifier.new),
           syncRunPullOnceProvider.overrideWithValue(() async {
             calls += 1;
             return const SyncPullRunResult(
@@ -199,6 +216,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
+          authNotifierProvider.overrideWith(_MockAuthNotifier.new),
           syncRunPushOnceProvider.overrideWithValue(() async {
             calls.add('push');
             return const SyncPushRunResult(

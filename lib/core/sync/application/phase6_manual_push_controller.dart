@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/supabase_auth_repository.dart';
-import '../../auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import '../../restore/application/bootstrap_restore_gate.dart';
 import '../../restore/application/post_restore_rebuilder_provider.dart';
 import '../../restore/domain/post_restore_rebuilder.dart';
@@ -586,6 +586,13 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       );
       state = AsyncData(refreshed);
     }
+  }
+
+  Future<int> clearFailedOutboxRows() async {
+    if (!kDebugMode) return 0;
+    final dao = ref.read(syncOutboxDaoProvider);
+    final count = await dao.deletePermanentlyFailedOperations();
+    return count;
   }
 
   Future<void> clearRestoreMetadataOnly() async {

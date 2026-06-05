@@ -17,13 +17,15 @@ void main() {
         createdAt: createdAt,
       );
 
-      expect(operation.toJson(), {
-        'operationId': _operationId,
-        'tableName': SyncTableNames.appSettings,
-        'recordRemoteId': _recordRemoteId,
+      final serialized = operation.toJson();
+      expect(serialized, {
+        'operationId': '123e4567-e89b-42d3-a456-426614174002',
+        'tableName': 'app_settings',
+        'recordRemoteId': '123e4567-e89b-42d3-a456-426614174005',
         'operationType': 'upsert',
         'baseVersion': 2,
         'payloadJson': '{"key":"app.theme","value":"iam_dark"}',
+        'payload': {'key': 'app.theme', 'value': 'iam_dark'},
         'createdAt': '2026-06-01T04:30:00.000Z',
       });
     });
@@ -38,6 +40,34 @@ void main() {
       expect(operation.baseVersion, 4);
       expect(operation.payloadJson, '{"title":"Read notes"}');
       expect(operation.createdAt, DateTime.utc(2026, 6, 1, 4, 30));
+    });
+
+    test('strictly parses valid operation JSON with changedFields in payload', () {
+      final jsonWithChangedFields = Map<String, dynamic>.from(_operationJson());
+      jsonWithChangedFields['payloadJson'] = '{"title":"Read notes","changedFields":["title"]}';
+
+      final operation = PendingSyncOperation.fromJson(jsonWithChangedFields);
+
+      expect(operation.payloadJson, '{"title":"Read notes","changedFields":["title"]}');
+    });
+
+    test('removes client-only changedFields from payloadJson during toJson', () {
+      final createdAt = DateTime.utc(2026, 6, 1, 4, 30);
+      final operation = PendingSyncOperation(
+        operationId: _operationId,
+        tableName: SyncTableNames.trackerItems,
+        recordRemoteId: _recordRemoteId,
+        operationType: SyncOperationType.upsert,
+        baseVersion: 2,
+        payloadJson: '{"title":"Read notes","changedFields":["title"],"color_token":"amal"}',
+        createdAt: createdAt,
+      );
+
+      final serialized = operation.toJson();
+      expect(
+        serialized['payloadJson'],
+        '{"title":"Read notes","color_token":"amal","schedule_json":{}}',
+      );
     });
 
     test('rejects missing keys, extra keys, and wrong value types', () {
@@ -63,7 +93,7 @@ void main() {
     });
 
     test('rejects non-Phase-6 operation tables', () {
-      for (final tableName in const [SyncTableNames.reflectionLogs]) {
+      for (final tableName in const ['fake_unsupported_table']) {
         final json = Map<String, dynamic>.from(_operationJson())
           ..['tableName'] = tableName;
 
@@ -79,9 +109,21 @@ void main() {
         operations: [PendingSyncOperation.fromJson(_operationJson())],
       );
 
-      expect(request.toJson(), {
-        'deviceId': _deviceId,
-        'operations': [_operationJson()],
+      final serialized = request.toJson();
+      expect(serialized, {
+        'deviceId': '123e4567-e89b-42d3-a456-426614174001',
+        'operations': [
+          {
+            'operationId': '123e4567-e89b-42d3-a456-426614174002',
+            'tableName': 'tracker_items',
+            'recordRemoteId': '123e4567-e89b-42d3-a456-426614174005',
+            'operationType': 'upsert',
+            'baseVersion': 4,
+            'payloadJson': '{"title":"Read notes","schedule_json":{}}',
+            'payload': {'title': 'Read notes', 'schedule_json': {}},
+            'createdAt': '2026-06-01T04:30:00.000Z',
+          },
+        ],
       });
     });
 
@@ -187,7 +229,7 @@ void main() {
     });
 
     test('rejects non-Phase-6 conflict tables', () {
-      for (final tableName in const [SyncTableNames.reflectionLogs]) {
+      for (final tableName in const ['fake_unsupported_table']) {
         final conflict = Map<String, dynamic>.from(
           (_responseJson()['conflicts'] as List).single as Map,
         )..['tableName'] = tableName;

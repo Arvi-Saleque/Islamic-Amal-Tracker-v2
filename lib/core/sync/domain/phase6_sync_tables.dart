@@ -3,7 +3,7 @@ import 'sync_table_names.dart';
 abstract final class Phase6SyncTables {
   const Phase6SyncTables._();
 
-  static const Set<String> allowed = {
+  static const List<String> hierarchy = [
     SyncTableNames.appSettings,
     SyncTableNames.trackerCategories,
     SyncTableNames.trackerItems,
@@ -18,7 +18,10 @@ abstract final class Phase6SyncTables {
     SyncTableNames.reminderCategories,
     SyncTableNames.reminderRules,
     SyncTableNames.duaUserStates,
-  };
+    SyncTableNames.reflectionLogs,
+  ];
+
+  static final Set<String> allowed = hierarchy.toSet();
 
   static bool isAllowed(String tableName) => allowed.contains(tableName);
 

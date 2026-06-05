@@ -35,57 +35,62 @@ final class SyncBatcher {
     required String deviceId,
   }) async {
     final eligibleRows = <PendingSyncOperation>[];
-    int currentOffset = 0;
-    final int fetchLimit = batchSize;
     final now = _clock();
     final batchedRecordRemoteIds = <String>{};
 
-    while (eligibleRows.length < batchSize) {
-      final rows = await _outboxDao.getRetryableOperations(
-        tableNames: Phase6SyncTables.allowed,
-        includeFailed: includeFailed,
-        limit: fetchLimit,
-        offset: currentOffset,
-      );
+    for (final tableName in Phase6SyncTables.hierarchy) {
+      int currentOffset = 0;
 
-      if (rows.isEmpty) break;
+      while (eligibleRows.length < batchSize) {
+        final fetchLimit = batchSize - eligibleRows.length;
+        final rows = await _outboxDao.getRetryableOperations(
+          tableNames: {tableName},
+          includeFailed: includeFailed,
+          limit: fetchLimit,
+          offset: currentOffset,
+        );
 
-      for (var row in rows) {
-        if (_retryPolicy.isEligible(
-          status: row.status,
-          attemptCount: row.attemptCount,
-          lastAttemptAt: row.lastAttemptAt,
-          now: now,
-        )) {
-          
-          if (database != null && row.recordTableName == SyncTableNames.dhikrLogs) {
-            final updatedPayload = await _resolveDhikrLogsDependencies(row, now, batchedRecordRemoteIds);
-            if (updatedPayload == null) {
-              continue; // Dependency blocked
+        if (rows.isEmpty) break;
+
+        for (var row in rows) {
+          if (_retryPolicy.isEligible(
+            status: row.status,
+            attemptCount: row.attemptCount,
+            lastAttemptAt: row.lastAttemptAt,
+            now: now,
+          )) {
+            
+            if (database != null && row.recordTableName == SyncTableNames.dhikrLogs) {
+              final updatedPayload = await _resolveDhikrLogsDependencies(row, now, batchedRecordRemoteIds);
+              if (updatedPayload == null) {
+                continue; // Dependency blocked
+              }
+              row = row.copyWith(payloadJson: updatedPayload);
+            } else {
+              if (!_hasValidForeignKeys(row.payloadJson)) {
+                await _failDependency(
+                  row.operationId,
+                  'Dependency error: Invalid or missing remote tracker_item_id in payload.',
+                  now,
+                );
+                continue;
+              }
             }
-            row = row.copyWith(payloadJson: updatedPayload);
-          } else {
-            if (!_hasValidForeignKeys(row.payloadJson)) {
-              await _failDependency(
-                row.operationId,
-                'Dependency error: Invalid or missing remote tracker_item_id in payload.',
-                now,
-              );
-              continue;
-            }
+
+            eligibleRows.add(_toPendingSyncOperation(row));
+            batchedRecordRemoteIds.add(row.recordRemoteId);
+            if (eligibleRows.length == batchSize) break;
           }
+        }
 
-          eligibleRows.add(_toPendingSyncOperation(row));
-          batchedRecordRemoteIds.add(row.recordRemoteId);
-          if (eligibleRows.length == batchSize) break;
+        currentOffset += rows.length;
+
+        if (rows.length < fetchLimit) {
+          break; // Reached the end of the table
         }
       }
 
-      currentOffset += fetchLimit;
-
-      if (rows.length < fetchLimit) {
-        break; // Reached the end of the table
-      }
+      if (eligibleRows.length == batchSize) break;
     }
 
     return SyncPushRequest(
@@ -107,34 +112,13 @@ final class SyncBatcher {
       final syncStatus = trackerItem?.syncStatus;
       final isParentInBatch = remoteId != null && batchedRecordRemoteIds.contains(remoteId);
 
-      if (kDebugMode) {
-        print('--- DHIKR LOGS PUSH DEBUG ---');
-        print('1. outbox row id: ${row.operationId}');
-        print('2. table name: ${row.recordTableName}');
-        print('3. operation type: ${row.operationType}');
-        print('4. raw outbox payload JSON: ${row.payloadJson}');
-        print('5. payload.tracker_item_id: ${map['tracker_item_id']}');
-        print('6. payload.tracker_item_local_id: ${map['tracker_item_local_id']}');
-        print('7. payload.tracker_item_remote_id: ${map['tracker_item_remote_id']}');
-        print('8. payload.dhikr_item_id: ${map['dhikr_item_id']}');
-        print('9. payload.dhikr_item_local_id: ${map['dhikr_item_local_id']}');
-        print('10. payload.dhikr_item_remote_id: ${map['dhikr_item_remote_id']}');
-        print('11. local tracker_items lookup key used: $localParentId');
-        print('12. local tracker_items row found or not: ${trackerItem != null}');
-        print('13. local tracker_items.local id: ${trackerItem?.id}');
-        print('14. local tracker_items.remoteId: $remoteId');
-        print('14a. local tracker_items.syncStatus: $syncStatus');
-        print('14b. parent is in same push batch: $isParentInBatch');
-      }
-      
+
       if (localParentId == null) {
-        if (kDebugMode) print('15. blocked: missing local parent id in payload');
         await _failDependency(row.operationId, 'Dependency error: Missing tracker_item_local_id in dhikr_logs payload', now);
         return null;
       }
 
       if (trackerItem == null) {
-        if (kDebugMode) print('15. blocked: local parent row missing');
         await _failDependency(row.operationId, 'Dependency error: Local parent tracker item not found for ID: $localParentId', now);
         return null;
       }

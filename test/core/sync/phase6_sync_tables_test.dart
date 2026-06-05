@@ -20,6 +20,7 @@ void main() {
         SyncTableNames.reminderCategories,
         SyncTableNames.reminderRules,
         SyncTableNames.duaUserStates,
+        SyncTableNames.reflectionLogs,
       });
 
       expect(Phase6SyncTables.isAllowed(SyncTableNames.appSettings), isTrue);
@@ -42,10 +43,11 @@ void main() {
       );
       expect(Phase6SyncTables.isAllowed(SyncTableNames.reminderRules), isTrue);
       expect(Phase6SyncTables.isAllowed(SyncTableNames.duaUserStates), isTrue);
+      expect(Phase6SyncTables.isAllowed(SyncTableNames.reflectionLogs), isTrue);
     });
 
     test('rejects non-Phase-6 tables', () {
-      for (final tableName in const [SyncTableNames.reflectionLogs]) {
+      for (final tableName in const ['fake_unsupported_table']) {
         expect(Phase6SyncTables.isAllowed(tableName), isFalse);
         expect(
           () => Phase6SyncTables.requireAllowed(tableName),
