@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/restore/domain/bootstrap_restore_models.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/bootstrap_restore_applicator.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
@@ -20,6 +21,7 @@ void main() {
       applicator = BootstrapRestoreApplicator(
         database: database,
         metadataDao: metadataDao,
+        remoteApplier: Phase7SyncRemoteApplier(database),
         clock: () => _restoredAt,
       );
     });

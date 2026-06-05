@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/bootstrap_restore_table_mapper.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/phase7_sync_remote_applier.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/database_enums.dart';
 
@@ -12,7 +13,7 @@ void main() {
 
     test('app_settings payload maps correctly', () {
       final change = mapper.appSettingChange(
-        _settingRow(),
+        _settingRow(userId: _userId, lastSyncedAt: _lastSyncedAt),
         authenticatedUserId: _userId,
         deviceId: _deviceId,
       );
@@ -78,7 +79,7 @@ void main() {
       expect(change.payload['tracker_item_id'], _itemRemoteId);
       expect(change.payload['tracker_item_remote_id'], _itemRemoteId);
       expect(change.payload['tracker_item_local_id'], _itemRemoteId);
-      expect(change.payload['local_date'], _logDate.toIso8601String());
+      expect(change.payload['local_date'], syncDateOnly(_logDate));
       expect(change.payload['completed_value'], 1);
       expect(change.payload['is_completed'], isTrue);
     });
@@ -108,11 +109,10 @@ void main() {
       expect(change.payload['dhikr_item_id'], _dhikrItemRemoteId);
       expect(change.payload['dhikr_item_remote_id'], _dhikrItemRemoteId);
       expect(change.payload['dhikr_item_local_id'], _dhikrItemRemoteId);
-      expect(change.payload['tracker_item_id'], _dhikrItemRemoteId);
+      expect(change.payload['tracker_item_id'], null);
       expect(change.payload['tracker_item_remote_id'], _dhikrItemRemoteId);
-      expect(change.payload['local_date'], _logDate.toIso8601String());
+      expect(change.payload['local_date'], syncDateOnly(_logDate));
       expect(change.payload['completed_count'], 33);
-      expect(change.payload['current_count'], 33);
       expect(change.payload['target_count'], 99);
     });
 

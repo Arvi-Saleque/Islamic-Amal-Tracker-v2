@@ -1335,7 +1335,7 @@ final class Phase7SyncRemoteApplier {
     if (fallbackLocalId != null) return fallbackLocalId;
 
     throw FormatException(
-      'Remote tracker log references a tracker item that is not in local Drift.',
+      'Remote tracker log references a tracker item that is not in local Drift. Missing remote ID: $trackerItemRemoteId',
       payload,
     );
   }
@@ -1469,7 +1469,8 @@ final class Phase7SyncRemoteApplier {
     final value = payload[key];
     if (value is DateTime) return value.toUtc();
     if (value is String) {
-      final parsed = DateTime.tryParse(value);
+      final dateValueStr = value.length == 10 ? '${value}T00:00:00.000Z' : value;
+      final parsed = DateTime.tryParse(dateValueStr);
       if (parsed != null) return parsed.toUtc();
     }
     throw FormatException(

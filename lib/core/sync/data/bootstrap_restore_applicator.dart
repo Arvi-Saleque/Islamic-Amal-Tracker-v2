@@ -15,22 +15,36 @@ import '../../utils/log_sanitizer.dart';
 final bootstrapRestoreApplicatorProvider = Provider<BootstrapRestoreApplicator>(
   (ref) {
     final database = ref.watch(appDatabaseProvider);
-    return BootstrapRestoreApplicator(database: database);
+    return BootstrapRestoreApplicator(
+      database: database,
+      metadataDao: SyncMetadataDao(database),
+      remoteApplier: Phase7SyncRemoteApplier(database),
+    );
   },
 );
 
-final class BootstrapRestoreApplicator {
+final class BootstrapRestoreApplyResult {
+  const BootstrapRestoreApplyResult({
+    required this.appliedRowsPerTable,
+    required this.failedRowsPerTable,
+  });
+
+  final Map<String, int> appliedRowsPerTable;
+  final Map<String, int> failedRowsPerTable;
+}
+
+class BootstrapRestoreApplicator {
   BootstrapRestoreApplicator({
     required AppDatabase database,
-    SyncMetadataDao? metadataDao,
-    Phase7SyncRemoteApplier? remoteApplier,
+    required SyncMetadataDao metadataDao,
+    required Phase7SyncRemoteApplier remoteApplier,
     BootstrapRestoreTableMapper? tableMapper,
     DateTime Function()? clock,
   }) : _database = database,
-       _metadataDao = metadataDao ?? SyncMetadataDao(database),
-       _remoteApplier = remoteApplier ?? Phase7SyncRemoteApplier(database),
+       _metadataDao = metadataDao,
+       _remoteApplier = remoteApplier,
        _tableMapper = tableMapper ?? const BootstrapRestoreTableMapper(),
-       _clock = clock ?? _utcNow;
+       _clock = clock ?? (() => DateTime.now());
 
   final AppDatabase _database;
   final SyncMetadataDao _metadataDao;
@@ -38,7 +52,7 @@ final class BootstrapRestoreApplicator {
   final BootstrapRestoreTableMapper _tableMapper;
   final DateTime Function() _clock;
 
-  Future<void> applyBootstrapRestore({
+  Future<BootstrapRestoreApplyResult> applyBootstrapRestore({
     required BootstrapRestoreResponse response,
     required String userId,
     required String deviceId,
@@ -51,6 +65,9 @@ final class BootstrapRestoreApplicator {
       throw ArgumentError.value(deviceId, 'deviceId', 'Must not be empty.');
     }
 
+    final appliedRowsPerTable = <String, int>{};
+    final failedRowsPerTable = <String, int>{};
+
     final appliedAt = _clock().toUtc();
     try {
       await _database.transaction(() async {
@@ -62,10 +79,16 @@ final class BootstrapRestoreApplicator {
           String tableName,
           List<SyncPullChange> Function() getChanges,
         ) async {
+          appliedRowsPerTable[tableName] = 0;
+          failedRowsPerTable[tableName] = 0;
           try {
             final changes = getChanges();
+            if (kDebugMode) {
+              print('BOOTSTRAP APPLY: $tableName with ${changes.length} rows.');
+            }
             await _remoteApplier.applyChanges(changes, lastSyncedAt: appliedAt);
             if (changes.isNotEmpty) {
+              appliedRowsPerTable[tableName] = changes.length;
               await _metadataDao.setValue(
                 SyncMetadataKeys.lastBootstrapRestoredTable,
                 tableName,
@@ -83,6 +106,7 @@ final class BootstrapRestoreApplicator {
               print('original stack trace:\n$stackTrace');
               print('current restore phase: Phase 9');
             }
+            failedRowsPerTable[tableName] = -1; // Unknown failure count
             throw BootstrapRestoreApplyException(
               'Restore failed while applying table: $tableName',
               tableName: tableName,
@@ -221,6 +245,11 @@ final class BootstrapRestoreApplicator {
           appliedAt,
         );
       });
+
+      return BootstrapRestoreApplyResult(
+        appliedRowsPerTable: appliedRowsPerTable,
+        failedRowsPerTable: failedRowsPerTable,
+      );
     } on BootstrapRestoreApplyException {
       rethrow;
     } on Object catch (error, stackTrace) {
