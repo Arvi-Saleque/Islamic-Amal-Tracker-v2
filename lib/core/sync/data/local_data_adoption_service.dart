@@ -16,20 +16,14 @@ import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/dhikr_syn
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/reading_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/reflection_sync_mapper.dart';
 import 'package:islamic_amal_tracker_v2/src/features/tracker/data/sync/tracker_sync_mapper.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
-/// Result of the local data adoption operation.
 enum AdoptionResult {
-  /// Local data was successfully adopted and the account was attached.
   adopted,
-
-  /// The device was already attached to this account, so we just set current_user_id.
   alreadyAttached,
-
-  /// The device is already bound to a different cloud account, so adoption is blocked.
   accountMismatch,
 }
 
-/// Riverpod provider for [LocalDataAdoptionService].
 final localDataAdoptionServiceProvider = Provider<LocalDataAdoptionService>((
   ref,
 ) {
@@ -38,166 +32,192 @@ final localDataAdoptionServiceProvider = Provider<LocalDataAdoptionService>((
   return LocalDataAdoptionService(
     database: database,
     metadataRepository: metadataRepository,
-    outboxDao: SyncOutboxDao(database),
     outboxWriter: SyncOutboxWriter(SyncOutboxDao(database)),
   );
 });
 
-/// Service responsible for transactionally adopting offline data when linking a cloud account.
 class LocalDataAdoptionService {
   const LocalDataAdoptionService({
     required AppDatabase database,
     required SyncMetadataRepository metadataRepository,
-    required SyncOutboxDao outboxDao,
     required SyncOutboxWriter outboxWriter,
   }) : _database = database,
        _metadataRepository = metadataRepository,
-       _outboxDao = outboxDao,
        _outboxWriter = outboxWriter;
 
   final AppDatabase _database;
   final SyncMetadataRepository _metadataRepository;
-  final SyncOutboxDao _outboxDao;
   final SyncOutboxWriter _outboxWriter;
 
-  /// Transactionally adopts all local user rows with `userId = null` to the current [currentUserId].
-  /// Refreshes all pending sync_outbox payloads to match the new identity.
   Future<AdoptionResult> adoptLocalData(String currentUserId) async {
     final attachedUserId = await _metadataRepository.getAttachedCloudUserId();
+    final deviceId = await _metadataRepository.ensureDeviceId();
 
     if (attachedUserId == null) {
-      // First login! Adopt rows where userId is null inside a transaction
       await _database.transaction(() async {
-        // Adopt all 13 physical required Drift SQLite tables
-        await (_database.update(_database.prayerLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(PrayerLogsCompanion(userId: Value(currentUserId)));
+        final now = DateTime.now().toUtc();
+        
+        // 1. Fetch anonymous rows
+        final prayerLogs = await (_database.select(_database.prayerLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final trackerCategories = await (_database.select(_database.trackerCategories)..where((t) => _adoptableUserRow(t.userId))).get();
+        final trackerItems = await (_database.select(_database.trackerItems)..where((t) => _adoptableUserRow(t.userId))).get();
+        final dailyAmalLogs = await (_database.select(_database.dailyAmalLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final dhikrLogs = await (_database.select(_database.dhikrLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final readingLogs = await (_database.select(_database.readingLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final gunahLogs = await (_database.select(_database.gunahLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final kazaTrackers = await (_database.select(_database.kazaTrackers)..where((t) => _adoptableUserRow(t.userId))).get();
+        final kazaLogs = await (_database.select(_database.kazaLogs)..where((t) => _adoptableUserRow(t.userId))).get();
+        final reminderCategories = await (_database.select(_database.reminderCategories)..where((t) => _adoptableUserRow(t.userId))).get();
+        final reminderRules = await (_database.select(_database.reminderRules)..where((t) => _adoptableUserRow(t.userId))).get();
+        final duaUserStates = await (_database.select(_database.duaUserStates)..where((t) => _adoptableUserRow(t.userId))).get();
+        final appSettings = await (_database.select(_database.appSettings)..where((t) => _adoptableUserRow(t.userId))).get();
 
-        await (_database.update(_database.trackerCategories)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(TrackerCategoriesCompanion(userId: Value(currentUserId)));
+        // 2. Update all tables
+        final valUserId = Value(currentUserId);
+        const valStatus = Value(SyncRecordStatuses.pending);
+        final valUpdatedAt = Value(now);
+        final valDeviceId = Value(deviceId);
 
-        await (_database.update(_database.trackerItems)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(TrackerItemsCompanion(userId: Value(currentUserId)));
+        // Tables that have defaults
+        await (_database.update(_database.trackerCategories)..where((t) => _adoptableUserRow(t.userId) & t.isDefault)).write(TrackerCategoriesCompanion(userId: valUserId));
+        await (_database.update(_database.trackerCategories)..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(TrackerCategoriesCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        
+        await (_database.update(_database.trackerItems)..where((t) => _adoptableUserRow(t.userId) & t.isDefault)).write(TrackerItemsCompanion(userId: valUserId));
+        await (_database.update(_database.trackerItems)..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(TrackerItemsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        
+        await (_database.update(_database.reminderCategories)..where((t) => _adoptableUserRow(t.userId) & t.isDefault)).write(ReminderCategoriesCompanion(userId: valUserId));
+        await (_database.update(_database.reminderCategories)..where((t) => _adoptableUserRow(t.userId) & t.isDefault.not())).write(ReminderCategoriesCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        
+        await (_database.update(_database.reminderRules)..where((t) => _adoptableUserRow(t.userId) & t.isCore)).write(ReminderRulesCompanion(userId: valUserId));
+        await (_database.update(_database.reminderRules)..where((t) => _adoptableUserRow(t.userId) & t.isCore.not())).write(ReminderRulesCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
 
-        await (_database.update(_database.dailyAmalLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(DailyAmalLogsCompanion(userId: Value(currentUserId)));
+        // Tables that are purely user generated
+        await (_database.update(_database.prayerLogs)..where((t) => _adoptableUserRow(t.userId))).write(PrayerLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.dailyAmalLogs)..where((t) => _adoptableUserRow(t.userId))).write(DailyAmalLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.dhikrLogs)..where((t) => _adoptableUserRow(t.userId))).write(DhikrLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.readingLogs)..where((t) => _adoptableUserRow(t.userId))).write(ReadingLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.gunahLogs)..where((t) => _adoptableUserRow(t.userId))).write(GunahLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.kazaTrackers)..where((t) => _adoptableUserRow(t.userId))).write(KazaTrackersCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.kazaLogs)..where((t) => _adoptableUserRow(t.userId))).write(KazaLogsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.duaUserStates)..where((t) => _adoptableUserRow(t.userId))).write(DuaUserStatesCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        await (_database.update(_database.appSettings)..where((t) => _adoptableUserRow(t.userId))).write(AppSettingsCompanion(userId: valUserId, syncStatus: valStatus, updatedAt: valUpdatedAt, sourceDeviceId: valDeviceId));
+        // 3. Generate Payloads
+        final pUserId = Value<String?>(currentUserId);
+        final pDeviceId = Value<String?>(deviceId);
+        const pStatus = SyncRecordStatuses.pending;
 
-        await (_database.update(_database.dhikrLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(DhikrLogsCompanion(userId: Value(currentUserId)));
+        for (final row in prayerLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const PrayerSyncMapper().toPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.prayerLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.readingLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(ReadingLogsCompanion(userId: Value(currentUserId)));
+        for (final row in trackerCategories) {
+          if (row.isDefault) continue;
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const TrackerSyncMapper().categoryToPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.trackerCategories, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.gunahLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(GunahLogsCompanion(userId: Value(currentUserId)));
+        for (final row in trackerItems) {
+          if (row.isDefault) continue;
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final cat = await (_database.select(_database.trackerCategories)..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+          final categoryRemoteId = cat?.remoteId;
+          
+          Map<String, dynamic> payload;
+          String tableName;
+          if (row.trackerType == 'dhikr') {
+            payload = const DhikrSyncMapper().itemToPayload(updated, categoryRemoteId: categoryRemoteId);
+            tableName = SyncTableNames.dhikrItems;
+          } else if (row.trackerType == 'reading') {
+            payload = const ReadingSyncMapper().itemToPayload(updated, categoryRemoteId: categoryRemoteId);
+            tableName = SyncTableNames.readingItems;
+          } else {
+            payload = const TrackerSyncMapper().itemToPayload(updated, categoryRemoteId: categoryRemoteId);
+            tableName = SyncTableNames.trackerItems;
+          }
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: tableName, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.kazaTrackers)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(KazaTrackersCompanion(userId: Value(currentUserId)));
+        for (final row in dailyAmalLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final item = await (_database.select(_database.trackerItems)..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+          final payload = const DailyAmalSyncMapper().toPayload(updated, trackerItemRemoteId: item?.remoteId);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.dailyAmalLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.kazaLogs)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(KazaLogsCompanion(userId: Value(currentUserId)));
+        for (final row in dhikrLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final item = await (_database.select(_database.trackerItems)..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+          final payload = const DhikrSyncMapper().toPayload(updated, trackerItemRemoteId: item?.remoteId);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.dhikrLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.reminderCategories)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(ReminderCategoriesCompanion(userId: Value(currentUserId)));
+        for (final row in readingLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final item = await (_database.select(_database.trackerItems)..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
+          final payload = const ReadingSyncMapper().toPayload(updated, trackerItemRemoteId: item?.remoteId);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.readingLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.reminderRules)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(ReminderRulesCompanion(userId: Value(currentUserId)));
+        for (final row in gunahLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const ReflectionSyncMapper().toPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.reflectionLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.duaUserStates)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(DuaUserStatesCompanion(userId: Value(currentUserId)));
+        for (final row in kazaTrackers) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const KazaSyncMapper().trackerToPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.kazaTrackers, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        await (_database.update(_database.appSettings)..where(
-              (tbl) => _adoptableUserRow(
-                tbl.userId,
-                tbl.syncStatus,
-                tbl.sourceDeviceId,
-              ),
-            ))
-            .write(AppSettingsCompanion(userId: Value(currentUserId)));
+        for (final row in kazaLogs) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const KazaSyncMapper().logToPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.kazaLogs, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
-        // Refresh all pending outbox payloads
-        await _refreshPendingOutboxPayloads();
+        for (final row in reminderCategories) {
+          if (row.isDefault) continue;
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const ReminderSyncMapper().categoryToPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.reminderCategories, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
+
+        for (final row in reminderRules) {
+          if (row.isCore) continue;
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          String? categoryRemoteId;
+          if (row.categoryId != null) {
+            final cat = await (_database.select(_database.reminderCategories)..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
+            categoryRemoteId = cat?.remoteId;
+          }
+          final payload = const ReminderSyncMapper().ruleToPayload(updated, categoryRemoteId: categoryRemoteId);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.reminderRules, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
+
+        for (final row in duaUserStates) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const DuaUserStateSyncMapper().toPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.duaUserStates, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
+
+        for (final row in appSettings) {
+          final updated = row.copyWith(userId: pUserId, syncStatus: pStatus, updatedAt: now, sourceDeviceId: pDeviceId);
+          final payload = const SettingsSyncMapper().toPayload(updated);
+          await _outboxWriter.enqueueOrReplacePendingUpsert(tableName: SyncTableNames.appSettings, recordRemoteId: updated.remoteId, payloadJson: payload, baseVersion: updated.version);
+        }
 
         // Secure key values inside the same transaction
-        final now = DateTime.now().toUtc();
         await _database
             .into(_database.syncMetadata)
             .insertOnConflictUpdate(
               SyncMetadataCompanion.insert(
                 key: 'attached_cloud_user_id',
-                value: Value(currentUserId),
-                updatedAt: Value(now),
+                value: valUserId,
+                updatedAt: valUpdatedAt,
               ),
             );
         await _database
@@ -205,327 +225,22 @@ class LocalDataAdoptionService {
             .insertOnConflictUpdate(
               SyncMetadataCompanion.insert(
                 key: 'current_user_id',
-                value: Value(currentUserId),
-                updatedAt: Value(now),
+                value: valUserId,
+                updatedAt: valUpdatedAt,
               ),
             );
       });
 
       return AdoptionResult.adopted;
     } else if (attachedUserId == currentUserId) {
-      // Normal login: same account. Just set current user
       await _metadataRepository.setCurrentUserId(currentUserId);
       return AdoptionResult.alreadyAttached;
     } else {
-      // Account Mismatch! Block adoption
       return AdoptionResult.accountMismatch;
-    }
-  }
-
-  Future<void> _refreshPendingOutboxPayloads() async {
-    final pendingOps = await _outboxDao.getPendingOperations(limit: 1000);
-    for (final op in pendingOps) {
-      if (op.operationType != SyncOperationTypes.upsert) continue;
-
-      final tableName = op.recordTableName;
-      final remoteId = op.recordRemoteId;
-      final baseVersion = op.baseVersion ?? 1;
-
-      switch (tableName) {
-        case 'prayer_logs':
-          final row = await (_database.select(
-            _database.prayerLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const PrayerSyncMapper().toPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'tracker_categories':
-          final row = await (_database.select(
-            _database.trackerCategories,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const TrackerSyncMapper().categoryToPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'tracker_items':
-          final row = await (_database.select(
-            _database.trackerItems,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final cat = await (_database.select(
-              _database.trackerCategories,
-            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
-            final categoryRemoteId = cat?.remoteId;
-            final payload = const TrackerSyncMapper().itemToPayload(
-              row,
-              categoryRemoteId: categoryRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'dhikr_items':
-          final row = await (_database.select(
-            _database.trackerItems,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final cat = await (_database.select(
-              _database.trackerCategories,
-            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
-            final categoryRemoteId = cat?.remoteId;
-            final payload = const DhikrSyncMapper().itemToPayload(
-              row,
-              categoryRemoteId: categoryRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'reading_items':
-          final row = await (_database.select(
-            _database.trackerItems,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final cat = await (_database.select(
-              _database.trackerCategories,
-            )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
-            final categoryRemoteId = cat?.remoteId;
-            final payload = const ReadingSyncMapper().itemToPayload(
-              row,
-              categoryRemoteId: categoryRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'daily_amal_logs':
-          final row = await (_database.select(
-            _database.dailyAmalLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final item = await (_database.select(
-              _database.trackerItems,
-            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
-            final trackerItemRemoteId = item?.remoteId;
-            final payload = const DailyAmalSyncMapper().toPayload(
-              row,
-              trackerItemRemoteId: trackerItemRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'dhikr_logs':
-          final row = await (_database.select(
-            _database.dhikrLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final item = await (_database.select(
-              _database.trackerItems,
-            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
-            final trackerItemRemoteId = item?.remoteId;
-            final payload = const DhikrSyncMapper().toPayload(
-              row,
-              trackerItemRemoteId: trackerItemRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'reading_logs':
-          final row = await (_database.select(
-            _database.readingLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final item = await (_database.select(
-              _database.trackerItems,
-            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
-            final trackerItemRemoteId = item?.remoteId;
-            final payload = const ReadingSyncMapper().toPayload(
-              row,
-              trackerItemRemoteId: trackerItemRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'reflection_logs':
-          final row = await (_database.select(
-            _database.gunahLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final item = await (_database.select(
-              _database.trackerItems,
-            )..where((t) => t.id.equals(row.trackerItemId))).getSingleOrNull();
-            final trackerItemRemoteId = item?.remoteId;
-            final payload = const ReflectionSyncMapper().toPayload(
-              row,
-              trackerItemRemoteId: trackerItemRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'kaza_trackers':
-          final row = await (_database.select(
-            _database.kazaTrackers,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const KazaSyncMapper().trackerToPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'kaza_logs':
-          final row = await (_database.select(
-            _database.kazaLogs,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const KazaSyncMapper().logToPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'reminder_categories':
-          final row = await (_database.select(
-            _database.reminderCategories,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const ReminderSyncMapper().categoryToPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'reminder_rules':
-          final row = await (_database.select(
-            _database.reminderRules,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            String? categoryRemoteId;
-            if (row.categoryId != null) {
-              final cat = await (_database.select(
-                _database.reminderCategories,
-              )..where((t) => t.id.equals(row.categoryId!))).getSingleOrNull();
-              categoryRemoteId = cat?.remoteId;
-            }
-            final payload = const ReminderSyncMapper().ruleToPayload(
-              row,
-              categoryRemoteId: categoryRemoteId,
-            );
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'dua_user_states':
-          final row = await (_database.select(
-            _database.duaUserStates,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const DuaUserStateSyncMapper().toPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-
-        case 'app_settings':
-          final row = await (_database.select(
-            _database.appSettings,
-          )..where((t) => t.remoteId.equals(remoteId))).getSingleOrNull();
-          if (row != null) {
-            final payload = const SettingsSyncMapper().toPayload(row);
-            await _outboxWriter.enqueueOrReplacePendingUpsert(
-              tableName: tableName,
-              recordRemoteId: remoteId,
-              payloadJson: payload,
-              baseVersion: baseVersion,
-            );
-          }
-          break;
-      }
     }
   }
 }
 
-Expression<bool> _adoptableUserRow(
-  Expression<String> userId,
-  Expression<String> syncStatus,
-  Expression<String> sourceDeviceId,
-) {
-  return userId.isNull() &
-      (syncStatus.equals(SyncRecordStatuses.localOnly).not() |
-          sourceDeviceId.isNotNull());
+Expression<bool> _adoptableUserRow(Expression<String> userId) {
+  return userId.isNull();
 }

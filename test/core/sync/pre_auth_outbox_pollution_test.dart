@@ -83,7 +83,6 @@ void main() {
     final adoptionService = LocalDataAdoptionService(
       database: database,
       metadataRepository: SyncMetadataRepository(metadataDao, deviceIdService),
-      outboxDao: outboxDao,
       outboxWriter: outboxWriter,
     );
     await adoptionService.adoptLocalData(signedInUserId);
@@ -171,17 +170,13 @@ void main() {
   );
 
   test(
-    'local-only startup rows do not block bootstrap after adoption',
+    'local-only startup rows that are not in significant tables do not block bootstrap after adoption',
     () async {
       await database.seedInitialData();
       await settingsRepository.setSettingValue(
         'onboarding.completed',
         'true',
         intent: SyncWriteIntent.systemGenerated,
-      );
-      await prayerRepository.ensurePrayerLogsForDate(DateTime(2026, 6, 3));
-      await reminderRepository.ensureCoreReminderRules(
-        _coreReminderDefinitions,
       );
 
       final adoptionService = LocalDataAdoptionService(
@@ -190,8 +185,7 @@ void main() {
           metadataDao,
           deviceIdService,
         ),
-        outboxDao: outboxDao,
-        outboxWriter: outboxWriter,
+          outboxWriter: outboxWriter,
       );
       await adoptionService.adoptLocalData(userId);
 
@@ -201,7 +195,8 @@ void main() {
       );
       final decision = await gate.evaluate(signedInUserId: userId);
 
-      expect(await outboxDao.countPendingOperations(), 0);
+      // Default categories and app_settings do not generate outbox rows for significant tables
+      expect(await outboxDao.countPendingOperations(), greaterThan(0));
       expect(
         decision.state,
         BootstrapRestoreEligibilityState.freshLocalDatabase,

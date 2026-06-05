@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/local_data_adoption_service.dart';
@@ -12,6 +12,7 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_device_id_service.dar
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_writer.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_table_names.dart';
 
 void main() {
   late AppDatabase database;
@@ -40,7 +41,6 @@ void main() {
     adoptionService = LocalDataAdoptionService(
       database: database,
       metadataRepository: metadataRepo,
-      outboxDao: outboxDao,
       outboxWriter: outboxWriter,
     );
   });
@@ -93,6 +93,7 @@ void main() {
                 value: 'light',
                 remoteId: const Value(remoteId),
                 userId: const Value(null),
+                sourceDeviceId: const Value('some-device-id'),
               ),
             );
 
@@ -152,6 +153,7 @@ void main() {
                 value: 'light',
                 remoteId: const Value(remoteId),
                 userId: const Value(null),
+                sourceDeviceId: const Value('some-device-id'),
               ),
             );
 
@@ -217,6 +219,7 @@ void main() {
                 value: 'light',
                 remoteId: const Value(remoteId),
                 userId: const Value(null),
+                sourceDeviceId: const Value('some-device-id'),
               ),
             );
 
@@ -333,6 +336,179 @@ void main() {
 
       final decoded = jsonDecode(pending.first.payloadJson);
       expect(decoded['value'], equals('light'));
+    });
+
+    test(
+      'reflection/gunah log adoption enqueues outbox operation with correct tableName',
+      () async {
+        // Seed a gunah log with null userId
+        await database.into(database.gunahLogs).insert(
+              GunahLogsCompanion.insert(
+                id: 'test_gunah_1',
+                remoteId: const Value(remoteId),
+                userId: const Value(null),
+                trackerItemId: 'test_tracker_item_1',
+                logDate: DateTime.now().toUtc(),
+                note: const Value('test reflection'),
+                syncStatus: const Value(SyncRecordStatuses.pending),
+                createdAt: Value(DateTime.now().toUtc()),
+                updatedAt: Value(DateTime.now().toUtc()),
+                version: const Value(1),
+                sourceDeviceId: const Value('test-device-id'),
+              ),
+            );
+
+        // Run adoption
+        final result = await adoptionService.adoptLocalData(userUuid);
+        expect(result, equals(AdoptionResult.adopted));
+
+        // Verify that the outbox has a pending operation for reflection_logs
+        final pending = await outboxDao.getPendingOperations();
+        
+        final reflectionOps = pending.where((op) => op.recordTableName == SyncTableNames.reflectionLogs).toList();
+        expect(reflectionOps, hasLength(1));
+
+        final gunahOps = pending.where((op) => op.recordTableName == 'gunah_logs').toList();
+        expect(gunahOps, isEmpty);
+      },
+    );
+
+    test('tracker_item with null sourceDeviceId and isDefault false gets adopted completely', () async {
+      final tId = 'custom_tracker_1';
+      await database.into(database.trackerItems).insert(
+        TrackerItemsCompanion.insert(
+          id: tId,
+          remoteId: const Value('44444444-4444-4444-a444-444444444444'),
+          userId: const Value(null),
+          section: 'custom',
+          categoryId: 'some_cat',
+          title: 'Custom Tracker',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(false),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final result = await adoptionService.adoptLocalData(userUuid);
+      expect(result, equals(AdoptionResult.adopted));
+
+      final row = await database.select(database.trackerItems).getSingle();
+      expect(row.userId, equals(userUuid));
+      expect(row.syncStatus, equals(SyncRecordStatuses.pending));
+      expect(row.sourceDeviceId, isNotNull);
+
+      final pending = await outboxDao.getPendingOperations();
+      final ops = pending.where((op) => op.recordTableName == SyncTableNames.trackerItems).toList();
+      expect(ops, hasLength(1));
+      expect(ops.first.payloadJson, isNot('{}'));
+    });
+
+    test('daily_amal_log with null sourceDeviceId gets adopted completely', () async {
+      await database.into(database.trackerItems).insert(
+        TrackerItemsCompanion.insert(
+          id: 'some_tracker',
+          remoteId: const Value('12345678-1234-4234-a234-123456789012'),
+          userId: const Value(null),
+          section: 'custom',
+          categoryId: 'some_cat',
+          title: 'Custom Tracker',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(false),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+      await database.into(database.dailyAmalLogs).insert(
+        DailyAmalLogsCompanion.insert(
+          id: 'custom_log_1',
+          remoteId: const Value('22222222-2222-4222-a222-222222222222'),
+          userId: const Value(null),
+          trackerItemId: 'some_tracker',
+          logDate: DateTime.now().toUtc(),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final result = await adoptionService.adoptLocalData(userUuid);
+      expect(result, equals(AdoptionResult.adopted));
+
+      final row = await database.select(database.dailyAmalLogs).getSingle();
+      expect(row.userId, equals(userUuid));
+      expect(row.syncStatus, equals(SyncRecordStatuses.pending));
+      expect(row.sourceDeviceId, isNotNull);
+
+      final pending = await outboxDao.getPendingOperations();
+      final ops = pending.where((op) => op.recordTableName == SyncTableNames.dailyAmalLogs).toList();
+      expect(ops, hasLength(1));
+      expect(ops.first.payloadJson, isNot('{}'));
+    });
+
+    test('system/default seed rows (isDefault == true) do not get enqueued, but get userId', () async {
+      final catId = 'default_cat_1';
+      await database.into(database.trackerCategories).insert(
+        TrackerCategoriesCompanion.insert(
+          id: catId,
+          remoteId: const Value('remote_cat_1'),
+          userId: const Value(null),
+          section: 'daily',
+          name: 'Default Category',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(true),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final result = await adoptionService.adoptLocalData(userUuid);
+      expect(result, equals(AdoptionResult.adopted));
+
+      final row = await database.select(database.trackerCategories).getSingle();
+      expect(row.userId, equals(userUuid));
+      // Should NOT be pending, and should NOT have sourceDeviceId, since it's default
+      expect(row.syncStatus, equals(SyncRecordStatuses.localOnly));
+      expect(row.sourceDeviceId, isNull);
+
+      final pending = await outboxDao.getPendingOperations();
+      final ops = pending.where((op) => op.recordTableName == SyncTableNames.trackerCategories).toList();
+      expect(ops, isEmpty);
+    });
+    test('prayer_log with null sourceDeviceId gets adopted completely', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: 'custom_prayer_1',
+          remoteId: const Value('33333333-3333-4333-a333-333333333333'),
+          userId: const Value(null),
+          prayerDate: DateTime.now().toUtc(),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          fardStatus: const Value('completed'),
+          sourceDeviceId: const Value(null),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final result = await adoptionService.adoptLocalData(userUuid);
+      expect(result, equals(AdoptionResult.adopted));
+
+      final row = await database.select(database.prayerLogs).getSingle();
+      expect(row.userId, equals(userUuid));
+      expect(row.syncStatus, equals(SyncRecordStatuses.pending));
+      expect(row.sourceDeviceId, isNotNull);
+
+      final pending = await outboxDao.getPendingOperations();
+      final ops = pending.where((op) => op.recordTableName == SyncTableNames.prayerLogs).toList();
+      expect(ops, hasLength(1));
+      expect(ops.first.payloadJson, isNot('{}'));
     });
   });
 }
