@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../../../core/sync/application/sync_engine.dart';
+import '../../../../../core/restore/application/bootstrap_restore_audit_provider.dart';
+import '../../../../core/utils/app_date_utils.dart';
 import '../../../../core/database/database_enums.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../reminders/presentation/reminder_diagnostics_screen.dart';
@@ -169,6 +171,8 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
             ),
             error: (_, _) => const _Phase6PushErrorPanel(),
           ),
+          const Divider(height: AppSpacing.lg),
+          const _BootstrapRestoreAuditPanel(),
         ],
       ),
     );
@@ -279,8 +283,9 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
   }
 
   Future<void> _clearFailedOutboxRows() async {
-    final dao = ref.read(syncOutboxDaoProvider);
-    final count = await dao.deletePermanentlyFailedOperations();
+    final count = await ref
+        .read(phase6ManualPushControllerProvider.notifier)
+        .clearFailedOutboxRows();
     ref.invalidate(phase6ManualPushControllerProvider);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -460,7 +465,34 @@ class _Phase6PushSyncPanel extends StatelessWidget {
           label: 'Unsupported pending',
           value: '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
         ),
-        _DiagnosticRow(label: 'Failed', value: '${counts?.failed ?? 0}'),
+        if ((counts?.failed ?? 0) > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, size: 16, color: Theme.of(context).colorScheme.error),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Failed / Rejected',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${counts?.failed ?? 0}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          _DiagnosticRow(label: 'Failed / Rejected', value: '${counts?.failed ?? 0}'),
         _DiagnosticRow(label: 'Conflicts', value: '${counts?.conflict ?? 0}'),
         _DiagnosticRow(
           label: 'Pending tables',
@@ -786,3 +818,115 @@ String _formatSyncDuration(String? durationMsStr) {
   }
   return '${(ms / 1000).toStringAsFixed(2)} s';
 }
+
+class _BootstrapRestoreAuditPanel extends ConsumerWidget {
+  const _BootstrapRestoreAuditPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncAudit = ref.watch(bootstrapRestoreAuditProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Bootstrap Restore Audit',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.refresh, size: 20),
+              onPressed: () => ref.invalidate(bootstrapRestoreAuditProvider),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        asyncAudit.when(
+          data: (audit) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DiagnosticRow(
+                  label: 'Pages Fetched',
+                  value: audit.pagesFetched.toString(),
+                ),
+                _DiagnosticRow(
+                  label: 'Orphaned Daily Amal',
+                  value: audit.orphanedDailyAmalLogs.toString(),
+                ),
+                _DiagnosticRow(
+                  label: 'Orphaned Dhikr',
+                  value: audit.orphanedDhikrLogs.toString(),
+                ),
+                _DiagnosticRow(
+                  label: 'Orphaned Reading',
+                  value: audit.orphanedReadingLogs.toString(),
+                ),
+                _DiagnosticRow(
+                  label: 'Orphaned Reflection',
+                  value: audit.orphanedReflectionLogs.toString(),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Table Stats (Cloud / Applied / Failed / Local / Active)',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                ...audit.tableStats.entries.map((e) {
+                  final s = e.value;
+                  return _DiagnosticRow(
+                    label: e.key,
+                    value: '${s.fetchedFromCloud} / ${s.appliedToDrift} / ${s.failedToApply} / ${s.localTotalCount} / ${s.localActiveCount}',
+                  );
+                }),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Date Stats (Min / Max / Today)',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                ...audit.dateStats.entries.map((e) {
+                  final s = e.value;
+                  final minStr = s.minDate != null ? AppDateUtils.dateOnly(s.minDate!).toIso8601String().split('T')[0] : 'None';
+                  final maxStr = s.maxDate != null ? AppDateUtils.dateOnly(s.maxDate!).toIso8601String().split('T')[0] : 'None';
+                  return _DiagnosticRow(
+                    label: e.key,
+                    value: '$minStr / $maxStr / ${s.todayCount}',
+                  );
+                }),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'P13 Search Matches',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                if (audit.p13SearchMatches.isEmpty)
+                  const _DiagnosticRow(label: 'No matches found', value: ''),
+                ...audit.p13SearchMatches.map((m) {
+                  return _DiagnosticRow(
+                    label: m.tableName,
+                    value: '${m.matchText} (ID: ${m.id})',
+                  );
+                }),
+              ],
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => Text(
+            'Audit Error: $error',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

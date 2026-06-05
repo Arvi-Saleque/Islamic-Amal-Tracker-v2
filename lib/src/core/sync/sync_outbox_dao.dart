@@ -174,6 +174,14 @@ class SyncOutboxDao {
     return _countByStatus(SyncOutboxStatuses.pending);
   }
 
+  Stream<int> watchPendingCount() {
+    final countExpression = _database.syncOutbox.id.count();
+    final query = _database.selectOnly(_database.syncOutbox)
+      ..addColumns([countExpression])
+      ..where(_database.syncOutbox.status.equals(SyncOutboxStatuses.pending));
+    return query.watchSingle().map((row) => row.read(countExpression) ?? 0);
+  }
+
   Future<int> countFailedOperations() {
     return _countByStatus(SyncOutboxStatuses.failed);
   }

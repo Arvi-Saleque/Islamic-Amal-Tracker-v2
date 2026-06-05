@@ -574,15 +574,23 @@ DateTime? calculateNextOccurrence({
 }
 
 final reminderStartupProvider = FutureProvider<void>((ref) async {
-  // 1. verify core reminders
-  final service = ref.read(reminderNotificationServiceProvider);
   final reminderRepository = ref.read(reminderRepositoryProvider);
+
+  // 1. Check if we already have remote rules to avoid seeding/reconciling after restore
+  final hasRemoteRules = await reminderRepository.hasRemoteReminderRules();
+
+  // 2. verify core reminders
+  final service = ref.read(reminderNotificationServiceProvider);
   await service.initialize();
   await service.processPendingNotificationResponses();
-  final didChange = await service.verifyCoreReminders(reminderRepository);
-  await _repairDuplicateReminderRulesOnStartup(ref);
+  
+  var didChange = false;
+  if (!hasRemoteRules) {
+    didChange = await service.verifyCoreReminders(reminderRepository);
+    await _repairDuplicateReminderRulesOnStartup(ref);
+  }
 
-  // 2. load active reminders
+  // 3. load active reminders
   final rules = await reminderRepository.watchEnabledRules().first;
   final needsBeepChannelMigration = await service.needsBeepChannelMigrationV5();
   final needsDefaultSoundMigration = await service

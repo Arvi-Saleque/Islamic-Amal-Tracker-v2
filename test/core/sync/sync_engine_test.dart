@@ -334,7 +334,7 @@ void main() {
       await _insertOutboxOperation(
         database,
         index: 1,
-        tableName: SyncTableNames.reflectionLogs,
+        tableName: 'fake_unsupported_table',
       );
       await _insertOutboxOperation(
         database,

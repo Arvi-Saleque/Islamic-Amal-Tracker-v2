@@ -17,9 +17,9 @@ class AuthErrorMapper {
   /// Maps any caught [error] exception into a safe [AuthErrorResult] containing localization keys and typed reasons.
   static AuthErrorResult map(Object error) {
     // 1. Handle Supabase API Auth Exceptions
-    if (error is AuthApiException) {
-      final code = error.code;
-      final status = error.statusCode;
+    if (error is AuthException) {
+      final code = error is AuthApiException ? error.code : null;
+      final status = error is AuthApiException ? error.statusCode : null;
       final msg = error.message.toLowerCase();
 
       if (status == '429' || code == 'over_email_send_rate_limit' || msg.contains('rate limit exceeded') || msg.contains('too many requests')) {
@@ -59,6 +59,14 @@ class AuthErrorMapper {
         errorString.contains('invalid login credentials') ||
         errorString.contains('invalid email or password')) {
       return const AuthErrorResult('authErrorInvalidCredentials', AuthFailureReason.invalidCredentials);
+    }
+
+    if (errorString.contains('user already exists') ||
+        errorString.contains('email exists') ||
+        errorString.contains('duplicate email') ||
+        errorString.contains('already registered') ||
+        errorString.contains('already exists')) {
+      return const AuthErrorResult('authErrorUserAlreadyExists', AuthFailureReason.emailAlreadyRegistered);
     }
 
     // Distinguish SocketException / no internet from TimeoutException / unreachable server

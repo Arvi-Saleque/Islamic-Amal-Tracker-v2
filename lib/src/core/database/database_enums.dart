@@ -69,6 +69,11 @@ class SyncMetadataKeys {
   static const lastBootstrapRestoredRowCount = 'last_bootstrap_restored_row_count';
   static const lastSyncDurationMs = 'last_sync_duration_ms';
   static const lastStaleSyncingRecoveredCount = 'last_stale_syncing_recovered_count';
+
+  static const bootstrapAuditPagesFetched = 'bootstrap_audit_pages_fetched';
+  static const bootstrapAuditRowsFetchedJson = 'bootstrap_audit_rows_fetched_json';
+  static const bootstrapAuditRowsAppliedJson = 'bootstrap_audit_rows_applied_json';
+  static const bootstrapAuditRowsFailedJson = 'bootstrap_audit_rows_failed_json';
 }
 
 enum PrayerName {

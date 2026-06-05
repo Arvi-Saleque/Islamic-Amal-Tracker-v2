@@ -1,7 +1,7 @@
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/app_database.dart';
@@ -46,11 +46,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return PremiumPageScaffold(
-      onRefresh: () async {
-        await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(allRemindersProvider);
-            ref.invalidate(todayReminderOccurrencesProvider);
-      },
       background: IgnorePointer(
         ignoring: true,
         child: Container(
@@ -127,9 +122,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildTabList({required List<Widget> children}) {
-    return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-      children: children,
+    return RefreshIndicator(
+      onRefresh: () async {
+        await ref.read(appSyncServiceProvider).requestSync();
+        ref.invalidate(allRemindersProvider);
+        ref.invalidate(todayReminderOccurrencesProvider);
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        children: children,
+      ),
     );
   }
 

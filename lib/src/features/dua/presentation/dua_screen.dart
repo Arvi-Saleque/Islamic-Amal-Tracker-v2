@@ -1,8 +1,8 @@
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -51,20 +51,19 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
 
     final tokens = context.tokens;
 
-    return Scaffold(
-      backgroundColor: tokens.pageBackground,
-      body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(duaCategoriesProvider);
-            ref.invalidate(duaEntriesProvider);
-            ref.invalidate(duaStatesProvider);
-            ref.invalidate(duaReminderRulesProvider);
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
+    return PremiumPageScaffold(
+      padding: EdgeInsets.zero, // Padding handled inside slivers
+      child: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(appSyncServiceProvider).requestSync();
+          ref.invalidate(duaCategoriesProvider);
+          ref.invalidate(duaEntriesProvider);
+          ref.invalidate(duaStatesProvider);
+          ref.invalidate(duaReminderRulesProvider);
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           // 1. Top Core Area: Header and Global Search
           SliverToBoxAdapter(
             child: Padding(
@@ -188,7 +187,8 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
           const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       ),
-    )));
+      ),
+    );
   }
 
   /// Builds the action chips to trigger quick emotional search queries

@@ -58,7 +58,7 @@ void main() {
     expect(find.text('Last pull cursor'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(find.text('Total pending outbox'), findsOneWidget);
-    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('Failed / Rejected'), findsOneWidget);
 
     await _tapVisible(
       tester,

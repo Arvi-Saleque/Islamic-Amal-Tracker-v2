@@ -1,7 +1,7 @@
+import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
@@ -29,7 +29,7 @@ class DailyAmalScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       onRefresh: () async {
-        await ref.read(syncRunPullOnceProvider)();
+        await ref.read(appSyncServiceProvider).requestSync();
             ref.invalidate(dailyAmalItemsProvider);
             ref.invalidate(dailyAmalLogsProvider);
             ref.invalidate(dailyAmalScreenCategoriesProvider);

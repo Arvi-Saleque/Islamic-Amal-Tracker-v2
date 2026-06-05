@@ -18,7 +18,7 @@ final class SupabaseSyncPullClient implements SyncPullClient {
     try {
       final response = await _client.rpc<Object?>(
         rpcName,
-        params: {'request': request.toJson()},
+        params: request.toJson(),
       );
       return _parseResponse(response);
     } on InvalidSyncPullResponseException {

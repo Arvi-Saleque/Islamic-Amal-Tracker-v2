@@ -13,6 +13,8 @@ import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_reposito
 import 'package:islamic_amal_tracker_v2/src/features/prayer/data/prayer_time_models.dart';
 import 'package:islamic_amal_tracker_v2/src/features/smart/data/smart_event_types.dart';
 
+import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
+
 import '../../helpers/prayer_repository_test_factory.dart';
 
 void main() {
@@ -96,7 +98,7 @@ void main() {
     expect(operation.recordRemoteId, updated.remoteId);
     expect(operation.operationType, SyncOperationTypes.upsert);
     expect(operation.baseVersion, 0);
-    expect(payload['local_date'], updated.prayerDate.toIso8601String());
+    expect(payload['local_date'], syncDateOnly(updated.prayerDate));
     expect(payload['prayer_key'], PrayerName.fajr.value);
     expect(payload['fard_status'], FardStatus.prayed.value);
     expect(payload['punctuality_status'], PunctualityStatus.onTime.value);
@@ -458,7 +460,7 @@ void main() {
     expect(dhuhrOperation.recordTableName, SyncTableNames.prayerLogs);
     expect(dhuhrOperation.operationType, SyncOperationTypes.upsert);
     expect(dhuhrOperation.baseVersion, 2);
-    expect(payload['local_date'], dhuhr.prayerDate.toIso8601String());
+    expect(payload['local_date'], syncDateOnly(dhuhr.prayerDate));
     expect(payload['prayer_key'], PrayerName.dhuhr.value);
     expect(payload['fard_status'], FardStatus.missed.value);
     expect(payload['sunnah_before_status'], SunnahStatus.prayed.value);
