@@ -52,7 +52,7 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
     required String trackerItemLocalId,
   }) {
     final remoteId = _requiredString(payload, 'remote_id');
-    final logDate = _dateValue(
+    final logDate = _localDateValue(
       payload,
       payload.containsKey('local_date') ? 'local_date' : 'log_date',
     );
@@ -161,12 +161,31 @@ DateTime _dateValue(Map<String, dynamic> payload, String key) {
   return value;
 }
 
+DateTime _localDateValue(Map<String, dynamic> payload, String key) {
+  final value = payload[key];
+  if (value == null) {
+    throw FormatException('Dhikr log payload requires "$key".', payload);
+  }
+  if (value is DateTime) {
+    return DateTime(value.year, value.month, value.day);
+  }
+  if (value is String && value.trim().isNotEmpty) {
+    return parseLocalDateOnly(value);
+  }
+  throw FormatException(
+    'Dhikr log payload field "$key" must be a valid date string.',
+    payload,
+  );
+}
+
 DateTime? _optionalDate(Map<String, dynamic> payload, String key) {
   final value = payload[key];
   if (value == null) return null;
   if (value is DateTime) return value.toUtc();
   if (value is String && value.trim().isNotEmpty) {
-    final parsed = DateTime.tryParse(value);
+    final trimmed = value.trim();
+    final dateValueStr = trimmed.length == 10 ? '${trimmed}T00:00:00.000Z' : trimmed;
+    final parsed = DateTime.tryParse(dateValueStr);
     if (parsed != null) return parsed.toUtc();
   }
   throw FormatException(

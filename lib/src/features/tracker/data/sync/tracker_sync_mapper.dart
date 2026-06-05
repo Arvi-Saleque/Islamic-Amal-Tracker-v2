@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
 
 class TrackerSyncMapper {
@@ -50,7 +51,16 @@ class TrackerSyncMapper {
       'is_archived': row.isArchived,
       'reminder_enabled': row.reminderEnabled,
       'routine_slot': row.routineSlot,
-      'metadata_json': row.metadataJson,
+      'schedule_json': _decodeSchedule(row.metadataJson),
     };
+  }
+
+  dynamic _decodeSchedule(String? jsonString) {
+    if (jsonString == null || jsonString.trim().isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is Map || decoded is List) return decoded;
+    } catch (_) {}
+    return <String, dynamic>{};
   }
 }

@@ -49,7 +49,7 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       remoteId: Value(remoteId),
       userId: Value(payload['user_id'] as String?),
       trackerItemId: trackerItemLocalId,
-      logDate: DateTime.parse(payload['log_date'] as String),
+      logDate: parseLocalDateOnly(payload['log_date'] as String),
       loggedAt: payload['logged_at'] != null ? Value(DateTime.parse(payload['logged_at'] as String)) : const Value.absent(),
       completedAt: payload['completed_at'] != null ? Value(DateTime.parse(payload['completed_at'] as String)) : const Value.absent(),
       readingType: payload['reading_type'] != null ? Value(payload['reading_type'] as String) : const Value.absent(),

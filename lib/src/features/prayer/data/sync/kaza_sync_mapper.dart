@@ -81,7 +81,7 @@ class KazaSyncMapper {
       version: Value(_intValue(payload, 'version')!),
       sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
       prayerName: Value(_stringValue(payload, 'prayer_name')!),
-      logDate: Value(DateTime.parse(logDateStr)),
+      logDate: Value(parseLocalDateOnly(logDateStr)),
       count: Value(_intValue(payload, 'count')!),
       note: Value(_stringValue(payload, 'note')),
       deletedAt: Value(

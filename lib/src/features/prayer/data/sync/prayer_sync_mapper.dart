@@ -54,7 +54,7 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
       updatedAt: Value(DateTime.parse(_stringValue(payload, 'updated_at')!)),
       version: Value(_intValue(payload, 'version')!),
       sourceDeviceId: Value(_stringValue(payload, 'source_device_id')!),
-      prayerDate: Value(DateTime.parse(localDateStr)),
+      prayerDate: Value(parseLocalDateOnly(localDateStr)),
       prayerName: Value(_stringValue(payload, 'prayer_key')!),
       fardRakat: Value(_intValue(payload, 'fard_rakat')!),
       fardStatus: Value(_stringValue(payload, 'fard_status')!),

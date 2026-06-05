@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
 import 'package:islamic_amal_tracker_v2/src/core/database/app_database.dart';
@@ -634,6 +636,40 @@ void main() {
       _expectNoValues(itemPayload, const ['Daily Amal', 'Boolean']);
     });
 
+    test('TrackerSyncMapper correctly decodes schedule_json into JSON object/array', () {
+      final mapper = const TrackerSyncMapper();
+      
+      // Empty/null cases
+      var item = _trackerItem().copyWith(metadataJson: const Value(null));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+      
+      item = _trackerItem().copyWith(metadataJson: const Value(''));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+      
+      item = _trackerItem().copyWith(metadataJson: const Value('   '));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+
+      // Valid empty json
+      item = _trackerItem().copyWith(metadataJson: const Value('{}'));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+
+      // Valid JSON object
+      item = _trackerItem().copyWith(metadataJson: const Value('{"days":[1,2]}'));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({"days": [1, 2]}));
+
+      // Valid JSON array
+      item = _trackerItem().copyWith(metadataJson: const Value('[1,2,3]'));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals([1, 2, 3]));
+
+      // Invalid JSON fallback to empty map
+      item = _trackerItem().copyWith(metadataJson: const Value('{invalid}'));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+      
+      // Valid JSON literal but not Map/List fallback to empty map
+      item = _trackerItem().copyWith(metadataJson: const Value('"string_value"'));
+      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+    });
+
     test('DuaUserStateSyncMapper maps user-specific dua state only', () {
       final state = DuaUserState(
         id: 'local_dua_state_1',
@@ -1054,7 +1090,17 @@ void _expectTrackerItemPayload(Map<String, dynamic> payload, TrackerItem item) {
   expect(payload, containsPair('is_archived', item.isArchived));
   expect(payload, containsPair('reminder_enabled', item.reminderEnabled));
   expect(payload, containsPair('routine_slot', RoutineSlot.afterFajr.value));
-  expect(payload, containsPair('metadata_json', item.metadataJson));
+  
+  if (payload.containsKey('schedule_json')) {
+    final metadata = item.metadataJson;
+    if (metadata != null && metadata.trim().isNotEmpty) {
+      expect(payload, containsPair('schedule_json', jsonDecode(metadata)));
+    } else {
+      expect(payload, containsPair('schedule_json', {}));
+    }
+  } else {
+    expect(payload, containsPair('metadata_json', item.metadataJson));
+  }
 }
 
 void _expectNoLocalOnlyFields(Map<String, dynamic> payload) {
