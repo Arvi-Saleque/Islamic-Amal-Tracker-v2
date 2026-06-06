@@ -4788,6 +4788,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get upcomingCustomRemindersTitle => 'আসন্ন কাস্টম রিমাইন্ডার';
 
   @override
+  String get prayerAndAmalRemindersTitle => 'সালাত ও আমল রিমাইন্ডার';
+
+  @override
+  String get prayerAndAmalRemindersSubtitle =>
+      '৫ ওয়াক্ত সালাত এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।';
+
+  @override
+  String get customRemindersTitle => 'কাস্টম রিমাইন্ডার';
+
+  @override
+  String get customRemindersSubtitle => 'আপনার ব্যক্তিগত রিমাইন্ডারসমূহ।';
+
+  @override
+  String get noCustomRemindersYet => 'এখনো কোনো কাস্টম রিমাইন্ডার নেই।';
+
+  @override
   String get reminderDeliverySilentTitle => 'নীরব';
 
   @override
