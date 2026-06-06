@@ -32,6 +32,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+logcat.txt
+parsed_log.txt
 
 # Dart and Flutter
 .dart_tool/
@@ -96,6 +98,10 @@ out/
 *.db
 *.sqlite
 *.sqlite3
+*.b64
+db_b64.txt
+sqlite.zip
+sqlite/
 prisma/migrations/dev.db*
 
 # Test and tooling output
