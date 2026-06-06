@@ -8,6 +8,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../../dua/presentation/dua_screen.dart';
 import '../../prayer/presentation/prayer_screen.dart';
 import '../../progress_reports/presentation/reports_screen.dart';
+import '../../partner_sharing/presentation/friend_sharing_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../routines/presentation/routines_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -55,6 +56,9 @@ class SectionPage extends ConsumerWidget {
     }
     if (section == AppSection.reports) {
       return const ReportsScreen();
+    }
+    if (section == AppSection.friendSharing) {
+      return const FriendSharingScreen();
     }
     if (section == AppSection.reminders) {
       return const RemindersScreen();

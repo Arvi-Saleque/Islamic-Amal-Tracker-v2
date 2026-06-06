@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme_tokens.dart';
-import '../../../../features/partner_sharing/data/partner_sharing_models.dart';
-import '../../../../features/partner_sharing/presentation/providers/partner_sharing_controller.dart';
-import 'settings_section_card.dart';
+import '../../../../shared/widgets/premium_widgets.dart';
+import '../../data/partner_sharing_models.dart';
+import '../providers/partner_sharing_controller.dart';
 
-class FriendSharingSettingsCard extends ConsumerStatefulWidget {
-  const FriendSharingSettingsCard({super.key});
+class FriendSharingCard extends ConsumerStatefulWidget {
+  const FriendSharingCard({super.key});
 
   @override
-  ConsumerState<FriendSharingSettingsCard> createState() =>
-      _FriendSharingSettingsCardState();
+  ConsumerState<FriendSharingCard> createState() => _FriendSharingCardState();
 }
 
-class _FriendSharingSettingsCardState
-    extends ConsumerState<FriendSharingSettingsCard> {
+class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
   final _emailController = TextEditingController();
 
   @override
@@ -39,12 +37,15 @@ class _FriendSharingSettingsCardState
     final controller = ref.read(partnerSharingControllerProvider.notifier);
     final status = state.partnerStatus ?? PartnerConnectionStatus.empty();
 
-    return SettingsSectionCard(
-      title: 'Friend Sharing',
-      description: 'Share summary stats with one accepted friend.',
+    return PremiumCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const _FriendSharingHeader(
+            title: 'Friend Sharing',
+            description: 'Share summary stats with one accepted friend.',
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
           if (state.errorMessage != null) ...[
             _FriendSharingMessage(message: state.errorMessage!),
@@ -111,6 +112,40 @@ class _FriendSharingSettingsCardState
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FriendSharingHeader extends StatelessWidget {
+  const _FriendSharingHeader({required this.title, required this.description});
+
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: textTheme.titleMedium?.copyWith(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          description,
+          style: textTheme.bodySmall?.copyWith(
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+            height: AppLineHeights.normal,
+          ),
+        ),
+      ],
     );
   }
 }

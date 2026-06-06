@@ -1,26 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../../core/sync/application/app_sync_service.dart';
-import '../../../../core/auth/application/auth_notifier.dart';
-import '../../../../core/auth/application/auth_state.dart';
-import '../../../../core/sync/data/local_data_adoption_service.dart';
+import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
-import 'widgets/appearance_settings_card.dart';
-import 'widgets/cloud_sync_auth_card.dart';
-import 'widgets/danger_zone_card.dart';
-import 'widgets/debug_data_card.dart';
-import 'widgets/friend_sharing_settings_card.dart';
-import 'widgets/language_settings_card.dart';
-import 'widgets/notification_settings_card.dart';
-import 'widgets/prayer_settings_summary_card.dart';
-import 'widgets/privacy_data_card.dart';
+import 'settings_detail_pages.dart';
 import 'widgets/settings_header_card.dart';
-import 'widgets/time_picker_style_settings_card.dart';
+import 'widgets/settings_menu_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -28,6 +17,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final tokens = context.tokens;
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -42,51 +32,70 @@ class SettingsScreen extends ConsumerWidget {
           subtitle: l10n.settingsSubtitle,
         ),
         const SizedBox(height: 24),
-        Center(
-          child: ElevatedButton(
-            onPressed: () async {
-              final authState = ref.read(authNotifierProvider);
-              final userId = authState is AuthAuthenticated
-                  ? authState.user.id
-                  : null;
-              if (userId != null) {
-                await ref
-                    .read(localDataAdoptionServiceProvider)
-                    .repairMissingDefaultCategories(userId);
-                ref.invalidate(phase6ManualPushControllerProvider);
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Repair script executed and sync triggered!'),
-                  ),
-                );
-              }
-            },
-            child: const Text('Force Repair Sync (Debug)'),
-          ),
+        SettingsMenuCard(
+          icon: Icons.cloud_sync_rounded,
+          title: 'Cloud Backup & Sync',
+          subtitle: 'Sign in, backup, restore, and sync your tracker data.',
+          accent: tokens.primaryAccent,
+          onTap: () => _openDetail(context, const CloudBackupSyncPage()),
         ),
-        const SizedBox(height: 24),
-        const CloudSyncAuthCard(),
         const SizedBox(height: AppSpacing.md),
-        const FriendSharingSettingsCard(),
+        SettingsMenuCard(
+          icon: Icons.palette_rounded,
+          title: 'Theme & Appearance',
+          subtitle: 'Choose your app theme and visual style.',
+          accent: tokens.settingsAccent,
+          onTap: () => _openDetail(context, const ThemeAppearancePage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const AppearanceSettingsCard(),
+        SettingsMenuCard(
+          icon: Icons.schedule_rounded,
+          title: 'Time Selection Style',
+          subtitle: 'Choose analog or digital time picker style.',
+          accent: tokens.primaryAccent,
+          onTap: () => _openDetail(context, const TimeSelectionStylePage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const TimePickerStyleSettingsCard(),
+        SettingsMenuCard(
+          icon: Icons.translate_rounded,
+          title: 'Language',
+          subtitle: 'Select app language and text preference.',
+          accent: tokens.duaAccent,
+          onTap: () => _openDetail(context, const LanguageSettingsPage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const LanguageSettingsCard(),
+        SettingsMenuCard(
+          icon: Icons.mosque_rounded,
+          title: 'Prayer Time Settings',
+          subtitle: 'Manage location and prayer calculation settings.',
+          accent: tokens.prayerAccent,
+          onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const PrayerSettingsSummaryCard(),
+        SettingsMenuCard(
+          icon: Icons.notifications_active_rounded,
+          title: 'Reminders',
+          subtitle: 'Manage notifications and alarm reliability.',
+          accent: tokens.warningColor,
+          onTap: () => _openDetail(context, const RemindersSettingsPage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const NotificationSettingsCard(),
+        SettingsMenuCard(
+          icon: Icons.lock_rounded,
+          title: 'Privacy & Data',
+          subtitle: 'Review local-first storage and privacy information.',
+          accent: tokens.successColor,
+          onTap: () => _openDetail(context, const PrivacyDataPage()),
+        ),
         const SizedBox(height: AppSpacing.md),
-        const PrivacyDataCard(),
-        const SizedBox(height: AppSpacing.md),
-        const DebugDataCard(),
-        const SizedBox(height: AppSpacing.md),
-        const DangerZoneCard(),
         const SizedBox(height: AppSpacing.xxl),
       ],
     );
+  }
+
+  void _openDetail(BuildContext context, Widget page) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (context) => page));
   }
 }
