@@ -156,8 +156,12 @@ BottomSheetThemeData _buildBottomSheetTheme(AppThemeTokens tokens) {
 SnackBarThemeData _buildSnackBarTheme(AppThemeTokens tokens) {
   return SnackBarThemeData(
     behavior: SnackBarBehavior.floating,
-    backgroundColor: tokens.textPrimary,
-    contentTextStyle: TextStyle(color: tokens.textInverse),
+    backgroundColor: tokens.primaryAccent,
+    contentTextStyle: TextStyle(
+      color: tokens.textInverse,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+    ),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.md),
     ),
