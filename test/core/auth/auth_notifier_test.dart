@@ -61,6 +61,11 @@ void main() {
   });
 
   test('successful login triggers adoption and device registration', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+    );
     final container = createContainer();
     addTearDown(container.dispose);
 
@@ -110,6 +115,35 @@ void main() {
   );
 
   test(
+    'sign in auth stream uses bootstrap preference before adoption',
+    () async {
+      authRepo.yieldAfterSignInEmit = true;
+      syncStartupCoordinator.result = const SyncStartupResult(
+        status: SyncStartupStatus.bootstrapRestored,
+        eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(authNotifierProvider.notifier);
+      await Future<void>.delayed(Duration.zero);
+
+      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      final authState = container.read(authNotifierProvider);
+      expect(authState, isA<AuthAuthenticated>());
+      expect(syncStartupCoordinator.calledWith, equals('mock_uid'));
+      expect(syncStartupCoordinator.calls, 1);
+      expect(adoptionService.adoptCalledWith, isNull);
+      expect(
+        (authState as AuthAuthenticated).restoreStatus,
+        AuthRestoreStatus.bootstrapRestored,
+      );
+    },
+  );
+
+  test(
     'sign in exposes non-blocking restore state while bootstrap runs',
     () async {
       syncStartupCoordinator.completer = Completer<SyncStartupResult>();
@@ -119,7 +153,11 @@ void main() {
       final notifier = container.read(authNotifierProvider.notifier);
       await Future<void>.delayed(Duration.zero);
 
-      await notifier.signIn(email: 'arvi@example.com', password: 'password123');
+      final signInFuture = notifier.signIn(
+        email: 'arvi@example.com',
+        password: 'password123',
+      );
+      await Future<void>.delayed(Duration.zero);
       final restoringState =
           container.read(authNotifierProvider) as AuthAuthenticated;
       expect(restoringState.restoreStatus, AuthRestoreStatus.restoring);
@@ -130,6 +168,7 @@ void main() {
           eligibilityState: BootstrapRestoreEligibilityState.freshLocalDatabase,
         ),
       );
+      await signInFuture;
       await Future<void>.delayed(Duration.zero);
 
       final restoredState =
@@ -174,6 +213,11 @@ void main() {
   );
 
   test('mismatch account blocks login and signs out user', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+    );
     final container = createContainer();
     addTearDown(container.dispose);
 
@@ -333,6 +377,11 @@ void main() {
   );
 
   test('signIn same account -> alreadyAttached -> authenticated', () async {
+    syncStartupCoordinator.result = const SyncStartupResult(
+      status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+      eligibilityState:
+          BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+    );
     final container = createContainer();
     addTearDown(container.dispose);
 
@@ -415,6 +464,11 @@ void main() {
   test(
     'device registration failure does not change authenticated state',
     () async {
+      syncStartupCoordinator.result = const SyncStartupResult(
+        status: SyncStartupStatus.localUnsyncedAnonymousDataExists,
+        eligibilityState:
+            BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+      );
       final container = createContainer();
       addTearDown(container.dispose);
 
@@ -729,6 +783,7 @@ class MockAuthRepository implements AuthRepository {
   bool shouldThrowBadState = false;
   bool shouldThrowWeakPassword = false;
   bool signUpHasSession = false;
+  bool yieldAfterSignInEmit = false;
   String? errorTokenString;
 
   @override
@@ -765,6 +820,9 @@ class MockAuthRepository implements AuthRepository {
     }
     final user = AuthUser(id: 'mock_uid', email: email);
     emit(user);
+    if (yieldAfterSignInEmit) {
+      await Future<void>.delayed(Duration.zero);
+    }
     return user;
   }
 

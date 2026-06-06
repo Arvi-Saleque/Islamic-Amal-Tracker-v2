@@ -31,6 +31,7 @@ class AuthNotifier extends Notifier<AuthState> {
   String? _lastAdoptedUserId;
   String? _loginSuccessInFlightUserId;
   Future<void>? _loginSuccessInFlight;
+  bool _explicitSignInInProgress = false;
 
   @override
   AuthState build() {
@@ -81,7 +82,10 @@ class AuthNotifier extends Notifier<AuthState> {
             state = const AuthUnauthenticated();
           }
         } else {
-          await _handleLoginSuccess(user);
+          await _handleLoginSuccess(
+            user,
+            preferCloudRestoreBeforeAdoption: _explicitSignInInProgress,
+          );
         }
       } catch (e) {
         _logAuthFailure('auth state stream', e);
@@ -219,6 +223,7 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Sign in an existing user with email and password.
   Future<void> signIn({required String email, required String password}) async {
     state = const AuthLoading();
+    _explicitSignInInProgress = true;
     try {
       final user = await _repository.signIn(email: email, password: password);
       await _handleLoginSuccess(
@@ -229,6 +234,8 @@ class AuthNotifier extends Notifier<AuthState> {
       _logAuthFailure('sign in', e);
       final result = AuthErrorMapper.map(e);
       state = AuthFailure(result.key, reason: result.reason);
+    } finally {
+      _explicitSignInInProgress = false;
     }
   }
 
