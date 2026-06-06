@@ -36,3 +36,5 @@ export 'indicators/premium_info_strip.dart';
 export 'feedback/premium_empty_state.dart';
 export 'feedback/premium_loading_card.dart';
 export 'feedback/premium_error_card.dart';
+export 'buttons/iam_floating_add_button.dart';
+export 'layout/iam_add_action_sheet.dart';

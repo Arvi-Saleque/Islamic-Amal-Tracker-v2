@@ -4,7 +4,6 @@ import 'providers/routine_items_provider.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -27,8 +26,8 @@ class RoutinesScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
-            ref.invalidate(routineProgressProvider);
-            ref.invalidate(routineItemsProvider);
+        ref.invalidate(routineProgressProvider);
+        ref.invalidate(routineItemsProvider);
       },
       children: [
         PremiumScreenHeader(

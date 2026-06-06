@@ -214,10 +214,15 @@ void main() {
       expect(operation.status, SyncOutboxStatuses.pending);
       expect(setting.syncStatus, SyncRecordStatuses.pending);
 
-      final conflictRecord = await database.select(database.syncConflicts).getSingle();
+      final conflictRecord = await database
+          .select(database.syncConflicts)
+          .getSingle();
       expect(conflictRecord.recordTableName, SyncTableNames.appSettings);
       expect(conflictRecord.recordRemoteId, _recordRemoteId(1));
-      expect(conflictRecord.resolutionStatus, SyncConflictResolutionStatus.autoResolved);
+      expect(
+        conflictRecord.resolutionStatus,
+        SyncConflictResolutionStatus.autoResolved,
+      );
     });
 
     test('transient error preserves retryable operation payload', () async {
@@ -395,15 +400,20 @@ void main() {
 
       expect(result.conflictCount, 1);
       final operation = await _operation(database, 1);
-      
+
       // outbox errorMessage should be redacted
       expect(operation.errorMessage, isNot(contains('Super secret')));
       expect(operation.errorMessage, contains('[REDACTED]'));
 
-      final conflictRecord = await database.select(database.syncConflicts).getSingle();
+      final conflictRecord = await database
+          .select(database.syncConflicts)
+          .getSingle();
       expect(conflictRecord.recordTableName, SyncTableNames.dailyAmalLogs);
-      expect(conflictRecord.resolutionStatus, SyncConflictResolutionStatus.autoResolved);
-      
+      expect(
+        conflictRecord.resolutionStatus,
+        SyncConflictResolutionStatus.autoResolved,
+      );
+
       // localPayloadJson and serverPayloadJson should be redacted
       expect(conflictRecord.localPayloadJson, isNot(contains('Super secret')));
       expect(conflictRecord.localPayloadJson, contains('[REDACTED]'));

@@ -87,18 +87,42 @@ class PrayerRepository {
 
   List<String> _getChangedFields(PrayerLog existing, PrayerLog updated) {
     final changed = <String>[];
-    if (existing.fardStatus != updated.fardStatus) changed.add('fard_status');
-    if (existing.punctualityStatus != updated.punctualityStatus) changed.add('punctuality_status');
-    if (existing.jamaatStatus != updated.jamaatStatus) changed.add('jamaat_status');
-    if (existing.sunnahBeforeStatus != updated.sunnahBeforeStatus) changed.add('sunnah_before_status');
-    if (existing.sunnahAfterStatus != updated.sunnahAfterStatus) changed.add('sunnah_after_status');
-    if (existing.witrStatus != updated.witrStatus) changed.add('witr_status');
-    if (existing.jumuahStatus != updated.jumuahStatus) changed.add('jumuah_status');
-    if (existing.note != updated.note) changed.add('note');
-    if (existing.loggedAt != updated.loggedAt) changed.add('logged_at');
-    if (existing.completedAt != updated.completedAt) changed.add('completed_at');
-    if (existing.isArchived != updated.isArchived) changed.add('is_archived');
-    if (existing.deletedAt != updated.deletedAt) changed.add('deleted_at');
+    if (existing.fardStatus != updated.fardStatus) {
+      changed.add('fard_status');
+    }
+    if (existing.punctualityStatus != updated.punctualityStatus) {
+      changed.add('punctuality_status');
+    }
+    if (existing.jamaatStatus != updated.jamaatStatus) {
+      changed.add('jamaat_status');
+    }
+    if (existing.sunnahBeforeStatus != updated.sunnahBeforeStatus) {
+      changed.add('sunnah_before_status');
+    }
+    if (existing.sunnahAfterStatus != updated.sunnahAfterStatus) {
+      changed.add('sunnah_after_status');
+    }
+    if (existing.witrStatus != updated.witrStatus) {
+      changed.add('witr_status');
+    }
+    if (existing.jumuahStatus != updated.jumuahStatus) {
+      changed.add('jumuah_status');
+    }
+    if (existing.note != updated.note) {
+      changed.add('note');
+    }
+    if (existing.loggedAt != updated.loggedAt) {
+      changed.add('logged_at');
+    }
+    if (existing.completedAt != updated.completedAt) {
+      changed.add('completed_at');
+    }
+    if (existing.isArchived != updated.isArchived) {
+      changed.add('is_archived');
+    }
+    if (existing.deletedAt != updated.deletedAt) {
+      changed.add('deleted_at');
+    }
     return changed;
   }
 
@@ -116,8 +140,6 @@ class PrayerRepository {
       sourceDeviceId: Value(syncIdentity.deviceId),
     );
   }
-
-
 
   Future<_PrayerLogMutation?> _updatePrayerLogAndEnqueue({
     required String prayerLogId,
@@ -145,7 +167,9 @@ class PrayerRepository {
         syncIdentity: syncIdentity,
       );
 
-      await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
+      await _database
+          .into(_database.prayerLogs)
+          .insertOnConflictUpdate(updated);
       if (syncIdentity.shouldEnqueueSync) {
         final changedFields = _getChangedFields(existing, updated);
         await _enqueuePrayerLogUpsert(
@@ -218,12 +242,12 @@ class PrayerRepository {
           if (existingLog.isJumuah != shouldUseJumuah) {
             final identityToUse =
                 existingLog.syncStatus == SyncRecordStatuses.pending
-                    ? baseIdentity
-                    : SyncWriteIdentity(
-                        userId: baseIdentity.userId,
-                        deviceId: baseIdentity.deviceId,
-                        shouldEnqueueSync: false,
-                      );
+                ? baseIdentity
+                : SyncWriteIdentity(
+                    userId: baseIdentity.userId,
+                    deviceId: baseIdentity.deviceId,
+                    shouldEnqueueSync: false,
+                  );
 
             final updated = _withPendingSyncMetadata(
               existingLog.copyWith(
@@ -311,9 +335,7 @@ class PrayerRepository {
                 ),
                 isJumuah: Value(shouldUseJumuah),
                 jumuahStatus: Value(JumuahStatus.notMarked.value),
-                syncStatus: Value(
-                  identityToUse.syncStatus,
-                ),
+                syncStatus: Value(identityToUse.syncStatus),
                 createdAt: Value(now),
                 updatedAt: Value(now),
                 sourceDeviceId: Value(identityToUse.deviceId),
@@ -430,7 +452,9 @@ class PrayerRepository {
           version: log.version + 1,
           syncIdentity: identityToUse,
         );
-        await _database.into(_database.prayerLogs).insertOnConflictUpdate(updated);
+        await _database
+            .into(_database.prayerLogs)
+            .insertOnConflictUpdate(updated);
         if (identityToUse.shouldEnqueueSync) {
           final changedFields = _getChangedFields(log, updated);
           await _enqueuePrayerLogUpsert(

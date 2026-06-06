@@ -21,6 +21,7 @@ class KazaScreen extends ConsumerWidget {
       onRefresh: () async {
         await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
         await ref.read(syncRunPullOnceProvider)();
+        ref.invalidate(kazaDashboardProvider);
       },
       children: [
         dashboard.when(

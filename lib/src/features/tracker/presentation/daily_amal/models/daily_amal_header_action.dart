@@ -1,1 +1,0 @@
-enum DailyAmalHeaderAction { presets, manageCategories }

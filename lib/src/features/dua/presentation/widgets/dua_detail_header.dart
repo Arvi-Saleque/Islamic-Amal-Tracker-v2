@@ -46,10 +46,7 @@ class DuaDetailHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: tokens.cardBackground,
         border: Border(
-          bottom: BorderSide(
-            color: tokens.borderColor,
-            width: 1.0,
-          ),
+          bottom: BorderSide(color: tokens.borderColor, width: 1.0),
         ),
       ),
       child: Column(

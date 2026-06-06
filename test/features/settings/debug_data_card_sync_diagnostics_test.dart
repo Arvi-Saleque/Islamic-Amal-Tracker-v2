@@ -301,51 +301,61 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Sync Diagnostics reactively shows updated pending count after database write', (
-    tester,
-  ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
+  testWidgets(
+    'Sync Diagnostics reactively shows updated pending count after database write',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
 
-    await tester.pumpWidget(
-      _TestApp(
-        database: database,
-        pushRunner: () async => const SyncPushRunResult.noOp(),
-        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _TestApp(
+          database: database,
+          pushRunner: () async => const SyncPushRunResult.noOp(),
+          pullRunner: () async =>
+              const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Initially pending is 0
-    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
-    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '0');
+      // Initially pending is 0
+      expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+      expect(
+        tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data,
+        '0',
+      );
 
-    // Insert a pending operation directly into outbox
-    await database.into(database.syncOutbox).insert(
-      SyncOutboxCompanion.insert(
-        id: const Value('op-id-1'),
-        operationId: const Value('op-id-1'),
-        recordTableName: 'app_settings',
-        recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
-        operationType: 'upsert',
-        payloadJson: '{}',
-        status: const Value(SyncOutboxStatuses.pending),
-        createdAt: Value(DateTime.now().toUtc()),
-      ),
-    );
+      // Insert a pending operation directly into outbox
+      await database
+          .into(database.syncOutbox)
+          .insert(
+            SyncOutboxCompanion.insert(
+              id: const Value('op-id-1'),
+              operationId: const Value('op-id-1'),
+              recordTableName: 'app_settings',
+              recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
+              operationType: 'upsert',
+              payloadJson: '{}',
+              status: const Value(SyncOutboxStatuses.pending),
+              createdAt: Value(DateTime.now().toUtc()),
+            ),
+          );
 
-    // Let the stream emit and rebuild the widget
-    await tester.pump();
-    await tester.pumpAndSettle();
+      // Let the stream emit and rebuild the widget
+      await tester.pump();
+      await tester.pumpAndSettle();
 
-    // Now it should show 1 reactively
-    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
-    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '1');
+      // Now it should show 1 reactively
+      expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+      expect(
+        tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data,
+        '1',
+      );
 
-    // Clean up to avoid timer leaks
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
+      // Clean up to avoid timer leaks
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('Pull-to-refresh triggers diagnostics refresh', (tester) async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -357,8 +367,12 @@ void main() {
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(database),
-          syncRunPushOnceProvider.overrideWithValue(() async => const SyncPushRunResult.noOp()),
-          syncRunPullOnceProvider.overrideWithValue(() async => const SyncPullRunResult.noOp(serverCursor: 'cursor')),
+          syncRunPushOnceProvider.overrideWithValue(
+            () async => const SyncPushRunResult.noOp(),
+          ),
+          syncRunPullOnceProvider.overrideWithValue(
+            () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+          ),
         ],
         child: MaterialApp(
           theme: AppTheme.fromPreset(AppThemePreset.iamLight),
@@ -371,9 +385,7 @@ void main() {
                   onRefresh: () async {
                     refreshCalled = true;
                   },
-                  children: const [
-                    DebugDataCard(),
-                  ],
+                  children: const [DebugDataCard()],
                 );
               },
             ),
@@ -396,61 +408,74 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Force Push completion refreshes displayed diagnostics count immediately', (
-    tester,
-  ) async {
-    final database = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(database.close);
+  testWidgets(
+    'Force Push completion refreshes displayed diagnostics count immediately',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
 
-    // Start with 1 pending outbox operation in DB
-    await database.into(database.syncOutbox).insert(
-      SyncOutboxCompanion.insert(
-        id: const Value('op-id-1'),
-        operationId: const Value('op-id-1'),
-        recordTableName: 'app_settings',
-        recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
-        operationType: 'upsert',
-        payloadJson: '{}',
-        status: const Value(SyncOutboxStatuses.pending),
-        createdAt: Value(DateTime.now().toUtc()),
-      ),
-    );
-
-    await tester.pumpWidget(
-      _TestApp(
-        database: database,
-        pushRunner: () async {
-          // When push runs, it clears the pending outbox
-          await database.delete(database.syncOutbox).go();
-          return const SyncPushRunResult(
-            status: SyncPushRunStatus.pushed,
-            selectedCount: 1,
-            acceptedCount: 1,
-            conflictCount: 0,
-            rejectedCount: 0,
+      // Start with 1 pending outbox operation in DB
+      await database
+          .into(database.syncOutbox)
+          .insert(
+            SyncOutboxCompanion.insert(
+              id: const Value('op-id-1'),
+              operationId: const Value('op-id-1'),
+              recordTableName: 'app_settings',
+              recordRemoteId: '499e0db9-19ec-45cb-ac6f-f2360f098fc0',
+              operationType: 'upsert',
+              payloadJson: '{}',
+              status: const Value(SyncOutboxStatuses.pending),
+              createdAt: Value(DateTime.now().toUtc()),
+            ),
           );
-        },
-        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
-      ),
-    );
-    await tester.pumpAndSettle();
 
-    // Verify initial count is 1
-    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
-    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '1');
+      await tester.pumpWidget(
+        _TestApp(
+          database: database,
+          pushRunner: () async {
+            // When push runs, it clears the pending outbox
+            await database.delete(database.syncOutbox).go();
+            return const SyncPushRunResult(
+              status: SyncPushRunStatus.pushed,
+              selectedCount: 1,
+              acceptedCount: 1,
+              conflictCount: 0,
+              rejectedCount: 0,
+            );
+          },
+          pullRunner: () async =>
+              const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Tap Force Push
-    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Force Push'));
-    await tester.pumpAndSettle();
+      // Verify initial count is 1
+      expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+      expect(
+        tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data,
+        '1',
+      );
 
-    // Verify count becomes 0 immediately after push finishes
-    expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
-    expect(tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data, '0');
+      // Tap Force Push
+      await _tapVisible(
+        tester,
+        find.widgetWithText(OutlinedButton, 'Force Push'),
+      );
+      await tester.pumpAndSettle();
 
-    // Clean up
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
+      // Verify count becomes 0 immediately after push finishes
+      expect(_findDiagnosticValue('Total pending outbox'), findsOneWidget);
+      expect(
+        tester.widget<Text>(_findDiagnosticValue('Total pending outbox')).data,
+        '0',
+      );
+
+      // Clean up
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('Failed Force Push does not leave status stuck on Running', (
     tester,
@@ -465,13 +490,17 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 100));
           throw Exception('network timeout');
         },
-        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
       ),
     );
     await tester.pumpAndSettle();
 
     // Tap Force Push
-    await _tapVisible(tester, find.widgetWithText(OutlinedButton, 'Force Push'));
+    await _tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Force Push'),
+    );
 
     // Pump frames to verify the loading state shows up during execution
     await tester.pump();
@@ -485,7 +514,10 @@ void main() {
     // Verify status is updated to Failure and contains the error message
     expect(find.text('Running'), findsNothing);
     expect(find.text('Failure'), findsOneWidget);
-    expect(find.text('Last push result: Push failed: Exception: network timeout'), findsOneWidget);
+    expect(
+      find.text('Last push result: Push failed: Exception: network timeout'),
+      findsOneWidget,
+    );
 
     // Clean up
     await tester.pumpWidget(const SizedBox());
@@ -502,7 +534,8 @@ void main() {
       _TestApp(
         database: database,
         pushRunner: () async => const SyncPushRunResult.noOp(),
-        pullRunner: () async => const SyncPullRunResult.noOp(serverCursor: 'cursor'),
+        pullRunner: () async =>
+            const SyncPullRunResult.noOp(serverCursor: 'cursor'),
       ),
     );
     await tester.pumpAndSettle();
@@ -612,10 +645,9 @@ final class _FakeSyncStartupCoordinator
 
 Finder _findDiagnosticValue(String label) {
   return find.descendant(
-    of: find.ancestor(
-      of: find.text(label),
-      matching: find.byType(Row),
+    of: find.ancestor(of: find.text(label), matching: find.byType(Row)),
+    matching: find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data != label,
     ),
-    matching: find.byWidgetPredicate((widget) => widget is Text && widget.data != label),
   );
 }

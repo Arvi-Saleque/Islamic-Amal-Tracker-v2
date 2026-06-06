@@ -39,7 +39,8 @@ class DuaHierarchyAdapter {
         final cat = categoryMap[categoryId];
         final catName = cat?.name ?? 'Other Duas';
         final catDesc = cat?.description ?? '';
-        final catIcon = Icons.folder_open_rounded; // Or map from cat.iconKey if needed
+        final catIcon =
+            Icons.folder_open_rounded; // Or map from cat.iconKey if needed
 
         groups.add(
           DuaIndexGroup(

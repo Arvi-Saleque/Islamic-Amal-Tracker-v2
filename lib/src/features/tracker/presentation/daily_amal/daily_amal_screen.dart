@@ -4,10 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/database/app_database.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
+import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_daily_amal_category_controller.dart';
 import 'sheets/add_daily_amal_sheet.dart';
+import 'sheets/daily_amal_preset_sheet.dart';
 import 'widgets/daily_amal_dashboard.dart';
+
+import '../../../home/presentation/models/app_section.dart';
 
 import 'providers/selected_daily_amal_date_controller.dart';
 import 'widgets/daily_amal_screen_header.dart';
@@ -25,12 +29,38 @@ class DailyAmalScreen extends ConsumerWidget {
     final selectedDate = ref.watch(selectedDailyAmalDateProvider);
 
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final dailyItems = items.asData?.value ?? const <TrackerItem>[];
+    final dailyCategories =
+        categories.asData?.value ?? const <TrackerCategory>[];
 
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
         await ref.read(syncRunPullOnceProvider)();
+        ref.invalidate(dailyAmalItemsProvider);
+        ref.invalidate(dailyAmalLogsProvider);
+        ref.invalidate(dailyAmalScreenCategoriesProvider);
+        ref.invalidate(dailyAmalReminderRulesProvider);
       },
+      floatingActionButton: IamFloatingAddButton(
+        section: AppSection.amal,
+        tooltip: l10n.addNewAmal,
+        onPressed: () {
+          showIamAddActionSheet(
+            context: context,
+            newLabel: l10n.addNewAmal,
+            presetLabel: l10n.addFromPresets,
+            onNewTap: () => _showAddDailyAmalSheet(context),
+            onPresetTap: () => showDailyAmalPresetSheet(
+              context: context,
+              categories: dailyCategories,
+              existingItems: dailyItems,
+            ),
+          );
+        },
+      ),
+      floatingActionButtonLocation: const OffsetFabLocation(),
       children: [
         const DailyAmalScreenHeader(),
         const SizedBox(height: AppSpacing.lg),
@@ -48,7 +78,6 @@ class DailyAmalScreen extends ConsumerWidget {
                   reminders:
                       reminders.whenOrNull(data: (value) => value) ??
                       const <ReminderRule>[],
-                  onAddPressed: () => _showAddDailyAmalSheet(context),
                 ),
                 error: (error, _) =>
                     PremiumErrorCard(message: error.toString()),

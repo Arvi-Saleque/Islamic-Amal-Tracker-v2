@@ -558,6 +558,10 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
       onRefresh: () async {
         await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
         await ref.read(syncRunPullOnceProvider)();
+        ref.invalidate(reflectionItemsProvider);
+        ref.invalidate(reflectionLogsProvider);
+        ref.invalidate(reflectionCategoriesProvider);
+        ref.invalidate(reflectionReminderRulesProvider);
       },
       children: [
         PremiumScreenHeader(
@@ -885,9 +889,13 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: tokens.reflectionAccent.withValues(alpha: 0.12),
+                                color: tokens.reflectionAccent.withValues(
+                                  alpha: 0.12,
+                                ),
                                 border: Border.all(
-                                  color: tokens.reflectionAccent.withValues(alpha: 0.35),
+                                  color: tokens.reflectionAccent.withValues(
+                                    alpha: 0.35,
+                                  ),
                                 ),
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.sm,
@@ -1166,7 +1174,11 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                     ),
                     onPressed: _saving
                         ? null
-                        : () => _saveSelfCorrection(selectedDate, items, categories),
+                        : () => _saveSelfCorrection(
+                            selectedDate,
+                            items,
+                            categories,
+                          ),
                     icon: _saving
                         ? const SizedBox(
                             width: 18,

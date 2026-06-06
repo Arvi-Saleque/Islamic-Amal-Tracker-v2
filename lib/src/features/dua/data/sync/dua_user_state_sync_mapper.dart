@@ -23,7 +23,10 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
   DuaUserStatesCompanion payloadToCompanion(Map<String, dynamic> payload) {
     final remoteId = (payload['remote_id'] ?? payload['id']) as String?;
     if (remoteId == null) {
-      throw FormatException('Dua user state payload requires "remote_id" or "id".', payload);
+      throw FormatException(
+        'Dua user state payload requires "remote_id" or "id".',
+        payload,
+      );
     }
     return DuaUserStatesCompanion.insert(
       id: '', // Will be assigned by applier if new
@@ -37,7 +40,9 @@ class DuaUserStateSyncMapper implements SyncPayloadMapper<DuaUserState> {
       syncStatus: const Value('synced'),
       createdAt: Value(DateTime.parse(payload['created_at'] as String)),
       updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
-      deletedAt: payload['deleted_at'] != null ? Value(DateTime.parse(payload['deleted_at'] as String)) : const Value.absent(),
+      deletedAt: payload['deleted_at'] != null
+          ? Value(DateTime.parse(payload['deleted_at'] as String))
+          : const Value.absent(),
       version: Value(payload['version'] as int),
       sourceDeviceId: Value(payload['source_device_id'] as String?),
     );

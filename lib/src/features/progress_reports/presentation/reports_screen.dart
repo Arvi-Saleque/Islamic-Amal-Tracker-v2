@@ -2,7 +2,6 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
@@ -22,7 +21,7 @@ class ReportsScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
-            ref.invalidate(reportsSummaryProvider);
+        ref.invalidate(reportsSummaryProvider);
       },
       children: [
         PremiumScreenHeader(

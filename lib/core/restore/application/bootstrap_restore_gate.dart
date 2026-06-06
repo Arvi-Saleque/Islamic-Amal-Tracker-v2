@@ -237,10 +237,9 @@ final class BootstrapRestoreGate {
   }
 
   Future<int> _countRowsForUser(String userId) {
-    return _sumSyncableRows(
-      "user_id = ? AND sync_status != 'local_only'",
-      [userId],
-    );
+    return _sumSyncableRows("user_id = ? AND sync_status != 'local_only'", [
+      userId,
+    ]);
   }
 
   Future<int> _countRowsForOtherUsers(String userId) {

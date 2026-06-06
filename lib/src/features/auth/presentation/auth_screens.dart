@@ -122,7 +122,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         prefixIcon: Icons.email_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
-                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateEmail(value)),
+                        validator: (value) => _getLocalizedValidation(
+                          context,
+                          AuthValidator.validateEmail(value),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -135,7 +138,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         maxLines: 1,
                         obscureText: true,
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validatePassword(value)),
+                        validator: (value) => _getLocalizedValidation(
+                          context,
+                          AuthValidator.validatePassword(value),
+                        ),
                       ),
                     ],
                   ),
@@ -297,8 +303,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     final isLoading = authState is AuthLoading;
     final errorMsg = authState is AuthFailure ? authState.message : null;
-    final awaitingEmail =
-        authState is AuthEmailConfirmationRequired ? authState.email : null;
+    final awaitingEmail = authState is AuthEmailConfirmationRequired
+        ? authState.email
+        : null;
 
     return Scaffold(
       backgroundColor: tokens.pageBackground,
@@ -363,7 +370,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         prefixIcon: Icons.person_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
-                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateName(value)),
+                        validator: (value) => _getLocalizedValidation(
+                          context,
+                          AuthValidator.validateName(value),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -374,7 +384,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         prefixIcon: Icons.email_rounded,
                         textInputAction: TextInputAction.next,
                         enabled: !isLoading,
-                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateEmail(value)),
+                        validator: (value) => _getLocalizedValidation(
+                          context,
+                          AuthValidator.validateEmail(value),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       PremiumTextField(
@@ -387,7 +400,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         maxLines: 1,
                         obscureText: true,
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (value) => _getLocalizedValidation(context, AuthValidator.validateSignUpPassword(value)),
+                        validator: (value) => _getLocalizedValidation(
+                          context,
+                          AuthValidator.validateSignUpPassword(value),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Padding(
@@ -601,10 +617,7 @@ class AccountMismatchScreen extends StatelessWidget {
 }
 
 class _PasswordRuleRow extends StatelessWidget {
-  const _PasswordRuleRow({
-    required this.label,
-    required this.isValid,
-  });
+  const _PasswordRuleRow({required this.label, required this.isValid});
 
   final String label;
   final bool isValid;
@@ -629,7 +642,9 @@ class _PasswordRuleRow extends StatelessWidget {
                   : colorScheme.onSurfaceVariant.withValues(alpha: 0.08),
             ),
             child: Icon(
-              isValid ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              isValid
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
               size: 14,
               color: isValid
                   ? colorScheme.primary

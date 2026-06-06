@@ -2,7 +2,6 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
@@ -47,9 +46,9 @@ class PrayerScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
-            ref.invalidate(prayerScreenLogsProvider);
-            ref.invalidate(prayerTimesProvider);
-            ref.invalidate(prayerLogsForDateBootstrapProvider);
+        ref.invalidate(prayerScreenLogsProvider);
+        ref.invalidate(prayerTimesProvider);
+        ref.invalidate(prayerLogsForDateBootstrapProvider);
       },
       children: [
         // 1. Header
@@ -93,10 +92,7 @@ class PrayerScreen extends ConsumerWidget {
                       skipLoadingOnReload: true,
                       data: (prayerLogs) {
                         final orderedLogs = sortPrayerLogs(prayerLogs);
-                        return PrayerDashboard(
-                          logs: orderedLogs,
-                          times: times,
-                        );
+                        return PrayerDashboard(logs: orderedLogs, times: times);
                       },
                       error: (error, _) => PremiumErrorCard(
                         message: getLocalizedError(context, error),

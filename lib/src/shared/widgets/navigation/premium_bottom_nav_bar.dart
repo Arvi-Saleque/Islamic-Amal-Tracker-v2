@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 
+/// The height of the bottom navigation bar excluding safe area bottom inset.
+const double kIamBottomNavHeight = 96.0;
+const double kIamFabNavGap = 24.0;
+const double kIamFabRightInset = 24.0;
+
 class PremiumBottomNavBar extends StatelessWidget {
   const PremiumBottomNavBar({required this.items, super.key});
 

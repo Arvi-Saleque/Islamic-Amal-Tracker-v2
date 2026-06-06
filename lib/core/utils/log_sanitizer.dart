@@ -1,5 +1,3 @@
-
-
 /// A centralized log sanitizer utility to scrub sensitive data (auth tokens,
 /// passwords, OTPs, magic links, private notes, reflection content, and gunah logs)
 /// from log files, diagnostic exports, error messages, and sync conflict maps.
@@ -65,16 +63,10 @@ class LogSanitizer {
     var text = message;
 
     // 1. Redact JWTs (starts with eyJ, contains base64/JWT character ranges)
-    text = text.replaceAll(
-      RegExp(r'eyJ[A-Za-z0-9._-]{16,}'),
-      '<redacted_jwt>',
-    );
+    text = text.replaceAll(RegExp(r'eyJ[A-Za-z0-9._-]{16,}'), '<redacted_jwt>');
 
     // 2. Redact Supabase API secrets
-    text = text.replaceAll(
-      RegExp(r'sb_[a-zA-Z0-9._-]+'),
-      '<redacted_secret>',
-    );
+    text = text.replaceAll(RegExp(r'sb_[a-zA-Z0-9._-]+'), '<redacted_secret>');
 
     // 3. Redact credentials/tokens in key-value query/JSON formats
     final sensitivePatterns = <RegExp>[
@@ -108,16 +100,13 @@ class LogSanitizer {
     );
 
     // 6. Redact raw nested JSON-like segments if they contain sensitive attributes
-    text = text.replaceAllMapped(
-      RegExp(r'\{[^{}]*\}'),
-      (match) {
-        final jsonStr = match.group(0)!;
-        if (_hasSensitiveKeys(jsonStr)) {
-          return '<redacted_json_payload>';
-        }
-        return jsonStr;
-      },
-    );
+    text = text.replaceAllMapped(RegExp(r'\{[^{}]*\}'), (match) {
+      final jsonStr = match.group(0)!;
+      if (_hasSensitiveKeys(jsonStr)) {
+        return '<redacted_json_payload>';
+      }
+      return jsonStr;
+    });
 
     return text;
   }
@@ -150,16 +139,15 @@ class LogSanitizer {
       } else if (val is Map<String, dynamic>) {
         copy[key] = sanitizeMap(val, tableName: tableName);
       } else if (val is List) {
-        copy[key] =
-            val.map((item) {
-              if (item is Map<String, dynamic>) {
-                return sanitizeMap(item, tableName: tableName);
-              }
-              if (item is String) {
-                return sanitizeString(item);
-              }
-              return item;
-            }).toList();
+        copy[key] = val.map((item) {
+          if (item is Map<String, dynamic>) {
+            return sanitizeMap(item, tableName: tableName);
+          }
+          if (item is String) {
+            return sanitizeString(item);
+          }
+          return item;
+        }).toList();
       } else if (val is String) {
         copy[key] = sanitizeString(val);
       } else {

@@ -10,13 +10,16 @@ final duaBooksProvider = Provider<AsyncValue<List<DuaBook>>>((ref) {
   if (entriesAsync.isLoading || categoriesAsync.isLoading) {
     return const AsyncValue.loading();
   }
-  
+
   if (entriesAsync.hasError) {
     return AsyncValue.error(entriesAsync.error!, entriesAsync.stackTrace!);
   }
-  
+
   if (categoriesAsync.hasError) {
-    return AsyncValue.error(categoriesAsync.error!, categoriesAsync.stackTrace!);
+    return AsyncValue.error(
+      categoriesAsync.error!,
+      categoriesAsync.stackTrace!,
+    );
   }
 
   final entries = entriesAsync.value ?? [];

@@ -54,9 +54,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       clipBehavior: Clip.antiAlias,
       child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-        ),
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           iconColor: accentColor,
           collapsedIconColor: tokens.textSecondary,
@@ -77,10 +75,7 @@ class DuaIndexExpandableSection extends StatelessWidget {
             isBn
                 ? '${categoryEntries.length} টি দুআ সংকলিত'
                 : '${categoryEntries.length} Duas compiled',
-            style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 11,
-            ),
+            style: TextStyle(color: tokens.textSecondary, fontSize: 11),
           ),
           children: [
             const Divider(height: 1, indent: 16, endIndent: 16),
@@ -88,11 +83,8 @@ class DuaIndexExpandableSection extends StatelessWidget {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: categoryEntries.length,
-              separatorBuilder: (context, index) => const Divider(
-                height: 1,
-                indent: 16,
-                endIndent: 16,
-              ),
+              separatorBuilder: (context, index) =>
+                  const Divider(height: 1, indent: 16, endIndent: 16),
               itemBuilder: (context, index) {
                 final entry = categoryEntries[index];
                 final state = statesByDuaId[entry.id];

@@ -41,9 +41,13 @@ class PrayerSyncMapper implements SyncPayloadMapper<PrayerLog> {
     final loggedAtStr = _stringValue(payload, 'logged_at');
     final completedAtStr = _stringValue(payload, 'completed_at');
     final localDateStr = _stringValue(payload, 'local_date')!;
-    final remoteId = _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
+    final remoteId =
+        _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
-      throw FormatException('Prayer log payload requires "remote_id" or "id".', payload);
+      throw FormatException(
+        'Prayer log payload requires "remote_id" or "id".',
+        payload,
+      );
     }
 
     return PrayerLogsCompanion(

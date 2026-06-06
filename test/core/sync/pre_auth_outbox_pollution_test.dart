@@ -205,63 +205,69 @@ void main() {
     },
   );
 
-  test('user-created tracker category before login is local-only adoptable', () async {
-    final categoryId = await trackerRepository.createCategory(
-      section: TrackerSection.dailyAmal,
-      name: 'Pre-login category',
-      iconKey: 'star',
-      colorToken: 'amal',
-    );
+  test(
+    'user-created tracker category before login is local-only adoptable',
+    () async {
+      final categoryId = await trackerRepository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Pre-login category',
+        iconKey: 'star',
+        colorToken: 'amal',
+      );
 
-    final category = await (database.select(database.trackerCategories)
-          ..where((row) => row.id.equals(categoryId)))
-        .getSingle();
+      final category = await (database.select(
+        database.trackerCategories,
+      )..where((row) => row.id.equals(categoryId))).getSingle();
 
-    expect(category.syncStatus, SyncRecordStatuses.localOnly);
-    expect(category.userId, isNull);
-    expect(category.sourceDeviceId, isNotNull);
-    expect(await outboxDao.countPendingOperations(), 0);
+      expect(category.syncStatus, SyncRecordStatuses.localOnly);
+      expect(category.userId, isNull);
+      expect(category.sourceDeviceId, isNotNull);
+      expect(await outboxDao.countPendingOperations(), 0);
 
-    await adopt(userId);
-    final adopted = await (database.select(database.trackerCategories)
-          ..where((row) => row.id.equals(categoryId)))
-        .getSingle();
+      await adopt(userId);
+      final adopted = await (database.select(
+        database.trackerCategories,
+      )..where((row) => row.id.equals(categoryId))).getSingle();
 
-    expect(adopted.userId, userId);
-  });
+      expect(adopted.userId, userId);
+    },
+  );
 
-  test('user-created tracker item before login is local-only adoptable', () async {
-    final categoryId = await trackerRepository.createCategory(
-      section: TrackerSection.dailyAmal,
-      name: 'Pre-login category',
-      iconKey: 'star',
-      colorToken: 'amal',
-    );
-    final itemId = await trackerRepository.createTrackerItem(
-      section: TrackerSection.dailyAmal,
-      categoryId: categoryId,
-      title: 'Pre-login item',
-      trackerType: TrackerType.boolean,
-      iconKey: 'check',
-      colorToken: 'amal',
-    );
+  test(
+    'user-created tracker item before login is local-only adoptable',
+    () async {
+      final categoryId = await trackerRepository.createCategory(
+        section: TrackerSection.dailyAmal,
+        name: 'Pre-login category',
+        iconKey: 'star',
+        colorToken: 'amal',
+      );
+      final itemId = await trackerRepository.createTrackerItem(
+        section: TrackerSection.dailyAmal,
+        categoryId: categoryId,
+        title: 'Pre-login item',
+        trackerType: TrackerType.boolean,
+        iconKey: 'check',
+        colorToken: 'amal',
+      );
 
-    final item = await (database.select(database.trackerItems)
-          ..where((row) => row.id.equals(itemId)))
-        .getSingle();
+      final item = await (database.select(
+        database.trackerItems,
+      )..where((row) => row.id.equals(itemId))).getSingle();
 
-    expect(item.syncStatus, SyncRecordStatuses.localOnly);
-    expect(item.userId, isNull);
-    expect(item.sourceDeviceId, isNotNull);
-    expect(await outboxDao.countPendingOperations(), 0);
+      expect(item.syncStatus, SyncRecordStatuses.localOnly);
+      expect(item.userId, isNull);
+      expect(item.sourceDeviceId, isNotNull);
+      expect(await outboxDao.countPendingOperations(), 0);
 
-    await adopt(userId);
-    final adopted = await (database.select(database.trackerItems)
-          ..where((row) => row.id.equals(itemId)))
-        .getSingle();
+      await adopt(userId);
+      final adopted = await (database.select(
+        database.trackerItems,
+      )..where((row) => row.id.equals(itemId))).getSingle();
 
-    expect(adopted.userId, userId);
-  });
+      expect(adopted.userId, userId);
+    },
+  );
 
   test('user-created reminder before login is local-only adoptable', () async {
     final rule = await reminderRepository.saveFixedTimeReminder(
@@ -278,9 +284,9 @@ void main() {
     expect(await outboxDao.countPendingOperations(), 0);
 
     await adopt(userId);
-    final adopted = await (database.select(database.reminderRules)
-          ..where((row) => row.id.equals(rule.id)))
-        .getSingle();
+    final adopted = await (database.select(
+      database.reminderRules,
+    )..where((row) => row.id.equals(rule.id))).getSingle();
 
     expect(adopted.userId, userId);
   });
@@ -301,7 +307,6 @@ void main() {
     expect(operation.recordTableName, 'app_settings');
     expect(operation.operationType, SyncOperationTypes.upsert);
   });
-
 }
 
 const _coreReminderDefinitions = [

@@ -306,8 +306,11 @@ final class SyncPushConflict {
         ? SyncOperationType.fromWireName(opTypeStr)
         : SyncOperationType.upsert;
 
-    final localPayload = (json['localPayload'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
-    final serverPayload = (json['serverPayload'] as Map?)?.cast<String, dynamic>() ??
+    final localPayload =
+        (json['localPayload'] as Map?)?.cast<String, dynamic>() ??
+        <String, dynamic>{};
+    final serverPayload =
+        (json['serverPayload'] as Map?)?.cast<String, dynamic>() ??
         (json['serverPayloadJson'] as Map?)?.cast<String, dynamic>() ??
         <String, dynamic>{};
 
@@ -321,7 +324,8 @@ final class SyncPushConflict {
       serverUpdatedAt: _readOptionalDateTime(json, 'serverUpdatedAt'),
       localPayload: localPayload,
       serverPayload: serverPayload,
-      resolutionHint: _readOptionalString(json, 'resolutionHint') ?? 'version_mismatch',
+      resolutionHint:
+          _readOptionalString(json, 'resolutionHint') ?? 'version_mismatch',
     );
   }
 
@@ -540,5 +544,3 @@ List<Object?> _readList(Map<String, dynamic> json, String key) {
   }
   return List<Object?>.unmodifiable(value);
 }
-
-

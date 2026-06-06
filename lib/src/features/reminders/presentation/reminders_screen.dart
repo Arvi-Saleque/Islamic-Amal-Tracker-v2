@@ -2,7 +2,6 @@ import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../core/database/database_enums.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/localization/generated/app_localizations.dart';

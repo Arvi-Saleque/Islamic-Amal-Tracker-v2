@@ -105,7 +105,10 @@ void main() {
         ),
         ['${SyncOperationTypes.upsert} (2)'],
       );
-      expect(state.diagnostics.lastSafeErrorMessage, contains('<redacted_jwt>'));
+      expect(
+        state.diagnostics.lastSafeErrorMessage,
+        contains('<redacted_jwt>'),
+      );
       expect(state.lastPullCursor, '99');
       expect(state.lastSyncSuccessAt, isNotNull);
       expect(state.lastPushAttemptAt, isNull);

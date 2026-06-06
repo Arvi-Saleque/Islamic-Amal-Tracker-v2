@@ -487,9 +487,9 @@ void main() {
       );
 
       await repository.ensurePrayerLogsForDate(date);
-      final fajr = (await repository.getPrayerLogsForDate(date)).singleWhere(
-        (log) => log.prayerName == PrayerName.fajr.value,
-      );
+      final fajr = (await repository.getPrayerLogsForDate(
+        date,
+      )).singleWhere((log) => log.prayerName == PrayerName.fajr.value);
       await repository.updateSunnahBeforeStatus(
         prayerLogId: fajr.id,
         status: SunnahStatus.prayed,

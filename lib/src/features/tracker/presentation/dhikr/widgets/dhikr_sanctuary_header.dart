@@ -3,14 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
-import '../models/dhikr_header_action.dart';
-import '../providers/selected_dhikr_date_controller.dart';
-import '../sheets/presets/dhikr_preset_sheet.dart';
 
 class DhikrSanctuaryHeader extends ConsumerWidget {
-  const DhikrSanctuaryHeader({required this.onAddPressed, super.key});
-
-  final VoidCallback onAddPressed;
+  const DhikrSanctuaryHeader({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -133,36 +128,6 @@ class DhikrSanctuaryHeader extends ConsumerWidget {
                       ],
                     ),
                   ),
-
-                  // Tune/Menu button on the right
-                  GestureDetector(
-                    onTap: () => _showHeaderMenu(context, ref),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? tokens.cardBackgroundSoft
-                            : tokens.cardBackground,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: tokens.shadowColor.withValues(
-                              alpha: isDark ? 0.15 : 0.06,
-                            ),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.15),
-                          width: 1.0,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(Icons.tune_rounded, color: accent, size: 20),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -170,54 +135,5 @@ class DhikrSanctuaryHeader extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final categories =
-        ref.read(dhikrCategoriesProvider).whenOrNull(data: (value) => value) ??
-        const [];
-    final items =
-        ref.read(dhikrItemsProvider).whenOrNull(data: (value) => value) ??
-        const [];
-
-    final selection = await showModalBottomSheet<DhikrHeaderAction>(
-      context: context,
-      showDragHandle: true,
-      useRootNavigator: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.add_rounded),
-              title: Text(l10n.addNewDhikr),
-              onTap: () =>
-                  Navigator.of(context).pop(DhikrHeaderAction.addCustom),
-            ),
-            ListTile(
-              leading: const Icon(Icons.auto_awesome_rounded),
-              title: Text(l10n.addFromPresets),
-              onTap: () => Navigator.of(context).pop(DhikrHeaderAction.presets),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selection == null || !context.mounted) return;
-
-    switch (selection) {
-      case DhikrHeaderAction.presets:
-        await showDhikrPresetSheet(
-          context: context,
-          categories: categories,
-          existingItems: items,
-        );
-        break;
-      case DhikrHeaderAction.addCustom:
-        onAddPressed();
-        break;
-    }
   }
 }

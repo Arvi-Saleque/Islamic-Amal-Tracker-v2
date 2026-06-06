@@ -34,10 +34,7 @@ class DuaIndexDuaRow extends StatelessWidget {
     final countText = isBn ? '$recommendedCount বার' : '${recommendedCount}x';
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       leading: Container(
         width: 32,
         height: 32,
@@ -107,11 +104,7 @@ class DuaIndexDuaRow extends StatelessWidget {
             const SizedBox(width: 8),
             // Status Icons (Heart & Bell)
             if (isFavorite)
-              Icon(
-                Icons.favorite_rounded,
-                color: tokens.dangerColor,
-                size: 13,
-              ),
+              Icon(Icons.favorite_rounded, color: tokens.dangerColor, size: 13),
             if (isFavorite && hasReminder) const SizedBox(width: 4),
             if (hasReminder)
               Icon(

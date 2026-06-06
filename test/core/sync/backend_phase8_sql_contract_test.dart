@@ -48,10 +48,7 @@ void main() {
           migrationSql,
           contains('sync_bootstrap_restore_v1 requires a valid deviceId UUID'),
         );
-        expect(
-          migrationSql,
-          contains('if "schemaVersion" is null then'),
-        );
+        expect(migrationSql, contains('if "schemaVersion" is null then'));
         expect(
           migrationSql,
           contains('supported_schema_version constant integer := 1'),

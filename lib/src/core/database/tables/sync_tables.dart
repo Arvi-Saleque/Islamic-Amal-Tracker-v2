@@ -45,8 +45,10 @@ class SyncConflicts extends Table {
   IntColumn get serverVersion => integer()();
   TextColumn get localPayloadJson => text()();
   TextColumn get serverPayloadJson => text()();
-  TextColumn get resolutionStatus => text().withDefault(const Constant('pending'))();
-  DateTimeColumn get createdAt => dateTime().clientDefault(() => DateTime.now().toUtc())();
+  TextColumn get resolutionStatus =>
+      text().withDefault(const Constant('pending'))();
+  DateTimeColumn get createdAt =>
+      dateTime().clientDefault(() => DateTime.now().toUtc())();
   DateTimeColumn get resolvedAt => dateTime().nullable()();
 
   @override

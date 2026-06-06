@@ -317,18 +317,24 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
     final database = ref.watch(appDatabaseProvider);
 
     // Watch outbox changes reactively
-    final outboxSubscription = database.select(database.syncOutbox).watch().listen((_) {
-      if (state.hasValue && !state.isLoading) {
-        _reactiveReload();
-      }
-    });
+    final outboxSubscription = database
+        .select(database.syncOutbox)
+        .watch()
+        .listen((_) {
+          if (state.hasValue && !state.isLoading) {
+            _reactiveReload();
+          }
+        });
 
     // Watch metadata changes reactively
-    final metadataSubscription = database.select(database.syncMetadata).watch().listen((_) {
-      if (state.hasValue && !state.isLoading) {
-        _reactiveReload();
-      }
-    });
+    final metadataSubscription = database
+        .select(database.syncMetadata)
+        .watch()
+        .listen((_) {
+          if (state.hasValue && !state.isLoading) {
+            _reactiveReload();
+          }
+        });
 
     ref.onDispose(() {
       outboxSubscription.cancel();
@@ -341,8 +347,10 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
   Future<void> _reactiveReload() async {
     final currentResult = state.asData?.value.lastResult;
     final currentPullResult = state.asData?.value.lastPullResult;
-    final currentRestoreEligibilityState = state.asData?.value.lastBootstrapRestoreEligibilityState;
-    final currentRestoreActionMessage = state.asData?.value.lastRestoreActionMessage;
+    final currentRestoreEligibilityState =
+        state.asData?.value.lastBootstrapRestoreEligibilityState;
+    final currentRestoreActionMessage =
+        state.asData?.value.lastRestoreActionMessage;
 
     final refreshed = await _loadState(
       lastResult: currentResult,
@@ -356,8 +364,10 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
   Future<void> refreshDiagnostics() async {
     final currentResult = state.asData?.value.lastResult;
     final currentPullResult = state.asData?.value.lastPullResult;
-    final currentRestoreEligibilityState = state.asData?.value.lastBootstrapRestoreEligibilityState;
-    final currentRestoreActionMessage = state.asData?.value.lastRestoreActionMessage;
+    final currentRestoreEligibilityState =
+        state.asData?.value.lastBootstrapRestoreEligibilityState;
+    final currentRestoreActionMessage =
+        state.asData?.value.lastRestoreActionMessage;
 
     final refreshed = await _loadState(
       lastResult: currentResult,
@@ -534,7 +544,8 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
           .evaluate(signedInUserId: userId);
       if (!decision.shouldRunBootstrapRestore || !decision.freshLocalDatabase) {
         eligibilityState = decision.state.name;
-        message = 'Refused bootstrap restore: ${decision.state.name}. '
+        message =
+            'Refused bootstrap restore: ${decision.state.name}. '
             'Debug force restore only runs on a fresh local database.';
         return;
       }
@@ -545,7 +556,8 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       eligibilityState = result.eligibilityState.name;
       message = 'Bootstrap restore path completed: ${result.status.name}.';
     } on Object catch (error) {
-      message = 'Bootstrap restore diagnostic failed: ${_safeErrorMessage(error.toString())}';
+      message =
+          'Bootstrap restore diagnostic failed: ${_safeErrorMessage(error.toString())}';
     } finally {
       final refreshed = await _loadState(
         lastRestoreEligibilityState: eligibilityState,
@@ -572,13 +584,15 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
           .read(bootstrapRestoreGateProvider)
           .evaluate(signedInUserId: userId);
       eligibilityState = decision.state.name;
-      message = 'Restore eligibility: ${decision.state.name} '
+      message =
+          'Restore eligibility: ${decision.state.name} '
           '(signed-in rows ${decision.signedInUserRowCount}, '
           'other-user rows ${decision.otherUserRowCount}, '
           'anonymous rows ${decision.anonymousUserDataRowCount}, '
           'unsynced outbox ${decision.unsyncedOutboxCount}).';
     } on Object catch (error) {
-      message = 'Restore eligibility failed: ${_safeErrorMessage(error.toString())}';
+      message =
+          'Restore eligibility failed: ${_safeErrorMessage(error.toString())}';
     } finally {
       final refreshed = await _loadState(
         lastRestoreEligibilityState: eligibilityState,
@@ -605,13 +619,13 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
       for (final key in _restoreMetadataOnlyKeys) {
         await metadataDao.removeValue(key);
       }
-      message = 'Dangerous debug action completed: restore metadata only cleared.';
+      message =
+          'Dangerous debug action completed: restore metadata only cleared.';
     } on Object catch (error) {
-      message = 'Clear restore metadata failed: ${_safeErrorMessage(error.toString())}';
+      message =
+          'Clear restore metadata failed: ${_safeErrorMessage(error.toString())}';
     } finally {
-      final refreshed = await _loadState(
-        lastRestoreActionMessage: message,
-      );
+      final refreshed = await _loadState(lastRestoreActionMessage: message);
       state = AsyncData(refreshed);
     }
   }
@@ -701,9 +715,11 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
           state.asData?.value.lastRestoreActionMessage,
       lastPullCursor: lastPullCursor,
       lastPullCursorExists: _blankToNull(lastPullCursor) != null,
-      currentUserId: _blankToNull(
-        await metadataDao.getValue(SyncMetadataKeys.currentUserId),
-      ) ?? _blankToNull(ref.read(authRepositoryProvider).currentUser?.id),
+      currentUserId:
+          _blankToNull(
+            await metadataDao.getValue(SyncMetadataKeys.currentUserId),
+          ) ??
+          _blankToNull(ref.read(authRepositoryProvider).currentUser?.id),
       deviceId: _blankToNull(
         await metadataDao.getValue(SyncMetadataKeys.deviceId),
       ),

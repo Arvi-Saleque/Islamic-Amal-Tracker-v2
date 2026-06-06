@@ -152,7 +152,11 @@ void main() {
     test(
       'anonymous offline data returns localUnsyncedAnonymousDataExists',
       () async {
-        await _insertTrackerCategory(database, userId: null, sourceDeviceId: _deviceId);
+        await _insertTrackerCategory(
+          database,
+          userId: null,
+          sourceDeviceId: _deviceId,
+        );
 
         final decision = await gate.evaluate(signedInUserId: _userId);
 

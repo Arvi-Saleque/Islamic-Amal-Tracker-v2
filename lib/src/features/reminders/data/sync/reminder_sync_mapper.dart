@@ -73,9 +73,13 @@ class ReminderSyncMapper {
   ReminderCategoriesCompanion categoryPayloadToCompanion(
     Map<String, dynamic> payload,
   ) {
-    final remoteId = _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
+    final remoteId =
+        _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
-      throw FormatException('Reminder category payload requires "remote_id" or "id".', payload);
+      throw FormatException(
+        'Reminder category payload requires "remote_id" or "id".',
+        payload,
+      );
     }
     return ReminderCategoriesCompanion(
       remoteId: Value(remoteId),
@@ -98,9 +102,13 @@ class ReminderSyncMapper {
     Map<String, dynamic> payload, {
     required String? categoryLocalId,
   }) {
-    final remoteId = _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
+    final remoteId =
+        _stringValue(payload, 'remote_id') ?? _stringValue(payload, 'id');
     if (remoteId == null) {
-      throw FormatException('Reminder rule payload requires "remote_id" or "id".', payload);
+      throw FormatException(
+        'Reminder rule payload requires "remote_id" or "id".',
+        payload,
+      );
     }
     return ReminderRulesCompanion(
       remoteId: Value(remoteId),

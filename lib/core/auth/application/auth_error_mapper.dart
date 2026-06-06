@@ -22,17 +22,37 @@ class AuthErrorMapper {
       final status = error is AuthApiException ? error.statusCode : null;
       final msg = error.message.toLowerCase();
 
-      if (status == '429' || code == 'over_email_send_rate_limit' || msg.contains('rate limit exceeded') || msg.contains('too many requests')) {
-        return const AuthErrorResult('authErrorTooManyRequests', AuthFailureReason.tooManyRequests);
+      if (status == '429' ||
+          code == 'over_email_send_rate_limit' ||
+          msg.contains('rate limit exceeded') ||
+          msg.contains('too many requests')) {
+        return const AuthErrorResult(
+          'authErrorTooManyRequests',
+          AuthFailureReason.tooManyRequests,
+        );
       }
-      if (code == 'email_not_confirmed' || msg.contains('email not confirmed')) {
-        return const AuthErrorResult('authErrorEmailNotConfirmed', AuthFailureReason.emailNotConfirmed);
+      if (code == 'email_not_confirmed' ||
+          msg.contains('email not confirmed')) {
+        return const AuthErrorResult(
+          'authErrorEmailNotConfirmed',
+          AuthFailureReason.emailNotConfirmed,
+        );
       }
-      if (code == 'otp_expired' || msg.contains('otp expired') || msg.contains('expired')) {
-        return const AuthErrorResult('authErrorOtpExpired', AuthFailureReason.timeout);
+      if (code == 'otp_expired' ||
+          msg.contains('otp expired') ||
+          msg.contains('expired')) {
+        return const AuthErrorResult(
+          'authErrorOtpExpired',
+          AuthFailureReason.timeout,
+        );
       }
-      if (code == 'invalid_credentials' || msg.contains('invalid login credentials') || msg.contains('invalid credentials')) {
-        return const AuthErrorResult('authErrorInvalidCredentials', AuthFailureReason.invalidCredentials);
+      if (code == 'invalid_credentials' ||
+          msg.contains('invalid login credentials') ||
+          msg.contains('invalid credentials')) {
+        return const AuthErrorResult(
+          'authErrorInvalidCredentials',
+          AuthFailureReason.invalidCredentials,
+        );
       }
       if (code == 'user_already_exists' ||
           code == 'email_exists' ||
@@ -41,16 +61,28 @@ class AuthErrorMapper {
           msg.contains('duplicate email') ||
           msg.contains('already registered') ||
           msg.contains('already exists')) {
-        return const AuthErrorResult('authErrorUserAlreadyExists', AuthFailureReason.emailAlreadyRegistered);
+        return const AuthErrorResult(
+          'authErrorUserAlreadyExists',
+          AuthFailureReason.emailAlreadyRegistered,
+        );
       }
-      if (code == 'weak_password' || msg.contains('weak password') || msg.contains('password should be') || msg.contains('too weak')) {
-        return const AuthErrorResult('authErrorWeakPassword', AuthFailureReason.weakPassword);
+      if (code == 'weak_password' ||
+          msg.contains('weak password') ||
+          msg.contains('password should be') ||
+          msg.contains('too weak')) {
+        return const AuthErrorResult(
+          'authErrorWeakPassword',
+          AuthFailureReason.weakPassword,
+        );
       }
     }
 
     // 2. Handle Network / Connection / Retry exceptions
     if (error is AuthRetryableFetchException) {
-      return const AuthErrorResult('authErrorCloudUnavailable', AuthFailureReason.cloudUnavailable);
+      return const AuthErrorResult(
+        'authErrorCloudUnavailable',
+        AuthFailureReason.cloudUnavailable,
+      );
     }
     final errorString = error.toString().toLowerCase();
 
@@ -58,7 +90,10 @@ class AuthErrorMapper {
     if (errorString.contains('invalid credentials') ||
         errorString.contains('invalid login credentials') ||
         errorString.contains('invalid email or password')) {
-      return const AuthErrorResult('authErrorInvalidCredentials', AuthFailureReason.invalidCredentials);
+      return const AuthErrorResult(
+        'authErrorInvalidCredentials',
+        AuthFailureReason.invalidCredentials,
+      );
     }
 
     if (errorString.contains('user already exists') ||
@@ -77,13 +112,19 @@ class AuthErrorMapper {
         errorString.contains('os error 113') || // no route to host
         errorString.contains('network') ||
         errorString.contains('offline')) {
-      return const AuthErrorResult('authErrorNetworkFailure', AuthFailureReason.networkUnavailable);
+      return const AuthErrorResult(
+        'authErrorNetworkFailure',
+        AuthFailureReason.networkUnavailable,
+      );
     }
 
     if (errorString.contains('timeoutexception') ||
         errorString.contains('timeout') ||
         errorString.contains('timed out')) {
-      return const AuthErrorResult('authErrorTimeout', AuthFailureReason.timeout);
+      return const AuthErrorResult(
+        'authErrorTimeout',
+        AuthFailureReason.timeout,
+      );
     }
 
     if (errorString.contains('clientexception') ||
@@ -94,7 +135,10 @@ class AuthErrorMapper {
         errorString.contains('502') ||
         errorString.contains('503') ||
         errorString.contains('504')) {
-      return const AuthErrorResult('authErrorCloudUnavailable', AuthFailureReason.cloudUnavailable);
+      return const AuthErrorResult(
+        'authErrorCloudUnavailable',
+        AuthFailureReason.cloudUnavailable,
+      );
     }
 
     // 3. Handle Configuration / URL / Initialisation exceptions
@@ -103,14 +147,20 @@ class AuthErrorMapper {
         errorString.contains('supabaseanonkey is null') ||
         errorString.contains('url is null') ||
         errorString.contains('anonkey is null')) {
-      return const AuthErrorResult('authErrorMissingConfig', AuthFailureReason.cloudUnavailable);
+      return const AuthErrorResult(
+        'authErrorMissingConfig',
+        AuthFailureReason.cloudUnavailable,
+      );
     }
 
     if (errorString.contains('hhttps') ||
         errorString.contains('unsupported scheme') ||
         errorString.contains('invalid url') ||
         errorString.contains('malformed url')) {
-      return const AuthErrorResult('authErrorInvalidConfig', AuthFailureReason.cloudUnavailable);
+      return const AuthErrorResult(
+        'authErrorInvalidConfig',
+        AuthFailureReason.cloudUnavailable,
+      );
     }
 
     // 4. Handle Local SQLite / Drift Transaction / Bad State exceptions
@@ -122,7 +172,10 @@ class AuthErrorMapper {
         errorString.contains('transaction') ||
         errorString.contains('attached_cloud_user_id') ||
         errorString.contains('current_user_id')) {
-      return const AuthErrorResult('authErrorLocalSetupFailure', AuthFailureReason.unknown);
+      return const AuthErrorResult(
+        'authErrorLocalSetupFailure',
+        AuthFailureReason.unknown,
+      );
     }
 
     // 5. Fallback for unexpected generic exceptions
