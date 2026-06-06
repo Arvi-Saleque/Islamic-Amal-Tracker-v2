@@ -433,11 +433,14 @@ class _SetupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Container(
-      decoration: BoxDecoration(
-        color: tokens.cardBackground,
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        border: Border.all(color: accent.withValues(alpha: 0.16)),
+    final radius = BorderRadius.circular(tokens.cardRadius);
+    return Material(
+      color: tokens.cardBackground,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: accent.withValues(alpha: 0.16)),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
