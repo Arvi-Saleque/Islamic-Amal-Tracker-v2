@@ -251,7 +251,7 @@ void main() {
           userId: const Value(null),
           value: 'false',
           syncStatus: const Value(SyncRecordStatuses.localOnly),
-          sourceDeviceId: const Value(_deviceId),
+          sourceDeviceId: const Value(null),
         ),
       );
       await _insertTrackerCategory(
@@ -335,6 +335,29 @@ void main() {
       );
       expect(decision.shouldRunBootstrapRestore, isFalse);
       expect(decision.anonymousUserDataRowCount, 1);
+    });
+
+    test('empty prayer placeholder without source device allows bootstrap', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: 'test-prayer-empty-no-device',
+          remoteId: const Value('40000000-0000-4000-8000-000000000010'),
+          userId: const Value(null),
+          prayerDate: DateTime.now().toUtc(),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      expect(decision.shouldRunBootstrapRestore, isTrue);
+      expect(decision.anonymousUserDataRowCount, 0);
     });
 
     test('device-local custom tracker item blocks fresh bootstrap', () async {
