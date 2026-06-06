@@ -355,14 +355,29 @@ void main() {
 
       _expectCommonPayload(payload, version: 6);
       _expectStableRemoteId(mapper.toPayload(log), payload);
-      expect(
-        payload,
-        containsPair('tracker_item_id', 'local_reflection_item_1'),
-      );
-      expect(payload, containsPair('status', GunahStatus.repented.value));
-      expect(payload, containsPair('resistance_count', 1));
+      expect(payload, containsPair('local_date', '2026-05-16'));
+      expect(payload, containsPair('content', 'private-placeholder-note'));
       expect(payload, containsPair('is_private', true));
-      expect(payload, containsPair('note', 'private-placeholder-note'));
+      expect(
+        payload['metadata_json'],
+        isA<Map<String, dynamic>>()
+            .having(
+              (value) => value['tracker_item_local_id'],
+              'tracker item local id',
+              'local_reflection_item_1',
+            )
+            .having(
+              (value) => value['status'],
+              'status',
+              GunahStatus.repented.value,
+            )
+            .having((value) => value['resistance_count'], 'resistance count', 1)
+            .having(
+              (value) => value['note'],
+              'note',
+              'private-placeholder-note',
+            ),
+      );
       _expectNoLocalOnlyFields(payload);
       _expectNoCacheSnapshotFields(payload);
       _expectNoLocalizedUiLeak(payload);
@@ -636,39 +651,51 @@ void main() {
       _expectNoValues(itemPayload, const ['Daily Amal', 'Boolean']);
     });
 
-    test('TrackerSyncMapper correctly decodes schedule_json into JSON object/array', () {
-      final mapper = const TrackerSyncMapper();
-      
-      // Empty/null cases
-      var item = _trackerItem().copyWith(metadataJson: const Value(null));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
-      
-      item = _trackerItem().copyWith(metadataJson: const Value(''));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
-      
-      item = _trackerItem().copyWith(metadataJson: const Value('   '));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+    test(
+      'TrackerSyncMapper correctly decodes schedule_json into JSON object/array',
+      () {
+        final mapper = const TrackerSyncMapper();
 
-      // Valid empty json
-      item = _trackerItem().copyWith(metadataJson: const Value('{}'));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+        // Empty/null cases
+        var item = _trackerItem().copyWith(metadataJson: const Value(null));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
 
-      // Valid JSON object
-      item = _trackerItem().copyWith(metadataJson: const Value('{"days":[1,2]}'));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({"days": [1, 2]}));
+        item = _trackerItem().copyWith(metadataJson: const Value(''));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
 
-      // Valid JSON array
-      item = _trackerItem().copyWith(metadataJson: const Value('[1,2,3]'));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals([1, 2, 3]));
+        item = _trackerItem().copyWith(metadataJson: const Value('   '));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
 
-      // Invalid JSON fallback to empty map
-      item = _trackerItem().copyWith(metadataJson: const Value('{invalid}'));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
-      
-      // Valid JSON literal but not Map/List fallback to empty map
-      item = _trackerItem().copyWith(metadataJson: const Value('"string_value"'));
-      expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
-    });
+        // Valid empty json
+        item = _trackerItem().copyWith(metadataJson: const Value('{}'));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+
+        // Valid JSON object
+        item = _trackerItem().copyWith(
+          metadataJson: const Value('{"days":[1,2]}'),
+        );
+        expect(
+          mapper.itemToPayload(item)['schedule_json'],
+          equals({
+            "days": [1, 2],
+          }),
+        );
+
+        // Valid JSON array
+        item = _trackerItem().copyWith(metadataJson: const Value('[1,2,3]'));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals([1, 2, 3]));
+
+        // Invalid JSON fallback to empty map
+        item = _trackerItem().copyWith(metadataJson: const Value('{invalid}'));
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+
+        // Valid JSON literal but not Map/List fallback to empty map
+        item = _trackerItem().copyWith(
+          metadataJson: const Value('"string_value"'),
+        );
+        expect(mapper.itemToPayload(item)['schedule_json'], equals({}));
+      },
+    );
 
     test('DuaUserStateSyncMapper maps user-specific dua state only', () {
       final state = DuaUserState(
@@ -857,10 +884,12 @@ void main() {
             log,
             trackerItemRemoteId: 'item-uuid-777',
           );
+          final metadata = payload['metadata_json'] as Map<String, dynamic>;
 
-          expect(payload['tracker_item_id'], 'item-uuid-777');
-          expect(payload['tracker_item_local_id'], 'local-item-xyz');
-          expect(payload['tracker_item_remote_id'], 'item-uuid-777');
+          expect(payload['local_date'], '2026-05-16');
+          expect(payload['content'], 'repented');
+          expect(metadata['tracker_item_local_id'], 'local-item-xyz');
+          expect(metadata['tracker_item_remote_id'], 'item-uuid-777');
         },
       );
 
@@ -1056,12 +1085,21 @@ void _expectCommonPayload(
   if (deletedAtValue != null) {
     expect(DateTime.parse(deletedAtValue as String), deletedAt);
   }
-  
-  for (final dateKey in ['local_date', 'log_date', 'start_date', 'prayer_date']) {
+
+  for (final dateKey in [
+    'local_date',
+    'log_date',
+    'start_date',
+    'prayer_date',
+  ]) {
     if (payload.containsKey(dateKey)) {
       final value = payload[dateKey];
       if (value != null) {
-        expect((value as String).contains('T'), isFalse, reason: '$dateKey must not contain time component "T"');
+        expect(
+          (value as String).contains('T'),
+          isFalse,
+          reason: '$dateKey must not contain time component "T"',
+        );
       }
     }
   }
@@ -1090,7 +1128,7 @@ void _expectTrackerItemPayload(Map<String, dynamic> payload, TrackerItem item) {
   expect(payload, containsPair('is_archived', item.isArchived));
   expect(payload, containsPair('reminder_enabled', item.reminderEnabled));
   expect(payload, containsPair('routine_slot', RoutineSlot.afterFajr.value));
-  
+
   if (payload.containsKey('schedule_json')) {
     final metadata = item.metadataJson;
     if (metadata != null && metadata.trim().isNotEmpty) {

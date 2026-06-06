@@ -214,6 +214,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       int dhikrLogsCount = 0;
       int readingItemsCount = 0;
       int readingLogsCount = 0;
+      int reflectionLogsCount = 0;
       int duaUserStatesCount = 0;
       int prayerLogsCount = 0;
       int kazaTrackersCount = 0;
@@ -229,6 +230,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       final List<Map<String, dynamic>> allDhikrLogs = [];
       final List<Map<String, dynamic>> allReadingItems = [];
       final List<Map<String, dynamic>> allReadingLogs = [];
+      final List<Map<String, dynamic>> allReflectionLogs = [];
       final List<Map<String, dynamic>> allDuaUserStates = [];
       final List<Map<String, dynamic>> allPrayerLogs = [];
       final List<Map<String, dynamic>> allKazaTrackers = [];
@@ -254,6 +256,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         allDhikrLogs.addAll(response.tables.dhikrLogs);
         allReadingItems.addAll(response.tables.readingItems);
         allReadingLogs.addAll(response.tables.readingLogs);
+        allReflectionLogs.addAll(response.tables.reflectionLogs);
         allDuaUserStates.addAll(response.tables.duaUserStates);
         allPrayerLogs.addAll(response.tables.prayerLogs);
         allKazaTrackers.addAll(response.tables.kazaTrackers);
@@ -269,6 +272,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         dhikrLogsCount += response.tables.dhikrLogs.length;
         readingItemsCount += response.tables.readingItems.length;
         readingLogsCount += response.tables.readingLogs.length;
+        reflectionLogsCount += response.tables.reflectionLogs.length;
         duaUserStatesCount += response.tables.duaUserStates.length;
         prayerLogsCount += response.tables.prayerLogs.length;
         kazaTrackersCount += response.tables.kazaTrackers.length;
@@ -297,6 +301,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
           dhikrLogs: allDhikrLogs,
           readingItems: allReadingItems,
           readingLogs: allReadingLogs,
+          reflectionLogs: allReflectionLogs,
           duaUserStates: allDuaUserStates,
           prayerLogs: allPrayerLogs,
           kazaTrackers: allKazaTrackers,
@@ -322,6 +327,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         'dhikr_logs': dhikrLogsCount,
         'reading_items': readingItemsCount,
         'reading_logs': readingLogsCount,
+        'reflection_logs': reflectionLogsCount,
         'dua_user_states': duaUserStatesCount,
         'prayer_logs': prayerLogsCount,
         'kaza_trackers': kazaTrackersCount,
@@ -359,6 +365,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
         dhikrLogsCount: dhikrLogsCount,
         readingItemsCount: readingItemsCount,
         readingLogsCount: readingLogsCount,
+        reflectionLogsCount: reflectionLogsCount,
         duaUserStatesCount: duaUserStatesCount,
         prayerLogsCount: prayerLogsCount,
         kazaTrackersCount: kazaTrackersCount,

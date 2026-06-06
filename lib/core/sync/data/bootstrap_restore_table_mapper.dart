@@ -6,6 +6,7 @@ import '../../../src/features/settings/data/sync/settings_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/tracker_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/prayer_sync_mapper.dart';
 import '../../../src/features/prayer/data/sync/kaza_sync_mapper.dart';
@@ -23,6 +24,7 @@ final class BootstrapRestoreTableMapper {
   static const _dailyAmalMapper = DailyAmalSyncMapper();
   static const _dhikrMapper = DhikrSyncMapper();
   static const _readingMapper = ReadingSyncMapper();
+  static const _reflectionMapper = ReflectionSyncMapper();
   static const _prayerMapper = PrayerSyncMapper();
   static const _kazaMapper = KazaSyncMapper();
   static const _duaUserStateMapper = DuaUserStateSyncMapper();
@@ -141,6 +143,21 @@ final class BootstrapRestoreTableMapper {
     return [
       for (final row in rows)
         readingLogChange(
+          row,
+          authenticatedUserId: authenticatedUserId,
+          deviceId: deviceId,
+        ),
+    ];
+  }
+
+  List<SyncPullChange> reflectionLogChanges(
+    List<Map<String, dynamic>> rows, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    return [
+      for (final row in rows)
+        reflectionLogChange(
           row,
           authenticatedUserId: authenticatedUserId,
           deviceId: deviceId,
@@ -484,6 +501,72 @@ final class BootstrapRestoreTableMapper {
     payload['source_device_id'] = _sourceDeviceId(row, deviceId);
     return _changeFromRow(
       tableName: SyncTableNames.dhikrLogs,
+      row: row,
+      remoteId: remoteId,
+      deletedAt: deletedAt,
+      payload: payload,
+    );
+  }
+
+  SyncPullChange reflectionLogChange(
+    Map<String, dynamic> row, {
+    required String authenticatedUserId,
+    required String deviceId,
+  }) {
+    final remoteId = _remoteId(row);
+    final userId = _safeUserId(row, authenticatedUserId);
+    final deletedAt = _optionalDate(row, 'deleted_at');
+    final lastSyncedAt = _optionalDate(row, 'last_synced_at');
+    final payload = _reflectionMapper.toPayload(
+      GunahLog(
+        id: remoteId,
+        remoteId: remoteId,
+        userId: userId,
+        trackerItemId:
+            _stringValue(
+              _mapValue(row['metadata_json']),
+              'tracker_item_remote_id',
+            ) ??
+            _stringValue(
+              _mapValue(row['metadata_json']),
+              'tracker_item_local_id',
+            ) ??
+            remoteId,
+        logDate: _requiredDate(row, 'local_date'),
+        loggedAt: _optionalDate(_mapValue(row['metadata_json']), 'logged_at'),
+        completedAt: _optionalDate(
+          _mapValue(row['metadata_json']),
+          'completed_at',
+        ),
+        status:
+            _stringValue(_mapValue(row['metadata_json']), 'status') ??
+            GunahStatus.needsReflection.value,
+        resistanceCount: _intValue(
+          _mapValue(row['metadata_json']),
+          'resistance_count',
+        ),
+        note:
+            _stringValue(_mapValue(row['metadata_json']), 'note') ??
+            _stringValue(row, 'content'),
+        isPrivate: _boolValue(row, 'is_private') ?? true,
+        syncStatus: SyncRecordStatuses.synced,
+        createdAt: _requiredDate(row, 'created_at'),
+        updatedAt: _requiredDate(row, 'updated_at'),
+        deletedAt: deletedAt,
+        version: _requiredVersion(row),
+        lastSyncedAt: lastSyncedAt,
+        sourceDeviceId: _sourceDeviceId(row, deviceId),
+      ),
+      trackerItemRemoteId: _stringValue(
+        _mapValue(row['metadata_json']),
+        'tracker_item_remote_id',
+      ),
+    );
+    _writeOptionalDate(payload, 'last_synced_at', lastSyncedAt);
+    payload['user_id'] = userId;
+    payload['source_device_id'] = _sourceDeviceId(row, deviceId);
+    return _changeFromRow(
+      tableName: SyncTableNames.reflectionLogs,
       row: row,
       remoteId: remoteId,
       deletedAt: deletedAt,
@@ -1077,6 +1160,16 @@ final class BootstrapRestoreTableMapper {
       payload: payload,
     );
   }
+}
+
+Map<String, dynamic> _mapValue(Object? value) {
+  if (value is Map<String, dynamic>) {
+    return value;
+  }
+  if (value is Map) {
+    return value.map((key, item) => MapEntry(key.toString(), item));
+  }
+  return const <String, dynamic>{};
 }
 
 final _uuidRegex = RegExp(

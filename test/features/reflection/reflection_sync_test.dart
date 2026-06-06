@@ -75,7 +75,16 @@ void main() {
     expect(operation.baseVersion, 0);
     expect(payload['remote_id'], log.remoteId);
     expect(payload['version'], 1);
-    expect(payload['status'], GunahStatus.resisted.value);
+    expect(payload['local_date'], '2026-05-16');
+    expect(payload['content'], '[private-note-redacted]');
+    expect(
+      payload['metadata_json'],
+      isA<Map<String, dynamic>>().having(
+        (value) => value['status'],
+        'status',
+        GunahStatus.resisted.value,
+      ),
+    );
   });
 
   test('updates reflection log and enqueues upsert', () async {
@@ -111,6 +120,10 @@ void main() {
     expect(operations.last.baseVersion, 1);
     expect(payload['remote_id'], log.remoteId);
     expect(payload['version'], 2);
+    expect(
+      (payload['metadata_json'] as Map<String, dynamic>)['status'],
+      GunahStatus.cleanDay.value,
+    );
   });
 
   test('deletes reflection log with soft delete and delete outbox', () async {

@@ -16,6 +16,7 @@ import '../../../src/features/reminders/data/sync/reminder_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/daily_amal_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/dhikr_sync_mapper.dart';
 import '../../../src/features/tracker/data/sync/reading_sync_mapper.dart';
+import '../../../src/features/tracker/data/sync/reflection_sync_mapper.dart';
 
 final class Phase7SyncRemoteApplier {
   const Phase7SyncRemoteApplier(
@@ -75,6 +76,10 @@ final class Phase7SyncRemoteApplier {
         lastSyncedAt: lastSyncedAt,
       ),
       SyncTableNames.readingLogs => _applyReadingLog(
+        change,
+        lastSyncedAt: lastSyncedAt,
+      ),
+      SyncTableNames.reflectionLogs => _applyReflectionLog(
         change,
         lastSyncedAt: lastSyncedAt,
       ),
@@ -569,11 +574,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.prayerLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.prayerLogs)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -591,11 +594,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.prayerLogs,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.prayerLogs)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -762,6 +763,83 @@ final class Phase7SyncRemoteApplier {
     await _database.into(_database.readingLogs).insert(companion);
   }
 
+  Future<void> _applyReflectionLog(
+    SyncPullChange change, {
+    required DateTime lastSyncedAt,
+  }) async {
+    final effectiveLastSyncedAt = _lastSyncedAt(
+      change.payload,
+      fallback: lastSyncedAt,
+    );
+    final existing = await _findGunahLogByRemoteId(change.remoteId);
+    if (change.operation == SyncOperationType.delete) {
+      if (existing != null && _canApplyRemote(existing.syncStatus)) {
+        await (_database.update(
+          _database.gunahLogs,
+        )..where((row) => row.remoteId.equals(change.remoteId))).write(
+          GunahLogsCompanion(
+            deletedAt: Value(_deletedAt(change)),
+            syncStatus: const Value(SyncRecordStatuses.synced),
+            version: Value(change.version),
+            lastSyncedAt: Value(effectiveLastSyncedAt),
+          ),
+        );
+      } else if (existing != null) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+      }
+      return;
+    }
+
+    final trackerItemId = await _resolveReflectionTrackerItemId(
+      change.payload,
+      fallbackLocalId: existing?.trackerItemId,
+    );
+    final companion = const ReflectionSyncMapper()
+        .payloadToCompanion(change.payload, trackerItemLocalId: trackerItemId)
+        .copyWith(
+          syncStatus: const Value(SyncRecordStatuses.synced),
+          lastSyncedAt: Value(effectiveLastSyncedAt),
+        );
+
+    if (existing != null) {
+      if (!_canApplyRemote(existing.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: existing.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.gunahLogs,
+      )..where((row) => row.remoteId.equals(change.remoteId))).write(companion);
+      return;
+    }
+
+    final logDate = _dateValue(change.payload, 'local_date');
+    final duplicate = await _findGunahLogByItemAndDate(
+      trackerItemId: trackerItemId,
+      logDate: logDate,
+    );
+    if (duplicate != null) {
+      if (!_canApplyRemote(duplicate.syncStatus)) {
+        await _recordProtectedRemoteChange(
+          change,
+          localSyncStatus: duplicate.syncStatus,
+        );
+        return;
+      }
+      await (_database.update(
+        _database.gunahLogs,
+      )..where((row) => row.id.equals(duplicate.id))).write(companion);
+      return;
+    }
+
+    await _database.into(_database.gunahLogs).insert(companion);
+  }
+
   Future<void> _applyKazaTracker(
     SyncPullChange change, {
     required DateTime lastSyncedAt,
@@ -808,11 +886,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaTrackers,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaTrackers)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -826,11 +902,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaTrackers,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaTrackers)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -883,11 +957,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaLogs)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -905,11 +977,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaLogs,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaLogs)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -1138,13 +1208,14 @@ final class Phase7SyncRemoteApplier {
           (row) =>
               row.prayerDate.equals(prayerDate) &
               row.prayerName.equals(prayerName),
-        )).getSingleOrNull();
+        ))
+        .getSingleOrNull();
   }
 
   Future<KazaTracker?> _findKazaTrackerByPrayerName(String prayerName) {
-    return (_database.select(_database.kazaTrackers)..where(
-          (row) => row.prayerName.equals(prayerName),
-        )).getSingleOrNull();
+    return (_database.select(
+      _database.kazaTrackers,
+    )..where((row) => row.prayerName.equals(prayerName))).getSingleOrNull();
   }
 
   Future<KazaLog?> _findKazaLogByPrayerNameAndDate({
@@ -1153,9 +1224,9 @@ final class Phase7SyncRemoteApplier {
   }) {
     return (_database.select(_database.kazaLogs)..where(
           (row) =>
-              row.prayerName.equals(prayerName) &
-              row.logDate.equals(logDate),
-        )).getSingleOrNull();
+              row.prayerName.equals(prayerName) & row.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
   }
 
   Future<ReminderCategory?> _findReminderCategoryByRemoteId(String remoteId) {
@@ -1179,25 +1250,26 @@ final class Phase7SyncRemoteApplier {
     // - Prefer an active/non-deleted row if one exists.
     // - If multiple active rows exist, prefer the most recently updated row.
     // - Otherwise prefer the most recently updated soft-deleted row.
-    final sorted = List<ReminderRule>.from(rules)..sort((a, b) {
-      final aDeleted = a.deletedAt != null;
-      final bDeleted = b.deletedAt != null;
-      if (aDeleted != bDeleted) {
-        return aDeleted ? 1 : -1;
-      }
-      final cmpUpdated = b.updatedAt.compareTo(a.updatedAt);
-      if (cmpUpdated != 0) return cmpUpdated;
-      return a.id.compareTo(b.id);
-    });
+    final sorted = List<ReminderRule>.from(rules)
+      ..sort((a, b) {
+        final aDeleted = a.deletedAt != null;
+        final bDeleted = b.deletedAt != null;
+        if (aDeleted != bDeleted) {
+          return aDeleted ? 1 : -1;
+        }
+        final cmpUpdated = b.updatedAt.compareTo(a.updatedAt);
+        if (cmpUpdated != 0) return cmpUpdated;
+        return a.id.compareTo(b.id);
+      });
 
     final canonical = sorted.first;
 
     // Collapse extra duplicates.
     for (final extra in sorted.skip(1)) {
       final tombstoneId = 'tombstone_${extra.remoteId}_${extra.id}';
-      await (_database.update(_database.reminderRules)
-            ..where((row) => row.id.equals(extra.id)))
-          .write(
+      await (_database.update(
+        _database.reminderRules,
+      )..where((row) => row.id.equals(extra.id))).write(
         ReminderRulesCompanion(
           remoteId: Value(tombstoneId),
           deletedAt: extra.deletedAt != null
@@ -1230,6 +1302,12 @@ final class Phase7SyncRemoteApplier {
     )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
   }
 
+  Future<GunahLog?> _findGunahLogByRemoteId(String remoteId) {
+    return (_database.select(
+      _database.gunahLogs,
+    )..where((row) => row.remoteId.equals(remoteId))).getSingleOrNull();
+  }
+
   Future<DailyAmalLog?> _findDailyAmalLogByItemAndDate({
     required String trackerItemId,
     required DateTime logDate,
@@ -1259,6 +1337,18 @@ final class Phase7SyncRemoteApplier {
     required DateTime logDate,
   }) {
     return (_database.select(_database.readingLogs)..where(
+          (row) =>
+              row.trackerItemId.equals(trackerItemId) &
+              row.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
+  }
+
+  Future<GunahLog?> _findGunahLogByItemAndDate({
+    required String trackerItemId,
+    required DateTime logDate,
+  }) {
+    return (_database.select(_database.gunahLogs)..where(
           (row) =>
               row.trackerItemId.equals(trackerItemId) &
               row.logDate.equals(logDate),
@@ -1314,6 +1404,33 @@ final class Phase7SyncRemoteApplier {
 
     throw FormatException(
       'Remote tracker item references a category that is not in local Drift.',
+      payload,
+    );
+  }
+
+  Future<String> _resolveReflectionTrackerItemId(
+    Map<String, dynamic> payload, {
+    String? fallbackLocalId,
+  }) async {
+    final mapper = const ReflectionSyncMapper();
+    final trackerItemRemoteId = mapper.trackerItemRemoteIdFromPayload(payload);
+    if (trackerItemRemoteId != null) {
+      final item = await _findTrackerItemByRemoteId(trackerItemRemoteId);
+      if (item != null) return item.id;
+    }
+
+    final trackerItemLocalId = mapper.trackerItemLocalIdFromPayload(payload);
+    if (trackerItemLocalId != null) {
+      final item = await (_database.select(
+        _database.trackerItems,
+      )..where((row) => row.id.equals(trackerItemLocalId))).getSingleOrNull();
+      if (item != null) return item.id;
+    }
+
+    if (fallbackLocalId != null) return fallbackLocalId;
+
+    throw FormatException(
+      'Remote reflection log references a tracker item that is not in local Drift.',
       payload,
     );
   }
@@ -1469,7 +1586,9 @@ final class Phase7SyncRemoteApplier {
     final value = payload[key];
     if (value is DateTime) return value.toUtc();
     if (value is String) {
-      final dateValueStr = value.length == 10 ? '${value}T00:00:00.000Z' : value;
+      final dateValueStr = value.length == 10
+          ? '${value}T00:00:00.000Z'
+          : value;
       final parsed = DateTime.tryParse(dateValueStr);
       if (parsed != null) return parsed.toUtc();
     }

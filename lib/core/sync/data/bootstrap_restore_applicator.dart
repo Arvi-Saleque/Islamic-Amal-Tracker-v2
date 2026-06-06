@@ -190,6 +190,14 @@ class BootstrapRestoreApplicator {
           ),
         );
         await applyTable(
+          'reflection_logs',
+          () => _tableMapper.reflectionLogChanges(
+            response.tables.reflectionLogs,
+            authenticatedUserId: userId,
+            deviceId: deviceId,
+          ),
+        );
+        await applyTable(
           'dua_user_states',
           () => _tableMapper.duaUserStateChanges(
             response.tables.duaUserStates,
@@ -312,6 +320,7 @@ class BootstrapRestoreApplicator {
     required int dhikrLogsCount,
     required int readingItemsCount,
     required int readingLogsCount,
+    required int reflectionLogsCount,
     required int duaUserStatesCount,
     required int prayerLogsCount,
     required int kazaTrackersCount,
@@ -381,6 +390,11 @@ class BootstrapRestoreApplicator {
     await _setMetadata(
       'last_bootstrap_reading_logs_count',
       '$readingLogsCount',
+      restoredAt,
+    );
+    await _setMetadata(
+      'last_bootstrap_reflection_logs_count',
+      '$reflectionLogsCount',
       restoredAt,
     );
     await _setMetadata(
@@ -460,6 +474,7 @@ final class BootstrapRestoreApplyException implements Exception {
   @override
   String toString() => '$runtimeType: $message';
 }
+
 const _restoreClearGuardQueries = [
   "SELECT 1 FROM tracker_categories WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",
   "SELECT 1 FROM tracker_items WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",

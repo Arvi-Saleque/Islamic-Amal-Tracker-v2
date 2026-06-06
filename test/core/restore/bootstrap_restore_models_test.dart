@@ -62,6 +62,7 @@ void main() {
         {'id': 'reading-item-remote-id', 'title': 'Surah Yaseen'},
       ]);
       expect(response.tables.readingLogs, isEmpty);
+      expect(response.tables.reflectionLogs, isEmpty);
       expect(response.tables.duaUserStates, isEmpty);
       expect(response.tables.reminderCategories, [
         {'id': 'reminder-category-remote-id', 'name': 'Custom reminders'},
@@ -152,7 +153,7 @@ void main() {
 
     test('rejects unsupported extra table keys', () {
       final json = _validResponseJson();
-      (json['tables'] as Map<String, dynamic>)['reflection_logs'] = [];
+      (json['tables'] as Map<String, dynamic>)['unexpected_table'] = [];
 
       expect(
         () => BootstrapRestoreResponse.fromJson(json),
@@ -216,6 +217,7 @@ Map<String, dynamic> _validResponseJson() {
         },
       ],
       'reading_logs': <Map<String, dynamic>>[],
+      'reflection_logs': <Map<String, dynamic>>[],
       'dua_user_states': <Map<String, dynamic>>[],
       'reminder_categories': <Map<String, dynamic>>[
         <String, dynamic>{
