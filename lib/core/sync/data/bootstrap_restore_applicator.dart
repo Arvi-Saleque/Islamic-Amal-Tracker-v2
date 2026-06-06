@@ -485,7 +485,7 @@ const _restoreClearGuardQueries = [
   'SELECT 1 FROM dua_user_states LIMIT 1',
   "SELECT 1 FROM reminder_categories WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",
   'SELECT 1 FROM reminder_rules WHERE is_core = 0 LIMIT 1',
-  "SELECT 1 FROM prayer_logs WHERE NOT (sync_status = 'local_only' AND source_device_id IS NOT NULL) LIMIT 1",
+  "SELECT 1 FROM prayer_logs WHERE NOT (sync_status = 'local_only' AND source_device_id IS NOT NULL AND fard_status = 'not_marked' AND jamaat_status = 'not_applicable' AND deleted_at IS NULL) LIMIT 1",
   'SELECT 1 FROM kaza_trackers LIMIT 1',
   'SELECT 1 FROM kaza_logs LIMIT 1',
 ];

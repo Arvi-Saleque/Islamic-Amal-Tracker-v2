@@ -253,9 +253,26 @@ final class BootstrapRestoreGate {
   Future<int> _countAnonymousUserDataRows() {
     return _sumRowsByTableWhere((tableName) {
       final baseWhere = "user_id IS NULL AND id NOT LIKE 'seed-%'";
-      if (tableName != 'prayer_logs') return baseWhere;
-      return "$baseWhere AND NOT "
-          "(sync_status = 'local_only' AND source_device_id IS NOT NULL)";
+      return switch (tableName) {
+        'app_settings' =>
+          "$baseWhere AND NOT (sync_status = 'local_only' "
+              "AND source_device_id IS NOT NULL)",
+        'tracker_categories' =>
+          "$baseWhere AND NOT (is_default = 1)",
+        'tracker_items' =>
+          "$baseWhere AND NOT (is_default = 1)",
+        'reminder_categories' =>
+          "$baseWhere AND NOT (is_default = 1)",
+        'reminder_rules' =>
+          "$baseWhere AND NOT (is_core = 1)",
+        'prayer_logs' =>
+          "$baseWhere AND NOT (sync_status = 'local_only' "
+              "AND source_device_id IS NOT NULL "
+              "AND fard_status = 'not_marked' "
+              "AND jamaat_status = 'not_applicable' "
+              "AND deleted_at IS NULL)",
+        _ => baseWhere,
+      };
     });
   }
 

@@ -243,6 +243,129 @@ void main() {
       expect(decision.anonymousUserDataRowCount, 0);
     });
 
+    test('fresh generated defaults allow fresh bootstrap', () async {
+      await database.into(database.appSettings).insert(
+        AppSettingsCompanion.insert(
+          key: 'onboarding.completed',
+          remoteId: const Value('40000000-0000-4000-8000-000000000004'),
+          userId: const Value(null),
+          value: 'false',
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+          sourceDeviceId: const Value(_deviceId),
+        ),
+      );
+      await _insertTrackerCategory(
+        database,
+        userId: null,
+        sourceDeviceId: _deviceId,
+        isDefault: true,
+      );
+      await database.into(database.trackerItems).insert(
+        TrackerItemsCompanion.insert(
+          id: 'test-default-item',
+          remoteId: const Value('40000000-0000-4000-8000-000000000005'),
+          userId: const Value(null),
+          section: TrackerSection.dailyAmal.value,
+          categoryId: 'test-category-anonymous',
+          title: 'Default Tracker',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(true),
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+      await database.into(database.reminderCategories).insert(
+        ReminderCategoriesCompanion.insert(
+          id: 'test-default-reminder-category',
+          remoteId: const Value('40000000-0000-4000-8000-000000000006'),
+          userId: const Value(null),
+          name: 'Prayer',
+          isDefault: const Value(true),
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+      await database.into(database.reminderRules).insert(
+        ReminderRulesCompanion.insert(
+          id: 'test-core-reminder-rule',
+          remoteId: const Value('40000000-0000-4000-8000-000000000007'),
+          userId: const Value(null),
+          targetType: 'prayer',
+          targetId: 'fajr',
+          title: 'Fajr',
+          isCore: const Value(true),
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      expect(decision.shouldRunBootstrapRestore, isTrue);
+      expect(decision.anonymousUserDataRowCount, 0);
+    });
+
+    test('device-local marked prayer blocks fresh bootstrap', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: 'test-prayer-marked',
+          remoteId: const Value('40000000-0000-4000-8000-000000000008'),
+          userId: const Value(null),
+          prayerDate: DateTime.now().toUtc(),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          fardStatus: const Value('missed'),
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+      );
+      expect(decision.shouldRunBootstrapRestore, isFalse);
+      expect(decision.anonymousUserDataRowCount, 1);
+    });
+
+    test('device-local custom tracker item blocks fresh bootstrap', () async {
+      await database.into(database.trackerItems).insert(
+        TrackerItemsCompanion.insert(
+          id: 'test-custom-device-item',
+          remoteId: const Value('40000000-0000-4000-8000-000000000009'),
+          userId: const Value(null),
+          section: 'custom',
+          categoryId: 'some_cat',
+          title: 'Custom Tracker',
+          trackerType: 'daily',
+          iconKey: 'icon',
+          colorToken: 'color',
+          sortOrder: 1,
+          isDefault: const Value(false),
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.localUnsyncedAnonymousDataExists,
+      );
+      expect(decision.shouldRunBootstrapRestore, isFalse);
+      expect(decision.anonymousUserDataRowCount, 1);
+    });
+
     test('anonymous outbox returns localUnsyncedAnonymousDataExists', () async {
       await _insertOutboxOperation(database, userId: null);
 
@@ -266,6 +389,7 @@ Future<void> _insertTrackerCategory(
   AppDatabase database, {
   required String? userId,
   String? sourceDeviceId,
+  bool isDefault = false,
 }) {
   return database
       .into(database.trackerCategories)
@@ -278,6 +402,7 @@ Future<void> _insertTrackerCategory(
           colorToken: 'amal',
           sortOrder: 1,
           userId: Value(userId),
+          isDefault: Value(isDefault),
           sourceDeviceId: Value(sourceDeviceId),
         ),
       );
