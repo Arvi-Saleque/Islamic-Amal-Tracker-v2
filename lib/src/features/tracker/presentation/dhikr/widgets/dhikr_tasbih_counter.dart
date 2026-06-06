@@ -16,6 +16,7 @@ class DhikrTasbihCounter extends StatefulWidget {
     required this.onMinus,
     required this.onPlusTen,
     required this.onReset,
+    this.onCustomAmount,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class DhikrTasbihCounter extends StatefulWidget {
   final VoidCallback onMinus;
   final VoidCallback onPlusTen;
   final VoidCallback onReset;
+  final ValueChanged<int>? onCustomAmount;
 
   @override
   State<DhikrTasbihCounter> createState() => _DhikrTasbihCounterState();
@@ -36,6 +38,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     with SingleTickerProviderStateMixin {
   late AnimationController _pulseController;
   late Animation<double> _scaleAnimation;
+  late TextEditingController _inputController;
 
   @override
   void initState() {
@@ -47,12 +50,42 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
+    _inputController = TextEditingController();
   }
 
   @override
   void dispose() {
     _pulseController.dispose();
+    _inputController.dispose();
     super.dispose();
+  }
+
+  void _submitCustomAmount() {
+    final text = _inputController.text.trim();
+    if (text.isEmpty) return;
+
+    final amount = int.tryParse(text);
+    if (amount == null || amount == 0) return;
+
+    final current = widget.completed;
+    final target = widget.target;
+    
+    int nextCount;
+    if (target == 0) {
+      nextCount = math.max(0, current + amount);
+    } else {
+      nextCount = (current + amount).clamp(0, target);
+    }
+    
+    final delta = nextCount - current;
+    if (delta != 0) {
+      if (widget.onCustomAmount != null) {
+        widget.onCustomAmount!(delta);
+      }
+    }
+    
+    _inputController.clear();
+    FocusScope.of(context).unfocus();
   }
 
   void _handleTap() {
@@ -238,39 +271,79 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
         ),
         const SizedBox(height: AppSpacing.xxl),
 
-        // Counter Action Buttons
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _ActionButton(
-              label: '− 1',
-              onTap: widget.onMinus,
-              color: tokens.textSecondary,
-              tokens: tokens,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _ActionButton(
-              label: '+ 1',
-              onTap: isComplete ? null : widget.onAdd,
-              color: isComplete ? tokens.textMuted : tokens.dhikrAccent,
-              tokens: tokens,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _ActionButton(
-              label: '+ 10',
-              onTap: isComplete ? null : widget.onPlusTen,
-              color: isComplete ? tokens.textMuted : tokens.dhikrAccent,
-              tokens: tokens,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _ActionButton(
-              icon: Icons.refresh_rounded,
-              label: l10n.reset,
-              onTap: widget.onReset,
-              color: tokens.textSecondary,
-              tokens: tokens,
-            ),
-          ],
+        // Custom Input Field & Reset Button
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 44,
+                  child: TextField(
+                    controller: _inputController,
+                    keyboardType: const TextInputType.numberWithOptions(signed: true),
+                    enabled: !isComplete,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: isComplete ? tokens.textMuted : tokens.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: Localizations.localeOf(context).languageCode == 'bn'
+                          ? 'যোগ/বিয়োগ সংখ্যা (+৫/-৫)'
+                          : 'Add/Subtract (e.g. 50, -50)',
+                      hintStyle: textTheme.bodyMedium?.copyWith(
+                        color: tokens.textMuted,
+                        fontSize: 13,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      filled: true,
+                      fillColor: isComplete ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide(
+                          color: tokens.borderColor,
+                          width: 1,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide(
+                          color: tokens.dhikrAccent.withValues(alpha: 0.3),
+                          width: 1,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: BorderSide(
+                          color: tokens.dhikrAccent,
+                          width: 1.5,
+                        ),
+                      ),
+                      suffixIcon: isComplete
+                          ? null
+                          : IconButton(
+                              icon: Icon(
+                                Icons.check_circle_rounded,
+                                color: tokens.dhikrAccent,
+                                size: 20,
+                              ),
+                              onPressed: _submitCustomAmount,
+                            ),
+                    ),
+                    onSubmitted: (_) => _submitCustomAmount(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              _ActionButton(
+                icon: Icons.refresh_rounded,
+                label: l10n.reset,
+                onTap: widget.onReset,
+                color: tokens.textSecondary,
+                tokens: tokens,
+              ),
+            ],
+          ),
         ),
       ],
     );

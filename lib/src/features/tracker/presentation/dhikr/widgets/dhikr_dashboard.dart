@@ -139,6 +139,12 @@ class DhikrDashboard extends ConsumerWidget {
                 logsByItemId[effectiveItem.id],
                 10,
               ),
+              onCustomAmount: (amount) => _addCount(
+                ref,
+                effectiveItem,
+                logsByItemId[effectiveItem.id],
+                amount,
+              ),
               onReset: () => _resetCount(
                 ref,
                 effectiveItem,
