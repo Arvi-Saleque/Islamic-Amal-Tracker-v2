@@ -352,6 +352,7 @@ void main() {
         await metadataDao.getValue(SyncMetadataKeys.currentUserId),
         _userId,
       );
+      expect(await metadataDao.getValue('attached_cloud_user_id'), _userId);
       expect(await metadataDao.getValue(SyncMetadataKeys.deviceId), _deviceId);
       expect(
         await metadataDao.getValue(

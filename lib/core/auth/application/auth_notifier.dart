@@ -91,13 +91,19 @@ class AuthNotifier extends Notifier<AuthState> {
     });
   }
 
-  Future<void> _handleLoginSuccess(AuthUser user) {
+  Future<void> _handleLoginSuccess(
+    AuthUser user, {
+    bool preferCloudRestoreBeforeAdoption = false,
+  }) {
     final inFlight = _loginSuccessInFlight;
     if (_loginSuccessInFlightUserId == user.id && inFlight != null) {
       return inFlight;
     }
 
-    final future = _handleLoginSuccessOnce(user);
+    final future = _handleLoginSuccessOnce(
+      user,
+      preferCloudRestoreBeforeAdoption: preferCloudRestoreBeforeAdoption,
+    );
     _loginSuccessInFlightUserId = user.id;
     _loginSuccessInFlight = future;
     future.whenComplete(() {
@@ -109,7 +115,10 @@ class AuthNotifier extends Notifier<AuthState> {
     return future;
   }
 
-  Future<void> _handleLoginSuccessOnce(AuthUser user) async {
+  Future<void> _handleLoginSuccessOnce(
+    AuthUser user, {
+    required bool preferCloudRestoreBeforeAdoption,
+  }) async {
     // Skip duplicate adoption/registration calls (Requirement 1)
     if (_lastAdoptedUserId == user.id) {
       if (state is! AuthAuthenticated) {
@@ -120,6 +129,30 @@ class AuthNotifier extends Notifier<AuthState> {
 
     state = const AuthLoading();
     try {
+      if (preferCloudRestoreBeforeAdoption &&
+          await _metadataRepository.getAttachedCloudUserId() == null) {
+        state = AuthAuthenticated(
+          user,
+          restoreStatus: AuthRestoreStatus.restoring,
+        );
+        final restoreResult = await _syncStartupCoordinator
+            .handleSuccessfulLogin(userId: user.id);
+        if (restoreResult.status !=
+            SyncStartupStatus.localUnsyncedAnonymousDataExists) {
+          if (restoreResult.status == SyncStartupStatus.bootstrapRestored) {
+            await _metadataRepository.setAttachedCloudUserId(user.id);
+          }
+          _lastAdoptedUserId = user.id;
+          _startAuthenticatedSideEffects(user);
+          state = AuthAuthenticated(
+            user,
+            restoreStatus: _restoreStatusFor(restoreResult.status),
+            restoreMessage: restoreResult.errorMessage,
+          );
+          return;
+        }
+      }
+
       final adoptionResult = await _adoptionService.adoptLocalData(user.id);
 
       if (adoptionResult == AdoptionResult.accountMismatch) {
@@ -136,14 +169,7 @@ class AuthNotifier extends Notifier<AuthState> {
           user,
           restoreStatus: AuthRestoreStatus.restoring,
         );
-        // Background best-effort device registration (fails gracefully on offline/network errors)
-        unawaited(
-          _registrationService.registerDevice(user.id).catchError((Object e) {
-            // Absorbed background failure (Requirement 6: does not change authenticated state)
-            return;
-          }),
-        );
-        ref.invalidate(phase6ManualPushControllerProvider);
+        _startAuthenticatedSideEffects(user);
         unawaited(_runPostLoginSync(user));
       }
     } catch (e) {
@@ -151,6 +177,17 @@ class AuthNotifier extends Notifier<AuthState> {
       final result = AuthErrorMapper.map(e);
       state = AuthFailure(result.key, reason: result.reason);
     }
+  }
+
+  void _startAuthenticatedSideEffects(AuthUser user) {
+    // Background best-effort device registration (fails gracefully on offline/network errors)
+    unawaited(
+      _registrationService.registerDevice(user.id).catchError((Object e) {
+        // Absorbed background failure (Requirement 6: does not change authenticated state)
+        return;
+      }),
+    );
+    ref.invalidate(phase6ManualPushControllerProvider);
   }
 
   /// Sign up a new user with email and password.
@@ -184,7 +221,10 @@ class AuthNotifier extends Notifier<AuthState> {
     state = const AuthLoading();
     try {
       final user = await _repository.signIn(email: email, password: password);
-      await _handleLoginSuccess(user);
+      await _handleLoginSuccess(
+        user,
+        preferCloudRestoreBeforeAdoption: true,
+      );
     } catch (e) {
       _logAuthFailure('sign in', e);
       final result = AuthErrorMapper.map(e);

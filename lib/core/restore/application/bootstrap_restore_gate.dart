@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -252,18 +251,31 @@ final class BootstrapRestoreGate {
   }
 
   Future<int> _countAnonymousUserDataRows() {
-    return _sumSyncableRows(
-      "user_id IS NULL AND id NOT LIKE 'seed-%'",
-      const [],
-    );
+    return _sumRowsByTableWhere((tableName) {
+      final baseWhere = "user_id IS NULL AND id NOT LIKE 'seed-%'";
+      if (tableName != 'prayer_logs') return baseWhere;
+      return "$baseWhere AND NOT "
+          "(sync_status = 'local_only' AND source_device_id IS NOT NULL)";
+    });
   }
 
   Future<int> _sumSyncableRows(
     String whereClause,
     List<String> variables,
   ) async {
+    return _sumRowsByTableWhere(
+      (_) => whereClause,
+      variables: variables,
+    );
+  }
+
+  Future<int> _sumRowsByTableWhere(
+    String Function(String tableName) whereForTable, {
+    List<String> variables = const [],
+  }) async {
     var total = 0;
     for (final tableName in _significantDataTables) {
+      final whereClause = whereForTable(tableName);
       final row = await _database
           .customSelect(
             'SELECT COUNT(*) AS count FROM $tableName WHERE $whereClause',

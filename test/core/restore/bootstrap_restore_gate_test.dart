@@ -219,6 +219,30 @@ void main() {
       expect(decision.anonymousUserDataRowCount, 1);
     });
 
+    test('device-local prayer placeholders allow fresh bootstrap', () async {
+      await database.into(database.prayerLogs).insert(
+        PrayerLogsCompanion.insert(
+          id: 'test-prayer-placeholder',
+          remoteId: const Value('40000000-0000-4000-8000-000000000003'),
+          userId: const Value(null),
+          prayerDate: DateTime.now().toUtc(),
+          prayerName: 'fajr',
+          fardRakat: 2,
+          sourceDeviceId: const Value(_deviceId),
+          syncStatus: const Value(SyncRecordStatuses.localOnly),
+        ),
+      );
+
+      final decision = await gate.evaluate(signedInUserId: _userId);
+
+      expect(
+        decision.state,
+        BootstrapRestoreEligibilityState.freshLocalDatabase,
+      );
+      expect(decision.shouldRunBootstrapRestore, isTrue);
+      expect(decision.anonymousUserDataRowCount, 0);
+    });
+
     test('anonymous outbox returns localUnsyncedAnonymousDataExists', () async {
       await _insertOutboxOperation(database, userId: null);
 
