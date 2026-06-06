@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
-import '../sheets/manage_daily_amal_categories_sheet.dart';
 
 class DailyAmalScreenHeader extends ConsumerWidget {
   const DailyAmalScreenHeader({super.key});
@@ -133,39 +132,7 @@ class DailyAmalScreenHeader extends ConsumerWidget {
                     ),
                   ),
 
-                  // Settings/Tune button on the right
-                  GestureDetector(
-                    onTap: () => showManageDailyAmalCategoriesSheet(context),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? tokens.cardBackgroundSoft
-                            : tokens.cardBackground,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: tokens.shadowColor.withValues(
-                              alpha: isDark ? 0.15 : 0.06,
-                            ),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                        border: Border.all(
-                          color: tokens.amalAccent.withValues(alpha: 0.15),
-                          width: 1.0,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.tune_rounded,
-                        color: tokens.amalAccent,
-                        size: 20,
-                      ),
-                    ),
-                  ),
+
                 ],
               ),
             ),
