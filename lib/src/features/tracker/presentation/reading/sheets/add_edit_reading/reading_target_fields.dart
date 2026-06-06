@@ -19,10 +19,12 @@ class ReadingTargetFields extends StatelessWidget {
       validator: (value) {
         final val = value?.trim();
         if (val == null || val.isEmpty) {
-          return null;
+          return Localizations.localeOf(context).languageCode == 'bn'
+              ? 'টার্গেট আবশ্যক'
+              : 'Target is required';
         }
         final parsed = double.tryParse(val);
-        if (parsed == null || parsed < 0) {
+        if (parsed == null || parsed <= 0) {
           return l10n.targetValueInvalid;
         }
         return null;
