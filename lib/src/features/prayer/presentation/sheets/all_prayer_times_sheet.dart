@@ -299,7 +299,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                       ),
                       alignment: Alignment.center,
                       child: Icon(
-                        Icons.auto_awesome_rounded,
+                        _iconForNafl(w.type),
                         color: isTimelineActive
                             ? activeColor
                             : tokens.textSecondary,
@@ -440,7 +440,7 @@ class AllPrayerTimesSheet extends ConsumerWidget {
                       ),
                       alignment: Alignment.center,
                       child: Icon(
-                        Icons.block_flipped,
+                        _iconForForbidden(w.type),
                         color: isTimelineActive
                             ? activeColor
                             : tokens.textSecondary,
@@ -591,6 +591,24 @@ class AllPrayerTimesSheet extends ConsumerWidget {
       'maghrib' => Icons.wb_twilight_rounded,
       'isha' => Icons.nights_stay_outlined,
       _ => Icons.schedule_rounded,
+    };
+  }
+
+  IconData _iconForNafl(PrayerWindowType type) {
+    return switch (type) {
+      PrayerWindowType.tahajjudNight => Icons.auto_awesome_rounded,
+      PrayerWindowType.ishraq => Icons.brightness_5_rounded,
+      PrayerWindowType.chasht => Icons.brightness_high_rounded,
+      _ => Icons.auto_awesome_rounded,
+    };
+  }
+
+  IconData _iconForForbidden(PrayerWindowType type) {
+    return switch (type) {
+      PrayerWindowType.forbiddenSunrise => Icons.block_flipped,
+      PrayerWindowType.forbiddenZawal => Icons.remove_circle_outline_rounded,
+      PrayerWindowType.forbiddenSunset => Icons.do_not_disturb_alt_rounded,
+      _ => Icons.block,
     };
   }
 }
