@@ -45,6 +45,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return PremiumPageScaffold(
+      padding: EdgeInsets.zero,
       background: IgnorePointer(
         ignoring: true,
         child: Container(
@@ -65,42 +66,55 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PremiumScreenHeader(
-              title: l10n.reminderHubTitle,
-              subtitle: l10n.reminderHubSubtitle,
-              icon: Icons.notifications_active_rounded,
-              accent: tokens.primaryAccent,
-              trailing: const SizedBox.shrink(),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            FilledButton.icon(
-              onPressed: () =>
-                  _openCustomReminderFlow(context: context, ref: ref),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.addCustomReminder),
-              style: FilledButton.styleFrom(
-                backgroundColor: tokens.primaryAccent,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                tokens.pagePadding,
+                tokens.pagePadding,
+                tokens.pagePadding,
+                0,
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.cardBackgroundSoft,
-                borderRadius: BorderRadius.circular(tokens.cardRadius),
-                border: Border.all(
-                  color: tokens.borderColor.withValues(alpha: 0.14),
-                ),
-              ),
-              child: TabBar(
-                labelColor: tokens.primaryAccent,
-                unselectedLabelColor: tokens.textSecondary,
-                indicatorColor: tokens.primaryAccent,
-                dividerColor: Colors.transparent,
-                tabs: [
-                  Tab(text: l10n.reminderTabToday),
-                  Tab(text: l10n.reminderTabReminders),
-                  Tab(text: l10n.reminderTabSetup),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PremiumScreenHeader(
+                    title: l10n.reminderHubTitle,
+                    subtitle: l10n.reminderHubSubtitle,
+                    icon: Icons.notifications_active_rounded,
+                    accent: tokens.primaryAccent,
+                    trailing: const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton.icon(
+                    onPressed: () =>
+                        _openCustomReminderFlow(context: context, ref: ref),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.addCustomReminder),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: tokens.primaryAccent,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackgroundSoft,
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                      border: Border.all(
+                        color: tokens.borderColor.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: TabBar(
+                      labelColor: tokens.primaryAccent,
+                      unselectedLabelColor: tokens.textSecondary,
+                      indicatorColor: tokens.primaryAccent,
+                      dividerColor: Colors.transparent,
+                      tabs: [
+                        Tab(text: l10n.reminderTabToday),
+                        Tab(text: l10n.reminderTabReminders),
+                        Tab(text: l10n.reminderTabSetup),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -121,6 +135,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   }
 
   Widget _buildTabList({required List<Widget> children}) {
+    final tokens = context.tokens;
     return RefreshIndicator(
       onRefresh: () async {
         await ref.read(appSyncServiceProvider).requestSync();
@@ -129,7 +144,12 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        padding: EdgeInsets.fromLTRB(
+          tokens.pagePadding,
+          0,
+          tokens.pagePadding,
+          kIamBottomNavHeight + 24.0,
+        ),
         children: children,
       ),
     );
@@ -719,44 +739,39 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           ),
         ),
         // Collapsible Content
-        AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
-          child: expanded
-              ? Column(
-                  children: [
-                    if (rules.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.only(top: 4),
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: tokens.cardBackground.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(
-                            tokens.cardRadius,
-                          ),
-                          border: Border.all(
-                            color: tokens.borderColor.withValues(alpha: 0.08),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            AppLocalizations.of(context).notScheduled,
-                            style: TextStyle(
-                              color: tokens.textMuted,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      ...rules.map(
-                        (rule) => _buildReminderRow(context, ref, rule, tokens),
+        if (expanded)
+          Column(
+            children: [
+              if (rules.isEmpty)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(
+                      tokens.cardRadius,
+                    ),
+                    border: Border.all(
+                      color: tokens.borderColor.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      AppLocalizations.of(context).notScheduled,
+                      style: TextStyle(
+                        color: tokens.textMuted,
+                        fontSize: 12,
                       ),
-                  ],
+                    ),
+                  ),
                 )
-              : const SizedBox.shrink(),
-        ),
+              else
+                ...rules.map(
+                  (rule) => _buildReminderRow(context, ref, rule, tokens),
+                ),
+            ],
+          ),
       ],
     );
   }
