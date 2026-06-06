@@ -71,7 +71,8 @@ class BootstrapRestoreApplicator {
     final appliedAt = _clock().toUtc();
     try {
       await _database.transaction(() async {
-        if (clearLocalDatabase) {
+        if (clearLocalDatabase &&
+            !await _hasLocalRowsThatMustSurviveRestore()) {
           await _clearSupportedTables();
         }
 
@@ -100,9 +101,13 @@ class BootstrapRestoreApplicator {
             }
           } catch (error, stackTrace) {
             if (kDebugMode) {
-              print('Bootstrap restore failed while applying table: $tableName');
+              print(
+                'Bootstrap restore failed while applying table: $tableName',
+              );
               print('original exception runtimeType: ${error.runtimeType}');
-              print('original exception message: ${LogSanitizer.sanitizeString(error.toString())}');
+              print(
+                'original exception message: ${LogSanitizer.sanitizeString(error.toString())}',
+              );
               print('original stack trace:\n$stackTrace');
               print('current restore phase: Phase 9');
             }
@@ -278,6 +283,23 @@ class BootstrapRestoreApplicator {
     await _database.delete(_database.kazaLogs).go();
   }
 
+  Future<bool> _hasLocalRowsThatMustSurviveRestore() async {
+    for (final query in _restoreClearGuardQueries) {
+      final rows = await _database.customSelect(query).get();
+      if (rows.isNotEmpty) return true;
+    }
+
+    final outboxRows = await _database
+        .customSelect(
+          "SELECT 1 FROM sync_outbox "
+          "WHERE status IN ('pending', 'syncing', 'failed', 'conflict') "
+          "AND table_name IN (${_restoreClearGuardOutboxTables.map((table) => "'$table'").join(',')}) "
+          'LIMIT 1',
+        )
+        .get();
+    return outboxRows.isNotEmpty;
+  }
+
   Future<void> finalizeBootstrapRestore({
     required String userId,
     required String deviceId,
@@ -438,5 +460,33 @@ final class BootstrapRestoreApplyException implements Exception {
   @override
   String toString() => '$runtimeType: $message';
 }
+const _restoreClearGuardQueries = [
+  "SELECT 1 FROM tracker_categories WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",
+  "SELECT 1 FROM tracker_items WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",
+  'SELECT 1 FROM daily_amal_logs LIMIT 1',
+  'SELECT 1 FROM dhikr_logs LIMIT 1',
+  'SELECT 1 FROM reading_logs LIMIT 1',
+  'SELECT 1 FROM dua_user_states LIMIT 1',
+  "SELECT 1 FROM reminder_categories WHERE is_default = 0 AND id NOT LIKE 'seed-%' LIMIT 1",
+  'SELECT 1 FROM reminder_rules WHERE is_core = 0 LIMIT 1',
+  'SELECT 1 FROM prayer_logs LIMIT 1',
+  'SELECT 1 FROM kaza_trackers LIMIT 1',
+  'SELECT 1 FROM kaza_logs LIMIT 1',
+];
 
-DateTime _utcNow() => DateTime.now().toUtc();
+const _restoreClearGuardOutboxTables = [
+  'tracker_categories',
+  'tracker_items',
+  'daily_amal_logs',
+  'dhikr_items',
+  'dhikr_logs',
+  'reading_items',
+  'reading_logs',
+  'dua_user_states',
+  'reminder_categories',
+  'reminder_rules',
+  'prayer_logs',
+  'kaza_trackers',
+  'kaza_logs',
+  'reflection_logs',
+];

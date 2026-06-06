@@ -199,8 +199,12 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       await _metadataRepository.setCurrentUserId(userId);
       await _writePendingRestore(false);
 
-      String? snapshotCursor = await _metadataDao.getValue('bootstrap_resume_snapshot_cursor');
-      String? sinceCursor = await _metadataDao.getValue('bootstrap_resume_since_cursor');
+      String? snapshotCursor = await _metadataDao.getValue(
+        'bootstrap_resume_snapshot_cursor',
+      );
+      String? sinceCursor = await _metadataDao.getValue(
+        'bootstrap_resume_since_cursor',
+      );
 
       int appSettingsCount = 0;
       int trackerCategoriesCount = 0;
@@ -366,6 +370,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       await _postRestoreRebuilder.rebuildAfterBootstrapRestore();
       await _cancelPendingBootstrapRetry();
       await _clearError();
+      await _runBestEffortPostRestorePush();
       await _writeStatus(SyncStartupStatus.bootstrapRestored.name);
       return SyncStartupResult(
         status: SyncStartupStatus.bootstrapRestored,
@@ -408,7 +413,7 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
     } else if (pushResult.errorMessage == null) {
       await _clearError();
     }
-    
+
     await _writeStatus(SyncStartupStatus.normalPullRan.name);
     return SyncStartupResult(
       status: SyncStartupStatus.normalPullRan,
@@ -430,6 +435,18 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
       eligibilityState: decision.state,
       errorMessage: message,
     );
+  }
+
+  Future<void> _runBestEffortPostRestorePush() async {
+    try {
+      final result = await _pushRunner();
+      final errorMessage = result.errorMessage;
+      if (errorMessage != null && errorMessage.trim().isNotEmpty) {
+        await _writeError(errorMessage);
+      }
+    } on Object catch (error) {
+      await _writeError(_safeErrorMessage(error));
+    }
   }
 
   Future<void> _writePendingRestore(bool isPending) {
@@ -483,11 +500,14 @@ final class SyncStartupCoordinator implements SyncStartupCoordinatorContract {
 
   String _safeErrorMessage(Object error) {
     if (error is BootstrapRestoreApplyException) {
-      final base = 'BootstrapRestoreApplyException: Restore failed while applying table: ${error.tableName}';
+      final base =
+          'BootstrapRestoreApplyException: Restore failed while applying table: ${error.tableName}';
       if (error.originalExceptionMessage != null) {
         final rawCause = error.originalExceptionMessage!;
         final cause = LogSanitizer.sanitizeString(rawCause);
-        final safeCause = cause.length > 200 ? '${cause.substring(0, 197)}...' : cause;
+        final safeCause = cause.length > 200
+            ? '${cause.substring(0, 197)}...'
+            : cause;
         return '$base\nTable: ${error.tableName}\nCause: $safeCause';
       }
       return base;

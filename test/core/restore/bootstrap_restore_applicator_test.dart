@@ -497,93 +497,135 @@ void main() {
       },
     );
 
-    test('malformed prayer_logs restore data throws BootstrapRestoreApplyException with details', () async {
-      await expectLater(
-        applicator.applyBootstrapRestore(
+    test(
+      'clearLocalDatabase=true preserves user-created rows that appeared before apply',
+      () async {
+        await _insertExtraCategory(database);
+
+        await applicator.applyBootstrapRestore(
+          response: _response(),
+          userId: _userId,
+          deviceId: _deviceId,
+          clearLocalDatabase: true,
+        );
+
+        final categories = await database
+            .select(database.trackerCategories)
+            .get();
+        expect(
+          categories.map((category) => category.remoteId),
+          contains('extra'),
+        );
+        expect(
+          categories.map((category) => category.remoteId),
+          contains(_categoryRemoteId),
+        );
+      },
+    );
+
+    test(
+      'malformed prayer_logs restore data throws BootstrapRestoreApplyException with details',
+      () async {
+        await expectLater(
+          applicator.applyBootstrapRestore(
+            response: _response(
+              prayerLogs: [_prayerLogRow()..remove('prayer_key')],
+            ),
+            userId: _userId,
+            deviceId: _deviceId,
+            clearLocalDatabase: true,
+          ),
+          throwsA(
+            isA<BootstrapRestoreApplyException>()
+                .having(
+                  (error) => error.message,
+                  'message',
+                  contains('Restore failed while applying table: prayer_logs'),
+                )
+                .having((error) => error.tableName, 'tableName', 'prayer_logs')
+                .having(
+                  (error) => error.originalExceptionType,
+                  'originalExceptionType',
+                  isNotNull,
+                )
+                .having(
+                  (error) => error.originalExceptionMessage,
+                  'originalExceptionMessage',
+                  contains('prayer_key'),
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'valid prayer_logs payload maps into local Drift successfully',
+      () async {
+        await applicator.applyBootstrapRestore(
           response: _response(
             prayerLogs: [
-              _prayerLogRow()..remove('prayer_key'),
+              _prayerLogRow(
+                remoteId: '30000000-0000-4000-8000-000000000098',
+                prayerKey: 'fajr',
+              ),
             ],
           ),
           userId: _userId,
           deviceId: _deviceId,
           clearLocalDatabase: true,
-        ),
-        throwsA(
-          isA<BootstrapRestoreApplyException>().having(
-            (error) => error.message,
-            'message',
-            contains('Restore failed while applying table: prayer_logs'),
-          ).having(
-            (error) => error.tableName,
-            'tableName',
-            'prayer_logs',
-          ).having(
-            (error) => error.originalExceptionType,
-            'originalExceptionType',
-            isNotNull,
-          ).having(
-            (error) => error.originalExceptionMessage,
-            'originalExceptionMessage',
-            contains('prayer_key'),
+        );
+
+        final logs = await database.select(database.prayerLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000098');
+        expect(logs.single.prayerName, 'fajr');
+        expect(logs.single.fardStatus, 'prayed');
+        expect(logs.single.version, 2);
+      },
+    );
+
+    test(
+      'duplicate same user/localDate/prayerKey does not crash restore; it upserts/updates correctly',
+      () async {
+        await database
+            .into(database.prayerLogs)
+            .insert(
+              PrayerLogsCompanion.insert(
+                id: '30000000-0000-4000-8000-000000000088',
+                remoteId: const Value('30000000-0000-4000-8000-000000000088'),
+                userId: const Value(_userId),
+                prayerDate: DateTime.utc(2026, 6, 3),
+                prayerName: 'fajr',
+                fardRakat: 2,
+                fardStatus: const Value('not_marked'),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(_createdAt),
+                updatedAt: Value(_updatedAt),
+              ),
+            );
+
+        await applicator.applyBootstrapRestore(
+          response: _response(
+            prayerLogs: [
+              _prayerLogRow(
+                remoteId: '30000000-0000-4000-8000-000000000089',
+                prayerKey: 'fajr',
+                fardStatus: 'prayed',
+              ),
+            ],
           ),
-        ),
-      );
-    });
+          userId: _userId,
+          deviceId: _deviceId,
+          clearLocalDatabase: false,
+        );
 
-    test('valid prayer_logs payload maps into local Drift successfully', () async {
-      await applicator.applyBootstrapRestore(
-        response: _response(
-          prayerLogs: [
-            _prayerLogRow(remoteId: '30000000-0000-4000-8000-000000000098', prayerKey: 'fajr'),
-          ],
-        ),
-        userId: _userId,
-        deviceId: _deviceId,
-        clearLocalDatabase: true,
-      );
-
-      final logs = await database.select(database.prayerLogs).get();
-      expect(logs, hasLength(1));
-      expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000098');
-      expect(logs.single.prayerName, 'fajr');
-      expect(logs.single.fardStatus, 'prayed');
-      expect(logs.single.version, 2);
-    });
-
-    test('duplicate same user/localDate/prayerKey does not crash restore; it upserts/updates correctly', () async {
-      await database.into(database.prayerLogs).insert(
-        PrayerLogsCompanion.insert(
-          id: '30000000-0000-4000-8000-000000000088',
-          remoteId: const Value('30000000-0000-4000-8000-000000000088'),
-          userId: const Value(_userId),
-          prayerDate: DateTime.utc(2026, 6, 3),
-          prayerName: 'fajr',
-          fardRakat: 2,
-          fardStatus: const Value('not_marked'),
-          syncStatus: const Value(SyncRecordStatuses.synced),
-          createdAt: Value(_createdAt),
-          updatedAt: Value(_updatedAt),
-        ),
-      );
-
-      await applicator.applyBootstrapRestore(
-        response: _response(
-          prayerLogs: [
-            _prayerLogRow(remoteId: '30000000-0000-4000-8000-000000000089', prayerKey: 'fajr', fardStatus: 'prayed'),
-          ],
-        ),
-        userId: _userId,
-        deviceId: _deviceId,
-        clearLocalDatabase: false,
-      );
-
-      final logs = await database.select(database.prayerLogs).get();
-      expect(logs, hasLength(1));
-      expect(logs.single.id, '30000000-0000-4000-8000-000000000088');
-      expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000089');
-      expect(logs.single.fardStatus, 'prayed');
-    });
+        final logs = await database.select(database.prayerLogs).get();
+        expect(logs, hasLength(1));
+        expect(logs.single.id, '30000000-0000-4000-8000-000000000088');
+        expect(logs.single.remoteId, '30000000-0000-4000-8000-000000000089');
+        expect(logs.single.fardStatus, 'prayed');
+      },
+    );
 
     test('restore after previous partial failed attempt works', () async {
       await _insertExistingSetting(database, value: 'old-theme');
