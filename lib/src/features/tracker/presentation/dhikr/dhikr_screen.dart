@@ -10,6 +10,8 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import 'providers/selected_dhikr_date_controller.dart';
 import 'sheets/add_edit_dhikr_sheet.dart';
 import 'sheets/presets/dhikr_preset_sheet.dart';
+import '../../../home/presentation/models/app_section.dart';
+
 import 'widgets/dhikr_dashboard.dart';
 import 'widgets/dhikr_date_switcher.dart';
 import 'widgets/dhikr_sanctuary_header.dart';
@@ -40,7 +42,7 @@ class DhikrScreen extends ConsumerWidget {
         ref.invalidate(dhikrReminderRulesProvider);
       },
       floatingActionButton: IamFloatingAddButton(
-        accentColor: tokens.dhikrAccent,
+        section: AppSection.dhikr,
         tooltip: l10n.addNewDhikr,
         onPressed: () {
           showIamAddActionSheet(

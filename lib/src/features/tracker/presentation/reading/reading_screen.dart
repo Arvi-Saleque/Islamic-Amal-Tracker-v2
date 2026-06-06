@@ -10,6 +10,8 @@ import '../../../../core/database/app_database.dart';
 import 'providers/selected_reading_date_controller.dart';
 import 'sheets/add_edit_reading_sheet.dart';
 import 'sheets/presets/reading_preset_sheet.dart';
+import '../../../home/presentation/models/app_section.dart';
+
 import 'widgets/reading_dashboard.dart';
 import 'widgets/reading_date_switcher.dart';
 import 'widgets/reading_sanctuary_header.dart';
@@ -40,7 +42,7 @@ class ReadingScreen extends ConsumerWidget {
         ref.invalidate(readingReminderRulesProvider);
       },
       floatingActionButton: IamFloatingAddButton(
-        accentColor: tokens.readingAccent,
+        section: AppSection.reading,
         tooltip: l10n.addNewReading,
         onPressed: () {
           showIamAddActionSheet(

@@ -16,6 +16,8 @@ AppThemeTokens _applyPresetOverrides(
       homeProgressAccentTrack: const Color(0xFFE8DFC8),
       homeContinueCardBackground: const Color(0xFFFFF3E0),
       homeChipBackground: const Color(0xFFF5F5F5),
+      dhikrAccent: base.primaryAccent,
+      readingAccent: base.primaryAccent,
     ),
     AppThemePreset.iamDark => base.copyWith(
       homeHeaderBackground: const Color(0xFF1A1A2E),
@@ -26,6 +28,8 @@ AppThemeTokens _applyPresetOverrides(
       homeProgressAccentTrack: const Color(0xFF2C2415),
       homeContinueCardBackground: const Color(0xFF1E1A14),
       homeChipBackground: const Color(0xFF242424),
+      dhikrAccent: base.primaryAccent,
+      readingAccent: base.primaryAccent,
     ),
     _ => base,
   };

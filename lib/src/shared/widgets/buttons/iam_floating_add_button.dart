@@ -2,27 +2,30 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../navigation/premium_bottom_nav_bar.dart';
 
+import '../../../features/home/presentation/models/app_section.dart';
+
 class IamFloatingAddButton extends StatelessWidget {
   const IamFloatingAddButton({
     required this.onPressed,
-    required this.accentColor,
+    required this.section,
     super.key,
     this.icon = Icons.add_rounded,
     this.tooltip,
   });
 
   final VoidCallback onPressed;
-  final Color accentColor;
+  final AppSection section;
   final IconData icon;
   final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final color = section.accentColor(tokens);
 
     return FloatingActionButton(
       onPressed: onPressed,
-      backgroundColor: accentColor,
+      backgroundColor: color,
       foregroundColor: tokens.textInverse,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.pillRadius),

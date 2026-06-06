@@ -12,6 +12,8 @@ import 'sheets/add_daily_amal_sheet.dart';
 import 'sheets/daily_amal_preset_sheet.dart';
 import 'widgets/daily_amal_dashboard.dart';
 
+import '../../../home/presentation/models/app_section.dart';
+
 import 'providers/selected_daily_amal_date_controller.dart';
 import 'widgets/daily_amal_screen_header.dart';
 import 'widgets/daily_amal_date_switcher.dart';
@@ -42,7 +44,7 @@ class DailyAmalScreen extends ConsumerWidget {
         ref.invalidate(dailyAmalReminderRulesProvider);
       },
       floatingActionButton: IamFloatingAddButton(
-        accentColor: tokens.amalAccent,
+        section: AppSection.amal,
         tooltip: l10n.addNewAmal,
         onPressed: () {
           showIamAddActionSheet(
