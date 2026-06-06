@@ -28,24 +28,32 @@ class PremiumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final borderColor = selected
-        ? tokens.borderStrongColor
+        ? (accent ?? tokens.primaryAccent)
         : accent == null
         ? tokens.borderColor
         : Color.alphaBlend(accent!.withValues(alpha: 0.18), tokens.borderColor);
-    final fill = selected ? tokens.cardBackgroundSoft : tokens.cardBackground;
+    final fill = selected
+        ? Color.alphaBlend(
+            (accent ?? tokens.primaryAccent).withValues(alpha: 0.06),
+            tokens.cardBackground,
+          )
+        : tokens.cardBackground;
     final radius = BorderRadius.circular(tokens.cardRadius);
+    final borderW = selected ? 1.5 : borderWidth;
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: fill,
         borderRadius: radius,
-        border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: glow
+        border: Border.all(color: borderColor, width: borderW),
+        boxShadow: (glow || selected)
             ? [
                 BoxShadow(
-                  color: tokens.shadowColor.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
+                  color: selected
+                      ? (accent ?? tokens.primaryAccent).withValues(alpha: 0.08)
+                      : tokens.shadowColor.withValues(alpha: 0.08),
+                  blurRadius: selected ? 12 : 18,
+                  offset: selected ? const Offset(0, 3) : const Offset(0, 8),
                 ),
               ]
             : null,
