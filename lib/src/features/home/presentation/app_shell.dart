@@ -22,6 +22,7 @@ const _moreSections = <AppSection>[
   AppSection.reflection,
   AppSection.stats,
   AppSection.reports,
+  AppSection.friendSharing,
   AppSection.reminders,
   AppSection.routines,
   AppSection.settings,

@@ -4,6 +4,7 @@ export 'layout/premium_bottom_sheet.dart';
 export 'headers/premium_screen_header.dart';
 export 'headers/premium_section_title.dart';
 export 'cards/premium_card.dart';
+export 'cards/app_theme_choice_card.dart';
 export 'cards/premium_progress_card.dart';
 export 'cards/premium_list_card.dart';
 export 'cards/premium_counter_card.dart';
