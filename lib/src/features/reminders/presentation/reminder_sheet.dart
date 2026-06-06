@@ -58,6 +58,9 @@ class ReminderSheet extends ConsumerStatefulWidget {
 
 class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final ReminderFormController _formController;
+  late final TextEditingController _titleController;
+  late final TextEditingController _noteController;
+  String _selectedSchedule = 'daily';
 
   bool get _isCore => widget.reminder?.isCore ?? false;
 
@@ -75,14 +78,40 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       initialWeekdays: widget.initialWeekdays,
       initialDeliveryMode: widget.initialDeliveryMode,
     );
+
+    _titleController = TextEditingController(
+      text: widget.reminder?.title ?? widget.title,
+    );
+    _noteController = TextEditingController(
+      text: widget.reminder?.note ?? widget.note,
+    );
+
+    _titleController.addListener(_onTitleChanged);
+
+    final initialDays = _formController.value.selectedDays;
+    if (initialDays.isEmpty || initialDays.length == 7) {
+      _selectedSchedule = 'daily';
+    } else if (initialDays.length == 1) {
+      _selectedSchedule = 'weekly';
+    } else {
+      _selectedSchedule = 'custom';
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(strongAlarmReadinessProvider.notifier).refresh();
     });
   }
 
+  void _onTitleChanged() {
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    _titleController.removeListener(_onTitleChanged);
+    _titleController.dispose();
+    _noteController.dispose();
     _formController.dispose();
     super.dispose();
   }
@@ -123,6 +152,18 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             }
 
             final isEditing = widget.reminder != null;
+            final isCustom = widget.targetType == ReminderTargetType.custom;
+
+            if (isCustom) {
+              return _buildCustomFlow(
+                context,
+                form,
+                tokens,
+                l10n,
+                readinessAsync,
+                isDark,
+              );
+            }
 
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -703,6 +744,15 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   }
 
   Widget _buildHeader(AppLocalizations l10n, AppThemeTokens tokens) {
+    final isCustom = widget.targetType == ReminderTargetType.custom;
+    final headerTitle = isCustom
+        ? (widget.reminder == null
+            ? l10n.newCustomReminderTitle
+            : l10n.editCustomReminderTitle)
+        : (widget.reminder == null
+            ? l10n.reminderCreateTitle
+            : l10n.reminderEditTitle);
+
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
@@ -723,9 +773,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              widget.reminder == null
-                  ? l10n.reminderCreateTitle
-                  : l10n.reminderEditTitle,
+              headerTitle,
               style: TextStyle(
                 color: tokens.textPrimary,
                 fontSize: 16,
@@ -1069,7 +1117,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              onPressed: saving ? null : _saveReminder,
+              onPressed: (saving || (widget.targetType == ReminderTargetType.custom && _titleController.text.trim().isEmpty)) ? null : _saveReminder,
               child: saving
                   ? const SizedBox(
                       width: 20,
@@ -1128,12 +1176,19 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     }
 
     _formController.setSaving(true);
+    final titleToSave = widget.targetType == ReminderTargetType.custom
+        ? _titleController.text.trim()
+        : widget.title;
+    final noteToSave = widget.targetType == ReminderTargetType.custom
+        ? _noteController.text.trim()
+        : (widget.note ?? widget.reminder?.note);
+
     final result = await ReminderSheetSubmitController(ref).save(
       form: _formController.value,
       targetType: widget.targetType,
       targetId: widget.targetId,
-      title: widget.title,
-      note: widget.note ?? widget.reminder?.note,
+      title: titleToSave,
+      note: noteToSave,
       categoryId: widget.categoryId ?? widget.reminder?.categoryId,
     );
     if (!mounted) return;
@@ -1233,5 +1288,604 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
       SnackBar(content: Text(AppLocalizations.of(context).reminderRemoved)),
     );
     Navigator.of(context).pop();
+  }
+
+  Widget _buildCustomFlow(
+    BuildContext context,
+    ReminderFormState form,
+    AppThemeTokens tokens,
+    AppLocalizations l10n,
+    AsyncValue<StrongAlarmReadiness> readinessAsync,
+    bool isDark,
+  ) {
+    final labelStyle = TextStyle(
+      color: tokens.textSecondary,
+      fontSize: 12,
+      fontWeight: FontWeight.bold,
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildHeader(l10n, tokens),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. Reminder Title
+                _buildTitleSection(tokens, labelStyle),
+                const SizedBox(height: AppSpacing.md),
+
+                // 2. Schedule Selector
+                _buildScheduleSelector(tokens, widget.accentColor, isDark),
+                if (_selectedSchedule == 'weekly') ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildWeeklyDaySelector(form, tokens, widget.accentColor),
+                ] else if (_selectedSchedule == 'custom') ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildCustomRepeatSelector(form, tokens, widget.accentColor),
+                ],
+                const SizedBox(height: AppSpacing.md),
+
+                // 3. Time Selector
+                _buildTimeSection(form, tokens, widget.accentColor),
+                const SizedBox(height: AppSpacing.md),
+
+                // 4. Alert Style Selector
+                Text(l10n.deliveryMode, style: labelStyle),
+                const SizedBox(height: AppSpacing.xs),
+                _buildAlertStyleCard(
+                  title: l10n.reminderDeliverySilentTitle,
+                  desc: l10n.reminderDeliverySilentDescription,
+                  icon: Icons.notifications_off_rounded,
+                  selected: form.deliveryMode == DeliveryMode.silentNotification,
+                  accentColor: tokens.textMuted,
+                  tokens: tokens,
+                  onTap: () => _formController.setDeliveryMode(
+                    DeliveryMode.silentNotification,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                _buildAlertStyleCard(
+                  title: l10n.reminderDeliveryGentleTitle,
+                  desc: l10n.reminderDeliveryGentleDescription,
+                  icon: Icons.notifications_active_rounded,
+                  selected: form.deliveryMode == DeliveryMode.gentleBeep,
+                  accentColor: tokens.primaryAccent,
+                  tokens: tokens,
+                  onTap: () => _formController.setDeliveryMode(
+                    DeliveryMode.gentleBeep,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                _buildAlertStyleCard(
+                  title: l10n.reminderDeliveryStrongTitle,
+                  desc: l10n.reminderDeliveryStrongDescription,
+                  icon: Icons.alarm_rounded,
+                  selected: form.deliveryMode == DeliveryMode.strongAlarm,
+                  accentColor: tokens.dangerColor,
+                  tokens: tokens,
+                  onTap: () => _formController.setDeliveryMode(
+                    DeliveryMode.strongAlarm,
+                  ),
+                ),
+
+                // Reliability Row Warnings for Strong Alarm
+                if (form.deliveryMode == DeliveryMode.strongAlarm) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  readinessAsync.when(
+                    data: (readiness) {
+                      if (!readiness.requiredReady) {
+                        return InkWell(
+                          onTap: _openStrongAlarmReliability,
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: tokens.dangerColor.withValues(
+                                alpha: 0.08,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: tokens.dangerColor.withValues(
+                                  alpha: 0.22,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: tokens.dangerColor,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    l10n.reminderStrongReliabilityWarning,
+                                    style: TextStyle(
+                                      color: tokens.textPrimary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  l10n.reminderReviewReliability,
+                                  style: TextStyle(
+                                    color: tokens.dangerColor,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (e, stack) => const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Snooze Duration Selector
+                  Text(l10n.reminderSnoozeDurationTitle, style: labelStyle),
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.cardBackground,
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                      border: Border.all(
+                        color: tokens.borderColor.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.reminderSnoozeDurationTitle,
+                          style: TextStyle(
+                            color: tokens.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            _buildSnoozeButton(
+                              '5 ${l10n.minuteShort}',
+                              form.snoozePolicy == SnoozePolicy.fiveMinutes,
+                              () {
+                                _formController.setSnoozePolicy(
+                                  SnoozePolicy.fiveMinutes,
+                                );
+                              },
+                              tokens,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            _buildSnoozeButton(
+                              '10 ${l10n.minuteShort}',
+                              form.snoozePolicy == SnoozePolicy.tenMinutes,
+                              () {
+                                _formController.setSnoozePolicy(
+                                  SnoozePolicy.tenMinutes,
+                                );
+                              },
+                              tokens,
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            _buildSnoozeButton(
+                              l10n.none,
+                              form.snoozePolicy == SnoozePolicy.disabled,
+                              () {
+                                _formController.setSnoozePolicy(
+                                  SnoozePolicy.disabled,
+                                );
+                              },
+                              tokens,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+
+                // 5. Preview
+                Text(l10n.reminderPreviewTitle, style: labelStyle),
+                const SizedBox(height: AppSpacing.xs),
+                _buildCustomPreviewTicket(context, form, tokens),
+                const SizedBox(height: AppSpacing.md),
+              ],
+            ),
+          ),
+        ),
+        _buildActionButtons(l10n, tokens, form.saving),
+      ],
+    );
+  }
+
+  Widget _buildTitleSection(AppThemeTokens tokens, TextStyle labelStyle) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.reminderTitle,
+          style: labelStyle,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        PremiumTextField(
+          controller: _titleController,
+          hintText: l10n.reminderTitleHint,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) {
+            setState(() {});
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          l10n.reminderNoteOptional,
+          style: labelStyle,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        PremiumTextField(
+          controller: _noteController,
+          hintText: l10n.reminderNoteHint,
+          maxLines: 2,
+          textInputAction: TextInputAction.done,
+          onChanged: (_) {
+            setState(() {});
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScheduleSelector(
+    AppThemeTokens tokens,
+    Color accentColor,
+    bool isDark,
+  ) {
+    final options = [
+      ('daily', 'Daily'),
+      ('weekly', 'Weekly'),
+      ('custom', 'Custom Repeat'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Schedule",
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: options.map((opt) {
+            final isSelected = _selectedSchedule == opt.$1;
+            final Color bg = isSelected ? accentColor : tokens.cardBackground;
+            final Color fg = isSelected
+                ? Theme.of(context).colorScheme.onPrimary
+                : tokens.textSecondary;
+            final Color border = isSelected
+                ? accentColor
+                : tokens.borderColor.withValues(alpha: 0.15);
+
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _changeSchedule(opt.$1),
+                    borderRadius: BorderRadius.circular(tokens.pillRadius),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                        border: Border.all(color: border),
+                      ),
+                      child: Text(
+                        opt.$2,
+                        style: TextStyle(
+                          color: fg,
+                          fontSize: 11,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
+  void _changeSchedule(String schedule) {
+    setState(() {
+      _selectedSchedule = schedule;
+      if (schedule == 'daily') {
+        _formController.setDays(const {});
+      } else if (schedule == 'weekly') {
+        _formController.setDays({DateTime.now().weekday});
+      } else if (schedule == 'custom') {
+        _formController.setDays({DateTime.now().weekday});
+      }
+    });
+  }
+
+  Widget _buildWeeklyDaySelector(
+    ReminderFormState form,
+    AppThemeTokens tokens,
+    Color accentColor,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final currentDay = form.selectedDays.firstOrNull ?? DateTime.now().weekday;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.repeatDays,
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+              PremiumCategoryChip(
+                label: reminderWeekdayLabel(context, day),
+                selected: currentDay == day,
+                accent: accentColor,
+                onSelected: (selected) {
+                  if (selected) {
+                    _formController.setDays({day});
+                  }
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCustomRepeatSelector(
+    ReminderFormState form,
+    AppThemeTokens tokens,
+    Color accentColor,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.repeatDays,
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (var day = DateTime.monday; day <= DateTime.sunday; day++)
+              PremiumCategoryChip(
+                label: reminderWeekdayLabel(context, day),
+                selected: form.selectedDays.contains(day),
+                accent: accentColor,
+                onSelected: (selected) {
+                  final next = Set<int>.of(form.selectedDays);
+                  if (selected) {
+                    next.add(day);
+                  } else {
+                    next.remove(day);
+                  }
+                  _formController.setDays(next);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTimeSection(
+    ReminderFormState form,
+    AppThemeTokens tokens,
+    Color accentColor,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Time",
+          style: TextStyle(
+            color: tokens.textSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                onTap: _pickTime,
+                borderRadius: BorderRadius.circular(tokens.cardRadius),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tokens.cardBackground,
+                    borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    border: Border.all(
+                      color: tokens.borderColor.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.access_time_filled_rounded,
+                        color: accentColor,
+                        size: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Text(
+                        form.selectedTime.format(context),
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.arrow_drop_down_rounded,
+                        color: tokens.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        FixedReminderTimePreview(
+          selectedTime: form.selectedTime,
+          selectedDays: form.selectedDays,
+          accentColor: accentColor,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCustomPreviewTicket(
+    BuildContext context,
+    ReminderFormState form,
+    AppThemeTokens tokens,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final timeStr = form.selectedTime.format(context);
+
+    String repeatStr = '';
+    if (_selectedSchedule == 'daily') {
+      repeatStr = l10n.everyDay;
+    } else if (_selectedSchedule == 'weekly') {
+      repeatStr =
+          'Weekly on ${reminderWeekdayLabel(context, form.selectedDays.firstOrNull ?? DateTime.now().weekday)}';
+    } else {
+      final sortedDays = form.selectedDays.toList()..sort();
+      repeatStr = sortedDays.isEmpty
+          ? l10n.everyDay
+          : sortedDays.map((d) => reminderWeekdayLabel(context, d)).join(', ');
+    }
+
+    final styleName = formatReminderDeliveryLabel(l10n, form.deliveryMode);
+    final styleColor = switch (form.deliveryMode) {
+      DeliveryMode.silentNotification => tokens.textSecondary,
+      DeliveryMode.gentleBeep => tokens.primaryAccent,
+      DeliveryMode.strongAlarm => tokens.dangerColor,
+    };
+
+    String alertStyleStr = '$styleName · Custom';
+    if (form.deliveryMode == DeliveryMode.strongAlarm &&
+        form.snoozePolicy != SnoozePolicy.disabled) {
+      final mins = form.snoozePolicy == SnoozePolicy.fiveMinutes ? 5 : 10;
+      alertStyleStr =
+          '$styleName (${l10n.reminderSnoozeMinutes(mins)}) · Custom';
+    }
+
+    final titleText = _titleController.text.trim().isEmpty
+        ? l10n.reminderTitleHint
+        : _titleController.text.trim();
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: tokens.cardBackgroundSoft,
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        border: Border.all(color: widget.accentColor.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          PremiumRoundIconBadge(
+            icon: widget.icon,
+            accent: widget.accentColor,
+            size: 40,
+            iconSize: 20,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titleText,
+                  style: TextStyle(
+                    color: _titleController.text.trim().isEmpty
+                        ? tokens.textMuted
+                        : tokens.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$timeStr · $repeatStr',
+                  style: TextStyle(
+                    color: tokens.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  alertStyleStr,
+                  style: TextStyle(
+                    color: styleColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

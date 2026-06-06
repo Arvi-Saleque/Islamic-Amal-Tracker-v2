@@ -1568,14 +1568,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     required WidgetRef ref,
     DeliveryMode? initialDeliveryMode,
   }) async {
-    final composerResult = await showDialog<CustomReminderComposerResult>(
-      context: context,
-      barrierDismissible: true,
-      builder: (_) => const CustomReminderComposer(quickMode: true),
-    );
-
-    if (!context.mounted || composerResult == null) return;
-
+    final tokens = context.tokens;
     final targetId = ref.read(idGeneratorProvider).newId();
     showDialog<void>(
       context: context,
@@ -1583,11 +1576,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       builder: (_) => ReminderSheet(
         targetType: ReminderTargetType.custom,
         targetId: targetId,
-        title: composerResult.title,
-        accentColor: composerResult.accentColor,
-        icon: composerResult.icon,
-        note: composerResult.note,
-        categoryId: composerResult.categoryId,
+        title: '',
+        accentColor: tokens.settingsAccent,
+        icon: Icons.notifications_none_outlined,
         initialDeliveryMode: initialDeliveryMode,
       ),
     );

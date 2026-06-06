@@ -4828,6 +4828,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCustomRemindersYet => 'No custom reminders yet.';
 
   @override
+  String get newCustomReminderTitle => 'New Custom Reminder';
+
+  @override
+  String get editCustomReminderTitle => 'Edit Custom Reminder';
+
+  @override
   String get reminderDeliverySilentTitle => 'Silent';
 
   @override

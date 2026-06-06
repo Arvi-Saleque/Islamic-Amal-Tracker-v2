@@ -4804,6 +4804,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noCustomRemindersYet => 'এখনো কোনো কাস্টম রিমাইন্ডার নেই।';
 
   @override
+  String get newCustomReminderTitle => 'নতুন কাস্টম রিমাইন্ডার';
+
+  @override
+  String get editCustomReminderTitle => 'কাস্টম রিমাইন্ডার পরিবর্তন';
+
+  @override
   String get reminderDeliverySilentTitle => 'নীরব';
 
   @override

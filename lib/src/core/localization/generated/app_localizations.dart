@@ -8586,6 +8586,18 @@ abstract class AppLocalizations {
   /// **'No custom reminders yet.'**
   String get noCustomRemindersYet;
 
+  /// No description provided for @newCustomReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Custom Reminder'**
+  String get newCustomReminderTitle;
+
+  /// No description provided for @editCustomReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Custom Reminder'**
+  String get editCustomReminderTitle;
+
   /// No description provided for @reminderDeliverySilentTitle.
   ///
   /// In en, this message translates to:

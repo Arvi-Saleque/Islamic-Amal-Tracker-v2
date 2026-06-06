@@ -2298,6 +2298,8 @@
   "customRemindersTitle": "কাস্টম রিমাইন্ডার",
   "customRemindersSubtitle": "আপনার ব্যক্তিগত রিমাইন্ডারসমূহ।",
   "noCustomRemindersYet": "এখনো কোনো কাস্টম রিমাইন্ডার নেই।",
+  "newCustomReminderTitle": "নতুন কাস্টম রিমাইন্ডার",
+  "editCustomReminderTitle": "কাস্টম রিমাইন্ডার পরিবর্তন",
   "reminderDeliverySilentTitle": "নীরব",
   "reminderDeliverySilentDescription": "শুধুমাত্র নোটিফিকেশন, কোনো শব্দ নেই।",
   "reminderDeliveryGentleTitle": "মৃদু",
