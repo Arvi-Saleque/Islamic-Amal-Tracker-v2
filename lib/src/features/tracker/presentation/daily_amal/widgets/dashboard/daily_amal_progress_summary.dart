@@ -156,7 +156,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                           alignment: Alignment.center,
                           children: [
                             Icon(
-                              Icons.mosque_rounded,
+                              Icons.checklist_rounded,
                               color: tokens.amalAccent,
                               size: 26,
                             ),
@@ -271,6 +271,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                       value: '$completed/$total',
                       icon: Icons.check_circle_outline_rounded,
                       accent: tokens.successColor,
+                      iconSize: 22,
                     ),
                     Container(
                       width: 1.5,
@@ -283,6 +284,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                       value: '$remainingCount',
                       icon: Icons.hourglass_empty_rounded,
                       accent: tokens.warningColor,
+                      iconSize: 19,
                     ),
                     Container(
                       width: 1.5,
@@ -295,6 +297,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                       value: l10n.daysCount(streakDays),
                       icon: Icons.local_fire_department_rounded,
                       accent: tokens.amalAccent,
+                      iconSize: 19,
                     ),
                   ],
                 ),
@@ -388,6 +391,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
     required String value,
     required IconData icon,
     required Color accent,
+    double iconSize = 18,
   }) {
     final tokens = context.tokens;
     final textTheme = Theme.of(context).textTheme;
@@ -408,7 +412,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
             child: Icon(
               icon,
               color: accent,
-              size: 18,
+              size: iconSize,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

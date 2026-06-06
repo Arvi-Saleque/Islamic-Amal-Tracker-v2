@@ -29,20 +29,25 @@ class PremiumCategoryChip extends StatelessWidget {
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
-      avatar: customAvatar ?? (icon == null ? null : Icon(icon, size: AppIconSizes.sm)),
+      avatar: customAvatar ??
+          (icon == null
+              ? null
+              : Icon(
+                  icon,
+                  size: AppIconSizes.sm,
+                  color: selected ? Colors.white : null,
+                )),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       backgroundColor: tokens.cardBackgroundSoft,
-      selectedColor: effectiveAccent.withValues(alpha: 0.12),
+      selectedColor: effectiveAccent,
       checkmarkColor: effectiveAccent,
       side: BorderSide(
-        color: selected
-            ? effectiveAccent.withValues(alpha: 0.34)
-            : tokens.borderColor,
+        color: selected ? Colors.transparent : tokens.borderColor,
       ),
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: selected ? effectiveAccent : tokens.textSecondary,
-        fontWeight: FontWeight.w800,
-      ),
+            color: selected ? Colors.white : tokens.textSecondary,
+            fontWeight: FontWeight.w800,
+          ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.pillRadius),
       ),
