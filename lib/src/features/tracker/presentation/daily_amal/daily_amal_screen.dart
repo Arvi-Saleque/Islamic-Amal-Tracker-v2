@@ -42,7 +42,7 @@ class DailyAmalScreen extends ConsumerWidget {
         ref.invalidate(dailyAmalReminderRulesProvider);
       },
       floatingActionButton: IamFloatingAddButton(
-        accentColor: tokens.amal,
+        accentColor: tokens.amalAccent,
         tooltip: l10n.addNewAmal,
         onPressed: () {
           showIamAddActionSheet(

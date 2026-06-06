@@ -10,7 +10,7 @@ class PremiumPageScaffold extends StatelessWidget {
     this.children,
     this.child,
     this.padding,
-    this.bottomPadding = kIamBottomNavHeight + 16,
+    this.bottomPadding = kIamBottomNavHeight + kIamFabNavGap + 56.0 + 16.0,
     this.safeArea = true,
     this.background,
     this.onRefresh,

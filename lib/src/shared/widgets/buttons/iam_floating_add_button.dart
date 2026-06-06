@@ -29,24 +29,58 @@ class IamFloatingAddButton extends StatelessWidget {
       ),
       tooltip: tooltip,
       elevation: 4,
-      child: Icon(icon, size: 28),
+      child: Icon(icon, size: 28, color: tokens.textInverse),
     );
   }
 }
 
 class OffsetFabLocation extends FloatingActionButtonLocation {
-  const OffsetFabLocation({this.offsetY = kIamBottomNavHeight});
+  const OffsetFabLocation({
+    this.navBarHeight = kIamBottomNavHeight,
+    this.gap = kIamFabNavGap,
+    this.rightInset = kIamFabRightInset,
+  });
 
-  final double offsetY;
+  final double navBarHeight;
+  final double gap;
+  final double rightInset;
 
   @override
   Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
-    final Offset standardOffset = FloatingActionButtonLocation.endFloat
-        .getOffset(scaffoldGeometry);
+    final double fabWidth = scaffoldGeometry.floatingActionButtonSize.width;
+    final double fabHeight = scaffoldGeometry.floatingActionButtonSize.height;
+
+    // Horizontal position (X):
+    // Align to the right side of the screen, taking into account safe area right padding and custom rightInset
+    final double dx =
+        scaffoldGeometry.scaffoldSize.width -
+        scaffoldGeometry.minInsets.right -
+        fabWidth -
+        rightInset;
+
+    // Vertical position (Y):
     final double keyboardHeight =
         scaffoldGeometry.minInsets.bottom -
         scaffoldGeometry.minViewPadding.bottom;
-    final double effectiveOffsetY = keyboardHeight > 0 ? 0.0 : offsetY;
-    return Offset(standardOffset.dx, standardOffset.dy - effectiveOffsetY);
+
+    final double dy;
+    if (keyboardHeight > 10.0) {
+      // Keyboard is open, place FAB above the keyboard with standard 16px gap
+      dy =
+          scaffoldGeometry.scaffoldSize.height -
+          scaffoldGeometry.minInsets.bottom -
+          fabHeight -
+          16.0;
+    } else {
+      // Keyboard is closed, place FAB above bottom navigation bar
+      dy =
+          scaffoldGeometry.scaffoldSize.height -
+          scaffoldGeometry.minViewPadding.bottom -
+          navBarHeight -
+          gap -
+          fabHeight;
+    }
+
+    return Offset(dx, dy);
   }
 }
