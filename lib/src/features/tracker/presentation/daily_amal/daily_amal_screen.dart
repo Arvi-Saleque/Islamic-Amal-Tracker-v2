@@ -76,7 +76,6 @@ class DailyAmalScreen extends ConsumerWidget {
                   reminders:
                       reminders.whenOrNull(data: (value) => value) ??
                       const <ReminderRule>[],
-                  onAddPressed: () => _showAddDailyAmalSheet(context),
                 ),
                 error: (error, _) =>
                     PremiumErrorCard(message: error.toString()),

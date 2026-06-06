@@ -26,7 +26,9 @@ class SettingsScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       onRefresh: () async {
-        await ref.read(phase6ManualPushControllerProvider.notifier).refreshDiagnostics();
+        await ref
+            .read(phase6ManualPushControllerProvider.notifier)
+            .refreshDiagnostics();
       },
       children: [
         SettingsHeaderCard(

@@ -16,7 +16,6 @@ class ReadingDashboard extends StatelessWidget {
     required this.logs,
     required this.categories,
     required this.reminders,
-    required this.onAddPressed,
     super.key,
   });
 
@@ -25,7 +24,6 @@ class ReadingDashboard extends StatelessWidget {
   final List<ReadingLog> logs;
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
-  final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +52,6 @@ class ReadingDashboard extends StatelessWidget {
         title: l10n.noReadingItems,
         body: l10n.addFirstReading,
         accentColor: context.tokens.readingAccent,
-        action: FilledButton.icon(
-          onPressed: onAddPressed,
-          icon: const Icon(Icons.add_rounded),
-          label: Text(l10n.addReading),
-        ),
       );
     }
 
@@ -77,7 +70,7 @@ class ReadingDashboard extends StatelessWidget {
         ),
         _buildUnitBreakdown(context, items, logsByItemId),
         const SizedBox(height: AppSpacing.xl),
-        ReadingListTitle(onAddPressed: onAddPressed),
+        const ReadingListTitle(),
         const SizedBox(height: AppSpacing.md),
         for (final item in items) ...[
           ReadingItemCard(

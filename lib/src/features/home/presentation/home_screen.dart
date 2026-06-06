@@ -25,13 +25,13 @@ class HomeScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(homeSmartContextProvider);
-            ref.invalidate(homeOverallProgressProvider);
-            ref.invalidate(homePrayerSummaryProvider);
-            ref.invalidate(homeAmalSummaryProvider);
-            ref.invalidate(homeDhikrSummaryProvider);
-            ref.invalidate(yesterdayProgressProvider);
-            ref.invalidate(homePrayerHeroProvider);
+        ref.invalidate(homeSmartContextProvider);
+        ref.invalidate(homeOverallProgressProvider);
+        ref.invalidate(homePrayerSummaryProvider);
+        ref.invalidate(homeAmalSummaryProvider);
+        ref.invalidate(homeDhikrSummaryProvider);
+        ref.invalidate(yesterdayProgressProvider);
+        ref.invalidate(homePrayerHeroProvider);
       },
       bottomPadding: bottomPad,
       children: const [

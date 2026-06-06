@@ -406,9 +406,15 @@ final class SyncEngine {
         final operation = operationsById[conflict.operationId];
         if (operation == null) continue;
         // Sanitize local/server payloads to redact sensitive details
-        final sanitizedLocal = _redactSensitiveFields(conflict.tableName, conflict.localPayload);
-        final sanitizedServer = _redactSensitiveFields(conflict.tableName, conflict.serverPayload);
-        
+        final sanitizedLocal = _redactSensitiveFields(
+          conflict.tableName,
+          conflict.localPayload,
+        );
+        final sanitizedServer = _redactSensitiveFields(
+          conflict.tableName,
+          conflict.serverPayload,
+        );
+
         final sanitizedConflict = SyncPushConflict(
           operationId: conflict.operationId,
           tableName: conflict.tableName,
@@ -445,13 +451,15 @@ final class SyncEngine {
           serverPayloadJson: jsonEncode(sanitizedServer),
           resolutionStatus: const Value('pending'),
         );
-        await _database.into(_database.syncConflicts).insert(
-          companion,
-          onConflict: DoUpdate(
-            (old) => companion,
-            target: [_database.syncConflicts.operationId],
-          ),
-        );
+        await _database
+            .into(_database.syncConflicts)
+            .insert(
+              companion,
+              onConflict: DoUpdate(
+                (old) => companion,
+                target: [_database.syncConflicts.operationId],
+              ),
+            );
 
         // Auto-resolve conflict locally
         await _conflictResolver.resolveConflict(conflict);
@@ -477,7 +485,10 @@ final class SyncEngine {
     return '${rejected.reasonCode}: ${rejected.message}';
   }
 
-  Map<String, dynamic> _redactSensitiveFields(String tableName, Map<String, dynamic> payload) {
+  Map<String, dynamic> _redactSensitiveFields(
+    String tableName,
+    Map<String, dynamic> payload,
+  ) {
     return LogSanitizer.sanitizeMap(payload, tableName: tableName);
   }
 }

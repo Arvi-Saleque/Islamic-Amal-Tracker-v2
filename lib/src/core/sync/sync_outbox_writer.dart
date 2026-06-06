@@ -133,12 +133,17 @@ class SyncOutboxWriter {
       // Merge changedFields if both exist
       final newFieldsList = finalPayload['changedFields'];
       if (newFieldsList is List && newFieldsList.isNotEmpty) {
-        var mergedChangedFields = List<String>.from(newFieldsList.cast<String>());
+        var mergedChangedFields = List<String>.from(
+          newFieldsList.cast<String>(),
+        );
         try {
           final existingPayload = jsonDecode(existing.payloadJson) as Map;
           final existingFields = existingPayload['changedFields'] as List?;
           if (existingFields != null) {
-            final union = (existingFields.cast<String>().toSet()..addAll(mergedChangedFields)).toList();
+            final union =
+                (existingFields.cast<String>().toSet()
+                      ..addAll(mergedChangedFields))
+                    .toList();
             mergedChangedFields = union;
           }
         } catch (_) {}

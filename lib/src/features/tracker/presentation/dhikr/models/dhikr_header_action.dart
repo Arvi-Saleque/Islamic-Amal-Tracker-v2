@@ -1,1 +1,0 @@
-enum DhikrHeaderAction { addCustom, presets }

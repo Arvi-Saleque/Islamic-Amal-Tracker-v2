@@ -65,47 +65,46 @@ class DuaL10nHelper {
       _isBn(context) ? 'নির্ধারিত সময়ের দোয়া' : 'Scheduled duas';
 
   // Redesigned Flow collections
-  static String collectionAhmadullah(BuildContext context) =>
-      _isBn(context) ? 'শায়খ আহমাদুল্লাহ্‌র সংকলিত দুআ' : "Shaykh Ahmadullah's Duas";
-  static String collectionAhmadullahDesc(BuildContext context) =>
-      _isBn(context)
-          ? 'শায়খ আহমাদুল্লাহ্‌র বই ও লেকচার থেকে সংকলিত গুরুত্বপূর্ণ আমল'
-          : "Duas recommended by Shaykh Ahmadullah";
+  static String collectionAhmadullah(BuildContext context) => _isBn(context)
+      ? 'শায়খ আহমাদুল্লাহ্‌র সংকলিত দুআ'
+      : "Shaykh Ahmadullah's Duas";
+  static String collectionAhmadullahDesc(BuildContext context) => _isBn(context)
+      ? 'শায়খ আহমাদুল্লাহ্‌র বই ও লেকচার থেকে সংকলিত গুরুত্বপূর্ণ আমল'
+      : "Duas recommended by Shaykh Ahmadullah";
 
-  static String collectionOtherAuthors(BuildContext context) =>
-      _isBn(context) ? 'প্রখ্যাত লেখকদের সংকলিত দুআ' : 'Duas by Renowned Authors';
+  static String collectionOtherAuthors(BuildContext context) => _isBn(context)
+      ? 'প্রখ্যাত লেখকদের সংকলিত দুআ'
+      : 'Duas by Renowned Authors';
   static String collectionOtherAuthorsDesc(BuildContext context) =>
       _isBn(context)
-          ? 'হিসনুল মুসলিম, ইমাম নববী ও অন্যান্য প্রখ্যাত শায়খদের দুআ'
-          : 'Duas compiled by Hisnul Muslim, Imam Nawawi & others';
+      ? 'হিসনুল মুসলিম, ইমাম নববী ও অন্যান্য প্রখ্যাত শায়খদের দুআ'
+      : 'Duas compiled by Hisnul Muslim, Imam Nawawi & others';
 
   static String collectionQuranicNew(BuildContext context) =>
       _isBn(context) ? 'কুরআনিক দুআ' : 'Quranic Duas';
-  static String collectionQuranicNewDesc(BuildContext context) =>
-      _isBn(context)
-          ? 'পবিত্র কুরআন থেকে সরাসরি সংকলিত দুআ সমূহ'
-          : 'Direct supplications from the Holy Quran';
+  static String collectionQuranicNewDesc(BuildContext context) => _isBn(context)
+      ? 'পবিত্র কুরআন থেকে সরাসরি সংকলিত দুআ সমূহ'
+      : 'Direct supplications from the Holy Quran';
 
   static String collectionHisnulMuslim(BuildContext context) =>
       _isBn(context) ? 'হিসনুল মুসলিম' : 'Hisnul Muslim';
   static String collectionHisnulMuslimDesc(BuildContext context) =>
       _isBn(context)
-          ? 'হিসনুল মুসলিম (মুসলিমদের দুর্গ) থেকে সংকলিত দুআ'
-          : 'Supplications from the fortress of the Muslim';
+      ? 'হিসনুল মুসলিম (মুসলিমদের দুর্গ) থেকে সংকলিত দুআ'
+      : 'Supplications from the fortress of the Muslim';
 
   static String collectionProtection(BuildContext context) =>
       _isBn(context) ? 'সুরক্ষার দুআ' : 'Protection Duas';
-  static String collectionProtectionDesc(BuildContext context) =>
-      _isBn(context)
-          ? 'বিপদ-আপদ, অনিষ্ট এবং ক্ষয়ক্ষতি থেকে বাঁচতে সুরক্ষার দুআ'
-          : 'Duas for protection from harm, evil, and danger';
+  static String collectionProtectionDesc(BuildContext context) => _isBn(context)
+      ? 'বিপদ-আপদ, অনিষ্ট এবং ক্ষয়ক্ষতি থেকে বাঁচতে সুরক্ষার দুআ'
+      : 'Duas for protection from harm, evil, and danger';
 
   static String collectionForgiveness(BuildContext context) =>
       _isBn(context) ? 'ক্ষমা ও তওবার দুআ' : 'Forgiveness Duas';
   static String collectionForgivenessDesc(BuildContext context) =>
       _isBn(context)
-          ? 'আল্লাহর দরবারে তওবা এবং ক্ষমা প্রার্থনার দুআ সমূহ'
-          : 'Supplications for repentance, mercy, and forgiveness';
+      ? 'আল্লাহর দরবারে তওবা এবং ক্ষমা প্রার্থনার দুআ সমূহ'
+      : 'Supplications for repentance, mercy, and forgiveness';
 
   // Quick Needs
   static String needProtection(BuildContext context) =>

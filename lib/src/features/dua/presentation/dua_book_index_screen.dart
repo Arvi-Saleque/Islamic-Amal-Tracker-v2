@@ -11,10 +11,7 @@ import 'widgets/dua_book_index_header.dart';
 import 'widgets/dua_index_expandable_section.dart';
 
 class DuaBookIndexScreen extends ConsumerStatefulWidget {
-  const DuaBookIndexScreen({
-    required this.book,
-    super.key,
-  });
+  const DuaBookIndexScreen({required this.book, super.key});
 
   final DuaBook book;
 
@@ -83,25 +80,40 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
             final remindersByDuaId = {for (final r in reminders) r.targetId: r};
 
             // Calculate progress count (favorited Duas in this book)
-            final bookDuaIds = widget.book.groups.expand((g) => g.entries.map((e) => e.id)).toSet();
+            final bookDuaIds = widget.book.groups
+                .expand((g) => g.entries.map((e) => e.id))
+                .toSet();
             final favoriteCount = states
                 .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
                 .length;
 
             // Filter groups and entries based on search query
-            final filteredGroups = widget.book.groups.map((group) {
-              final matchingEntries = group.entries.where((entry) {
-                if (_query.isEmpty) return true;
-                final titleMatch = entry.title.toLowerCase().contains(_query);
-                final arabicMatch = entry.arabicText.contains(_query);
-                final transMatch = (entry.transliteration ?? '').toLowerCase().contains(_query);
-                final meaningMatch = entry.englishMeaning.toLowerCase().contains(_query) ||
-                    (entry.banglaMeaning ?? '').toLowerCase().contains(_query);
-                return titleMatch || arabicMatch || transMatch || meaningMatch;
-              }).toList();
+            final filteredGroups = widget.book.groups
+                .map((group) {
+                  final matchingEntries = group.entries.where((entry) {
+                    if (_query.isEmpty) return true;
+                    final titleMatch = entry.title.toLowerCase().contains(
+                      _query,
+                    );
+                    final arabicMatch = entry.arabicText.contains(_query);
+                    final transMatch = (entry.transliteration ?? '')
+                        .toLowerCase()
+                        .contains(_query);
+                    final meaningMatch =
+                        entry.englishMeaning.toLowerCase().contains(_query) ||
+                        (entry.banglaMeaning ?? '').toLowerCase().contains(
+                          _query,
+                        );
+                    return titleMatch ||
+                        arabicMatch ||
+                        transMatch ||
+                        meaningMatch;
+                  }).toList();
 
-              return MapEntry(group, matchingEntries);
-            }).where((entry) => entry.value.isNotEmpty).toList();
+                  return MapEntry(group, matchingEntries);
+                })
+                .where((entry) => entry.value.isNotEmpty)
+                .toList();
 
             return CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -121,7 +133,9 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 // 2. Compact Search Field
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.pagePadding,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -138,21 +152,29 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                               fontSize: 14,
                             ),
                             decoration: InputDecoration(
-                              hintText: isBn ? 'এই বইয়ের মধ্যে খুঁজুন...' : 'Search within this book...',
+                              hintText: isBn
+                                  ? 'এই বইয়ের মধ্যে খুঁজুন...'
+                                  : 'Search within this book...',
                               hintStyle: TextStyle(
-                                color: tokens.textSecondary.withValues(alpha: 0.5),
+                                color: tokens.textSecondary.withValues(
+                                  alpha: 0.5,
+                                ),
                                 fontSize: 14,
                               ),
                               prefixIcon: Icon(
                                 Icons.search_rounded,
-                                color: tokens.textSecondary.withValues(alpha: 0.7),
+                                color: tokens.textSecondary.withValues(
+                                  alpha: 0.7,
+                                ),
                                 size: 20,
                               ),
                               suffixIcon: _query.isNotEmpty
                                   ? IconButton(
                                       icon: Icon(
                                         Icons.clear_rounded,
-                                        color: tokens.textSecondary.withValues(alpha: 0.7),
+                                        color: tokens.textSecondary.withValues(
+                                          alpha: 0.7,
+                                        ),
                                         size: 18,
                                       ),
                                       onPressed: () {
@@ -197,7 +219,9 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                           children: [
                             Icon(
                               Icons.search_off_rounded,
-                              color: tokens.textSecondary.withValues(alpha: 0.3),
+                              color: tokens.textSecondary.withValues(
+                                alpha: 0.3,
+                              ),
                               size: 48,
                             ),
                             const SizedBox(height: 12),
@@ -219,7 +243,9 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
                 else
                   // 4. Expandable Sections List
                   SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.pagePadding,
+                    ),
                     sliver: SliverList.builder(
                       itemCount: filteredGroups.length,
                       itemBuilder: (context, index) {
@@ -252,11 +278,15 @@ class _DuaBookIndexScreenState extends ConsumerState<DuaBookIndexScreen> {
               ],
             );
           },
-          loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
-          error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
+          loading: () =>
+              Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
+          error: (err, stack) =>
+              Center(child: PremiumErrorCard(message: err.toString())),
         ),
-        loading: () => Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
-        error: (err, stack) => Center(child: PremiumErrorCard(message: err.toString())),
+        loading: () =>
+            Center(child: PremiumLoadingCard(accentColor: tokens.dua)),
+        error: (err, stack) =>
+            Center(child: PremiumErrorCard(message: err.toString())),
       ),
     );
   }

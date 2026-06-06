@@ -325,163 +325,177 @@ void main() {
       expect(rule.syncStatus, SyncRecordStatuses.synced);
     });
 
-    test('pull with duplicate remote_ids collapses correctly and updates only canonical row during delete', () async {
-      await _insertSyncedReminderCategory(database);
-      
-      // Insert duplicate 1: soft-deleted core row
-      await database.into(database.reminderRules).insert(
-            ReminderRulesCompanion.insert(
-              id: 'core_prayer_fajr',
-              remoteId: const Value(_reminderRuleRemoteId),
-              userId: const Value(_userId),
-              targetType: ReminderTargetType.custom.value,
-              targetId: 'fajr_target',
-              title: 'Core Fajr Reminder',
-              deletedAt: Value(DateTime.utc(2026, 6, 1)),
-              isEnabled: const Value(false),
-              syncStatus: const Value(SyncRecordStatuses.synced),
-              createdAt: Value(DateTime.utc(2026, 6, 1)),
-              updatedAt: Value(DateTime.utc(2026, 6, 1)),
-              deliveryMode: Value(DeliveryMode.gentleBeep.value),
-              snoozePolicy: Value(SnoozePolicy.disabled.value),
-              vibrationEnabled: const Value(true),
-              scheduleType: Value(ReminderScheduleType.fixedTime.value),
-              tone: Value(ReminderTone.gentle.value),
-              categoryId: const Value(_localReminderCategoryId),
+    test(
+      'pull with duplicate remote_ids collapses correctly and updates only canonical row during delete',
+      () async {
+        await _insertSyncedReminderCategory(database);
+
+        // Insert duplicate 1: soft-deleted core row
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'core_prayer_fajr',
+                remoteId: const Value(_reminderRuleRemoteId),
+                userId: const Value(_userId),
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'fajr_target',
+                title: 'Core Fajr Reminder',
+                deletedAt: Value(DateTime.utc(2026, 6, 1)),
+                isEnabled: const Value(false),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(DateTime.utc(2026, 6, 1)),
+                updatedAt: Value(DateTime.utc(2026, 6, 1)),
+                deliveryMode: Value(DeliveryMode.gentleBeep.value),
+                snoozePolicy: Value(SnoozePolicy.disabled.value),
+                vibrationEnabled: const Value(true),
+                scheduleType: Value(ReminderScheduleType.fixedTime.value),
+                tone: Value(ReminderTone.gentle.value),
+                categoryId: const Value(_localReminderCategoryId),
+              ),
+            );
+
+        // Insert duplicate 2: active UUID row (canonical, more recently updated)
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'uuid_active_rule',
+                remoteId: const Value(_reminderRuleRemoteId),
+                userId: const Value(_userId),
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'fajr_target',
+                title: 'Active Fajr Reminder',
+                isEnabled: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(DateTime.utc(2026, 6, 2)),
+                updatedAt: Value(DateTime.utc(2026, 6, 2)),
+                deliveryMode: Value(DeliveryMode.gentleBeep.value),
+                snoozePolicy: Value(SnoozePolicy.disabled.value),
+                vibrationEnabled: const Value(true),
+                scheduleType: Value(ReminderScheduleType.fixedTime.value),
+                tone: Value(ReminderTone.gentle.value),
+                categoryId: const Value(_localReminderCategoryId),
+              ),
+            );
+
+        pullClient.response = SyncPullResponse(
+          serverCursor: '25',
+          changes: [
+            _reminderRuleChange(
+              operation: SyncOperationType.delete,
+              serverVersion: 25,
+              deletedAt: _deletedAt,
+              isEnabled: false,
             ),
-          );
+          ],
+        );
 
-      // Insert duplicate 2: active UUID row (canonical, more recently updated)
-      await database.into(database.reminderRules).insert(
-            ReminderRulesCompanion.insert(
-              id: 'uuid_active_rule',
-              remoteId: const Value(_reminderRuleRemoteId),
-              userId: const Value(_userId),
-              targetType: ReminderTargetType.custom.value,
-              targetId: 'fajr_target',
-              title: 'Active Fajr Reminder',
-              isEnabled: const Value(true),
-              syncStatus: const Value(SyncRecordStatuses.synced),
-              createdAt: Value(DateTime.utc(2026, 6, 2)),
-              updatedAt: Value(DateTime.utc(2026, 6, 2)),
-              deliveryMode: Value(DeliveryMode.gentleBeep.value),
-              snoozePolicy: Value(SnoozePolicy.disabled.value),
-              vibrationEnabled: const Value(true),
-              scheduleType: Value(ReminderScheduleType.fixedTime.value),
-              tone: Value(ReminderTone.gentle.value),
-              categoryId: const Value(_localReminderCategoryId),
+        final result = await engine.runPullOnce();
+        expect(result.status, SyncPullRunStatus.pulled);
+
+        // Verify active canonical rule is soft-deleted
+        final activeRule = await (database.select(
+          database.reminderRules,
+        )..where((row) => row.id.equals('uuid_active_rule'))).getSingle();
+        expect(activeRule.deletedAt?.toUtc(), _deletedAt);
+        expect(activeRule.isEnabled, isFalse);
+        expect(activeRule.remoteId, _reminderRuleRemoteId);
+
+        // Verify core row is tombstoned and stays soft-deleted
+        final coreRule = await (database.select(
+          database.reminderRules,
+        )..where((row) => row.id.equals('core_prayer_fajr'))).getSingle();
+        expect(coreRule.remoteId, startsWith('tombstone_'));
+        expect(coreRule.deletedAt?.toUtc(), DateTime.utc(2026, 6, 1));
+        expect(coreRule.isEnabled, isFalse);
+      },
+    );
+
+    test(
+      'pull with duplicate remote_ids collapses correctly and updates only canonical row during upsert',
+      () async {
+        await _insertSyncedReminderCategory(database);
+
+        // Insert duplicate 1: soft-deleted core row
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'core_prayer_fajr',
+                remoteId: const Value(_reminderRuleRemoteId),
+                userId: const Value(_userId),
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'fajr_target',
+                title: 'Core Fajr Reminder',
+                deletedAt: Value(DateTime.utc(2026, 6, 1)),
+                isEnabled: const Value(false),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(DateTime.utc(2026, 6, 1)),
+                updatedAt: Value(DateTime.utc(2026, 6, 1)),
+                deliveryMode: Value(DeliveryMode.gentleBeep.value),
+                snoozePolicy: Value(SnoozePolicy.disabled.value),
+                vibrationEnabled: const Value(true),
+                scheduleType: Value(ReminderScheduleType.fixedTime.value),
+                tone: Value(ReminderTone.gentle.value),
+                categoryId: const Value(_localReminderCategoryId),
+              ),
+            );
+
+        // Insert duplicate 2: active UUID row (canonical, more recently updated)
+        await database
+            .into(database.reminderRules)
+            .insert(
+              ReminderRulesCompanion.insert(
+                id: 'uuid_active_rule',
+                remoteId: const Value(_reminderRuleRemoteId),
+                userId: const Value(_userId),
+                targetType: ReminderTargetType.custom.value,
+                targetId: 'fajr_target',
+                title: 'Active Fajr Reminder',
+                isEnabled: const Value(true),
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                createdAt: Value(DateTime.utc(2026, 6, 2)),
+                updatedAt: Value(DateTime.utc(2026, 6, 2)),
+                deliveryMode: Value(DeliveryMode.gentleBeep.value),
+                snoozePolicy: Value(SnoozePolicy.disabled.value),
+                vibrationEnabled: const Value(true),
+                scheduleType: Value(ReminderScheduleType.fixedTime.value),
+                tone: Value(ReminderTone.gentle.value),
+                categoryId: const Value(_localReminderCategoryId),
+              ),
+            );
+
+        pullClient.response = SyncPullResponse(
+          serverCursor: '26',
+          changes: [
+            _reminderRuleChange(
+              operation: SyncOperationType.upsert,
+              serverVersion: 26,
+              isEnabled: true,
+              title: 'Updated Title',
             ),
-          );
+          ],
+        );
 
-      pullClient.response = SyncPullResponse(
-        serverCursor: '25',
-        changes: [
-          _reminderRuleChange(
-            operation: SyncOperationType.delete,
-            serverVersion: 25,
-            deletedAt: _deletedAt,
-            isEnabled: false,
-          ),
-        ],
-      );
+        final result = await engine.runPullOnce();
+        expect(result.status, SyncPullRunStatus.pulled);
 
-      final result = await engine.runPullOnce();
-      expect(result.status, SyncPullRunStatus.pulled);
+        // Verify active canonical rule is updated
+        final activeRule = await (database.select(
+          database.reminderRules,
+        )..where((row) => row.id.equals('uuid_active_rule'))).getSingle();
+        expect(activeRule.title, 'Updated Title');
+        expect(activeRule.remoteId, _reminderRuleRemoteId);
 
-      // Verify active canonical rule is soft-deleted
-      final activeRule = await (database.select(database.reminderRules)
-            ..where((row) => row.id.equals('uuid_active_rule')))
-          .getSingle();
-      expect(activeRule.deletedAt?.toUtc(), _deletedAt);
-      expect(activeRule.isEnabled, isFalse);
-      expect(activeRule.remoteId, _reminderRuleRemoteId);
-
-      // Verify core row is tombstoned and stays soft-deleted
-      final coreRule = await (database.select(database.reminderRules)
-            ..where((row) => row.id.equals('core_prayer_fajr')))
-          .getSingle();
-      expect(coreRule.remoteId, startsWith('tombstone_'));
-      expect(coreRule.deletedAt?.toUtc(), DateTime.utc(2026, 6, 1));
-      expect(coreRule.isEnabled, isFalse);
-    });
-
-    test('pull with duplicate remote_ids collapses correctly and updates only canonical row during upsert', () async {
-      await _insertSyncedReminderCategory(database);
-
-      // Insert duplicate 1: soft-deleted core row
-      await database.into(database.reminderRules).insert(
-            ReminderRulesCompanion.insert(
-              id: 'core_prayer_fajr',
-              remoteId: const Value(_reminderRuleRemoteId),
-              userId: const Value(_userId),
-              targetType: ReminderTargetType.custom.value,
-              targetId: 'fajr_target',
-              title: 'Core Fajr Reminder',
-              deletedAt: Value(DateTime.utc(2026, 6, 1)),
-              isEnabled: const Value(false),
-              syncStatus: const Value(SyncRecordStatuses.synced),
-              createdAt: Value(DateTime.utc(2026, 6, 1)),
-              updatedAt: Value(DateTime.utc(2026, 6, 1)),
-              deliveryMode: Value(DeliveryMode.gentleBeep.value),
-              snoozePolicy: Value(SnoozePolicy.disabled.value),
-              vibrationEnabled: const Value(true),
-              scheduleType: Value(ReminderScheduleType.fixedTime.value),
-              tone: Value(ReminderTone.gentle.value),
-              categoryId: const Value(_localReminderCategoryId),
-            ),
-          );
-
-      // Insert duplicate 2: active UUID row (canonical, more recently updated)
-      await database.into(database.reminderRules).insert(
-            ReminderRulesCompanion.insert(
-              id: 'uuid_active_rule',
-              remoteId: const Value(_reminderRuleRemoteId),
-              userId: const Value(_userId),
-              targetType: ReminderTargetType.custom.value,
-              targetId: 'fajr_target',
-              title: 'Active Fajr Reminder',
-              isEnabled: const Value(true),
-              syncStatus: const Value(SyncRecordStatuses.synced),
-              createdAt: Value(DateTime.utc(2026, 6, 2)),
-              updatedAt: Value(DateTime.utc(2026, 6, 2)),
-              deliveryMode: Value(DeliveryMode.gentleBeep.value),
-              snoozePolicy: Value(SnoozePolicy.disabled.value),
-              vibrationEnabled: const Value(true),
-              scheduleType: Value(ReminderScheduleType.fixedTime.value),
-              tone: Value(ReminderTone.gentle.value),
-              categoryId: const Value(_localReminderCategoryId),
-            ),
-          );
-
-      pullClient.response = SyncPullResponse(
-        serverCursor: '26',
-        changes: [
-          _reminderRuleChange(
-            operation: SyncOperationType.upsert,
-            serverVersion: 26,
-            isEnabled: true,
-            title: 'Updated Title',
-          ),
-        ],
-      );
-
-      final result = await engine.runPullOnce();
-      expect(result.status, SyncPullRunStatus.pulled);
-
-      // Verify active canonical rule is updated
-      final activeRule = await (database.select(database.reminderRules)
-            ..where((row) => row.id.equals('uuid_active_rule')))
-          .getSingle();
-      expect(activeRule.title, 'Updated Title');
-      expect(activeRule.remoteId, _reminderRuleRemoteId);
-
-      // Verify core row is tombstoned and not updated
-      final coreRule = await (database.select(database.reminderRules)
-            ..where((row) => row.id.equals('core_prayer_fajr')))
-          .getSingle();
-      expect(coreRule.remoteId, startsWith('tombstone_'));
-      expect(coreRule.title, 'Core Fajr Reminder');
-    });
+        // Verify core row is tombstoned and not updated
+        final coreRule = await (database.select(
+          database.reminderRules,
+        )..where((row) => row.id.equals('core_prayer_fajr'))).getSingle();
+        expect(coreRule.remoteId, startsWith('tombstone_'));
+        expect(coreRule.title, 'Core Fajr Reminder');
+      },
+    );
 
     test('post-pull hook runs after reminder changes apply', () async {
       final calls = <List<SyncPullChange>>[];

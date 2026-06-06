@@ -90,7 +90,9 @@ class _DuaArabicCardState extends State<DuaArabicCard>
       fontSize: widget.fontSize,
       fontWeight: widget.isIndopak ? FontWeight.w900 : FontWeight.w700,
       height: widget.isIndopak ? 2.1 : 1.7,
-      fontFamily: widget.isIndopak ? 'IndoPak' : 'Uthmani', // optional check if font is registered, fallback is default
+      fontFamily: widget.isIndopak
+          ? 'IndoPak'
+          : 'Uthmani', // optional check if font is registered, fallback is default
     );
 
     final highlightColor = widget.accentColor;
@@ -110,7 +112,8 @@ class _DuaArabicCardState extends State<DuaArabicCard>
               AppSpacing.lg,
               widget.recommendedCount > 1
                   ? 56.0
-                  : AppSpacing.lg, // padding at bottom for Tasbih Counter if active
+                  : AppSpacing
+                        .lg, // padding at bottom for Tasbih Counter if active
             ),
             decoration: BoxDecoration(
               color: _burstActive
@@ -144,13 +147,9 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                   alignment: Alignment.topRight,
                   child: IconButton(
                     onPressed: () {
-                      Clipboard.setData(
-                        ClipboardData(text: widget.arabicText),
-                      );
+                      Clipboard.setData(ClipboardData(text: widget.arabicText));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(DuaL10nHelper.copied(context)),
-                        ),
+                        SnackBar(content: Text(DuaL10nHelper.copied(context))),
                       );
                     },
                     icon: Icon(
@@ -168,7 +167,8 @@ class _DuaArabicCardState extends State<DuaArabicCard>
                   style: baseArabicStyle.copyWith(color: tokens.textPrimary),
                   child: Text(
                     widget.arabicText,
-                    textAlign: TextAlign.center, // Center for general floating layout readability
+                    textAlign: TextAlign
+                        .center, // Center for general floating layout readability
                     textDirection: TextDirection.rtl,
                   ),
                 ),

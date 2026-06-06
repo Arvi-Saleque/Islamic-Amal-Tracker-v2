@@ -6,10 +6,7 @@ import 'auth_user.dart';
 /// confirmation is enabled, so callers must not treat every sign-up as a
 /// completed login.
 class AuthSignUpResult {
-  const AuthSignUpResult({
-    required this.user,
-    required this.hasSession,
-  });
+  const AuthSignUpResult({required this.user, required this.hasSession});
 
   final AuthUser user;
   final bool hasSession;

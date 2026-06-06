@@ -27,8 +27,8 @@ class RoutinesScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(routineProgressProvider);
-            ref.invalidate(routineItemsProvider);
+        ref.invalidate(routineProgressProvider);
+        ref.invalidate(routineItemsProvider);
       },
       children: [
         PremiumScreenHeader(

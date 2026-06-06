@@ -47,9 +47,9 @@ class PrayerScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(prayerScreenLogsProvider);
-            ref.invalidate(prayerTimesProvider);
-            ref.invalidate(prayerLogsForDateBootstrapProvider);
+        ref.invalidate(prayerScreenLogsProvider);
+        ref.invalidate(prayerTimesProvider);
+        ref.invalidate(prayerLogsForDateBootstrapProvider);
       },
       children: [
         // 1. Header

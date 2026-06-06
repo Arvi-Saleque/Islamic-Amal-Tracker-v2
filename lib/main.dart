@@ -20,7 +20,9 @@ Future<void> main() async {
         ),
       );
     } catch (e) {
-      debugPrint('Error initializing Supabase: ${LogSanitizer.sanitizeString(e.toString())}');
+      debugPrint(
+        'Error initializing Supabase: ${LogSanitizer.sanitizeString(e.toString())}',
+      );
     }
   } else {
     debugPrint(

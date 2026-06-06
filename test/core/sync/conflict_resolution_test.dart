@@ -37,125 +37,162 @@ void main() {
   });
 
   group('SyncConflictResolver - Settings', () {
-    test('Server LWW resolution updates local SQLite setting and marks outbox synced', () async {
-      const remoteId = '11111111-1111-4111-a111-111111111111';
-      final now = DateTime.now().toUtc();
-      final localUpdated = now.subtract(const Duration(minutes: 5));
-      final serverUpdated = now;
+    test(
+      'Server LWW resolution updates local SQLite setting and marks outbox synced',
+      () async {
+        const remoteId = '11111111-1111-4111-a111-111111111111';
+        final now = DateTime.now().toUtc();
+        final localUpdated = now.subtract(const Duration(minutes: 5));
+        final serverUpdated = now;
 
-      // Insert local row
-      await database.into(database.appSettings).insert(
-            AppSettingsCompanion.insert(
-              key: 'theme',
-              value: 'dark',
-            ).copyWith(
-              remoteId: const Value(remoteId),
-              syncStatus: const Value(SyncRecordStatuses.conflict),
-              updatedAt: Value(localUpdated),
-              version: const Value(1),
-            ),
-          );
+        // Insert local row
+        await database
+            .into(database.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(key: 'theme', value: 'dark').copyWith(
+                remoteId: const Value(remoteId),
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(localUpdated),
+                version: const Value(1),
+              ),
+            );
 
-      // Insert outbox operation
-      await outboxDao.insertOperation(
-        tableName: 'app_settings',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'key': 'theme', 'value': 'dark', 'updated_at': localUpdated.toIso8601String()}),
-        baseVersion: 1,
-      );
+        // Insert outbox operation
+        await outboxDao.insertOperation(
+          tableName: 'app_settings',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'key': 'theme',
+            'value': 'dark',
+            'updated_at': localUpdated.toIso8601String(),
+          }),
+          baseVersion: 1,
+        );
 
-      final outboxOperations = await database.select(database.syncOutbox).get();
-      expect(outboxOperations, hasLength(1));
-      final op = outboxOperations.first;
+        final outboxOperations = await database
+            .select(database.syncOutbox)
+            .get();
+        expect(outboxOperations, hasLength(1));
+        final op = outboxOperations.first;
 
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'app_settings',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'key': 'theme', 'value': 'dark', 'updated_at': localUpdated.toIso8601String()},
-        serverPayload: {'key': 'theme', 'value': 'light', 'updated_at': serverUpdated.toIso8601String(), 'created_at': now.toIso8601String(), 'version': 2},
-        resolutionHint: 'version_mismatch',
-      );
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'app_settings',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {
+            'key': 'theme',
+            'value': 'dark',
+            'updated_at': localUpdated.toIso8601String(),
+          },
+          serverPayload: {
+            'key': 'theme',
+            'value': 'light',
+            'updated_at': serverUpdated.toIso8601String(),
+            'created_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      await resolver.resolveConflict(conflict);
+        await resolver.resolveConflict(conflict);
 
-      // Check setting updated locally to server's 'light'
-      final localRow = await (database.select(database.appSettings)
-            ..where((row) => row.remoteId.equals(remoteId)))
-          .getSingle();
-      expect(localRow.value, 'light');
-      expect(localRow.syncStatus, SyncRecordStatuses.synced);
-      expect(localRow.version, 2);
+        // Check setting updated locally to server's 'light'
+        final localRow = await (database.select(
+          database.appSettings,
+        )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+        expect(localRow.value, 'light');
+        expect(localRow.syncStatus, SyncRecordStatuses.synced);
+        expect(localRow.version, 2);
 
-      // Check outbox operation marked synced
-      final updatedOp = await (database.select(database.syncOutbox)
-            ..where((row) => row.operationId.equals(op.operationId)))
-          .getSingle();
-      expect(updatedOp.status, SyncOutboxStatuses.synced);
-    });
+        // Check outbox operation marked synced
+        final updatedOp = await (database.select(
+          database.syncOutbox,
+        )..where((row) => row.operationId.equals(op.operationId))).getSingle();
+        expect(updatedOp.status, SyncOutboxStatuses.synced);
+      },
+    );
 
-    test('Local LWW resolution keeps local row and re-enqueues outbox operation with server baseVersion', () async {
-      const remoteId = '22222222-2222-4222-a222-222222222222';
-      final now = DateTime.now().toUtc();
-      final localUpdated = now;
-      final serverUpdated = now.subtract(const Duration(minutes: 5));
+    test(
+      'Local LWW resolution keeps local row and re-enqueues outbox operation with server baseVersion',
+      () async {
+        const remoteId = '22222222-2222-4222-a222-222222222222';
+        final now = DateTime.now().toUtc();
+        final localUpdated = now;
+        final serverUpdated = now.subtract(const Duration(minutes: 5));
 
-      // Insert local row
-      await database.into(database.appSettings).insert(
-            AppSettingsCompanion.insert(
-              key: 'font_size',
-              value: 'large',
-            ).copyWith(
-              remoteId: const Value(remoteId),
-              syncStatus: const Value(SyncRecordStatuses.conflict),
-              updatedAt: Value(localUpdated),
-              version: const Value(1),
-            ),
-          );
+        // Insert local row
+        await database
+            .into(database.appSettings)
+            .insert(
+              AppSettingsCompanion.insert(
+                key: 'font_size',
+                value: 'large',
+              ).copyWith(
+                remoteId: const Value(remoteId),
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(localUpdated),
+                version: const Value(1),
+              ),
+            );
 
-      // Insert outbox operation
-      await outboxDao.insertOperation(
-        tableName: 'app_settings',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'key': 'font_size', 'value': 'large', 'updated_at': localUpdated.toIso8601String()}),
-        baseVersion: 1,
-      );
+        // Insert outbox operation
+        await outboxDao.insertOperation(
+          tableName: 'app_settings',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'key': 'font_size',
+            'value': 'large',
+            'updated_at': localUpdated.toIso8601String(),
+          }),
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'app_settings',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'key': 'font_size', 'value': 'large', 'updated_at': localUpdated.toIso8601String()},
-        serverPayload: {'key': 'font_size', 'value': 'medium', 'updated_at': serverUpdated.toIso8601String(), 'created_at': now.toIso8601String(), 'version': 2},
-        resolutionHint: 'version_mismatch',
-      );
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'app_settings',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {
+            'key': 'font_size',
+            'value': 'large',
+            'updated_at': localUpdated.toIso8601String(),
+          },
+          serverPayload: {
+            'key': 'font_size',
+            'value': 'medium',
+            'updated_at': serverUpdated.toIso8601String(),
+            'created_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      await resolver.resolveConflict(conflict);
+        await resolver.resolveConflict(conflict);
 
-      // Local row remains 'large' but syncStatus is back to 'pending'
-      final localRow = await (database.select(database.appSettings)
-            ..where((row) => row.remoteId.equals(remoteId)))
-          .getSingle();
-      expect(localRow.value, 'large');
-      expect(localRow.syncStatus, SyncRecordStatuses.pending);
+        // Local row remains 'large' but syncStatus is back to 'pending'
+        final localRow = await (database.select(
+          database.appSettings,
+        )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+        expect(localRow.value, 'large');
+        expect(localRow.syncStatus, SyncRecordStatuses.pending);
 
-      // Outbox operation is back to pending with server baseVersion
-      final updatedOp = await (database.select(database.syncOutbox)
-            ..where((row) => row.operationId.equals(op.operationId)))
-          .getSingle();
-      expect(updatedOp.status, SyncOutboxStatuses.pending);
-      expect(updatedOp.baseVersion, 2);
-    });
+        // Outbox operation is back to pending with server baseVersion
+        final updatedOp = await (database.select(
+          database.syncOutbox,
+        )..where((row) => row.operationId.equals(op.operationId))).getSingle();
+        expect(updatedOp.status, SyncOutboxStatuses.pending);
+        expect(updatedOp.baseVersion, 2);
+      },
+    );
   });
 
   group('SyncConflictResolver - Reminders & Rescheduling', () {
@@ -163,7 +200,9 @@ void main() {
       const remoteId = '33333333-3333-4333-a333-333333333333';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.reminderRules).insert(
+      await database
+          .into(database.reminderRules)
+          .insert(
             ReminderRulesCompanion.insert(
               id: remoteId,
               title: 'Prayer Fajr',
@@ -181,7 +220,13 @@ void main() {
         tableName: 'reminder_rules',
         recordRemoteId: remoteId,
         operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'id': remoteId, 'title': 'Prayer Fajr', 'target_type': 'prayer', 'target_id': 'fajr', 'updated_at': now.toIso8601String()}),
+        payloadJson: jsonEncode({
+          'id': remoteId,
+          'title': 'Prayer Fajr',
+          'target_type': 'prayer',
+          'target_id': 'fajr',
+          'updated_at': now.toIso8601String(),
+        }),
         baseVersion: 1,
       );
 
@@ -194,17 +239,31 @@ void main() {
         operationType: SyncOperationType.upsert,
         baseVersion: 1,
         serverVersion: 3,
-        localPayload: {'id': remoteId, 'title': 'Prayer Fajr', 'target_type': 'prayer', 'target_id': 'fajr', 'updated_at': now.toIso8601String()},
-        serverPayload: {'id': remoteId, 'title': 'Prayer Fajr Updated', 'target_type': 'prayer', 'target_id': 'fajr', 'updated_at': now.add(const Duration(minutes: 5)).toIso8601String(), 'created_at': now.toIso8601String(), 'version': 3},
+        localPayload: {
+          'id': remoteId,
+          'title': 'Prayer Fajr',
+          'target_type': 'prayer',
+          'target_id': 'fajr',
+          'updated_at': now.toIso8601String(),
+        },
+        serverPayload: {
+          'id': remoteId,
+          'title': 'Prayer Fajr Updated',
+          'target_type': 'prayer',
+          'target_id': 'fajr',
+          'updated_at': now.add(const Duration(minutes: 5)).toIso8601String(),
+          'created_at': now.toIso8601String(),
+          'version': 3,
+        },
         resolutionHint: 'version_mismatch',
       );
 
       await resolver.resolveConflict(conflict);
 
       // Verify rule updated locally
-      final rule = await (database.select(database.reminderRules)
-            ..where((row) => row.remoteId.equals(remoteId)))
-          .getSingle();
+      final rule = await (database.select(
+        database.reminderRules,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(rule.title, 'Prayer Fajr Updated');
 
       // Verify that reminder rescheduler callback was executed!
@@ -213,56 +272,84 @@ void main() {
   });
 
   group('SyncConflictResolver - Dhikr Logs', () {
-    test('Dhikr conflict resolution keeps the maximum count of completed count', () async {
-      const remoteId = '44444444-4444-4444-a444-444444444444';
-      final now = DateTime.now().toUtc();
+    test(
+      'Dhikr conflict resolution keeps the maximum count of completed count',
+      () async {
+        const remoteId = '44444444-4444-4444-a444-444444444444';
+        final now = DateTime.now().toUtc();
 
-      await database.into(database.dhikrLogs).insert(
-            DhikrLogsCompanion.insert(
-              id: 'dhikr-log-local-id',
-              trackerItemId: 'item-1',
-              logDate: now,
-            ).copyWith(
-              remoteId: const Value(remoteId),
-              completedCount: const Value(15),
-              sessionCount: const Value(2),
-              syncStatus: const Value(SyncRecordStatuses.conflict),
-              updatedAt: Value(now),
-              version: const Value(1),
-            ),
-          );
+        await database
+            .into(database.dhikrLogs)
+            .insert(
+              DhikrLogsCompanion.insert(
+                id: 'dhikr-log-local-id',
+                trackerItemId: 'item-1',
+                logDate: now,
+              ).copyWith(
+                remoteId: const Value(remoteId),
+                completedCount: const Value(15),
+                sessionCount: const Value(2),
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(now),
+                version: const Value(1),
+              ),
+            );
 
-      await outboxDao.insertOperation(
-        tableName: 'dhikr_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'remote_id': remoteId, 'completed_count': 15, 'session_count': 2, 'tracker_item_id': 'item-1', 'log_date': now.toIso8601String(), 'updated_at': now.toIso8601String()}),
-        baseVersion: 1,
-      );
+        await outboxDao.insertOperation(
+          tableName: 'dhikr_logs',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: jsonEncode({
+            'remote_id': remoteId,
+            'completed_count': 15,
+            'session_count': 2,
+            'tracker_item_id': 'item-1',
+            'log_date': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+          }),
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'dhikr_logs',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'remote_id': remoteId, 'completed_count': 15, 'session_count': 2, 'tracker_item_id': 'item-1', 'log_date': now.toIso8601String(), 'updated_at': now.toIso8601String()},
-        serverPayload: {'remote_id': remoteId, 'completed_count': 33, 'session_count': 1, 'tracker_item_id': 'item-1', 'log_date': now.toIso8601String(), 'updated_at': now.toIso8601String(), 'created_at': now.toIso8601String(), 'version': 2},
-        resolutionHint: 'version_mismatch',
-      );
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'dhikr_logs',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {
+            'remote_id': remoteId,
+            'completed_count': 15,
+            'session_count': 2,
+            'tracker_item_id': 'item-1',
+            'log_date': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+          },
+          serverPayload: {
+            'remote_id': remoteId,
+            'completed_count': 33,
+            'session_count': 1,
+            'tracker_item_id': 'item-1',
+            'log_date': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+            'created_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      await resolver.resolveConflict(conflict);
+        await resolver.resolveConflict(conflict);
 
-      // Verify locally merged counts are: max completed count (33) and max session count (2)
-      final log = await (database.select(database.dhikrLogs)
-            ..where((row) => row.remoteId.equals(remoteId)))
-          .getSingle();
-      expect(log.completedCount, 33);
-      expect(log.sessionCount, 2);
-    });
+        // Verify locally merged counts are: max completed count (33) and max session count (2)
+        final log = await (database.select(
+          database.dhikrLogs,
+        )..where((row) => row.remoteId.equals(remoteId))).getSingle();
+        expect(log.completedCount, 33);
+        expect(log.sessionCount, 2);
+      },
+    );
   });
 
   group('SyncConflictResolver - Prayers Log Merging', () {
@@ -270,7 +357,9 @@ void main() {
       const remoteId = '55555555-5555-4555-a555-555555555555';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.prayerLogs).insert(
+      await database
+          .into(database.prayerLogs)
+          .insert(
             PrayerLogsCompanion.insert(
               id: 'prayer-local-id',
               prayerDate: now,
@@ -333,209 +422,230 @@ void main() {
       await resolver.resolveConflict(conflict);
 
       // Verify merged log has local fardStatus ('completed') and server sunnahBeforeStatus ('completed')
-      final log = await (database.select(database.prayerLogs)
-            ..where((row) => row.remoteId.equals(remoteId)))
-          .getSingle();
+      final log = await (database.select(
+        database.prayerLogs,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.fardStatus, 'completed');
       expect(log.sunnahBeforeStatus, 'completed');
     });
   });
 
   group('SyncConflictResolver - Tracker Categories & Items', () {
-    test('Server conflict resolution for tracker category maps remote_id to existing local id, preventing duplicates', () async {
-      const remoteId = '11111111-1111-4111-a111-111111111111';
-      const localId = '11111111-1111-4111-a111-111111111112';
-      final now = DateTime.now().toUtc();
+    test(
+      'Server conflict resolution for tracker category maps remote_id to existing local id, preventing duplicates',
+      () async {
+        const remoteId = '11111111-1111-4111-a111-111111111111';
+        const localId = '11111111-1111-4111-a111-111111111112';
+        final now = DateTime.now().toUtc();
 
-      // 1. Insert local row with localId but remoteId
-      await database.into(database.trackerCategories).insert(
-        TrackerCategoriesCompanion.insert(
-          id: localId,
-          remoteId: const Value(remoteId),
-          name: 'My Category',
-          section: 'daily_amal',
-          iconKey: 'icon',
-          colorToken: 'color',
-          sortOrder: 0,
-        ).copyWith(
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now),
-        )
-      );
+        // 1. Insert local row with localId but remoteId
+        await database
+            .into(database.trackerCategories)
+            .insert(
+              TrackerCategoriesCompanion.insert(
+                id: localId,
+                remoteId: const Value(remoteId),
+                name: 'My Category',
+                section: 'daily_amal',
+                iconKey: 'icon',
+                colorToken: 'color',
+                sortOrder: 0,
+              ).copyWith(
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(now),
+              ),
+            );
 
-      // 2. Insert outbox operation
-      await outboxDao.insertOperation(
-        tableName: 'tracker_categories',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: '{}',
-        baseVersion: 1,
-      );
+        // 2. Insert outbox operation
+        await outboxDao.insertOperation(
+          tableName: 'tracker_categories',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: '{}',
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      // 3. Create conflict payload
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'tracker_categories',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'remote_id': remoteId, 'name': 'My Category'},
-        serverPayload: {
-          'remote_id': remoteId,
-          'name': 'My Category Updated',
-          'section': 'daily_amal',
-          'created_at': now.toIso8601String(),
-          'updated_at': now.toIso8601String(),
-          'version': 2
-        },
-        resolutionHint: 'version_mismatch',
-      );
+        // 3. Create conflict payload
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'tracker_categories',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {'remote_id': remoteId, 'name': 'My Category'},
+          serverPayload: {
+            'remote_id': remoteId,
+            'name': 'My Category Updated',
+            'section': 'daily_amal',
+            'created_at': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      // 4. Resolve conflict
-      await resolver.resolveConflict(conflict);
+        // 4. Resolve conflict
+        await resolver.resolveConflict(conflict);
 
-      // 5. Verify
-      final rows = await database.select(database.trackerCategories).get();
-      expect(rows, hasLength(1), reason: 'Should not create duplicate row');
-      expect(rows.first.id, localId, reason: 'Must reuse local id');
-      expect(rows.first.name, 'My Category Updated');
-    });
+        // 5. Verify
+        final rows = await database.select(database.trackerCategories).get();
+        expect(rows, hasLength(1), reason: 'Should not create duplicate row');
+        expect(rows.first.id, localId, reason: 'Must reuse local id');
+        expect(rows.first.name, 'My Category Updated');
+      },
+    );
 
-    test('Server conflict resolution for tracker item maps remote_id to existing local id, preventing duplicates', () async {
-      const remoteId = '22222222-2222-4222-a222-222222222222';
-      const localId = '22222222-2222-4222-a222-222222222223';
-      final now = DateTime.now().toUtc();
+    test(
+      'Server conflict resolution for tracker item maps remote_id to existing local id, preventing duplicates',
+      () async {
+        const remoteId = '22222222-2222-4222-a222-222222222222';
+        const localId = '22222222-2222-4222-a222-222222222223';
+        final now = DateTime.now().toUtc();
 
-      // 1. Insert local row with localId but remoteId
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: localId,
-          remoteId: const Value(remoteId),
-          categoryId: 'cat-1',
-          section: 'daily_amal',
-          title: 'My Item',
-          trackerType: 'boolean',
-          iconKey: 'icon',
-          colorToken: 'color',
-          sortOrder: 0,
-        ).copyWith(
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now),
-        )
-      );
+        // 1. Insert local row with localId but remoteId
+        await database
+            .into(database.trackerItems)
+            .insert(
+              TrackerItemsCompanion.insert(
+                id: localId,
+                remoteId: const Value(remoteId),
+                categoryId: 'cat-1',
+                section: 'daily_amal',
+                title: 'My Item',
+                trackerType: 'boolean',
+                iconKey: 'icon',
+                colorToken: 'color',
+                sortOrder: 0,
+              ).copyWith(
+                syncStatus: const Value(SyncRecordStatuses.conflict),
+                updatedAt: Value(now),
+              ),
+            );
 
-      // 2. Insert outbox operation
-      await outboxDao.insertOperation(
-        tableName: 'tracker_items',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: '{}',
-        baseVersion: 1,
-      );
+        // 2. Insert outbox operation
+        await outboxDao.insertOperation(
+          tableName: 'tracker_items',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: '{}',
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      // 3. Create conflict payload
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'tracker_items',
-        recordRemoteId: remoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'remote_id': remoteId, 'title': 'My Item'},
-        serverPayload: {
-          'remote_id': remoteId,
-          'title': 'My Item Updated',
-          'category_id': 'cat-1',
-          'section': 'daily_amal',
-          'tracker_type': 'boolean',
-          'icon_key': 'icon',
-          'color_token': 'color',
-          'created_at': now.toIso8601String(),
-          'updated_at': now.toIso8601String(),
-          'version': 2
-        },
-        resolutionHint: 'version_mismatch',
-      );
+        // 3. Create conflict payload
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'tracker_items',
+          recordRemoteId: remoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {'remote_id': remoteId, 'title': 'My Item'},
+          serverPayload: {
+            'remote_id': remoteId,
+            'title': 'My Item Updated',
+            'category_id': 'cat-1',
+            'section': 'daily_amal',
+            'tracker_type': 'boolean',
+            'icon_key': 'icon',
+            'color_token': 'color',
+            'created_at': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      // 4. Resolve conflict
-      await resolver.resolveConflict(conflict);
+        // 4. Resolve conflict
+        await resolver.resolveConflict(conflict);
 
-      // 5. Verify
-      final rows = await database.select(database.trackerItems).get();
-      expect(rows, hasLength(1), reason: 'Should not create duplicate row');
-      expect(rows.first.id, localId, reason: 'Must reuse local id');
-      expect(rows.first.title, 'My Item Updated');
-    });
+        // 5. Verify
+        final rows = await database.select(database.trackerItems).get();
+        expect(rows, hasLength(1), reason: 'Should not create duplicate row');
+        expect(rows.first.id, localId, reason: 'Must reuse local id');
+        expect(rows.first.title, 'My Item Updated');
+      },
+    );
 
-    test('Server conflict resolution for tracker item maps category_remote_id to local category id', () async {
-      const itemRemoteId = '33333333-3333-4333-a333-333333333333';
-      const catRemoteId = '44444444-4444-4444-a444-444444444444';
-      const catLocalId = '44444444-4444-4444-a444-444444444445';
-      final now = DateTime.now().toUtc();
+    test(
+      'Server conflict resolution for tracker item maps category_remote_id to local category id',
+      () async {
+        const itemRemoteId = '33333333-3333-4333-a333-333333333333';
+        const catRemoteId = '44444444-4444-4444-a444-444444444444';
+        const catLocalId = '44444444-4444-4444-a444-444444444445';
+        final now = DateTime.now().toUtc();
 
-      // 1. Insert local category
-      await database.into(database.trackerCategories).insert(
-        TrackerCategoriesCompanion.insert(
-          id: catLocalId,
-          remoteId: const Value(catRemoteId),
-          name: 'My Category',
-          section: 'daily_amal',
-          iconKey: 'icon',
-          colorToken: 'color',
-          sortOrder: 0,
-        ).copyWith(
-          syncStatus: const Value(SyncRecordStatuses.synced),
-          updatedAt: Value(now),
-        )
-      );
+        // 1. Insert local category
+        await database
+            .into(database.trackerCategories)
+            .insert(
+              TrackerCategoriesCompanion.insert(
+                id: catLocalId,
+                remoteId: const Value(catRemoteId),
+                name: 'My Category',
+                section: 'daily_amal',
+                iconKey: 'icon',
+                colorToken: 'color',
+                sortOrder: 0,
+              ).copyWith(
+                syncStatus: const Value(SyncRecordStatuses.synced),
+                updatedAt: Value(now),
+              ),
+            );
 
-      // 2. Insert outbox operation
-      await outboxDao.insertOperation(
-        tableName: 'tracker_items',
-        recordRemoteId: itemRemoteId,
-        operationType: SyncOperationTypes.upsert,
-        payloadJson: '{}',
-        baseVersion: 1,
-      );
+        // 2. Insert outbox operation
+        await outboxDao.insertOperation(
+          tableName: 'tracker_items',
+          recordRemoteId: itemRemoteId,
+          operationType: SyncOperationTypes.upsert,
+          payloadJson: '{}',
+          baseVersion: 1,
+        );
 
-      final op = (await database.select(database.syncOutbox).get()).first;
+        final op = (await database.select(database.syncOutbox).get()).first;
 
-      // 3. Create conflict payload
-      final conflict = SyncPushConflict(
-        operationId: op.operationId,
-        tableName: 'tracker_items',
-        recordRemoteId: itemRemoteId,
-        operationType: SyncOperationType.upsert,
-        baseVersion: 1,
-        serverVersion: 2,
-        localPayload: {'remote_id': itemRemoteId, 'title': 'Item'},
-        serverPayload: {
-          'remote_id': itemRemoteId,
-          'title': 'Item Updated',
-          'category_id': catRemoteId, // server uses remote id
-          'section': 'daily_amal',
-          'tracker_type': 'boolean',
-          'icon_key': 'icon',
-          'color_token': 'color',
-          'created_at': now.toIso8601String(),
-          'updated_at': now.toIso8601String(),
-          'version': 2
-        },
-        resolutionHint: 'version_mismatch',
-      );
+        // 3. Create conflict payload
+        final conflict = SyncPushConflict(
+          operationId: op.operationId,
+          tableName: 'tracker_items',
+          recordRemoteId: itemRemoteId,
+          operationType: SyncOperationType.upsert,
+          baseVersion: 1,
+          serverVersion: 2,
+          localPayload: {'remote_id': itemRemoteId, 'title': 'Item'},
+          serverPayload: {
+            'remote_id': itemRemoteId,
+            'title': 'Item Updated',
+            'category_id': catRemoteId, // server uses remote id
+            'section': 'daily_amal',
+            'tracker_type': 'boolean',
+            'icon_key': 'icon',
+            'color_token': 'color',
+            'created_at': now.toIso8601String(),
+            'updated_at': now.toIso8601String(),
+            'version': 2,
+          },
+          resolutionHint: 'version_mismatch',
+        );
 
-      // 4. Resolve conflict
-      await resolver.resolveConflict(conflict);
+        // 4. Resolve conflict
+        await resolver.resolveConflict(conflict);
 
-      // 5. Verify FK mapped
-      final item = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(itemRemoteId))).getSingle();
-      expect(item.categoryId, catLocalId, reason: 'Must map category_id to local category id');
-    });
+        // 5. Verify FK mapped
+        final item = await (database.select(
+          database.trackerItems,
+        )..where((row) => row.remoteId.equals(itemRemoteId))).getSingle();
+        expect(
+          item.categoryId,
+          catLocalId,
+          reason: 'Must map category_id to local category id',
+        );
+      },
+    );
   });
 
   group('SyncConflictResolver - Daily Amal Logs', () {
@@ -543,18 +653,20 @@ void main() {
       const remoteId = '11111111-1111-4111-a111-111111111111';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.dailyAmalLogs).insert(
-        DailyAmalLogsCompanion.insert(
-          id: 'local-id',
-          trackerItemId: 'item-1',
-          logDate: now,
-        ).copyWith(
-          remoteId: const Value(remoteId),
-          isCompleted: const Value(true),
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now),
-        )
-      );
+      await database
+          .into(database.dailyAmalLogs)
+          .insert(
+            DailyAmalLogsCompanion.insert(
+              id: 'local-id',
+              trackerItemId: 'item-1',
+              logDate: now,
+            ).copyWith(
+              remoteId: const Value(remoteId),
+              isCompleted: const Value(true),
+              syncStatus: const Value(SyncRecordStatuses.conflict),
+              updatedAt: Value(now),
+            ),
+          );
 
       await outboxDao.insertOperation(
         tableName: 'daily_amal_logs',
@@ -574,13 +686,22 @@ void main() {
         baseVersion: 1,
         serverVersion: 2,
         localPayload: {'is_completed': true},
-        serverPayload: {'is_completed': false, 'tracker_item_id': 'item-1', 'log_date': now.toIso8601String(), 'version': 2, 'updated_at': now.toIso8601String(), 'created_at': now.toIso8601String()},
+        serverPayload: {
+          'is_completed': false,
+          'tracker_item_id': 'item-1',
+          'log_date': now.toIso8601String(),
+          'version': 2,
+          'updated_at': now.toIso8601String(),
+          'created_at': now.toIso8601String(),
+        },
         resolutionHint: 'version_mismatch',
       );
 
       await resolver.resolveConflict(conflict);
 
-      final log = await (database.select(database.dailyAmalLogs)..where((row) => row.remoteId.equals(remoteId))).getSingle();
+      final log = await (database.select(
+        database.dailyAmalLogs,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.isCompleted, isTrue);
       expect(log.syncStatus, SyncRecordStatuses.pending);
     });
@@ -591,18 +712,20 @@ void main() {
       const remoteId = '22222222-2222-4222-a222-222222222222';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.readingLogs).insert(
-        ReadingLogsCompanion.insert(
-          id: 'local-id',
-          trackerItemId: 'item-1',
-          logDate: now,
-        ).copyWith(
-          remoteId: const Value(remoteId),
-          completedValue: const Value(10), // Local is 10
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now),
-        )
-      );
+      await database
+          .into(database.readingLogs)
+          .insert(
+            ReadingLogsCompanion.insert(
+              id: 'local-id',
+              trackerItemId: 'item-1',
+              logDate: now,
+            ).copyWith(
+              remoteId: const Value(remoteId),
+              completedValue: const Value(10), // Local is 10
+              syncStatus: const Value(SyncRecordStatuses.conflict),
+              updatedAt: Value(now),
+            ),
+          );
 
       await outboxDao.insertOperation(
         tableName: 'reading_logs',
@@ -622,13 +745,22 @@ void main() {
         baseVersion: 1,
         serverVersion: 2,
         localPayload: {'completed_value': 10},
-        serverPayload: {'completed_value': 15, 'tracker_item_id': 'item-1', 'log_date': now.toIso8601String(), 'version': 2, 'updated_at': now.toIso8601String(), 'created_at': now.toIso8601String()}, // Server is 15
+        serverPayload: {
+          'completed_value': 15,
+          'tracker_item_id': 'item-1',
+          'log_date': now.toIso8601String(),
+          'version': 2,
+          'updated_at': now.toIso8601String(),
+          'created_at': now.toIso8601String(),
+        }, // Server is 15
         resolutionHint: 'version_mismatch',
       );
 
       await resolver.resolveConflict(conflict);
 
-      final log = await (database.select(database.readingLogs)..where((row) => row.remoteId.equals(remoteId))).getSingle();
+      final log = await (database.select(
+        database.readingLogs,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.completedValue, 15);
     });
   });
@@ -638,17 +770,19 @@ void main() {
       const remoteId = '33333333-3333-4333-a333-333333333333';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.duaUserStates).insert(
-        DuaUserStatesCompanion.insert(
-          id: 'local-id',
-          duaId: 'dua-1',
-        ).copyWith(
-          remoteId: const Value(remoteId),
-          isFavorite: const Value(true), // Local Fav
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now),
-        )
-      );
+      await database
+          .into(database.duaUserStates)
+          .insert(
+            DuaUserStatesCompanion.insert(
+              id: 'local-id',
+              duaId: 'dua-1',
+            ).copyWith(
+              remoteId: const Value(remoteId),
+              isFavorite: const Value(true), // Local Fav
+              syncStatus: const Value(SyncRecordStatuses.conflict),
+              updatedAt: Value(now),
+            ),
+          );
 
       await outboxDao.insertOperation(
         tableName: 'dua_user_states',
@@ -668,13 +802,21 @@ void main() {
         baseVersion: 1,
         serverVersion: 2,
         localPayload: {'is_favorite': true},
-        serverPayload: {'is_favorite': false, 'dua_id': 'dua-1', 'version': 2, 'updated_at': now.toIso8601String(), 'created_at': now.toIso8601String()},
+        serverPayload: {
+          'is_favorite': false,
+          'dua_id': 'dua-1',
+          'version': 2,
+          'updated_at': now.toIso8601String(),
+          'created_at': now.toIso8601String(),
+        },
         resolutionHint: 'version_mismatch',
       );
 
       await resolver.resolveConflict(conflict);
 
-      final log = await (database.select(database.duaUserStates)..where((row) => row.remoteId.equals(remoteId))).getSingle();
+      final log = await (database.select(
+        database.duaUserStates,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.isFavorite, isTrue, reason: 'Local fav true should be kept');
     });
   });
@@ -684,22 +826,24 @@ void main() {
       const remoteId = '44444444-4444-4444-a444-444444444444';
       final now = DateTime.now().toUtc();
 
-      await database.into(database.trackerItems).insert(
-        TrackerItemsCompanion.insert(
-          id: 'local-id',
-          categoryId: 'cat-1',
-          section: 'daily_amal',
-          title: 'My Item',
-          trackerType: 'boolean',
-          iconKey: 'icon',
-          colorToken: 'color',
-          sortOrder: 0,
-        ).copyWith(
-          remoteId: const Value(remoteId),
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(now), // local update
-        )
-      );
+      await database
+          .into(database.trackerItems)
+          .insert(
+            TrackerItemsCompanion.insert(
+              id: 'local-id',
+              categoryId: 'cat-1',
+              section: 'daily_amal',
+              title: 'My Item',
+              trackerType: 'boolean',
+              iconKey: 'icon',
+              colorToken: 'color',
+              sortOrder: 0,
+            ).copyWith(
+              remoteId: const Value(remoteId),
+              syncStatus: const Value(SyncRecordStatuses.conflict),
+              updatedAt: Value(now), // local update
+            ),
+          );
 
       await outboxDao.insertOperation(
         tableName: 'tracker_items',
@@ -718,15 +862,33 @@ void main() {
         operationType: SyncOperationType.upsert,
         baseVersion: 1,
         serverVersion: 2,
-        localPayload: {'title': 'Updated Title', 'updated_at': now.toIso8601String()},
-        serverPayload: {'sync_status': 'synced', 'deleted_at': now.toIso8601String(), 'deleted': true, 'category_id': 'cat-1', 'section': 'daily_amal', 'title': 'My Item', 'tracker_type': 'boolean', 'icon_key': 'icon', 'color_token': 'color', 'version': 2, 'updated_at': now.toIso8601String(), 'created_at': now.toIso8601String()}, // server deleted
+        localPayload: {
+          'title': 'Updated Title',
+          'updated_at': now.toIso8601String(),
+        },
+        serverPayload: {
+          'sync_status': 'synced',
+          'deleted_at': now.toIso8601String(),
+          'deleted': true,
+          'category_id': 'cat-1',
+          'section': 'daily_amal',
+          'title': 'My Item',
+          'tracker_type': 'boolean',
+          'icon_key': 'icon',
+          'color_token': 'color',
+          'version': 2,
+          'updated_at': now.toIso8601String(),
+          'created_at': now.toIso8601String(),
+        }, // server deleted
         resolutionHint: 'version_mismatch',
       );
 
       final status = await resolver.resolveConflict(conflict);
       expect(status, SyncConflictResolutionStatus.autoResolved);
 
-      final log = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(remoteId))).getSingle();
+      final log = await (database.select(
+        database.trackerItems,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.deletedAt, isNotNull);
       expect(log.syncStatus, SyncRecordStatuses.synced);
     });
@@ -739,25 +901,30 @@ void main() {
       final localUpdated = now;
       final serverUpdated = now.subtract(const Duration(minutes: 5));
 
-      await database.into(database.prayerLogs).insert(
-        PrayerLogsCompanion.insert(
-          id: 'local-id',
-          prayerDate: now,
-          prayerName: 'fajr',
-          fardRakat: 2,
-        ).copyWith(
-          remoteId: const Value(remoteId),
-          fardStatus: const Value('completed'), // Local wins
-          syncStatus: const Value(SyncRecordStatuses.conflict),
-          updatedAt: Value(localUpdated),
-        )
-      );
+      await database
+          .into(database.prayerLogs)
+          .insert(
+            PrayerLogsCompanion.insert(
+              id: 'local-id',
+              prayerDate: now,
+              prayerName: 'fajr',
+              fardRakat: 2,
+            ).copyWith(
+              remoteId: const Value(remoteId),
+              fardStatus: const Value('completed'), // Local wins
+              syncStatus: const Value(SyncRecordStatuses.conflict),
+              updatedAt: Value(localUpdated),
+            ),
+          );
 
       await outboxDao.insertOperation(
         tableName: 'prayer_logs',
         recordRemoteId: remoteId,
         operationType: SyncOperationTypes.upsert,
-        payloadJson: jsonEncode({'fard_status': 'completed', 'changedFields': ['fard_status']}),
+        payloadJson: jsonEncode({
+          'fard_status': 'completed',
+          'changedFields': ['fard_status'],
+        }),
         baseVersion: 1,
       );
 
@@ -770,19 +937,27 @@ void main() {
         operationType: SyncOperationType.upsert,
         baseVersion: 1,
         serverVersion: 2,
-        localPayload: {'fard_status': 'completed', 'changedFields': ['fard_status'], 'updated_at': localUpdated.toIso8601String()},
-        serverPayload: {'fard_status': 'missed', 'version': 2, 'updated_at': serverUpdated.toIso8601String()}, // same field, older timestamp
+        localPayload: {
+          'fard_status': 'completed',
+          'changedFields': ['fard_status'],
+          'updated_at': localUpdated.toIso8601String(),
+        },
+        serverPayload: {
+          'fard_status': 'missed',
+          'version': 2,
+          'updated_at': serverUpdated.toIso8601String(),
+        }, // same field, older timestamp
         resolutionHint: 'version_mismatch',
       );
 
       final status = await resolver.resolveConflict(conflict);
       expect(status, SyncConflictResolutionStatus.autoResolved);
 
-      final log = await (database.select(database.prayerLogs)..where((row) => row.remoteId.equals(remoteId))).getSingle();
+      final log = await (database.select(
+        database.prayerLogs,
+      )..where((row) => row.remoteId.equals(remoteId))).getSingle();
       expect(log.fardStatus, 'completed'); // Local fard_status wins
       expect(log.syncStatus, SyncRecordStatuses.pending);
     });
   });
-
-
 }

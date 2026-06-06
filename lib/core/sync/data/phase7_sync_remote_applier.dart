@@ -569,11 +569,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.prayerLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.prayerLogs)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -591,11 +589,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.prayerLogs,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.prayerLogs)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -808,11 +804,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaTrackers,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaTrackers)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -826,11 +820,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaTrackers,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaTrackers)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -883,11 +875,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaLogs,
-      )..where((row) => row.remoteId.equals(change.remoteId))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaLogs)
+            ..where((row) => row.remoteId.equals(change.remoteId)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -905,11 +895,9 @@ final class Phase7SyncRemoteApplier {
         );
         return;
       }
-      await (_database.update(
-        _database.kazaLogs,
-      )..where((row) => row.id.equals(duplicate.id))).write(
-        companion.copyWith(id: const Value.absent()),
-      );
+      await (_database.update(_database.kazaLogs)
+            ..where((row) => row.id.equals(duplicate.id)))
+          .write(companion.copyWith(id: const Value.absent()));
       return;
     }
 
@@ -1138,13 +1126,14 @@ final class Phase7SyncRemoteApplier {
           (row) =>
               row.prayerDate.equals(prayerDate) &
               row.prayerName.equals(prayerName),
-        )).getSingleOrNull();
+        ))
+        .getSingleOrNull();
   }
 
   Future<KazaTracker?> _findKazaTrackerByPrayerName(String prayerName) {
-    return (_database.select(_database.kazaTrackers)..where(
-          (row) => row.prayerName.equals(prayerName),
-        )).getSingleOrNull();
+    return (_database.select(
+      _database.kazaTrackers,
+    )..where((row) => row.prayerName.equals(prayerName))).getSingleOrNull();
   }
 
   Future<KazaLog?> _findKazaLogByPrayerNameAndDate({
@@ -1153,9 +1142,9 @@ final class Phase7SyncRemoteApplier {
   }) {
     return (_database.select(_database.kazaLogs)..where(
           (row) =>
-              row.prayerName.equals(prayerName) &
-              row.logDate.equals(logDate),
-        )).getSingleOrNull();
+              row.prayerName.equals(prayerName) & row.logDate.equals(logDate),
+        ))
+        .getSingleOrNull();
   }
 
   Future<ReminderCategory?> _findReminderCategoryByRemoteId(String remoteId) {
@@ -1179,25 +1168,26 @@ final class Phase7SyncRemoteApplier {
     // - Prefer an active/non-deleted row if one exists.
     // - If multiple active rows exist, prefer the most recently updated row.
     // - Otherwise prefer the most recently updated soft-deleted row.
-    final sorted = List<ReminderRule>.from(rules)..sort((a, b) {
-      final aDeleted = a.deletedAt != null;
-      final bDeleted = b.deletedAt != null;
-      if (aDeleted != bDeleted) {
-        return aDeleted ? 1 : -1;
-      }
-      final cmpUpdated = b.updatedAt.compareTo(a.updatedAt);
-      if (cmpUpdated != 0) return cmpUpdated;
-      return a.id.compareTo(b.id);
-    });
+    final sorted = List<ReminderRule>.from(rules)
+      ..sort((a, b) {
+        final aDeleted = a.deletedAt != null;
+        final bDeleted = b.deletedAt != null;
+        if (aDeleted != bDeleted) {
+          return aDeleted ? 1 : -1;
+        }
+        final cmpUpdated = b.updatedAt.compareTo(a.updatedAt);
+        if (cmpUpdated != 0) return cmpUpdated;
+        return a.id.compareTo(b.id);
+      });
 
     final canonical = sorted.first;
 
     // Collapse extra duplicates.
     for (final extra in sorted.skip(1)) {
       final tombstoneId = 'tombstone_${extra.remoteId}_${extra.id}';
-      await (_database.update(_database.reminderRules)
-            ..where((row) => row.id.equals(extra.id)))
-          .write(
+      await (_database.update(
+        _database.reminderRules,
+      )..where((row) => row.id.equals(extra.id))).write(
         ReminderRulesCompanion(
           remoteId: Value(tombstoneId),
           deletedAt: extra.deletedAt != null

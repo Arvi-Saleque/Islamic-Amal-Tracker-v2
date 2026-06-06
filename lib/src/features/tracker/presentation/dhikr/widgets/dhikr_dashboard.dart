@@ -23,7 +23,6 @@ class DhikrDashboard extends ConsumerWidget {
     required this.logs,
     required this.categories,
     required this.reminders,
-    required this.onAddPressed,
     super.key,
   });
 
@@ -32,7 +31,6 @@ class DhikrDashboard extends ConsumerWidget {
   final List<DhikrLog> logs;
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
-  final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,11 +76,6 @@ class DhikrDashboard extends ConsumerWidget {
               title: l10n.startFirstRemembrance,
               body: l10n.addDhikrTargetBegin,
               accentColor: tokens.dhikrAccent,
-              action: FilledButton.icon(
-                onPressed: onAddPressed,
-                icon: const Icon(Icons.add_rounded),
-                label: Text(l10n.addFirstDhikrButton),
-              ),
             ),
           )
         else ...[
@@ -163,7 +156,7 @@ class DhikrDashboard extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xxl),
           ],
 
-          DhikrListTitle(onAddPressed: onAddPressed),
+          const DhikrListTitle(),
           const SizedBox(height: AppSpacing.md),
           for (final item in items) ...[
             DhikrItemCard(

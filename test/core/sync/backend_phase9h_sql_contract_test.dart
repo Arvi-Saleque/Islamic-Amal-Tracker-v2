@@ -66,15 +66,9 @@ void main() {
       expect(migrationSql, contains("'reminder_rules'"));
       expect(migrationSql, contains("table_name = 'reminder_categories'"));
       expect(migrationSql, contains("table_name = 'reminder_rules'"));
-      expect(
-        migrationSql,
-        contains('insert into public.reminder_categories'),
-      );
+      expect(migrationSql, contains('insert into public.reminder_categories'));
       expect(migrationSql, contains('insert into public.reminder_rules'));
-      expect(
-        migrationSql,
-        contains('from public.reminder_categories row'),
-      );
+      expect(migrationSql, contains('from public.reminder_categories row'));
       expect(migrationSql, contains('from public.reminder_rules row'));
       expect(
         migrationSql,

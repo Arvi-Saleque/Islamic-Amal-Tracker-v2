@@ -31,7 +31,11 @@ int getRecommendedCount(String duaId) {
 }
 
 /// Dynamically determines the accent color of a Dua based on its matched Virtual Filter/Book.
-Color getDuaAccentColor(BuildContext context, DuaEntry entry, String categoryName) {
+Color getDuaAccentColor(
+  BuildContext context,
+  DuaEntry entry,
+  String categoryName,
+) {
   final tokens = context.tokens;
   if (DuaSearchHelper.matchesVirtualFilter(
     entry: entry,
@@ -135,7 +139,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   Future<void> _saveNote() async {
     setState(() => _savingNote = true);
 
-    await ref.read(duaRepositoryProvider).setPersonalNote(
+    await ref
+        .read(duaRepositoryProvider)
+        .setPersonalNote(
           duaId: widget.entry.id,
           personalNote: _noteController.text,
         );
@@ -149,9 +155,11 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
 
-    final states = ref.watch(duaStatesProvider).whenOrNull(data: (v) => v) ??
+    final states =
+        ref.watch(duaStatesProvider).whenOrNull(data: (v) => v) ??
         const <DuaUserState>[];
-    final reminders = ref.watch(duaReminderRulesProvider).whenOrNull(data: (v) => v) ??
+    final reminders =
+        ref.watch(duaReminderRulesProvider).whenOrNull(data: (v) => v) ??
         const <ReminderRule>[];
 
     DuaUserState? currentState = widget.state;
@@ -175,12 +183,15 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
     final tokens = context.tokens;
     final colorScheme = Theme.of(context).colorScheme;
 
-    final hasBangla = widget.entry.banglaMeaning != null &&
+    final hasBangla =
+        widget.entry.banglaMeaning != null &&
         widget.entry.banglaMeaning!.isNotEmpty;
     final hasEnglish = widget.entry.englishMeaning.isNotEmpty;
-    final hasTransliteration = widget.entry.transliteration != null &&
+    final hasTransliteration =
+        widget.entry.transliteration != null &&
         widget.entry.transliteration!.isNotEmpty;
-    final hasBenefit = widget.entry.benefitNote != null &&
+    final hasBenefit =
+        widget.entry.benefitNote != null &&
         widget.entry.benefitNote!.isNotEmpty;
     final hasSource = widget.entry.sourceReference.isNotEmpty;
 
@@ -216,15 +227,11 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
               iconKey: widget.category?.iconKey ?? 'menu_book',
               isFavorite: isFavorite,
               hasReminder: currentReminder?.isEnabled ?? false,
-              onFavoriteTap: () => ref.read(duaRepositoryProvider).setFavorite(
-                    duaId: widget.entry.id,
-                    isFavorite: !isFavorite,
-                  ),
-              onReminderTap: () => showDuaReminderSheet(
-                context,
-                widget.entry,
-                currentReminder,
-              ),
+              onFavoriteTap: () => ref
+                  .read(duaRepositoryProvider)
+                  .setFavorite(duaId: widget.entry.id, isFavorite: !isFavorite),
+              onReminderTap: () =>
+                  showDuaReminderSheet(context, widget.entry, currentReminder),
               accentColor: accentColor,
               favoriteTooltip: isFavorite ? l10n.removeFavorite : l10n.favorite,
               reminderTooltip: l10n.reminder,
@@ -309,7 +316,9 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                     DuaDetailActionBar(
                       isFavorite: isFavorite,
                       hasReminder: currentReminder?.isEnabled ?? false,
-                      onFavoriteTap: () => ref.read(duaRepositoryProvider).setFavorite(
+                      onFavoriteTap: () => ref
+                          .read(duaRepositoryProvider)
+                          .setFavorite(
                             duaId: widget.entry.id,
                             isFavorite: !isFavorite,
                           ),
@@ -318,8 +327,11 @@ class _DuaDetailSheetState extends ConsumerState<DuaDetailSheet> {
                         widget.entry,
                         currentReminder,
                       ),
-                      onAddToDailyAmalTap: () => addDuaToDailyAmal(context, ref, widget.entry),
-                      favoriteLabel: isFavorite ? l10n.removeFavorite : l10n.favorite,
+                      onAddToDailyAmalTap: () =>
+                          addDuaToDailyAmal(context, ref, widget.entry),
+                      favoriteLabel: isFavorite
+                          ? l10n.removeFavorite
+                          : l10n.favorite,
                       reminderLabel: l10n.reminder,
                       addToDailyAmalLabel: l10n.addDuaToDailyAmal,
                       accentColor: accentColor,

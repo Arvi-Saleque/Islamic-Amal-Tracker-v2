@@ -161,4 +161,3 @@ class SyncConflictResolutionStatus {
   static const String manualRequired = 'manual_required';
   static const String failedResolution = 'failed_resolution';
 }
-

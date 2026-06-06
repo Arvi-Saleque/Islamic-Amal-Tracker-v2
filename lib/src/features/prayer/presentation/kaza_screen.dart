@@ -21,7 +21,7 @@ class KazaScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(kazaDashboardProvider);
+        ref.invalidate(kazaDashboardProvider);
       },
       children: [
         dashboard.when(

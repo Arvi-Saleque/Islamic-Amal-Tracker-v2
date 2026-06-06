@@ -360,7 +360,8 @@ class _Phase6PushSyncPanel extends StatelessWidget {
         ),
         _DiagnosticRow(
           label: 'Unsupported pending',
-          value: '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
+          value:
+              '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
         ),
         _DiagnosticRow(label: 'Failed', value: '${counts?.failed ?? 0}'),
         _DiagnosticRow(label: 'Conflicts', value: '${counts?.conflict ?? 0}'),

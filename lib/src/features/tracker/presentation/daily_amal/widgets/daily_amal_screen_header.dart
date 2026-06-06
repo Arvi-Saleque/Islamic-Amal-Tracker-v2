@@ -3,10 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
-import '../models/daily_amal_header_action.dart';
-import '../sheets/daily_amal_preset_sheet.dart';
 import '../sheets/manage_daily_amal_categories_sheet.dart';
-import '../providers/selected_daily_amal_category_controller.dart';
 
 class DailyAmalScreenHeader extends ConsumerWidget {
   const DailyAmalScreenHeader({super.key});
@@ -138,7 +135,7 @@ class DailyAmalScreenHeader extends ConsumerWidget {
 
                   // Settings/Tune button on the right
                   GestureDetector(
-                    onTap: () => _showHeaderMenu(context, ref),
+                    onTap: () => showManageDailyAmalCategoriesSheet(context),
                     child: Container(
                       width: 44,
                       height: 44,
@@ -176,56 +173,5 @@ class DailyAmalScreenHeader extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _showHeaderMenu(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final categories =
-        ref
-            .read(dailyAmalScreenCategoriesProvider)
-            .whenOrNull(data: (value) => value) ??
-        const [];
-    final items =
-        ref.read(dailyAmalItemsProvider).whenOrNull(data: (value) => value) ??
-        const [];
-
-    final selection = await showModalBottomSheet<DailyAmalHeaderAction>(
-      context: context,
-      showDragHandle: true,
-      useRootNavigator: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.auto_awesome_rounded),
-              title: Text(l10n.addFromPresets),
-              onTap: () =>
-                  Navigator.of(context).pop(DailyAmalHeaderAction.presets),
-            ),
-            ListTile(
-              leading: const Icon(Icons.tune_rounded),
-              title: Text(l10n.manageCategories),
-              onTap: () => Navigator.of(
-                context,
-              ).pop(DailyAmalHeaderAction.manageCategories),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selection == null || !context.mounted) return;
-
-    switch (selection) {
-      case DailyAmalHeaderAction.presets:
-        await showDailyAmalPresetSheet(
-          context: context,
-          categories: categories,
-          existingItems: items,
-        );
-      case DailyAmalHeaderAction.manageCategories:
-        await showManageDailyAmalCategoriesSheet(context);
-    }
   }
 }

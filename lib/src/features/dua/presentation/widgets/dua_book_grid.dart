@@ -35,19 +35,16 @@ class DuaBookGrid extends StatelessWidget {
         crossAxisSpacing: spacing,
         mainAxisExtent: 215, // Height matches DuaBookCard layout
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final book = books[index];
-          final accentColor = _getAccentColor(context, book.id);
-          return DuaBookCard(
-            book: book,
-            userStates: userStates,
-            accentColor: accentColor,
-            onTap: () => onBookTap(book),
-          );
-        },
-        childCount: books.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final book = books[index];
+        final accentColor = _getAccentColor(context, book.id);
+        return DuaBookCard(
+          book: book,
+          userStates: userStates,
+          accentColor: accentColor,
+          onTap: () => onBookTap(book),
+        );
+      }, childCount: books.length),
     );
   }
 }

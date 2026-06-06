@@ -22,7 +22,7 @@ class ReportsScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(reportsSummaryProvider);
+        ref.invalidate(reportsSummaryProvider);
       },
       children: [
         PremiumScreenHeader(

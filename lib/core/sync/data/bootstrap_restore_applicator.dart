@@ -67,9 +67,13 @@ final class BootstrapRestoreApplicator {
             await _remoteApplier.applyChanges(changes, lastSyncedAt: appliedAt);
           } catch (error, stackTrace) {
             if (kDebugMode) {
-              print('Bootstrap restore failed while applying table: $tableName');
+              print(
+                'Bootstrap restore failed while applying table: $tableName',
+              );
               print('original exception runtimeType: ${error.runtimeType}');
-              print('original exception message: ${LogSanitizer.sanitizeString(error.toString())}');
+              print(
+                'original exception message: ${LogSanitizer.sanitizeString(error.toString())}',
+              );
               print('original stack trace:\n$stackTrace');
               print('current restore phase: Phase 9');
             }

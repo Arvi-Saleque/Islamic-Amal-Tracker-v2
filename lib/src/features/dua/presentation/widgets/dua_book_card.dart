@@ -35,11 +35,7 @@ class DuaBookProgressBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.favorite_rounded,
-            color: tokens.warning,
-            size: 10,
-          ),
+          Icon(Icons.favorite_rounded, color: tokens.warning, size: 10),
           const SizedBox(width: 4),
           Text(
             isBn ? '$favoriteCount টি প্রিয়' : '$favoriteCount Saved',
@@ -80,7 +76,9 @@ class DuaBookCard extends StatelessWidget {
     final subtitle = book.getSubtitle(context);
 
     // Calculate favorites inside this book as our progress/read count
-    final bookDuaIds = book.groups.expand((g) => g.entries.map((e) => e.id)).toSet();
+    final bookDuaIds = book.groups
+        .expand((g) => g.entries.map((e) => e.id))
+        .toSet();
     final favoriteCount = userStates
         .where((s) => bookDuaIds.contains(s.duaId) && s.isFavorite)
         .length;
@@ -146,10 +144,7 @@ class DuaBookCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      accentColor,
-                      _darken(accentColor, 0.2),
-                    ],
+                    colors: [accentColor, _darken(accentColor, 0.2)],
                   ),
                 ),
               ),
@@ -164,7 +159,12 @@ class DuaBookCard extends StatelessWidget {
                   onTap();
                 },
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 16, 14), // Offset start to clear 6px spine
+                  padding: const EdgeInsets.fromLTRB(
+                    18,
+                    16,
+                    16,
+                    14,
+                  ), // Offset start to clear 6px spine
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -201,9 +201,13 @@ class DuaBookCard extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              isBn ? '${book.totalDuas} টি দুআ' : '${book.totalDuas} Duas',
+                              isBn
+                                  ? '${book.totalDuas} টি দুআ'
+                                  : '${book.totalDuas} Duas',
                               style: TextStyle(
-                                color: isDark ? tokens.textSecondary : accentColor,
+                                color: isDark
+                                    ? tokens.textSecondary
+                                    : accentColor,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 10,
                               ),

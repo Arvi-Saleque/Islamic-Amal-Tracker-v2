@@ -91,7 +91,7 @@ class StatsScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(statsPeriodProvider);
+        ref.invalidate(statsPeriodProvider);
       },
       header: StatsScreenHeader(
         dateLabel: _dateLabel(normalizedDate, l10n),

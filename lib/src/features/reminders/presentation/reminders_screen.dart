@@ -48,8 +48,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(allRemindersProvider);
-            ref.invalidate(todayReminderOccurrencesProvider);
+        ref.invalidate(allRemindersProvider);
+        ref.invalidate(todayReminderOccurrencesProvider);
       },
       background: IgnorePointer(
         ignoring: true,

@@ -23,7 +23,6 @@ class DailyAmalDashboard extends ConsumerWidget {
     required this.items,
     required this.logs,
     required this.reminders,
-    required this.onAddPressed,
     super.key,
   });
 
@@ -32,7 +31,6 @@ class DailyAmalDashboard extends ConsumerWidget {
   final List<TrackerItem> items;
   final List<DailyAmalLog> logs;
   final List<ReminderRule> reminders;
-  final VoidCallback onAddPressed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

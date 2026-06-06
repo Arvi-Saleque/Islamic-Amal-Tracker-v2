@@ -73,7 +73,6 @@ class SectionPage extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-
       },
       header: PremiumScreenHeader(
         title: section.label(l10n),

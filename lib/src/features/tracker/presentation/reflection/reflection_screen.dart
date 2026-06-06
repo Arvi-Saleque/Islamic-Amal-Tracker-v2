@@ -40,10 +40,10 @@ class ReflectionScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         await ref.read(syncRunPullOnceProvider)();
-            ref.invalidate(reflectionItemsProvider);
-            ref.invalidate(reflectionLogsProvider);
-            ref.invalidate(reflectionCategoriesProvider);
-            ref.invalidate(reflectionReminderRulesProvider);
+        ref.invalidate(reflectionItemsProvider);
+        ref.invalidate(reflectionLogsProvider);
+        ref.invalidate(reflectionCategoriesProvider);
+        ref.invalidate(reflectionReminderRulesProvider);
       },
       children: [
         PremiumScreenHeader(

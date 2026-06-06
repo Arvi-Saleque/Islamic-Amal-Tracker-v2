@@ -35,7 +35,8 @@ class DuaDetailActionBar extends StatelessWidget {
 
     // Use gold accent for important action buttons if possible, or fallback to accentColor
     final primaryButtonColor = accentColor;
-    final primaryOnColor = Colors.white; // Ensure high contrast text on primary buttons
+    final primaryOnColor =
+        Colors.white; // Ensure high contrast text on primary buttons
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

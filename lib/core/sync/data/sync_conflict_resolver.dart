@@ -25,9 +25,9 @@ final syncConflictResolverProvider = Provider<SyncConflictResolver>((ref) {
     database: database,
     outboxWriter: outboxWriter,
     reminderRescheduler: () async {
-      await ref.read(postRestoreRebuilderProvider).rebuildAfterRestore(
-        PostRestoreRebuildRequest.reminderPullChanges(),
-      );
+      await ref
+          .read(postRestoreRebuilderProvider)
+          .rebuildAfterRestore(PostRestoreRebuildRequest.reminderPullChanges());
     },
   );
 });
@@ -45,7 +45,7 @@ class SyncConflictResolver {
 
   Future<String> resolveConflict(SyncPushConflict conflict) async {
     String finalStatus = SyncConflictResolutionStatus.pending;
-    
+
     try {
       await database.transaction(() async {
         final tableName = conflict.tableName;
@@ -111,9 +111,9 @@ class SyncConflictResolver {
         }
 
         // Mark the SyncConflicts row as resolved
-        await (database.update(database.syncConflicts)
-              ..where((row) => row.operationId.equals(conflict.operationId)))
-            .write(
+        await (database.update(
+          database.syncConflicts,
+        )..where((row) => row.operationId.equals(conflict.operationId))).write(
           SyncConflictsCompanion(
             resolutionStatus: Value(finalStatus),
             resolvedAt: Value(DateTime.now().toUtc()),
@@ -122,16 +122,16 @@ class SyncConflictResolver {
       });
     } catch (e) {
       finalStatus = SyncConflictResolutionStatus.failedResolution;
-      await (database.update(database.syncConflicts)
-            ..where((row) => row.operationId.equals(conflict.operationId)))
-          .write(
+      await (database.update(
+        database.syncConflicts,
+      )..where((row) => row.operationId.equals(conflict.operationId))).write(
         SyncConflictsCompanion(
           resolutionStatus: Value(finalStatus),
           resolvedAt: Value(DateTime.now().toUtc()),
         ),
       );
     }
-    
+
     return finalStatus;
   }
 
@@ -141,14 +141,28 @@ class SyncConflictResolver {
     Map<String, dynamic> server,
   ) async {
     final localUpdated = _parseDate(local['updated_at'] ?? local['updatedAt']);
-    final serverUpdated = _parseDate(server['updated_at'] ?? server['updatedAt']);
+    final serverUpdated = _parseDate(
+      server['updated_at'] ?? server['updatedAt'],
+    );
 
     if (serverUpdated.isAfter(localUpdated)) {
-      await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, server, conflict.serverVersion);
+      await _applyServerPayload(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        server,
+        conflict.serverVersion,
+      );
       await outboxWriter.markSynced(conflict.operationId);
     } else {
-      await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
-      await _markOutboxPendingWithBaseVersion(conflict.operationId, conflict.serverVersion);
+      await _updateLocalRowSyncStatus(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        SyncRecordStatuses.pending,
+      );
+      await _markOutboxPendingWithBaseVersion(
+        conflict.operationId,
+        conflict.serverVersion,
+      );
     }
   }
 
@@ -157,18 +171,36 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final bool localIsDeleted = local['deleted_at'] != null || local['deletedAt'] != null || local['deleted'] == true;
-    final bool serverIsDeleted = server['deleted_at'] != null || server['deletedAt'] != null || server['deleted'] == true;
+    final bool localIsDeleted =
+        local['deleted_at'] != null ||
+        local['deletedAt'] != null ||
+        local['deleted'] == true;
+    final bool serverIsDeleted =
+        server['deleted_at'] != null ||
+        server['deletedAt'] != null ||
+        server['deleted'] == true;
 
     if (localIsDeleted || serverIsDeleted) {
       if (serverIsDeleted) {
         // Server delete wins
-        await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, server, conflict.serverVersion);
+        await _applyServerPayload(
+          conflict.tableName,
+          conflict.recordRemoteId,
+          server,
+          conflict.serverVersion,
+        );
         await outboxWriter.markSynced(conflict.operationId);
       } else {
         // Local delete wins
-        await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
-        await _markOutboxPendingWithBaseVersion(conflict.operationId, conflict.serverVersion);
+        await _updateLocalRowSyncStatus(
+          conflict.tableName,
+          conflict.recordRemoteId,
+          SyncRecordStatuses.pending,
+        );
+        await _markOutboxPendingWithBaseVersion(
+          conflict.operationId,
+          conflict.serverVersion,
+        );
       }
     } else {
       await _resolveSettings(conflict, local, server);
@@ -183,11 +215,17 @@ class SyncConflictResolver {
     final changedFieldsList = local['changedFields'];
     if (changedFieldsList is List && changedFieldsList.isNotEmpty) {
       final changedFields = changedFieldsList.cast<String>().toSet();
-      final localUpdated = _parseDate(local['updated_at'] ?? local['updatedAt']);
-      final serverUpdated = _parseDate(server['updated_at'] ?? server['updatedAt']);
+      final localUpdated = _parseDate(
+        local['updated_at'] ?? local['updatedAt'],
+      );
+      final serverUpdated = _parseDate(
+        server['updated_at'] ?? server['updatedAt'],
+      );
 
       final merged = Map<String, dynamic>.from(server);
-      final lww = localUpdated.isAfter(serverUpdated) || localUpdated.isAtSameMomentAs(serverUpdated);
+      final lww =
+          localUpdated.isAfter(serverUpdated) ||
+          localUpdated.isAtSameMomentAs(serverUpdated);
 
       const fieldKeys = {
         'fard_status',
@@ -216,11 +254,24 @@ class SyncConflictResolver {
       }
 
       merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
-      await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, merged, conflict.serverVersion);
+      await _applyServerPayload(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        merged,
+        conflict.serverVersion,
+      );
 
       // Re-enqueue push with new merged values, baseVersion = server version, status = pending
-      await _updateOutboxPayloadAndSetPending(conflict.operationId, merged, conflict.serverVersion);
-      await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
+      await _updateOutboxPayloadAndSetPending(
+        conflict.operationId,
+        merged,
+        conflict.serverVersion,
+      );
+      await _updateLocalRowSyncStatus(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        SyncRecordStatuses.pending,
+      );
     } else {
       await _resolveSettings(conflict, local, server);
     }
@@ -231,8 +282,10 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final bool localCompleted = local['is_completed'] == true || local['isCompleted'] == true;
-    final bool serverCompleted = server['is_completed'] == true || server['isCompleted'] == true;
+    final bool localCompleted =
+        local['is_completed'] == true || local['isCompleted'] == true;
+    final bool serverCompleted =
+        server['is_completed'] == true || server['isCompleted'] == true;
 
     if (localCompleted || serverCompleted) {
       final merged = Map<String, dynamic>.from(server);
@@ -240,9 +293,22 @@ class SyncConflictResolver {
       merged['isCompleted'] = true;
       merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
-      await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, merged, conflict.serverVersion);
-      await _updateOutboxPayloadAndSetPending(conflict.operationId, merged, conflict.serverVersion);
-      await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
+      await _applyServerPayload(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        merged,
+        conflict.serverVersion,
+      );
+      await _updateOutboxPayloadAndSetPending(
+        conflict.operationId,
+        merged,
+        conflict.serverVersion,
+      );
+      await _updateLocalRowSyncStatus(
+        conflict.tableName,
+        conflict.recordRemoteId,
+        SyncRecordStatuses.pending,
+      );
     } else {
       await _resolveSettings(conflict, local, server);
     }
@@ -253,20 +319,45 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final localCount = local['completed_count'] as int? ?? local['completedCount'] as int? ?? 0;
-    final serverCount = server['completed_count'] as int? ?? server['completedCount'] as int? ?? 0;
+    final localCount =
+        local['completed_count'] as int? ??
+        local['completedCount'] as int? ??
+        0;
+    final serverCount =
+        server['completed_count'] as int? ??
+        server['completedCount'] as int? ??
+        0;
 
-    final localSession = local['session_count'] as int? ?? local['sessionCount'] as int? ?? 0;
-    final serverSession = server['session_count'] as int? ?? server['sessionCount'] as int? ?? 0;
+    final localSession =
+        local['session_count'] as int? ?? local['sessionCount'] as int? ?? 0;
+    final serverSession =
+        server['session_count'] as int? ?? server['sessionCount'] as int? ?? 0;
 
     final merged = Map<String, dynamic>.from(server);
-    merged['completed_count'] = localCount > serverCount ? localCount : serverCount;
-    merged['session_count'] = localSession > serverSession ? localSession : serverSession;
+    merged['completed_count'] = localCount > serverCount
+        ? localCount
+        : serverCount;
+    merged['session_count'] = localSession > serverSession
+        ? localSession
+        : serverSession;
     merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
-    await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, merged, conflict.serverVersion);
-    await _updateOutboxPayloadAndSetPending(conflict.operationId, merged, conflict.serverVersion);
-    await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateOutboxPayloadAndSetPending(
+      conflict.operationId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateLocalRowSyncStatus(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      SyncRecordStatuses.pending,
+    );
   }
 
   Future<void> _resolveReadingLogs(
@@ -274,19 +365,42 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final localProgress = (local['completed_value'] as num? ?? local['completedValue'] as num? ?? 0.0).toDouble();
-    final serverProgress = (server['completed_value'] as num? ?? server['completedValue'] as num? ?? 0.0).toDouble();
+    final localProgress =
+        (local['completed_value'] as num? ??
+                local['completedValue'] as num? ??
+                0.0)
+            .toDouble();
+    final serverProgress =
+        (server['completed_value'] as num? ??
+                server['completedValue'] as num? ??
+                0.0)
+            .toDouble();
 
     final merged = Map<String, dynamic>.from(server);
-    merged['completed_value'] = localProgress > serverProgress ? localProgress : serverProgress;
+    merged['completed_value'] = localProgress > serverProgress
+        ? localProgress
+        : serverProgress;
     merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
-    await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, merged, conflict.serverVersion);
-    await _updateOutboxPayloadAndSetPending(conflict.operationId, merged, conflict.serverVersion);
-    await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateOutboxPayloadAndSetPending(
+      conflict.operationId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateLocalRowSyncStatus(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      SyncRecordStatuses.pending,
+    );
   }
 
-/* TODO: Deferred reflection logs push sync
+  /* TODO: Deferred reflection logs push sync
   Future<void> _resolveReflectionLogs(
     SyncPushConflict conflict,
     Map<String, dynamic> local,
@@ -315,14 +429,32 @@ class SyncConflictResolver {
     Map<String, dynamic> local,
     Map<String, dynamic> server,
   ) async {
-    final bool localFav = local['favorite'] == true || local['is_favorite'] == true || local['isFavorite'] == true;
-    final bool serverFav = server['favorite'] == true || server['is_favorite'] == true || server['isFavorite'] == true;
+    final bool localFav =
+        local['favorite'] == true ||
+        local['is_favorite'] == true ||
+        local['isFavorite'] == true;
+    final bool serverFav =
+        server['favorite'] == true ||
+        server['is_favorite'] == true ||
+        server['isFavorite'] == true;
 
-    final bool localRead = local['read'] == true || local['is_read'] == true || local['isRead'] == true;
-    final bool serverRead = server['read'] == true || server['is_read'] == true || server['isRead'] == true;
+    final bool localRead =
+        local['read'] == true ||
+        local['is_read'] == true ||
+        local['isRead'] == true;
+    final bool serverRead =
+        server['read'] == true ||
+        server['is_read'] == true ||
+        server['isRead'] == true;
 
-    final bool localComp = local['completed'] == true || local['is_completed'] == true || local['isCompleted'] == true;
-    final bool serverComp = server['completed'] == true || server['is_completed'] == true || server['isCompleted'] == true;
+    final bool localComp =
+        local['completed'] == true ||
+        local['is_completed'] == true ||
+        local['isCompleted'] == true;
+    final bool serverComp =
+        server['completed'] == true ||
+        server['is_completed'] == true ||
+        server['isCompleted'] == true;
 
     final merged = Map<String, dynamic>.from(server);
     merged['favorite'] = localFav || serverFav;
@@ -333,9 +465,22 @@ class SyncConflictResolver {
     merged['is_completed'] = localComp || serverComp;
     merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
 
-    await _applyServerPayload(conflict.tableName, conflict.recordRemoteId, merged, conflict.serverVersion);
-    await _updateOutboxPayloadAndSetPending(conflict.operationId, merged, conflict.serverVersion);
-    await _updateLocalRowSyncStatus(conflict.tableName, conflict.recordRemoteId, SyncRecordStatuses.pending);
+    await _applyServerPayload(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateOutboxPayloadAndSetPending(
+      conflict.operationId,
+      merged,
+      conflict.serverVersion,
+    );
+    await _updateLocalRowSyncStatus(
+      conflict.tableName,
+      conflict.recordRemoteId,
+      SyncRecordStatuses.pending,
+    );
   }
 
   Future<void> _applyServerPayload(
@@ -349,82 +494,142 @@ class SyncConflictResolver {
     effectivePayload['remoteId'] ??= recordRemoteId;
     effectivePayload['version'] = serverVersion;
     effectivePayload['sync_status'] = SyncRecordStatuses.synced;
-    effectivePayload['last_synced_at'] = DateTime.now().toUtc().toIso8601String();
+    effectivePayload['last_synced_at'] = DateTime.now()
+        .toUtc()
+        .toIso8601String();
 
     switch (tableName) {
       case 'app_settings':
         final companion = _settingsPayloadToCompanion(effectivePayload);
-        await database.into(database.appSettings).insertOnConflictUpdate(companion);
+        await database
+            .into(database.appSettings)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'tracker_categories':
-        final existing = await (database.select(database.trackerCategories)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.trackerCategories)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = _categoryPayloadToCompanion(effectivePayload).copyWith(id: Value(localId));
-        await database.into(database.trackerCategories).insertOnConflictUpdate(companion);
+        final companion = _categoryPayloadToCompanion(
+          effectivePayload,
+        ).copyWith(id: Value(localId));
+        await database
+            .into(database.trackerCategories)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'tracker_items':
       case 'dhikr_items':
       case 'reading_items':
-        final existing = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.trackerItems)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        
-        final categoryRemoteId = effectivePayload['category_remote_id'] ?? effectivePayload['category_id'];
+
+        final categoryRemoteId =
+            effectivePayload['category_remote_id'] ??
+            effectivePayload['category_id'];
         String? categoryLocalId;
         if (categoryRemoteId != null) {
-          final cat = await (database.select(database.trackerCategories)..where((row) => row.remoteId.equals(categoryRemoteId))).getSingleOrNull();
+          final cat =
+              await (database.select(database.trackerCategories)
+                    ..where((row) => row.remoteId.equals(categoryRemoteId)))
+                  .getSingleOrNull();
           categoryLocalId = cat?.id;
         }
-        effectivePayload['category_local_id'] = categoryLocalId ?? categoryRemoteId;
-        
-        final companion = _itemPayloadToCompanion(effectivePayload).copyWith(id: Value(localId));
-        await database.into(database.trackerItems).insertOnConflictUpdate(companion);
+        effectivePayload['category_local_id'] =
+            categoryLocalId ?? categoryRemoteId;
+
+        final companion = _itemPayloadToCompanion(
+          effectivePayload,
+        ).copyWith(id: Value(localId));
+        await database
+            .into(database.trackerItems)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'daily_amal_logs':
-        final existing = await (database.select(database.dailyAmalLogs)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.dailyAmalLogs)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final trackerItemRemoteId = payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
+        final trackerItemRemoteId =
+            payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
         String? trackerItemLocalId;
         if (trackerItemRemoteId != null) {
-          final item = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(trackerItemRemoteId))).getSingleOrNull();
+          final item =
+              await (database.select(database.trackerItems)
+                    ..where((row) => row.remoteId.equals(trackerItemRemoteId)))
+                  .getSingleOrNull();
           trackerItemLocalId = item?.id;
         }
-        final companion = const DailyAmalSyncMapper().payloadToCompanion(effectivePayload, trackerItemLocalId: trackerItemLocalId ?? '').copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.dailyAmalLogs).insertOnConflictUpdate(companion);
+        final companion = const DailyAmalSyncMapper()
+            .payloadToCompanion(
+              effectivePayload,
+              trackerItemLocalId: trackerItemLocalId ?? '',
+            )
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.dailyAmalLogs)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'dhikr_logs':
-        final existing = await (database.select(database.dhikrLogs)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.dhikrLogs)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final trackerItemRemoteId = payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
+        final trackerItemRemoteId =
+            payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
         String? trackerItemLocalId;
         if (trackerItemRemoteId != null) {
-          final item = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(trackerItemRemoteId))).getSingleOrNull();
+          final item =
+              await (database.select(database.trackerItems)
+                    ..where((row) => row.remoteId.equals(trackerItemRemoteId)))
+                  .getSingleOrNull();
           trackerItemLocalId = item?.id;
         }
-        final companion = const DhikrSyncMapper().payloadToCompanion(effectivePayload, trackerItemLocalId: trackerItemLocalId ?? '').copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.dhikrLogs).insertOnConflictUpdate(companion);
+        final companion = const DhikrSyncMapper()
+            .payloadToCompanion(
+              effectivePayload,
+              trackerItemLocalId: trackerItemLocalId ?? '',
+            )
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.dhikrLogs)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'reading_logs':
-        final existing = await (database.select(database.readingLogs)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.readingLogs)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final trackerItemRemoteId = payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
+        final trackerItemRemoteId =
+            payload['tracker_item_remote_id'] ?? payload['tracker_item_id'];
         String? trackerItemLocalId;
         if (trackerItemRemoteId != null) {
-          final item = await (database.select(database.trackerItems)..where((row) => row.remoteId.equals(trackerItemRemoteId))).getSingleOrNull();
+          final item =
+              await (database.select(database.trackerItems)
+                    ..where((row) => row.remoteId.equals(trackerItemRemoteId)))
+                  .getSingleOrNull();
           trackerItemLocalId = item?.id;
         }
-        final companion = const ReadingSyncMapper().payloadToCompanion(effectivePayload, trackerItemLocalId: trackerItemLocalId ?? '').copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.readingLogs).insertOnConflictUpdate(companion);
+        final companion = const ReadingSyncMapper()
+            .payloadToCompanion(
+              effectivePayload,
+              trackerItemLocalId: trackerItemLocalId ?? '',
+            )
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.readingLogs)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'reflection_logs':
@@ -434,61 +639,101 @@ class SyncConflictResolver {
         break;
 
       case 'prayer_logs':
-        final existing = await (database.select(database.prayerLogs)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.prayerLogs)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = _prayerPayloadToCompanion(effectivePayload, localId: localId);
-        await database.into(database.prayerLogs).insertOnConflictUpdate(companion);
+        final companion = _prayerPayloadToCompanion(
+          effectivePayload,
+          localId: localId,
+        );
+        await database
+            .into(database.prayerLogs)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'dua_user_states':
-        final existing = await (database.select(database.duaUserStates)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.duaUserStates)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = const DuaUserStateSyncMapper().payloadToCompanion(effectivePayload).copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.duaUserStates).insertOnConflictUpdate(companion);
+        final companion = const DuaUserStateSyncMapper()
+            .payloadToCompanion(effectivePayload)
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.duaUserStates)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'reminder_categories':
-        final existing = await (database.select(database.reminderCategories)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.reminderCategories)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = const ReminderSyncMapper().categoryPayloadToCompanion(effectivePayload).copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.reminderCategories).insertOnConflictUpdate(companion);
+        final companion = const ReminderSyncMapper()
+            .categoryPayloadToCompanion(effectivePayload)
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.reminderCategories)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'reminder_rules':
-        final existing = await (database.select(database.reminderRules)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.reminderRules)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final categoryRemoteId = payload['category_remote_id'] ?? payload['category_id'];
+        final categoryRemoteId =
+            payload['category_remote_id'] ?? payload['category_id'];
         String? categoryLocalId;
         if (categoryRemoteId != null) {
-          final cat = await (database.select(database.reminderCategories)..where((row) => row.remoteId.equals(categoryRemoteId))).getSingleOrNull();
+          final cat =
+              await (database.select(database.reminderCategories)
+                    ..where((row) => row.remoteId.equals(categoryRemoteId)))
+                  .getSingleOrNull();
           categoryLocalId = cat?.id;
         }
-        final companion = const ReminderSyncMapper().rulePayloadToCompanion(effectivePayload, categoryLocalId: categoryLocalId).copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.reminderRules).insertOnConflictUpdate(companion);
+        final companion = const ReminderSyncMapper()
+            .rulePayloadToCompanion(
+              effectivePayload,
+              categoryLocalId: categoryLocalId,
+            )
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.reminderRules)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'kaza_trackers':
-        final existing = await (database.select(database.kazaTrackers)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.kazaTrackers)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = const KazaSyncMapper().trackerPayloadToCompanion(effectivePayload).copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.kazaTrackers).insertOnConflictUpdate(companion);
+        final companion = const KazaSyncMapper()
+            .trackerPayloadToCompanion(effectivePayload)
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.kazaTrackers)
+            .insertOnConflictUpdate(companion);
         break;
 
       case 'kaza_logs':
-        final existing = await (database.select(database.kazaLogs)..where((row) => row.remoteId.equals(recordRemoteId))).getSingleOrNull();
+        final existing =
+            await (database.select(database.kazaLogs)
+                  ..where((row) => row.remoteId.equals(recordRemoteId)))
+                .getSingleOrNull();
         final localId = existing?.id ?? recordRemoteId;
-        final companion = const KazaSyncMapper().logPayloadToCompanion(effectivePayload).copyWith(
-          id: Value(localId),
-        );
-        await database.into(database.kazaLogs).insertOnConflictUpdate(companion);
+        final companion = const KazaSyncMapper()
+            .logPayloadToCompanion(effectivePayload)
+            .copyWith(id: Value(localId));
+        await database
+            .into(database.kazaLogs)
+            .insertOnConflictUpdate(companion);
         break;
     }
   }
@@ -569,7 +814,9 @@ class SyncConflictResolver {
     }
   }
 
-  TrackerCategoriesCompanion _categoryPayloadToCompanion(Map<String, dynamic> payload) {
+  TrackerCategoriesCompanion _categoryPayloadToCompanion(
+    Map<String, dynamic> payload,
+  ) {
     return TrackerCategoriesCompanion(
       id: Value(payload['remote_id'] as String),
       remoteId: Value(payload['remote_id'] as String),
@@ -582,10 +829,16 @@ class SyncConflictResolver {
       sortOrder: Value(payload['sort_order'] as int? ?? 0),
       isDefault: Value(payload['is_default'] as bool? ?? false),
       isArchived: Value(payload['is_archived'] as bool? ?? false),
-      syncStatus: Value(payload['sync_status'] as String? ?? SyncRecordStatuses.synced),
+      syncStatus: Value(
+        payload['sync_status'] as String? ?? SyncRecordStatuses.synced,
+      ),
       createdAt: Value(DateTime.parse(payload['created_at'] as String)),
       updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
-      deletedAt: Value(payload['deleted_at'] != null ? DateTime.parse(payload['deleted_at'] as String) : null),
+      deletedAt: Value(
+        payload['deleted_at'] != null
+            ? DateTime.parse(payload['deleted_at'] as String)
+            : null,
+      ),
       version: Value(payload['version'] as int? ?? 1),
       sourceDeviceId: Value(payload['source_device_id'] as String?),
     );
@@ -597,7 +850,10 @@ class SyncConflictResolver {
       remoteId: Value(payload['remote_id'] as String),
       userId: Value(payload['user_id'] as String?),
       section: Value(payload['section'] as String),
-      categoryId: Value(payload['category_local_id'] as String? ?? payload['category_id'] as String),
+      categoryId: Value(
+        payload['category_local_id'] as String? ??
+            payload['category_id'] as String,
+      ),
       title: Value(payload['title'] as String),
       description: Value(payload['description'] as String?),
       trackerType: Value(payload['tracker_type'] as String),
@@ -612,10 +868,16 @@ class SyncConflictResolver {
       reminderEnabled: Value(payload['reminder_enabled'] as bool? ?? false),
       routineSlot: Value(payload['routine_slot'] as String?),
       metadataJson: Value(payload['metadata_json'] as String?),
-      syncStatus: Value(payload['sync_status'] as String? ?? SyncRecordStatuses.synced),
+      syncStatus: Value(
+        payload['sync_status'] as String? ?? SyncRecordStatuses.synced,
+      ),
       createdAt: Value(DateTime.parse(payload['created_at'] as String)),
       updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
-      deletedAt: Value(payload['deleted_at'] != null ? DateTime.parse(payload['deleted_at'] as String) : null),
+      deletedAt: Value(
+        payload['deleted_at'] != null
+            ? DateTime.parse(payload['deleted_at'] as String)
+            : null,
+      ),
       version: Value(payload['version'] as int? ?? 1),
       sourceDeviceId: Value(payload['source_device_id'] as String?),
     );
@@ -633,16 +895,18 @@ class SyncConflictResolver {
         parts
             .skip(1)
             .map(
-              (e) =>
-                  e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
+              (e) => e.isEmpty ? '' : '${e[0].toUpperCase()}${e.substring(1)}',
             )
             .join('');
   }
 
-  AppSettingsCompanion _settingsPayloadToCompanion(Map<String, dynamic> payload) {
+  AppSettingsCompanion _settingsPayloadToCompanion(
+    Map<String, dynamic> payload,
+  ) {
     final key = payload['key']?.toString() ?? '';
     final value = payload['value']?.toString() ?? '';
-    final remoteId = payload['remote_id']?.toString() ?? payload['id']?.toString() ?? '';
+    final remoteId =
+        payload['remote_id']?.toString() ?? payload['id']?.toString() ?? '';
     final syncStatus = payload['sync_status']?.toString() ?? 'synced';
     return AppSettingsCompanion(
       key: Value(key),
@@ -650,11 +914,27 @@ class SyncConflictResolver {
       remoteId: Value(remoteId),
       userId: Value(payload['user_id']?.toString()),
       syncStatus: Value(syncStatus),
-      createdAt: Value(payload['created_at'] != null ? DateTime.parse(payload['created_at'].toString()) : DateTime.now().toUtc()),
-      updatedAt: Value(payload['updated_at'] != null ? DateTime.parse(payload['updated_at'].toString()) : DateTime.now().toUtc()),
-      deletedAt: Value(payload['deleted_at'] != null ? DateTime.parse(payload['deleted_at'].toString()) : null),
+      createdAt: Value(
+        payload['created_at'] != null
+            ? DateTime.parse(payload['created_at'].toString())
+            : DateTime.now().toUtc(),
+      ),
+      updatedAt: Value(
+        payload['updated_at'] != null
+            ? DateTime.parse(payload['updated_at'].toString())
+            : DateTime.now().toUtc(),
+      ),
+      deletedAt: Value(
+        payload['deleted_at'] != null
+            ? DateTime.parse(payload['deleted_at'].toString())
+            : null,
+      ),
       version: Value(payload['version'] as int? ?? 1),
-      lastSyncedAt: Value(payload['last_synced_at'] != null ? DateTime.parse(payload['last_synced_at'].toString()) : null),
+      lastSyncedAt: Value(
+        payload['last_synced_at'] != null
+            ? DateTime.parse(payload['last_synced_at'].toString())
+            : null,
+      ),
       sourceDeviceId: Value(payload['source_device_id']?.toString()),
     );
   }
@@ -694,42 +974,75 @@ class SyncConflictResolver {
     Map<String, dynamic> payload, {
     required String localId,
   }) {
-    final remoteId = payload['remote_id']?.toString() ?? payload['id']?.toString() ?? '';
+    final remoteId =
+        payload['remote_id']?.toString() ?? payload['id']?.toString() ?? '';
     final syncStatus = payload['sync_status']?.toString() ?? 'synced';
-    final localDateStr = payload['local_date']?.toString() ?? payload['prayer_date']?.toString();
-    final localDate = localDateStr != null ? DateTime.parse(localDateStr) : DateTime.now().toUtc();
+    final localDateStr =
+        payload['local_date']?.toString() ?? payload['prayer_date']?.toString();
+    final localDate = localDateStr != null
+        ? DateTime.parse(localDateStr)
+        : DateTime.now().toUtc();
     return PrayerLogsCompanion(
       id: Value(localId),
       remoteId: Value(remoteId),
       userId: Value(payload['user_id']?.toString()),
-      createdAt: Value(payload['created_at'] != null ? DateTime.parse(payload['created_at'].toString()) : DateTime.now().toUtc()),
-      updatedAt: Value(payload['updated_at'] != null ? DateTime.parse(payload['updated_at'].toString()) : DateTime.now().toUtc()),
-      deletedAt: Value(payload['deleted_at'] != null ? DateTime.parse(payload['deleted_at'].toString()) : null),
+      createdAt: Value(
+        payload['created_at'] != null
+            ? DateTime.parse(payload['created_at'].toString())
+            : DateTime.now().toUtc(),
+      ),
+      updatedAt: Value(
+        payload['updated_at'] != null
+            ? DateTime.parse(payload['updated_at'].toString())
+            : DateTime.now().toUtc(),
+      ),
+      deletedAt: Value(
+        payload['deleted_at'] != null
+            ? DateTime.parse(payload['deleted_at'].toString())
+            : null,
+      ),
       version: Value(payload['version'] as int? ?? 1),
       sourceDeviceId: Value(payload['source_device_id']?.toString()),
       prayerDate: Value(localDate),
-      prayerName: Value(payload['prayer_key']?.toString() ?? payload['prayer_name']?.toString() ?? 'fajr'),
+      prayerName: Value(
+        payload['prayer_key']?.toString() ??
+            payload['prayer_name']?.toString() ??
+            'fajr',
+      ),
       fardRakat: Value(payload['fard_rakat'] as int? ?? 2),
       fardStatus: Value(payload['fard_status']?.toString() ?? 'not_marked'),
-      punctualityStatus: Value(payload['punctuality_status']?.toString() ?? 'not_marked'),
+      punctualityStatus: Value(
+        payload['punctuality_status']?.toString() ?? 'not_marked',
+      ),
       jamaatStatus: Value(payload['jamaat_status']?.toString() ?? 'not_marked'),
       sunnahBeforeRakat: Value(payload['sunnah_before_rakat'] as int? ?? 0),
-      sunnahBeforeStatus: Value(payload['sunnah_before_status']?.toString() ?? 'not_marked'),
+      sunnahBeforeStatus: Value(
+        payload['sunnah_before_status']?.toString() ?? 'not_marked',
+      ),
       sunnahAfterRakat: Value(payload['sunnah_after_rakat'] as int? ?? 0),
-      sunnahAfterStatus: Value(payload['sunnah_after_status']?.toString() ?? 'not_marked'),
+      sunnahAfterStatus: Value(
+        payload['sunnah_after_status']?.toString() ?? 'not_marked',
+      ),
       witrRakat: Value(payload['witr_rakat'] as int? ?? 0),
       witrStatus: Value(payload['witr_status']?.toString() ?? 'not_marked'),
       isJumuah: Value(payload['is_jumuah'] as bool? ?? false),
       note: Value(payload['note']?.toString()),
       syncStatus: Value(syncStatus),
-      lastSyncedAt: Value(payload['last_synced_at'] != null ? DateTime.parse(payload['last_synced_at'].toString()) : null),
+      lastSyncedAt: Value(
+        payload['last_synced_at'] != null
+            ? DateTime.parse(payload['last_synced_at'].toString())
+            : null,
+      ),
     );
   }
 
-  Future<void> _markOutboxPendingWithBaseVersion(String operationId, int baseVersion) async {
-    await (database.update(database.syncOutbox)
-          ..where((row) => row.operationId.equals(operationId)))
-        .write(
+  Future<void> _markOutboxPendingWithBaseVersion(
+    String operationId,
+    int baseVersion,
+  ) async {
+    await (database.update(
+      database.syncOutbox,
+    )..where((row) => row.operationId.equals(operationId))).write(
       SyncOutboxCompanion(
         status: const Value(SyncOutboxStatuses.pending),
         baseVersion: Value(baseVersion),
@@ -742,9 +1055,9 @@ class SyncConflictResolver {
     Map<String, dynamic> mergedPayload,
     int baseVersion,
   ) async {
-    await (database.update(database.syncOutbox)
-          ..where((row) => row.operationId.equals(operationId)))
-        .write(
+    await (database.update(
+      database.syncOutbox,
+    )..where((row) => row.operationId.equals(operationId))).write(
       SyncOutboxCompanion(
         payloadJson: Value(jsonEncode(mergedPayload)),
         createdAt: Value(DateTime.now().toUtc()),

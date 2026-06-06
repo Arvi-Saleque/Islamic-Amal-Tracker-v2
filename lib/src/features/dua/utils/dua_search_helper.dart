@@ -351,7 +351,9 @@ class DuaSearchHelper {
 
     if (virtualFilterId == '__collection_hisnul_muslim__') {
       final src = normalize(entry.sourceReference);
-      return src.contains('hisnul') || src.contains('hisn') || src.contains('হিসনুল');
+      return src.contains('hisnul') ||
+          src.contains('hisn') ||
+          src.contains('হিসনুল');
     }
 
     if (virtualFilterId == '__collection_protection__') {

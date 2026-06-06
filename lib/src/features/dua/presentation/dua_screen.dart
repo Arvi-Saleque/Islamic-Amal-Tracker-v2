@@ -65,130 +65,140 @@ class _DuaScreenState extends ConsumerState<DuaScreen> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-          // 1. Top Core Area: Header and Global Search
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                tokens.pagePadding,
-                tokens.pagePadding,
-                tokens.pagePadding,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Standard Core Screen Header
-                  const DuaLibraryHeader(),
-                  const SizedBox(height: AppSpacing.lg),
-                  DuaSearchField(controller: _searchController),
-                  if (_query.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    _buildEmotionalChips(context, tokens),
-                  ],
-                  const SizedBox(height: AppSpacing.md),
-                ],
-              ),
-            ),
-          ),
-
-          // 2. Bookshelf Landing Area (Visible ONLY when search is empty)
-          if (_query.isEmpty) ...[
-            // Bookshelf Section Header
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  tokens.pagePadding,
-                  tokens.pagePadding,
-                  tokens.pagePadding,
-                  AppSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      DuaL10nHelper.libraryTitle(context),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 19,
-                          ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      DuaL10nHelper.librarySubtitle(context),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: tokens.textSecondary,
-                            fontSize: 12.5,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Bookshelf Grid (responsive and scrolls cleanly)
-            SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-              sliver: DuaBookGrid(
-                books: booksAsync.value ?? const [],
-                userStates: states.value ?? const [],
-                isLoading: booksAsync.isLoading,
-                onBookTap: (book) {
-                  HapticFeedback.mediumImpact();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => DuaBookIndexScreen(book: book),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-
-          // 3. Search Results
-          if (_query.isNotEmpty)
-            if (categories.isLoading || entries.isLoading || states.isLoading)
+              // 1. Top Core Area: Header and Global Search
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(tokens.pagePadding),
-                  child: PremiumLoadingCard(accentColor: tokens.dua),
-                ),
-              )
-            else if (categories.hasError || entries.hasError || states.hasError)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(tokens.pagePadding),
-                  child: PremiumErrorCard(
-                    message:
-                        categories.error?.toString() ??
-                        entries.error?.toString() ??
-                        states.error?.toString() ??
-                        'Error',
+                  padding: EdgeInsets.fromLTRB(
+                    tokens.pagePadding,
+                    tokens.pagePadding,
+                    tokens.pagePadding,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Standard Core Screen Header
+                      const DuaLibraryHeader(),
+                      const SizedBox(height: AppSpacing.lg),
+                      DuaSearchField(controller: _searchController),
+                      if (_query.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _buildEmotionalChips(context, tokens),
+                      ],
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                   ),
                 ),
-              )
-            else
-              DuaLibraryBody(
-                categories: categories.value ?? const [],
-                entries: entries.value ?? const [],
-                states: states.value ?? const [],
-                reminders: reminders.value ?? const [],
-                selectedFilter: selectedFilter,
-                virtualFilterId: null,
-                query: _query,
-                onCategoryFilterSelected: (filterId) {
-                  ref.read(selectedDuaFilterProvider.notifier).select(filterId);
-                },
-                onClearSearch: () {
-                  _searchController.clear();
-                },
               ),
 
-          // Bottom padding
-          const SliverToBoxAdapter(child: SizedBox(height: 96)),
-        ],
+              // 2. Bookshelf Landing Area (Visible ONLY when search is empty)
+              if (_query.isEmpty) ...[
+                // Bookshelf Section Header
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      tokens.pagePadding,
+                      tokens.pagePadding,
+                      tokens.pagePadding,
+                      AppSpacing.md,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          DuaL10nHelper.libraryTitle(context),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: tokens.textPrimary,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 19,
+                              ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          DuaL10nHelper.librarySubtitle(context),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: tokens.textSecondary,
+                                fontSize: 12.5,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Bookshelf Grid (responsive and scrolls cleanly)
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                  sliver: DuaBookGrid(
+                    books: booksAsync.value ?? const [],
+                    userStates: states.value ?? const [],
+                    isLoading: booksAsync.isLoading,
+                    onBookTap: (book) {
+                      HapticFeedback.mediumImpact();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => DuaBookIndexScreen(book: book),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+
+              // 3. Search Results
+              if (_query.isNotEmpty)
+                if (categories.isLoading ||
+                    entries.isLoading ||
+                    states.isLoading)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(tokens.pagePadding),
+                      child: PremiumLoadingCard(accentColor: tokens.dua),
+                    ),
+                  )
+                else if (categories.hasError ||
+                    entries.hasError ||
+                    states.hasError)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(tokens.pagePadding),
+                      child: PremiumErrorCard(
+                        message:
+                            categories.error?.toString() ??
+                            entries.error?.toString() ??
+                            states.error?.toString() ??
+                            'Error',
+                      ),
+                    ),
+                  )
+                else
+                  DuaLibraryBody(
+                    categories: categories.value ?? const [],
+                    entries: entries.value ?? const [],
+                    states: states.value ?? const [],
+                    reminders: reminders.value ?? const [],
+                    selectedFilter: selectedFilter,
+                    virtualFilterId: null,
+                    query: _query,
+                    onCategoryFilterSelected: (filterId) {
+                      ref
+                          .read(selectedDuaFilterProvider.notifier)
+                          .select(filterId);
+                    },
+                    onClearSearch: () {
+                      _searchController.clear();
+                    },
+                  ),
+
+              // Bottom padding
+              const SliverToBoxAdapter(child: SizedBox(height: 96)),
+            ],
+          ),
+        ),
       ),
-    )));
+    );
   }
 
   /// Builds the action chips to trigger quick emotional search queries

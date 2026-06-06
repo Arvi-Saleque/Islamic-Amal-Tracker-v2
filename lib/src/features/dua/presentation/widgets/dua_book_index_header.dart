@@ -105,11 +105,7 @@ class DuaBookIndexHeader extends StatelessWidget {
                           color: accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          book.icon,
-                          color: accentColor,
-                          size: 24,
-                        ),
+                        child: Icon(book.icon, color: accentColor, size: 24),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
