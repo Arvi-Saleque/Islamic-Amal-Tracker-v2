@@ -38,6 +38,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
   bool _saving = false;
+  bool _showMoreInfo = false;
 
   bool get _isEditing => widget.item != null;
 
@@ -59,6 +60,11 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           _sourceController.text = metadata['sourceName'] as String? ?? '';
           _startController.text = metadata['startReference'] as String? ?? '';
           _noteController.text = metadata['note'] as String? ?? '';
+          if (_sourceController.text.isNotEmpty || 
+              _startController.text.isNotEmpty || 
+              _noteController.text.isNotEmpty) {
+            _showMoreInfo = true;
+          }
         } catch (_) {}
       }
 
@@ -115,71 +121,84 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
               const SizedBox(height: AppSpacing.md),
               ReadingTargetFields(targetController: _targetController),
               const SizedBox(height: AppSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: ReadingTypeSelector(
-                      readingType: _readingType,
-                      onTypeChanged: (value) {
-                        if (value != null) setState(() => _readingType = value);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: ReadingUnitSelector(
-                      unit: _unit,
-                      onUnitChanged: (value) {
-                        if (value != null) setState(() => _unit = value);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ReadingSourceField(sourceController: _sourceController),
-              const SizedBox(height: AppSpacing.md),
-              PremiumTextField(
-                controller: _startController,
-                labelText: l10n.startReference,
-                hintText: l10n.startReferenceHint,
-                prefixIcon: Icons.bookmark_border_rounded,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              PremiumTextField(
-                controller: _noteController,
-                labelText: l10n.optionalNote,
-                prefixIcon: Icons.notes_rounded,
-                textInputAction: TextInputAction.done,
-                maxLines: 2,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              categories.when(
-                data: (categoryList) {
-                  final selectedValue =
-                      _selectedCategoryId ??
-                      (categoryList.isEmpty ? null : categoryList.first.id);
-
-                  return PremiumDropdownField<String>(
-                    value: selectedValue,
-                    labelText: l10n.category,
-                    items: [for (final category in categoryList) category.id],
-                    itemLabelBuilder: (categoryId) => categoryList
-                        .firstWhere((category) => category.id == categoryId)
-                        .name,
-                    onChanged: (value) {
-                      setState(() => _selectedCategoryId = value);
-                    },
-                  );
+              ReadingUnitSelector(
+                unit: _unit,
+                onUnitChanged: (value) {
+                  if (value != null) setState(() => _unit = value);
                 },
-                error: (error, _) =>
-                    PremiumErrorCard(message: error.toString()),
-                loading: () => PremiumLoadingCard(
-                  accentColor: context.tokens.readingAccent,
-                ),
               ),
+              const SizedBox(height: AppSpacing.md),
+              if (!_showMoreInfo)
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => _showMoreInfo = true),
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+                    label: Text(
+                      Localizations.localeOf(context).languageCode == 'bn'
+                          ? 'আরও তথ্য যোগ করুন'
+                          : 'Add more info',
+                    ),
+                    style: TextButton.styleFrom(
+                      foregroundColor: context.tokens.textSecondary,
+                    ),
+                  ),
+                ),
+              if (_showMoreInfo) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ReadingTypeSelector(
+                        readingType: _readingType,
+                        onTypeChanged: (value) {
+                          if (value != null) setState(() => _readingType = value);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: categories.when(
+                        data: (categoryList) {
+                          final selectedValue = _selectedCategoryId ??
+                              (categoryList.isEmpty ? null : categoryList.first.id);
+
+                          return PremiumDropdownField<String>(
+                            value: selectedValue,
+                            labelText: l10n.category,
+                            items: [for (final category in categoryList) category.id],
+                            itemLabelBuilder: (categoryId) => categoryList
+                                .firstWhere((category) => category.id == categoryId)
+                                .name,
+                            onChanged: (value) {
+                              setState(() => _selectedCategoryId = value);
+                            },
+                          );
+                        },
+                        error: (error, _) => PremiumErrorCard(message: error.toString()),
+                        loading: () => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ReadingSourceField(sourceController: _sourceController),
+                const SizedBox(height: AppSpacing.md),
+                PremiumTextField(
+                  controller: _startController,
+                  labelText: l10n.startReference,
+                  hintText: l10n.startReferenceHint,
+                  prefixIcon: Icons.bookmark_border_rounded,
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                PremiumTextField(
+                  controller: _noteController,
+                  labelText: l10n.optionalNote,
+                  prefixIcon: Icons.notes_rounded,
+                  textInputAction: TextInputAction.done,
+                  maxLines: 2,
+                ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               ReadingSheetActions(
                 saving: _saving,
