@@ -37,7 +37,7 @@ void main() {
       final request = httpClient.requests.single;
       expect(request.method, 'POST');
       expect(request.url.path, '/rest/v1/rpc/sync_pull_v1');
-      expect(jsonDecode(request.body), _request.toJson());
+      expect(jsonDecode(request.body), {'request': _request.toJson()});
       expect(response.serverCursor, '9');
       expect(response.changes.single.operation, SyncOperationType.upsert);
       expect(response.changes.single.serverVersion, 9);
