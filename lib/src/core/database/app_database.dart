@@ -53,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -155,6 +155,30 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 17) {
         await migrator.createTable(syncConflicts);
+      }
+      if (from < 18) {
+        if (await _tableExists('gunah_logs')) {
+          await migrator.addColumn(gunahLogs, gunahLogs.reflectionType);
+          await migrator.addColumn(gunahLogs, gunahLogs.mood);
+          await migrator.addColumn(gunahLogs, gunahLogs.shortNote);
+          await migrator.addColumn(gunahLogs, gunahLogs.tomorrowIntention);
+          await migrator.addColumn(gunahLogs, gunahLogs.mistakeType);
+          await migrator.addColumn(gunahLogs, gunahLogs.mistakeText);
+          await migrator.addColumn(gunahLogs, gunahLogs.correctionActionType);
+          await migrator.addColumn(gunahLogs, gunahLogs.correctionActionText);
+          await migrator.addColumn(gunahLogs, gunahLogs.correctionStatus);
+          await migrator.addColumn(gunahLogs, gunahLogs.correctionTarget);
+          await migrator.addColumn(
+            gunahLogs,
+            gunahLogs.correctionCompletedCount,
+          );
+          await migrator.addColumn(gunahLogs, gunahLogs.correctionCompletedAt);
+          await migrator.addColumn(gunahLogs, gunahLogs.triggerReason);
+          await migrator.addColumn(gunahLogs, gunahLogs.preventionPlan);
+          await migrator.addColumn(gunahLogs, gunahLogs.extraPrivateNote);
+        } else {
+          await migrator.createTable(gunahLogs);
+        }
       }
     },
   );

@@ -634,6 +634,53 @@
       }
     }
   },
+  "muhasabahStrugglesTab": "Struggles",
+  "muhasabahGratitudeTab": "Gratitude / Blessings",
+  "muhasabahDailyReflectionTab": "Daily Reflection",
+  "muhasabahSelfCorrectionTab": "Self-Correction",
+  "muhasabahMood": "Mood / Spiritual State",
+  "muhasabahShortNote": "Short Reflection Note",
+  "muhasabahSaveReflection": "Save Reflection",
+  "muhasabahDeeperReflection": "Add deeper reflection",
+  "muhasabahLessonsLearned": "Lessons Learned",
+  "muhasabahGoodDeeds": "Good Deeds",
+  "muhasabahMistakesNoticed": "Mistakes Noticed",
+  "muhasabahPrivateNote": "Private Note",
+  "muhasabahMistakeOrSin": "Mistake / Sin",
+  "muhasabahCorrectionAction": "Correction Action",
+  "muhasabahSavePrivately": "Save Privately",
+  "muhasabahMoreDetails": "Add more details",
+  "muhasabahWhatHappened": "What happened?",
+  "muhasabahWhyHappened": "Why did it happen?",
+  "muhasabahTargetAmount": "Target amount",
+  "muhasabahCompletedAmount": "Completed amount",
+  "muhasabahPreventionPlan": "Prevention plan",
+  "muhasabahPendingCorrections": "Pending Corrections",
+  "muhasabahRecentHistory": "Recent History",
+  "muhasabahMarkDone": "Mark Done",
+  "muhasabahPlanned": "Planned",
+  "muhasabahDone": "Done",
+  "muhasabahSkipped": "Skipped",
+  "logGratitude": "Log Gratitude",
+  "gratitudeProgress": "Gratitude progress",
+  "gratitudeLoggedCount": "{value}/{total} blessings logged today",
+  "@gratitudeLoggedCount": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "logged": "Logged",
+  "whatGratefulFor": "What are you grateful for today?",
+  "howExpressedGratitude": "How did you express gratitude?",
+  "howExpressedHint": "e.g., Said Alhamdulillah, did a good deed",
+  "blessingsRealized": "Lessons or blessings realized",
+  "blessingsRealizedHint": "e.g., Felt content, noticed peace",
+  "gratitudeNoteHint": "Write down a blessing or gratitude note...",
   "notMarked": "Pending",
   "cleanDay": "Clean day",
   "resisted": "Resisted",

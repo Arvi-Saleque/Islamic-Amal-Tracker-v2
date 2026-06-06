@@ -2856,6 +2856,228 @@ abstract class AppLocalizations {
   /// **'Remove {reflectionName} from your reflection list? Old history will stay safe.'**
   String removeReflectionMessage(String reflectionName);
 
+  /// No description provided for @muhasabahStrugglesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Struggles'**
+  String get muhasabahStrugglesTab;
+
+  /// No description provided for @muhasabahGratitudeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude / Blessings'**
+  String get muhasabahGratitudeTab;
+
+  /// No description provided for @muhasabahDailyReflectionTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Reflection'**
+  String get muhasabahDailyReflectionTab;
+
+  /// No description provided for @muhasabahSelfCorrectionTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Correction'**
+  String get muhasabahSelfCorrectionTab;
+
+  /// No description provided for @muhasabahMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood / Spiritual State'**
+  String get muhasabahMood;
+
+  /// No description provided for @muhasabahShortNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short Reflection Note'**
+  String get muhasabahShortNote;
+
+  /// No description provided for @muhasabahSaveReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Reflection'**
+  String get muhasabahSaveReflection;
+
+  /// No description provided for @muhasabahDeeperReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Add deeper reflection'**
+  String get muhasabahDeeperReflection;
+
+  /// No description provided for @muhasabahLessonsLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons Learned'**
+  String get muhasabahLessonsLearned;
+
+  /// No description provided for @muhasabahGoodDeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Deeds'**
+  String get muhasabahGoodDeeds;
+
+  /// No description provided for @muhasabahMistakesNoticed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes Noticed'**
+  String get muhasabahMistakesNoticed;
+
+  /// No description provided for @muhasabahPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Note'**
+  String get muhasabahPrivateNote;
+
+  /// No description provided for @muhasabahMistakeOrSin.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake / Sin'**
+  String get muhasabahMistakeOrSin;
+
+  /// No description provided for @muhasabahCorrectionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction Action'**
+  String get muhasabahCorrectionAction;
+
+  /// No description provided for @muhasabahSavePrivately.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Privately'**
+  String get muhasabahSavePrivately;
+
+  /// No description provided for @muhasabahMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more details'**
+  String get muhasabahMoreDetails;
+
+  /// No description provided for @muhasabahWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get muhasabahWhatHappened;
+
+  /// No description provided for @muhasabahWhyHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did it happen?'**
+  String get muhasabahWhyHappened;
+
+  /// No description provided for @muhasabahTargetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get muhasabahTargetAmount;
+
+  /// No description provided for @muhasabahCompletedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed amount'**
+  String get muhasabahCompletedAmount;
+
+  /// No description provided for @muhasabahPreventionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevention plan'**
+  String get muhasabahPreventionPlan;
+
+  /// No description provided for @muhasabahPendingCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Corrections'**
+  String get muhasabahPendingCorrections;
+
+  /// No description provided for @muhasabahRecentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent History'**
+  String get muhasabahRecentHistory;
+
+  /// No description provided for @muhasabahMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Done'**
+  String get muhasabahMarkDone;
+
+  /// No description provided for @muhasabahPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get muhasabahPlanned;
+
+  /// No description provided for @muhasabahDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get muhasabahDone;
+
+  /// No description provided for @muhasabahSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get muhasabahSkipped;
+
+  /// No description provided for @logGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Gratitude'**
+  String get logGratitude;
+
+  /// No description provided for @gratitudeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Gratitude progress'**
+  String get gratitudeProgress;
+
+  /// No description provided for @gratitudeLoggedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}/{total} blessings logged today'**
+  String gratitudeLoggedCount(int value, int total);
+
+  /// No description provided for @logged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get logged;
+
+  /// No description provided for @whatGratefulFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you grateful for today?'**
+  String get whatGratefulFor;
+
+  /// No description provided for @howExpressedGratitude.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you express gratitude?'**
+  String get howExpressedGratitude;
+
+  /// No description provided for @howExpressedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Said Alhamdulillah, did a good deed'**
+  String get howExpressedHint;
+
+  /// No description provided for @blessingsRealized.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons or blessings realized'**
+  String get blessingsRealized;
+
+  /// No description provided for @blessingsRealizedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Felt content, noticed peace'**
+  String get blessingsRealizedHint;
+
+  /// No description provided for @gratitudeNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down a blessing or gratitude note...'**
+  String get gratitudeNoteHint;
+
   /// No description provided for @notMarked.
   ///
   /// In en, this message translates to:

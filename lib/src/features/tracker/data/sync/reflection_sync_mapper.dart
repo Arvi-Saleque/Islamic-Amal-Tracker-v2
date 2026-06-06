@@ -27,6 +27,21 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
         'note': row.note,
         'logged_at': row.loggedAt?.toIso8601String(),
         'completed_at': row.completedAt?.toIso8601String(),
+        'reflection_type': row.reflectionType,
+        'mood': row.mood,
+        'short_note': row.shortNote,
+        'tomorrow_intention': row.tomorrowIntention,
+        'mistake_type': row.mistakeType,
+        'mistake_text': row.mistakeText,
+        'correction_action_type': row.correctionActionType,
+        'correction_action_text': row.correctionActionText,
+        'correction_status': row.correctionStatus,
+        'correction_target': row.correctionTarget,
+        'correction_completed_count': row.correctionCompletedCount,
+        'correction_completed_at': row.correctionCompletedAt?.toIso8601String(),
+        'trigger_reason': row.triggerReason,
+        'prevention_plan': row.preventionPlan,
+        'extra_private_note': row.extraPrivateNote,
       },
     };
   }
@@ -61,6 +76,31 @@ class ReflectionSyncMapper implements SyncPayloadMapper<GunahLog> {
       deletedAt: Value(_optionalDate(payload, 'deleted_at')),
       version: Value(_intValue(payload, 'version') ?? 1),
       sourceDeviceId: Value(_stringValue(payload, 'source_device_id')),
+      reflectionType: Value(
+        _stringValue(metadata, 'reflection_type') ?? 'daily_reflection',
+      ),
+      mood: Value(_stringValue(metadata, 'mood')),
+      shortNote: Value(_stringValue(metadata, 'short_note')),
+      tomorrowIntention: Value(_stringValue(metadata, 'tomorrow_intention')),
+      mistakeType: Value(_stringValue(metadata, 'mistake_type')),
+      mistakeText: Value(_stringValue(metadata, 'mistake_text')),
+      correctionActionType: Value(
+        _stringValue(metadata, 'correction_action_type'),
+      ),
+      correctionActionText: Value(
+        _stringValue(metadata, 'correction_action_text'),
+      ),
+      correctionStatus: Value(_stringValue(metadata, 'correction_status')),
+      correctionTarget: Value(_intValue(metadata, 'correction_target')),
+      correctionCompletedCount: Value(
+        _intValue(metadata, 'correction_completed_count'),
+      ),
+      correctionCompletedAt: Value(
+        _optionalDate(metadata, 'correction_completed_at'),
+      ),
+      triggerReason: Value(_stringValue(metadata, 'trigger_reason')),
+      preventionPlan: Value(_stringValue(metadata, 'prevention_plan')),
+      extraPrivateNote: Value(_stringValue(metadata, 'extra_private_note')),
     );
   }
 

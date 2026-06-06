@@ -11501,6 +11501,171 @@ class $GunahLogsTable extends GunahLogs
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _reflectionTypeMeta = const VerificationMeta(
+    'reflectionType',
+  );
+  @override
+  late final GeneratedColumn<String> reflectionType = GeneratedColumn<String>(
+    'reflection_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('daily_reflection'),
+  );
+  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  @override
+  late final GeneratedColumn<String> mood = GeneratedColumn<String>(
+    'mood',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shortNoteMeta = const VerificationMeta(
+    'shortNote',
+  );
+  @override
+  late final GeneratedColumn<String> shortNote = GeneratedColumn<String>(
+    'short_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tomorrowIntentionMeta = const VerificationMeta(
+    'tomorrowIntention',
+  );
+  @override
+  late final GeneratedColumn<String> tomorrowIntention =
+      GeneratedColumn<String>(
+        'tomorrow_intention',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _mistakeTypeMeta = const VerificationMeta(
+    'mistakeType',
+  );
+  @override
+  late final GeneratedColumn<String> mistakeType = GeneratedColumn<String>(
+    'mistake_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mistakeTextMeta = const VerificationMeta(
+    'mistakeText',
+  );
+  @override
+  late final GeneratedColumn<String> mistakeText = GeneratedColumn<String>(
+    'mistake_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctionActionTypeMeta =
+      const VerificationMeta('correctionActionType');
+  @override
+  late final GeneratedColumn<String> correctionActionType =
+      GeneratedColumn<String>(
+        'correction_action_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _correctionActionTextMeta =
+      const VerificationMeta('correctionActionText');
+  @override
+  late final GeneratedColumn<String> correctionActionText =
+      GeneratedColumn<String>(
+        'correction_action_text',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _correctionStatusMeta = const VerificationMeta(
+    'correctionStatus',
+  );
+  @override
+  late final GeneratedColumn<String> correctionStatus = GeneratedColumn<String>(
+    'correction_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctionTargetMeta = const VerificationMeta(
+    'correctionTarget',
+  );
+  @override
+  late final GeneratedColumn<int> correctionTarget = GeneratedColumn<int>(
+    'correction_target',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctionCompletedCountMeta =
+      const VerificationMeta('correctionCompletedCount');
+  @override
+  late final GeneratedColumn<int> correctionCompletedCount =
+      GeneratedColumn<int>(
+        'correction_completed_count',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _correctionCompletedAtMeta =
+      const VerificationMeta('correctionCompletedAt');
+  @override
+  late final GeneratedColumn<DateTime> correctionCompletedAt =
+      GeneratedColumn<DateTime>(
+        'correction_completed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _triggerReasonMeta = const VerificationMeta(
+    'triggerReason',
+  );
+  @override
+  late final GeneratedColumn<String> triggerReason = GeneratedColumn<String>(
+    'trigger_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _preventionPlanMeta = const VerificationMeta(
+    'preventionPlan',
+  );
+  @override
+  late final GeneratedColumn<String> preventionPlan = GeneratedColumn<String>(
+    'prevention_plan',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extraPrivateNoteMeta = const VerificationMeta(
+    'extraPrivateNote',
+  );
+  @override
+  late final GeneratedColumn<String> extraPrivateNote = GeneratedColumn<String>(
+    'extra_private_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isPrivateMeta = const VerificationMeta(
     'isPrivate',
   );
@@ -11625,6 +11790,21 @@ class $GunahLogsTable extends GunahLogs
     status,
     resistanceCount,
     note,
+    reflectionType,
+    mood,
+    shortNote,
+    tomorrowIntention,
+    mistakeType,
+    mistakeText,
+    correctionActionType,
+    correctionActionText,
+    correctionStatus,
+    correctionTarget,
+    correctionCompletedCount,
+    correctionCompletedAt,
+    triggerReason,
+    preventionPlan,
+    extraPrivateNote,
     isPrivate,
     syncStatus,
     createdAt,
@@ -11862,6 +12042,135 @@ class $GunahLogsTable extends GunahLogs
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('reflection_type')) {
+      context.handle(
+        _reflectionTypeMeta,
+        reflectionType.isAcceptableOrUnknown(
+          data['reflection_type']!,
+          _reflectionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mood')) {
+      context.handle(
+        _moodMeta,
+        mood.isAcceptableOrUnknown(data['mood']!, _moodMeta),
+      );
+    }
+    if (data.containsKey('short_note')) {
+      context.handle(
+        _shortNoteMeta,
+        shortNote.isAcceptableOrUnknown(data['short_note']!, _shortNoteMeta),
+      );
+    }
+    if (data.containsKey('tomorrow_intention')) {
+      context.handle(
+        _tomorrowIntentionMeta,
+        tomorrowIntention.isAcceptableOrUnknown(
+          data['tomorrow_intention']!,
+          _tomorrowIntentionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mistake_type')) {
+      context.handle(
+        _mistakeTypeMeta,
+        mistakeType.isAcceptableOrUnknown(
+          data['mistake_type']!,
+          _mistakeTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mistake_text')) {
+      context.handle(
+        _mistakeTextMeta,
+        mistakeText.isAcceptableOrUnknown(
+          data['mistake_text']!,
+          _mistakeTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_action_type')) {
+      context.handle(
+        _correctionActionTypeMeta,
+        correctionActionType.isAcceptableOrUnknown(
+          data['correction_action_type']!,
+          _correctionActionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_action_text')) {
+      context.handle(
+        _correctionActionTextMeta,
+        correctionActionText.isAcceptableOrUnknown(
+          data['correction_action_text']!,
+          _correctionActionTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_status')) {
+      context.handle(
+        _correctionStatusMeta,
+        correctionStatus.isAcceptableOrUnknown(
+          data['correction_status']!,
+          _correctionStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_target')) {
+      context.handle(
+        _correctionTargetMeta,
+        correctionTarget.isAcceptableOrUnknown(
+          data['correction_target']!,
+          _correctionTargetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_completed_count')) {
+      context.handle(
+        _correctionCompletedCountMeta,
+        correctionCompletedCount.isAcceptableOrUnknown(
+          data['correction_completed_count']!,
+          _correctionCompletedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_completed_at')) {
+      context.handle(
+        _correctionCompletedAtMeta,
+        correctionCompletedAt.isAcceptableOrUnknown(
+          data['correction_completed_at']!,
+          _correctionCompletedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trigger_reason')) {
+      context.handle(
+        _triggerReasonMeta,
+        triggerReason.isAcceptableOrUnknown(
+          data['trigger_reason']!,
+          _triggerReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('prevention_plan')) {
+      context.handle(
+        _preventionPlanMeta,
+        preventionPlan.isAcceptableOrUnknown(
+          data['prevention_plan']!,
+          _preventionPlanMeta,
+        ),
+      );
+    }
+    if (data.containsKey('extra_private_note')) {
+      context.handle(
+        _extraPrivateNoteMeta,
+        extraPrivateNote.isAcceptableOrUnknown(
+          data['extra_private_note']!,
+          _extraPrivateNoteMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_private')) {
       context.handle(
         _isPrivateMeta,
@@ -12029,6 +12338,66 @@ class $GunahLogsTable extends GunahLogs
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      reflectionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reflection_type'],
+      )!,
+      mood: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood'],
+      ),
+      shortNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}short_note'],
+      ),
+      tomorrowIntention: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tomorrow_intention'],
+      ),
+      mistakeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mistake_type'],
+      ),
+      mistakeText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mistake_text'],
+      ),
+      correctionActionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_action_type'],
+      ),
+      correctionActionText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_action_text'],
+      ),
+      correctionStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_status'],
+      ),
+      correctionTarget: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correction_target'],
+      ),
+      correctionCompletedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correction_completed_count'],
+      ),
+      correctionCompletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}correction_completed_at'],
+      ),
+      triggerReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger_reason'],
+      ),
+      preventionPlan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prevention_plan'],
+      ),
+      extraPrivateNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extra_private_note'],
+      ),
       isPrivate: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_private'],
@@ -12097,6 +12466,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
   final String status;
   final int? resistanceCount;
   final String? note;
+  final String reflectionType;
+  final String? mood;
+  final String? shortNote;
+  final String? tomorrowIntention;
+  final String? mistakeType;
+  final String? mistakeText;
+  final String? correctionActionType;
+  final String? correctionActionText;
+  final String? correctionStatus;
+  final int? correctionTarget;
+  final int? correctionCompletedCount;
+  final DateTime? correctionCompletedAt;
+  final String? triggerReason;
+  final String? preventionPlan;
+  final String? extraPrivateNote;
   final bool isPrivate;
   final String syncStatus;
   final DateTime createdAt;
@@ -12132,6 +12516,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     required this.status,
     this.resistanceCount,
     this.note,
+    required this.reflectionType,
+    this.mood,
+    this.shortNote,
+    this.tomorrowIntention,
+    this.mistakeType,
+    this.mistakeText,
+    this.correctionActionType,
+    this.correctionActionText,
+    this.correctionStatus,
+    this.correctionTarget,
+    this.correctionCompletedCount,
+    this.correctionCompletedAt,
+    this.triggerReason,
+    this.preventionPlan,
+    this.extraPrivateNote,
     required this.isPrivate,
     required this.syncStatus,
     required this.createdAt,
@@ -12224,6 +12623,53 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    map['reflection_type'] = Variable<String>(reflectionType);
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<String>(mood);
+    }
+    if (!nullToAbsent || shortNote != null) {
+      map['short_note'] = Variable<String>(shortNote);
+    }
+    if (!nullToAbsent || tomorrowIntention != null) {
+      map['tomorrow_intention'] = Variable<String>(tomorrowIntention);
+    }
+    if (!nullToAbsent || mistakeType != null) {
+      map['mistake_type'] = Variable<String>(mistakeType);
+    }
+    if (!nullToAbsent || mistakeText != null) {
+      map['mistake_text'] = Variable<String>(mistakeText);
+    }
+    if (!nullToAbsent || correctionActionType != null) {
+      map['correction_action_type'] = Variable<String>(correctionActionType);
+    }
+    if (!nullToAbsent || correctionActionText != null) {
+      map['correction_action_text'] = Variable<String>(correctionActionText);
+    }
+    if (!nullToAbsent || correctionStatus != null) {
+      map['correction_status'] = Variable<String>(correctionStatus);
+    }
+    if (!nullToAbsent || correctionTarget != null) {
+      map['correction_target'] = Variable<int>(correctionTarget);
+    }
+    if (!nullToAbsent || correctionCompletedCount != null) {
+      map['correction_completed_count'] = Variable<int>(
+        correctionCompletedCount,
+      );
+    }
+    if (!nullToAbsent || correctionCompletedAt != null) {
+      map['correction_completed_at'] = Variable<DateTime>(
+        correctionCompletedAt,
+      );
+    }
+    if (!nullToAbsent || triggerReason != null) {
+      map['trigger_reason'] = Variable<String>(triggerReason);
+    }
+    if (!nullToAbsent || preventionPlan != null) {
+      map['prevention_plan'] = Variable<String>(preventionPlan);
+    }
+    if (!nullToAbsent || extraPrivateNote != null) {
+      map['extra_private_note'] = Variable<String>(extraPrivateNote);
+    }
     map['is_private'] = Variable<bool>(isPrivate);
     map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -12310,6 +12756,47 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           ? const Value.absent()
           : Value(resistanceCount),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      reflectionType: Value(reflectionType),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      shortNote: shortNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shortNote),
+      tomorrowIntention: tomorrowIntention == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tomorrowIntention),
+      mistakeType: mistakeType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mistakeType),
+      mistakeText: mistakeText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mistakeText),
+      correctionActionType: correctionActionType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionActionType),
+      correctionActionText: correctionActionText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionActionText),
+      correctionStatus: correctionStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionStatus),
+      correctionTarget: correctionTarget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionTarget),
+      correctionCompletedCount: correctionCompletedCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionCompletedCount),
+      correctionCompletedAt: correctionCompletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionCompletedAt),
+      triggerReason: triggerReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(triggerReason),
+      preventionPlan: preventionPlan == null && nullToAbsent
+          ? const Value.absent()
+          : Value(preventionPlan),
+      extraPrivateNote: extraPrivateNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraPrivateNote),
       isPrivate: Value(isPrivate),
       syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
@@ -12387,6 +12874,31 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       status: serializer.fromJson<String>(json['status']),
       resistanceCount: serializer.fromJson<int?>(json['resistanceCount']),
       note: serializer.fromJson<String?>(json['note']),
+      reflectionType: serializer.fromJson<String>(json['reflectionType']),
+      mood: serializer.fromJson<String?>(json['mood']),
+      shortNote: serializer.fromJson<String?>(json['shortNote']),
+      tomorrowIntention: serializer.fromJson<String?>(
+        json['tomorrowIntention'],
+      ),
+      mistakeType: serializer.fromJson<String?>(json['mistakeType']),
+      mistakeText: serializer.fromJson<String?>(json['mistakeText']),
+      correctionActionType: serializer.fromJson<String?>(
+        json['correctionActionType'],
+      ),
+      correctionActionText: serializer.fromJson<String?>(
+        json['correctionActionText'],
+      ),
+      correctionStatus: serializer.fromJson<String?>(json['correctionStatus']),
+      correctionTarget: serializer.fromJson<int?>(json['correctionTarget']),
+      correctionCompletedCount: serializer.fromJson<int?>(
+        json['correctionCompletedCount'],
+      ),
+      correctionCompletedAt: serializer.fromJson<DateTime?>(
+        json['correctionCompletedAt'],
+      ),
+      triggerReason: serializer.fromJson<String?>(json['triggerReason']),
+      preventionPlan: serializer.fromJson<String?>(json['preventionPlan']),
+      extraPrivateNote: serializer.fromJson<String?>(json['extraPrivateNote']),
       isPrivate: serializer.fromJson<bool>(json['isPrivate']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -12439,6 +12951,25 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
       'status': serializer.toJson<String>(status),
       'resistanceCount': serializer.toJson<int?>(resistanceCount),
       'note': serializer.toJson<String?>(note),
+      'reflectionType': serializer.toJson<String>(reflectionType),
+      'mood': serializer.toJson<String?>(mood),
+      'shortNote': serializer.toJson<String?>(shortNote),
+      'tomorrowIntention': serializer.toJson<String?>(tomorrowIntention),
+      'mistakeType': serializer.toJson<String?>(mistakeType),
+      'mistakeText': serializer.toJson<String?>(mistakeText),
+      'correctionActionType': serializer.toJson<String?>(correctionActionType),
+      'correctionActionText': serializer.toJson<String?>(correctionActionText),
+      'correctionStatus': serializer.toJson<String?>(correctionStatus),
+      'correctionTarget': serializer.toJson<int?>(correctionTarget),
+      'correctionCompletedCount': serializer.toJson<int?>(
+        correctionCompletedCount,
+      ),
+      'correctionCompletedAt': serializer.toJson<DateTime?>(
+        correctionCompletedAt,
+      ),
+      'triggerReason': serializer.toJson<String?>(triggerReason),
+      'preventionPlan': serializer.toJson<String?>(preventionPlan),
+      'extraPrivateNote': serializer.toJson<String?>(extraPrivateNote),
       'isPrivate': serializer.toJson<bool>(isPrivate),
       'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -12477,6 +13008,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     String? status,
     Value<int?> resistanceCount = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    String? reflectionType,
+    Value<String?> mood = const Value.absent(),
+    Value<String?> shortNote = const Value.absent(),
+    Value<String?> tomorrowIntention = const Value.absent(),
+    Value<String?> mistakeType = const Value.absent(),
+    Value<String?> mistakeText = const Value.absent(),
+    Value<String?> correctionActionType = const Value.absent(),
+    Value<String?> correctionActionText = const Value.absent(),
+    Value<String?> correctionStatus = const Value.absent(),
+    Value<int?> correctionTarget = const Value.absent(),
+    Value<int?> correctionCompletedCount = const Value.absent(),
+    Value<DateTime?> correctionCompletedAt = const Value.absent(),
+    Value<String?> triggerReason = const Value.absent(),
+    Value<String?> preventionPlan = const Value.absent(),
+    Value<String?> extraPrivateNote = const Value.absent(),
     bool? isPrivate,
     String? syncStatus,
     DateTime? createdAt,
@@ -12544,6 +13090,41 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
         ? resistanceCount.value
         : this.resistanceCount,
     note: note.present ? note.value : this.note,
+    reflectionType: reflectionType ?? this.reflectionType,
+    mood: mood.present ? mood.value : this.mood,
+    shortNote: shortNote.present ? shortNote.value : this.shortNote,
+    tomorrowIntention: tomorrowIntention.present
+        ? tomorrowIntention.value
+        : this.tomorrowIntention,
+    mistakeType: mistakeType.present ? mistakeType.value : this.mistakeType,
+    mistakeText: mistakeText.present ? mistakeText.value : this.mistakeText,
+    correctionActionType: correctionActionType.present
+        ? correctionActionType.value
+        : this.correctionActionType,
+    correctionActionText: correctionActionText.present
+        ? correctionActionText.value
+        : this.correctionActionText,
+    correctionStatus: correctionStatus.present
+        ? correctionStatus.value
+        : this.correctionStatus,
+    correctionTarget: correctionTarget.present
+        ? correctionTarget.value
+        : this.correctionTarget,
+    correctionCompletedCount: correctionCompletedCount.present
+        ? correctionCompletedCount.value
+        : this.correctionCompletedCount,
+    correctionCompletedAt: correctionCompletedAt.present
+        ? correctionCompletedAt.value
+        : this.correctionCompletedAt,
+    triggerReason: triggerReason.present
+        ? triggerReason.value
+        : this.triggerReason,
+    preventionPlan: preventionPlan.present
+        ? preventionPlan.value
+        : this.preventionPlan,
+    extraPrivateNote: extraPrivateNote.present
+        ? extraPrivateNote.value
+        : this.extraPrivateNote,
     isPrivate: isPrivate ?? this.isPrivate,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
@@ -12621,6 +13202,47 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           ? data.resistanceCount.value
           : this.resistanceCount,
       note: data.note.present ? data.note.value : this.note,
+      reflectionType: data.reflectionType.present
+          ? data.reflectionType.value
+          : this.reflectionType,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      shortNote: data.shortNote.present ? data.shortNote.value : this.shortNote,
+      tomorrowIntention: data.tomorrowIntention.present
+          ? data.tomorrowIntention.value
+          : this.tomorrowIntention,
+      mistakeType: data.mistakeType.present
+          ? data.mistakeType.value
+          : this.mistakeType,
+      mistakeText: data.mistakeText.present
+          ? data.mistakeText.value
+          : this.mistakeText,
+      correctionActionType: data.correctionActionType.present
+          ? data.correctionActionType.value
+          : this.correctionActionType,
+      correctionActionText: data.correctionActionText.present
+          ? data.correctionActionText.value
+          : this.correctionActionText,
+      correctionStatus: data.correctionStatus.present
+          ? data.correctionStatus.value
+          : this.correctionStatus,
+      correctionTarget: data.correctionTarget.present
+          ? data.correctionTarget.value
+          : this.correctionTarget,
+      correctionCompletedCount: data.correctionCompletedCount.present
+          ? data.correctionCompletedCount.value
+          : this.correctionCompletedCount,
+      correctionCompletedAt: data.correctionCompletedAt.present
+          ? data.correctionCompletedAt.value
+          : this.correctionCompletedAt,
+      triggerReason: data.triggerReason.present
+          ? data.triggerReason.value
+          : this.triggerReason,
+      preventionPlan: data.preventionPlan.present
+          ? data.preventionPlan.value
+          : this.preventionPlan,
+      extraPrivateNote: data.extraPrivateNote.present
+          ? data.extraPrivateNote.value
+          : this.extraPrivateNote,
       isPrivate: data.isPrivate.present ? data.isPrivate.value : this.isPrivate,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
@@ -12667,6 +13289,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           ..write('status: $status, ')
           ..write('resistanceCount: $resistanceCount, ')
           ..write('note: $note, ')
+          ..write('reflectionType: $reflectionType, ')
+          ..write('mood: $mood, ')
+          ..write('shortNote: $shortNote, ')
+          ..write('tomorrowIntention: $tomorrowIntention, ')
+          ..write('mistakeType: $mistakeType, ')
+          ..write('mistakeText: $mistakeText, ')
+          ..write('correctionActionType: $correctionActionType, ')
+          ..write('correctionActionText: $correctionActionText, ')
+          ..write('correctionStatus: $correctionStatus, ')
+          ..write('correctionTarget: $correctionTarget, ')
+          ..write('correctionCompletedCount: $correctionCompletedCount, ')
+          ..write('correctionCompletedAt: $correctionCompletedAt, ')
+          ..write('triggerReason: $triggerReason, ')
+          ..write('preventionPlan: $preventionPlan, ')
+          ..write('extraPrivateNote: $extraPrivateNote, ')
           ..write('isPrivate: $isPrivate, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -12707,6 +13344,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
     status,
     resistanceCount,
     note,
+    reflectionType,
+    mood,
+    shortNote,
+    tomorrowIntention,
+    mistakeType,
+    mistakeText,
+    correctionActionType,
+    correctionActionText,
+    correctionStatus,
+    correctionTarget,
+    correctionCompletedCount,
+    correctionCompletedAt,
+    triggerReason,
+    preventionPlan,
+    extraPrivateNote,
     isPrivate,
     syncStatus,
     createdAt,
@@ -12746,6 +13398,21 @@ class GunahLog extends DataClass implements Insertable<GunahLog> {
           other.status == this.status &&
           other.resistanceCount == this.resistanceCount &&
           other.note == this.note &&
+          other.reflectionType == this.reflectionType &&
+          other.mood == this.mood &&
+          other.shortNote == this.shortNote &&
+          other.tomorrowIntention == this.tomorrowIntention &&
+          other.mistakeType == this.mistakeType &&
+          other.mistakeText == this.mistakeText &&
+          other.correctionActionType == this.correctionActionType &&
+          other.correctionActionText == this.correctionActionText &&
+          other.correctionStatus == this.correctionStatus &&
+          other.correctionTarget == this.correctionTarget &&
+          other.correctionCompletedCount == this.correctionCompletedCount &&
+          other.correctionCompletedAt == this.correctionCompletedAt &&
+          other.triggerReason == this.triggerReason &&
+          other.preventionPlan == this.preventionPlan &&
+          other.extraPrivateNote == this.extraPrivateNote &&
           other.isPrivate == this.isPrivate &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
@@ -12783,6 +13450,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
   final Value<String> status;
   final Value<int?> resistanceCount;
   final Value<String?> note;
+  final Value<String> reflectionType;
+  final Value<String?> mood;
+  final Value<String?> shortNote;
+  final Value<String?> tomorrowIntention;
+  final Value<String?> mistakeType;
+  final Value<String?> mistakeText;
+  final Value<String?> correctionActionType;
+  final Value<String?> correctionActionText;
+  final Value<String?> correctionStatus;
+  final Value<int?> correctionTarget;
+  final Value<int?> correctionCompletedCount;
+  final Value<DateTime?> correctionCompletedAt;
+  final Value<String?> triggerReason;
+  final Value<String?> preventionPlan;
+  final Value<String?> extraPrivateNote;
   final Value<bool> isPrivate;
   final Value<String> syncStatus;
   final Value<DateTime> createdAt;
@@ -12819,6 +13501,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.status = const Value.absent(),
     this.resistanceCount = const Value.absent(),
     this.note = const Value.absent(),
+    this.reflectionType = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.shortNote = const Value.absent(),
+    this.tomorrowIntention = const Value.absent(),
+    this.mistakeType = const Value.absent(),
+    this.mistakeText = const Value.absent(),
+    this.correctionActionType = const Value.absent(),
+    this.correctionActionText = const Value.absent(),
+    this.correctionStatus = const Value.absent(),
+    this.correctionTarget = const Value.absent(),
+    this.correctionCompletedCount = const Value.absent(),
+    this.correctionCompletedAt = const Value.absent(),
+    this.triggerReason = const Value.absent(),
+    this.preventionPlan = const Value.absent(),
+    this.extraPrivateNote = const Value.absent(),
     this.isPrivate = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -12856,6 +13553,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     this.status = const Value.absent(),
     this.resistanceCount = const Value.absent(),
     this.note = const Value.absent(),
+    this.reflectionType = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.shortNote = const Value.absent(),
+    this.tomorrowIntention = const Value.absent(),
+    this.mistakeType = const Value.absent(),
+    this.mistakeText = const Value.absent(),
+    this.correctionActionType = const Value.absent(),
+    this.correctionActionText = const Value.absent(),
+    this.correctionStatus = const Value.absent(),
+    this.correctionTarget = const Value.absent(),
+    this.correctionCompletedCount = const Value.absent(),
+    this.correctionCompletedAt = const Value.absent(),
+    this.triggerReason = const Value.absent(),
+    this.preventionPlan = const Value.absent(),
+    this.extraPrivateNote = const Value.absent(),
     this.isPrivate = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -12895,6 +13607,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Expression<String>? status,
     Expression<int>? resistanceCount,
     Expression<String>? note,
+    Expression<String>? reflectionType,
+    Expression<String>? mood,
+    Expression<String>? shortNote,
+    Expression<String>? tomorrowIntention,
+    Expression<String>? mistakeType,
+    Expression<String>? mistakeText,
+    Expression<String>? correctionActionType,
+    Expression<String>? correctionActionText,
+    Expression<String>? correctionStatus,
+    Expression<int>? correctionTarget,
+    Expression<int>? correctionCompletedCount,
+    Expression<DateTime>? correctionCompletedAt,
+    Expression<String>? triggerReason,
+    Expression<String>? preventionPlan,
+    Expression<String>? extraPrivateNote,
     Expression<bool>? isPrivate,
     Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
@@ -12944,6 +13671,25 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       if (status != null) 'status': status,
       if (resistanceCount != null) 'resistance_count': resistanceCount,
       if (note != null) 'note': note,
+      if (reflectionType != null) 'reflection_type': reflectionType,
+      if (mood != null) 'mood': mood,
+      if (shortNote != null) 'short_note': shortNote,
+      if (tomorrowIntention != null) 'tomorrow_intention': tomorrowIntention,
+      if (mistakeType != null) 'mistake_type': mistakeType,
+      if (mistakeText != null) 'mistake_text': mistakeText,
+      if (correctionActionType != null)
+        'correction_action_type': correctionActionType,
+      if (correctionActionText != null)
+        'correction_action_text': correctionActionText,
+      if (correctionStatus != null) 'correction_status': correctionStatus,
+      if (correctionTarget != null) 'correction_target': correctionTarget,
+      if (correctionCompletedCount != null)
+        'correction_completed_count': correctionCompletedCount,
+      if (correctionCompletedAt != null)
+        'correction_completed_at': correctionCompletedAt,
+      if (triggerReason != null) 'trigger_reason': triggerReason,
+      if (preventionPlan != null) 'prevention_plan': preventionPlan,
+      if (extraPrivateNote != null) 'extra_private_note': extraPrivateNote,
       if (isPrivate != null) 'is_private': isPrivate,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
@@ -12983,6 +13729,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     Value<String>? status,
     Value<int?>? resistanceCount,
     Value<String?>? note,
+    Value<String>? reflectionType,
+    Value<String?>? mood,
+    Value<String?>? shortNote,
+    Value<String?>? tomorrowIntention,
+    Value<String?>? mistakeType,
+    Value<String?>? mistakeText,
+    Value<String?>? correctionActionType,
+    Value<String?>? correctionActionText,
+    Value<String?>? correctionStatus,
+    Value<int?>? correctionTarget,
+    Value<int?>? correctionCompletedCount,
+    Value<DateTime?>? correctionCompletedAt,
+    Value<String?>? triggerReason,
+    Value<String?>? preventionPlan,
+    Value<String?>? extraPrivateNote,
     Value<bool>? isPrivate,
     Value<String>? syncStatus,
     Value<DateTime>? createdAt,
@@ -13026,6 +13787,23 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
       status: status ?? this.status,
       resistanceCount: resistanceCount ?? this.resistanceCount,
       note: note ?? this.note,
+      reflectionType: reflectionType ?? this.reflectionType,
+      mood: mood ?? this.mood,
+      shortNote: shortNote ?? this.shortNote,
+      tomorrowIntention: tomorrowIntention ?? this.tomorrowIntention,
+      mistakeType: mistakeType ?? this.mistakeType,
+      mistakeText: mistakeText ?? this.mistakeText,
+      correctionActionType: correctionActionType ?? this.correctionActionType,
+      correctionActionText: correctionActionText ?? this.correctionActionText,
+      correctionStatus: correctionStatus ?? this.correctionStatus,
+      correctionTarget: correctionTarget ?? this.correctionTarget,
+      correctionCompletedCount:
+          correctionCompletedCount ?? this.correctionCompletedCount,
+      correctionCompletedAt:
+          correctionCompletedAt ?? this.correctionCompletedAt,
+      triggerReason: triggerReason ?? this.triggerReason,
+      preventionPlan: preventionPlan ?? this.preventionPlan,
+      extraPrivateNote: extraPrivateNote ?? this.extraPrivateNote,
       isPrivate: isPrivate ?? this.isPrivate,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
@@ -13141,6 +13919,59 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (reflectionType.present) {
+      map['reflection_type'] = Variable<String>(reflectionType.value);
+    }
+    if (mood.present) {
+      map['mood'] = Variable<String>(mood.value);
+    }
+    if (shortNote.present) {
+      map['short_note'] = Variable<String>(shortNote.value);
+    }
+    if (tomorrowIntention.present) {
+      map['tomorrow_intention'] = Variable<String>(tomorrowIntention.value);
+    }
+    if (mistakeType.present) {
+      map['mistake_type'] = Variable<String>(mistakeType.value);
+    }
+    if (mistakeText.present) {
+      map['mistake_text'] = Variable<String>(mistakeText.value);
+    }
+    if (correctionActionType.present) {
+      map['correction_action_type'] = Variable<String>(
+        correctionActionType.value,
+      );
+    }
+    if (correctionActionText.present) {
+      map['correction_action_text'] = Variable<String>(
+        correctionActionText.value,
+      );
+    }
+    if (correctionStatus.present) {
+      map['correction_status'] = Variable<String>(correctionStatus.value);
+    }
+    if (correctionTarget.present) {
+      map['correction_target'] = Variable<int>(correctionTarget.value);
+    }
+    if (correctionCompletedCount.present) {
+      map['correction_completed_count'] = Variable<int>(
+        correctionCompletedCount.value,
+      );
+    }
+    if (correctionCompletedAt.present) {
+      map['correction_completed_at'] = Variable<DateTime>(
+        correctionCompletedAt.value,
+      );
+    }
+    if (triggerReason.present) {
+      map['trigger_reason'] = Variable<String>(triggerReason.value);
+    }
+    if (preventionPlan.present) {
+      map['prevention_plan'] = Variable<String>(preventionPlan.value);
+    }
+    if (extraPrivateNote.present) {
+      map['extra_private_note'] = Variable<String>(extraPrivateNote.value);
+    }
     if (isPrivate.present) {
       map['is_private'] = Variable<bool>(isPrivate.value);
     }
@@ -13200,6 +14031,21 @@ class GunahLogsCompanion extends UpdateCompanion<GunahLog> {
           ..write('status: $status, ')
           ..write('resistanceCount: $resistanceCount, ')
           ..write('note: $note, ')
+          ..write('reflectionType: $reflectionType, ')
+          ..write('mood: $mood, ')
+          ..write('shortNote: $shortNote, ')
+          ..write('tomorrowIntention: $tomorrowIntention, ')
+          ..write('mistakeType: $mistakeType, ')
+          ..write('mistakeText: $mistakeText, ')
+          ..write('correctionActionType: $correctionActionType, ')
+          ..write('correctionActionText: $correctionActionText, ')
+          ..write('correctionStatus: $correctionStatus, ')
+          ..write('correctionTarget: $correctionTarget, ')
+          ..write('correctionCompletedCount: $correctionCompletedCount, ')
+          ..write('correctionCompletedAt: $correctionCompletedAt, ')
+          ..write('triggerReason: $triggerReason, ')
+          ..write('preventionPlan: $preventionPlan, ')
+          ..write('extraPrivateNote: $extraPrivateNote, ')
           ..write('isPrivate: $isPrivate, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
@@ -34390,6 +35236,21 @@ typedef $$GunahLogsTableCreateCompanionBuilder =
       Value<String> status,
       Value<int?> resistanceCount,
       Value<String?> note,
+      Value<String> reflectionType,
+      Value<String?> mood,
+      Value<String?> shortNote,
+      Value<String?> tomorrowIntention,
+      Value<String?> mistakeType,
+      Value<String?> mistakeText,
+      Value<String?> correctionActionType,
+      Value<String?> correctionActionText,
+      Value<String?> correctionStatus,
+      Value<int?> correctionTarget,
+      Value<int?> correctionCompletedCount,
+      Value<DateTime?> correctionCompletedAt,
+      Value<String?> triggerReason,
+      Value<String?> preventionPlan,
+      Value<String?> extraPrivateNote,
       Value<bool> isPrivate,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -34428,6 +35289,21 @@ typedef $$GunahLogsTableUpdateCompanionBuilder =
       Value<String> status,
       Value<int?> resistanceCount,
       Value<String?> note,
+      Value<String> reflectionType,
+      Value<String?> mood,
+      Value<String?> shortNote,
+      Value<String?> tomorrowIntention,
+      Value<String?> mistakeType,
+      Value<String?> mistakeText,
+      Value<String?> correctionActionType,
+      Value<String?> correctionActionText,
+      Value<String?> correctionStatus,
+      Value<int?> correctionTarget,
+      Value<int?> correctionCompletedCount,
+      Value<DateTime?> correctionCompletedAt,
+      Value<String?> triggerReason,
+      Value<String?> preventionPlan,
+      Value<String?> extraPrivateNote,
       Value<bool> isPrivate,
       Value<String> syncStatus,
       Value<DateTime> createdAt,
@@ -34594,6 +35470,81 @@ class $$GunahLogsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reflectionType => $composableBuilder(
+    column: $table.reflectionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shortNote => $composableBuilder(
+    column: $table.shortNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tomorrowIntention => $composableBuilder(
+    column: $table.tomorrowIntention,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mistakeType => $composableBuilder(
+    column: $table.mistakeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mistakeText => $composableBuilder(
+    column: $table.mistakeText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionActionType => $composableBuilder(
+    column: $table.correctionActionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionActionText => $composableBuilder(
+    column: $table.correctionActionText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionStatus => $composableBuilder(
+    column: $table.correctionStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctionTarget => $composableBuilder(
+    column: $table.correctionTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctionCompletedCount => $composableBuilder(
+    column: $table.correctionCompletedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get correctionCompletedAt => $composableBuilder(
+    column: $table.correctionCompletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get triggerReason => $composableBuilder(
+    column: $table.triggerReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get preventionPlan => $composableBuilder(
+    column: $table.preventionPlan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extraPrivateNote => $composableBuilder(
+    column: $table.extraPrivateNote,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -34795,6 +35746,81 @@ class $$GunahLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reflectionType => $composableBuilder(
+    column: $table.reflectionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shortNote => $composableBuilder(
+    column: $table.shortNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tomorrowIntention => $composableBuilder(
+    column: $table.tomorrowIntention,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mistakeType => $composableBuilder(
+    column: $table.mistakeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mistakeText => $composableBuilder(
+    column: $table.mistakeText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionActionType => $composableBuilder(
+    column: $table.correctionActionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionActionText => $composableBuilder(
+    column: $table.correctionActionText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionStatus => $composableBuilder(
+    column: $table.correctionStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctionTarget => $composableBuilder(
+    column: $table.correctionTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctionCompletedCount => $composableBuilder(
+    column: $table.correctionCompletedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get correctionCompletedAt => $composableBuilder(
+    column: $table.correctionCompletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get triggerReason => $composableBuilder(
+    column: $table.triggerReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get preventionPlan => $composableBuilder(
+    column: $table.preventionPlan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extraPrivateNote => $composableBuilder(
+    column: $table.extraPrivateNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isPrivate => $composableBuilder(
     column: $table.isPrivate,
     builder: (column) => ColumnOrderings(column),
@@ -34979,6 +36005,77 @@ class $$GunahLogsTableAnnotationComposer
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
+  GeneratedColumn<String> get reflectionType => $composableBuilder(
+    column: $table.reflectionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
+
+  GeneratedColumn<String> get shortNote =>
+      $composableBuilder(column: $table.shortNote, builder: (column) => column);
+
+  GeneratedColumn<String> get tomorrowIntention => $composableBuilder(
+    column: $table.tomorrowIntention,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mistakeType => $composableBuilder(
+    column: $table.mistakeType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mistakeText => $composableBuilder(
+    column: $table.mistakeText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctionActionType => $composableBuilder(
+    column: $table.correctionActionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctionActionText => $composableBuilder(
+    column: $table.correctionActionText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctionStatus => $composableBuilder(
+    column: $table.correctionStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctionTarget => $composableBuilder(
+    column: $table.correctionTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctionCompletedCount => $composableBuilder(
+    column: $table.correctionCompletedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get correctionCompletedAt => $composableBuilder(
+    column: $table.correctionCompletedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get triggerReason => $composableBuilder(
+    column: $table.triggerReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get preventionPlan => $composableBuilder(
+    column: $table.preventionPlan,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extraPrivateNote => $composableBuilder(
+    column: $table.extraPrivateNote,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isPrivate =>
       $composableBuilder(column: $table.isPrivate, builder: (column) => column);
 
@@ -35088,6 +36185,21 @@ class $$GunahLogsTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int?> resistanceCount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> reflectionType = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<String?> shortNote = const Value.absent(),
+                Value<String?> tomorrowIntention = const Value.absent(),
+                Value<String?> mistakeType = const Value.absent(),
+                Value<String?> mistakeText = const Value.absent(),
+                Value<String?> correctionActionType = const Value.absent(),
+                Value<String?> correctionActionText = const Value.absent(),
+                Value<String?> correctionStatus = const Value.absent(),
+                Value<int?> correctionTarget = const Value.absent(),
+                Value<int?> correctionCompletedCount = const Value.absent(),
+                Value<DateTime?> correctionCompletedAt = const Value.absent(),
+                Value<String?> triggerReason = const Value.absent(),
+                Value<String?> preventionPlan = const Value.absent(),
+                Value<String?> extraPrivateNote = const Value.absent(),
                 Value<bool> isPrivate = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -35124,6 +36236,21 @@ class $$GunahLogsTableTableManager
                 status: status,
                 resistanceCount: resistanceCount,
                 note: note,
+                reflectionType: reflectionType,
+                mood: mood,
+                shortNote: shortNote,
+                tomorrowIntention: tomorrowIntention,
+                mistakeType: mistakeType,
+                mistakeText: mistakeText,
+                correctionActionType: correctionActionType,
+                correctionActionText: correctionActionText,
+                correctionStatus: correctionStatus,
+                correctionTarget: correctionTarget,
+                correctionCompletedCount: correctionCompletedCount,
+                correctionCompletedAt: correctionCompletedAt,
+                triggerReason: triggerReason,
+                preventionPlan: preventionPlan,
+                extraPrivateNote: extraPrivateNote,
                 isPrivate: isPrivate,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -35163,6 +36290,21 @@ class $$GunahLogsTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<int?> resistanceCount = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String> reflectionType = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<String?> shortNote = const Value.absent(),
+                Value<String?> tomorrowIntention = const Value.absent(),
+                Value<String?> mistakeType = const Value.absent(),
+                Value<String?> mistakeText = const Value.absent(),
+                Value<String?> correctionActionType = const Value.absent(),
+                Value<String?> correctionActionText = const Value.absent(),
+                Value<String?> correctionStatus = const Value.absent(),
+                Value<int?> correctionTarget = const Value.absent(),
+                Value<int?> correctionCompletedCount = const Value.absent(),
+                Value<DateTime?> correctionCompletedAt = const Value.absent(),
+                Value<String?> triggerReason = const Value.absent(),
+                Value<String?> preventionPlan = const Value.absent(),
+                Value<String?> extraPrivateNote = const Value.absent(),
                 Value<bool> isPrivate = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -35199,6 +36341,21 @@ class $$GunahLogsTableTableManager
                 status: status,
                 resistanceCount: resistanceCount,
                 note: note,
+                reflectionType: reflectionType,
+                mood: mood,
+                shortNote: shortNote,
+                tomorrowIntention: tomorrowIntention,
+                mistakeType: mistakeType,
+                mistakeText: mistakeText,
+                correctionActionType: correctionActionType,
+                correctionActionText: correctionActionText,
+                correctionStatus: correctionStatus,
+                correctionTarget: correctionTarget,
+                correctionCompletedCount: correctionCompletedCount,
+                correctionCompletedAt: correctionCompletedAt,
+                triggerReason: triggerReason,
+                preventionPlan: preventionPlan,
+                extraPrivateNote: extraPrivateNote,
                 isPrivate: isPrivate,
                 syncStatus: syncStatus,
                 createdAt: createdAt,

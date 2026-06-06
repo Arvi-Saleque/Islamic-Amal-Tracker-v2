@@ -255,7 +255,7 @@ void main() {
     final newTables = await _intelligenceTables(database);
 
     expect(sentinel.read<String>('id'), 'keep_me');
-    expect(version.read<int>('user_version'), 17);
+    expect(version.read<int>('user_version'), 18);
     expect(newTables, hasLength(4));
   });
 
@@ -322,7 +322,7 @@ void main() {
 
     expect(existingAction.id, 'existing_action');
     expect(existingAction.itemType, 'amal');
-    expect(version.read<int>('user_version'), 17);
+    expect(version.read<int>('user_version'), 18);
     expect(smartTables, hasLength(4));
     expect(indexes, hasLength(34));
   });

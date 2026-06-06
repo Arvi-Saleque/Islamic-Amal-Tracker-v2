@@ -348,6 +348,7 @@ void main() {
         updatedAt: _updatedAt,
         version: 6,
         sourceDeviceId: _deviceId,
+        reflectionType: 'daily_reflection',
       );
 
       const mapper = ReflectionSyncMapper();
@@ -878,6 +879,7 @@ void main() {
             updatedAt: _updatedAt,
             version: 1,
             syncStatus: SyncRecordStatuses.pending,
+            reflectionType: 'daily_reflection',
           );
           const mapper = ReflectionSyncMapper();
           final payload = mapper.toPayload(
@@ -1132,7 +1134,22 @@ void _expectTrackerItemPayload(Map<String, dynamic> payload, TrackerItem item) {
   if (payload.containsKey('schedule_json')) {
     final metadata = item.metadataJson;
     if (metadata != null && metadata.trim().isNotEmpty) {
-      expect(payload, containsPair('schedule_json', jsonDecode(metadata)));
+      final decoded = jsonDecode(metadata);
+      if (item.section == TrackerSection.dhikr.value ||
+          item.section == TrackerSection.reading.value) {
+        final Map<String, dynamic> metadataMap = decoded is Map
+            ? Map<String, dynamic>.from(decoded)
+            : {};
+        expect(
+          payload,
+          containsPair(
+            'schedule_json',
+            metadataMap['schedule_json'] ?? <String, dynamic>{},
+          ),
+        );
+      } else {
+        expect(payload, containsPair('schedule_json', decoded));
+      }
     } else {
       expect(payload, containsPair('schedule_json', {}));
     }

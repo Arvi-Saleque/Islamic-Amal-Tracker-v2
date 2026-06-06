@@ -66,14 +66,19 @@ class SyncMetadataKeys {
   static const lastPushedOperationsCount = 'last_pushed_operations_count';
   static const lastPullPageCount = 'last_pull_page_count';
   static const lastBootstrapRestoredTable = 'last_bootstrap_restored_table';
-  static const lastBootstrapRestoredRowCount = 'last_bootstrap_restored_row_count';
+  static const lastBootstrapRestoredRowCount =
+      'last_bootstrap_restored_row_count';
   static const lastSyncDurationMs = 'last_sync_duration_ms';
-  static const lastStaleSyncingRecoveredCount = 'last_stale_syncing_recovered_count';
+  static const lastStaleSyncingRecoveredCount =
+      'last_stale_syncing_recovered_count';
 
   static const bootstrapAuditPagesFetched = 'bootstrap_audit_pages_fetched';
-  static const bootstrapAuditRowsFetchedJson = 'bootstrap_audit_rows_fetched_json';
-  static const bootstrapAuditRowsAppliedJson = 'bootstrap_audit_rows_applied_json';
-  static const bootstrapAuditRowsFailedJson = 'bootstrap_audit_rows_failed_json';
+  static const bootstrapAuditRowsFetchedJson =
+      'bootstrap_audit_rows_fetched_json';
+  static const bootstrapAuditRowsAppliedJson =
+      'bootstrap_audit_rows_applied_json';
+  static const bootstrapAuditRowsFailedJson =
+      'bootstrap_audit_rows_failed_json';
 }
 
 enum PrayerName {
@@ -313,5 +318,89 @@ enum ReflectionMode {
       if (mode.value == value) return mode;
     }
     return ReflectionMode.selfControl;
+  }
+}
+
+enum ReflectionType {
+  dailyReflection('daily_reflection'),
+  selfCorrection('self_correction');
+
+  const ReflectionType(this.value);
+
+  final String value;
+
+  static ReflectionType fromValue(String? value) {
+    if (value == null) return ReflectionType.dailyReflection;
+    for (final type in ReflectionType.values) {
+      if (type.value == value) return type;
+    }
+    return ReflectionType.dailyReflection;
+  }
+}
+
+enum CorrectionStatus {
+  planned('planned'),
+  done('done'),
+  skipped('skipped');
+
+  const CorrectionStatus(this.value);
+
+  final String value;
+
+  static CorrectionStatus fromValue(String? value) {
+    if (value == null) return CorrectionStatus.planned;
+    for (final status in CorrectionStatus.values) {
+      if (status.value == value) return status;
+    }
+    return CorrectionStatus.planned;
+  }
+}
+
+enum MistakeType {
+  anger('anger'),
+  backbiting('backbiting'),
+  lie('lie'),
+  wastedTime('wasted_time'),
+  missedPrayer('missed_prayer'),
+  delayedPrayer('delayed_prayer'),
+  badHabit('bad_habit'),
+  disrespect('disrespect'),
+  jealousy('jealousy'),
+  custom('custom');
+
+  const MistakeType(this.value);
+
+  final String value;
+
+  static MistakeType fromValue(String? value) {
+    if (value == null) return MistakeType.custom;
+    for (final type in MistakeType.values) {
+      if (type.value == value) return type;
+    }
+    return MistakeType.custom;
+  }
+}
+
+enum CorrectionActionType {
+  istighfar('istighfar'),
+  naflSalah('nafl_salah'),
+  charity('charity'),
+  quran('quran'),
+  dhikr('dhikr'),
+  apology('apology'),
+  helpSomeone('help_someone'),
+  fasting('fasting'),
+  custom('custom');
+
+  const CorrectionActionType(this.value);
+
+  final String value;
+
+  static CorrectionActionType fromValue(String? value) {
+    if (value == null) return CorrectionActionType.custom;
+    for (final type in CorrectionActionType.values) {
+      if (type.value == value) return type;
+    }
+    return CorrectionActionType.custom;
   }
 }

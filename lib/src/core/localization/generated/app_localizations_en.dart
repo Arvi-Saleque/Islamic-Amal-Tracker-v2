@@ -1515,6 +1515,119 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get muhasabahStrugglesTab => 'Struggles';
+
+  @override
+  String get muhasabahGratitudeTab => 'Gratitude / Blessings';
+
+  @override
+  String get muhasabahDailyReflectionTab => 'Daily Reflection';
+
+  @override
+  String get muhasabahSelfCorrectionTab => 'Self-Correction';
+
+  @override
+  String get muhasabahMood => 'Mood / Spiritual State';
+
+  @override
+  String get muhasabahShortNote => 'Short Reflection Note';
+
+  @override
+  String get muhasabahSaveReflection => 'Save Reflection';
+
+  @override
+  String get muhasabahDeeperReflection => 'Add deeper reflection';
+
+  @override
+  String get muhasabahLessonsLearned => 'Lessons Learned';
+
+  @override
+  String get muhasabahGoodDeeds => 'Good Deeds';
+
+  @override
+  String get muhasabahMistakesNoticed => 'Mistakes Noticed';
+
+  @override
+  String get muhasabahPrivateNote => 'Private Note';
+
+  @override
+  String get muhasabahMistakeOrSin => 'Mistake / Sin';
+
+  @override
+  String get muhasabahCorrectionAction => 'Correction Action';
+
+  @override
+  String get muhasabahSavePrivately => 'Save Privately';
+
+  @override
+  String get muhasabahMoreDetails => 'Add more details';
+
+  @override
+  String get muhasabahWhatHappened => 'What happened?';
+
+  @override
+  String get muhasabahWhyHappened => 'Why did it happen?';
+
+  @override
+  String get muhasabahTargetAmount => 'Target amount';
+
+  @override
+  String get muhasabahCompletedAmount => 'Completed amount';
+
+  @override
+  String get muhasabahPreventionPlan => 'Prevention plan';
+
+  @override
+  String get muhasabahPendingCorrections => 'Pending Corrections';
+
+  @override
+  String get muhasabahRecentHistory => 'Recent History';
+
+  @override
+  String get muhasabahMarkDone => 'Mark Done';
+
+  @override
+  String get muhasabahPlanned => 'Planned';
+
+  @override
+  String get muhasabahDone => 'Done';
+
+  @override
+  String get muhasabahSkipped => 'Skipped';
+
+  @override
+  String get logGratitude => 'Log Gratitude';
+
+  @override
+  String get gratitudeProgress => 'Gratitude progress';
+
+  @override
+  String gratitudeLoggedCount(int value, int total) {
+    return '$value/$total blessings logged today';
+  }
+
+  @override
+  String get logged => 'Logged';
+
+  @override
+  String get whatGratefulFor => 'What are you grateful for today?';
+
+  @override
+  String get howExpressedGratitude => 'How did you express gratitude?';
+
+  @override
+  String get howExpressedHint => 'e.g., Said Alhamdulillah, did a good deed';
+
+  @override
+  String get blessingsRealized => 'Lessons or blessings realized';
+
+  @override
+  String get blessingsRealizedHint => 'e.g., Felt content, noticed peace';
+
+  @override
+  String get gratitudeNoteHint => 'Write down a blessing or gratitude note...';
+
+  @override
   String get notMarked => 'Pending';
 
   @override

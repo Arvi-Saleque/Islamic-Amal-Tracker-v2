@@ -240,7 +240,27 @@ class GunahLogs extends Table {
       text().withDefault(Constant(GunahStatus.notMarked.value))();
   IntColumn get resistanceCount => integer().nullable()();
   TextColumn get note => text().nullable()();
+
+  TextColumn get reflectionType =>
+      text().withDefault(const Constant('daily_reflection'))();
+  TextColumn get mood => text().nullable()();
+  TextColumn get shortNote => text().nullable()();
+  TextColumn get tomorrowIntention => text().nullable()();
+
+  TextColumn get mistakeType => text().nullable()();
+  TextColumn get mistakeText => text().nullable()();
+  TextColumn get correctionActionType => text().nullable()();
+  TextColumn get correctionActionText => text().nullable()();
+  TextColumn get correctionStatus => text().nullable()();
+  IntColumn get correctionTarget => integer().nullable()();
+  IntColumn get correctionCompletedCount => integer().nullable()();
+  DateTimeColumn get correctionCompletedAt => dateTime().nullable()();
+  TextColumn get triggerReason => text().nullable()();
+  TextColumn get preventionPlan => text().nullable()();
+  TextColumn get extraPrivateNote => text().nullable()();
+
   BoolColumn get isPrivate => boolean().withDefault(const Constant(true))();
+
   TextColumn get syncStatus =>
       text().clientDefault(() => SyncStatus.pending.value)();
   DateTimeColumn get createdAt =>

@@ -10,6 +10,7 @@ import '../../../../../shared/widgets/premium_widgets.dart';
 import '../../../../routines/presentation/widgets/routine_helpers.dart';
 import '../sheets/log_reflection_sheet.dart';
 import '../utils/reflection_note_helper.dart';
+import '../utils/gratitude_note_helper.dart';
 import 'reflection_item_menu.dart';
 import 'status_pill.dart';
 
@@ -63,10 +64,11 @@ class ReflectionItemCard extends StatelessWidget {
     final meta = _decodeMetadata(item.metadataJson);
     final modeRaw = meta['reflectionMode'] as String?;
     final mode = modeRaw != null ? ReflectionMode.fromValue(modeRaw) : null;
+    final isGratitude = mode == ReflectionMode.gratitude;
 
-    final hasPrivateNote = ReflectionNoteHelper.hasAnySavedReflectionDetail(
-      log?.note,
-    );
+    final hasPrivateNote = isGratitude
+        ? GratitudeNoteHelper.hasAnySavedGratitudeDetail(log?.note)
+        : ReflectionNoteHelper.hasAnySavedReflectionDetail(log?.note);
 
     return PremiumCard(
       onTap: () => showReflectionLogSheet(context, date, item, log),
@@ -180,7 +182,12 @@ class ReflectionItemCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              StatusPill(status: status),
+              if (isGratitude)
+                _GratitudeStatusPill(
+                  isLogged: log != null && status != GunahStatus.notMarked,
+                )
+              else
+                StatusPill(status: status),
               FilledButton.tonal(
                 onPressed: () =>
                     showReflectionLogSheet(context, date, item, log),
@@ -195,9 +202,13 @@ class ReflectionItemCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  status == GunahStatus.notMarked
-                      ? l10n.logReflection
-                      : l10n.updateProgress,
+                  isGratitude
+                      ? (log == null || status == GunahStatus.notMarked
+                            ? l10n.logGratitude
+                            : l10n.updateProgress)
+                      : (status == GunahStatus.notMarked
+                            ? l10n.logReflection
+                            : l10n.updateProgress),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -207,6 +218,45 @@ class ReflectionItemCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _GratitudeStatusPill extends StatelessWidget {
+  const _GratitudeStatusPill({required this.isLogged});
+  final bool isLogged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final Color bg = isLogged
+        ? colorScheme.primary.withValues(alpha: 0.12)
+        : Colors.transparent;
+    final Color fg = isLogged ? colorScheme.primary : colorScheme.outline;
+    final Border? border = isLogged
+        ? null
+        : Border.all(color: colorScheme.outlineVariant);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: border,
+      ),
+      child: Text(
+        isLogged ? l10n.logged : l10n.notMarked,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: fg,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.3,
+        ),
       ),
     );
   }

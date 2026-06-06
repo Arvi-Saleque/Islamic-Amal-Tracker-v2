@@ -70,3 +70,13 @@ final reflectionReminderRulesProvider = StreamProvider<List<ReminderRule>>((
         targetIds: [for (final item in items) item.id],
       );
 });
+
+final pendingSelfCorrectionsProvider = StreamProvider<List<GunahLog>>((ref) {
+  ref.watch(reflectionBootstrapProvider);
+  return ref.watch(trackerRepositoryProvider).watchPendingSelfCorrections();
+});
+
+final selfCorrectionHistoryProvider = StreamProvider<List<GunahLog>>((ref) {
+  ref.watch(reflectionBootstrapProvider);
+  return ref.watch(trackerRepositoryProvider).watchSelfCorrectionHistory();
+});

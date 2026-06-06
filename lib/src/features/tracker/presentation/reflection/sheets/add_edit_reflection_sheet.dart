@@ -70,9 +70,10 @@ String? _encodeMetadata(Map<String, dynamic> map) {
 // ---------------------------------------------------------------------------
 
 class AddEditReflectionSheet extends ConsumerStatefulWidget {
-  const AddEditReflectionSheet({super.key, this.item});
+  const AddEditReflectionSheet({super.key, this.item, this.initialMode});
 
   final TrackerItem? item;
+  final ReflectionMode? initialMode;
 
   @override
   ConsumerState<AddEditReflectionSheet> createState() =>
@@ -108,6 +109,8 @@ class _AddEditReflectionSheetState
       _selectedMode = ReflectionMode.fromValue(modeRaw);
       _intentionController.text = (meta['intention'] as String?) ?? '';
       _promptController.text = (meta['defaultPrompt'] as String?) ?? '';
+    } else if (widget.initialMode != null) {
+      _selectedMode = widget.initialMode!;
     }
   }
 
@@ -211,16 +214,18 @@ class _AddEditReflectionSheetState
               const SizedBox(height: AppSpacing.md),
 
               // ── Reflection mode ─────────────────────────────────────────
-              PremiumDropdownField<ReflectionMode>(
-                value: _selectedMode,
-                labelText: l10n.reflectionMode,
-                items: ReflectionMode.values,
-                itemLabelBuilder: (mode) => _reflectionModeLabel(l10n, mode),
-                onChanged: (mode) {
-                  if (mode != null) setState(() => _selectedMode = mode);
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
+              if (_selectedMode != ReflectionMode.gratitude) ...[
+                PremiumDropdownField<ReflectionMode>(
+                  value: _selectedMode,
+                  labelText: l10n.reflectionMode,
+                  items: ReflectionMode.values,
+                  itemLabelBuilder: (mode) => _reflectionModeLabel(l10n, mode),
+                  onChanged: (mode) {
+                    if (mode != null) setState(() => _selectedMode = mode);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
 
               // ── Intention ───────────────────────────────────────────────
               PremiumTextField(
@@ -438,13 +443,16 @@ class _AddEditReflectionSheetState
 // Bottom sheet helpers
 // ---------------------------------------------------------------------------
 
-Future<void> showAddReflectionSheet(BuildContext context) {
+Future<void> showAddReflectionSheet(
+  BuildContext context, {
+  ReflectionMode? initialMode,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     useRootNavigator: true,
-    builder: (context) => const AddEditReflectionSheet(),
+    builder: (context) => AddEditReflectionSheet(initialMode: initialMode),
   );
 }
 

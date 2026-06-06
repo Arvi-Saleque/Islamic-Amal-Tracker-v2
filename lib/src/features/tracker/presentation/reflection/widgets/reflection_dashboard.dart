@@ -17,6 +17,7 @@ class ReflectionDashboard extends StatelessWidget {
     required this.categories,
     required this.reminders,
     required this.onAddPressed,
+    this.isGratitude = false,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class ReflectionDashboard extends StatelessWidget {
   final List<TrackerCategory> categories;
   final List<ReminderRule> reminders;
   final VoidCallback onAddPressed;
+  final bool isGratitude;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class ReflectionDashboard extends StatelessWidget {
 
     if (items.isEmpty) {
       return PremiumEmptyState(
-        icon: Icons.shield_outlined,
+        icon: isGratitude ? Icons.wb_sunny_outlined : Icons.shield_outlined,
         title: l10n.noReflectionItems,
         body: l10n.reflectionEmptySubtitle,
         accentColor: context.tokens.reflectionAccent,
@@ -95,6 +97,7 @@ class ReflectionDashboard extends StatelessWidget {
           resistedCount: resistedCount,
           repentedCount: repentedCount,
           needsReflectionCount: needsReflectionCount,
+          isGratitude: isGratitude,
         ),
         const SizedBox(height: AppSpacing.xl),
         ReflectionListTitle(onAddPressed: onAddPressed),
@@ -122,6 +125,7 @@ Widget _buildReflectionFocusCard(
   required int resistedCount,
   required int repentedCount,
   required int needsReflectionCount,
+  required bool isGratitude,
 }) {
   final l10n = AppLocalizations.of(context);
   final textTheme = Theme.of(context).textTheme;
@@ -165,7 +169,7 @@ Widget _buildReflectionFocusCard(
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
-          l10n.reflectionProgress,
+          isGratitude ? l10n.gratitudeProgress : l10n.reflectionProgress,
           style: textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w900,
             color: colorScheme.onSurface,
@@ -173,7 +177,9 @@ Widget _buildReflectionFocusCard(
         ),
         const SizedBox(height: 2),
         Text(
-          l10n.supportiveReflectionCount(supportiveCount, totalItems),
+          isGratitude
+              ? l10n.gratitudeLoggedCount(supportiveCount, totalItems)
+              : l10n.supportiveReflectionCount(supportiveCount, totalItems),
           style: textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -188,7 +194,8 @@ Widget _buildReflectionFocusCard(
             minHeight: 6,
           ),
         ),
-        if (supportiveCount > 0 || needsReflectionCount > 0) ...[
+        if (!isGratitude &&
+            (supportiveCount > 0 || needsReflectionCount > 0)) ...[
           const SizedBox(height: AppSpacing.lg),
           Wrap(
             spacing: AppSpacing.sm,
