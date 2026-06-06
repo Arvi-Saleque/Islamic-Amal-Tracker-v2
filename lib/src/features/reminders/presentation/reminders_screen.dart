@@ -193,9 +193,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           error: (e, _) => PremiumErrorCard(message: e.toString()),
           data: (result) {
             final hasUpcoming = result.upcoming.isNotEmpty;
-            final hasEarlier = result.earlier.isNotEmpty;
 
-            if (!hasUpcoming && !hasEarlier) {
+            if (!hasUpcoming) {
               return PremiumEmptyState(
                 icon: Icons.notifications_off_outlined,
                 title: l10n.reminderNoNextReminderToday,
@@ -217,7 +216,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             final upcomingTimeline = hasUpcoming
                 ? result.upcoming.skip(1).toList()
                 : <TodayReminderOccurrence>[];
-            final earlierTimeline = result.earlier;
 
             final upcomingPrayers = upcomingTimeline
                 .where((occ) => occ.rule.targetType == ReminderTargetType.prayer.value)
@@ -309,21 +307,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     const SizedBox(height: AppSpacing.lg),
                   ],
                 ],
-                _buildSectionTitle(
-                  context: context,
-                  title: l10n.reminderEarlierSectionTitle,
-                  accent: tokens.successColor,
-                  compact: true,
-                  count: earlierTimeline.length,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _buildTodayOccurrences(
-                  context,
-                  earlierTimeline,
-                  tokens,
-                  emptyMessage: l10n.reminderNoEarlierToday,
-                  earlier: true,
-                ),
               ],
             );
           },
