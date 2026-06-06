@@ -207,40 +207,36 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   _buildPrayerLocationWarning(context, tokens),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                if (upcomingTimeline.isNotEmpty) ...[
-                  _buildSectionTitle(
-                    context: context,
-                    title: l10n.reminderUpcomingSectionTitle,
-                    accent: tokens.amal,
-                    compact: true,
-                    count: upcomingTimeline.length,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildTodayOccurrences(
-                    context,
-                    upcomingTimeline,
-                    tokens,
-                    emptyMessage: l10n.reminderNoUpcomingToday,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                ],
-                if (earlierTimeline.isNotEmpty) ...[
-                  _buildSectionTitle(
-                    context: context,
-                    title: l10n.reminderEarlierSectionTitle,
-                    accent: tokens.successColor,
-                    compact: true,
-                    count: earlierTimeline.length,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildTodayOccurrences(
-                    context,
-                    earlierTimeline,
-                    tokens,
-                    emptyMessage: l10n.reminderNoEarlierToday,
-                    earlier: true,
-                  ),
-                ],
+                _buildSectionTitle(
+                  context: context,
+                  title: l10n.reminderUpcomingSectionTitle,
+                  accent: tokens.amal,
+                  compact: true,
+                  count: upcomingTimeline.length,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _buildTodayOccurrences(
+                  context,
+                  upcomingTimeline,
+                  tokens,
+                  emptyMessage: l10n.reminderNoUpcomingToday,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _buildSectionTitle(
+                  context: context,
+                  title: l10n.reminderEarlierSectionTitle,
+                  accent: tokens.successColor,
+                  compact: true,
+                  count: earlierTimeline.length,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _buildTodayOccurrences(
+                  context,
+                  earlierTimeline,
+                  tokens,
+                  emptyMessage: l10n.reminderNoEarlierToday,
+                  earlier: true,
+                ),
               ],
             );
           },
@@ -335,19 +331,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           opacity: opacity,
           child: Container(
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: cardBg,
               borderRadius: BorderRadius.circular(tokens.cardRadius),
-              border: Border(
-                left: BorderSide(
-                  color: isMissed ? tokens.warningColor : accent,
-                  width: 4,
-                ),
-                top: BorderSide(color: borderAccent),
-                right: BorderSide(color: borderAccent),
-                bottom: BorderSide(color: borderAccent),
-              ),
+              border: Border.all(color: borderAccent),
               boxShadow: isMissed
                   ? [
                       BoxShadow(
@@ -360,83 +347,102 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                     ]
                   : null,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PremiumRoundIconBadge(
-                  icon: _getIcon(targetType),
-                  accent: accent,
-                  size: 40,
-                  iconSize: 20,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  time,
-                                  style: TextStyle(
-                                    color: tokens.textPrimary,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          _buildRightSideChip(
-                            context: context,
-                            occ: occ,
-                            tokens: tokens,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        relative,
-                        style: TextStyle(
-                          color: earlier
-                              ? (isMissed ? tokens.warningColor : tokens.textSecondary)
-                              : accent,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        earlier ? '$definition • $delivery' : definition,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.textMuted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(tokens.cardRadius - 1),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 4,
+                    child: Container(
+                      color: isMissed ? tokens.warningColor : accent,
+                    ),
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        PremiumRoundIconBadge(
+                          icon: _getIcon(targetType),
+                          accent: accent,
+                          size: 40,
+                          iconSize: 20,
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: tokens.textPrimary,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          time,
+                                          style: TextStyle(
+                                            color: tokens.textPrimary,
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  _buildRightSideChip(
+                                    context: context,
+                                    occ: occ,
+                                    tokens: tokens,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                relative,
+                                style: TextStyle(
+                                  color: earlier
+                                      ? (isMissed ? tokens.warningColor : tokens.textSecondary)
+                                      : accent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                earlier ? '$definition • $delivery' : definition,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: tokens.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
