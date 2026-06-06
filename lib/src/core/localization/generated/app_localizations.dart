@@ -8538,6 +8538,24 @@ abstract class AppLocalizations {
   /// **'Other Reminders'**
   String get remindersOtherGroupTitle;
 
+  /// No description provided for @upcomingPrayerRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Prayers'**
+  String get upcomingPrayerRemindersTitle;
+
+  /// No description provided for @upcomingAmalRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Amal Reminders'**
+  String get upcomingAmalRemindersTitle;
+
+  /// No description provided for @upcomingCustomRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Custom Reminders'**
+  String get upcomingCustomRemindersTitle;
+
   /// No description provided for @reminderDeliverySilentTitle.
   ///
   /// In en, this message translates to:

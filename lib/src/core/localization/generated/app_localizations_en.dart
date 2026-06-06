@@ -4803,6 +4803,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersOtherGroupTitle => 'Other Reminders';
 
   @override
+  String get upcomingPrayerRemindersTitle => 'Upcoming Prayers';
+
+  @override
+  String get upcomingAmalRemindersTitle => 'Upcoming Amal Reminders';
+
+  @override
+  String get upcomingCustomRemindersTitle => 'Upcoming Custom Reminders';
+
+  @override
   String get reminderDeliverySilentTitle => 'Silent';
 
   @override

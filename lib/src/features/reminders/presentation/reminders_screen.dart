@@ -163,7 +163,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
       children: [
         _buildSectionTitle(
           context: context,
-          title: l10n.todaysRemindersTitle,
+          title: l10n.nextReminder,
           accent: tokens.primaryAccent,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -198,6 +198,18 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 : <TodayReminderOccurrence>[];
             final earlierTimeline = result.earlier;
 
+            final upcomingPrayers = upcomingTimeline
+                .where((occ) => occ.rule.targetType == ReminderTargetType.prayer.value)
+                .toList();
+            final upcomingAmals = upcomingTimeline
+                .where((occ) =>
+                    occ.rule.targetType == ReminderTargetType.trackerItem.value ||
+                    occ.rule.targetType == ReminderTargetType.duaEntry.value)
+                .toList();
+            final upcomingCustoms = upcomingTimeline
+                .where((occ) => occ.rule.targetType == ReminderTargetType.custom.value)
+                .toList();
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -207,21 +219,75 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   _buildPrayerLocationWarning(context, tokens),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                _buildSectionTitle(
-                  context: context,
-                  title: l10n.reminderUpcomingSectionTitle,
-                  accent: tokens.amal,
-                  compact: true,
-                  count: upcomingTimeline.length,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _buildTodayOccurrences(
-                  context,
-                  upcomingTimeline,
-                  tokens,
-                  emptyMessage: l10n.reminderNoUpcomingToday,
-                ),
-                const SizedBox(height: AppSpacing.xl),
+                if (upcomingPrayers.isEmpty && upcomingAmals.isEmpty && upcomingCustoms.isEmpty) ...[
+                  _buildSectionTitle(
+                    context: context,
+                    title: l10n.reminderUpcomingSectionTitle,
+                    accent: tokens.amal,
+                    compact: true,
+                    count: 0,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildTodayOccurrences(
+                    context,
+                    upcomingTimeline,
+                    tokens,
+                    emptyMessage: l10n.reminderNoUpcomingToday,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ] else ...[
+                  if (upcomingPrayers.isNotEmpty) ...[
+                    _buildSectionTitle(
+                      context: context,
+                      title: l10n.upcomingPrayerRemindersTitle,
+                      accent: tokens.prayer,
+                      compact: true,
+                      count: upcomingPrayers.length,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildTodayOccurrences(
+                      context,
+                      upcomingPrayers,
+                      tokens,
+                      emptyMessage: '',
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (upcomingAmals.isNotEmpty) ...[
+                    _buildSectionTitle(
+                      context: context,
+                      title: l10n.upcomingAmalRemindersTitle,
+                      accent: tokens.amal,
+                      compact: true,
+                      count: upcomingAmals.length,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildTodayOccurrences(
+                      context,
+                      upcomingAmals,
+                      tokens,
+                      emptyMessage: '',
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (upcomingCustoms.isNotEmpty) ...[
+                    _buildSectionTitle(
+                      context: context,
+                      title: l10n.upcomingCustomRemindersTitle,
+                      accent: tokens.settingsAccent,
+                      compact: true,
+                      count: upcomingCustoms.length,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildTodayOccurrences(
+                      context,
+                      upcomingCustoms,
+                      tokens,
+                      emptyMessage: '',
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ],
                 _buildSectionTitle(
                   context: context,
                   title: l10n.reminderEarlierSectionTitle,
