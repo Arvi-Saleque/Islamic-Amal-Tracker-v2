@@ -289,8 +289,8 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     ),
                     decoration: InputDecoration(
                       hintText: Localizations.localeOf(context).languageCode == 'bn'
-                          ? 'যোগ/বিয়োগ সংখ্যা (+৫/-৫)'
-                          : 'Add/Subtract (e.g. 50, -50)',
+                          ? 'ইনপুট (যেমন: ৫/-৫)'
+                          : 'Input (ex: 5/-5)',
                       hintStyle: textTheme.bodyMedium?.copyWith(
                         color: tokens.textMuted,
                         fontSize: 13,
