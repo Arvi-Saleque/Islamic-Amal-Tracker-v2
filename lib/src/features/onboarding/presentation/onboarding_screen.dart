@@ -13,7 +13,6 @@ import 'steps/finish_step.dart';
 import 'steps/language_step.dart';
 import 'steps/location_step.dart';
 import 'steps/notification_step.dart';
-import 'steps/prayer_rules_step.dart';
 import 'steps/setup_mode_step.dart';
 import 'steps/theme_step.dart';
 import 'steps/welcome_step.dart';
@@ -116,7 +115,6 @@ class OnboardingScreen extends ConsumerWidget {
         selectedMode: state.prayerSetupMode,
         onSelected: controller.selectPrayerSetupMode,
       ),
-      OnboardingStep.prayerRules => const PrayerRulesStep(),
       OnboardingStep.setupMode => SetupModeStep(
         selectedMode: state.mode,
         selectedPreset: state.starterPreset,

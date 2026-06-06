@@ -978,7 +978,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get prayerTimes => 'নামাজের সময়';
 
   @override
-  String get prayerTimesNotConfiguredTitle => 'নামাজের সময় এখনো সেট করা হয়নি।';
+  String get prayerTimesNotConfiguredTitle =>
+      'নামাজের সময় এখনো সেট করা হয়নি। লোকেশন চালু করুন।';
 
   @override
   String get prayerTimesNotConfiguredSubtitle =>
@@ -999,7 +1000,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get prayerTimeSettingsDescription =>
-      'আপনার লোকেশন, হিসাবের নিয়ম, আসরের নিয়ম এবং high-latitude নিয়ম বেছে নিন।';
+      'আপনার হিসাবের নিয়ম এবং আসরের নিয়ম বেছে নিন।';
+
+  @override
+  String get prayerTimeSettingsDefaultConcept =>
+      'আপনি যদি এই হিসাবের পদ্ধতিগুলো সম্পর্কে নিশ্চিত না হন, তাহলে ডিফল্ট সেটিংস রাখাটাই সবচেয়ে ভালো।';
+
+  @override
+  String get prayerTimeSettingsAccuracyNote =>
+      'আমরা নামাজের সময়কে আরও নির্ভুল এবং নির্ভরযোগ্য করার জন্য নিয়মিত কাজ করে যাচ্ছি।';
 
   @override
   String get prayerLocationLabel => 'লোকেশনের নাম';
@@ -3485,6 +3494,33 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get homePrayerTimesOfflineSaved =>
       'অফলাইন · সংরক্ষিত নামাজের সময় ব্যবহার করা হচ্ছে';
+
+  @override
+  String get division => 'বিভাগ';
+
+  @override
+  String get district => 'জেলা';
+
+  @override
+  String get cityUpazila => 'শহর / উপজেলা';
+
+  @override
+  String get confirmLocation => 'লোকেশন নিশ্চিত করুন';
+
+  @override
+  String get selectLocationOffline => 'অফলাইনে লোকেশন সিলেক্ট করুন';
+
+  @override
+  String get selectLocationOfflineDescription =>
+      'অফলাইনে নামাজের সময় হিসাব করার জন্য আপনার বিভাগ, জেলা এবং শহর নির্ধারণ করুন।';
+
+  @override
+  String get settingUpLocationFeedback =>
+      'লোকেশন সেট করা হচ্ছে এবং ৬ মাসের সময় সংগ্রহ করা হচ্ছে...';
+
+  @override
+  String get failedToConfigureLocationOffline =>
+      'অফলাইনে লোকেশন কনফিগার করা ব্যর্থ হয়েছে।';
 
   @override
   String get homePrayerTimesOfflineUnavailable =>

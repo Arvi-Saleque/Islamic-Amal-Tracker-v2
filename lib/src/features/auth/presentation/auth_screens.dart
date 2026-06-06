@@ -208,16 +208,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(
-                    l10n.continueLocalOnly,
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -531,16 +521,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                TextButton(
-                  onPressed: () => context.pop(),
-                  child: Text(
-                    l10n.continueLocalOnly,
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

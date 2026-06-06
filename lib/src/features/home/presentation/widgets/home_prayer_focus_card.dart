@@ -11,9 +11,10 @@ import '../../../../core/utils/app_time_formatter.dart';
 import '../../../../core/utils/prayer_name_localizer.dart';
 import '../../../prayer/data/prayer_time_models.dart';
 import '../../../prayer/domain/prayer_window_resolver.dart';
-import '../../../prayer/presentation/prayer_times_card.dart';
 import '../models/home_dashboard_data.dart';
 import '../providers/home_dashboard_provider.dart';
+
+import '../../../prayer/presentation/helpers/location_setup_handler.dart';
 
 class HomePrayerFocusCard extends ConsumerWidget {
   const HomePrayerFocusCard({super.key});
@@ -250,26 +251,29 @@ class _NextPrayerPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HalfRingProgressIndicator(
-                progress: state.currentWindowProgress ?? 0.0,
-                prayerName: PrayerNameLocalizer.localizeWindowType(
-                  context,
-                  currentWindow,
+        Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _HalfRingProgressIndicator(
+                  progress: state.currentWindowProgress ?? 0.0,
+                  prayerName: PrayerNameLocalizer.localizeWindowType(
+                    context,
+                    currentWindow,
+                  ),
+                  timeRange: currentRange,
+                  isForbidden:
+                      currentWindow == PrayerWindowType.forbiddenSunrise ||
+                      currentWindow == PrayerWindowType.forbiddenSunset ||
+                      currentWindow == PrayerWindowType.forbiddenZawal,
                 ),
-                timeRange: currentRange,
-                isForbidden:
-                    currentWindow == PrayerWindowType.forbiddenSunrise ||
-                    currentWindow == PrayerWindowType.forbiddenSunset ||
-                    currentWindow == PrayerWindowType.forbiddenZawal,
-              ),
-              const SizedBox(height: 12),
-              _CountdownPillSection(state: state),
-            ],
+                const SizedBox(height: 12),
+                _CountdownPillSection(state: state),
+              ],
+            ),
           ),
         ),
       ],
@@ -491,11 +495,11 @@ class _NoMorePrayersPanel extends StatelessWidget {
   }
 }
 
-class _SetupPrompt extends StatelessWidget {
+class _SetupPrompt extends ConsumerWidget {
   const _SetupPrompt();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
 
@@ -516,14 +520,9 @@ class _SetupPrompt extends StatelessWidget {
             fontSize: 15,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          l10n.prayerTimesNotConfiguredSubtitle,
-          style: TextStyle(color: tokens.homePrayerCardMuted, fontSize: 11),
-        ),
         const SizedBox(height: 12),
         ElevatedButton(
-          onPressed: () => showPrayerTimeSettings(context),
+          onPressed: () => handleLocationSetupFlow(context, ref),
           style: ElevatedButton.styleFrom(
             backgroundColor: tokens.homePrayerCardText,
             foregroundColor: tokens.homePrayerCardBackground,
@@ -862,19 +861,19 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _ForbiddenTimeCardItem(
-          icon: Icons.wb_twilight,
+          icon: Icons.wb_twilight_rounded,
           label: l10n.prayerForbiddenSunrise,
           time: sunriseRange,
         ),
         const SizedBox(height: 8),
         _ForbiddenTimeCardItem(
-          icon: Icons.wb_sunny_outlined,
+          icon: Icons.wb_sunny_rounded,
           label: l10n.prayerForbiddenZawal,
           time: zawalRange,
         ),
         const SizedBox(height: 8),
         _ForbiddenTimeCardItem(
-          icon: Icons.wb_twilight,
+          icon: Icons.nights_stay_rounded,
           label: l10n.prayerForbiddenSunset,
           time: sunsetRange,
         ),
@@ -910,7 +909,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               label,
               style: TextStyle(
                 color: tokens.homePrayerCardMuted,
-                fontSize: 8.5,
+                fontSize: 9.0,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
               ),
@@ -920,7 +919,7 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               time,
               style: TextStyle(
                 color: tokens.homePrayerCardText,
-                fontSize: 10,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w800,
                 height: 1.1,
               ),

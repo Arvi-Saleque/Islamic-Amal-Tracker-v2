@@ -127,7 +127,7 @@ final class PartnerSharingRepository {
     await _ensureOnline();
     final response = await _rpc(
       'respond_partner_request',
-      params: {'connection_id': connectionId, 'accept': accept},
+      params: {'p_connection_id': connectionId, 'p_accept': accept},
     );
     final summary = _connectionSummary(response, 'respond_partner_request');
     final updatedStatus = await getPartnerStatus();
@@ -145,7 +145,7 @@ final class PartnerSharingRepository {
     await _ensureOnline();
     await _rpc(
       'remove_partner_connection',
-      params: {'connection_id': connectionId},
+      params: {'p_connection_id': connectionId},
     );
   }
 
@@ -408,3 +408,5 @@ String _messageForReason(PartnerSharingFailureReason reason) {
     PartnerSharingFailureReason.rpcError => 'Friend sharing request failed.',
   };
 }
+
+

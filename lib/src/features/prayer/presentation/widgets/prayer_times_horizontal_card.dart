@@ -10,6 +10,7 @@ import '../../data/prayer_settings_repository.dart';
 import '../../data/prayer_time_models.dart';
 import '../../data/prayer_time_service.dart';
 import '../../domain/prayer_window_resolver.dart';
+import '../helpers/location_setup_handler.dart';
 import '../prayer_times_card.dart';
 import '../sheets/all_prayer_times_sheet.dart';
 import '../../../../core/utils/app_time_formatter.dart';
@@ -199,7 +200,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                 ),
               ),
 
-              // Settings Clock Icon circular badge
+              // Settings circular badge
               GestureDetector(
                 onTap: () => showPrayerTimeSettings(context),
                 child: Container(
@@ -224,7 +225,7 @@ class PrayerTimesHorizontalCard extends ConsumerWidget {
                   ),
                   alignment: Alignment.center,
                   child: Icon(
-                    Icons.access_time_outlined,
+                    Icons.settings_rounded,
                     color: tokens.primaryAccent,
                     size: 20,
                   ),

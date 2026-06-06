@@ -300,8 +300,8 @@ class HomePrayerHeroNotifier extends Notifier<HomePrayerHeroState> {
     final cache = ref.read(prayerTimeCacheRepositoryProvider);
 
     final monthsToFetch = <(int year, int month)>[];
-    for (int i = 0; i <= 45; i++) {
-      final day = baseDate.add(Duration(days: i));
+    for (int i = 0; i < 6; i++) {
+      final day = baseDate.add(Duration(days: i * 30));
       final pair = (day.year, day.month);
       if (!monthsToFetch.contains(pair)) {
         monthsToFetch.add(pair);

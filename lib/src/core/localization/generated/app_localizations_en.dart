@@ -995,7 +995,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerTimeSettingsDescription =>
-      'Choose your location, calculation rule, Asr rule, and high-latitude adjustment.';
+      'Choose your calculation rule and Asr rule.';
+
+  @override
+  String get prayerTimeSettingsDefaultConcept =>
+      'If you are unsure about these calculation methods, it is perfectly fine to leave them on their default settings.';
+
+  @override
+  String get prayerTimeSettingsAccuracyNote =>
+      'We are continuously working to make the prayer time calculations more accurate and reliable.';
 
   @override
   String get prayerLocationLabel => 'Location label';
@@ -3524,6 +3532,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get homePrayerTimesOfflineSaved =>
       'Offline · using saved prayer times';
+
+  @override
+  String get division => 'Division';
+
+  @override
+  String get district => 'District';
+
+  @override
+  String get cityUpazila => 'City / Upazila';
+
+  @override
+  String get confirmLocation => 'Confirm Location';
+
+  @override
+  String get selectLocationOffline => 'Select Location Offline';
+
+  @override
+  String get selectLocationOfflineDescription =>
+      'Choose your division, district, and city to calculate offline prayer times.';
+
+  @override
+  String get settingUpLocationFeedback =>
+      'Setting up location & fetching 6-month times...';
+
+  @override
+  String get failedToConfigureLocationOffline =>
+      'Failed to configure location offline.';
 
   @override
   String get homePrayerTimesOfflineUnavailable =>

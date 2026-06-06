@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
+import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/theme_controller.dart';
+import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
+
+class SplashAuthScreen extends ConsumerStatefulWidget {
+  const SplashAuthScreen({super.key});
+
+  @override
+  ConsumerState<SplashAuthScreen> createState() => _SplashAuthScreenState();
+}
+
+class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
+    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.5, 1.0, curve: Curves.easeOutCubic),
+    ));
+
+    _animController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Listen to auth state changes to redirect if already logged in
+    ref.listen(authNotifierProvider, (previous, next) {
+      if (next is AuthAuthenticated) {
+        context.pushReplacement('/onboarding');
+      }
+    });
+
+    // Force the IAM light theme for this specific screen
+    final theme = AppTheme.fromPreset(AppThemePreset.iamLight);
+    
+    return Theme(
+      data: theme,
+      child: Scaffold(
+        backgroundColor: theme.colorScheme.surface,
+        body: SafeArea(
+          child: Builder(
+            builder: (context) {
+              final tokens = Theme.of(context).extension<AppThemeTokens>()!;
+
+              return SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 64),
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: tokens.primaryAccent.withValues(alpha: 0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.mosque_rounded,
+                                size: 80,
+                                color: tokens.primaryAccent,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Islamic Amal Tracker',
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.w900,
+                                color: theme.colorScheme.onSurface,
+                                letterSpacing: -0.5,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Elevate your daily worship',
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 48),
+                      SlideTransition(
+                        position: _slideAnimation,
+                        child: FadeTransition(
+                          opacity: _animController.drive(CurveTween(curve: const Interval(0.5, 1.0))),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PremiumPillButton(
+                                label: 'Create Account',
+                                onPressed: () => context.push('/auth/signup'),
+                                accentColor: tokens.primaryAccent,
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Already have an account?',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: tokens.textSecondary,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => context.push('/auth/signin'),
+                                    child: Text(
+                                      'Sign In',
+                                      style: TextStyle(
+                                        color: tokens.primaryAccent,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 32),
+                              Text(
+                                'Continue in offline mode',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: tokens.textSecondary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              FilledButton.tonal(
+                                onPressed: () => context.pushReplacement('/onboarding'),
+                                style: FilledButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(100),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Start Offline',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'prayer_settings_repository.dart';
+import 'prayer_settings_saver.dart';
 import 'prayer_time_cache.dart';
 import 'prayer_time_models.dart';
 
@@ -35,6 +36,16 @@ final prayerTimesProvider =
           }
         } on SocketException catch (_) {
           isOffline = true;
+        }
+
+        if (!isOffline && cached.methodName.startsWith('Offline')) {
+          Future.microtask(() async {
+            try {
+              final saver = ref.read(prayerSettingsSaverProvider);
+              await saver.prefetchMonths(settings, 6);
+              ref.invalidateSelf();
+            } catch (_) {}
+          });
         }
 
         return PrayerTimesLoadResult(

@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../prayer/data/prayer_location_service.dart';
+import '../../../prayer/data/prayer_settings_repository.dart';
 import '../../../prayer/data/prayer_settings_saver.dart';
+import '../../../prayer/data/prayer_time_models.dart';
+import '../../../prayer/data/offline_prayer_calculator.dart';
+import '../../../prayer/presentation/sheets/bd_location_selector_sheet.dart';
 import '../models/onboarding_prayer_setup_mode.dart';
 import '../widgets/onboarding_choice_card.dart';
 import '../widgets/onboarding_primary_button.dart';
@@ -25,20 +29,11 @@ class LocationStep extends ConsumerStatefulWidget {
 }
 
 class _LocationStepState extends ConsumerState<LocationStep> {
-  final _formKey = GlobalKey<FormState>();
-  final _locationController = TextEditingController();
-  final _latitudeController = TextEditingController();
-  final _longitudeController = TextEditingController();
-
   var _locating = false;
-  var _savingManualLocation = false;
   _LocationStatus? _status;
 
   @override
   void dispose() {
-    _locationController.dispose();
-    _latitudeController.dispose();
-    _longitudeController.dispose();
     super.dispose();
   }
 
@@ -95,28 +90,6 @@ class _LocationStepState extends ConsumerState<LocationStep> {
         ],
         const SizedBox(height: AppSpacing.md),
         OnboardingChoiceCard(
-          icon: Icons.edit_location_alt_outlined,
-          title: l10n.onboardingManualLocation,
-          description: l10n.onboardingManualLocationDescription,
-          selected:
-              widget.selectedMode == OnboardingPrayerSetupMode.manualLocation,
-          onTap: () {
-            widget.onSelected(OnboardingPrayerSetupMode.manualLocation);
-            setState(() => _status = null);
-          },
-          accent: tokens.prayerAccent,
-        ),
-        if (widget.selectedMode == OnboardingPrayerSetupMode.manualLocation)
-          _ManualLocationForm(
-            formKey: _formKey,
-            locationController: _locationController,
-            latitudeController: _latitudeController,
-            longitudeController: _longitudeController,
-            saving: _savingManualLocation,
-            onSave: _saveManualLocation,
-          ),
-        const SizedBox(height: AppSpacing.md),
-        OnboardingChoiceCard(
           icon: Icons.location_off_outlined,
           title: l10n.onboardingSkipLocation,
           description: l10n.onboardingSkipLocationDescription,
@@ -166,12 +139,59 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     } catch (e) {
       if (!mounted) return;
       final message = e.toString();
-      final errorMsg = message.contains('Internet required')
-          ? l10n.homePrayerTimesOfflineSettingsChangeRequired
-          : l10n.onboardingLocationDeniedManual;
-      setState(() {
-        _status = _LocationStatus.denied(errorMsg);
-      });
+      if (message.contains('Internet required')) {
+        showBdLocationSelector(context, (selectedCity) async {
+          try {
+            final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
+            final newSettings = currentSettings.copyWith(
+              latitude: selectedCity.latitude,
+              longitude: selectedCity.longitude,
+              locationLabel: selectedCity.name,
+            );
+
+            final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+              latitude: selectedCity.latitude,
+              longitude: selectedCity.longitude,
+              method: newSettings.calculationMethod,
+              madhab: newSettings.madhab,
+              highLatitudeRule: newSettings.highLatitudeRule,
+            );
+
+            final markedTimes = calculatedTimes.map((t) {
+              return DailyPrayerTimes(
+                date: t.date,
+                fajr: t.fajr,
+                sunrise: t.sunrise,
+                dhuhr: t.dhuhr,
+                asr: t.asr,
+                maghrib: t.maghrib,
+                isha: t.isha,
+                timezone: t.timezone,
+                methodName: 'Offline: ${t.methodName}',
+              );
+            }).toList();
+
+            final saver = ref.read(prayerSettingsSaverProvider);
+            await saver.saveSettingsOffline(newSettings, markedTimes);
+
+            if (mounted) {
+              setState(() {
+                _status = _LocationStatus.success(l10n.onboardingLocationSuccess);
+              });
+            }
+          } catch (_) {
+            if (mounted) {
+              setState(() {
+                _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
+              });
+            }
+          }
+        });
+      } else {
+        setState(() {
+          _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
+        });
+      }
     } finally {
       if (mounted) {
         setState(() => _locating = false);
@@ -179,147 +199,9 @@ class _LocationStepState extends ConsumerState<LocationStep> {
     }
   }
 
-  Future<void> _saveManualLocation() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    final l10n = AppLocalizations.of(context);
-    final latitude = double.parse(_latitudeController.text.trim());
-    final longitude = double.parse(_longitudeController.text.trim());
-
-    setState(() => _savingManualLocation = true);
-    try {
-      await ref
-          .read(prayerSettingsSaverProvider)
-          .saveLocation(
-            latitude: latitude,
-            longitude: longitude,
-            locationLabel: _locationController.text.trim(),
-          );
-
-      if (!mounted) return;
-      widget.onSelected(OnboardingPrayerSetupMode.manualLocation);
-      setState(() {
-        _status = _LocationStatus.success(l10n.onboardingLocationSuccess);
-      });
-    } catch (e) {
-      if (!mounted) return;
-      final message = e.toString();
-      final errorMsg = message.contains('Internet required')
-          ? l10n.homePrayerTimesOfflineSettingsChangeRequired
-          : l10n.onboardingLocationDeniedManual;
-      setState(() {
-        _status = _LocationStatus.denied(errorMsg);
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _savingManualLocation = false);
-      }
-    }
-  }
-
   void _skipLocation() {
     widget.onSelected(OnboardingPrayerSetupMode.skip);
     setState(() => _status = null);
-  }
-}
-
-class _ManualLocationForm extends StatelessWidget {
-  const _ManualLocationForm({
-    required this.formKey,
-    required this.locationController,
-    required this.latitudeController,
-    required this.longitudeController,
-    required this.saving,
-    required this.onSave,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final TextEditingController locationController;
-  final TextEditingController latitudeController;
-  final TextEditingController longitudeController;
-  final bool saving;
-  final VoidCallback onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Form(
-        key: formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.onboardingManualLocationHelper,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: tokens.textSecondary,
-                height: AppLineHeights.normal,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: locationController,
-              decoration: InputDecoration(
-                labelText: l10n.onboardingLocationNameLabel,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: latitudeController,
-              keyboardType: const TextInputType.numberWithOptions(
-                signed: true,
-                decimal: true,
-              ),
-              decoration: InputDecoration(labelText: l10n.latitude),
-              validator: (value) => _coordinateValidator(
-                value,
-                min: -90,
-                max: 90,
-                message: l10n.latitudeInvalid,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            TextFormField(
-              controller: longitudeController,
-              keyboardType: const TextInputType.numberWithOptions(
-                signed: true,
-                decimal: true,
-              ),
-              decoration: InputDecoration(labelText: l10n.longitude),
-              validator: (value) => _coordinateValidator(
-                value,
-                min: -180,
-                max: 180,
-                message: l10n.longitudeInvalid,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            OnboardingPrimaryButton(
-              label: l10n.onboardingSaveManualLocation,
-              onPressed: saving ? null : onSave,
-              accent: tokens.prayerAccent,
-              icon: Icons.check_rounded,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String? _coordinateValidator(
-    String? value, {
-    required double min,
-    required double max,
-    required String message,
-  }) {
-    final coordinate = double.tryParse(value?.trim() ?? '');
-    if (coordinate == null || coordinate < min || coordinate > max) {
-      return message;
-    }
-    return null;
   }
 }
 

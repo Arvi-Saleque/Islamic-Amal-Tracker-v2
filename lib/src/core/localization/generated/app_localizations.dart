@@ -1869,8 +1869,20 @@ abstract class AppLocalizations {
   /// No description provided for @prayerTimeSettingsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Choose your location, calculation rule, Asr rule, and high-latitude adjustment.'**
+  /// **'Choose your calculation rule and Asr rule.'**
   String get prayerTimeSettingsDescription;
+
+  /// No description provided for @prayerTimeSettingsDefaultConcept.
+  ///
+  /// In en, this message translates to:
+  /// **'If you are unsure about these calculation methods, it is perfectly fine to leave them on their default settings.'**
+  String get prayerTimeSettingsDefaultConcept;
+
+  /// No description provided for @prayerTimeSettingsAccuracyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We are continuously working to make the prayer time calculations more accurate and reliable.'**
+  String get prayerTimeSettingsAccuracyNote;
 
   /// No description provided for @prayerLocationLabel.
   ///
@@ -6299,6 +6311,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline · using saved prayer times'**
   String get homePrayerTimesOfflineSaved;
+
+  /// No description provided for @division.
+  ///
+  /// In en, this message translates to:
+  /// **'Division'**
+  String get division;
+
+  /// No description provided for @district.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get district;
+
+  /// No description provided for @cityUpazila.
+  ///
+  /// In en, this message translates to:
+  /// **'City / Upazila'**
+  String get cityUpazila;
+
+  /// No description provided for @confirmLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Location'**
+  String get confirmLocation;
+
+  /// No description provided for @selectLocationOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Location Offline'**
+  String get selectLocationOffline;
+
+  /// No description provided for @selectLocationOfflineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your division, district, and city to calculate offline prayer times.'**
+  String get selectLocationOfflineDescription;
+
+  /// No description provided for @settingUpLocationFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up location & fetching 6-month times...'**
+  String get settingUpLocationFeedback;
+
+  /// No description provided for @failedToConfigureLocationOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to configure location offline.'**
+  String get failedToConfigureLocationOffline;
 
   /// No description provided for @homePrayerTimesOfflineUnavailable.
   ///

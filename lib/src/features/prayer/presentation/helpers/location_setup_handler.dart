@@ -1,0 +1,181 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../../../../core/localization/generated/app_localizations.dart';
+import '../../data/offline_prayer_calculator.dart';
+import '../../data/prayer_location_service.dart';
+import '../../data/prayer_notification_scheduler.dart';
+import '../../data/prayer_settings_repository.dart';
+import '../../data/prayer_settings_saver.dart';
+import '../../data/prayer_time_models.dart';
+import '../../data/prayer_time_service.dart';
+import '../../../reminders/data/reminder_repository.dart';
+import '../sheets/bd_location_selector_sheet.dart';
+
+Future<void> handleLocationSetupFlow(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final scaffoldMessenger = ScaffoldMessenger.of(context);
+
+  // 1. Check and request location permission
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+  }
+
+  if (permission == LocationPermission.denied ||
+      permission == LocationPermission.deniedForever) {
+    // If permission denied, continue with same face (do nothing/return)
+    return;
+  }
+
+  // 2. Check connectivity
+  final connectivityResults = await Connectivity().checkConnectivity();
+  final hasInternet = connectivityResults.any((result) => result != ConnectivityResult.none);
+
+  // 3. Check Location Service
+  final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+  if (hasInternet) {
+    if (!serviceEnabled) {
+      // Internet is ON, but GPS is OFF.
+      // We cannot fetch GPS coordinates. So we ask user to select city manually,
+      // BUT we use Al Adhan API to fetch prayer times.
+      if (context.mounted) {
+        _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: false);
+      }
+      return;
+    }
+
+    try {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingUpLocationFeedback),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+
+      final locationService = PrayerLocationService();
+      final result = await locationService.getCurrentPosition();
+
+      final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
+      final newSettings = currentSettings.copyWith(
+        latitude: result.position.latitude,
+        longitude: result.position.longitude,
+        locationLabel: result.locationName ?? 'Current Location',
+      );
+
+      final saver = ref.read(prayerSettingsSaverProvider);
+      // Fetch and save 6 months of prayer times from AlAdhan API
+      await saver.saveSettings(newSettings);
+
+      // Reschedule notifications
+      try {
+        final rules = await ref.read(reminderRepositoryProvider).getPrayerRelativeRules();
+        await ref.read(prayerNotificationSchedulerProvider).scheduleIfNeeded(
+              settings: newSettings,
+              prayerRelativeRules: rules,
+              force: true,
+            );
+      } catch (_) {}
+
+      // Invalidate providers
+      ref.invalidate(prayerTimeSettingsProvider);
+      ref.invalidate(prayerTimesProvider);
+
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: false);
+      }
+    }
+  } else {
+    // No Internet. Show offline manual selector.
+    if (context.mounted) {
+      _openLocationSelector(context, ref, scaffoldMessenger, l10n, isOffline: true);
+    }
+  }
+}
+
+void _openLocationSelector(
+  BuildContext context,
+  WidgetRef ref,
+  ScaffoldMessengerState scaffoldMessenger,
+  AppLocalizations l10n, {
+  required bool isOffline,
+}) {
+  showBdLocationSelector(context, (selectedCity) async {
+    try {
+      final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
+      final newSettings = currentSettings.copyWith(
+        latitude: selectedCity.latitude,
+        longitude: selectedCity.longitude,
+        locationLabel: selectedCity.name,
+      );
+
+      final saver = ref.read(prayerSettingsSaverProvider);
+
+      if (isOffline) {
+        // Generate 6 months of prayer times locally offline using the adhan library
+        final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+          latitude: selectedCity.latitude,
+          longitude: selectedCity.longitude,
+          method: newSettings.calculationMethod,
+          madhab: newSettings.madhab,
+          highLatitudeRule: newSettings.highLatitudeRule,
+        );
+
+        // Mark the times as offline calculated by prefixing the methodName with "Offline: "
+        final markedTimes = calculatedTimes.map((t) {
+          return DailyPrayerTimes(
+            date: t.date,
+            fajr: t.fajr,
+            sunrise: t.sunrise,
+            dhuhr: t.dhuhr,
+            asr: t.asr,
+            maghrib: t.maghrib,
+            isha: t.isha,
+            timezone: t.timezone,
+            methodName: 'Offline: ${t.methodName}',
+          );
+        }).toList();
+
+        await saver.saveSettingsOffline(newSettings, markedTimes);
+      } else {
+        // Internet is ON, fetch using Al Adhan API for the selected city coordinates
+        scaffoldMessenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingUpLocationFeedback),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+        await saver.saveSettings(newSettings);
+      }
+
+      // Reschedule notifications
+      try {
+        final rules = await ref.read(reminderRepositoryProvider).getPrayerRelativeRules();
+        await ref.read(prayerNotificationSchedulerProvider).scheduleIfNeeded(
+              settings: newSettings,
+              prayerRelativeRules: rules,
+              force: true,
+            );
+      } catch (_) {}
+
+      // Invalidate providers
+      ref.invalidate(prayerTimeSettingsProvider);
+      ref.invalidate(prayerTimesProvider);
+
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(l10n.prayerTimeSettingsSaved)),
+      );
+    } catch (e) {
+      scaffoldMessenger.showSnackBar(
+        SnackBar(content: Text(isOffline ? l10n.failedToConfigureLocationOffline : l10n.homePrayerTimesUnableToLoad)),
+      );
+    }
+  });
+}

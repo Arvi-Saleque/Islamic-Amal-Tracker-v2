@@ -80,3 +80,8 @@ final selfCorrectionHistoryProvider = StreamProvider<List<GunahLog>>((ref) {
   ref.watch(reflectionBootstrapProvider);
   return ref.watch(trackerRepositoryProvider).watchSelfCorrectionHistory();
 });
+
+final dailyReflectionHistoryProvider = StreamProvider<List<GunahLog>>((ref) {
+  ref.watch(reflectionBootstrapProvider);
+  return ref.watch(trackerRepositoryProvider).watchDailyReflectionHistory();
+});

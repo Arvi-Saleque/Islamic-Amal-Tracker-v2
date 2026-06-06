@@ -11,8 +11,6 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/tracker_repository.dart';
 import 'providers/selected_reflection_date_controller.dart';
-import 'sheets/add_edit_reflection_sheet.dart';
-import 'sheets/manage_reflection_categories_sheet.dart';
 import 'widgets/reflection_date_switcher.dart';
 
 export 'models/reflection_item_action.dart';
@@ -427,6 +425,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
   }
 
   Future<void> _saveSelfCorrection(
+    DateTime date,
     List<TrackerItem> items,
     List<TrackerCategory> categories,
   ) async {
@@ -468,7 +467,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           .read(trackerRepositoryProvider)
           .setGunahReflection(
             trackerItemId: itemId,
-            date: DateTime.now(),
+            date: date,
             status: GunahStatus.needsReflection,
             reflectionType: 'self_correction',
             mistakeType: _selectedMistakePreset == 'Custom'
@@ -539,6 +538,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
     final logsAsync = ref.watch(reflectionLogsProvider(selectedDate));
     final pendingAsync = ref.watch(pendingSelfCorrectionsProvider);
     final historyAsync = ref.watch(selfCorrectionHistoryProvider);
+    final dailyHistoryAsync = ref.watch(dailyReflectionHistoryProvider);
 
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
@@ -565,33 +565,13 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
           subtitle: l10n.reflectionSubtitle,
           icon: Icons.shield_outlined,
           accent: tokens.reflectionAccent,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PremiumSquareIconButton(
-                icon: Icons.settings_rounded,
-                tooltip: l10n.manageCategories,
-                color: tokens.reflectionAccent,
-                onPressed: () => showManageReflectionCategoriesSheet(context),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              PremiumSquareIconButton(
-                icon: Icons.add_rounded,
-                tooltip: l10n.addReflection,
-                color: tokens.reflectionAccent,
-                onPressed: () => showAddReflectionSheet(
-                  context,
-                  initialMode: _activeTab == 0
-                      ? ReflectionMode.selfControl
-                      : ReflectionMode.gratitude,
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: AppSpacing.lg),
 
         // Custom Premium Tab Bar Selector
+        ReflectionDateSwitcher(date: selectedDate),
+        const SizedBox(height: AppSpacing.lg),
+
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -622,8 +602,6 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
 
         if (_activeTab == 0) ...[
           // ── TAB 1: Daily Reflection ──────────────────────────────────────────
-          ReflectionDateSwitcher(date: selectedDate),
-          const SizedBox(height: AppSpacing.lg),
           PremiumCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,6 +823,113 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // ── Recent Daily Reflections ─────────────────────────────────────────
+          Text(
+            l10n.muhasabahRecentHistory,
+            style: textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w900,
+              color: tokens.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          dailyHistoryAsync.when(
+            data: (dailyLogs) {
+              if (dailyLogs.isEmpty) {
+                return PremiumCard(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Text(
+                        'No recent daily reflections.',
+                        style: TextStyle(color: tokens.textSecondary),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: dailyLogs.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: AppSpacing.md),
+                itemBuilder: (context, index) {
+                  final log = dailyLogs[index];
+                  final dateStr = DateFormat.yMMMd().format(log.logDate);
+                  final mood = log.mood ?? 'Unknown Mood';
+                  final shortNote = log.shortNote ?? '';
+
+                  return PremiumCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                shortNote.isNotEmpty ? shortNote : 'No note',
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: tokens.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: tokens.reflectionAccent.withValues(alpha: 0.12),
+                                border: Border.all(
+                                  color: tokens.reflectionAccent.withValues(alpha: 0.35),
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.sm,
+                                ),
+                              ),
+                              child: Text(
+                                mood,
+                                style: TextStyle(
+                                  color: tokens.reflectionAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (log.tomorrowIntention != null &&
+                            log.tomorrowIntention!.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Intention: ${log.tomorrowIntention}',
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          dateStr,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: tokens.textSecondary.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+            error: (err, _) => PremiumErrorCard(message: err.toString()),
+            loading: () =>
+                PremiumLoadingCard(accentColor: tokens.reflectionAccent),
           ),
         ] else ...[
           // ── TAB 2: Self-Correction ──────────────────────────────────────────
@@ -1081,7 +1166,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                     ),
                     onPressed: _saving
                         ? null
-                        : () => _saveSelfCorrection(items, categories),
+                        : () => _saveSelfCorrection(selectedDate, items, categories),
                     icon: _saving
                         ? const SizedBox(
                             width: 18,

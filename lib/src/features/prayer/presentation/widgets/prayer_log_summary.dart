@@ -132,7 +132,6 @@ class PrayerLogSummary extends StatelessWidget {
     required this.timeOfDay,
     required this.isExpanded,
     required this.status,
-    required this.onNotePressed,
     super.key,
   });
 
@@ -140,7 +139,6 @@ class PrayerLogSummary extends StatelessWidget {
   final TimeOfDay? timeOfDay;
   final bool isExpanded;
   final FardStatus status;
-  final VoidCallback onNotePressed;
 
   @override
   Widget build(BuildContext context) {

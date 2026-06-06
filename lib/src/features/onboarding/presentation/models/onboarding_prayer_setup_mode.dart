@@ -1,1 +1,1 @@
-enum OnboardingPrayerSetupMode { skip, useCurrentLocation, manualLocation }
+enum OnboardingPrayerSetupMode { skip, useCurrentLocation }

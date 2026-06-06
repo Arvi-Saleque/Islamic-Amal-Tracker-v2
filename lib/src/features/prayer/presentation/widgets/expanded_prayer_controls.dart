@@ -9,7 +9,6 @@ import '../../data/prayer_repository.dart';
 import '../../data/prayer_settings_repository.dart';
 import 'jumuah_controls.dart';
 import 'prayer_helpers.dart';
-import 'prayer_note_card.dart';
 
 class MockupSelectablePill<T> extends StatelessWidget {
   const MockupSelectablePill({
@@ -240,10 +239,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
           // 1. Fard Tracking Section
           PillsSectionContainer(
             title: l10n.fard,
-            trailing: GestureDetector(
-              onTap: () => showPrayerNoteSheet(context, ref, log),
-              child: Icon(Icons.edit_note_outlined, color: goldColor, size: 22),
-            ),
             children: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -482,59 +477,6 @@ class ExpandedPrayerControls extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-        ],
-
-        // 5. Gorgeous note card display matching mockup Note Container
-        if (log.note != null && log.note!.trim().isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: tokens.cardBackgroundSoft,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: tokens.borderColor.withValues(alpha: 0.5),
-                width: 1.0,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.sticky_note_2_outlined, color: goldColor, size: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.note,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: goldColor,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        log.note!,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: tokens.textPrimary,
-                          fontSize: 13,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: () => showPrayerNoteSheet(context, ref, log),
-                  child: Icon(Icons.edit_outlined, color: goldColor, size: 18),
-                ),
-              ],
-            ),
-          ),
         ],
       ],
     );

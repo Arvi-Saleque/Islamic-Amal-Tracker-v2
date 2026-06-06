@@ -6,30 +6,38 @@ import '../features/auth/presentation/auth_screens.dart';
 import '../features/home/presentation/app_shell.dart';
 import '../features/home/presentation/section_page.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/onboarding/presentation/splash_auth_screen.dart';
 
 const onboardingPath = '/onboarding';
+const splashAuthPath = '/splash_auth';
 
 final appRouterProvider = Provider.family<GoRouter, bool>((
   ref,
   onboardingCompleted,
 ) {
   final router = GoRouter(
-    initialLocation: onboardingCompleted ? AppRoute.today.path : onboardingPath,
+    initialLocation: onboardingCompleted ? AppRoute.today.path : splashAuthPath,
     errorBuilder: (context, state) {
       return const _GoRouterErrorFallback();
     },
     redirect: (context, state) {
       final onOnboarding = state.matchedLocation == onboardingPath;
+      final onSplash = state.matchedLocation == splashAuthPath;
+      final isAuthRoute = state.matchedLocation.startsWith('/auth/');
 
-      if (!onboardingCompleted && !onOnboarding) {
-        return onboardingPath;
+      if (!onboardingCompleted && !onOnboarding && !onSplash && !isAuthRoute) {
+        return splashAuthPath;
       }
-      if (onboardingCompleted && onOnboarding) {
+      if (onboardingCompleted && (onOnboarding || onSplash)) {
         return AppRoute.today.path;
       }
       return null;
     },
     routes: [
+      GoRoute(
+        path: splashAuthPath,
+        builder: (context, state) => const SplashAuthScreen(),
+      ),
       GoRoute(
         path: onboardingPath,
         builder: (context, state) => const OnboardingScreen(),

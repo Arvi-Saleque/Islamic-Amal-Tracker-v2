@@ -7,6 +7,7 @@ import '../../../shared/widgets/premium_widgets.dart';
 import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
+import 'helpers/location_setup_handler.dart';
 import 'prayer_time_settings_panel.dart';
 import 'widgets/prayer_helpers.dart';
 
@@ -44,13 +45,13 @@ class PrayerTimesCard extends ConsumerWidget {
   }
 }
 
-class _PrayerTimesSetupCard extends StatelessWidget {
+class _PrayerTimesSetupCard extends ConsumerWidget {
   const _PrayerTimesSetupCard({required this.compact});
 
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final tokens = context.tokens;
@@ -81,14 +82,6 @@ class _PrayerTimesSetupCard extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.prayerTimesNotConfiguredSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -99,7 +92,7 @@ class _PrayerTimesSetupCard extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: PremiumPillButton(
               label: l10n.prayerTimesSetLocationButton,
-              onPressed: () => showPrayerTimeSettings(context),
+              onPressed: () => handleLocationSetupFlow(context, ref),
               accentColor: tokens.prayer,
               leadingIcon: Icons.my_location_rounded,
             ),
@@ -195,12 +188,13 @@ void showPrayerTimeSettings(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     backgroundColor: tokens.bottomSheetBackground.withValues(alpha: 0),
     builder: (context) {
       return DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.86,
-        minChildSize: 0.5,
+        initialChildSize: 0.55,
+        minChildSize: 0.4,
         maxChildSize: 0.95,
         builder: (context, controller) {
           return PremiumBottomSheet(

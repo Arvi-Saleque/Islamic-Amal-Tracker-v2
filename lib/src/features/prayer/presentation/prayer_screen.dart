@@ -13,7 +13,7 @@ import '../data/prayer_repository.dart';
 import '../data/prayer_settings_repository.dart';
 import '../data/prayer_time_models.dart';
 import '../data/prayer_time_service.dart';
-import 'prayer_times_card.dart';
+import 'helpers/location_setup_handler.dart';
 import 'providers/selected_prayer_date_controller.dart';
 import 'widgets/prayer_date_switcher.dart';
 import 'widgets/prayer_helpers.dart';
@@ -63,66 +63,93 @@ class PrayerScreen extends ConsumerWidget {
         // 2. Main Content based on Settings state
         settingsAsync.when(
           data: (settings) {
-            if (!settings.hasLocation) {
-              // Setup location prompt
-              return const _PrayerScreenSetupCard();
-            }
-
-            // Location exists, now load times for the selected date
-            return timesAsync.when(
-              data: (loadResult) {
-                if (loadResult == null) {
-                  // Offline & No cache
-                  return const _PrayerScreenOfflineCard();
-                }
-
-                final times = loadResult.times;
-                final isCached =
-                    loadResult.source == PrayerTimesSource.cache &&
-                    loadResult.isOfflineFallback;
-
-                // Ready! Display components
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            Widget buildContent({
+              DailyPrayerTimes? times,
+              bool isCached = false,
+              bool isOffline = false,
+            }) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!settings.hasLocation) ...[
+                    const _PrayerScreenSetupCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                  ] else if (isOffline) ...[
+                    const _PrayerScreenOfflineCard(),
+                    const SizedBox(height: AppSpacing.lg),
+                  ] else if (times != null) ...[
                     if (isCached) ...[
                       _buildOfflineBadge(context),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    // Card 3: Horizontal Prayer Times Card
                     PrayerTimesHorizontalCard(date: selectedDate, times: times),
                     const SizedBox(height: AppSpacing.lg),
+                  ],
 
-                    // B. Daily Prayer Checklist Tracker
-                    bootstrap.when(
+                  // B. Daily Prayer Checklist Tracker
+                  bootstrap.when(
+                    skipLoadingOnReload: true,
+                    data: (_) => logsAsync.when(
                       skipLoadingOnReload: true,
-                      data: (_) => logsAsync.when(
-                        skipLoadingOnReload: true,
-                        data: (prayerLogs) {
-                          final orderedLogs = sortPrayerLogs(prayerLogs);
-                          return PrayerDashboard(
-                            logs: orderedLogs,
-                            times: times,
-                          );
-                        },
-                        error: (error, _) => PremiumErrorCard(
-                          message: getLocalizedError(context, error),
-                        ),
-                        loading: () =>
-                            PremiumLoadingCard(accentColor: tokens.prayer),
-                      ),
+                      data: (prayerLogs) {
+                        final orderedLogs = sortPrayerLogs(prayerLogs);
+                        return PrayerDashboard(
+                          logs: orderedLogs,
+                          times: times,
+                        );
+                      },
                       error: (error, _) => PremiumErrorCard(
                         message: getLocalizedError(context, error),
                       ),
                       loading: () =>
                           PremiumLoadingCard(accentColor: tokens.prayer),
                     ),
-                  ],
+                    error: (error, _) => PremiumErrorCard(
+                      message: getLocalizedError(context, error),
+                    ),
+                    loading: () =>
+                        PremiumLoadingCard(accentColor: tokens.prayer),
+                  ),
+                ],
+              );
+            }
+
+            if (!settings.hasLocation) {
+              return buildContent();
+            }
+
+            // Location exists, now load times for the selected date
+            return timesAsync.when(
+              data: (loadResult) {
+                if (loadResult == null) {
+                  return buildContent(isOffline: true);
+                }
+
+                final isCached =
+                    loadResult.source == PrayerTimesSource.cache &&
+                    loadResult.isOfflineFallback;
+
+                return buildContent(
+                  times: loadResult.times,
+                  isCached: isCached,
                 );
               },
-              error: (error, _) =>
+              error: (error, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   PremiumErrorCard(message: getLocalizedError(context, error)),
-              loading: () => PremiumLoadingCard(accentColor: tokens.prayer),
+                  const SizedBox(height: AppSpacing.lg),
+                  buildContent(), // Still show dashboard even if times fail
+                ],
+              ),
+              loading: () => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PremiumLoadingCard(accentColor: tokens.prayer),
+                  const SizedBox(height: AppSpacing.lg),
+                  buildContent(), // Still show dashboard
+                ],
+              ),
             );
           },
           error: (error, _) =>
@@ -208,14 +235,6 @@ class _PrayerScreenSetupCard extends ConsumerWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.prayerTimesNotConfiguredSubtitle,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: tokens.textSecondary,
-                        height: AppLineHeights.normal,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -226,7 +245,7 @@ class _PrayerScreenSetupCard extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: PremiumPillButton(
               label: l10n.prayerTimesSetLocationButton,
-              onPressed: () => showPrayerTimeSettings(context),
+              onPressed: () => handleLocationSetupFlow(context, ref),
               accentColor: tokens.prayer,
               leadingIcon: Icons.my_location_rounded,
             ),

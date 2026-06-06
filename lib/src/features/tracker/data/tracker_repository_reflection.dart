@@ -395,6 +395,21 @@ extension TrackerRepositoryReflectionExtension on TrackerRepository {
       ]);
     return query.watch();
   }
+
+  Stream<List<GunahLog>> watchDailyReflectionHistory() {
+    final query = _database.select(_database.gunahLogs)
+      ..where(
+        (log) =>
+            log.reflectionType.equals('daily_reflection') &
+            log.deletedAt.isNull(),
+      )
+      ..orderBy([
+        (log) => OrderingTerm(expression: log.logDate, mode: OrderingMode.desc),
+        (log) =>
+            OrderingTerm(expression: log.createdAt, mode: OrderingMode.desc),
+      ]);
+    return query.watch();
+  }
 }
 
 bool _isCompletedGunahStatus(GunahStatus status) {

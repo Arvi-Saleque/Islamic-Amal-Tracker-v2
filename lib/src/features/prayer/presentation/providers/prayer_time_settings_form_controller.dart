@@ -4,9 +4,9 @@ import '../../data/prayer_time_models.dart';
 
 class PrayerTimeSettingsFormController extends ChangeNotifier {
   final formKey = GlobalKey<FormState>();
-  final locationController = TextEditingController();
-  final latitudeController = TextEditingController();
-  final longitudeController = TextEditingController();
+  String? locationLabel;
+  double? latitude;
+  double? longitude;
 
   PrayerCalculationMethod method = PrayerCalculationMethod.muslimWorldLeague;
   PrayerMadhab madhab = PrayerMadhab.hanafi;
@@ -30,9 +30,9 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
     }
 
     _settingsSignature = signature;
-    locationController.text = settings.locationLabel ?? '';
-    latitudeController.text = settings.latitude?.toStringAsFixed(6) ?? '';
-    longitudeController.text = settings.longitude?.toStringAsFixed(6) ?? '';
+    locationLabel = settings.locationLabel;
+    latitude = settings.latitude;
+    longitude = settings.longitude;
     method = settings.calculationMethod;
     madhab = settings.madhab;
     highLatitudeRule = settings.highLatitudeRule;
@@ -58,9 +58,9 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
     required double latitude,
     required double longitude,
   }) {
-    locationController.text = locationName;
-    latitudeController.text = latitude.toStringAsFixed(6);
-    longitudeController.text = longitude.toStringAsFixed(6);
+    locationLabel = locationName;
+    this.latitude = latitude;
+    this.longitude = longitude;
     notifyListeners();
   }
 
@@ -76,9 +76,9 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
 
   PrayerTimeSettings toSettings() {
     return PrayerTimeSettings(
-      latitude: double.parse(latitudeController.text.trim()),
-      longitude: double.parse(longitudeController.text.trim()),
-      locationLabel: locationController.text.trim(),
+      latitude: latitude,
+      longitude: longitude,
+      locationLabel: locationLabel,
       calculationMethod: method,
       madhab: madhab,
       highLatitudeRule: highLatitudeRule,
@@ -100,9 +100,6 @@ class PrayerTimeSettingsFormController extends ChangeNotifier {
 
   @override
   void dispose() {
-    locationController.dispose();
-    latitudeController.dispose();
-    longitudeController.dispose();
     super.dispose();
   }
 }

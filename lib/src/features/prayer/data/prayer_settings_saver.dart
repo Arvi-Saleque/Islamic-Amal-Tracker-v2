@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'prayer_settings_repository.dart';
@@ -40,21 +39,23 @@ class PrayerSettingsSaver {
   final PrayerTimeService _prayerService;
 
   Future<void> saveSettings(PrayerTimeSettings newSettings) async {
-    final offline = await _checkIsOffline();
-    if (offline) {
+    try {
+      // Attempt to prefetch first
+      await prefetchMonths(newSettings, 6);
+    } catch (e) {
       final count = await _cacheRepository.getFutureCachedDaysCount(
         fromDate: DateTime.now(),
         settings: newSettings,
       );
       if (count == 0) {
-        throw const PrayerSettingsException(
+        if (e is PrayerSettingsException) {
+          rethrow;
+        }
+        throw PrayerSettingsException(
           PrayerSettingsSaveErrorType.internetRequired,
-          "Internet required to update prayer times for this location/method.",
+          "Internet required to update prayer times for this location/method: $e",
         );
       }
-    } else {
-      // If online, perform immediate prefetch BEFORE saving
-      await _prefetch45Days(newSettings);
     }
 
     // Save settings to database
@@ -73,21 +74,23 @@ class PrayerSettingsSaver {
       locationLabel: locationLabel,
     );
 
-    final offline = await _checkIsOffline();
-    if (offline) {
+    try {
+      // Attempt to prefetch first
+      await prefetchMonths(newSettings, 6);
+    } catch (e) {
       final count = await _cacheRepository.getFutureCachedDaysCount(
         fromDate: DateTime.now(),
         settings: newSettings,
       );
       if (count == 0) {
-        throw const PrayerSettingsException(
+        if (e is PrayerSettingsException) {
+          rethrow;
+        }
+        throw PrayerSettingsException(
           PrayerSettingsSaveErrorType.internetRequired,
-          "Internet required to update prayer times for this location/method.",
+          "Internet required to update prayer times for this location/method: $e",
         );
       }
-    } else {
-      // If online, perform immediate prefetch BEFORE saving
-      await _prefetch45Days(newSettings);
     }
 
     // Save location to database
@@ -98,41 +101,45 @@ class PrayerSettingsSaver {
     );
   }
 
-  Future<bool> _checkIsOffline() async {
-    try {
-      final result = await InternetAddress.lookup(
-        'api.aladhan.com',
-      ).timeout(const Duration(seconds: 2));
-      return result.isEmpty || result.first.address.isEmpty;
-    } catch (_) {
-      return true;
-    }
+  Future<void> saveSettingsOffline(
+    PrayerTimeSettings newSettings,
+    List<DailyPrayerTimes> calculatedTimes,
+  ) async {
+    // Save generated times to cache
+    await _cacheRepository.savePrayerTimes(calculatedTimes, newSettings);
+    // Save settings to database
+    await _settingsRepository.savePrayerTimeSettings(newSettings);
   }
 
-  Future<void> _prefetch45Days(PrayerTimeSettings settings) async {
+  Future<void> prefetchMonths(PrayerTimeSettings settings, int months) async {
     final today = DateTime.now();
     final monthsToFetch = <(int year, int month)>[];
-    for (int i = 0; i <= 45; i++) {
-      final day = today.add(Duration(days: i));
-      final pair = (day.year, day.month);
-      if (!monthsToFetch.contains(pair)) {
-        monthsToFetch.add(pair);
-      }
+    for (int i = 0; i < months; i++) {
+      final targetDate = DateTime(today.year, today.month + i, 1);
+      monthsToFetch.add((targetDate.year, targetDate.month));
     }
 
     final allFetchedTimes = <DailyPrayerTimes>[];
     Object? lastError;
 
     for (final (year, month) in monthsToFetch) {
-      try {
-        final monthTimes = await _prayerService.fetchMonthPrayerTimes(
-          year: year,
-          month: month,
-          settings: settings,
-        );
-        allFetchedTimes.addAll(monthTimes);
-      } catch (e) {
-        lastError = e;
+      int retries = 3;
+      while (retries > 0) {
+        try {
+          final monthTimes = await _prayerService.fetchMonthPrayerTimes(
+            year: year,
+            month: month,
+            settings: settings,
+          );
+          allFetchedTimes.addAll(monthTimes);
+          break; // Success, break retry loop and proceed
+        } catch (e) {
+          lastError = e;
+          retries--;
+          if (retries > 0) {
+            await Future.delayed(const Duration(seconds: 1));
+          }
+        }
       }
     }
 

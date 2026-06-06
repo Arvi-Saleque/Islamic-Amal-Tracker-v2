@@ -10,19 +10,15 @@ class PrayerCalculationMethodSection extends StatelessWidget {
   const PrayerCalculationMethodSection({
     required this.method,
     required this.madhab,
-    required this.highLatitudeRule,
     required this.onMethodChanged,
     required this.onMadhabChanged,
-    required this.onHighLatitudeRuleChanged,
     super.key,
   });
 
   final PrayerCalculationMethod method;
   final PrayerMadhab madhab;
-  final HighLatitudeRule highLatitudeRule;
   final ValueChanged<PrayerCalculationMethod> onMethodChanged;
   final ValueChanged<PrayerMadhab> onMadhabChanged;
-  final ValueChanged<HighLatitudeRule> onHighLatitudeRuleChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -52,19 +48,6 @@ class PrayerCalculationMethodSection extends StatelessWidget {
           onChanged: (value) {
             if (value != null) {
               onMadhabChanged(value);
-            }
-          },
-        ),
-        const SizedBox(height: AppSpacing.md),
-        PremiumDropdownField<HighLatitudeRule>(
-          value: highLatitudeRule,
-          labelText: l10n.highLatitudeRule,
-          items: HighLatitudeRule.values,
-          itemLabelBuilder: (rule) =>
-              PrayerSettingsLocalizer.highLatitudeRuleLabel(context, rule),
-          onChanged: (value) {
-            if (value != null) {
-              onHighLatitudeRuleChanged(value);
             }
           },
         ),

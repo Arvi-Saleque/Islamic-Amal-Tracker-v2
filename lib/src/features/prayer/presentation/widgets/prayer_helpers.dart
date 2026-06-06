@@ -212,8 +212,7 @@ String getLocalizedError(BuildContext context, Object error) {
   if (error is PrayerLocationException) {
     switch (error.error) {
       case PrayerLocationError.locationServicesDisabled:
-        return l10n
-            .prayerTimesNotConfiguredSubtitle; // or something about GPS disabled
+        return l10n.locationServicesDisabled;
       case PrayerLocationError.permissionDenied:
       case PrayerLocationError.permissionDeniedForever:
         return l10n.prayerTimesErrorGeneric; // fallback

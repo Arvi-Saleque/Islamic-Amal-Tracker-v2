@@ -6,7 +6,6 @@ import '../../../../core/theme/app_theme_tokens.dart';
 import 'expanded_prayer_controls.dart';
 import 'prayer_helpers.dart';
 import 'prayer_log_summary.dart';
-import 'prayer_note_card.dart';
 
 class PrayerLogCard extends ConsumerWidget {
   const PrayerLogCard({
@@ -84,8 +83,6 @@ class PrayerLogCard extends ConsumerWidget {
                         timeOfDay: timeOfDay,
                         isExpanded: isExpanded,
                         status: fardStatus,
-                        onNotePressed: () =>
-                            showPrayerNoteSheet(context, ref, log),
                       ),
                       if (isExpanded) ...[
                         const SizedBox(height: AppSpacing.lg),
