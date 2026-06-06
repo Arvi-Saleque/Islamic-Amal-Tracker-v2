@@ -57,6 +57,15 @@ class DailyAmalDashboard extends ConsumerWidget {
               .toList(growable: false);
     final totalCompleted = _completedCount(items, logsByItemId);
 
+    String? nextItemTitle;
+    for (final item in items) {
+      final isCompleted = logsByItemId[item.id]?.isCompleted ?? false;
+      if (!isCompleted) {
+        nextItemTitle = DailyAmalL10nHelper.localizeItemTitle(context, item.title);
+        break;
+      }
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -75,6 +84,7 @@ class DailyAmalDashboard extends ConsumerWidget {
         DailyAmalProgressSummary(
           completed: totalCompleted,
           total: items.length,
+          nextItemTitle: nextItemTitle,
         ),
         const SizedBox(height: AppSpacing.xl),
         if (items.isEmpty)

@@ -10,6 +10,7 @@ class PremiumCategoryChip extends StatelessWidget {
     this.accent,
     this.onSelected,
     this.icon,
+    this.customAvatar,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class PremiumCategoryChip extends StatelessWidget {
   final Color? accent;
   final ValueChanged<bool>? onSelected;
   final IconData? icon;
+  final Widget? customAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +28,8 @@ class PremiumCategoryChip extends StatelessWidget {
     return FilterChip(
       selected: selected,
       onSelected: onSelected,
-      avatar: icon == null ? null : Icon(icon, size: AppIconSizes.sm),
+      showCheckmark: false,
+      avatar: customAvatar ?? (icon == null ? null : Icon(icon, size: AppIconSizes.sm)),
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       backgroundColor: tokens.cardBackgroundSoft,
       selectedColor: effectiveAccent.withValues(alpha: 0.12),

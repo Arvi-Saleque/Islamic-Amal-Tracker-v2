@@ -5,7 +5,6 @@ import '../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../core/theme/app_theme_tokens.dart';
 import '../../../../../shared/widgets/premium_widgets.dart';
 import '../utils/daily_amal_l10n_helper.dart';
-import 'timeline_amal_item.dart';
 
 class CategoryFilterChips extends StatelessWidget {
   const CategoryFilterChips({
@@ -37,6 +36,35 @@ class CategoryFilterChips extends StatelessWidget {
               ? selectedCategoryId == null
               : selectedCategoryId == category!.id;
 
+          final customAvatar = isAll
+              ? Container(
+                  width: 24,
+                  height: 24,
+                  margin: const EdgeInsets.only(right: 4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: selected
+                        ? LinearGradient(
+                            colors: [
+                              context.tokens.amalAccent,
+                              context.tokens.amalAccent.withValues(alpha: 0.7),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    color: selected
+                        ? null
+                        : context.tokens.textSecondary.withValues(alpha: 0.1),
+                  ),
+                  child: Icon(
+                    Icons.mosque_rounded,
+                    size: 13,
+                    color: selected ? Colors.white : context.tokens.textSecondary,
+                  ),
+                )
+              : null;
+
           return PremiumCategoryChip(
             label: isAll
                 ? l10n.all
@@ -44,11 +72,9 @@ class CategoryFilterChips extends StatelessWidget {
                     context,
                     category!.name,
                   ),
-            icon: isAll
-                ? Icons.grid_view_rounded
-                : dailyAmalIconForKey(category!.iconKey),
             selected: selected,
             accent: context.tokens.amal,
+            customAvatar: customAvatar,
             onSelected: (_) => onSelected(category?.id),
           );
         },
