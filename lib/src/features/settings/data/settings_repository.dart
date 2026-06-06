@@ -60,6 +60,13 @@ class SettingsRepository {
     return (await query.getSingleOrNull())?.value;
   }
 
+  Stream<String?> watchSettingValue(String key) {
+    final query = _database.select(
+      _database.appSettings,
+    )..where((setting) => setting.key.equals(key) & setting.deletedAt.isNull());
+    return query.watchSingleOrNull().map((setting) => setting?.value);
+  }
+
   Future<Map<String, String>> getAllSettingValues() async {
     final query = _database.select(_database.appSettings)
       ..where((setting) => setting.deletedAt.isNull());

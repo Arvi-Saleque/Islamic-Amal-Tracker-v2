@@ -1,23 +1,31 @@
+import 'dart:async';
+
 import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
-
 
 import '../../../core/database/database_enums.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../partner_sharing/data/partner_sharing_models.dart' as partner;
+import '../../partner_sharing/data/partner_sharing_repository.dart';
 import '../../tracker/presentation/reflection/utils/reflection_note_helper.dart';
 import '../data/stats_models.dart';
 import '../data/stats_repository_provider.dart';
 
 part 'models/stats_section_type.dart';
+part 'models/stats_view_model.dart';
 part 'models/stats_view_mode.dart';
 part 'providers/selected_stats_date_controller.dart';
 part 'providers/selected_stats_mode_controller.dart';
+part 'providers/selected_stats_owner_controller.dart';
+part 'providers/stats_partner_providers.dart';
 part 'providers/stats_screen_providers.dart';
+part 'widgets/stats_owner_switcher.dart';
+part 'widgets/stats_partner_info_card.dart';
 part 'widgets/calendar/stats_calendar_day_cell.dart';
 part 'widgets/calendar/stats_calendar_grid.dart';
 part 'widgets/calendar/stats_calendar_header.dart';
@@ -60,14 +68,23 @@ class StatsScreen extends ConsumerWidget {
     final tokens = context.tokens;
     final l10n = AppLocalizations.of(context);
     final mode = ref.watch(selectedStatsModeProvider);
+    final selectedOwner = ref.watch(selectedStatsOwnerProvider);
     final selectedDate = ref.watch(selectedStatsDateProvider);
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final today = AppDateUtils.dateOnly(DateTime.now());
-    final periodStats = ref.watch(
-      statsPeriodProvider(
-        StatsPeriodRequest(mode: mode, anchor: normalizedDate),
-      ),
+    final statsRequest = StatsPeriodRequest(mode: mode, anchor: normalizedDate);
+    final partnerRequest = StatsPartnerSnapshotRequest(
+      mode: mode,
+      anchor: normalizedDate,
     );
+    final periodStats = ref.watch(statsPeriodProvider(statsRequest));
+    final partnerStatus = ref.watch(statsPartnerStatusProvider);
+    final acceptedPartner = partnerStatus.asData?.value.acceptedConnection;
+    final hasAcceptedPartner = acceptedPartner != null;
+    final effectiveOwner = hasAcceptedPartner ? selectedOwner : StatsOwner.me;
+    final partnerSnapshot = effectiveOwner == StatsOwner.partner
+        ? ref.watch(statsPartnerSnapshotProvider(partnerRequest))
+        : null;
 
     void selectDate(DateTime date) {
       ref.read(selectedStatsDateProvider.notifier).select(date);
@@ -90,8 +107,15 @@ class StatsScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       onRefresh: () async {
+        if (effectiveOwner == StatsOwner.partner) {
+          ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+          try {
+            await ref.read(statsPartnerSnapshotProvider(partnerRequest).future);
+          } catch (_) {}
+          return;
+        }
         await ref.read(appSyncServiceProvider).requestSync();
-            ref.invalidate(statsPeriodProvider);
+        ref.invalidate(statsPeriodProvider);
       },
       header: StatsScreenHeader(
         dateLabel: _dateLabel(normalizedDate, l10n),
@@ -103,6 +127,15 @@ class StatsScreen extends ConsumerWidget {
         },
       ),
       children: [
+        if (hasAcceptedPartner) ...[
+          StatsOwnerSwitcher(
+            value: effectiveOwner,
+            onChanged: (value) {
+              ref.read(selectedStatsOwnerProvider.notifier).select(value);
+            },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         StatsPeriodSwitcher(
           value: mode,
           onChanged: (value) {
@@ -110,47 +143,150 @@ class StatsScreen extends ConsumerWidget {
           },
         ),
         const SizedBox(height: AppSpacing.lg),
-        periodStats.when(
-          loading: () => PremiumLoadingCard(accentColor: tokens.reportsAccent),
-          error: (error, _) => PremiumErrorCard(message: error.toString()),
-          data: (report) {
-            final sectionStats = statsSectionStats(context, report.days);
-            final isEmptyPeriod =
-                !report.hasMeaningfulStatsData &&
-                mode != StatsViewMode.calendar;
+        if (effectiveOwner == StatsOwner.partner)
+          _buildPartnerStatsContent(
+            context: context,
+            ref: ref,
+            snapshot: partnerSnapshot,
+            mode: mode,
+            anchor: normalizedDate,
+            onSelectedDate: selectDate,
+            onPrevious: () => shiftDate(-1),
+            onNext: () => shiftDate(1),
+            onRefresh: () {
+              ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+            },
+          )
+        else
+          periodStats.when(
+            loading: () =>
+                PremiumLoadingCard(accentColor: tokens.reportsAccent),
+            error: (error, _) => PremiumErrorCard(message: error.toString()),
+            data: (report) {
+              final viewModel = StatsViewModel.local(
+                period: mode,
+                report: report,
+              );
+              if (hasAcceptedPartner) {
+                _publishMyStatsSnapshot(ref: ref, viewModel: viewModel);
+              }
+              return StatsViewContent(
+                viewModel: viewModel,
+                mode: mode,
+                anchor: normalizedDate,
+                onSelectedDate: selectDate,
+                onPrevious: () => shiftDate(-1),
+                onNext: () => shiftDate(1),
+              );
+            },
+          ),
+      ],
+    );
+  }
+}
 
-            return Column(
-              children: [
-                StatsDateNavigator(
-                  report: report,
-                  mode: mode,
-                  onPrevious: () => shiftDate(-1),
-                  onNext: () => shiftDate(1),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                if (isEmptyPeriod) ...[
-                  const StatsEmptyState(),
-                  const SizedBox(height: AppSpacing.lg),
-                ] else ...[
-                  StatsHeroSummaryCard(report: report, mode: mode),
-                  const SizedBox(height: AppSpacing.lg),
-                  StatsMainContent(
-                    mode: mode,
-                    report: report,
-                    anchor: normalizedDate,
-                    onSelectedDate: selectDate,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  StatsInsightCard(
-                    message: _simpleInsight(mode, report, sectionStats, l10n),
-                    icon: Icons.lightbulb_outline_rounded,
-                    accent: tokens.reportsAccent,
-                  ),
-                ],
-              ],
-            );
-          },
+Widget _buildPartnerStatsContent({
+  required BuildContext context,
+  required WidgetRef ref,
+  required AsyncValue<partner.PartnerStatsSnapshot>? snapshot,
+  required StatsViewMode mode,
+  required DateTime anchor,
+  required ValueChanged<DateTime> onSelectedDate,
+  required VoidCallback onPrevious,
+  required VoidCallback onNext,
+  required VoidCallback onRefresh,
+}) {
+  if (snapshot == null) {
+    return const StatsPartnerMessageCard(message: 'No connected friend yet.');
+  }
+
+  return snapshot.when(
+    loading: () =>
+        PremiumLoadingCard(accentColor: context.tokens.reportsAccent),
+    error: (error, _) =>
+        StatsPartnerMessageCard(message: _partnerStatsErrorMessage(error)),
+    data: (partnerSnapshot) {
+      final viewModel = StatsViewModel.partner(
+        snapshot: partnerSnapshot,
+        period: mode,
+      );
+      return StatsViewContent(
+        viewModel: viewModel,
+        mode: mode,
+        anchor: anchor,
+        onSelectedDate: onSelectedDate,
+        onPrevious: onPrevious,
+        onNext: onNext,
+        onRefreshPartner: onRefresh,
+      );
+    },
+  );
+}
+
+class StatsViewContent extends StatelessWidget {
+  const StatsViewContent({
+    required this.viewModel,
+    required this.mode,
+    required this.anchor,
+    required this.onSelectedDate,
+    required this.onPrevious,
+    required this.onNext,
+    this.onRefreshPartner,
+    super.key,
+  });
+
+  final StatsViewModel viewModel;
+  final StatsViewMode mode;
+  final DateTime anchor;
+  final ValueChanged<DateTime> onSelectedDate;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback? onRefreshPartner;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
+    final report = viewModel.report;
+    final sectionStats = _visibleSectionStats(context, viewModel);
+    final isEmptyPeriod =
+        !report.hasMeaningfulStatsData && mode != StatsViewMode.calendar;
+
+    return Column(
+      children: [
+        if (viewModel.isPartnerView && onRefreshPartner != null) ...[
+          StatsPartnerInfoCard(
+            viewModel: viewModel,
+            onRefresh: onRefreshPartner!,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        StatsDateNavigator(
+          report: report,
+          mode: mode,
+          onPrevious: onPrevious,
+          onNext: onNext,
         ),
+        const SizedBox(height: AppSpacing.lg),
+        if (isEmptyPeriod) ...[
+          const StatsEmptyState(),
+          const SizedBox(height: AppSpacing.lg),
+        ] else ...[
+          StatsHeroSummaryCard(report: report, mode: mode),
+          const SizedBox(height: AppSpacing.lg),
+          StatsMainContent(
+            mode: mode,
+            viewModel: viewModel,
+            anchor: anchor,
+            onSelectedDate: onSelectedDate,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          StatsInsightCard(
+            message: _simpleInsight(mode, report, sectionStats, l10n),
+            icon: Icons.lightbulb_outline_rounded,
+            accent: tokens.reportsAccent,
+          ),
+        ],
       ],
     );
   }
@@ -158,17 +294,18 @@ class StatsScreen extends ConsumerWidget {
 
 class StatsTodayContent extends ConsumerWidget {
   const StatsTodayContent({
-    required this.report,
+    required this.viewModel,
     required this.anchor,
     super.key,
   });
-  final PeriodStatsReport report;
+  final StatsViewModel viewModel;
   final DateTime anchor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final sectionStats = statsSectionStats(context, report.days);
+    final report = viewModel.report;
+    final sectionStats = _visibleSectionStats(context, viewModel);
     final yesterdayStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(
@@ -180,16 +317,18 @@ class StatsTodayContent extends ConsumerWidget {
 
     return Column(
       children: [
-        yesterdayStats.when(
-          data: (prevReport) => PeriodComparisonCard(
-            currentProgress: report.overallProgress,
-            previousProgress: prevReport.overallProgress,
-            periodName: l10n.statsPeriodYesterday,
+        if (!viewModel.isPartnerView) ...[
+          yesterdayStats.when(
+            data: (prevReport) => PeriodComparisonCard(
+              currentProgress: report.overallProgress,
+              previousProgress: prevReport.overallProgress,
+              periodName: l10n.statsPeriodYesterday,
+            ),
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
-          loading: () => const SizedBox.shrink(),
-          error: (_, _) => const SizedBox.shrink(),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         StatsQuickMetricStrip(stats: sectionStats),
       ],
     );
@@ -198,17 +337,18 @@ class StatsTodayContent extends ConsumerWidget {
 
 class StatsWeekContent extends ConsumerWidget {
   const StatsWeekContent({
-    required this.report,
+    required this.viewModel,
     required this.anchor,
     super.key,
   });
-  final PeriodStatsReport report;
+  final StatsViewModel viewModel;
   final DateTime anchor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final sectionStats = statsSectionStats(context, report.days);
+    final report = viewModel.report;
+    final sectionStats = _visibleSectionStats(context, viewModel);
     final previousWeekStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(
@@ -220,16 +360,18 @@ class StatsWeekContent extends ConsumerWidget {
 
     return Column(
       children: [
-        previousWeekStats.when(
-          data: (prevReport) => PeriodComparisonCard(
-            currentProgress: report.overallProgress,
-            previousProgress: prevReport.overallProgress,
-            periodName: l10n.statsPeriodPreviousWeek,
+        if (!viewModel.isPartnerView) ...[
+          previousWeekStats.when(
+            data: (prevReport) => PeriodComparisonCard(
+              currentProgress: report.overallProgress,
+              previousProgress: prevReport.overallProgress,
+              periodName: l10n.statsPeriodPreviousWeek,
+            ),
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
-          loading: () => const SizedBox.shrink(),
-          error: (_, _) => const SizedBox.shrink(),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         WeeklyProgressStrip(days: report.days),
         const SizedBox(height: AppSpacing.md),
         WeeklyHighlightsCard(days: report.days),
@@ -242,17 +384,18 @@ class StatsWeekContent extends ConsumerWidget {
 
 class StatsMonthContent extends ConsumerWidget {
   const StatsMonthContent({
-    required this.report,
+    required this.viewModel,
     required this.anchor,
     super.key,
   });
-  final PeriodStatsReport report;
+  final StatsViewModel viewModel;
   final DateTime anchor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final sectionStats = statsSectionStats(context, report.days);
+    final report = viewModel.report;
+    final sectionStats = _visibleSectionStats(context, viewModel);
     final previousMonthStats = ref.watch(
       statsPeriodProvider(
         StatsPeriodRequest(
@@ -264,16 +407,18 @@ class StatsMonthContent extends ConsumerWidget {
 
     return Column(
       children: [
-        previousMonthStats.when(
-          data: (prevReport) => PeriodComparisonCard(
-            currentProgress: report.overallProgress,
-            previousProgress: prevReport.overallProgress,
-            periodName: l10n.statsPeriodPreviousMonth,
+        if (!viewModel.isPartnerView) ...[
+          previousMonthStats.when(
+            data: (prevReport) => PeriodComparisonCard(
+              currentProgress: report.overallProgress,
+              previousProgress: prevReport.overallProgress,
+              periodName: l10n.statsPeriodPreviousMonth,
+            ),
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
-          loading: () => const SizedBox.shrink(),
-          error: (_, _) => const SizedBox.shrink(),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         MonthlyActivityStrip(days: report.days),
         const SizedBox(height: AppSpacing.md),
         SectionProgressBreakdown(stats: sectionStats),
@@ -287,11 +432,13 @@ class StatsCalendarContent extends ConsumerWidget {
     required this.report,
     required this.anchor,
     required this.onSelectedDate,
+    this.enableDayDetail = true,
     super.key,
   });
   final PeriodStatsReport report;
   final DateTime anchor;
   final ValueChanged<DateTime> onSelectedDate;
+  final bool enableDayDetail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -303,7 +450,9 @@ class StatsCalendarContent extends ConsumerWidget {
       days: report.days,
       onSelected: (date) {
         onSelectedDate(date);
-        _showDayDetailModal(context, date);
+        if (enableDayDetail) {
+          _showDayDetailModal(context, date);
+        }
       },
     );
   }
@@ -312,30 +461,96 @@ class StatsCalendarContent extends ConsumerWidget {
 class StatsMainContent extends ConsumerWidget {
   const StatsMainContent({
     required this.mode,
-    required this.report,
+    required this.viewModel,
     required this.anchor,
     required this.onSelectedDate,
     super.key,
   });
 
   final StatsViewMode mode;
-  final PeriodStatsReport report;
+  final StatsViewModel viewModel;
   final DateTime anchor;
   final ValueChanged<DateTime> onSelectedDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return switch (mode) {
-      StatsViewMode.today => StatsTodayContent(report: report, anchor: anchor),
-      StatsViewMode.week => StatsWeekContent(report: report, anchor: anchor),
-      StatsViewMode.month => StatsMonthContent(report: report, anchor: anchor),
+      StatsViewMode.today => StatsTodayContent(
+        viewModel: viewModel,
+        anchor: anchor,
+      ),
+      StatsViewMode.week => StatsWeekContent(
+        viewModel: viewModel,
+        anchor: anchor,
+      ),
+      StatsViewMode.month => StatsMonthContent(
+        viewModel: viewModel,
+        anchor: anchor,
+      ),
       StatsViewMode.calendar => StatsCalendarContent(
-        report: report,
+        report: viewModel.report,
         anchor: anchor,
         onSelectedDate: onSelectedDate,
+        enableDayDetail: !viewModel.isPartnerView,
       ),
     };
   }
+}
+
+void _publishMyStatsSnapshot({
+  required WidgetRef ref,
+  required StatsViewModel viewModel,
+}) {
+  if (viewModel.isPartnerView) return;
+  final period = _statsPeriodForMode(viewModel.period);
+  final summaryDate = normalizedPartnerStatsSummaryDate(
+    mode: viewModel.period,
+    anchor: viewModel.report.startDate,
+    reportStartDate: viewModel.report.startDate,
+  );
+  final key =
+      '${period.rpcValue}|${partner.formatPartnerSummaryDate(summaryDate)}|${viewModel.publishFingerprint}';
+  ref
+      .read(_statsSnapshotPublisherProvider)
+      .publishOnce(
+        key: key,
+        publish: () {
+          return ref
+              .read(partnerSharingRepositoryProvider)
+              .publishMyStatsSnapshot(
+                period: period,
+                summaryDate: summaryDate,
+                payload: viewModel.toSafeSnapshotPayload(),
+              );
+        },
+      );
+}
+
+String _partnerStatsErrorMessage(Object error) {
+  if (error is PartnerSharingException) {
+    return switch (error.reason) {
+      PartnerSharingFailureReason.noInternet =>
+        'Friend stats need internet connection.',
+      PartnerSharingFailureReason.snapshotUnavailable =>
+        'No friend stats available yet. Ask your friend to open/sync their Stats page.',
+      PartnerSharingFailureReason.noAcceptedPartner =>
+        'No connected friend yet.',
+      PartnerSharingFailureReason.notSignedIn => 'No connected friend yet.',
+      _ => error.message,
+    };
+  }
+  return 'Friend sharing request failed.';
+}
+
+List<StatsSectionStat> _visibleSectionStats(
+  BuildContext context,
+  StatsViewModel viewModel,
+) {
+  final stats = statsSectionStats(context, viewModel.report.days);
+  if (!viewModel.isPartnerView) return stats;
+  return stats
+      .where((stat) => stat.type != StatsSectionType.reflection)
+      .toList(growable: false);
 }
 
 String _heroTitle(StatsViewMode mode, AppLocalizations l10n) {
