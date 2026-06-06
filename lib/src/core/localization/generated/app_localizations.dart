@@ -8199,7 +8199,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCustomReminder.
   ///
   /// In en, this message translates to:
-  /// **'+ Custom Reminder'**
+  /// **'Custom Reminder'**
   String get addCustomReminder;
 
   /// No description provided for @todaysRemindersTitle.

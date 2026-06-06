@@ -4579,7 +4579,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderTabSetup => 'সেটআপ';
 
   @override
-  String get addCustomReminder => '+ কাস্টম রিমাইন্ডার';
+  String get addCustomReminder => 'কাস্টম রিমাইন্ডার';
 
   @override
   String get todaysRemindersTitle => 'আজকের রিমাইন্ডার';

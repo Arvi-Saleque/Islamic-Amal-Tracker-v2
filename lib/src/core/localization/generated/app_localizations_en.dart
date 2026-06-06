@@ -4605,7 +4605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTabSetup => 'Setup';
 
   @override
-  String get addCustomReminder => '+ Custom Reminder';
+  String get addCustomReminder => 'Custom Reminder';
 
   @override
   String get todaysRemindersTitle => 'Today\'s Reminders';

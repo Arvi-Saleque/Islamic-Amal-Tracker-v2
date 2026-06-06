@@ -40,6 +40,22 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final rulesAsync = ref.watch(allRemindersProvider);
+    final todayAsync = ref.watch(todayReminderOccurrencesProvider);
+
+    int? todayCount;
+    todayAsync.whenData((data) {
+      todayCount = data.upcoming.length + data.earlier.length;
+    });
+
+    int? activeCount;
+    int? customCount;
+    rulesAsync.whenData((data) {
+      final activeRules = data.where((r) => r.deletedAt == null);
+      activeCount = activeRules.where((r) => r.isEnabled).length;
+      customCount = activeRules.where((r) => !r.isCore).length;
+    });
+
     return PremiumPageScaffold(
       padding: EdgeInsets.zero,
       background: IgnorePointer(
@@ -72,22 +88,31 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PremiumScreenHeader(
-                    title: l10n.reminderHubTitle,
-                    subtitle: l10n.reminderHubSubtitle,
-                    icon: Icons.notifications_active_rounded,
-                    accent: tokens.primaryAccent,
-                    trailing: const SizedBox.shrink(),
+                  _ReminderHubHeader(
+                    todayCount: todayCount,
+                    activeCount: activeCount,
+                    customCount: customCount,
+                    tokens: tokens,
+                    isDark: isDark,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  FilledButton.icon(
-                    onPressed: () =>
-                        _openCustomReminderFlow(context: context, ref: ref),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.addCustomReminder),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: tokens.primaryAccent,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                  const SizedBox(height: AppSpacing.lg),
+                  Center(
+                    child: FilledButton.icon(
+                      onPressed: () =>
+                          _openCustomReminderFlow(context: context, ref: ref),
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: Text(l10n.addCustomReminder),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: tokens.primaryAccent,
+                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl,
+                          vertical: AppSpacing.md,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(tokens.pillRadius),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -1652,3 +1677,151 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     }
   }
 }
+
+class _ReminderHubHeader extends StatelessWidget {
+  const _ReminderHubHeader({
+    required this.todayCount,
+    required this.activeCount,
+    required this.customCount,
+    required this.tokens,
+    required this.isDark,
+  });
+
+  final int? todayCount;
+  final int? activeCount;
+  final int? customCount;
+  final AppThemeTokens tokens;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: tokens.cardBackground,
+        borderRadius: BorderRadius.circular(tokens.panelRadius),
+        border: Border.all(
+          color: tokens.primaryAccent.withValues(alpha: 0.12),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: isDark ? 0.08 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            PremiumRoundIconBadge(
+              icon: Icons.notifications_active_rounded,
+              accent: tokens.primaryAccent,
+              size: 56,
+              iconSize: 26,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.reminderHubTitle,
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    "Organize prayers, Amal reminders, alarms, and custom alerts.",
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: tokens.textSecondary,
+                      fontSize: 12,
+                      height: 1.35,
+                    ),
+                  ),
+                  if (todayCount != null || activeCount != null || customCount != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (todayCount != null)
+                          _ReminderHeaderStatChip(
+                            label: "${l10n.reminderTabToday} $todayCount",
+                            color: tokens.prayer,
+                            tokens: tokens,
+                            isDark: isDark,
+                          ),
+                        if (activeCount != null)
+                          _ReminderHeaderStatChip(
+                            label: "Active $activeCount",
+                            color: tokens.amal,
+                            tokens: tokens,
+                            isDark: isDark,
+                          ),
+                        if (customCount != null)
+                          _ReminderHeaderStatChip(
+                            label: "Custom $customCount",
+                            color: tokens.settingsAccent,
+                            tokens: tokens,
+                            isDark: isDark,
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReminderHeaderStatChip extends StatelessWidget {
+  const _ReminderHeaderStatChip({
+    required this.label,
+    required this.color,
+    required this.tokens,
+    required this.isDark,
+  });
+
+  final String label;
+  final Color color;
+  final AppThemeTokens tokens;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.15 : 0.08),
+        borderRadius: BorderRadius.circular(tokens.pillRadius),
+        border: Border.all(
+          color: color.withValues(alpha: 0.22),
+          width: 1,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
