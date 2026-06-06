@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
+import '../navigation/premium_bottom_nav_bar.dart';
 
 class PremiumPageScaffold extends StatelessWidget {
   const PremiumPageScaffold({
@@ -9,7 +10,7 @@ class PremiumPageScaffold extends StatelessWidget {
     this.children,
     this.child,
     this.padding,
-    this.bottomPadding = 96,
+    this.bottomPadding = kIamBottomNavHeight + 16,
     this.safeArea = true,
     this.background,
     this.onRefresh,

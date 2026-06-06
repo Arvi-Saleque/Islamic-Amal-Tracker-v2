@@ -58,7 +58,7 @@ class DailyAmalScreen extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButtonLocation: const OffsetFabLocation(offsetY: 80),
+      floatingActionButtonLocation: const OffsetFabLocation(),
       children: [
         const DailyAmalScreenHeader(),
         const SizedBox(height: AppSpacing.lg),

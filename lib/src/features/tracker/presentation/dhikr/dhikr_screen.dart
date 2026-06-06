@@ -56,7 +56,7 @@ class DhikrScreen extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButtonLocation: const OffsetFabLocation(offsetY: 80),
+      floatingActionButtonLocation: const OffsetFabLocation(),
       children: [
         const DhikrSanctuaryHeader(),
         const SizedBox(height: AppSpacing.lg),

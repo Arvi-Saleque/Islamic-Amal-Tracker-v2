@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../navigation/premium_bottom_nav_bar.dart';
 
 class IamFloatingAddButton extends StatelessWidget {
   const IamFloatingAddButton({
@@ -34,7 +35,7 @@ class IamFloatingAddButton extends StatelessWidget {
 }
 
 class OffsetFabLocation extends FloatingActionButtonLocation {
-  const OffsetFabLocation({required this.offsetY});
+  const OffsetFabLocation({this.offsetY = kIamBottomNavHeight});
 
   final double offsetY;
 

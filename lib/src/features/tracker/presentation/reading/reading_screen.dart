@@ -56,7 +56,7 @@ class ReadingScreen extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButtonLocation: const OffsetFabLocation(offsetY: 80),
+      floatingActionButtonLocation: const OffsetFabLocation(),
       children: [
         const ReadingSanctuaryHeader(),
         const SizedBox(height: AppSpacing.lg),
