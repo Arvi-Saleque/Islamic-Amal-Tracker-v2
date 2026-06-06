@@ -43,44 +43,69 @@ class NextReminderFocusCard extends StatelessWidget {
     final delivery = formatReminderDeliveryLabel(l10n, next.deliveryMode);
     final definition = formatReminderRuleDefinitionSummary(context, rule);
 
+    final Color badgeColor = switch (next.deliveryMode) {
+      DeliveryMode.silentNotification => tokens.textSecondary,
+      DeliveryMode.gentleBeep => tokens.warningColor,
+      DeliveryMode.strongAlarm => tokens.dangerColor,
+    };
+
     return _NextReminderShell(
       accent: accent,
       icon: _iconForTarget(targetType),
       title: l10n.nextReminder,
-      trailing: _FocusDeliveryBadge(label: delivery, accent: accent),
+      trailing: _FocusDeliveryBadge(label: delivery, accent: badgeColor),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                time,
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  '($remaining)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: tokens.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.reminderTimeWithRemaining(time, remaining),
-            style: TextStyle(
-              color: accent,
-              fontSize: 13,
+              fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.reminderRuleWithDelivery(definition, delivery),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: tokens.textSecondary,
-              fontSize: 12,
-              height: 1.25,
+          const SizedBox(height: 2),
+          if (definition.isNotEmpty)
+            Text(
+              definition,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: tokens.textSecondary,
+                fontSize: 12,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -123,6 +148,7 @@ class _NextReminderShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -130,6 +156,13 @@ class _NextReminderShell extends StatelessWidget {
         color: tokens.cardBackground,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: accent.withValues(alpha: 0.18)),
+        boxShadow: [
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: isDark ? 0.08 : 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,15 +177,17 @@ class _NextReminderShell extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        title,
+                        title.toUpperCase(),
                         style: TextStyle(
-                          color: tokens.textSecondary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          color: tokens.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.0,
                         ),
                       ),
                     ),
-                    ?trailing,
+                    // ignore: use_null_aware_elements
+                    if (trailing != null) trailing as Widget,
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
