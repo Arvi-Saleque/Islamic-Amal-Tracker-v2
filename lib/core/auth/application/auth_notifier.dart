@@ -159,6 +159,9 @@ class AuthNotifier extends Notifier<AuthState> {
 
       final adoptionResult = await _adoptionService.adoptLocalData(user.id);
 
+      // Repair any stuck default categories/items from previous bug
+      await _adoptionService.repairMissingDefaultCategories(user.id);
+
       if (adoptionResult == AdoptionResult.accountMismatch) {
         // Block adoption, sign out from Supabase, clear current_user_id, keep attached_cloud_user_id (Requirement 3)
         _lastAdoptedUserId = null;
@@ -226,10 +229,7 @@ class AuthNotifier extends Notifier<AuthState> {
     _explicitSignInInProgress = true;
     try {
       final user = await _repository.signIn(email: email, password: password);
-      await _handleLoginSuccess(
-        user,
-        preferCloudRestoreBeforeAdoption: true,
-      );
+      await _handleLoginSuccess(user, preferCloudRestoreBeforeAdoption: true);
     } catch (e) {
       _logAuthFailure('sign in', e);
       final result = AuthErrorMapper.map(e);

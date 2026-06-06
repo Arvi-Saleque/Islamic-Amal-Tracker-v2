@@ -370,7 +370,11 @@ final class Phase7SyncRemoteApplier {
             _stringValue(change.payload, 'tracking_type') ??
             'boolean',
       ),
-      targetValue: Value(_doubleValue(change.payload, 'target_value')),
+      targetValue: Value(
+        _doubleValue(change.payload, 'target_value') ??
+            _doubleValue(change.payload, 'target_count') ??
+            _doubleValue(change.payload, 'target_amount'),
+      ),
       unit: Value(_stringValue(change.payload, 'unit')),
       iconKey: Value(_stringValue(change.payload, 'icon_key') ?? 'checklist'),
       colorToken: Value(_stringValue(change.payload, 'color_token') ?? 'amal'),
@@ -422,7 +426,11 @@ final class Phase7SyncRemoteApplier {
             remoteId: Value(change.remoteId),
             userId: Value(_stringValue(change.payload, 'user_id')),
             description: Value(_stringValue(change.payload, 'description')),
-            targetValue: Value(_doubleValue(change.payload, 'target_value')),
+            targetValue: Value(
+              _doubleValue(change.payload, 'target_value') ??
+                  _doubleValue(change.payload, 'target_count') ??
+                  _doubleValue(change.payload, 'target_amount'),
+            ),
             unit: Value(_stringValue(change.payload, 'unit')),
             isDefault: Value(_boolValue(change.payload, 'is_default') ?? false),
             isFavorite: Value(

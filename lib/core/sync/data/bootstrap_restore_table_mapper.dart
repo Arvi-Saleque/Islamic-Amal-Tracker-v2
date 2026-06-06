@@ -556,6 +556,59 @@ final class BootstrapRestoreTableMapper {
         version: _requiredVersion(row),
         lastSyncedAt: lastSyncedAt,
         sourceDeviceId: _sourceDeviceId(row, deviceId),
+        reflectionType:
+            _stringValue(_mapValue(row['metadata_json']), 'reflection_type') ??
+            'daily_reflection',
+        mood: _stringValue(_mapValue(row['metadata_json']), 'mood'),
+        shortNote: _stringValue(_mapValue(row['metadata_json']), 'short_note'),
+        tomorrowIntention: _stringValue(
+          _mapValue(row['metadata_json']),
+          'tomorrow_intention',
+        ),
+        mistakeType: _stringValue(
+          _mapValue(row['metadata_json']),
+          'mistake_type',
+        ),
+        mistakeText: _stringValue(
+          _mapValue(row['metadata_json']),
+          'mistake_text',
+        ),
+        correctionActionType: _stringValue(
+          _mapValue(row['metadata_json']),
+          'correction_action_type',
+        ),
+        correctionActionText: _stringValue(
+          _mapValue(row['metadata_json']),
+          'correction_action_text',
+        ),
+        correctionStatus: _stringValue(
+          _mapValue(row['metadata_json']),
+          'correction_status',
+        ),
+        correctionTarget: _intValue(
+          _mapValue(row['metadata_json']),
+          'correction_target',
+        ),
+        correctionCompletedCount: _intValue(
+          _mapValue(row['metadata_json']),
+          'correction_completed_count',
+        ),
+        correctionCompletedAt: _optionalDate(
+          _mapValue(row['metadata_json']),
+          'correction_completed_at',
+        ),
+        triggerReason: _stringValue(
+          _mapValue(row['metadata_json']),
+          'trigger_reason',
+        ),
+        preventionPlan: _stringValue(
+          _mapValue(row['metadata_json']),
+          'prevention_plan',
+        ),
+        extraPrivateNote: _stringValue(
+          _mapValue(row['metadata_json']),
+          'extra_private_note',
+        ),
       ),
       trackerItemRemoteId: _stringValue(
         _mapValue(row['metadata_json']),

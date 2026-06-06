@@ -31,6 +31,12 @@ class TimePickerStyleSettingsRepository {
     return timePickerStyleFromStorageKey(storageKey);
   }
 
+  Stream<TimePickerStyle> watchStyle() {
+    return _settingsRepository
+        .watchSettingValue(timePickerStyleSettingKey)
+        .map((storageKey) => timePickerStyleFromStorageKey(storageKey));
+  }
+
   Future<void> setStyle(TimePickerStyle style) {
     return _settingsRepository.setSettingValue(
       timePickerStyleSettingKey,
@@ -42,6 +48,19 @@ class TimePickerStyleSettingsRepository {
 class TimePickerStyleController extends AsyncNotifier<TimePickerStyle> {
   @override
   Future<TimePickerStyle> build() {
+    // Listen to changes from the database
+    ref.listen(
+      StreamProvider(
+        (ref) =>
+            ref.watch(timePickerStyleSettingsRepositoryProvider).watchStyle(),
+      ),
+      (previous, next) {
+        if (next.hasValue && next.value != null) {
+          state = AsyncData(next.value!);
+        }
+      },
+    );
+
     return ref.watch(timePickerStyleSettingsRepositoryProvider).getStyle();
   }
 

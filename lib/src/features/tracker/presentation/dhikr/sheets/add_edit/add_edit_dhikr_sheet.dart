@@ -86,7 +86,8 @@ class _AddEditDhikrSheetState extends ConsumerState<AddEditDhikrSheet> {
                 targetController: _targetController,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return null; // Optional target
+                    return l10n
+                        .targetCountInvalid; // Using targetCountInvalid as a required message since dhikr Target is now required
                   }
                   final parsed = int.tryParse(value.trim());
                   if (parsed == null || parsed <= 0) {

@@ -1,7 +1,6 @@
-import 'package:islamic_amal_tracker_v2/core/sync/application/app_sync_service.dart';
+import 'package:islamic_amal_tracker_v2/core/sync/application/phase6_manual_push_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 
 import '../../../../core/theme/app_theme_tokens.dart';
 import '../../../../shared/widgets/premium_widgets.dart';
@@ -27,11 +26,8 @@ class ReadingScreen extends ConsumerWidget {
 
     return PremiumPageScaffold(
       onRefresh: () async {
-        await ref.read(appSyncServiceProvider).requestSync();
-            ref.invalidate(readingItemsProvider);
-            ref.invalidate(readingLogsProvider);
-            ref.invalidate(readingCategoriesProvider);
-            ref.invalidate(readingReminderRulesProvider);
+        await ref.read(phase6ManualPushControllerProvider.notifier).forcePush();
+        await ref.read(syncRunPullOnceProvider)();
       },
       children: [
         ReadingSanctuaryHeader(

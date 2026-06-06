@@ -46,6 +46,83 @@ class LocalDataAdoptionService {
   final SyncMetadataRepository _metadataRepository;
   final SyncOutboxWriter _outboxWriter;
 
+  Future<void> repairMissingDefaultCategories(String currentUserId) async {
+    final deviceId = await _metadataRepository.ensureDeviceId();
+    await _database.transaction(() async {
+      final now = DateTime.now().toUtc();
+
+      final allLocalCategories = await (_database.select(
+        _database.trackerCategories,
+      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+
+      final allLocalItems = await (_database.select(
+        _database.trackerItems,
+      )..where((t) => t.syncStatus.equals(SyncRecordStatuses.localOnly))).get();
+
+      final trackerCategories = allLocalCategories
+          .where((c) => c.userId == null || c.userId == currentUserId)
+          .toList();
+      final trackerItems = allLocalItems
+          .where((i) => i.userId == null || i.userId == currentUserId)
+          .toList();
+
+      // Reset any stuck backoffs in the outbox so the debug button forces an immediate retry
+      await _database.customUpdate(
+        "UPDATE sync_outbox SET status = 'pending', attempt_count = 0 WHERE status = 'failed'",
+      );
+
+      if (trackerCategories.isEmpty && trackerItems.isEmpty) return;
+
+      final pUserId = Value<String?>(currentUserId);
+      final pDeviceId = Value<String?>(deviceId);
+      const pStatus = SyncRecordStatuses.pending;
+
+      for (final row in trackerCategories) {
+        final updated = row.copyWith(
+          userId: pUserId,
+          syncStatus: pStatus,
+          updatedAt: now,
+          sourceDeviceId: pDeviceId,
+        );
+        final payload = const TrackerSyncMapper().categoryToPayload(updated);
+        await _outboxWriter.enqueueOrReplacePendingUpsert(
+          tableName: SyncTableNames.trackerCategories,
+          recordRemoteId: updated.remoteId,
+          payloadJson: payload,
+          baseVersion: updated.version,
+        );
+        await _database
+            .into(_database.trackerCategories)
+            .insertOnConflictUpdate(updated);
+      }
+
+      for (final row in trackerItems) {
+        final updated = row.copyWith(
+          userId: pUserId,
+          syncStatus: pStatus,
+          updatedAt: now,
+          sourceDeviceId: pDeviceId,
+        );
+        final cat = await (_database.select(
+          _database.trackerCategories,
+        )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+        final payload = const TrackerSyncMapper().itemToPayload(
+          updated,
+          categoryRemoteId: cat?.remoteId,
+        );
+        await _outboxWriter.enqueueOrReplacePendingUpsert(
+          tableName: SyncTableNames.trackerItems,
+          recordRemoteId: updated.remoteId,
+          payloadJson: payload,
+          baseVersion: updated.version,
+        );
+        await _database
+            .into(_database.trackerItems)
+            .insertOnConflictUpdate(updated);
+      }
+    });
+  }
+
   Future<AdoptionResult> adoptLocalData(String currentUserId) async {
     final attachedUserId = await _metadataRepository.getAttachedCloudUserId();
     final deviceId = await _metadataRepository.ensureDeviceId();
@@ -271,7 +348,6 @@ class LocalDataAdoptionService {
         }
 
         for (final row in trackerCategories) {
-          if (row.isDefault) continue;
           final updated = row.copyWith(
             userId: pUserId,
             syncStatus: pStatus,
@@ -288,7 +364,6 @@ class LocalDataAdoptionService {
         }
 
         for (final row in trackerItems) {
-          if (row.isDefault) continue;
           final updated = row.copyWith(
             userId: pUserId,
             syncStatus: pStatus,

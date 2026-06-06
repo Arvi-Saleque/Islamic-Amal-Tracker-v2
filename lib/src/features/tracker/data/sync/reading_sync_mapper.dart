@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
@@ -42,7 +44,10 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
   }) {
     final remoteId = (payload['remote_id'] ?? payload['id']) as String?;
     if (remoteId == null) {
-      throw FormatException('Reading log payload requires "remote_id" or "id".', payload);
+      throw FormatException(
+        'Reading log payload requires "remote_id" or "id".',
+        payload,
+      );
     }
     return ReadingLogsCompanion.insert(
       id: '', // Will be assigned by applier if new
@@ -50,12 +55,22 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       userId: Value(payload['user_id'] as String?),
       trackerItemId: trackerItemLocalId,
       logDate: parseLocalDateOnly(payload['log_date'] as String),
-      loggedAt: payload['logged_at'] != null ? Value(DateTime.parse(payload['logged_at'] as String)) : const Value.absent(),
-      completedAt: payload['completed_at'] != null ? Value(DateTime.parse(payload['completed_at'] as String)) : const Value.absent(),
-      readingType: payload['reading_type'] != null ? Value(payload['reading_type'] as String) : const Value.absent(),
+      loggedAt: payload['logged_at'] != null
+          ? Value(DateTime.parse(payload['logged_at'] as String))
+          : const Value.absent(),
+      completedAt: payload['completed_at'] != null
+          ? Value(DateTime.parse(payload['completed_at'] as String))
+          : const Value.absent(),
+      readingType: payload['reading_type'] != null
+          ? Value(payload['reading_type'] as String)
+          : const Value.absent(),
       targetValue: Value(payload['target_value'] as double?),
-      completedValue: payload['completed_value'] != null ? Value((payload['completed_value'] as num).toDouble()) : const Value.absent(),
-      unit: payload['unit'] != null ? Value(payload['unit'] as String) : const Value.absent(),
+      completedValue: payload['completed_value'] != null
+          ? Value((payload['completed_value'] as num).toDouble())
+          : const Value.absent(),
+      unit: payload['unit'] != null
+          ? Value(payload['unit'] as String)
+          : const Value.absent(),
       sourceName: Value(payload['source_name'] as String?),
       startReference: Value(payload['start_reference'] as String?),
       endReference: Value(payload['end_reference'] as String?),
@@ -64,7 +79,9 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       syncStatus: const Value('synced'),
       createdAt: Value(DateTime.parse(payload['created_at'] as String)),
       updatedAt: Value(DateTime.parse(payload['updated_at'] as String)),
-      deletedAt: payload['deleted_at'] != null ? Value(DateTime.parse(payload['deleted_at'] as String)) : const Value.absent(),
+      deletedAt: payload['deleted_at'] != null
+          ? Value(DateTime.parse(payload['deleted_at'] as String))
+          : const Value.absent(),
       version: Value(payload['version'] as int),
       sourceDeviceId: Value(payload['source_device_id'] as String?),
     );
@@ -89,6 +106,7 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'description': row.description,
       'tracker_type': row.trackerType,
       'target_value': row.targetValue,
+      'target_amount': row.targetValue?.toInt(),
       'unit': row.unit,
       'icon_key': row.iconKey,
       'color_token': row.colorToken,
@@ -98,7 +116,29 @@ class ReadingSyncMapper implements SyncPayloadMapper<ReadingLog> {
       'is_archived': row.isArchived,
       'reminder_enabled': row.reminderEnabled,
       'routine_slot': row.routineSlot,
-      'metadata_json': row.metadataJson,
+      'source_type': _extractMetadata(row.metadataJson, 'source_type'),
+      'schedule_json': _decodeSchedule(row.metadataJson),
     };
+  }
+
+  String? _extractMetadata(String? jsonString, String key) {
+    if (jsonString == null || jsonString.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+      return decoded[key] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  dynamic _decodeSchedule(String? jsonString) {
+    if (jsonString == null || jsonString.trim().isEmpty)
+      return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+      return decoded['schedule_json'] ?? <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
   }
 }

@@ -31,6 +31,10 @@ class ThemeSettingsRepository {
     return _settingsRepository.getSettingValue(appThemeSettingKey);
   }
 
+  Stream<String?> watchThemeName() {
+    return _settingsRepository.watchSettingValue(appThemeSettingKey);
+  }
+
   Future<void> setThemeName(String themeName) {
     return _settingsRepository.setSettingValue(
       appThemeSettingKey,
@@ -47,6 +51,22 @@ class ThemeController extends Notifier<AppThemePreset> {
   @override
   AppThemePreset build() {
     ref.onDispose(() => _disposed = true);
+
+    // Listen to changes from the database (e.g. from sync)
+    ref.listen(
+      StreamProvider(
+        (ref) => ref.watch(themeSettingsRepositoryProvider).watchThemeName(),
+      ),
+      (previous, next) {
+        if (_disposed || _hasUserSelectedTheme) return;
+        final themeName = next.value;
+        final savedTheme = _themeFromName(themeName);
+        if (savedTheme != null) {
+          state = savedTheme;
+        }
+      },
+    );
+
     unawaited(_loadSavedTheme());
     return AppThemePreset.iamLight;
   }

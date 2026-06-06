@@ -30,6 +30,10 @@ class LocaleSettingsRepository {
     return _settingsRepository.getSettingValue(appLocaleSettingKey);
   }
 
+  Stream<String?> watchLocaleCode() {
+    return _settingsRepository.watchSettingValue(appLocaleSettingKey);
+  }
+
   Future<void> setLocaleCode(String localeCode) {
     return _settingsRepository.setSettingValue(
       appLocaleSettingKey,
@@ -52,6 +56,23 @@ class LocaleController extends Notifier<Locale?> {
   @override
   Locale? build() {
     ref.onDispose(() => _disposed = true);
+
+    // Listen to changes from the database
+    ref.listen(
+      StreamProvider(
+        (ref) => ref.watch(localeSettingsRepositoryProvider).watchLocaleCode(),
+      ),
+      (previous, next) {
+        if (_disposed) return;
+        final localeCode = next.value;
+        if (localeCode == null || localeCode.isEmpty) {
+          state = null;
+        } else {
+          state = Locale(localeCode);
+        }
+      },
+    );
+
     unawaited(_loadSavedLocale());
     return null;
   }

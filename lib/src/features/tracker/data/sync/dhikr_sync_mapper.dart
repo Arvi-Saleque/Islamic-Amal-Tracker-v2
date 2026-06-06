@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_contracts.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/domain/sync_date_utils.dart';
@@ -21,19 +23,19 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'version': row.version,
 
       // Dhikr items are pushed to the cloud dhikr_items table.
-// Do not put the dhikr item remote ID into tracker_item_id,
-// because dhikr_logs.tracker_item_id references cloud tracker_items.id.
-'tracker_item_id': null,
-'tracker_item_local_id': row.trackerItemId,
+      // Do not put the dhikr item remote ID into tracker_item_id,
+      // because dhikr_logs.tracker_item_id references cloud tracker_items.id.
+      'tracker_item_id': null,
+      'tracker_item_local_id': row.trackerItemId,
 
-// Required by the remote dhikr_logs schema.
-// Do not use this as the FK. The FK-safe dhikr parent is dhikr_item_id.
-'tracker_item_remote_id': remoteTrackerItemId,
+      // Required by the remote dhikr_logs schema.
+      // Do not use this as the FK. The FK-safe dhikr parent is dhikr_item_id.
+      'tracker_item_remote_id': remoteTrackerItemId,
 
-// This is the actual remote dhikr parent.
-'dhikr_item_id': remoteTrackerItemId,
-'dhikr_item_local_id': row.trackerItemId,
-'dhikr_item_remote_id': remoteTrackerItemId,
+      // This is the actual remote dhikr parent.
+      'dhikr_item_id': remoteTrackerItemId,
+      'dhikr_item_local_id': row.trackerItemId,
+      'dhikr_item_remote_id': remoteTrackerItemId,
 
       'local_date': localDate,
       'log_date': localDate,
@@ -57,6 +59,7 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       payload.containsKey('local_date') ? 'local_date' : 'log_date',
     );
     final completedCount =
+        _intValue(payload, 'count') ??
         _intValue(payload, 'completed_count') ??
         _intValue(payload, 'current_count') ??
         0;
@@ -100,6 +103,7 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'title': row.title,
       'description': row.description,
       'tracker_type': row.trackerType,
+      'target_count': row.targetValue?.toInt(),
       'target_value': row.targetValue,
       'unit': row.unit,
       'icon_key': row.iconKey,
@@ -110,8 +114,32 @@ class DhikrSyncMapper implements SyncPayloadMapper<DhikrLog> {
       'is_archived': row.isArchived,
       'reminder_enabled': row.reminderEnabled,
       'routine_slot': row.routineSlot,
-      'metadata_json': row.metadataJson,
+      'arabic_text': _extractMetadata(row.metadataJson, 'arabic_text'),
+      'translation': _extractMetadata(row.metadataJson, 'translation'),
+      'transliteration': _extractMetadata(row.metadataJson, 'transliteration'),
+      'schedule_json': _decodeSchedule(row.metadataJson),
     };
+  }
+
+  String? _extractMetadata(String? jsonString, String key) {
+    if (jsonString == null || jsonString.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+      return decoded[key] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  dynamic _decodeSchedule(String? jsonString) {
+    if (jsonString == null || jsonString.trim().isEmpty)
+      return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(jsonString) as Map<String, dynamic>;
+      return decoded['schedule_json'] ?? <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
   }
 }
 
@@ -184,7 +212,9 @@ DateTime? _optionalDate(Map<String, dynamic> payload, String key) {
   if (value is DateTime) return value.toUtc();
   if (value is String && value.trim().isNotEmpty) {
     final trimmed = value.trim();
-    final dateValueStr = trimmed.length == 10 ? '${trimmed}T00:00:00.000Z' : trimmed;
+    final dateValueStr = trimmed.length == 10
+        ? '${trimmed}T00:00:00.000Z'
+        : trimmed;
     final parsed = DateTime.tryParse(dateValueStr);
     if (parsed != null) return parsed.toUtc();
   }
@@ -193,4 +223,3 @@ DateTime? _optionalDate(Map<String, dynamic> payload, String key) {
     payload,
   );
 }
-

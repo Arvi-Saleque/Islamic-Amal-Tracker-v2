@@ -107,7 +107,8 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
           SettingsActionTile(
             icon: Icons.library_add_rounded,
             title: 'Seed 120 Pending Outbox Ops',
-            subtitle: 'Inserts 120 atomic app settings outbox operations (Test A pagination).',
+            subtitle:
+                'Inserts 120 atomic app settings outbox operations (Test A pagination).',
             accent: tokens.primaryAccent,
             trailing: _isBatchSeeding
                 ? SizedBox(
@@ -127,7 +128,8 @@ class _DebugDataCardState extends ConsumerState<DebugDataCard> {
           SettingsActionTile(
             icon: Icons.playlist_add_rounded,
             title: 'Seed 60 Pending Outbox Ops',
-            subtitle: 'Inserts 60 atomic app settings outbox operations (Test B failure).',
+            subtitle:
+                'Inserts 60 atomic app settings outbox operations (Test B failure).',
             accent: tokens.warningColor,
             trailing: _isBatchSeeding
                 ? SizedBox(
@@ -463,14 +465,19 @@ class _Phase6PushSyncPanel extends StatelessWidget {
         ),
         _DiagnosticRow(
           label: 'Unsupported pending',
-          value: '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
+          value:
+              '${(diagnostics?.totalPendingOutboxCount ?? 0) - (diagnostics?.phase6PendingOutboxCount ?? counts?.pending ?? 0)}',
         ),
         if ((counts?.failed ?? 0) > 0)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(
               children: [
-                Icon(Icons.warning_amber_rounded, size: 16, color: Theme.of(context).colorScheme.error),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.error,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -492,7 +499,10 @@ class _Phase6PushSyncPanel extends StatelessWidget {
             ),
           )
         else
-          _DiagnosticRow(label: 'Failed / Rejected', value: '${counts?.failed ?? 0}'),
+          _DiagnosticRow(
+            label: 'Failed / Rejected',
+            value: '${counts?.failed ?? 0}',
+          ),
         _DiagnosticRow(label: 'Conflicts', value: '${counts?.conflict ?? 0}'),
         _DiagnosticRow(
           label: 'Pending tables',
@@ -835,9 +845,9 @@ class _BootstrapRestoreAuditPanel extends ConsumerWidget {
             Text(
               'Bootstrap Restore Audit',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             IconButton(
               icon: const Icon(Icons.refresh, size: 20),
@@ -874,28 +884,37 @@ class _BootstrapRestoreAuditPanel extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Table Stats (Cloud / Applied / Failed / Local / Active)',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 ...audit.tableStats.entries.map((e) {
                   final s = e.value;
                   return _DiagnosticRow(
                     label: e.key,
-                    value: '${s.fetchedFromCloud} / ${s.appliedToDrift} / ${s.failedToApply} / ${s.localTotalCount} / ${s.localActiveCount}',
+                    value:
+                        '${s.fetchedFromCloud} / ${s.appliedToDrift} / ${s.failedToApply} / ${s.localTotalCount} / ${s.localActiveCount}',
                   );
                 }),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Date Stats (Min / Max / Today)',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 ...audit.dateStats.entries.map((e) {
                   final s = e.value;
-                  final minStr = s.minDate != null ? AppDateUtils.dateOnly(s.minDate!).toIso8601String().split('T')[0] : 'None';
-                  final maxStr = s.maxDate != null ? AppDateUtils.dateOnly(s.maxDate!).toIso8601String().split('T')[0] : 'None';
+                  final minStr = s.minDate != null
+                      ? AppDateUtils.dateOnly(
+                          s.minDate!,
+                        ).toIso8601String().split('T')[0]
+                      : 'None';
+                  final maxStr = s.maxDate != null
+                      ? AppDateUtils.dateOnly(
+                          s.maxDate!,
+                        ).toIso8601String().split('T')[0]
+                      : 'None';
                   return _DiagnosticRow(
                     label: e.key,
                     value: '$minStr / $maxStr / ${s.todayCount}',
@@ -904,9 +923,9 @@ class _BootstrapRestoreAuditPanel extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'P13 Search Matches',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (audit.p13SearchMatches.isEmpty)
                   const _DiagnosticRow(label: 'No matches found', value: ''),
@@ -929,4 +948,3 @@ class _BootstrapRestoreAuditPanel extends ConsumerWidget {
     );
   }
 }
-

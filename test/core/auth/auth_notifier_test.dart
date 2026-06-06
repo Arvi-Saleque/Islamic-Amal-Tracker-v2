@@ -880,6 +880,9 @@ class MockLocalDataAdoptionService implements LocalDataAdoptionService {
     }
     return AdoptionResult.adopted;
   }
+
+  @override
+  Future<void> repairMissingDefaultCategories(String currentUserId) async {}
 }
 
 class MockDeviceRegistrationService implements DeviceRegistrationService {
