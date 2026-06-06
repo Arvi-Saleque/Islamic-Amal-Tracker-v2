@@ -10,10 +10,8 @@ import '../../../../../reminders/presentation/reminder_sheet.dart';
 import '../../../../data/tracker_repository.dart';
 import '../../providers/selected_daily_amal_category_controller.dart';
 import '../../sheets/add_item/add_daily_amal_sheet.dart';
-import '../../sheets/presets/daily_amal_preset_sheet.dart';
 import '../../utils/daily_amal_l10n_helper.dart';
 import '../category_filter_chips.dart';
-import '../daily_amal_actions_row.dart';
 import '../no_items_in_category_card.dart';
 import '../timeline/timeline_amal_item.dart';
 import 'daily_amal_progress_summary.dart';
@@ -87,14 +85,6 @@ class DailyAmalDashboard extends ConsumerWidget {
             title: l10n.noDailyAmalItems,
             body: l10n.addFirstAmal,
             accentColor: tokens.amal,
-            action: DailyAmalActionsRow(
-              onAddPressed: onAddPressed,
-              onPresetPressed: () => showDailyAmalPresetSheet(
-                context: context,
-                categories: categories,
-                existingItems: items,
-              ),
-            ),
           )
         else if (visibleItems.isEmpty)
           const NoItemsInCategoryCard()
@@ -126,17 +116,6 @@ class DailyAmalDashboard extends ConsumerWidget {
                     );
               },
             ),
-        const SizedBox(height: AppSpacing.xl),
-        SizedBox(
-          width: double.infinity,
-          child: PremiumPillButton(
-            label: l10n.addNewAmal,
-            onPressed: onAddPressed,
-            accentColor: tokens.amal,
-            leadingIcon: Icons.auto_awesome_rounded,
-            trailingIcon: Icons.add_rounded,
-          ),
-        ),
       ],
     );
   }
