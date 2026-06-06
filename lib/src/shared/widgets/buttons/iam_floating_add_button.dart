@@ -23,16 +23,20 @@ class IamFloatingAddButton extends StatelessWidget {
     final tokens = context.tokens;
     final color = section.accentColor(tokens);
 
-    return FloatingActionButton(
-      onPressed: onPressed,
-      backgroundColor: color,
-      foregroundColor: tokens.textInverse,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.pillRadius),
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: FloatingActionButton(
+        onPressed: onPressed,
+        backgroundColor: color,
+        foregroundColor: tokens.textInverse,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        tooltip: tooltip,
+        elevation: 4,
+        child: Icon(icon, size: 24, color: tokens.textInverse),
       ),
-      tooltip: tooltip,
-      elevation: 4,
-      child: Icon(icon, size: 28, color: tokens.textInverse),
     );
   }
 }
