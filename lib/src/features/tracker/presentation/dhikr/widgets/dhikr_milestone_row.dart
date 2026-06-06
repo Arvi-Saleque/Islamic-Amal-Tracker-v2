@@ -17,13 +17,7 @@ class DhikrMilestoneRow extends StatelessWidget {
     final tokens = context.tokens;
 
     List<int> milestones;
-    if (target > 66) {
-      milestones = [0, 33, 66, target];
-    } else if (target > 33) {
-      milestones = [0, 33, target];
-    } else if (target > 0) {
-      milestones = [0, target];
-    } else {
+    if (target == 0) {
       // Endless mode
       final currentBase = (completed ~/ 33) * 33;
       milestones = [
@@ -32,6 +26,15 @@ class DhikrMilestoneRow extends StatelessWidget {
         currentBase + 66,
         currentBase + 99,
       ];
+    } else if (target <= 33) {
+      milestones = [0, target];
+    } else if (target <= 66) {
+      milestones = [0, 33, target];
+    } else if (target <= 100) {
+      milestones = [0, 33, 66, target];
+    } else {
+      final step = target ~/ 3;
+      milestones = [0, step, step * 2, target];
     }
 
     return Padding(

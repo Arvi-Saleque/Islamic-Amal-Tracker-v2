@@ -65,16 +65,16 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
     if (text.isEmpty) return;
 
     final amount = int.tryParse(text);
-    if (amount == null || amount == 0) return;
+    if (amount == null || amount < 0) return;
 
     final current = widget.completed;
     final target = widget.target;
     
-    int nextCount;
-    if (target == 0) {
-      nextCount = math.max(0, current + amount);
+    int nextCount = amount;
+    if (target > 0) {
+      nextCount = nextCount.clamp(0, target);
     } else {
-      nextCount = (current + amount).clamp(0, target);
+      nextCount = math.max(0, nextCount);
     }
     
     final delta = nextCount - current;
@@ -281,7 +281,7 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   height: 44,
                   child: TextField(
                     controller: _inputController,
-                    keyboardType: const TextInputType.numberWithOptions(signed: true),
+                    keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
                     enabled: !isComplete,
                     style: textTheme.bodyMedium?.copyWith(
                       color: isComplete ? tokens.textMuted : tokens.textPrimary,
@@ -289,8 +289,8 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                     ),
                     decoration: InputDecoration(
                       hintText: Localizations.localeOf(context).languageCode == 'bn'
-                          ? 'ইনপুট (যেমন: ৫/-৫)'
-                          : 'Input (ex: 5/-5)',
+                          ? 'ইনপুট (যেমন: ৫০)'
+                          : 'Input (ex: 50)',
                       hintStyle: textTheme.bodyMedium?.copyWith(
                         color: tokens.textMuted,
                         fontSize: 13,
