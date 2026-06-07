@@ -23,9 +23,10 @@ final statsPartnerSnapshotProvider = FutureProvider.autoDispose
       return ref
           .watch(partnerSharingRepositoryProvider)
           .getPartnerStatsSnapshot(
-            period: _statsPeriodForMode(request.mode),
-            summaryDate: request.summaryDate,
-          );
+          friendUserId: request.friendUserId,
+          period: _statsPeriodForMode(request.mode),
+          summaryDate: request.summaryDate,
+        );
     });
 
 final _statsSnapshotPublisherProvider = Provider<_StatsSnapshotPublisher>((
@@ -34,25 +35,45 @@ final _statsSnapshotPublisherProvider = Provider<_StatsSnapshotPublisher>((
   return _StatsSnapshotPublisher();
 });
 
+final selectedStatsFriendConnectionIdProvider =
+    NotifierProvider<SelectedStatsFriendConnectionIdController, String?>(
+      SelectedStatsFriendConnectionIdController.new,
+    );
+
+class SelectedStatsFriendConnectionIdController extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? id) {
+    state = id;
+  }
+}
+
 class StatsPartnerSnapshotRequest {
-  StatsPartnerSnapshotRequest({required this.mode, required DateTime anchor})
+  StatsPartnerSnapshotRequest({
+    required this.friendUserId,
+    required this.mode,
+    required DateTime anchor,
+  })
     : summaryDate = normalizedPartnerStatsSummaryDate(
         mode: mode,
         anchor: anchor,
       );
 
+  final String friendUserId;
   final StatsViewMode mode;
   final DateTime summaryDate;
 
   @override
   bool operator ==(Object other) {
     return other is StatsPartnerSnapshotRequest &&
+        other.friendUserId == friendUserId &&
         other.mode == mode &&
         other.summaryDate == summaryDate;
   }
 
   @override
-  int get hashCode => Object.hash(mode, summaryDate);
+  int get hashCode => Object.hash(friendUserId, mode, summaryDate);
 }
 
 class _StatsSnapshotPublisher {
@@ -70,3 +91,4 @@ class _StatsSnapshotPublisher {
     );
   }
 }
+

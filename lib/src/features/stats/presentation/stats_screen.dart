@@ -73,16 +73,32 @@ class StatsScreen extends ConsumerWidget {
     final normalizedDate = AppDateUtils.dateOnly(selectedDate);
     final today = AppDateUtils.dateOnly(DateTime.now());
     final statsRequest = StatsPeriodRequest(mode: mode, anchor: normalizedDate);
-    final partnerRequest = StatsPartnerSnapshotRequest(
-      mode: mode,
-      anchor: normalizedDate,
-    );
     final periodStats = ref.watch(statsPeriodProvider(statsRequest));
     final partnerStatus = ref.watch(statsPartnerStatusProvider);
-    final acceptedPartner = partnerStatus.asData?.value.acceptedConnection;
-    final hasAcceptedPartner = acceptedPartner != null;
-    final effectiveOwner = hasAcceptedPartner ? selectedOwner : StatsOwner.me;
-    final partnerSnapshot = effectiveOwner == StatsOwner.partner
+
+    final acceptedFriends = partnerStatus.asData?.value.acceptedFriends ?? const <partner.PartnerConnection>[];
+    final selectedFriendConnectionId = ref.watch(selectedStatsFriendConnectionIdProvider);
+
+    partner.PartnerConnection? selectedFriend;
+    if (acceptedFriends.isNotEmpty) {
+      if (selectedFriendConnectionId != null) {
+        selectedFriend = acceptedFriends.where((f) => f.id == selectedFriendConnectionId).firstOrNull;
+      }
+      selectedFriend ??= acceptedFriends.first;
+    }
+
+    final hasAcceptedFriends = acceptedFriends.isNotEmpty;
+    final effectiveOwner = hasAcceptedFriends ? selectedOwner : StatsOwner.me;
+
+    final partnerRequest = selectedFriend == null
+        ? null
+        : StatsPartnerSnapshotRequest(
+            friendUserId: selectedFriend.partnerUserId,
+            mode: mode,
+            anchor: normalizedDate,
+          );
+
+    final partnerSnapshot = effectiveOwner == StatsOwner.partner && partnerRequest != null
         ? ref.watch(statsPartnerSnapshotProvider(partnerRequest))
         : null;
 
@@ -108,9 +124,13 @@ class StatsScreen extends ConsumerWidget {
     return PremiumPageScaffold(
       onRefresh: () async {
         if (effectiveOwner == StatsOwner.partner) {
-          ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+          if (partnerRequest != null) {
+            ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+          }
           try {
-            await ref.read(statsPartnerSnapshotProvider(partnerRequest).future);
+            if (partnerRequest != null) {
+              await ref.read(statsPartnerSnapshotProvider(partnerRequest).future);
+            }
           } catch (_) {}
           return;
         }
@@ -127,13 +147,48 @@ class StatsScreen extends ConsumerWidget {
         },
       ),
       children: [
-        if (hasAcceptedPartner) ...[
+        if (hasAcceptedFriends) ...[
           StatsOwnerSwitcher(
             value: effectiveOwner,
             onChanged: (value) {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
             },
           ),
+          if (effectiveOwner == StatsOwner.partner && acceptedFriends.length > 1) ...[
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: tokens.cardBackground,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(color: tokens.borderColor),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedFriend?.id,
+                    icon: const Icon(Icons.arrow_drop_down_rounded, size: 20),
+                    isDense: true,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    items: acceptedFriends.map((friend) {
+                      final name = friend.partnerDisplayName?.trim() ?? friend.partnerEmail;
+                      return DropdownMenuItem(
+                        value: friend.id,
+                        child: Text('Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}'),
+                      );
+                    }).toList(),
+                    onChanged: (id) {
+                      if (id != null) {
+                        ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(id);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
         ],
         StatsPeriodSwitcher(
@@ -154,7 +209,9 @@ class StatsScreen extends ConsumerWidget {
             onPrevious: () => shiftDate(-1),
             onNext: () => shiftDate(1),
             onRefresh: () {
-              ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+              if (partnerRequest != null) {
+            ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+          }
             },
           )
         else
@@ -167,7 +224,7 @@ class StatsScreen extends ConsumerWidget {
                 period: mode,
                 report: report,
               );
-              if (hasAcceptedPartner) {
+              if (hasAcceptedFriends) {
                 _publishMyStatsSnapshot(ref: ref, viewModel: viewModel);
               }
               return StatsViewContent(
@@ -838,3 +895,5 @@ DayRecordStatus _progressStatus({
   if (loggedAt != null) return DayRecordStatus.partial;
   return DayRecordStatus.notMarked;
 }
+
+

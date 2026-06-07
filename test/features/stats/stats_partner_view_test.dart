@@ -111,6 +111,84 @@ void main() {
     expect(find.text('Partner Stats'), findsOneWidget);
   });
 
+  testWidgets('partner selector dropdown appears when multiple accepted friends exist', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _StatsTestApp(
+        overrides: [
+          selectedStatsOwnerProvider.overrideWith(_PartnerOwnerController.new),
+          statsPartnerStatusProvider.overrideWith((ref) async {
+            return _twoAcceptedStatus;
+          }),
+          statsPartnerSnapshotProvider.overrideWith((ref, request) async {
+            return _samplePartnerSnapshot;
+          }),
+          statsPeriodProvider.overrideWith((ref, request) async {
+            return _sampleReport;
+          }),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DropdownButton<String>), findsOneWidget);
+    expect(find.text('Viewing: Partner One'), findsOneWidget);
+  });
+
+  testWidgets('selecting second friend updates selectedStatsFriendConnectionIdProvider', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        selectedStatsOwnerProvider.overrideWith(_PartnerOwnerController.new),
+        statsPartnerStatusProvider.overrideWith((ref) async {
+          return _twoAcceptedStatus;
+        }),
+        statsPartnerSnapshotProvider.overrideWith((ref, request) async {
+          return _samplePartnerSnapshot;
+        }),
+        statsPeriodProvider.overrideWith((ref, request) async {
+          return _sampleReport;
+        }),
+      ],
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const StatsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Viewing: Partner One'), findsOneWidget);
+    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.pumpAndSettle();
+    
+    await tester.tap(find.text('Viewing: Partner Two').last);
+    await tester.pumpAndSettle();
+
+    expect(container.read(selectedStatsFriendConnectionIdProvider), 'conn-2');
+  });
+
+  test('StatsPartnerSnapshotRequest equality and hashCode include friendUserId', () {
+    final req1 = StatsPartnerSnapshotRequest(friendUserId: 'user-1', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
+    final req2 = StatsPartnerSnapshotRequest(friendUserId: 'user-1', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
+    final req3 = StatsPartnerSnapshotRequest(friendUserId: 'user-2', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
+
+    expect(req1, req2);
+    expect(req1.hashCode, req2.hashCode);
+    
+    expect(req1, isNot(req3));
+    expect(req1.hashCode, isNot(req3.hashCode));
+  });
+
   test('sensitive keys are not included in published snapshot payload', () {
     final payload = safeStatsSnapshotPayload(
       period: StatsViewMode.today,
@@ -197,19 +275,51 @@ class _PartnerOwnerController extends SelectedStatsOwnerController {
 }
 
 final _acceptedStatus = partner.PartnerConnectionStatus(
-  acceptedConnection: partner.PartnerConnection(
-    id: 'connection-1',
-    requesterId: 'user-1',
-    receiverId: 'user-2',
-    partnerUserId: 'user-2',
-    partnerEmail: 'friend@example.com',
-    partnerDisplayName: 'Friend',
-    status: 'accepted',
-    createdAt: DateTime.utc(2026, 6, 6, 10),
-    acceptedAt: DateTime.utc(2026, 6, 6, 10, 5),
-    updatedAt: DateTime.utc(2026, 6, 6, 10, 5),
-    direction: partner.PartnerConnectionDirection.accepted,
-  ),
+  acceptedFriends: [
+    partner.PartnerConnection(
+      id: 'conn-123',
+      requesterId: 'other-user-123',
+      receiverId: 'my-user-id',
+      partnerUserId: 'other-user-123',
+      partnerEmail: 'partner@example.com',
+      partnerDisplayName: 'Partner User',
+      status: 'accepted',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      direction: partner.PartnerConnectionDirection.incoming,
+    ),
+  ],
+  incomingRequests: const [],
+  outgoingRequests: const [],
+);
+
+final _twoAcceptedStatus = partner.PartnerConnectionStatus(
+  acceptedFriends: [
+    partner.PartnerConnection(
+      id: 'conn-1',
+      requesterId: 'other-user-1',
+      receiverId: 'my-user-id',
+      partnerUserId: 'other-user-1',
+      partnerEmail: 'partner1@example.com',
+      partnerDisplayName: 'Partner One',
+      status: 'accepted',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      direction: partner.PartnerConnectionDirection.incoming,
+    ),
+    partner.PartnerConnection(
+      id: 'conn-2',
+      requesterId: 'other-user-2',
+      receiverId: 'my-user-id',
+      partnerUserId: 'other-user-2',
+      partnerEmail: 'partner2@example.com',
+      partnerDisplayName: 'Partner Two',
+      status: 'accepted',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      direction: partner.PartnerConnectionDirection.incoming,
+    ),
+  ],
   incomingRequests: const [],
   outgoingRequests: const [],
 );

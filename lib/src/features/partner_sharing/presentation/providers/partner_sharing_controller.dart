@@ -118,11 +118,13 @@ class PartnerSharingController extends Notifier<PartnerSharingState> {
   }
 
   Future<void> fetchPartnerStats(
+    String friendUserId,
     StatsPeriod period,
     DateTime summaryDate,
   ) async {
     await _run(() async {
       final snapshot = await _repository.getPartnerStatsSnapshot(
+        friendUserId: friendUserId,
         period: period,
         summaryDate: summaryDate,
       );
@@ -202,3 +204,4 @@ StatsViewMode _statsViewModeForPartnerPeriod(StatsPeriod period) {
 }
 
 const Object _notProvided = Object();
+

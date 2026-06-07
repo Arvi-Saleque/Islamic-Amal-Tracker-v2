@@ -47,6 +47,7 @@ void main() {
 
         await expectLater(
           repository.getPartnerStatsSnapshot(
+            friendUserId: _partnerId,
             period: StatsPeriod.today,
             summaryDate: DateTime(2026, 6, 6),
           ),
@@ -144,6 +145,7 @@ void main() {
       final repository = _repository(httpClient);
 
       final snapshot = await repository.getPartnerStatsSnapshot(
+        friendUserId: _partnerId,
         period: StatsPeriod.today,
         summaryDate: DateTime(2026, 6, 6),
       );
@@ -153,8 +155,13 @@ void main() {
       expect(snapshot.payloadJson.keys, contains('overall_progress'));
       expect(
         httpClient.requests.single.url.path,
-        _rpcPath('get_partner_stats_snapshot'),
+        _rpcPath('get_partner_stats_snapshot_for_user'),
       );
+      expect(jsonDecode(httpClient.requests.single.body), {
+        'friend_user_id_input': _partnerId,
+        'period_input': 'today',
+        'summary_date_input': '2026-06-06',
+      });
     });
 
     test('maps backend user-not-found errors', () async {
@@ -181,6 +188,53 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('PartnerConnectionStatus', () {
+    test('fromJson parses accepted_friends list with 2 items and exposes legacy getter', () {
+      final json = {
+        'accepted_friends': [
+          {
+            'connection_id': 'conn-1',
+            'status': 'accepted',
+            'requester_id': 'req-1',
+            'receiver_id': 'rec-1',
+            'created_at': '2026-06-06T10:00:00.000Z',
+            'updated_at': '2026-06-06T10:00:00.000Z',
+            'partner': {
+              'user_id': 'friend-1',
+              'email': 'friend1@example.com',
+              'display_name': 'Friend 1'
+            }
+          },
+          {
+            'connection_id': 'conn-2',
+            'status': 'accepted',
+            'requester_id': 'req-2',
+            'receiver_id': 'rec-2',
+            'created_at': '2026-06-06T11:00:00.000Z',
+            'updated_at': '2026-06-06T11:00:00.000Z',
+            'partner': {
+              'user_id': 'friend-2',
+              'email': 'friend2@example.com',
+              'display_name': 'Friend 2'
+            }
+          }
+        ],
+        'incoming_pending': [],
+        'outgoing_pending': [],
+      };
+
+      final status = PartnerConnectionStatus.fromJson(json);
+
+      expect(status.acceptedFriends, hasLength(2));
+      expect(status.acceptedFriends[0].partnerEmail, 'friend1@example.com');
+      expect(status.acceptedFriends[1].partnerEmail, 'friend2@example.com');
+      
+      // legacy getter
+      expect(status.acceptedConnection, isNotNull);
+      expect(status.acceptedConnection!.partnerEmail, 'friend1@example.com');
     });
   });
 }

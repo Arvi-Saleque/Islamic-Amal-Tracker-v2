@@ -43,27 +43,46 @@ final class PartnerUserSearchResult {
 
 final class PartnerConnectionStatus {
   const PartnerConnectionStatus({
-    this.acceptedConnection,
+    required this.acceptedFriends,
     required this.incomingRequests,
     required this.outgoingRequests,
   });
 
   factory PartnerConnectionStatus.empty() {
     return const PartnerConnectionStatus(
+      acceptedFriends: [],
       incomingRequests: [],
       outgoingRequests: [],
     );
   }
 
   factory PartnerConnectionStatus.fromJson(Map<String, dynamic> json) {
+    // Legacy single accepted connection
     final acceptedJson = _nullableMap(json['accepted']);
+    final legacyAccepted = acceptedJson == null
+        ? null
+        : PartnerConnection.fromStatusJson(
+            acceptedJson,
+            PartnerConnectionDirection.accepted,
+          );
+
+    // New accepted_friends array
+    var acceptedFriends = _jsonList(json['accepted_friends'])
+        .map(
+          (item) => PartnerConnection.fromStatusJson(
+            item,
+            PartnerConnectionDirection.accepted,
+          ),
+        )
+        .toList(growable: false);
+
+    // Fallback if accepted_friends is absent but legacy accepted exists
+    if (acceptedFriends.isEmpty && legacyAccepted != null) {
+      acceptedFriends = [legacyAccepted];
+    }
+
     return PartnerConnectionStatus(
-      acceptedConnection: acceptedJson == null
-          ? null
-          : PartnerConnection.fromStatusJson(
-              acceptedJson,
-              PartnerConnectionDirection.accepted,
-            ),
+      acceptedFriends: acceptedFriends,
       incomingRequests: _jsonList(json['incoming_pending'])
           .map(
             (item) => PartnerConnection.fromStatusJson(
@@ -83,13 +102,14 @@ final class PartnerConnectionStatus {
     );
   }
 
-  final PartnerConnection? acceptedConnection;
+  final List<PartnerConnection> acceptedFriends;
   final List<PartnerConnection> incomingRequests;
   final List<PartnerConnection> outgoingRequests;
 
+  PartnerConnection? get acceptedConnection => acceptedFriends.firstOrNull;
+
   Iterable<PartnerConnection> get allConnections sync* {
-    final accepted = acceptedConnection;
-    if (accepted != null) yield accepted;
+    yield* acceptedFriends;
     yield* incomingRequests;
     yield* outgoingRequests;
   }
@@ -112,9 +132,10 @@ final class PartnerConnectionStatus {
   }
 
   bool hasAcceptedWithEmail(String email) {
-    final accepted = acceptedConnection;
-    return accepted != null &&
-        accepted.partnerEmail.toLowerCase() == email.trim().toLowerCase();
+    final normalized = email.trim().toLowerCase();
+    return acceptedFriends.any(
+      (accepted) => accepted.partnerEmail.toLowerCase() == normalized,
+    );
   }
 }
 

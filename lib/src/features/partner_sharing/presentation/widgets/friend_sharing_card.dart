@@ -43,7 +43,7 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
         children: [
           const _FriendSharingHeader(
             title: 'Friend Sharing',
-            description: 'Share summary stats with one accepted friend.',
+            description: 'Share summary stats with friends you approve.',
           ),
           const SizedBox(height: AppSpacing.md),
           if (state.isLoading) const LinearProgressIndicator(minHeight: 2),
@@ -51,13 +51,15 @@ class _FriendSharingCardState extends ConsumerState<FriendSharingCard> {
             _FriendSharingMessage(message: state.errorMessage!),
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (status.acceptedConnection != null)
-            _AcceptedPartnerRow(
-              connection: status.acceptedConnection!,
-              onRemove: () =>
-                  controller.removePartner(status.acceptedConnection!.id),
-            )
-          else
+          if (status.acceptedFriends.isNotEmpty) ...[
+            for (final connection in status.acceptedFriends) ...[
+              _AcceptedPartnerRow(
+                connection: connection,
+                onRemove: () => controller.removePartner(connection.id),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ] else
             const _MutedText('No connected friend yet.'),
           const SizedBox(height: AppSpacing.md),
           _FriendSearchControls(

@@ -176,13 +176,15 @@ final class PartnerSharingRepository {
   }
 
   Future<PartnerStatsSnapshot> getPartnerStatsSnapshot({
+    required String friendUserId,
     required StatsPeriod period,
     required DateTime summaryDate,
   }) async {
     await _ensureOnline(statsMessage: true);
     final response = await _rpc(
-      'get_partner_stats_snapshot',
+      'get_partner_stats_snapshot_for_user',
       params: {
+        'friend_user_id_input': friendUserId,
         'period_input': period.rpcValue,
         'summary_date_input': formatPartnerSummaryDate(summaryDate),
       },
@@ -196,7 +198,7 @@ final class PartnerSharingRepository {
     }
     return _parse(
       () => PartnerStatsSnapshot.fromJson(rows.first),
-      'get_partner_stats_snapshot',
+      'get_partner_stats_snapshot_for_user',
     );
   }
 
@@ -408,5 +410,6 @@ String _messageForReason(PartnerSharingFailureReason reason) {
     PartnerSharingFailureReason.rpcError => 'Friend sharing request failed.',
   };
 }
+
 
 
