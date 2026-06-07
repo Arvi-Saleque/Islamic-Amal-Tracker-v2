@@ -18,48 +18,48 @@ class HomeQuickActionsRow extends StatelessWidget {
         label: l10n.homeDuaTitle,
         subtitle: l10n.homeQuickActionDuaSubtitle,
         route: '/dua',
-        badgeColor: tokens.duaAccent.withValues(alpha: 0.12),
-        iconColor: tokens.duaAccent,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
         icon: Icons.edit_note_rounded, // Pen and paper
         label: l10n.homeReflectionTitle,
         subtitle: l10n.homeQuickActionReflectionSubtitle,
         route: '/reflection',
-        badgeColor: tokens.reflectionAccent.withValues(alpha: 0.12),
-        iconColor: tokens.reflectionAccent,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
         icon: Icons.description_outlined, // Report sheet
         label: l10n.quickReport,
-        subtitle: l10n.quickReportSubtitle,
+        subtitle: l10n.homeQuickActionReportsSubtitle,
         route: '/reports',
-        badgeColor: tokens.reportsAccent.withValues(alpha: 0.12),
-        iconColor: tokens.reportsAccent,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
         icon: Icons.bar_chart_rounded, // Bar chart stats
         label: l10n.homeStatsShortcut,
         subtitle: l10n.homeQuickActionStatsSubtitle,
         route: '/stats',
-        badgeColor: tokens.prayerAccent.withValues(alpha: 0.12),
-        iconColor: tokens.prayerAccent,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
         icon: Icons.notifications_active_outlined, // Alarm bell
         label: l10n.homeRemindersTitle,
         subtitle: l10n.homeQuickActionRemindersSubtitle,
         route: '/reminders',
-        badgeColor: tokens.dangerColor.withValues(alpha: 0.12),
-        iconColor: tokens.dangerColor,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
       _QuickGridAction(
         icon: Icons.calendar_today_outlined, // Calendar routine
         label: l10n.routines,
         subtitle: l10n.homeQuickActionRoutinesSubtitle,
         route: '/routines',
-        badgeColor: tokens.successColor.withValues(alpha: 0.12),
-        iconColor: tokens.successColor,
+        badgeColor: tokens.primaryAccent.withValues(alpha: 0.12),
+        iconColor: tokens.primaryAccent,
       ),
     ];
 
@@ -87,6 +87,7 @@ class HomeQuickActionsRow extends StatelessWidget {
           children: [
             // Row 1
             Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: _GridItem(
@@ -106,6 +107,7 @@ class HomeQuickActionsRow extends StatelessWidget {
             const SizedBox(height: 8),
             // Row 2
             Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: _GridItem(
@@ -125,6 +127,7 @@ class HomeQuickActionsRow extends StatelessWidget {
             const SizedBox(height: 8),
             // Row 3
             Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
                   child: _GridItem(
@@ -221,7 +224,7 @@ class _GridItem extends StatelessWidget {
                 style: TextStyle(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w800,
-                  fontSize: 13,
+                  fontSize: 13.5,
                   height: 1.2,
                 ),
                 textAlign: TextAlign.center,
@@ -236,7 +239,7 @@ class _GridItem extends StatelessWidget {
                 style: TextStyle(
                   color: tokens.textMuted,
                   fontWeight: FontWeight.w500,
-                  fontSize: 10,
+                  fontSize: 10.5,
                   height: 1.2,
                 ),
                 textAlign: TextAlign.center,
