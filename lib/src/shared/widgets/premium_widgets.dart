@@ -34,6 +34,7 @@ export 'indicators/premium_round_icon_badge.dart';
 export 'indicators/premium_round_badge.dart';
 export 'indicators/premium_timeline_check.dart';
 export 'indicators/premium_info_strip.dart';
+export 'indicators/circular_progress_with_sparkle_painter.dart';
 export 'feedback/premium_empty_state.dart';
 export 'feedback/premium_loading_card.dart';
 export 'feedback/premium_error_card.dart';

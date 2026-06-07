@@ -6,24 +6,28 @@ class CircularProgressWithSparklePainter extends CustomPainter {
   final Color trackColor;
   final Color progressColor;
   final Color sparkleColor;
+  final double strokeWidth;
+  final double sparkleRadius;
 
   CircularProgressWithSparklePainter({
     required this.progress,
     required this.trackColor,
     required this.progressColor,
     required this.sparkleColor,
+    this.strokeWidth = 5.0,
+    this.sparkleRadius = 3.5,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = (size.width - 5) / 2;
+    final radius = (size.width - strokeWidth) / 2;
 
     // Draw track
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5.0;
+      ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, trackPaint);
 
     // Draw progress arc
@@ -31,7 +35,7 @@ class CircularProgressWithSparklePainter extends CustomPainter {
       final progressPaint = Paint()
         ..color = progressColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 5.0
+        ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
 
       canvas.drawArc(
@@ -53,7 +57,7 @@ class CircularProgressWithSparklePainter extends CustomPainter {
         ..color = sparkleColor
         ..style = PaintingStyle.fill;
 
-      canvas.drawCircle(sparkleOffset, 3.5, sparklePaint);
+      canvas.drawCircle(sparkleOffset, sparkleRadius, sparklePaint);
     }
   }
 

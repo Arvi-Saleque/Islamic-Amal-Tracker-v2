@@ -26,14 +26,15 @@ class StatsProgressRing extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SizedBox.square(
-            dimension: size,
-            child: CircularProgressIndicator(
-              value: progress.clamp(0.0, 1.0),
-              color: accent,
-              backgroundColor: tokens.progressTrack,
-              strokeWidth: 10,
-              strokeCap: StrokeCap.round,
+          CustomPaint(
+            size: Size(size, size),
+            painter: CircularProgressWithSparklePainter(
+              progress: progress,
+              trackColor: accent.withValues(alpha: 0.08),
+              progressColor: accent,
+              sparkleColor: accent,
+              strokeWidth: 8.0,
+              sparkleRadius: 5.0,
             ),
           ),
           Column(

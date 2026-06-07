@@ -591,10 +591,7 @@ String _heroMessage(
 ) {
   final encouragement = _encouragementFor(report.overallProgress, l10n);
   return switch (mode) {
-    StatsViewMode.today => l10n.statsProgressCompletedPercent(
-      report.progressPercent,
-      encouragement,
-    ),
+    StatsViewMode.today => encouragement,
     StatsViewMode.week => l10n.statsCurrentStreakDays(
       report.currentStreak,
       encouragement,
