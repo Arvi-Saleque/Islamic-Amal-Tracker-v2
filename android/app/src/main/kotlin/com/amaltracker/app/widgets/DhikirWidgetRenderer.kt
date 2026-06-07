@@ -40,6 +40,7 @@ object DhikirWidgetRenderer {
 
             applyChrome(views, theme)
             views.setTextViewText(R.id.tv_widget_title, title)
+            views.setTextViewText(R.id.tv_widget_subtitle, subtitle)
             views.setTextViewText(R.id.tv_empty_title, emptyTitle)
             views.setTextViewText(R.id.tv_empty_subtitle, emptySubtitle)
 
@@ -85,9 +86,10 @@ object DhikirWidgetRenderer {
             WidgetTheme.isDarkThemeMode(context, "system")
         )
         applyChrome(views, theme)
-        views.setTextViewText(R.id.tv_widget_title, context.getString(R.string.widget_dhikr))
-        views.setTextViewText(R.id.tv_empty_title, context.getString(R.string.widget_dhikr_empty_title))
-        views.setTextViewText(R.id.tv_empty_subtitle, context.getString(R.string.widget_dhikr_empty_subtitle))
+        views.setTextViewText(R.id.tv_widget_title, "DHIKIR")
+        views.setTextViewText(R.id.tv_widget_subtitle, "Remember Allah, find peace.")
+        views.setTextViewText(R.id.tv_empty_title, "No Dhikir")
+        views.setTextViewText(R.id.tv_empty_subtitle, "Open app")
         views.setViewVisibility(R.id.empty_state, View.VISIBLE)
         views.setViewVisibility(R.id.list_dhikir_items, View.GONE)
     }
@@ -100,6 +102,7 @@ object DhikirWidgetRenderer {
         views.setInt(R.id.iv_dhikir_header_icon, "setColorFilter", theme.accentColor)
 
         views.setTextColor(R.id.tv_widget_title, theme.primaryTextColor)
+        views.setTextColor(R.id.tv_widget_subtitle, theme.secondaryTextColor)
         views.setTextColor(R.id.tv_empty_title, theme.primaryTextColor)
         views.setTextColor(R.id.tv_empty_subtitle, theme.secondaryTextColor)
     }

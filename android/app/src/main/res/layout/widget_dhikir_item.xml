@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/dhikir_item_root"
     android:layout_width="match_parent"
-    android:layout_height="26dp"
+    android:layout_height="31dp"
     android:background="@drawable/widget_row_surface_light"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -11,14 +11,14 @@
 
     <FrameLayout
         android:id="@+id/badge_dhikir_row"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:background="@drawable/widget_badge_circle_light">
 
         <ImageView
             android:id="@+id/iv_dhikir_row_icon"
-            android:layout_width="11dp"
-            android:layout_height="11dp"
+            android:layout_width="13dp"
+            android:layout_height="13dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_widget_leaf" />
     </FrameLayout>
@@ -75,8 +75,8 @@
             android:id="@+id/pb_dhikir_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="3dp"
-            android:layout_marginTop="2dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="3dp"
             android:max="100"
             android:progress="0"
             android:progressDrawable="@drawable/widget_progress_bar" />
@@ -91,8 +91,8 @@
 
         <ImageView
             android:id="@+id/iv_increment_icon"
-            android:layout_width="11dp"
-            android:layout_height="11dp"
+            android:layout_width="13dp"
+            android:layout_height="13dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_add"
             android:tint="@color/iam_widget_accent" />

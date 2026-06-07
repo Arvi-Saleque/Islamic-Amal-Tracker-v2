@@ -119,12 +119,12 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
 
   return AmalWidgetSnapshot(
     localeCode: localeCode,
-    title: l10n.amal,
+    title: l10n.homeDailyAmalTitle,
     remainingLabel: pendingItems.isEmpty
         ? l10n.done
         : _remainingLabel(l10n, pendingItems.length),
     pendingItems: pendingItems,
-    emptyTitle: '${l10n.done} ✓',
+    emptyTitle: l10n.done + ' ✓',
     emptySubtitle: l10n.homeOpenDailyAmal,
     bgColor: _hexColor(tokens.cardBackground),
     primaryTextColor: _hexColor(tokens.textPrimary),

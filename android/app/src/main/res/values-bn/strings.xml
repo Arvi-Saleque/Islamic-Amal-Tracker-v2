@@ -4,15 +4,6 @@
     <string name="daily_amal_widget_description">হোম স্ক্রিন থেকে বাকি দৈনিক আমল ট্র্যাক করুন</string>
     <string name="widget_prayer_title">নামাজ উইজেট</string>
     <string name="widget_amal_title">আমল</string>
-    <string name="widget_fard">ফরজ</string>
-    <string name="widget_extra">অতিরিক্ত</string>
-    <string name="widget_missed">মিসড</string>
-    <string name="widget_remaining">বাকি</string>
-    <string name="widget_left">বাকি</string>
-    <string name="widget_dhikr">জিকির</string>
-    <string name="widget_none">নেই</string>
-    <string name="widget_dhikr_empty_title">কোনো জিকির নেই</string>
-    <string name="widget_dhikr_empty_subtitle">অ্যাপ খুলুন</string>
     <string name="widget_amal_done">সম্পন্ন</string>
     <string name="widget_amal_all_completed">সব সম্পন্ন ✓</string>
     <string name="widget_open_app_to_update">আপডেট করতে অ্যাপ খুলুন</string>
