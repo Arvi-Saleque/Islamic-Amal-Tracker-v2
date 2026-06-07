@@ -1377,32 +1377,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 ],
               ),
             ),
-            Switch.adaptive(
-              value: rule.isEnabled,
-              activeThumbColor: tokens.primaryAccent,
-              onChanged: (val) async {
-                final submitController = ReminderSheetSubmitController(ref);
-                if (val) {
-                  final formState = ReminderFormController(
-                    reminder: rule,
-                  ).value;
-                  await submitController.save(
-                    form: formState,
-                    targetType: targetType,
-                    targetId: rule.targetId,
-                    title: rule.title,
-                    note: rule.note,
-                    categoryId: rule.categoryId,
-                  );
-                } else {
-                  await submitController.disable(
-                    reminder: rule,
-                    targetType: targetType,
-                    targetId: rule.targetId,
-                  );
-                }
-              },
-            ),
             IconButton(
               icon: Icon(
                 Icons.edit_outlined,
