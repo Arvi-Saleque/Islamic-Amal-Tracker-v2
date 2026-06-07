@@ -30,6 +30,8 @@ class RemindersScreen extends ConsumerStatefulWidget {
 
 class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   String _prayerAmalFilter = 'All';
+  bool _prayersAndAmalsExpanded = false;
+  bool _customsExpanded = false;
 
 
   @override
@@ -259,36 +261,58 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   const SizedBox(height: AppSpacing.lg),
                 ] else ...[
                   if (upcomingPrayersAndAmals.isNotEmpty) ...[
-                    _buildSectionTitle(
+                    _buildCollapsibleSectionTitle(
                       context: context,
                       title: l10n.upcomingPrayersAndAmalsTitle,
                       accent: tokens.prayer,
                       compact: true,
                       count: upcomingPrayersAndAmals.length,
+                      isExpanded: _prayersAndAmalsExpanded,
+                      onTap: () => setState(() => _prayersAndAmalsExpanded = !_prayersAndAmalsExpanded),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _buildTodayOccurrences(
-                      context,
-                      upcomingPrayersAndAmals,
-                      tokens,
-                      emptyMessage: '',
+                    AnimatedCrossFade(
+                      firstChild: const SizedBox.shrink(),
+                      secondChild: Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: _buildTodayOccurrences(
+                          context,
+                          upcomingPrayersAndAmals,
+                          tokens,
+                          emptyMessage: '',
+                        ),
+                      ),
+                      crossFadeState: _prayersAndAmalsExpanded
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      duration: const Duration(milliseconds: 200),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
                   if (upcomingCustoms.isNotEmpty) ...[
-                    _buildSectionTitle(
+                    _buildCollapsibleSectionTitle(
                       context: context,
                       title: l10n.upcomingCustomRemindersTitle,
                       accent: tokens.settingsAccent,
                       compact: true,
                       count: upcomingCustoms.length,
+                      isExpanded: _customsExpanded,
+                      onTap: () => setState(() => _customsExpanded = !_customsExpanded),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _buildTodayOccurrences(
-                      context,
-                      upcomingCustoms,
-                      tokens,
-                      emptyMessage: '',
+                    AnimatedCrossFade(
+                      firstChild: const SizedBox.shrink(),
+                      secondChild: Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: _buildTodayOccurrences(
+                          context,
+                          upcomingCustoms,
+                          tokens,
+                          emptyMessage: '',
+                        ),
+                      ),
+                      crossFadeState: _customsExpanded
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      duration: const Duration(milliseconds: 200),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
@@ -970,6 +994,76 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCollapsibleSectionTitle({
+    required BuildContext context,
+    required String title,
+    required Color accent,
+    required bool isExpanded,
+    required VoidCallback onTap,
+    bool compact = false,
+    int? count,
+  }) {
+    final tokens = context.tokens;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Container(
+              width: 3,
+              height: compact ? 14 : 18,
+              decoration: BoxDecoration(
+                color: accent,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Row(
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: compact ? tokens.textSecondary : tokens.textPrimary,
+                      fontSize: compact ? 14 : 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (count != null && count > 0) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(tokens.pillRadius),
+                        border: Border.all(color: accent.withValues(alpha: 0.22)),
+                      ),
+                      child: Text(
+                        count.toString(),
+                        style: TextStyle(
+                          color: accent,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Icon(
+              isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+              color: tokens.textSecondary,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
