@@ -61,7 +61,10 @@ class DailyAmalDashboard extends ConsumerWidget {
     for (final item in items) {
       final isCompleted = logsByItemId[item.id]?.isCompleted ?? false;
       if (!isCompleted) {
-        nextItemTitle = DailyAmalL10nHelper.localizeItemTitle(context, item.title);
+        nextItemTitle = DailyAmalL10nHelper.localizeItemTitle(
+          context,
+          item.title,
+        );
         break;
       }
     }

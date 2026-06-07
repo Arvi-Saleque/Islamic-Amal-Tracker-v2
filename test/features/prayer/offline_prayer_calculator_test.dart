@@ -19,7 +19,7 @@ void main() {
       expect(times.date.month, equals(6));
       expect(times.date.day, equals(6));
       expect(times.timezone, equals('Asia/Dhaka'));
-      
+
       // Basic sanity checks: Fajr is early, Dhuhr is around noon, Maghrib is evening
       expect(times.fajr.hour, anyOf(equals(3), equals(4)));
       expect(times.dhuhr.hour, anyOf(equals(11), equals(12)));

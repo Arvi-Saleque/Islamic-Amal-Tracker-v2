@@ -253,16 +253,11 @@ final class BootstrapRestoreGate {
     return _sumRowsByTableWhere((tableName) {
       final baseWhere = "user_id IS NULL AND id NOT LIKE 'seed-%'";
       return switch (tableName) {
-        'app_settings' =>
-          "$baseWhere AND NOT (sync_status = 'local_only')",
-        'tracker_categories' =>
-          "$baseWhere AND NOT (is_default = 1)",
-        'tracker_items' =>
-          "$baseWhere AND NOT (is_default = 1)",
-        'reminder_categories' =>
-          "$baseWhere AND NOT (is_default = 1)",
-        'reminder_rules' =>
-          "$baseWhere AND NOT (is_core = 1)",
+        'app_settings' => "$baseWhere AND NOT (sync_status = 'local_only')",
+        'tracker_categories' => "$baseWhere AND NOT (is_default = 1)",
+        'tracker_items' => "$baseWhere AND NOT (is_default = 1)",
+        'reminder_categories' => "$baseWhere AND NOT (is_default = 1)",
+        'reminder_rules' => "$baseWhere AND NOT (is_core = 1)",
         'prayer_logs' =>
           "$baseWhere AND NOT (sync_status = 'local_only' "
               "AND fard_status = 'not_marked' "
@@ -277,10 +272,7 @@ final class BootstrapRestoreGate {
     String whereClause,
     List<String> variables,
   ) async {
-    return _sumRowsByTableWhere(
-      (_) => whereClause,
-      variables: variables,
-    );
+    return _sumRowsByTableWhere((_) => whereClause, variables: variables);
   }
 
   Future<int> _sumRowsByTableWhere(
@@ -305,9 +297,13 @@ final class BootstrapRestoreGate {
     required String signedInUserId,
     required String? currentUserId,
   }) async {
-    final rows = await (_database.select(
-      _database.syncOutbox,
-    )..where((row) => row.status.isIn(_unsyncedOutboxStatuses) & row.recordTableName.isIn(_significantDataTables))).get();
+    final rows =
+        await (_database.select(_database.syncOutbox)..where(
+              (row) =>
+                  row.status.isIn(_unsyncedOutboxStatuses) &
+                  row.recordTableName.isIn(_significantDataTables),
+            ))
+            .get();
 
     var count = 0;
     for (final row in rows) {

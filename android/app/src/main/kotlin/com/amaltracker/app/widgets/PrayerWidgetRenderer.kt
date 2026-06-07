@@ -63,9 +63,13 @@ object PrayerWidgetRenderer {
                 views.setTextColor(R.id.tv_current_prayer, theme.primaryTextColor)
             }
 
-            renderFardButtons(context, views, widgetId, activePrayer, theme)
+            views.setTextViewText(R.id.tv_fard_label, snapshot.fardLabel)
+            views.setTextViewText(R.id.tv_extra_label, snapshot.extraLabel)
+            views.setTextViewText(R.id.tv_missed_label, snapshot.missedLabel)
+            
+            renderFardButtons(context, views, widgetId, activePrayer, theme, snapshot)
             renderSecondaryParts(context, views, widgetId, activePrayer.parts, true, theme)
-            views.setTextViewText(R.id.tv_missed_prayers, snapshot.missedPrayersText.ifBlank { "None" })
+            views.setTextViewText(R.id.tv_missed_prayers, snapshot.missedPrayersText.ifBlank { snapshot.noneLabel })
         } else {
             views.setViewVisibility(R.id.active_controls_container, View.GONE)
             views.setViewVisibility(R.id.fallback_container, View.VISIBLE)
@@ -78,7 +82,8 @@ object PrayerWidgetRenderer {
             }
             views.setTextViewText(R.id.tv_current_prayer, displayLabel)
             views.setTextViewText(R.id.tv_time_range, nextPrayerTimeText(snapshot))
-            views.setTextViewText(R.id.tv_missed_prayers_fallback, snapshot.missedPrayersText.ifBlank { "None" })
+            views.setTextViewText(R.id.tv_missed_label, snapshot.missedLabel)
+            views.setTextViewText(R.id.tv_missed_prayers_fallback, snapshot.missedPrayersText.ifBlank { snapshot.noneLabel })
             views.setTextViewText(R.id.btn_fallback_action, snapshot.openAppLabel.ifBlank { "Open App" })
             views.setOnClickPendingIntent(
                 R.id.btn_fallback_action,
@@ -125,7 +130,8 @@ object PrayerWidgetRenderer {
         views: RemoteViews,
         widgetId: Int,
         activePrayer: PrayerWidgetPrayerSnapshot,
-        theme: WidgetThemeColors
+        theme: WidgetThemeColors,
+        snapshot: PrayerWidgetSnapshot
     ) {
         val fardPart = activePrayer.parts.firstOrNull { it.isPrimary }
 
@@ -156,6 +162,10 @@ object PrayerWidgetRenderer {
                 else -> "A"
             }
 
+            views.setTextViewText(R.id.btn_fard_j, snapshot.jamaahShortLabel)
+            views.setTextViewText(R.id.btn_fard_a, snapshot.awalShortLabel)
+            views.setTextViewText(R.id.btn_fard_l, snapshot.lateShortLabel)
+
             styleButton(R.id.btn_fard_j, selectedType == "J")
             styleButton(R.id.btn_fard_a, selectedType == "A")
             styleButton(R.id.btn_fard_l, selectedType == "L")
@@ -165,6 +175,10 @@ object PrayerWidgetRenderer {
             views.setOnClickPendingIntent(R.id.btn_fard_a, noOp)
             views.setOnClickPendingIntent(R.id.btn_fard_l, noOp)
         } else {
+            views.setTextViewText(R.id.btn_fard_j, snapshot.jamaahShortLabel)
+            views.setTextViewText(R.id.btn_fard_a, snapshot.awalShortLabel)
+            views.setTextViewText(R.id.btn_fard_l, snapshot.lateShortLabel)
+
             styleButton(R.id.btn_fard_j, false)
             styleButton(R.id.btn_fard_a, false)
             styleButton(R.id.btn_fard_l, false)
@@ -203,6 +217,7 @@ object PrayerWidgetRenderer {
         views.setViewVisibility(R.id.pb_prayer_progress, View.GONE)
         views.setViewVisibility(R.id.active_controls_container, View.GONE)
         views.setViewVisibility(R.id.fallback_container, View.VISIBLE)
+        views.setTextViewText(R.id.tv_missed_label, "MISSED")
         views.setTextViewText(R.id.tv_missed_prayers_fallback, "None")
 
         views.setTextViewText(R.id.btn_fallback_action, context.getString(R.string.widget_open_iam))

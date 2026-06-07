@@ -101,10 +101,7 @@ class NextReminderFocusCard extends StatelessWidget {
               definition,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: tokens.textSecondary, fontSize: 12),
             ),
         ],
       ),
@@ -160,18 +157,21 @@ class _NextReminderShell extends StatelessWidget {
           colors: isDark
               ? [
                   tokens.cardBackground,
-                  Color.alphaBlend(accent.withValues(alpha: 0.08), tokens.cardBackground),
+                  Color.alphaBlend(
+                    accent.withValues(alpha: 0.08),
+                    tokens.cardBackground,
+                  ),
                 ]
               : [
                   tokens.cardBackground,
-                  Color.alphaBlend(accent.withValues(alpha: 0.04), tokens.cardBackground),
+                  Color.alphaBlend(
+                    accent.withValues(alpha: 0.04),
+                    tokens.cardBackground,
+                  ),
                 ],
         ),
         borderRadius: radius,
-        border: Border.all(
-          color: accent.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.35), width: 1.5),
         boxShadow: [
           BoxShadow(
             color: accent.withValues(alpha: isDark ? 0.15 : 0.06),
@@ -197,11 +197,16 @@ class _NextReminderShell extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(tokens.pillRadius),
-                        border: Border.all(color: accent.withValues(alpha: 0.26)),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.26),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

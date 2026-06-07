@@ -33,13 +33,13 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
       parent: _animController,
       curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animController,
-      curve: const Interval(0.5, 1.0, curve: Curves.easeOutCubic),
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animController,
+            curve: const Interval(0.5, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _animController.forward();
   }
@@ -61,7 +61,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
 
     // Force the IAM light theme for this specific screen
     final theme = AppTheme.fromPreset(AppThemePreset.iamLight);
-    
+
     return Theme(
       data: theme,
       child: Scaffold(
@@ -86,7 +86,9 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: tokens.primaryAccent.withValues(alpha: 0.1),
+                                color: tokens.primaryAccent.withValues(
+                                  alpha: 0.1,
+                                ),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -109,7 +111,8 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                             Text(
                               'Elevate your daily worship',
                               style: theme.textTheme.bodyLarge?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: 0.8),
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -120,7 +123,9 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                       SlideTransition(
                         position: _slideAnimation,
                         child: FadeTransition(
-                          opacity: _animController.drive(CurveTween(curve: const Interval(0.5, 1.0))),
+                          opacity: _animController.drive(
+                            CurveTween(curve: const Interval(0.5, 1.0)),
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -140,7 +145,8 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                                     ),
                                   ),
                                   TextButton(
-                                    onPressed: () => context.push('/auth/signin'),
+                                    onPressed: () =>
+                                        context.push('/auth/signin'),
                                     child: Text(
                                       'Sign In',
                                       style: TextStyle(
@@ -163,9 +169,12 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                               ),
                               const SizedBox(height: 8),
                               FilledButton.tonal(
-                                onPressed: () => context.pushReplacement('/onboarding'),
+                                onPressed: () =>
+                                    context.pushReplacement('/onboarding'),
                                 style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(100),
                                   ),
@@ -187,7 +196,7 @@ class _SplashAuthScreenState extends ConsumerState<SplashAuthScreen>
                   ),
                 ),
               );
-            }
+            },
           ),
         ),
       ),

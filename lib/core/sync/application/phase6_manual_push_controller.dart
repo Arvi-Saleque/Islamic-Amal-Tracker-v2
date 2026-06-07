@@ -744,13 +744,17 @@ class Phase6ManualPushController extends AsyncNotifier<Phase6ManualPushState> {
         await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoredTable),
       ),
       lastBootstrapRestoredRowCount: _parseMetadataIntOrNull(
-        await metadataDao.getValue(SyncMetadataKeys.lastBootstrapRestoredRowCount),
+        await metadataDao.getValue(
+          SyncMetadataKeys.lastBootstrapRestoredRowCount,
+        ),
       ),
       lastSyncDurationMs: _blankToNull(
         await metadataDao.getValue(SyncMetadataKeys.lastSyncDurationMs),
       ),
       staleSyncingRecoveredCount: _parseMetadataIntOrNull(
-        await metadataDao.getValue(SyncMetadataKeys.lastStaleSyncingRecoveredCount),
+        await metadataDao.getValue(
+          SyncMetadataKeys.lastStaleSyncingRecoveredCount,
+        ),
       ),
     );
   }

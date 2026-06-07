@@ -33,6 +33,13 @@ void main() {
       fardActionLabel: 'Prayed Dhuhr',
       undoLabel: 'Undo',
       openAppLabel: 'Open prayer tracker',
+      fardLabel: 'Fard',
+      extraLabel: 'EXTRA',
+      missedLabel: 'Missed',
+      noneLabel: 'None',
+      jamaahShortLabel: 'J',
+      awalShortLabel: 'A',
+      lateShortLabel: 'L',
       currentParts: [
         PrayerWidgetPartSnapshot(
           id: 'dhuhr_fard',

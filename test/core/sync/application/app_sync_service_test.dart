@@ -12,14 +12,17 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_outbox_dao.dart';
 import 'package:islamic_amal_tracker_v2/core/sync/data/sync_metadata_repository.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide User, Provider;
-import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart' as auth;
+import 'package:islamic_amal_tracker_v2/core/auth/domain/auth_user.dart'
+    as auth;
 import 'package:islamic_amal_tracker_v2/core/sync/application/sync_engine.dart';
 
-class MockConnectivityPlatform extends ConnectivityPlatform with MockPlatformInterfaceMixin {
+class MockConnectivityPlatform extends ConnectivityPlatform
+    with MockPlatformInterfaceMixin {
   @override
   Future<List<ConnectivityResult>> checkConnectivity() async {
     return [ConnectivityResult.wifi];
   }
+
   @override
   Stream<List<ConnectivityResult>> get onConnectivityChanged => Stream.empty();
 }
@@ -30,6 +33,7 @@ class FakeSyncMetadataRepository implements SyncMetadataRepository {
   Future<void> setMetadataValue(String key, String? value) async {
     values[key] = value;
   }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -37,8 +41,10 @@ class FakeSyncMetadataRepository implements SyncMetadataRepository {
 class FakeAuthRepository implements SupabaseAuthRepository {
   bool isAuthenticated = true;
   @override
-  auth.AuthUser? get currentUser => isAuthenticated ? auth.AuthUser(id: 'test_user', email: 'test@example.com') : null;
-  
+  auth.AuthUser? get currentUser => isAuthenticated
+      ? auth.AuthUser(id: 'test_user', email: 'test@example.com')
+      : null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -49,7 +55,7 @@ class FakeSyncOutboxDao implements SyncOutboxDao {
 
   @override
   Future<int> countPendingOperations() async => pendingCount;
-  
+
   @override
   Stream<int> watchPendingCount() => _controller.stream;
 
@@ -83,17 +89,28 @@ void main() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
+        syncMetadataRepositoryProvider.overrideWithValue(
+          metadataRepo as dynamic,
+        ),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
         syncRunPushOnceProvider.overrideWithValue(() async {
           pushCallCount++;
           if (blockPush != null) await blockPush!.future;
-          return const SyncPushRunResult(status: SyncPushRunStatus.pushed, selectedCount: 0, acceptedCount: 0, conflictCount: 0, rejectedCount: 0);
+          return const SyncPushRunResult(
+            status: SyncPushRunStatus.pushed,
+            selectedCount: 0,
+            acceptedCount: 0,
+            conflictCount: 0,
+            rejectedCount: 0,
+          );
         }),
         syncRunPullOnceProvider.overrideWithValue(() async {
           pullCallCount++;
           if (blockPull != null) await blockPull!.future;
-          return const SyncPullRunResult(status: SyncPullRunStatus.pulled, changeCount: 0);
+          return const SyncPullRunResult(
+            status: SyncPullRunStatus.pulled,
+            changeCount: 0,
+          );
         }),
       ],
     );
@@ -103,107 +120,135 @@ void main() {
     container.dispose();
   });
 
-  test('requestSync is already running, lifecycle paused quick push does not start a second push', () async {
-    final service = container.read(appSyncServiceProvider);
-    
-    // Start requestSync and block push
-    blockPush = Completer<void>();
-    final syncFuture = service.requestSync();
-    
-    // Simulate lifecycle paused
-    service.didChangeAppLifecycleState(AppLifecycleState.paused);
-    
-    // Give event loop a cycle
-    await Future.delayed(Duration.zero);
-    
-    // Unblock and wait
-    blockPush!.complete();
-    await syncFuture;
-    
-    expect(pushCallCount, 1);
-  });
+  test(
+    'requestSync is already running, lifecycle paused quick push does not start a second push',
+    () async {
+      final service = container.read(appSyncServiceProvider);
 
-  test('no pending outbox, lifecycle paused quick push does not call push', () async {
-    final service = container.read(appSyncServiceProvider);
-    outboxDao.pendingCount = 0;
-    
-    service.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future.delayed(Duration.zero);
-    
-    expect(pushCallCount, 0);
-  });
+      // Start requestSync and block push
+      blockPush = Completer<void>();
+      final syncFuture = service.requestSync();
 
-  test('pending outbox exists, authenticated, app inactive/paused, calls exactly one push', () async {
-    final service = container.read(appSyncServiceProvider);
-    outboxDao.pendingCount = 1;
-    authRepo.isAuthenticated = true;
+      // Simulate lifecycle paused
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
 
-    service.didChangeAppLifecycleState(AppLifecycleState.inactive);
-    await Future.delayed(Duration.zero);
+      // Give event loop a cycle
+      await Future.delayed(Duration.zero);
 
-    expect(pushCallCount, 1);
-    expect(pullCallCount, 0); // Should only push
-  });
+      // Unblock and wait
+      blockPush!.complete();
+      await syncFuture;
 
-  test('push throws in quick push, resets isSyncing and allows future calls', () async {
-    container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
-        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncRunPushOnceProvider.overrideWithValue(() async {
-          pushCallCount++;
-          throw Exception('Simulated push error');
-        }),
-      ],
-    );
+      expect(pushCallCount, 1);
+    },
+  );
 
-    final service = container.read(appSyncServiceProvider);
-    
-    service.didChangeAppLifecycleState(AppLifecycleState.paused);
-    await Future.delayed(Duration.zero);
-    
-    expect(pushCallCount, 1);
-    
-    // Future sync call should work
-    container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
-        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncRunPushOnceProvider.overrideWithValue(() async {
-          pushCallCount++;
-          return const SyncPushRunResult(status: SyncPushRunStatus.pushed, selectedCount: 0, acceptedCount: 0, conflictCount: 0, rejectedCount: 0);
-        }),
-        syncRunPullOnceProvider.overrideWithValue(() async {
-          pullCallCount++;
-          return const SyncPullRunResult(status: SyncPullRunStatus.pulled, changeCount: 0);
-        }),
-      ],
-    );
-    final service2 = container.read(appSyncServiceProvider);
-    await service2.requestSync();
-    expect(pushCallCount, 2);
-  });
+  test(
+    'no pending outbox, lifecycle paused quick push does not call push',
+    () async {
+      final service = container.read(appSyncServiceProvider);
+      outboxDao.pendingCount = 0;
 
-  test('debounced sync and quick push happen close together without parallel push calls', () async {
-    final service = container.read(appSyncServiceProvider);
-    
-    // Start requestSync via debounce
-    service.scheduleDebouncedSync();
-    
-    // Simulate lifecycle paused immediately
-    service.didChangeAppLifecycleState(AppLifecycleState.paused);
-    
-    // Wait for everything
-    await Future.delayed(const Duration(seconds: 4));
-    
-    // Either debounce wins or quick push wins, but pushCallCount should be 1 or 2 sequentially.
-    // Actually, requestSync does push and pull. quickPush does push.
-    // If quickPush fires first, it sets isSyncing = true, requestSync might return if it fires exactly then.
-    // But since they run sequentially without blocking here, we just verify they don't parallelize.
-    expect(pushCallCount, inInclusiveRange(1, 2));
-  });
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await Future.delayed(Duration.zero);
+
+      expect(pushCallCount, 0);
+    },
+  );
+
+  test(
+    'pending outbox exists, authenticated, app inactive/paused, calls exactly one push',
+    () async {
+      final service = container.read(appSyncServiceProvider);
+      outboxDao.pendingCount = 1;
+      authRepo.isAuthenticated = true;
+
+      service.didChangeAppLifecycleState(AppLifecycleState.inactive);
+      await Future.delayed(Duration.zero);
+
+      expect(pushCallCount, 1);
+      expect(pullCallCount, 0); // Should only push
+    },
+  );
+
+  test(
+    'push throws in quick push, resets isSyncing and allows future calls',
+    () async {
+      container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncMetadataRepositoryProvider.overrideWithValue(
+            metadataRepo as dynamic,
+          ),
+          syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+          syncRunPushOnceProvider.overrideWithValue(() async {
+            pushCallCount++;
+            throw Exception('Simulated push error');
+          }),
+        ],
+      );
+
+      final service = container.read(appSyncServiceProvider);
+
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await Future.delayed(Duration.zero);
+
+      expect(pushCallCount, 1);
+
+      // Future sync call should work
+      container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncMetadataRepositoryProvider.overrideWithValue(
+            metadataRepo as dynamic,
+          ),
+          syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+          syncRunPushOnceProvider.overrideWithValue(() async {
+            pushCallCount++;
+            return const SyncPushRunResult(
+              status: SyncPushRunStatus.pushed,
+              selectedCount: 0,
+              acceptedCount: 0,
+              conflictCount: 0,
+              rejectedCount: 0,
+            );
+          }),
+          syncRunPullOnceProvider.overrideWithValue(() async {
+            pullCallCount++;
+            return const SyncPullRunResult(
+              status: SyncPullRunStatus.pulled,
+              changeCount: 0,
+            );
+          }),
+        ],
+      );
+      final service2 = container.read(appSyncServiceProvider);
+      await service2.requestSync();
+      expect(pushCallCount, 2);
+    },
+  );
+
+  test(
+    'debounced sync and quick push happen close together without parallel push calls',
+    () async {
+      final service = container.read(appSyncServiceProvider);
+
+      // Start requestSync via debounce
+      service.scheduleDebouncedSync();
+
+      // Simulate lifecycle paused immediately
+      service.didChangeAppLifecycleState(AppLifecycleState.paused);
+
+      // Wait for everything
+      await Future.delayed(const Duration(seconds: 4));
+
+      // Either debounce wins or quick push wins, but pushCallCount should be 1 or 2 sequentially.
+      // Actually, requestSync does push and pull. quickPush does push.
+      // If quickPush fires first, it sets isSyncing = true, requestSync might return if it fires exactly then.
+      // But since they run sequentially without blocking here, we just verify they don't parallelize.
+      expect(pushCallCount, inInclusiveRange(1, 2));
+    },
+  );
 
   test('Successful push/pull writes success metadata', () async {
     final service = container.read(appSyncServiceProvider);
@@ -224,7 +269,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
+        syncMetadataRepositoryProvider.overrideWithValue(
+          metadataRepo as dynamic,
+        ),
         syncRunPushOnceProvider.overrideWithValue(() async {
           return const SyncPushRunResult.skippedNoAuth();
         }),
@@ -237,22 +284,35 @@ void main() {
     final service = container.read(appSyncServiceProvider);
     await service.requestSync();
 
-    expect(metadataRepo.values['last_auto_push_status'], equals('skippedNoAuth'));
-    expect(metadataRepo.values['last_auto_pull_status'], equals('skippedNoAuth'));
+    expect(
+      metadataRepo.values['last_auto_push_status'],
+      equals('skippedNoAuth'),
+    );
+    expect(
+      metadataRepo.values['last_auto_pull_status'],
+      equals('skippedNoAuth'),
+    );
   });
 
   test('Push exception writes sanitized error', () async {
-    final longError = 'SensitiveError: This is a very long error message that contains sensitive payload data ' * 10;
+    final longError =
+        'SensitiveError: This is a very long error message that contains sensitive payload data ' *
+        10;
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo as dynamic),
         syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
+        syncMetadataRepositoryProvider.overrideWithValue(
+          metadataRepo as dynamic,
+        ),
         syncRunPushOnceProvider.overrideWithValue(() async {
           throw Exception(longError);
         }),
         syncRunPullOnceProvider.overrideWithValue(() async {
-          return const SyncPullRunResult(status: SyncPullRunStatus.pulled, changeCount: 0);
+          return const SyncPullRunResult(
+            status: SyncPullRunStatus.pulled,
+            changeCount: 0,
+          );
         }),
       ],
     );
@@ -260,52 +320,88 @@ void main() {
     final service = container.read(appSyncServiceProvider);
     await service.requestSync();
 
-    expect(metadataRepo.values['last_auto_push_status'], equals('failed_exception'));
+    expect(
+      metadataRepo.values['last_auto_push_status'],
+      equals('failed_exception'),
+    );
     expect(metadataRepo.values['last_auto_push_error'], isNotNull);
-    expect(metadataRepo.values['last_auto_push_error']!.length, lessThanOrEqualTo(200));
-    expect(metadataRepo.values['last_auto_push_error']!.contains('SensitiveError'), isTrue);
+    expect(
+      metadataRepo.values['last_auto_push_error']!.length,
+      lessThanOrEqualTo(200),
+    );
+    expect(
+      metadataRepo.values['last_auto_push_error']!.contains('SensitiveError'),
+      isTrue,
+    );
   });
 
-  test('Pull exception writes sanitized error but does not break future sync', () async {
-    container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
-        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
-        syncRunPushOnceProvider.overrideWithValue(() async {
-          return const SyncPushRunResult(status: SyncPushRunStatus.pushed, selectedCount: 0, acceptedCount: 0, conflictCount: 0, rejectedCount: 0);
-        }),
-        syncRunPullOnceProvider.overrideWithValue(() async {
-          throw Exception('Pull error');
-        }),
-      ],
-    );
+  test(
+    'Pull exception writes sanitized error but does not break future sync',
+    () async {
+      container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+          syncMetadataRepositoryProvider.overrideWithValue(
+            metadataRepo as dynamic,
+          ),
+          syncRunPushOnceProvider.overrideWithValue(() async {
+            return const SyncPushRunResult(
+              status: SyncPushRunStatus.pushed,
+              selectedCount: 0,
+              acceptedCount: 0,
+              conflictCount: 0,
+              rejectedCount: 0,
+            );
+          }),
+          syncRunPullOnceProvider.overrideWithValue(() async {
+            throw Exception('Pull error');
+          }),
+        ],
+      );
 
-    final service = container.read(appSyncServiceProvider);
-    await service.requestSync();
+      final service = container.read(appSyncServiceProvider);
+      await service.requestSync();
 
-    expect(metadataRepo.values['last_auto_pull_status'], equals('failed_exception'));
-    expect(metadataRepo.values['last_auto_pull_error'], contains('Pull error'));
+      expect(
+        metadataRepo.values['last_auto_pull_status'],
+        equals('failed_exception'),
+      );
+      expect(
+        metadataRepo.values['last_auto_pull_error'],
+        contains('Pull error'),
+      );
 
-    // Verify it doesn't break future sync
-    container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(authRepo as dynamic),
-        syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
-        syncMetadataRepositoryProvider.overrideWithValue(metadataRepo as dynamic),
-        syncRunPushOnceProvider.overrideWithValue(() async {
-          return const SyncPushRunResult(status: SyncPushRunStatus.pushed, selectedCount: 0, acceptedCount: 0, conflictCount: 0, rejectedCount: 0);
-        }),
-        syncRunPullOnceProvider.overrideWithValue(() async {
-          return const SyncPullRunResult(status: SyncPullRunStatus.pulled, changeCount: 0);
-        }),
-      ],
-    );
-    final service2 = container.read(appSyncServiceProvider);
-    await service2.requestSync();
+      // Verify it doesn't break future sync
+      container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo as dynamic),
+          syncOutboxDaoProvider.overrideWithValue(outboxDao as dynamic),
+          syncMetadataRepositoryProvider.overrideWithValue(
+            metadataRepo as dynamic,
+          ),
+          syncRunPushOnceProvider.overrideWithValue(() async {
+            return const SyncPushRunResult(
+              status: SyncPushRunStatus.pushed,
+              selectedCount: 0,
+              acceptedCount: 0,
+              conflictCount: 0,
+              rejectedCount: 0,
+            );
+          }),
+          syncRunPullOnceProvider.overrideWithValue(() async {
+            return const SyncPullRunResult(
+              status: SyncPullRunStatus.pulled,
+              changeCount: 0,
+            );
+          }),
+        ],
+      );
+      final service2 = container.read(appSyncServiceProvider);
+      await service2.requestSync();
 
-    expect(metadataRepo.values['last_auto_pull_status'], equals('pulled'));
-    expect(metadataRepo.values['last_auto_pull_error'], isNull);
-  });
-
+      expect(metadataRepo.values['last_auto_pull_status'], equals('pulled'));
+      expect(metadataRepo.values['last_auto_pull_error'], isNull);
+    },
+  );
 }

@@ -119,7 +119,9 @@ class SyncOutboxDao {
         );
   }
 
-  Future<List<SyncOutboxData>> getPendingOperations({int limit = SyncLimits.pushBatchSize}) {
+  Future<List<SyncOutboxData>> getPendingOperations({
+    int limit = SyncLimits.pushBatchSize,
+  }) {
     final query = _database.select(_database.syncOutbox)
       ..where(
         (operation) => operation.status.equals(SyncOutboxStatuses.pending),
@@ -200,24 +202,26 @@ class SyncOutboxDao {
   }
 
   Future<int> resetStaleSyncingOperations({required DateTime threshold}) async {
-    final statement = await (_database.update(_database.syncOutbox)
-      ..where(
-        (tbl) =>
-            tbl.status.equals(SyncOutboxStatuses.syncing) &
-            tbl.lastAttemptAt.isSmallerThanValue(threshold),
-      ))
-    .write(
-      const SyncOutboxCompanion(
-        status: Value(SyncOutboxStatuses.pending),
-      ),
-    );
+    final statement =
+        await (_database.update(_database.syncOutbox)..where(
+              (tbl) =>
+                  tbl.status.equals(SyncOutboxStatuses.syncing) &
+                  tbl.lastAttemptAt.isSmallerThanValue(threshold),
+            ))
+            .write(
+              const SyncOutboxCompanion(
+                status: Value(SyncOutboxStatuses.pending),
+              ),
+            );
     return statement;
   }
 
   Future<int> deletePermanentlyFailedOperations() async {
     const maxAttempts = 5; // Use same value as SyncRetryPolicy
     return (_database.delete(_database.syncOutbox)..where(
-          (tbl) => tbl.status.equals(SyncOutboxStatuses.failed) & tbl.attemptCount.isBiggerOrEqualValue(maxAttempts),
+          (tbl) =>
+              tbl.status.equals(SyncOutboxStatuses.failed) &
+              tbl.attemptCount.isBiggerOrEqualValue(maxAttempts),
         ))
         .go();
   }

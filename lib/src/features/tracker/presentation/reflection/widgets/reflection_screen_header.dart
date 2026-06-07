@@ -93,11 +93,7 @@ class ReflectionScreenHeader extends ConsumerWidget {
                       color: accent.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.shield_outlined,
-                      color: accent,
-                      size: 32,
-                    ),
+                    child: Icon(Icons.shield_outlined, color: accent, size: 32),
                   ),
                   const SizedBox(width: AppSpacing.md + 2),
 

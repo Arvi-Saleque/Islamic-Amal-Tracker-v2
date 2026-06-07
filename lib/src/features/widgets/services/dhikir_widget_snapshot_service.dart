@@ -121,12 +121,10 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
 
   return DhikirWidgetSnapshot(
     localeCode: localeCode,
-    subtitle: 'Remember Allah, find peace.',
-    title: localeCode == 'bn' ? 'যিকির' : 'DHIKIR',
-    emptyTitle: localeCode == 'bn' ? 'কোনো যিকির নেই' : 'No Dhikir added',
-    emptySubtitle: localeCode == 'bn'
-        ? 'অ্যাপ থেকে যুক্ত করুন'
-        : 'Add from the app',
+    subtitle: l10n.homeContinueDhikrSubtitle,
+    title: l10n.dhikr,
+    emptyTitle: l10n.noDhikrItems,
+    emptySubtitle: l10n.addFirstDhikrButton,
     items: dhikirItems,
     bgColor: _hexColor(tokens.cardBackground),
     primaryTextColor: _hexColor(tokens.textPrimary),

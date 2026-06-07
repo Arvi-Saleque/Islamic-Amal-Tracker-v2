@@ -270,6 +270,13 @@ class PrayerWidgetSnapshotService {
       ),
       undoLabel: l10n.undo,
       openAppLabel: l10n.homeOpenPrayer,
+      fardLabel: l10n.fard,
+      extraLabel: l10n.localeName == 'bn' ? 'অতিরিক্ত' : 'EXTRA',
+      missedLabel: l10n.missed,
+      noneLabel: l10n.none,
+      jamaahShortLabel: _jamaahShortLabel(l10n),
+      awalShortLabel: _awalShortLabel(l10n),
+      lateShortLabel: _lateShortLabel(l10n),
       currentParts: parts,
       prayers: prayers,
       todayFardStatuses: buildTodayFardStatuses(
@@ -335,6 +342,13 @@ class PrayerWidgetSnapshotService {
       fardActionLabel: l10n.homeOpenPrayer,
       undoLabel: l10n.undo,
       openAppLabel: l10n.homeOpenPrayer,
+      fardLabel: l10n.fard,
+      extraLabel: l10n.localeName == 'bn' ? 'অতিরিক্ত' : 'EXTRA',
+      missedLabel: l10n.missed,
+      noneLabel: l10n.none,
+      jamaahShortLabel: _jamaahShortLabel(l10n),
+      awalShortLabel: _awalShortLabel(l10n),
+      lateShortLabel: _lateShortLabel(l10n),
       currentParts: const [],
       prayers: const [],
       todayFardStatuses: const [],
@@ -353,6 +367,21 @@ class PrayerWidgetSnapshotService {
       qualifiedAndroidName: androidWidgetQualifiedName,
     );
   }
+}
+
+String _jamaahShortLabel(AppLocalizations l10n) {
+  final isBn = l10n.localeName == 'bn';
+  return isBn ? 'জা' : 'J';
+}
+
+String _awalShortLabel(AppLocalizations l10n) {
+  final isBn = l10n.localeName == 'bn';
+  return isBn ? 'আ' : 'A';
+}
+
+String _lateShortLabel(AppLocalizations l10n) {
+  final isBn = l10n.localeName == 'bn';
+  return isBn ? 'লে' : 'L';
 }
 
 String _compactPrayerPartLabel(

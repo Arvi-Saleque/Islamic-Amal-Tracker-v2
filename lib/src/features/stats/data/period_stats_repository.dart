@@ -107,7 +107,9 @@ class PeriodStatsRepository {
 
       double amalProgress(CalendarDaySummary day) {
         if (day.amalTargetCount <= 0) return 0.0;
-        return (day.amalCompletedCount / day.amalTargetCount).clamp(0.0, 1.0).toDouble();
+        return (day.amalCompletedCount / day.amalTargetCount)
+            .clamp(0.0, 1.0)
+            .toDouble();
       }
 
       if (sorted[checkIndex].date == end) {

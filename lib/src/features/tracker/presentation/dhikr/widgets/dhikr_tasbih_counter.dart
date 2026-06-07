@@ -69,21 +69,21 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
 
     final current = widget.completed;
     final target = widget.target;
-    
+
     int nextCount = amount;
     if (target > 0) {
       nextCount = nextCount.clamp(0, target);
     } else {
       nextCount = math.max(0, nextCount);
     }
-    
+
     final delta = nextCount - current;
     if (delta != 0) {
       if (widget.onCustomAmount != null) {
         widget.onCustomAmount!(delta);
       }
     }
-    
+
     _inputController.clear();
     FocusScope.of(context).unfocus();
   }
@@ -281,23 +281,31 @@ class _DhikrTasbihCounterState extends State<DhikrTasbihCounter>
                   height: 44,
                   child: TextField(
                     controller: _inputController,
-                    keyboardType: const TextInputType.numberWithOptions(signed: false, decimal: false),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      signed: false,
+                      decimal: false,
+                    ),
                     enabled: !isComplete,
                     style: textTheme.bodyMedium?.copyWith(
                       color: isComplete ? tokens.textMuted : tokens.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                     decoration: InputDecoration(
-                      hintText: Localizations.localeOf(context).languageCode == 'bn'
+                      hintText:
+                          Localizations.localeOf(context).languageCode == 'bn'
                           ? 'ইনপুট (যেমন: ৫০)'
                           : 'Input (ex: 50)',
                       hintStyle: textTheme.bodyMedium?.copyWith(
                         color: tokens.textMuted,
                         fontSize: 13,
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
                       filled: true,
-                      fillColor: isComplete ? tokens.cardBackgroundSoft : tokens.cardBackground,
+                      fillColor: isComplete
+                          ? tokens.cardBackgroundSoft
+                          : tokens.cardBackground,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(22),
                         borderSide: BorderSide(
