@@ -27,7 +27,10 @@ void main() {
       expect(request.method, 'POST');
       expect(request.url.path, '/rest/v1/rpc/sync_bootstrap_restore_v2');
       expect(jsonDecode(request.body), {
-        'request': {'deviceId': _deviceId, 'schemaVersion': 1},
+        'request': {
+          'deviceId': _deviceId,
+          'schemaVersion': 1,
+        },
       });
       expect(response.snapshotCursor, '42');
       expect(response.nextSinceCursor, '42');
@@ -50,11 +53,7 @@ void main() {
 
     test('throws typed exception for invalid response shape', () async {
       final httpClient = _FakeHttpClient(
-        responseBody: jsonEncode({
-          'snapshotCursor': '42',
-          'nextSinceCursor': '42',
-          'hasMore': false,
-        }),
+        responseBody: jsonEncode({'snapshotCursor': '42', 'nextSinceCursor': '42', 'hasMore': false}),
       );
       final client = SupabaseBootstrapRestoreClient(
         _supabaseClient(httpClient),

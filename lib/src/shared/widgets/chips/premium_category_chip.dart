@@ -29,8 +29,7 @@ class PremiumCategoryChip extends StatelessWidget {
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
-      avatar:
-          customAvatar ??
+      avatar: customAvatar ??
           (icon == null
               ? null
               : Icon(
@@ -46,9 +45,9 @@ class PremiumCategoryChip extends StatelessWidget {
         color: selected ? Colors.transparent : tokens.borderColor,
       ),
       labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: selected ? Colors.white : tokens.textSecondary,
-        fontWeight: FontWeight.w800,
-      ),
+            color: selected ? Colors.white : tokens.textSecondary,
+            fontWeight: FontWeight.w800,
+          ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(tokens.pillRadius),
       ),

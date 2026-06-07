@@ -157,3 +157,4 @@ final class SupabaseBootstrapRestoreClient implements BootstrapRestoreClient {
     return '${redacted.substring(0, maxLength)}...';
   }
 }
+

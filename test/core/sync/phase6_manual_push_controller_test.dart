@@ -12,6 +12,8 @@ import 'package:islamic_amal_tracker_v2/src/core/sync/sync_metadata_dao.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_notifier.dart';
 import 'package:islamic_amal_tracker_v2/core/auth/application/auth_state.dart';
 
+
+
 class _MockAuthNotifier extends AuthNotifier {
   @override
   AuthState build() {

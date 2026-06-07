@@ -16,23 +16,18 @@ final appSyncServiceProvider = Provider<AppSyncService>((ref) {
 class AppSyncService with WidgetsBindingObserver {
   AppSyncService(this._ref) {
     WidgetsBinding.instance.addObserver(this);
-
-    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
-      results,
-    ) {
+    
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((results) {
       if (results.any((r) => r != ConnectivityResult.none)) {
         requestSync();
       }
     });
 
-    _outboxSubscription = _ref
-        .watch(syncOutboxDaoProvider)
-        .watchPendingCount()
-        .listen((count) {
-          if (count > 0) {
-            scheduleDebouncedSync();
-          }
-        });
+    _outboxSubscription = _ref.watch(syncOutboxDaoProvider).watchPendingCount().listen((count) {
+      if (count > 0) {
+        scheduleDebouncedSync();
+      }
+    });
   }
 
   final Ref _ref;
@@ -53,8 +48,7 @@ class AppSyncService with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       requestSync();
-    } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
       _quickPushIfPending();
     }
   }
@@ -73,9 +67,7 @@ class AppSyncService with WidgetsBindingObserver {
     if (currentUser == null) return;
 
     try {
-      final count = await _ref
-          .read(syncOutboxDaoProvider)
-          .countPendingOperations();
+      final count = await _ref.read(syncOutboxDaoProvider).countPendingOperations();
       if (count == 0) return;
 
       final connectivityResult = await Connectivity().checkConnectivity();
@@ -95,11 +87,9 @@ class AppSyncService with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _safeSetMetadata(String key, String? value) async {
+    Future<void> _safeSetMetadata(String key, String? value) async {
     try {
-      await _ref
-          .read(syncMetadataRepositoryProvider)
-          .setMetadataValue(key, value);
+      await _ref.read(syncMetadataRepositoryProvider).setMetadataValue(key, value);
     } catch (_) {}
   }
 
@@ -113,7 +103,7 @@ class AppSyncService with WidgetsBindingObserver {
 
     _isSyncing = true;
     _syncCompleter = Completer<void>();
-
+    
     final startedAt = DateTime.now().toUtc().toIso8601String();
     await _safeSetMetadata('last_auto_sync_started_at', startedAt);
     await _safeSetMetadata('last_auto_sync_finished_at', null);
@@ -123,25 +113,14 @@ class AppSyncService with WidgetsBindingObserver {
       try {
         final pushResult = await _ref.read(syncRunPushOnceProvider)();
         await _safeSetMetadata('last_auto_push_status', pushResult.status.name);
-        await _safeSetMetadata(
-          'last_auto_push_accepted_count',
-          pushResult.acceptedCount.toString(),
-        );
-        await _safeSetMetadata(
-          'last_auto_push_rejected_count',
-          pushResult.rejectedCount.toString(),
-        );
-        await _safeSetMetadata(
-          'last_auto_push_conflict_count',
-          pushResult.conflictCount.toString(),
-        );
+        await _safeSetMetadata('last_auto_push_accepted_count', pushResult.acceptedCount.toString());
+        await _safeSetMetadata('last_auto_push_rejected_count', pushResult.rejectedCount.toString());
+        await _safeSetMetadata('last_auto_push_conflict_count', pushResult.conflictCount.toString());
         await _safeSetMetadata('last_auto_push_error', pushResult.errorMessage);
         await _safeSetMetadata('last_push_error', pushResult.errorMessage);
       } catch (e) {
         final errorStr = e.toString();
-        final sanitized = errorStr.length > 200
-            ? errorStr.substring(0, 200)
-            : errorStr;
+        final sanitized = errorStr.length > 200 ? errorStr.substring(0, 200) : errorStr;
         await _safeSetMetadata('last_auto_push_status', 'failed_exception');
         await _safeSetMetadata('last_auto_push_error', sanitized);
         await _safeSetMetadata('last_push_error', sanitized);
@@ -152,17 +131,12 @@ class AppSyncService with WidgetsBindingObserver {
       try {
         final pullResult = await _ref.read(syncRunPullOnceProvider)();
         await _safeSetMetadata('last_auto_pull_status', pullResult.status.name);
-        await _safeSetMetadata(
-          'last_auto_pull_change_count',
-          pullResult.changeCount.toString(),
-        );
+        await _safeSetMetadata('last_auto_pull_change_count', pullResult.changeCount.toString());
         await _safeSetMetadata('last_auto_pull_error', pullResult.errorMessage);
         await _safeSetMetadata('last_pull_error', pullResult.errorMessage);
       } catch (e) {
         final errorStr = e.toString();
-        final sanitized = errorStr.length > 200
-            ? errorStr.substring(0, 200)
-            : errorStr;
+        final sanitized = errorStr.length > 200 ? errorStr.substring(0, 200) : errorStr;
         await _safeSetMetadata('last_auto_pull_status', 'failed_exception');
         await _safeSetMetadata('last_auto_pull_error', sanitized);
         await _safeSetMetadata('last_pull_error', sanitized);
@@ -170,7 +144,7 @@ class AppSyncService with WidgetsBindingObserver {
     } finally {
       final finishedAt = DateTime.now().toUtc().toIso8601String();
       await _safeSetMetadata('last_auto_sync_finished_at', finishedAt);
-
+      
       _isSyncing = false;
       _syncCompleter?.complete();
       _syncCompleter = null;

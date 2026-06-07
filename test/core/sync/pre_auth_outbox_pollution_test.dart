@@ -185,7 +185,7 @@ void main() {
           metadataDao,
           deviceIdService,
         ),
-        outboxWriter: outboxWriter,
+          outboxWriter: outboxWriter,
       );
       await adoptionService.adoptLocalData(userId);
 

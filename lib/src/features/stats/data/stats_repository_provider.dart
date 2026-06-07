@@ -24,9 +24,7 @@ final periodStatsRepositoryProvider = Provider<PeriodStatsRepository>((ref) {
 });
 
 final currentStreakProvider = StreamProvider.autoDispose<int>((ref) {
-  return ref
-      .watch(periodStatsRepositoryProvider)
-      .watchAmalStreak(DateTime.now());
+  return ref.watch(periodStatsRepositoryProvider).watchAmalStreak(DateTime.now());
 });
 
 final statsSnapshotBackfillServiceProvider =

@@ -31,13 +31,6 @@ class PrayerWidgetSnapshot {
     required this.fardActionLabel,
     required this.undoLabel,
     required this.openAppLabel,
-    required this.fardLabel,
-    required this.extraLabel,
-    required this.missedLabel,
-    required this.noneLabel,
-    required this.jamaahShortLabel,
-    required this.awalShortLabel,
-    required this.lateShortLabel,
     required this.currentParts,
     required this.prayers,
     required this.todayFardStatuses,
@@ -66,13 +59,6 @@ class PrayerWidgetSnapshot {
   final String fardActionLabel;
   final String undoLabel;
   final String openAppLabel;
-  final String fardLabel;
-  final String extraLabel;
-  final String missedLabel;
-  final String noneLabel;
-  final String jamaahShortLabel;
-  final String awalShortLabel;
-  final String lateShortLabel;
   final List<PrayerWidgetPartSnapshot> currentParts;
   final List<PrayerWidgetPrayerSnapshot> prayers;
   final List<PrayerFardStatusSnapshot> todayFardStatuses;
@@ -107,13 +93,6 @@ class PrayerWidgetSnapshot {
       'timeRemainingPrefix': timeRemainingPrefix,
       'undoLabel': undoLabel,
       'openAppLabel': openAppLabel,
-      'fardLabel': fardLabel,
-      'extraLabel': extraLabel,
-      'missedLabel': missedLabel,
-      'noneLabel': noneLabel,
-      'jamaahShortLabel': jamaahShortLabel,
-      'awalShortLabel': awalShortLabel,
-      'lateShortLabel': lateShortLabel,
       'currentParts': currentParts.map((part) => part.toJson()).toList(),
       'prayers': prayers.map((prayer) => prayer.toJson()).toList(),
       'todayFardStatuses': todayFardStatuses
@@ -157,13 +136,6 @@ class PrayerWidgetSnapshot {
       fardActionLabel: json['fardActionLabel'] as String? ?? 'Open app',
       undoLabel: json['undoLabel'] as String? ?? 'Undo',
       openAppLabel: json['openAppLabel'] as String? ?? 'Open app',
-      fardLabel: json['fardLabel'] as String? ?? 'FARD',
-      extraLabel: json['extraLabel'] as String? ?? 'EXTRA',
-      missedLabel: json['missedLabel'] as String? ?? 'MISSED',
-      noneLabel: json['noneLabel'] as String? ?? 'None',
-      jamaahShortLabel: json['jamaahShortLabel'] as String? ?? 'J',
-      awalShortLabel: json['awalShortLabel'] as String? ?? 'A',
-      lateShortLabel: json['lateShortLabel'] as String? ?? 'L',
       currentParts: (json['currentParts'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(PrayerWidgetPartSnapshot.fromJson)

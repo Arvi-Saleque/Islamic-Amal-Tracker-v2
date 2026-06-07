@@ -80,6 +80,8 @@ class _PrayerTimeSettingsPanelState
     );
   }
 
+
+
   Future<void> _saveSettings({bool showSavedMessage = true}) async {
     if (!_formController.formKey.currentState!.validate()) {
       return;
@@ -135,4 +137,5 @@ class _PrayerTimeSettingsPanelState
       }
     }
   }
+
 }

@@ -119,12 +119,12 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
 
   return AmalWidgetSnapshot(
     localeCode: localeCode,
-    title: l10n.homeDailyAmalTitle,
+    title: localeCode == 'bn' ? 'আমল' : 'AMAL',
     remainingLabel: pendingItems.isEmpty
         ? l10n.done
-        : _remainingLabel(l10n, pendingItems.length),
+        : _remainingLabel(localeCode, pendingItems.length),
     pendingItems: pendingItems,
-    emptyTitle: l10n.done + ' ✓',
+    emptyTitle: localeCode == 'bn' ? 'সব সম্পন্ন ✓' : 'All completed ✓',
     emptySubtitle: l10n.homeOpenDailyAmal,
     bgColor: _hexColor(tokens.cardBackground),
     primaryTextColor: _hexColor(tokens.textPrimary),
@@ -134,9 +134,8 @@ AmalWidgetSnapshot buildAmalWidgetSnapshot({
   );
 }
 
-String _remainingLabel(AppLocalizations l10n, int count) {
-  final isBn = l10n.localeName == 'bn';
-  if (isBn) return '$count বাকি';
+String _remainingLabel(String localeCode, int count) {
+  if (localeCode == 'bn') return '$count বাকি';
   return '$count left';
 }
 

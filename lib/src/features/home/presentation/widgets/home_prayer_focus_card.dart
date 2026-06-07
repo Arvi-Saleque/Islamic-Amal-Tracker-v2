@@ -82,23 +82,17 @@ class _PrayerFocusCardSurface extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (state.status == HomePrayerHeroStatus.ready &&
-                  state.isOfflineCache) ...[
+              if (state.status == HomePrayerHeroStatus.ready && state.isOfflineCache) ...[
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: tokens.homePrayerCardMuted.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: tokens.homePrayerCardMuted.withValues(
-                          alpha: 0.3,
-                        ),
+                        color: tokens.homePrayerCardMuted.withValues(alpha: 0.3),
                         width: 0.5,
                       ),
                     ),
@@ -107,18 +101,14 @@ class _PrayerFocusCardSurface extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.cloud_off_outlined,
-                          color: tokens.homePrayerCardText.withValues(
-                            alpha: 0.7,
-                          ),
+                          color: tokens.homePrayerCardText.withValues(alpha: 0.7),
                           size: 11,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           l10n.homePrayerTimesOfflineSaved,
                           style: TextStyle(
-                            color: tokens.homePrayerCardText.withValues(
-                              alpha: 0.7,
-                            ),
+                            color: tokens.homePrayerCardText.withValues(alpha: 0.7),
                             fontSize: 9.5,
                             fontWeight: FontWeight.w600,
                           ),

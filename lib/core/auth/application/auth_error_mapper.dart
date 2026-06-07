@@ -101,10 +101,7 @@ class AuthErrorMapper {
         errorString.contains('duplicate email') ||
         errorString.contains('already registered') ||
         errorString.contains('already exists')) {
-      return const AuthErrorResult(
-        'authErrorUserAlreadyExists',
-        AuthFailureReason.emailAlreadyRegistered,
-      );
+      return const AuthErrorResult('authErrorUserAlreadyExists', AuthFailureReason.emailAlreadyRegistered);
     }
 
     // Distinguish SocketException / no internet from TimeoutException / unreachable server

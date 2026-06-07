@@ -41,7 +41,7 @@
                     android:layout_width="23dp"
                     android:layout_height="23dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_widget_shield_check" />
+                    android:src="@drawable/ic_widget_mosque" />
             </FrameLayout>
 
             <TextView

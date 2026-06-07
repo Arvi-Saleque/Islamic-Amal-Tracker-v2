@@ -58,8 +58,8 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
           _sourceController.text = metadata['sourceName'] as String? ?? '';
           _startController.text = metadata['startReference'] as String? ?? '';
           _noteController.text = metadata['note'] as String? ?? '';
-          if (_sourceController.text.isNotEmpty ||
-              _startController.text.isNotEmpty ||
+          if (_sourceController.text.isNotEmpty || 
+              _startController.text.isNotEmpty || 
               _noteController.text.isNotEmpty) {
             _showMoreInfo = true;
           }
@@ -129,10 +129,7 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                 Center(
                   child: TextButton.icon(
                     onPressed: () => setState(() => _showMoreInfo = true),
-                    icon: const Icon(
-                      Icons.add_circle_outline_rounded,
-                      size: 20,
-                    ),
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
                     label: Text(
                       Localizations.localeOf(context).languageCode == 'bn'
                           ? 'আরও তথ্য যোগ করুন'

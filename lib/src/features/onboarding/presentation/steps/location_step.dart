@@ -142,23 +142,20 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       if (message.contains('Internet required')) {
         showBdLocationSelector(context, (selectedCity) async {
           try {
-            final currentSettings = await ref
-                .read(prayerSettingsRepositoryProvider)
-                .getPrayerTimeSettings();
+            final currentSettings = await ref.read(prayerSettingsRepositoryProvider).getPrayerTimeSettings();
             final newSettings = currentSettings.copyWith(
               latitude: selectedCity.latitude,
               longitude: selectedCity.longitude,
               locationLabel: selectedCity.name,
             );
 
-            final calculatedTimes =
-                OfflinePrayerCalculator.calculateSixMonthsTimes(
-                  latitude: selectedCity.latitude,
-                  longitude: selectedCity.longitude,
-                  method: newSettings.calculationMethod,
-                  madhab: newSettings.madhab,
-                  highLatitudeRule: newSettings.highLatitudeRule,
-                );
+            final calculatedTimes = OfflinePrayerCalculator.calculateSixMonthsTimes(
+              latitude: selectedCity.latitude,
+              longitude: selectedCity.longitude,
+              method: newSettings.calculationMethod,
+              madhab: newSettings.madhab,
+              highLatitudeRule: newSettings.highLatitudeRule,
+            );
 
             final markedTimes = calculatedTimes.map((t) {
               return DailyPrayerTimes(
@@ -179,17 +176,13 @@ class _LocationStepState extends ConsumerState<LocationStep> {
 
             if (mounted) {
               setState(() {
-                _status = _LocationStatus.success(
-                  l10n.onboardingLocationSuccess,
-                );
+                _status = _LocationStatus.success(l10n.onboardingLocationSuccess);
               });
             }
           } catch (_) {
             if (mounted) {
               setState(() {
-                _status = _LocationStatus.denied(
-                  l10n.onboardingLocationDeniedManual,
-                );
+                _status = _LocationStatus.denied(l10n.onboardingLocationDeniedManual);
               });
             }
           }

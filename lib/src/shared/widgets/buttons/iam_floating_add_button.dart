@@ -30,7 +30,9 @@ class IamFloatingAddButton extends StatelessWidget {
         onPressed: onPressed,
         backgroundColor: color,
         foregroundColor: tokens.textInverse,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
         tooltip: tooltip,
         elevation: 4,
         child: Icon(icon, size: 20, color: tokens.textInverse),

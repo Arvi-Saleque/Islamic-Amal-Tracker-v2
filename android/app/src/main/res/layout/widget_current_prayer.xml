@@ -120,11 +120,9 @@
 
                 <TextView
                     android:id="@+id/tv_fard_label"
-                    android:layout_width="0dp"
+                    android:layout_width="54dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="FARD"
@@ -133,8 +131,9 @@
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    android:layout_width="130dp"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:orientation="horizontal">
 
                     <TextView
@@ -208,11 +207,9 @@
 
                 <TextView
                     android:id="@+id/tv_extra_label"
-                    android:layout_width="0dp"
+                    android:layout_width="54dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="EXTRA"
@@ -222,8 +219,9 @@
 
                 <LinearLayout
                     android:id="@+id/secondary_parts_container"
-                    android:layout_width="130dp"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:orientation="horizontal">
 
                     <TextView
@@ -288,11 +286,9 @@
 
                 <TextView
                     android:id="@+id/tv_missed_label"
-                    android:layout_width="0dp"
+                    android:layout_width="54dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="MISSED"
@@ -302,8 +298,9 @@
 
                 <TextView
                     android:id="@+id/tv_missed_prayers"
-                    android:layout_width="130dp"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"
                     android:gravity="center_vertical"
@@ -346,12 +343,9 @@
                 </FrameLayout>
 
                 <TextView
-                    android:id="@+id/tv_missed_label_fallback"
-                    android:layout_width="0dp"
+                    android:layout_width="54dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
-                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="MISSED"
@@ -361,8 +355,9 @@
 
                 <TextView
                     android:id="@+id/tv_missed_prayers_fallback"
-                    android:layout_width="130dp"
+                    android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_weight="1"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"
                     android:gravity="center_vertical"

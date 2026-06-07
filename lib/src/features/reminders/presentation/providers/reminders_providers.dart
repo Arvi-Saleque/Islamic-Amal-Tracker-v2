@@ -583,7 +583,7 @@ final reminderStartupProvider = FutureProvider<void>((ref) async {
   final service = ref.read(reminderNotificationServiceProvider);
   await service.initialize();
   await service.processPendingNotificationResponses();
-
+  
   var didChange = false;
   if (!hasRemoteRules) {
     didChange = await service.verifyCoreReminders(reminderRepository);

@@ -70,11 +70,9 @@ class ReminderRepository {
   static const _syncMapper = ReminderSyncMapper();
 
   Future<bool> hasRemoteReminderRules() async {
-    final count =
-        await (_database.select(_database.reminderRules)..where(
-              (rule) => rule.syncStatus.equals(SyncRecordStatuses.synced),
-            ))
-            .get();
+    final count = await (_database.select(_database.reminderRules)
+          ..where((rule) => rule.syncStatus.equals(SyncRecordStatuses.synced)))
+        .get();
     return count.isNotEmpty;
   }
 

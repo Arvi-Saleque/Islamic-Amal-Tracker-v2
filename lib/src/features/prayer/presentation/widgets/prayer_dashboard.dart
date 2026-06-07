@@ -45,8 +45,9 @@ class PrayerDashboard extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         for (final log in logs) ...[
           (() {
-            final matched =
-                times?.entries().where((e) => e.name == log.prayerName) ?? [];
+            final matched = times?.entries().where(
+              (e) => e.name == log.prayerName,
+            ) ?? [];
             final timeOfDay = matched.isNotEmpty ? matched.first.time : null;
             return PrayerLogCard(
               log: log,

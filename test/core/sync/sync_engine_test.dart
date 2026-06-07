@@ -451,11 +451,10 @@ void main() {
       final pendingCount = await outboxDao.countPendingOperations();
       expect(pendingCount, 0);
 
-      final syncingCount =
-          await (database.select(database.syncOutbox)
-                ..where((tbl) => tbl.status.equals(SyncOutboxStatuses.syncing)))
-              .get()
-              .then((rows) => rows.length);
+      final syncingCount = await (database.select(database.syncOutbox)
+            ..where((tbl) => tbl.status.equals(SyncOutboxStatuses.syncing)))
+          .get()
+          .then((rows) => rows.length);
       expect(syncingCount, 0);
     });
 
@@ -469,10 +468,7 @@ void main() {
       await engine.runPushOnce();
 
       expect(pushClient.requests, isNotEmpty);
-      expect(
-        pushClient.requests.first.operations.length,
-        lessThanOrEqualTo(50),
-      );
+      expect(pushClient.requests.first.operations.length, lessThanOrEqualTo(50));
     });
 
     test('stale syncing operations are recovered', () async {
@@ -483,13 +479,11 @@ void main() {
         index: 1,
         status: SyncOutboxStatuses.syncing,
       );
-      await database
-          .update(database.syncOutbox)
-          .write(
-            SyncOutboxCompanion(
-              lastAttemptAt: Value(_now.subtract(const Duration(minutes: 20))),
-            ),
-          );
+      await database.update(database.syncOutbox).write(
+        SyncOutboxCompanion(
+          lastAttemptAt: Value(_now.subtract(const Duration(minutes: 20))),
+        ),
+      );
 
       await engine.runPushOnce();
 
@@ -532,14 +526,11 @@ void main() {
 
       final pendingCount = await outboxDao.countPendingOperations();
       final failedCount = await outboxDao.countFailedOperations();
-
+      
       expect(pendingCount, 10);
       expect(failedCount, 50);
 
-      final totalRows = await database
-          .select(database.syncOutbox)
-          .get()
-          .then((rows) => rows.length);
+      final totalRows = await database.select(database.syncOutbox).get().then((rows) => rows.length);
       expect(totalRows, 60);
     });
   });
@@ -651,10 +642,11 @@ void main() {
 
       final result = await engine.runPullOnce();
 
+
       expect(result.status, SyncPullRunStatus.pulled);
       expect(result.changeCount, 3);
       expect(pullClient.requests, hasLength(3));
-
+      
       expect(pullClient.requests[0].sinceCursor, 'initial_cursor');
       expect(pullClient.requests[1].sinceCursor, 'cursor_page_1');
       expect(pullClient.requests[2].sinceCursor, 'cursor_page_2');
@@ -665,7 +657,7 @@ void main() {
 
     test('pull sync breaks loop when hasMore is false', () async {
       await _persistDeviceId(metadataRepository);
-
+      
       pullClient.responseFactory = (request) {
         return SyncPullResponse(
           serverCursor: 'final_cursor',
@@ -701,9 +693,7 @@ void main() {
                 'key': 'k_$pageCount',
                 'value': 'v1',
                 // Page 2 has an invalid date to cause a local apply crash
-                'created_at': pageCount == 2
-                    ? 'invalid_date'
-                    : '2026-06-01T00:00:00Z',
+                'created_at': pageCount == 2 ? 'invalid_date' : '2026-06-01T00:00:00Z',
                 'updated_at': '2026-06-01T00:00:00Z',
                 'user_id': _userId,
               },
@@ -715,9 +705,10 @@ void main() {
 
       final result = await engine.runPullOnce();
 
+
       expect(result.status, SyncPullRunStatus.failed);
       expect(pullClient.requests, hasLength(2));
-
+      
       // The cursor should be safe at cursor_page_1 since the first page succeeded
       final cursor = await metadataRepository.getLastPullCursor();
       expect(cursor, 'cursor_page_1');
@@ -725,12 +716,10 @@ void main() {
 
     test('pull does not overwrite pending local row', () async {
       await _persistDeviceId(metadataRepository);
-
+      
       // 1. Insert a local row with status = pending
       await _insertSetting(database, index: 99);
-      final localBefore = await database
-          .select(database.appSettings)
-          .getSingle();
+      final localBefore = await database.select(database.appSettings).getSingle();
       expect(localBefore.syncStatus, SyncRecordStatuses.pending);
 
       // 2. Mock a pull response that updates this same row
@@ -760,26 +749,16 @@ void main() {
 
       final result = await engine.runPullOnce();
       expect(result.status, SyncPullRunStatus.pulled);
-
+      
       // 3. Verify the local row was NOT overwritten
-      final localAfter = await database
-          .select(database.appSettings)
-          .getSingle();
+      final localAfter = await database.select(database.appSettings).getSingle();
       expect(localAfter.value, 'value-99'); // original local value
-      expect(
-        localAfter.syncStatus,
-        SyncRecordStatuses.pending,
-      ); // still pending
+      expect(localAfter.syncStatus, SyncRecordStatuses.pending); // still pending
 
       // 4. Verify it was recorded as a protected remote change (conflict)
-      final protectedChanges = await database
-          .select(database.syncMetadata)
-          .get();
+      final protectedChanges = await database.select(database.syncMetadata).get();
       expect(
-        protectedChanges.any(
-          (m) =>
-              m.key == Phase7SyncRemoteApplier.protectedRemoteChangeMetadataKey,
-        ),
+        protectedChanges.any((m) => m.key == Phase7SyncRemoteApplier.protectedRemoteChangeMetadataKey),
         isTrue,
       );
     });
