@@ -5,6 +5,8 @@ import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_loca
 import 'package:islamic_amal_tracker_v2/src/core/theme/app_theme.dart';
 import 'package:islamic_amal_tracker_v2/src/core/theme/theme_controller.dart';
 import 'package:islamic_amal_tracker_v2/src/features/home/presentation/section_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:islamic_amal_tracker_v2/src/core/onboarding/application/showcase_tour_providers.dart';
 
 void main() {
   testWidgets('shows the settings hub and opens theme picker', (tester) async {
@@ -15,8 +17,14 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
         child: MaterialApp(
           theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
           locale: const Locale('en'),

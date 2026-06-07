@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'core/supabase/secure_storage.dart';
 import 'core/supabase/supabase_config.dart';
 import 'core/utils/log_sanitizer.dart';
 import 'src/app/amal_tracker_app.dart';
+import 'src/core/onboarding/application/showcase_tour_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,5 +32,14 @@ Future<void> main() async {
     );
   }
 
-  runApp(const ProviderScope(child: AmalTrackerApp()));
+  final sharedPreferences = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+      ],
+      child: const AmalTrackerApp(),
+    ),
+  );
 }
