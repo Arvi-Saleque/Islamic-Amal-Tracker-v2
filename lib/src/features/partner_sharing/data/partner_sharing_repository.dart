@@ -410,4 +410,3 @@ String _messageForReason(PartnerSharingFailureReason reason) {
     PartnerSharingFailureReason.rpcError => 'Friend sharing request failed.',
   };
 }
-}

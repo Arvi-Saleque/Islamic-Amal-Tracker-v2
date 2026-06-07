@@ -122,8 +122,8 @@
                     android:id="@+id/tv_fard_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
@@ -133,7 +133,7 @@
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    android:layout_width="105dp"
+                    android:layout_width="96dp"
                     android:layout_height="match_parent"
                     android:orientation="horizontal">
 
@@ -210,8 +210,8 @@
                     android:id="@+id/tv_extra_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
@@ -222,7 +222,7 @@
 
                 <LinearLayout
                     android:id="@+id/secondary_parts_container"
-                    android:layout_width="105dp"
+                    android:layout_width="96dp"
                     android:layout_height="match_parent"
                     android:orientation="horizontal">
 
@@ -268,7 +268,8 @@
             <LinearLayout
                 android:id="@+id/row_missed"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/widget_chip_height"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/widget_chip_height"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -290,8 +291,8 @@
                     android:id="@+id/tv_missed_label"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
@@ -302,14 +303,17 @@
 
                 <TextView
                     android:id="@+id/tv_missed_prayers"
-                    android:layout_width="105dp"
-                    android:layout_height="match_parent"
+                    android:layout_width="115dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/widget_chip_height"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
                     android:text="None"
                     android:textColor="@color/iam_widget_secondary_text"
                     android:textSize="@dimen/widget_text_size_content" />
@@ -327,7 +331,8 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/widget_chip_height"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/widget_chip_height"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -349,8 +354,8 @@
                     android:id="@+id/tv_missed_label_fallback"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="7dp"
-                    android:layout_marginEnd="7dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
@@ -361,14 +366,17 @@
 
                 <TextView
                     android:id="@+id/tv_missed_prayers_fallback"
-                    android:layout_width="105dp"
-                    android:layout_height="match_parent"
+                    android:layout_width="115dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/widget_chip_height"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"
                     android:gravity="center_vertical"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:paddingStart="10dp"
                     android:paddingEnd="10dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
                     android:text="None"
                     android:textColor="@color/iam_widget_secondary_text"
                     android:textSize="@dimen/widget_text_size_content" />

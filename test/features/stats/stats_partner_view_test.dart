@@ -111,11 +111,38 @@ void main() {
     expect(find.text('Partner Stats'), findsOneWidget);
   });
 
-  testWidgets('partner selector dropdown appears when multiple accepted friends exist', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _StatsTestApp(
+  testWidgets(
+    'partner selector dropdown appears when multiple accepted friends exist',
+    (tester) async {
+      await tester.pumpWidget(
+        _StatsTestApp(
+          overrides: [
+            selectedStatsOwnerProvider.overrideWith(
+              _PartnerOwnerController.new,
+            ),
+            statsPartnerStatusProvider.overrideWith((ref) async {
+              return _twoAcceptedStatus;
+            }),
+            statsPartnerSnapshotProvider.overrideWith((ref, request) async {
+              return _samplePartnerSnapshot;
+            }),
+            statsPeriodProvider.overrideWith((ref, request) async {
+              return _sampleReport;
+            }),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DropdownButton<String>), findsOneWidget);
+      expect(find.text('Viewing: Partner One'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'selecting second friend updates selectedStatsFriendConnectionIdProvider',
+    (tester) async {
+      final container = ProviderContainer(
         overrides: [
           selectedStatsOwnerProvider.overrideWith(_PartnerOwnerController.new),
           statsPartnerStatusProvider.overrideWith((ref) async {
@@ -128,66 +155,58 @@ void main() {
             return _sampleReport;
           }),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.byType(DropdownButton<String>), findsOneWidget);
-    expect(find.text('Viewing: Partner One'), findsOneWidget);
-  });
-
-  testWidgets('selecting second friend updates selectedStatsFriendConnectionIdProvider', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [
-        selectedStatsOwnerProvider.overrideWith(_PartnerOwnerController.new),
-        statsPartnerStatusProvider.overrideWith((ref) async {
-          return _twoAcceptedStatus;
-        }),
-        statsPartnerSnapshotProvider.overrideWith((ref, request) async {
-          return _samplePartnerSnapshot;
-        }),
-        statsPeriodProvider.overrideWith((ref, request) async {
-          return _sampleReport;
-        }),
-      ],
-    );
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: const StatsScreen(),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.fromPreset(AppThemePreset.minimalWhite),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const StatsScreen(),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Viewing: Partner One'), findsOneWidget);
-    await tester.tap(find.byType(DropdownButton<String>));
-    await tester.pumpAndSettle();
-    
-    await tester.tap(find.text('Viewing: Partner Two').last);
-    await tester.pumpAndSettle();
+      expect(find.text('Viewing: Partner One'), findsOneWidget);
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
 
-    expect(container.read(selectedStatsFriendConnectionIdProvider), 'conn-2');
-  });
+      await tester.tap(find.text('Viewing: Partner Two').last);
+      await tester.pumpAndSettle();
 
-  test('StatsPartnerSnapshotRequest equality and hashCode include friendUserId', () {
-    final req1 = StatsPartnerSnapshotRequest(friendUserId: 'user-1', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
-    final req2 = StatsPartnerSnapshotRequest(friendUserId: 'user-1', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
-    final req3 = StatsPartnerSnapshotRequest(friendUserId: 'user-2', mode: StatsViewMode.today, anchor: DateTime(2026, 6, 6));
+      expect(container.read(selectedStatsFriendConnectionIdProvider), 'conn-2');
+    },
+  );
 
-    expect(req1, req2);
-    expect(req1.hashCode, req2.hashCode);
-    
-    expect(req1, isNot(req3));
-    expect(req1.hashCode, isNot(req3.hashCode));
-  });
+  test(
+    'StatsPartnerSnapshotRequest equality and hashCode include friendUserId',
+    () {
+      final req1 = StatsPartnerSnapshotRequest(
+        friendUserId: 'user-1',
+        mode: StatsViewMode.today,
+        anchor: DateTime(2026, 6, 6),
+      );
+      final req2 = StatsPartnerSnapshotRequest(
+        friendUserId: 'user-1',
+        mode: StatsViewMode.today,
+        anchor: DateTime(2026, 6, 6),
+      );
+      final req3 = StatsPartnerSnapshotRequest(
+        friendUserId: 'user-2',
+        mode: StatsViewMode.today,
+        anchor: DateTime(2026, 6, 6),
+      );
+
+      expect(req1, req2);
+      expect(req1.hashCode, req2.hashCode);
+
+      expect(req1, isNot(req3));
+      expect(req1.hashCode, isNot(req3.hashCode));
+    },
+  );
 
   test('sensitive keys are not included in published snapshot payload', () {
     final payload = safeStatsSnapshotPayload(
