@@ -94,15 +94,7 @@ class SettingsScreen extends ConsumerWidget {
           accent: tokens.prayerAccent,
           onTap: () => _openDetail(context, const PrayerTimeSettingsPage()),
         ),
-        const SizedBox(height: AppSpacing.md),
-        SettingsMenuCard(
-          icon: Icons.notifications_active_rounded,
-          title: 'Reminders',
-          subtitle: 'Manage notifications and alarm reliability.',
-          accent: tokens.warningColor,
-          onTap: () => _openDetail(context, const RemindersSettingsPage()),
-        ),
-        const SizedBox(height: AppSpacing.md),
+
         SettingsMenuCard(
           icon: Icons.lock_rounded,
           title: 'Privacy & Data',
