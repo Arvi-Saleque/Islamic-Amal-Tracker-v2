@@ -8556,6 +8556,12 @@ abstract class AppLocalizations {
   /// **'Upcoming Custom Reminders'**
   String get upcomingCustomRemindersTitle;
 
+  /// No description provided for @upcomingPrayersAndAmalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Prayers & Amals'**
+  String get upcomingPrayersAndAmalsTitle;
+
   /// No description provided for @prayerAndAmalRemindersTitle.
   ///
   /// In en, this message translates to:

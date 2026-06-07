@@ -4812,6 +4812,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upcomingCustomRemindersTitle => 'Upcoming Custom Reminders';
 
   @override
+  String get upcomingPrayersAndAmalsTitle => 'Upcoming Prayers & Amals';
+
+  @override
   String get prayerAndAmalRemindersTitle => 'Prayer & Amal Reminders';
 
   @override

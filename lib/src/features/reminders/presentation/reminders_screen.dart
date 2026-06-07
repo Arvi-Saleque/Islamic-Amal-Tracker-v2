@@ -217,11 +217,9 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                 ? result.upcoming.skip(1).toList()
                 : <TodayReminderOccurrence>[];
 
-            final upcomingPrayers = upcomingTimeline
-                .where((occ) => occ.rule.targetType == ReminderTargetType.prayer.value)
-                .toList();
-            final upcomingAmals = upcomingTimeline
+            final upcomingPrayersAndAmals = upcomingTimeline
                 .where((occ) =>
+                    occ.rule.targetType == ReminderTargetType.prayer.value ||
                     occ.rule.targetType == ReminderTargetType.trackerItem.value ||
                     occ.rule.targetType == ReminderTargetType.duaEntry.value)
                 .toList();
@@ -238,7 +236,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   _buildPrayerLocationWarning(context, tokens),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                if (upcomingPrayers.isEmpty && upcomingAmals.isEmpty && upcomingCustoms.isEmpty) ...[
+                if (upcomingPrayersAndAmals.isEmpty && upcomingCustoms.isEmpty) ...[
                   _buildSectionTitle(
                     context: context,
                     title: l10n.reminderUpcomingSectionTitle,
@@ -255,35 +253,18 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ] else ...[
-                  if (upcomingPrayers.isNotEmpty) ...[
+                  if (upcomingPrayersAndAmals.isNotEmpty) ...[
                     _buildSectionTitle(
                       context: context,
-                      title: l10n.upcomingPrayerRemindersTitle,
+                      title: l10n.upcomingPrayersAndAmalsTitle,
                       accent: tokens.prayer,
                       compact: true,
-                      count: upcomingPrayers.length,
+                      count: upcomingPrayersAndAmals.length,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     _buildTodayOccurrences(
                       context,
-                      upcomingPrayers,
-                      tokens,
-                      emptyMessage: '',
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                  if (upcomingAmals.isNotEmpty) ...[
-                    _buildSectionTitle(
-                      context: context,
-                      title: l10n.upcomingAmalRemindersTitle,
-                      accent: tokens.amal,
-                      compact: true,
-                      count: upcomingAmals.length,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _buildTodayOccurrences(
-                      context,
-                      upcomingAmals,
+                      upcomingPrayersAndAmals,
                       tokens,
                       emptyMessage: '',
                     ),

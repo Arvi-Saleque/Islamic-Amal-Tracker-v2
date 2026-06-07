@@ -4788,6 +4788,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get upcomingCustomRemindersTitle => 'আসন্ন কাস্টম রিমাইন্ডার';
 
   @override
+  String get upcomingPrayersAndAmalsTitle => 'আসন্ন সালাত ও আমলের রিমাইন্ডার';
+
+  @override
   String get prayerAndAmalRemindersTitle => 'সালাত ও আমল রিমাইন্ডার';
 
   @override
