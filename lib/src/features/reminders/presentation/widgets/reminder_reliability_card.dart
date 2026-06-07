@@ -436,7 +436,6 @@ class _SetupSection extends StatelessWidget {
     final radius = BorderRadius.circular(tokens.cardRadius);
     return Material(
       color: tokens.cardBackground,
-      borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
