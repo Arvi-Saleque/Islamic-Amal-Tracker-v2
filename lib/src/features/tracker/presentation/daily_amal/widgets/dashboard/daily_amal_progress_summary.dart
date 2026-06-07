@@ -156,7 +156,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                           alignment: Alignment.center,
                           children: [
                             Icon(
-                              Icons.checklist_rounded,
+                              Icons.mosque,
                               color: tokens.amalAccent,
                               size: 26,
                             ),
@@ -305,81 +305,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
             ),
           ),
 
-          // Footer Strip
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            decoration: BoxDecoration(
-              color: tokens.amalAccent.withValues(alpha: 0.04),
-              border: Border(
-                top: BorderSide(
-                  color: tokens.amalAccent.withValues(alpha: 0.08),
-                  width: 1.5,
-                ),
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(tokens.cardRadius - 1.5),
-                bottomRight: Radius.circular(tokens.cardRadius - 1.5),
-              ),
-            ),
-            child: Row(
-              children: [
-                // Sparkle Icon
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: tokens.amalAccent.withValues(alpha: 0.08),
-                  ),
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    color: tokens.amalAccent,
-                    size: 14,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-
-                // Next Item Text
-                Expanded(
-                  child: RichText(
-                    text: TextSpan(
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: tokens.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: '$nextPrefix: ',
-                          style: TextStyle(
-                            color: tokens.amalAccent,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        TextSpan(
-                          text: nextItemTitle ?? allCompletedText,
-                          style: TextStyle(
-                            color: tokens.textPrimary,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Chevron Arrow
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: tokens.amalAccent,
-                  size: 20,
-                ),
-              ],
-            ),
-          ),
+          // Footer strip removed per user request
         ],
       ),
     );
