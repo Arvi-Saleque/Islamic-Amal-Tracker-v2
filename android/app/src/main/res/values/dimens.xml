@@ -15,8 +15,8 @@
     <dimen name="widget_text_size_prayer_title">18sp</dimen>
     <dimen name="widget_text_size_content">11sp</dimen>
     <dimen name="widget_text_size_subtitle">10sp</dimen>
-    <dimen name="widget_text_size_chip">9sp</dimen>
-    <dimen name="widget_text_size_label">9sp</dimen>
+    <dimen name="widget_text_size_chip">10sp</dimen>
+    <dimen name="widget_text_size_label">10sp</dimen>
 
     <!-- Chips / Buttons -->
     <dimen name="widget_chip_height">22dp</dimen>

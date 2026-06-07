@@ -76,19 +76,13 @@ class StatsScreen extends ConsumerWidget {
     final periodStats = ref.watch(statsPeriodProvider(statsRequest));
     final partnerStatus = ref.watch(statsPartnerStatusProvider);
 
-    final acceptedFriends =
-        partnerStatus.asData?.value.acceptedFriends ??
-        const <partner.PartnerConnection>[];
-    final selectedFriendConnectionId = ref.watch(
-      selectedStatsFriendConnectionIdProvider,
-    );
+    final acceptedFriends = partnerStatus.asData?.value.acceptedFriends ?? const <partner.PartnerConnection>[];
+    final selectedFriendConnectionId = ref.watch(selectedStatsFriendConnectionIdProvider);
 
     partner.PartnerConnection? selectedFriend;
     if (acceptedFriends.isNotEmpty) {
       if (selectedFriendConnectionId != null) {
-        selectedFriend = acceptedFriends
-            .where((f) => f.id == selectedFriendConnectionId)
-            .firstOrNull;
+        selectedFriend = acceptedFriends.where((f) => f.id == selectedFriendConnectionId).firstOrNull;
       }
       selectedFriend ??= acceptedFriends.first;
     }
@@ -104,8 +98,7 @@ class StatsScreen extends ConsumerWidget {
             anchor: normalizedDate,
           );
 
-    final partnerSnapshot =
-        effectiveOwner == StatsOwner.partner && partnerRequest != null
+    final partnerSnapshot = effectiveOwner == StatsOwner.partner && partnerRequest != null
         ? ref.watch(statsPartnerSnapshotProvider(partnerRequest))
         : null;
 
@@ -136,9 +129,7 @@ class StatsScreen extends ConsumerWidget {
           }
           try {
             if (partnerRequest != null) {
-              await ref.read(
-                statsPartnerSnapshotProvider(partnerRequest).future,
-              );
+              await ref.read(statsPartnerSnapshotProvider(partnerRequest).future);
             }
           } catch (_) {}
           return;
@@ -163,8 +154,7 @@ class StatsScreen extends ConsumerWidget {
               ref.read(selectedStatsOwnerProvider.notifier).select(value);
             },
           ),
-          if (effectiveOwner == StatsOwner.partner &&
-              acceptedFriends.length > 1) ...[
+          if (effectiveOwner == StatsOwner.partner && acceptedFriends.length > 1) ...[
             const SizedBox(height: AppSpacing.md),
             Center(
               child: Container(
@@ -183,23 +173,15 @@ class StatsScreen extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                     ),
                     items: acceptedFriends.map((friend) {
-                      final name =
-                          friend.partnerDisplayName?.trim() ??
-                          friend.partnerEmail;
+                      final name = friend.partnerDisplayName?.trim() ?? friend.partnerEmail;
                       return DropdownMenuItem(
                         value: friend.id,
-                        child: Text(
-                          'Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}',
-                        ),
+                        child: Text('Viewing: ${name.isNotEmpty ? name : friend.partnerEmail}'),
                       );
                     }).toList(),
                     onChanged: (id) {
                       if (id != null) {
-                        ref
-                            .read(
-                              selectedStatsFriendConnectionIdProvider.notifier,
-                            )
-                            .select(id);
+                        ref.read(selectedStatsFriendConnectionIdProvider.notifier).select(id);
                       }
                     },
                   ),
@@ -228,8 +210,8 @@ class StatsScreen extends ConsumerWidget {
             onNext: () => shiftDate(1),
             onRefresh: () {
               if (partnerRequest != null) {
-                ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
-              }
+            ref.invalidate(statsPartnerSnapshotProvider(partnerRequest));
+          }
             },
           )
         else
@@ -913,3 +895,5 @@ DayRecordStatus _progressStatus({
   if (loggedAt != null) return DayRecordStatus.partial;
   return DayRecordStatus.notMarked;
 }
+
+

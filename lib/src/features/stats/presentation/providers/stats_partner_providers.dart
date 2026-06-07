@@ -23,10 +23,10 @@ final statsPartnerSnapshotProvider = FutureProvider.autoDispose
       return ref
           .watch(partnerSharingRepositoryProvider)
           .getPartnerStatsSnapshot(
-            friendUserId: request.friendUserId,
-            period: _statsPeriodForMode(request.mode),
-            summaryDate: request.summaryDate,
-          );
+          friendUserId: request.friendUserId,
+          period: _statsPeriodForMode(request.mode),
+          summaryDate: request.summaryDate,
+        );
     });
 
 final _statsSnapshotPublisherProvider = Provider<_StatsSnapshotPublisher>((
@@ -54,10 +54,11 @@ class StatsPartnerSnapshotRequest {
     required this.friendUserId,
     required this.mode,
     required DateTime anchor,
-  }) : summaryDate = normalizedPartnerStatsSummaryDate(
-         mode: mode,
-         anchor: anchor,
-       );
+  })
+    : summaryDate = normalizedPartnerStatsSummaryDate(
+        mode: mode,
+        anchor: anchor,
+      );
 
   final String friendUserId;
   final StatsViewMode mode;
@@ -90,3 +91,4 @@ class _StatsSnapshotPublisher {
     );
   }
 }
+
