@@ -34,7 +34,6 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   final _sourceController = TextEditingController();
   final _startController = TextEditingController();
   final _noteController = TextEditingController();
-  String? _selectedCategoryId;
   ReadingType _readingType = ReadingType.custom;
   ReadingUnit _unit = ReadingUnit.pages;
   bool _saving = false;
@@ -48,7 +47,6 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
     final item = widget.item;
     if (item != null) {
       _titleController.text = item.title;
-      _selectedCategoryId = item.categoryId;
       _unit = readingUnitFromValue(item.unit);
       if (item.targetValue != null) {
         _targetController.text = numberText(item.targetValue!);
@@ -89,7 +87,6 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final categories = ref.watch(readingCategoriesProvider);
     final bottomPadding = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -144,41 +141,11 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
                   ),
                 ),
               if (_showMoreInfo) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: ReadingTypeSelector(
-                        readingType: _readingType,
-                        onTypeChanged: (value) {
-                          if (value != null) setState(() => _readingType = value);
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: categories.when(
-                        data: (categoryList) {
-                          final selectedValue = _selectedCategoryId ??
-                              (categoryList.isEmpty ? null : categoryList.first.id);
-
-                          return PremiumDropdownField<String>(
-                            value: selectedValue,
-                            labelText: l10n.category,
-                            items: [for (final category in categoryList) category.id],
-                            itemLabelBuilder: (categoryId) => categoryList
-                                .firstWhere((category) => category.id == categoryId)
-                                .name,
-                            onChanged: (value) {
-                              setState(() => _selectedCategoryId = value);
-                            },
-                          );
-                        },
-                        error: (error, _) => PremiumErrorCard(message: error.toString()),
-                        loading: () => const SizedBox.shrink(),
-                      ),
-                    ),
-                  ],
+                ReadingTypeSelector(
+                  readingType: _readingType,
+                  onTypeChanged: (value) {
+                    if (value != null) setState(() => _readingType = value);
+                  },
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ReadingSourceField(sourceController: _sourceController),
@@ -222,13 +189,33 @@ class _AddEditReadingSheetState extends ConsumerState<AddEditReadingSheet> {
             .read(readingCategoriesProvider)
             .whenOrNull(data: (categories) => categories) ??
         [];
-    final categoryId =
-        _selectedCategoryId ??
-        (categories.isEmpty ? null : categories.first.id);
 
-    if (categoryId == null) {
-      return;
+    final String categorySlug;
+    switch (_readingType) {
+      case ReadingType.quran:
+        categorySlug = 'quran';
+        break;
+      case ReadingType.hadith:
+        categorySlug = 'hadith';
+        break;
+      case ReadingType.tafsir:
+        categorySlug = 'tafsir';
+        break;
+      case ReadingType.seerah:
+        categorySlug = 'seerah';
+        break;
+      case ReadingType.islamicBook:
+        categorySlug = 'islamic_book';
+        break;
+      case ReadingType.custom:
+        categorySlug = 'custom';
+        break;
     }
+    final targetCategoryId = 'category_reading_$categorySlug';
+    final categoryExists = categories.any((cat) => cat.id == targetCategoryId);
+    final categoryId = categoryExists
+        ? targetCategoryId
+        : (categories.isNotEmpty ? categories.first.id : targetCategoryId);
 
     setState(() => _saving = true);
 
