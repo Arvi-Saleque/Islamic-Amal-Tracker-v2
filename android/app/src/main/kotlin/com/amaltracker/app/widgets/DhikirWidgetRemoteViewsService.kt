@@ -24,7 +24,10 @@ class DhikirRemoteViewsFactory(
     private val context: Context
 ) : RemoteViewsService.RemoteViewsFactory {
     private var itemsJson: JSONArray = JSONArray()
-    private var theme: WidgetThemeColors? = null
+    private var primaryTextColor: Int? = null
+    private var secondaryTextColor: Int? = null
+    private var accentColor: Int? = null
+    private var isDark: Boolean = false
 
     override fun onCreate() {
         load()
@@ -36,57 +39,50 @@ class DhikirRemoteViewsFactory(
 
     override fun onDestroy() {
         itemsJson = JSONArray()
-        theme = null
     }
 
-    override fun getCount(): Int = minOf(itemsJson.length(), MAX_VISIBLE_ITEMS)
+    override fun getCount(): Int = itemsJson.length()
 
     override fun getViewAt(position: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_dhikir_item)
         val item = itemsJson.optJSONObject(position) ?: return views
-        val rowTheme = theme ?: WidgetTheme.fallback(context, false)
 
         val id = item.getString("trackerItemId")
         val title = item.optString("title", "")
         val completedCount = item.optInt("completedCount", 0)
         val targetCount = item.optInt("targetCount", 0)
-        val progress = if (targetCount > 0) {
-            (completedCount.toDouble() / targetCount.toDouble() * 100).toInt().coerceIn(0, 100)
-        } else {
-            0
-        }
-
-        views.setInt(R.id.dhikir_item_root, "setBackgroundResource", rowTheme.rowSurfaceBackgroundRes)
-        views.setInt(R.id.badge_dhikir_row, "setBackgroundResource", rowTheme.badgeCircleBackgroundRes)
-        views.setInt(R.id.btn_increment, "setBackgroundResource", rowTheme.unselectedButtonBackgroundRes)
-        views.setInt(R.id.iv_dhikir_row_icon, "setColorFilter", rowTheme.accentColor)
 
         views.setTextViewText(R.id.tv_dhikir_title, title)
+        primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_title, it) }
+
+
+
         views.setTextViewText(R.id.tv_dhikir_count, completedCount.toString())
-        views.setTextColor(R.id.tv_dhikir_title, rowTheme.primaryTextColor)
-        views.setTextColor(R.id.tv_dhikir_count, rowTheme.accentColor)
-        views.setTextColor(R.id.tv_dhikir_target, rowTheme.secondaryTextColor)
+        primaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_count, it) }
 
         if (targetCount > 0) {
             views.setTextViewText(R.id.tv_dhikir_target, " / $targetCount")
+            secondaryTextColor?.let { views.setTextColor(R.id.tv_dhikir_target, it) }
             views.setViewVisibility(R.id.tv_dhikir_target, View.VISIBLE)
-            views.setViewVisibility(R.id.pb_dhikir_progress, View.VISIBLE)
-            views.setProgressBar(R.id.pb_dhikir_progress, 100, progress, false)
         } else {
             views.setViewVisibility(R.id.tv_dhikir_target, View.GONE)
-            views.setViewVisibility(R.id.pb_dhikir_progress, View.GONE)
         }
+
+        val btnBg = if (isDark) R.drawable.widget_action_button_secondary_dark else R.drawable.widget_action_button_secondary_light
+        views.setInt(R.id.btn_increment, "setBackgroundResource", btnBg)
 
         if (targetCount > 0 && completedCount >= targetCount) {
             views.setOnClickFillInIntent(R.id.btn_increment, Intent())
-            views.setInt(R.id.iv_increment_icon, "setColorFilter", disabledColor(rowTheme))
+            val disabledColor = Color.argb(100, 150, 150, 150)
+            views.setInt(R.id.iv_increment_icon, "setColorFilter", disabledColor)
         } else {
+            // Setup increment click intent
             val fillInIntent = Intent().apply {
-                putExtra(DhikirWidgetActionReceiver.EXTRA_TRACKER_ITEM_ID, id)
-                putExtra(DhikirWidgetActionReceiver.EXTRA_DATE_ISO, getTodayIsoDate())
+                putExtra("trackerItemId", id)
+                putExtra("dateIso", getTodayIsoDate())
             }
             views.setOnClickFillInIntent(R.id.btn_increment, fillInIntent)
-            views.setInt(R.id.iv_increment_icon, "setColorFilter", rowTheme.accentColor)
+            accentColor?.let { views.setInt(R.id.iv_increment_icon, "setColorFilter", it) }
         }
 
         return views
@@ -106,45 +102,42 @@ class DhikirRemoteViewsFactory(
     private fun load() {
         val prefs = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
         val raw = prefs.getString(DhikirWidgetDataStore.SNAPSHOT_KEY, null)
-        if (raw == null) {
-            itemsJson = JSONArray()
-            theme = WidgetTheme.fallback(context, false)
-            return
-        }
+        if (raw != null) {
+            try {
+                val snapshot = JSONObject(raw)
+                itemsJson = snapshot.optJSONArray("items") ?: JSONArray()
+                primaryTextColor = parseColorOrNull(snapshot.optString("primaryTextColor"))
+                secondaryTextColor = parseColorOrNull(snapshot.optString("secondaryTextColor"))
+                accentColor = parseColorOrNull(snapshot.optString("accentColor"))
 
-        try {
-            val snapshot = JSONObject(raw)
-            itemsJson = snapshot.optJSONArray("items") ?: JSONArray()
-            theme = WidgetTheme.fromSnapshotColors(
-                context = context,
-                bgColor = snapshot.optString("bgColor", null),
-                primaryTextColor = snapshot.optString("primaryTextColor", null),
-                secondaryTextColor = snapshot.optString("secondaryTextColor", null),
-                accentColor = snapshot.optString("accentColor", null),
-                borderColor = snapshot.optString("borderColor", null)
-            )
-        } catch (_: Exception) {
-            itemsJson = JSONArray()
-            theme = WidgetTheme.fallback(context, false)
+                val bgColorStr = snapshot.optString("bgColor", "#FFFFFF")
+                isDark = isDarkColor(parseColorOrNull(bgColorStr) ?: Color.WHITE)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
-    private fun disabledColor(theme: WidgetThemeColors): Int {
-        return Color.argb(
-            120,
-            Color.red(theme.secondaryTextColor),
-            Color.green(theme.secondaryTextColor),
-            Color.blue(theme.secondaryTextColor)
-        )
+    private fun isDarkColor(color: Int): Boolean {
+        val red = Color.red(color) / 255.0
+        val green = Color.green(color) / 255.0
+        val blue = Color.blue(color) / 255.0
+        val luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        return luminance < 0.45
+    }
+
+    private fun parseColorOrNull(value: String?): Int? {
+        if (value.isNullOrEmpty()) return null
+        return try {
+            Color.parseColor(value)
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun getTodayIsoDate(): String {
         val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
         sdf.timeZone = TimeZone.getDefault()
         return sdf.format(Date())
-    }
-
-    private companion object {
-        const val MAX_VISIBLE_ITEMS = 3
     }
 }

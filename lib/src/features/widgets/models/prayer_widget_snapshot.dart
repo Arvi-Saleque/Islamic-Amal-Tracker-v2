@@ -8,11 +8,6 @@ class PrayerWidgetSnapshot {
   const PrayerWidgetSnapshot({
     required this.localeCode,
     required this.themeMode,
-    required this.bgColor,
-    required this.primaryTextColor,
-    required this.secondaryTextColor,
-    required this.accentColor,
-    required this.borderColor,
     required this.isCurrentFardActive,
     required this.currentPrayerKey,
     required this.currentPrayerLabel,
@@ -41,11 +36,6 @@ class PrayerWidgetSnapshot {
 
   final String localeCode;
   final String themeMode;
-  final String bgColor;
-  final String primaryTextColor;
-  final String secondaryTextColor;
-  final String accentColor;
-  final String borderColor;
   final bool isCurrentFardActive;
   final String currentPrayerKey;
   final String currentPrayerLabel;
@@ -70,11 +60,6 @@ class PrayerWidgetSnapshot {
     return {
       'localeCode': localeCode,
       'themeMode': themeMode,
-      'bgColor': bgColor,
-      'primaryTextColor': primaryTextColor,
-      'secondaryTextColor': secondaryTextColor,
-      'accentColor': accentColor,
-      'borderColor': borderColor,
       'isCurrentFardActive': isCurrentFardActive,
       'currentPrayerKey': currentPrayerKey,
       'currentPrayerLabel': currentPrayerLabel,
@@ -108,11 +93,6 @@ class PrayerWidgetSnapshot {
     return PrayerWidgetSnapshot(
       localeCode: json['localeCode'] as String? ?? 'en',
       themeMode: json['themeMode'] as String? ?? 'iamLight',
-      bgColor: json['bgColor'] as String? ?? '#F7F6F1',
-      primaryTextColor: json['primaryTextColor'] as String? ?? '#1F2937',
-      secondaryTextColor: json['secondaryTextColor'] as String? ?? '#4B5563',
-      accentColor: json['accentColor'] as String? ?? '#E4B007',
-      borderColor: json['borderColor'] as String? ?? '#E6E3DA',
       isCurrentFardActive: json['isCurrentFardActive'] as bool? ?? false,
       currentPrayerKey: json['currentPrayerKey'] as String? ?? '',
       currentPrayerLabel: json['currentPrayerLabel'] as String? ?? 'Prayer',

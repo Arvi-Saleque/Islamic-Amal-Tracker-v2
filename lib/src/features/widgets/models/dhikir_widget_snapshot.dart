@@ -5,7 +5,6 @@ class DhikirWidgetSnapshot {
   const DhikirWidgetSnapshot({
     required this.localeCode,
     required this.title,
-    required this.subtitle,
     required this.emptyTitle,
     required this.emptySubtitle,
     required this.items,
@@ -18,7 +17,6 @@ class DhikirWidgetSnapshot {
 
   final String localeCode;
   final String title;
-  final String subtitle;
   final String emptyTitle;
   final String emptySubtitle;
   final List<DhikirWidgetItem> items;
@@ -31,7 +29,6 @@ class DhikirWidgetSnapshot {
   Map<String, dynamic> toJson() => {
     'localeCode': localeCode,
     'title': title,
-    'subtitle': subtitle,
     'emptyTitle': emptyTitle,
     'emptySubtitle': emptySubtitle,
     'items': items.map((e) => e.toJson()).toList(),

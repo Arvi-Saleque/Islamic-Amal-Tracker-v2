@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -10,8 +9,6 @@ import '../../../core/database/database_enums.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../core/localization/background_l10n_loader.dart';
 import '../../../core/localization/generated/app_localizations.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_theme_tokens.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/app_date_utils.dart';
 import '../../../core/utils/app_time_formatter.dart';
@@ -44,9 +41,7 @@ class PrayerWidgetSnapshotService {
     final now = DateTime.now();
     final today = AppDateUtils.dateOnly(now);
     final localeCode = _effectiveLocaleCode(l10n);
-    final selectedTheme = _ref.read(themeControllerProvider);
-    final themeMode = selectedTheme.name;
-    final tokens = AppTheme.tokensForPreset(selectedTheme);
+    final themeMode = _ref.read(themeControllerProvider).name;
 
     try {
       await _ref.read(databaseSeedProvider.future);
@@ -68,7 +63,6 @@ class PrayerWidgetSnapshotService {
             l10n: l10n,
             localeCode: localeCode,
             themeMode: themeMode,
-            tokens: tokens,
             now: now,
             message: l10n.prayerTimesNotConfiguredTitle,
           ),
@@ -85,7 +79,6 @@ class PrayerWidgetSnapshotService {
             l10n: l10n,
             localeCode: localeCode,
             themeMode: themeMode,
-            tokens: tokens,
             now: now,
             message: l10n.homePrayerTimesOfflineUnavailable,
           ),
@@ -104,7 +97,6 @@ class PrayerWidgetSnapshotService {
           l10n: l10n,
           localeCode: localeCode,
           themeMode: themeMode,
-          tokens: tokens,
           now: now,
           times: todayTimesResult.times,
           tomorrowTimes: tomorrowTimes,
@@ -117,7 +109,6 @@ class PrayerWidgetSnapshotService {
           l10n: l10n,
           localeCode: localeCode,
           themeMode: themeMode,
-          tokens: tokens,
           now: now,
           message: l10n.homePrayerTimesUnableToLoad,
         ),
@@ -138,7 +129,6 @@ class PrayerWidgetSnapshotService {
     required AppLocalizations l10n,
     required String localeCode,
     required String themeMode,
-    required AppThemeTokens tokens,
     required DateTime now,
     required DailyPrayerTimes times,
     required DailyPrayerTimes? tomorrowTimes,
@@ -238,11 +228,6 @@ class PrayerWidgetSnapshotService {
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
-      bgColor: _hexColor(tokens.cardBackground),
-      primaryTextColor: _hexColor(tokens.textPrimary),
-      secondaryTextColor: _hexColor(tokens.textSecondary),
-      accentColor: _hexColor(tokens.prayerAccent),
-      borderColor: _hexColor(tokens.borderColor),
       isCurrentFardActive: activeFardWindow != null,
       currentPrayerKey: displayKey,
       currentPrayerLabel: displayLabel,
@@ -305,18 +290,12 @@ class PrayerWidgetSnapshotService {
     required AppLocalizations l10n,
     required String localeCode,
     required String themeMode,
-    required AppThemeTokens tokens,
     required DateTime now,
     required String message,
   }) {
     return PrayerWidgetSnapshot(
       localeCode: localeCode,
       themeMode: themeMode,
-      bgColor: _hexColor(tokens.cardBackground),
-      primaryTextColor: _hexColor(tokens.textPrimary),
-      secondaryTextColor: _hexColor(tokens.textSecondary),
-      accentColor: _hexColor(tokens.prayerAccent),
-      borderColor: _hexColor(tokens.borderColor),
       isCurrentFardActive: false,
       currentPrayerKey: '',
       currentPrayerLabel: l10n.prayer,
@@ -652,11 +631,6 @@ String _windowLabel(
     PrayerWindowType.isha => l10n.prayerIsha,
     PrayerWindowType.tahajjudNight => l10n.prayerWindowTahajjudNight,
   };
-}
-
-String _hexColor(Color color) {
-  final value = color.toARGB32().toRadixString(16).padLeft(8, '0');
-  return '#${value.substring(2)}';
 }
 
 extension _FirstWhereOrNull<T> on Iterable<T> {

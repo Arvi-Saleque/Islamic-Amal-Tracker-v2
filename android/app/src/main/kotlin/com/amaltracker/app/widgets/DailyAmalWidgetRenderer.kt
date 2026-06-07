@@ -3,6 +3,7 @@ package com.amaltracker.app.widgets
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
@@ -19,16 +20,7 @@ object DailyAmalWidgetRenderer {
             return views
         }
 
-        val theme = WidgetTheme.fromSnapshotColors(
-            context = context,
-            bgColor = snapshot.bgColor,
-            primaryTextColor = snapshot.primaryTextColor,
-            secondaryTextColor = snapshot.secondaryTextColor,
-            accentColor = snapshot.accentColor,
-            borderColor = snapshot.borderColor
-        )
-        applyChrome(views, theme)
-
+        applyColors(views, snapshot)
         views.setTextViewText(R.id.tv_amal_widget_title, snapshot.title.uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, snapshot.remainingLabel)
 
@@ -65,12 +57,6 @@ object DailyAmalWidgetRenderer {
     }
 
     private fun renderFallback(context: Context, views: RemoteViews) {
-        val theme = WidgetTheme.fallback(
-            context,
-            WidgetTheme.isDarkThemeMode(context, "system")
-        )
-        applyChrome(views, theme)
-
         views.setTextViewText(R.id.tv_amal_widget_title, context.getString(R.string.widget_amal_title).uppercase())
         views.setTextViewText(R.id.tv_amal_widget_count, context.getString(R.string.widget_amal_done))
         views.setViewVisibility(R.id.list_amal_widget_items, View.GONE)
@@ -85,19 +71,38 @@ object DailyAmalWidgetRenderer {
         )
     }
 
-    private fun applyChrome(views: RemoteViews, theme: WidgetThemeColors) {
-        views.setInt(R.id.amal_widget_root, "setBackgroundResource", theme.cardBackgroundRes)
-        views.setInt(R.id.badge_amal_header, "setBackgroundResource", theme.badgeBackgroundRes)
-        views.setInt(R.id.tv_amal_widget_count, "setBackgroundResource", theme.valuePillBackgroundRes)
-        views.setInt(R.id.amal_widget_divider, "setBackgroundColor", theme.borderColor)
-        views.setInt(R.id.iv_amal_corner_ornament, "setColorFilter", theme.borderColor)
-        views.setInt(R.id.iv_amal_header_icon, "setColorFilter", theme.accentColor)
-        views.setInt(R.id.iv_amal_bottom_flourish, "setColorFilter", theme.borderColor)
+    private fun applyColors(views: RemoteViews, snapshot: AmalWidgetSnapshot) {
+        val rootBg = if (isDarkColor(parseColor(snapshot.bgColor))) {
+            R.drawable.widget_prayer_background_dark
+        } else {
+            R.drawable.widget_prayer_background_light
+        }
+        views.setInt(R.id.amal_widget_root, "setBackgroundResource", rootBg)
+        val primary = parseColor(snapshot.primaryTextColor)
+        val secondary = parseColor(snapshot.secondaryTextColor)
+        val accent = parseColor(snapshot.accentColor)
+        val border = parseColor(snapshot.borderColor)
+        views.setTextColor(R.id.tv_amal_widget_title, accent)
+        views.setTextColor(R.id.tv_amal_widget_count, secondary)
+        views.setTextColor(R.id.tv_amal_widget_empty_title, primary)
+        views.setTextColor(R.id.tv_amal_widget_empty_subtitle, secondary)
+        views.setInt(R.id.amal_widget_divider, "setBackgroundColor", border)
+    }
 
-        views.setTextColor(R.id.tv_amal_widget_title, theme.primaryTextColor)
-        views.setTextColor(R.id.tv_amal_widget_count, theme.secondaryTextColor)
-        views.setTextColor(R.id.tv_amal_widget_empty_title, theme.primaryTextColor)
-        views.setTextColor(R.id.tv_amal_widget_empty_subtitle, theme.secondaryTextColor)
+    private fun parseColor(value: String): Int {
+        return try {
+            Color.parseColor(value)
+        } catch (_: Exception) {
+            Color.TRANSPARENT
+        }
+    }
+
+    private fun isDarkColor(color: Int): Boolean {
+        val red = Color.red(color) / 255.0
+        val green = Color.green(color) / 255.0
+        val blue = Color.blue(color) / 255.0
+        val luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        return luminance < 0.45
     }
 
     private fun markDoneTemplatePendingIntent(context: Context, widgetId: Int): PendingIntent {

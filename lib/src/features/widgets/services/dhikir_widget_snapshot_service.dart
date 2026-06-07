@@ -39,7 +39,10 @@ class DhikirWidgetSnapshotService {
     final l10n = await loadBackgroundL10n(database);
     final localeCode = _effectiveLocaleCode(l10n);
     final selectedTheme = _ref.read(themeControllerProvider);
-    final tokens = AppTheme.tokensForPreset(selectedTheme);
+    final widgetTheme = selectedTheme.name == AppThemePreset.iamDark.name
+        ? AppThemePreset.iamDark
+        : AppThemePreset.iamLight;
+    final tokens = AppTheme.tokensForPreset(widgetTheme);
     final today = AppDateUtils.dateOnly(DateTime.now());
 
     try {
@@ -121,7 +124,6 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
 
   return DhikirWidgetSnapshot(
     localeCode: localeCode,
-    subtitle: 'Remember Allah, find peace.',
     title: localeCode == 'bn' ? 'যিকির' : 'DHIKIR',
     emptyTitle: localeCode == 'bn' ? 'কোনো যিকির নেই' : 'No Dhikir added',
     emptySubtitle: localeCode == 'bn'
@@ -131,7 +133,9 @@ DhikirWidgetSnapshot buildDhikirWidgetSnapshot({
     bgColor: _hexColor(tokens.cardBackground),
     primaryTextColor: _hexColor(tokens.textPrimary),
     secondaryTextColor: _hexColor(tokens.textSecondary),
-    accentColor: _hexColor(tokens.dhikrAccent),
+    accentColor: _hexColor(
+      tokens.amalAccent,
+    ), // We can use amalAccent for Dhikir too, or perhaps primary/primaryLight
     borderColor: _hexColor(tokens.borderColor),
   );
 }

@@ -6,11 +6,6 @@ import org.json.JSONObject
 
 data class PrayerWidgetSnapshot(
     val themeMode: String,
-    val bgColor: String,
-    val primaryTextColor: String,
-    val secondaryTextColor: String,
-    val accentColor: String,
-    val borderColor: String,
     val isCurrentFardActive: Boolean,
     val currentPrayerKey: String,
     val currentPrayerLabel: String,
@@ -261,11 +256,6 @@ object PrayerWidgetDataStore {
     private fun parseSnapshot(json: JSONObject): PrayerWidgetSnapshot {
         return PrayerWidgetSnapshot(
             themeMode = json.optString("themeMode", "system"),
-            bgColor = json.optString("bgColor", ""),
-            primaryTextColor = json.optString("primaryTextColor", ""),
-            secondaryTextColor = json.optString("secondaryTextColor", ""),
-            accentColor = json.optString("accentColor", ""),
-            borderColor = json.optString("borderColor", ""),
             isCurrentFardActive = json.optBoolean("isCurrentFardActive"),
             currentPrayerKey = json.optString("currentPrayerKey"),
             currentPrayerLabel = json.optString("currentPrayerLabel", "Prayer"),

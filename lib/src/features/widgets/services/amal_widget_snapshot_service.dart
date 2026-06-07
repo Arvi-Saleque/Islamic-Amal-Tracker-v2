@@ -38,7 +38,10 @@ class AmalWidgetSnapshotService {
     final l10n = await loadBackgroundL10n(database);
     final localeCode = _effectiveLocaleCode(l10n);
     final selectedTheme = _ref.read(themeControllerProvider);
-    final tokens = AppTheme.tokensForPreset(selectedTheme);
+    final widgetTheme = selectedTheme.name == AppThemePreset.iamDark.name
+        ? AppThemePreset.iamDark
+        : AppThemePreset.iamLight;
+    final tokens = AppTheme.tokensForPreset(widgetTheme);
     final today = AppDateUtils.dateOnly(DateTime.now());
 
     try {
