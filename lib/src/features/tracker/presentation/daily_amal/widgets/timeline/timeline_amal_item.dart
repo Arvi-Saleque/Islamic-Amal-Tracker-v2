@@ -80,7 +80,7 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
     final activeColor = tokens.amal;
     final inactiveColor = tokens.outlineSubtle;
 
-    const double timelineWidth = 36.0;
+    const double timelineWidth = 28.0;
     const double timelineCenterX = timelineWidth / 2;
     const double markerTopOffset = 24.0;
     const double markerBoxHeight = 48.0;
@@ -133,6 +133,7 @@ class _TimelineAmalItemState extends State<TimelineAmalItem>
                   isCompleted: widget.isCompleted,
                   onTap: () => widget.onChanged(!widget.isCompleted),
                   accent: tokens.amal,
+                  size: 20,
                 ),
               ),
             ),
