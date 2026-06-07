@@ -1,104 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/amal_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_prayer_background"
-    android:orientation="vertical"
-    android:paddingStart="@dimen/widget_padding_horizontal"
-    android:paddingEnd="@dimen/widget_padding_horizontal"
-    android:paddingTop="@dimen/widget_padding_vertical"
-    android:paddingBottom="@dimen/widget_padding_vertical">
+    android:background="@drawable/widget_prayer_background">
 
-    <!-- Unified Header Row -->
+    <ImageView
+        android:id="@+id/iv_amal_corner_ornament"
+        android:layout_width="@dimen/widget_corner_ornament_size"
+        android:layout_height="@dimen/widget_corner_ornament_size"
+        android:layout_gravity="top|end"
+        android:alpha="0.5"
+        android:src="@drawable/ic_widget_corner_ornament" />
+
     <LinearLayout
-        android:id="@+id/amal_widget_header"
+        android:id="@+id/amal_widget_content"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tv_amal_widget_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:text="AMAL"
-            android:textColor="@color/iam_widget_accent_light"
-            android:textSize="@dimen/widget_text_size_title"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tv_amal_widget_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:gravity="center_vertical|end"
-            android:maxLines="1"
-            android:text="5 left"
-            android:textColor="@color/iam_widget_secondary_text"
-            android:textSize="@dimen/widget_text_size_subtitle"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Unified Divider Style -->
-    <FrameLayout
-        android:id="@+id/amal_widget_divider"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/widget_divider_height"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:background="@color/iam_widget_accent_light" />
-
-    <!-- List View for Amal items -->
-    <ListView
-        android:id="@+id/list_amal_widget_items"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="2dp"
-        android:layout_weight="1"
-        android:cacheColorHint="@android:color/transparent"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="0dp"
-        android:fadingEdge="none"
-        android:listSelector="@android:color/transparent"
-        android:scrollbarStyle="insideOverlay" />
-
-    <!-- Unified Empty State Style -->
-    <LinearLayout
-        android:id="@+id/amal_widget_empty_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="2dp"
-        android:layout_weight="1"
-        android:gravity="center"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:visibility="gone">
+        android:paddingStart="@dimen/widget_padding_horizontal"
+        android:paddingTop="@dimen/widget_padding_compact_vertical"
+        android:paddingEnd="@dimen/widget_padding_horizontal"
+        android:paddingBottom="7dp">
 
-        <TextView
-            android:id="@+id/tv_amal_widget_empty_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="All completed ✓"
-            android:textColor="@color/iam_widget_primary_text"
-            android:textSize="@dimen/widget_text_size_content"
-            android:textStyle="bold" />
+        <LinearLayout
+            android:id="@+id/amal_widget_header"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tv_amal_widget_empty_subtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            <FrameLayout
+                android:id="@+id/badge_amal_header"
+                android:layout_width="@dimen/widget_header_badge_size"
+                android:layout_height="@dimen/widget_header_badge_size"
+                android:background="@drawable/widget_badge_background_light">
+
+                <ImageView
+                    android:id="@+id/iv_amal_header_icon"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_widget_mosque" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_amal_widget_title"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="serif"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="AMAL"
+                android:textColor="@color/iam_widget_primary_text"
+                android:textSize="@dimen/widget_text_size_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_amal_widget_count"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/widget_small_chip_height"
+                android:background="@drawable/widget_value_pill_light"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minWidth="44dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="4 left"
+                android:textColor="@color/iam_widget_secondary_text"
+                android:textSize="@dimen/widget_text_size_subtitle"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/amal_widget_divider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/widget_divider_height"
             android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Open app"
-            android:textColor="@color/iam_widget_secondary_text"
-            android:textSize="@dimen/widget_text_size_subtitle" />
+            android:layout_marginBottom="3dp"
+            android:background="@color/iam_widget_separator" />
+
+        <ListView
+            android:id="@+id/list_amal_widget_items"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:cacheColorHint="@android:color/transparent"
+            android:divider="@android:color/transparent"
+            android:dividerHeight="0dp"
+            android:fadingEdge="none"
+            android:listSelector="@android:color/transparent"
+            android:scrollbars="none" />
+
+        <LinearLayout
+            android:id="@+id/amal_widget_empty_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_amal_widget_empty_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="All completed"
+                android:textColor="@color/iam_widget_primary_text"
+                android:textSize="@dimen/widget_text_size_content"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_amal_widget_empty_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Open app"
+                android:textColor="@color/iam_widget_secondary_text"
+                android:textSize="@dimen/widget_text_size_subtitle" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/iv_amal_bottom_flourish"
+            android:layout_width="80dp"
+            android:layout_height="10dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="1dp"
+            android:alpha="0.45"
+            android:src="@drawable/ic_widget_flourish" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

@@ -10,6 +10,11 @@ void main() {
     const snapshot = PrayerWidgetSnapshot(
       localeCode: 'en',
       themeMode: 'iamLight',
+      bgColor: '#F7F6F1',
+      primaryTextColor: '#1F2937',
+      secondaryTextColor: '#4B5563',
+      accentColor: '#E4B007',
+      borderColor: '#E6E3DA',
       isCurrentFardActive: true,
       currentPrayerKey: 'dhuhr',
       currentPrayerLabel: 'Dhuhr',

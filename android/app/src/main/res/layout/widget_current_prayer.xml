@@ -1,294 +1,390 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_prayer_background"
-    android:orientation="vertical"
-    android:paddingStart="@dimen/widget_padding_horizontal"
-    android:paddingEnd="@dimen/widget_padding_horizontal"
-    android:paddingTop="@dimen/widget_padding_vertical"
-    android:paddingBottom="@dimen/widget_padding_vertical">
+    android:clipToPadding="false">
 
-    <!-- Header Section -->
+    <ImageView
+        android:id="@+id/iv_prayer_corner_ornament"
+        android:layout_width="@dimen/widget_corner_ornament_size"
+        android:layout_height="@dimen/widget_corner_ornament_size"
+        android:layout_gravity="top|end"
+        android:alpha="0.55"
+        android:src="@drawable/ic_widget_corner_ornament" />
+
     <LinearLayout
+        android:id="@+id/prayer_card_content"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_current_prayer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Magrib prayer"
-            android:textColor="@color/iam_widget_primary_text_light"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tv_time_range"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Remaining: 1h 25m"
-            android:textColor="@color/iam_widget_secondary_text_light"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Progress Bar Section (Slimmer) -->
-    <ProgressBar
-        android:id="@+id/pb_prayer_progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginTop="2dp"
-        android:layout_marginBottom="6dp"
-        android:max="100"
-        android:progress="60"
-        android:progressDrawable="@drawable/widget_progress_bar" />
-
-    <!-- Active Fard & Extra Controls Container (fills remaining space and distributes rows) -->
-    <LinearLayout
-        android:id="@+id/active_controls_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <!-- Spacer 0 (top gap distribution) -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.0" />
-
-        <!-- Fard Row -->
-        <LinearLayout
-            android:id="@+id/row_fard"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_chip_height"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tv_fard_label"
-                android:layout_width="52dp"
-                android:layout_height="wrap_content"
-                android:text="FARD:"
-                android:textColor="@color/iam_widget_primary_text"
-                android:textSize="@dimen/widget_text_size_subtitle"
-                android:textStyle="bold" />
-
-            <!-- J, A, L Buttons -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btn_fard_j"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/widget_action_button_secondary"
-                    android:gravity="center"
-                    android:text="J"
-                    android:textColor="@color/iam_widget_primary_text"
-                    android:textSize="@dimen/widget_text_size_chip"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btn_fard_a"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/widget_action_button_secondary"
-                    android:gravity="center"
-                    android:text="A"
-                    android:textColor="@color/iam_widget_primary_text"
-                    android:textSize="@dimen/widget_text_size_chip"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btn_fard_l"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/widget_action_button_secondary"
-                    android:gravity="center"
-                    android:text="L"
-                    android:textColor="@color/iam_widget_primary_text"
-                    android:textSize="@dimen/widget_text_size_chip"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Spacer 1 (Fard to Extra distribution) -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.0" />
-
-        <!-- Extra Row -->
-        <LinearLayout
-            android:id="@+id/row_extra"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_chip_height"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tv_extra_label"
-                android:layout_width="52dp"
-                android:layout_height="wrap_content"
-                android:text="EXTRA:"
-                android:textColor="@color/iam_widget_primary_text"
-                android:textSize="@dimen/widget_text_size_subtitle"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/secondary_parts_container"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btn_part_1"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/widget_action_button_secondary"
-                    android:gravity="center"
-                    android:text="Sunnat"
-                    android:textColor="@color/iam_widget_primary_text"
-                    android:textSize="@dimen/widget_text_size_chip" />
-
-                <TextView
-                    android:id="@+id/btn_part_2"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/widget_action_button_secondary"
-                    android:gravity="center"
-                    android:text="Witr"
-                    android:textColor="@color/iam_widget_primary_text"
-                    android:textSize="@dimen/widget_text_size_chip" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Spacer 2 (Extra to Missed distribution) -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.0" />
-
-        <!-- Missed Row -->
-        <LinearLayout
-            android:id="@+id/row_missed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tv_missed_label"
-                android:layout_width="52dp"
-                android:layout_height="wrap_content"
-                android:text="MISSED:"
-                android:textColor="@color/iam_widget_primary_text"
-                android:textSize="@dimen/widget_text_size_subtitle"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_missed_prayers"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="None"
-                android:textColor="@color/iam_widget_secondary_text"
-                android:textSize="@dimen/widget_text_size_subtitle" />
-        </LinearLayout>
-
-        <!-- Spacer 3 (bottom gap distribution) -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.2" />
-
-    </LinearLayout>
-
-    <!-- Fallback / Non-Active Container (Hidden by default, distributes height symmetrically) -->
-    <LinearLayout
-        android:id="@+id/fallback_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:visibility="gone">
+        android:paddingStart="@dimen/widget_padding_horizontal"
+        android:paddingTop="@dimen/widget_padding_vertical"
+        android:paddingEnd="@dimen/widget_padding_horizontal"
+        android:paddingBottom="@dimen/widget_padding_compact_vertical">
 
-        <!-- Spacer F1 -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1.0" />
-
-        <!-- Missed Row (also visible in fallback) -->
         <LinearLayout
+            android:id="@+id/prayer_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="52dp"
-                android:layout_height="wrap_content"
-                android:text="MISSED:"
-                android:textColor="@color/iam_widget_primary_text"
-                android:textSize="@dimen/widget_text_size_subtitle"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:id="@+id/badge_prayer_header"
+                android:layout_width="@dimen/widget_header_badge_size"
+                android:layout_height="@dimen/widget_header_badge_size"
+                android:background="@drawable/widget_badge_background_light">
 
-            <TextView
-                android:id="@+id/tv_missed_prayers_fallback"
+                <ImageView
+                    android:id="@+id/iv_prayer_header_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_widget_mosque" />
+            </FrameLayout>
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="None"
-                android:textColor="@color/iam_widget_secondary_text"
-                android:textSize="@dimen/widget_text_size_subtitle" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_current_prayer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="serif"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Dhuhr"
+                    android:textColor="@color/iam_widget_primary_text"
+                    android:textSize="@dimen/widget_text_size_prayer_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_time_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Remaining: 22m"
+                    android:textColor="@color/iam_widget_secondary_text"
+                    android:textSize="@dimen/widget_text_size_subtitle" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Spacer F2 -->
-        <FrameLayout
+        <ProgressBar
+            android:id="@+id/pb_prayer_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="6dp"
+            android:max="100"
+            android:progress="60"
+            android:progressDrawable="@drawable/widget_progress_bar" />
+
+        <LinearLayout
+            android:id="@+id/active_controls_container"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.0" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/btn_fallback_action"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/widget_chip_height"
-            android:background="@drawable/widget_action_button_primary"
-            android:gravity="center"
-            android:text="Open App"
-            android:textColor="@color/iam_widget_button_text"
-            android:textSize="@dimen/widget_text_size_subtitle"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:id="@+id/row_fard"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_chip_height"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <!-- Spacer F3 -->
-        <FrameLayout
+                <FrameLayout
+                    android:id="@+id/badge_fard"
+                    android:layout_width="@dimen/widget_section_badge_size"
+                    android:layout_height="@dimen/widget_section_badge_size"
+                    android:background="@drawable/widget_badge_circle_light">
+
+                    <ImageView
+                        android:id="@+id/iv_fard_icon"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_widget_shield_check" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_fard_label"
+                    android:layout_width="54dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="FARD"
+                    android:textColor="@color/iam_widget_primary_text"
+                    android:textSize="@dimen/widget_text_size_label"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btn_fard_j"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_action_button_secondary"
+                        android:gravity="center"
+                        android:text="J"
+                        android:textColor="@color/iam_widget_primary_text"
+                        android:textSize="@dimen/widget_text_size_chip"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_fard_a"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_action_button_secondary"
+                        android:gravity="center"
+                        android:text="A"
+                        android:textColor="@color/iam_widget_primary_text"
+                        android:textSize="@dimen/widget_text_size_chip"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_fard_l"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_action_button_secondary"
+                        android:gravity="center"
+                        android:text="L"
+                        android:textColor="@color/iam_widget_primary_text"
+                        android:textSize="@dimen/widget_text_size_chip"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/separator_fard_extra"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_divider_height"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="5dp"
+                android:background="@color/iam_widget_separator" />
+
+            <LinearLayout
+                android:id="@+id/row_extra"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_chip_height"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/badge_extra"
+                    android:layout_width="@dimen/widget_section_badge_size"
+                    android:layout_height="@dimen/widget_section_badge_size"
+                    android:background="@drawable/widget_badge_circle_light">
+
+                    <ImageView
+                        android:id="@+id/iv_extra_icon"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_widget_sparkle" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_extra_label"
+                    android:layout_width="54dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="EXTRA"
+                    android:textColor="@color/iam_widget_primary_text"
+                    android:textSize="@dimen/widget_text_size_label"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/secondary_parts_container"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btn_part_1"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_action_button_secondary"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="Before"
+                        android:textColor="@color/iam_widget_primary_text"
+                        android:textSize="@dimen/widget_text_size_chip"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btn_part_2"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/widget_action_button_secondary"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="After"
+                        android:textColor="@color/iam_widget_primary_text"
+                        android:textSize="@dimen/widget_text_size_chip"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/separator_extra_missed"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_divider_height"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="5dp"
+                android:background="@color/iam_widget_separator" />
+
+            <LinearLayout
+                android:id="@+id/row_missed"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_chip_height"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/badge_missed"
+                    android:layout_width="@dimen/widget_section_badge_size"
+                    android:layout_height="@dimen/widget_section_badge_size"
+                    android:background="@drawable/widget_badge_circle_light">
+
+                    <ImageView
+                        android:id="@+id/iv_missed_icon"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_widget_bell" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tv_missed_label"
+                    android:layout_width="54dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="MISSED"
+                    android:textColor="@color/iam_widget_primary_text"
+                    android:textSize="@dimen/widget_text_size_label"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_missed_prayers"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/widget_value_pill_light"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="None"
+                    android:textColor="@color/iam_widget_secondary_text"
+                    android:textSize="@dimen/widget_text_size_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/fallback_container"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1.2" />
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_chip_height"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/badge_missed_fallback"
+                    android:layout_width="@dimen/widget_section_badge_size"
+                    android:layout_height="@dimen/widget_section_badge_size"
+                    android:background="@drawable/widget_badge_circle_light">
+
+                    <ImageView
+                        android:id="@+id/iv_missed_fallback_icon"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_widget_bell" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="54dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="MISSED"
+                    android:textColor="@color/iam_widget_primary_text"
+                    android:textSize="@dimen/widget_text_size_label"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_missed_prayers_fallback"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/widget_value_pill_light"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="None"
+                    android:textColor="@color/iam_widget_secondary_text"
+                    android:textSize="@dimen/widget_text_size_content" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_fallback_action"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_chip_height"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/widget_action_button_primary"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="Open App"
+                android:textColor="@color/iam_widget_button_text"
+                android:textSize="@dimen/widget_text_size_subtitle"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Legacy / Hidden elements to prevent Kotlin crashes -->
     <TextView
         android:id="@+id/btn_fard_action"
         android:layout_width="0dp"
@@ -306,5 +402,4 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone" />
-
-</LinearLayout>
+</FrameLayout>

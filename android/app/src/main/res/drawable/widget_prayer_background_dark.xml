@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/iam_widget_bg_dark" />
-    <corners android:radius="@dimen/widget_card_radius" />
-    <stroke android:width="1dp" android:color="@color/iam_widget_border_dark" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/widget_card_radius" />
+            <solid android:color="#66000000" />
+        </shape>
+    </item>
+    <item android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/widget_card_radius" />
+            <solid android:color="@color/iam_widget_bg_dark" />
+            <stroke android:width="1dp" android:color="@color/iam_widget_border_dark" />
+        </shape>
+    </item>
+</layer-list>

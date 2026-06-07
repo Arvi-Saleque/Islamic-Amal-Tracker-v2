@@ -1,20 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Card dimensions -->
-    <dimen name="widget_card_radius">16dp</dimen>
-    <dimen name="widget_padding_horizontal">16dp</dimen>
-    <dimen name="widget_padding_vertical">14dp</dimen>
+    <dimen name="widget_card_radius">22dp</dimen>
+    <dimen name="widget_inner_card_radius">18dp</dimen>
+    <dimen name="widget_padding_horizontal">14dp</dimen>
+    <dimen name="widget_padding_vertical">10dp</dimen>
+    <dimen name="widget_padding_compact_vertical">8dp</dimen>
 
     <!-- Divider -->
     <dimen name="widget_divider_height">1dp</dimen>
 
     <!-- Typography -->
-    <dimen name="widget_text_size_title">12sp</dimen>
+    <dimen name="widget_text_size_title">18sp</dimen>
+    <dimen name="widget_text_size_prayer_title">24sp</dimen>
     <dimen name="widget_text_size_content">13sp</dimen>
     <dimen name="widget_text_size_subtitle">11sp</dimen>
-    <dimen name="widget_text_size_chip">11sp</dimen>
+    <dimen name="widget_text_size_chip">12sp</dimen>
+    <dimen name="widget_text_size_label">12sp</dimen>
 
     <!-- Chips / Buttons -->
     <dimen name="widget_chip_height">28dp</dimen>
-    <dimen name="widget_chip_radius">8dp</dimen>
+    <dimen name="widget_small_chip_height">24dp</dimen>
+    <dimen name="widget_chip_radius">11dp</dimen>
+
+    <!-- Badges and ornament -->
+    <dimen name="widget_header_badge_size">36dp</dimen>
+    <dimen name="widget_section_badge_size">24dp</dimen>
+    <dimen name="widget_corner_ornament_size">52dp</dimen>
 </resources>
