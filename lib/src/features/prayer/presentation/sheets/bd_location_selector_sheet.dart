@@ -10,7 +10,8 @@ class BdLocationSelectorSheet extends StatefulWidget {
   final ValueChanged<BangladeshCity> onSelected;
 
   @override
-  State<BdLocationSelectorSheet> createState() => _BdLocationSelectorSheetState();
+  State<BdLocationSelectorSheet> createState() =>
+      _BdLocationSelectorSheetState();
 }
 
 class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
@@ -21,9 +22,15 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedDivision = bangladeshLocations.firstWhere((d) => d.name == 'Dhaka');
-    _selectedDistrict = _selectedDivision?.districts.firstWhere((d) => d.name == 'Dhaka');
-    _selectedCity = _selectedDistrict?.cities.firstWhere((c) => c.name.startsWith('Dhaka City'));
+    _selectedDivision = bangladeshLocations.firstWhere(
+      (d) => d.name == 'Dhaka',
+    );
+    _selectedDistrict = _selectedDivision?.districts.firstWhere(
+      (d) => d.name == 'Dhaka',
+    );
+    _selectedCity = _selectedDistrict?.cities.firstWhere(
+      (c) => c.name.startsWith('Dhaka City'),
+    );
   }
 
   @override
@@ -60,8 +67,12 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
               value: _selectedDivision,
               isExpanded: true,
               dropdownColor: tokens.cardBackground,
+              menuMaxHeight: 250.0,
               style: textTheme.bodyLarge?.copyWith(color: tokens.textPrimary),
-              icon: Icon(Icons.arrow_drop_down_rounded, color: tokens.primaryAccent),
+              icon: Icon(
+                Icons.arrow_drop_down_rounded,
+                color: tokens.primaryAccent,
+              ),
               items: bangladeshLocations.map((division) {
                 return DropdownMenuItem<BangladeshDivision>(
                   value: division,
@@ -72,9 +83,13 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
                 if (val == null) return;
                 setState(() {
                   _selectedDivision = val;
-                  _selectedDistrict = val.districts.isNotEmpty ? val.districts.first : null;
-                  _selectedCity = _selectedDistrict != null && _selectedDistrict!.cities.isNotEmpty 
-                      ? _selectedDistrict!.cities.first 
+                  _selectedDistrict = val.districts.isNotEmpty
+                      ? val.districts.first
+                      : null;
+                  _selectedCity =
+                      _selectedDistrict != null &&
+                          _selectedDistrict!.cities.isNotEmpty
+                      ? _selectedDistrict!.cities.first
                       : null;
                 });
               },
@@ -104,8 +119,12 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
               value: _selectedDistrict,
               isExpanded: true,
               dropdownColor: tokens.cardBackground,
+              menuMaxHeight: 250.0,
               style: textTheme.bodyLarge?.copyWith(color: tokens.textPrimary),
-              icon: Icon(Icons.arrow_drop_down_rounded, color: tokens.primaryAccent),
+              icon: Icon(
+                Icons.arrow_drop_down_rounded,
+                color: tokens.primaryAccent,
+              ),
               items: districts.map((district) {
                 return DropdownMenuItem<BangladeshDistrict>(
                   value: district,
@@ -116,7 +135,9 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
                 if (val == null) return;
                 setState(() {
                   _selectedDistrict = val;
-                  _selectedCity = val.cities.isNotEmpty ? val.cities.first : null;
+                  _selectedCity = val.cities.isNotEmpty
+                      ? val.cities.first
+                      : null;
                 });
               },
             ),
@@ -145,8 +166,12 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
               value: _selectedCity,
               isExpanded: true,
               dropdownColor: tokens.cardBackground,
+              menuMaxHeight: 250.0,
               style: textTheme.bodyLarge?.copyWith(color: tokens.textPrimary),
-              icon: Icon(Icons.arrow_drop_down_rounded, color: tokens.primaryAccent),
+              icon: Icon(
+                Icons.arrow_drop_down_rounded,
+                color: tokens.primaryAccent,
+              ),
               items: cities.map((city) {
                 return DropdownMenuItem<BangladeshCity>(
                   value: city,
@@ -179,10 +204,7 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
           ),
           child: Text(
             l10n.confirmLocation,
-            style: const TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 15,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           ),
         ),
       ],
@@ -190,7 +212,10 @@ class _BdLocationSelectorSheetState extends State<BdLocationSelectorSheet> {
   }
 }
 
-void showBdLocationSelector(BuildContext context, ValueChanged<BangladeshCity> onSelected) {
+void showBdLocationSelector(
+  BuildContext context,
+  ValueChanged<BangladeshCity> onSelected,
+) {
   final tokens = context.tokens;
   final l10n = AppLocalizations.of(context);
   showModalBottomSheet<void>(

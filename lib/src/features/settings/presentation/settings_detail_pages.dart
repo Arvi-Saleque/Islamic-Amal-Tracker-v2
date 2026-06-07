@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/auth/application/auth_notifier.dart';
+import '../../../../core/auth/application/auth_state.dart';
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 import '../../../core/theme/app_theme_tokens.dart';
+import '../../../shared/widgets/premium_widgets.dart';
 import 'widgets/appearance_settings_card.dart';
 import 'widgets/cloud_sync_auth_card.dart';
 import 'widgets/danger_zone_card.dart';
@@ -146,6 +150,219 @@ class PrivacyDataPage extends StatelessWidget {
         PrivacyDataCard(),
         SizedBox(height: AppSpacing.md),
         DangerZoneCard(),
+      ],
+    );
+  }
+}
+
+class ProfileDetailPage extends ConsumerWidget {
+  const ProfileDetailPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final authState = ref.watch(authNotifierProvider);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // Pop the page automatically if logged out
+    ref.listen<AuthState>(authNotifierProvider, (previous, next) {
+      if (next is! AuthAuthenticated) {
+        Navigator.of(context).maybePop();
+      }
+    });
+
+    if (authState is! AuthAuthenticated) {
+      return SettingsDetailScaffold(
+        title: 'Profile',
+        subtitle: 'Manage your profile details and sync account.',
+        icon: Icons.account_circle_rounded,
+        accent: tokens.primaryAccent,
+        children: [
+          PremiumCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.account_circle_outlined,
+                  size: 64,
+                  color: tokens.textSecondary,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'Not Signed In',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Sign in to synchronize your prayer times, daily habits, reading logs, and reflection journal with the cloud.',
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                PremiumPillButton(
+                  label: 'Sign In / Sign Up',
+                  onPressed: () {
+                    // Navigate to sign in route
+                    Navigator.of(context).pop();
+                    GoRouter.of(context).push('/auth/signin');
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    final user = authState.user;
+    final initial = (user.displayName ?? user.email).isNotEmpty
+        ? (user.displayName ?? user.email)[0].toUpperCase()
+        : 'U';
+
+    return SettingsDetailScaffold(
+      title: 'Profile',
+      subtitle: 'Manage your profile details and sync account.',
+      icon: Icons.account_circle_rounded,
+      accent: tokens.primaryAccent,
+      children: [
+        PremiumCard(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            children: [
+              // Avatar
+              CircleAvatar(
+                radius: 40,
+                backgroundColor: tokens.primaryAccent.withValues(alpha: 0.1),
+                child: Text(
+                  initial,
+                  style: textTheme.headlineMedium?.copyWith(
+                    color: tokens.primaryAccent,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+
+              // Profile info list
+              _buildProfileRow(
+                context,
+                icon: Icons.person_rounded,
+                label: 'Name',
+                value: user.displayName ?? 'Not set',
+              ),
+              const Divider(height: AppSpacing.lg),
+              _buildProfileRow(
+                context,
+                icon: Icons.email_rounded,
+                label: 'Email',
+                value: user.email,
+              ),
+              const Divider(height: AppSpacing.lg),
+              _buildProfileRow(
+                context,
+                icon: Icons.vpn_key_rounded,
+                label: 'User ID',
+                value: user.id,
+              ),
+              const Divider(height: AppSpacing.lg),
+              _buildProfileRow(
+                context,
+                icon: Icons.cloud_done_rounded,
+                label: 'Sync Status',
+                value: _getSyncStatusString(authState.restoreStatus),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+
+              // Log Out Button
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    ref.read(authNotifierProvider.notifier).signOut();
+                  },
+                  icon: Icon(Icons.logout_rounded, color: colorScheme.error),
+                  label: Text(
+                    'Log Out',
+                    style: TextStyle(
+                      color: colorScheme.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    side: BorderSide(
+                      color: colorScheme.error.withValues(alpha: 0.5),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(tokens.cardRadius),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _getSyncStatusString(AuthRestoreStatus status) {
+    return switch (status) {
+      AuthRestoreStatus.restoring => 'Restoring cloud backup',
+      AuthRestoreStatus.bootstrapRestored => 'Restore complete',
+      AuthRestoreStatus.normalPullComplete => 'Connected & Synced',
+      AuthRestoreStatus.pendingOffline => 'Pending offline restore',
+      AuthRestoreStatus.failed => 'Restore failed',
+      AuthRestoreStatus.blocked => 'Restore blocked',
+      AuthRestoreStatus.idle => 'Connected & Synced',
+    };
+  }
+
+  Widget _buildProfileRow(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    final tokens = context.tokens;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: tokens.primaryAccent, size: 20),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: textTheme.labelSmall?.copyWith(
+                  color: tokens.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

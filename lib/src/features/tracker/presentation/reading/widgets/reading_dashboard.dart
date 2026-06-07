@@ -32,7 +32,6 @@ class ReadingDashboard extends StatelessWidget {
     final remindersByItemId = {
       for (final reminder in reminders) reminder.targetId: reminder,
     };
-    double totalProgressSum = 0;
     int completedPlans = 0;
     final totalPlans = items.length;
 
@@ -40,7 +39,6 @@ class ReadingDashboard extends StatelessWidget {
       final log = logsByItemId[item.id];
       final progress = readingProgressFor(item, log);
 
-      totalProgressSum += progress;
       if (progress >= 1.0) {
         completedPlans++;
       }
@@ -55,16 +53,11 @@ class ReadingDashboard extends StatelessWidget {
       );
     }
 
-    final averageProgress = totalPlans > 0
-        ? totalProgressSum / totalPlans
-        : 0.0;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildReadingFocusCard(
           context,
-          averageProgress: averageProgress,
           completedItems: completedPlans,
           totalItems: totalPlans,
           items: items,
@@ -99,7 +92,6 @@ class _DynamicCategoryProgress {
 
 Widget _buildReadingFocusCard(
   BuildContext context, {
-  required double averageProgress,
   required int completedItems,
   required int totalItems,
   required List<TrackerItem> items,
@@ -107,7 +99,6 @@ Widget _buildReadingFocusCard(
 }) {
   final l10n = AppLocalizations.of(context);
   final tokens = context.tokens;
-  final percent = (averageProgress * 100).round();
 
   // Find next reading
   TrackerItem? nextReading;
@@ -149,23 +140,8 @@ Widget _buildReadingFocusCard(
       children: [
         // Top section
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Icon
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: tokens.readingAccent.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.menu_book_rounded,
-                color: tokens.readingAccent,
-                size: 28,
-              ),
-            ),
-            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,76 +161,26 @@ Widget _buildReadingFocusCard(
                       color: tokens.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.readingAccent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          color: tokens.readingAccent,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          "Today's Mission",
-                          style: TextStyle(
-                            color: tokens.readingAccent,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
-            // Circular progress
-            SizedBox(
-              width: 64,
-              height: 64,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: averageProgress,
-                    color: tokens.readingAccent,
-                    backgroundColor: tokens.progressTrack,
-                    strokeWidth: 6,
-                    strokeCap: StrokeCap.round,
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '$percent%',
-                        style: TextStyle(
-                          color: tokens.textPrimary,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 14,
-                        ),
-                      ),
-                      Text(
-                        'Done',
-                        style: TextStyle(
-                          color: tokens.textSecondary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 10,
-                          height: 1,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: tokens.readingAccent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: tokens.readingAccent.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                '$completedItems/$totalItems ${l10n.completed}',
+                style: TextStyle(
+                  color: tokens.readingAccent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -262,49 +188,7 @@ Widget _buildReadingFocusCard(
         const SizedBox(height: 20),
 
         // Middle section (Plans Completed line)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: tokens.primaryAccent.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$completedItems/$totalItems',
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                      height: 1.2,
-                    ),
-                  ),
-                  Text(
-                    l10n.plansCompleted,
-                    style: TextStyle(
-                      color: tokens.textSecondary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 16),
-              // Dotted progress line
-              Expanded(
-                child: _buildProgressLine(
-                  context,
-                  totalItems,
-                  completedItems,
-                  tokens,
-                ),
-              ),
-            ],
-          ),
-        ),
+        _buildProgressLine(context, totalItems, completedItems, tokens),
 
         if (dynamicMap.isNotEmpty) ...[
           const SizedBox(height: 12),

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../../core/localization/generated/app_localizations.dart';
 import '../../../../../../core/theme/app_theme_tokens.dart';
-import '../../../../../progress_reports/presentation/providers/reports_providers.dart';
+import '../../../../../stats/data/stats_repository_provider.dart';
 
 class CircularProgressWithSparklePainter extends CustomPainter {
   final double progress;
@@ -87,10 +87,10 @@ class DailyAmalProgressSummary extends ConsumerWidget {
     final progress = total == 0 ? 0.0 : completed / total;
     final percent = (progress * 100).round();
 
-    // Fetch streak dynamically
-    final reportsSummary = ref.watch(reportsSummaryProvider);
-    final streakDays = reportsSummary.when(
-      data: (summary) => summary.streak.currentDays,
+    // Fetch streak dynamically using the unified stats provider
+    final streakAsync = ref.watch(currentStreakProvider);
+    final streakDays = streakAsync.when(
+      data: (streak) => streak,
       error: (e, s) => 0,
       loading: () => 0,
     );

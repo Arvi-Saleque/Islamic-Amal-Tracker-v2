@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/sync/application/app_sync_service.dart';
 import '../../../../core/sync/application/phase6_manual_push_controller.dart';
 
+import '../../../../core/auth/application/auth_notifier.dart';
+import '../../../../core/auth/application/auth_state.dart';
 import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
 import 'settings_detail_pages.dart';
-import 'widgets/settings_header_card.dart';
 import 'widgets/settings_menu_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -18,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final tokens = context.tokens;
+    final authState = ref.watch(authNotifierProvider);
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -27,11 +29,32 @@ class SettingsScreen extends ConsumerWidget {
         await ref.read(appSyncServiceProvider).requestSync();
       },
       children: [
-        SettingsHeaderCard(
+        PremiumScreenHeader(
           title: l10n.settings,
           subtitle: l10n.settingsSubtitle,
+          icon: Icons.settings_rounded,
+          accent: tokens.settingsAccent,
         ),
         const SizedBox(height: 24),
+        // Profile Card
+        if (authState is AuthAuthenticated)
+          SettingsMenuCard(
+            icon: Icons.account_circle_rounded,
+            title: 'Profile',
+            subtitle:
+                'Logged in as ${authState.user.displayName ?? authState.user.email}',
+            accent: tokens.primaryAccent,
+            onTap: () => _openDetail(context, const ProfileDetailPage()),
+          )
+        else
+          SettingsMenuCard(
+            icon: Icons.account_circle_outlined,
+            title: 'Profile (Not Signed In)',
+            subtitle: 'Sign in to sync and back up your tracker data.',
+            accent: tokens.textSecondary,
+            onTap: () => _openDetail(context, const ProfileDetailPage()),
+          ),
+        const SizedBox(height: AppSpacing.md),
         SettingsMenuCard(
           icon: Icons.cloud_sync_rounded,
           title: 'Cloud Backup & Sync',

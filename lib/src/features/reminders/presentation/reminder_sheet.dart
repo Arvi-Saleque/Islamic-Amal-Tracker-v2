@@ -330,6 +330,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                                 DropdownButtonFormField<ReminderMode>(
                                   initialValue: form.mode,
                                   dropdownColor: tokens.cardBackground,
+                                  menuMaxHeight: 250.0,
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -747,11 +748,11 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     final isCustom = widget.targetType == ReminderTargetType.custom;
     final headerTitle = isCustom
         ? (widget.reminder == null
-            ? l10n.newCustomReminderTitle
-            : l10n.editCustomReminderTitle)
+              ? l10n.newCustomReminderTitle
+              : l10n.editCustomReminderTitle)
         : (widget.reminder == null
-            ? l10n.reminderCreateTitle
-            : l10n.reminderEditTitle);
+              ? l10n.reminderCreateTitle
+              : l10n.reminderEditTitle);
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -1117,7 +1118,12 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
-              onPressed: (saving || (widget.targetType == ReminderTargetType.custom && _titleController.text.trim().isEmpty)) ? null : _saveReminder,
+              onPressed:
+                  (saving ||
+                      (widget.targetType == ReminderTargetType.custom &&
+                          _titleController.text.trim().isEmpty))
+                  ? null
+                  : _saveReminder,
               child: saving
                   ? const SizedBox(
                       width: 20,
@@ -1340,7 +1346,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   title: l10n.reminderDeliverySilentTitle,
                   desc: l10n.reminderDeliverySilentDescription,
                   icon: Icons.notifications_off_rounded,
-                  selected: form.deliveryMode == DeliveryMode.silentNotification,
+                  selected:
+                      form.deliveryMode == DeliveryMode.silentNotification,
                   accentColor: tokens.textMuted,
                   tokens: tokens,
                   onTap: () => _formController.setDeliveryMode(
@@ -1355,9 +1362,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   selected: form.deliveryMode == DeliveryMode.gentleBeep,
                   accentColor: tokens.primaryAccent,
                   tokens: tokens,
-                  onTap: () => _formController.setDeliveryMode(
-                    DeliveryMode.gentleBeep,
-                  ),
+                  onTap: () =>
+                      _formController.setDeliveryMode(DeliveryMode.gentleBeep),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 _buildAlertStyleCard(
@@ -1367,9 +1373,8 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                   selected: form.deliveryMode == DeliveryMode.strongAlarm,
                   accentColor: tokens.dangerColor,
                   tokens: tokens,
-                  onTap: () => _formController.setDeliveryMode(
-                    DeliveryMode.strongAlarm,
-                  ),
+                  onTap: () =>
+                      _formController.setDeliveryMode(DeliveryMode.strongAlarm),
                 ),
 
                 // Reliability Row Warnings for Strong Alarm
@@ -1383,9 +1388,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: tokens.dangerColor.withValues(
-                                alpha: 0.08,
-                              ),
+                              color: tokens.dangerColor.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: tokens.dangerColor.withValues(
@@ -1520,10 +1523,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.reminderTitle,
-          style: labelStyle,
-        ),
+        Text(l10n.reminderTitle, style: labelStyle),
         const SizedBox(height: AppSpacing.xs),
         PremiumTextField(
           controller: _titleController,
@@ -1534,10 +1534,7 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
           },
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(
-          l10n.reminderNoteOptional,
-          style: labelStyle,
-        ),
+        Text(l10n.reminderNoteOptional, style: labelStyle),
         const SizedBox(height: AppSpacing.xs),
         PremiumTextField(
           controller: _noteController,

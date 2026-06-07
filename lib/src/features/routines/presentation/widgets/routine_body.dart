@@ -285,13 +285,6 @@ class _RoutineSlotSection extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                // Compact progress bar
-                PremiumProgressBar(
-                  progress: summary.progress,
-                  color: tokens.primaryAccent,
-                  height: 4,
-                ),
                 const SizedBox(height: AppSpacing.md),
                 // Item cards
                 Column(
@@ -595,18 +588,12 @@ class _RoutineItemCard extends ConsumerWidget {
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(color: sectionColor.withValues(alpha: 0.15)),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.add_rounded, color: sectionColor, size: 14),
-              Text(
-                l10n.routineActionCount,
-                style: textTheme.labelSmall?.copyWith(
-                  color: sectionColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
+          child: Text(
+            l10n.routineActionCount,
+            style: textTheme.labelSmall?.copyWith(
+              color: sectionColor,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       );

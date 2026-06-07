@@ -81,6 +81,51 @@ class PeriodStatsRepository {
     });
   }
 
+  Stream<int> watchCurrentStreak(DateTime anchorDate) {
+    final end = AppDateUtils.dateOnly(anchorDate);
+    final start = end.subtract(const Duration(days: 60));
+    return _watchRange(start, end).map((report) => report.currentStreak);
+  }
+
+  Stream<int> watchAmalStreak(DateTime anchorDate) {
+    final end = AppDateUtils.dateOnly(anchorDate);
+    final start = end.subtract(const Duration(days: 60));
+    return _calendarStatsRepository.watchRange(start, end).map((days) {
+      final sorted = [...days]..sort((a, b) => a.date.compareTo(b.date));
+      int startIndex = -1;
+      for (int i = sorted.length - 1; i >= 0; i--) {
+        if (!sorted[i].date.isAfter(end)) {
+          startIndex = i;
+          break;
+        }
+      }
+
+      if (startIndex == -1) return 0;
+
+      var streak = 0;
+      var checkIndex = startIndex;
+
+      double amalProgress(CalendarDaySummary day) {
+        if (day.amalTargetCount <= 0) return 0.0;
+        return (day.amalCompletedCount / day.amalTargetCount).clamp(0.0, 1.0).toDouble();
+      }
+
+      if (sorted[checkIndex].date == end) {
+        checkIndex--;
+      }
+
+      for (int i = checkIndex; i >= 0; i--) {
+        if (amalProgress(sorted[i]) >= 0.85) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+
+      return streak;
+    });
+  }
+
   Future<PeriodStatsReport> _loadRange(DateTime start, DateTime end) async {
     final days = await _calendarStatsRepository.loadRange(start, end);
     return _buildPeriodReport(startDate: start, endDate: end, days: days);
@@ -223,13 +268,12 @@ int _currentStreak(List<CalendarDaySummary> days, DateTime endDate) {
   var streak = 0;
   var checkIndex = startIndex;
 
-  if (sorted[checkIndex].date == today &&
-      sorted[checkIndex].overallProgress < 0.60) {
+  if (sorted[checkIndex].date == today) {
     checkIndex--;
   }
 
   for (int i = checkIndex; i >= 0; i--) {
-    if (sorted[i].overallProgress >= 0.60) {
+    if (sorted[i].overallProgress >= 0.85) {
       streak++;
     } else {
       break;
@@ -243,7 +287,7 @@ int _bestStreak(List<CalendarDaySummary> days) {
   var current = 0;
   var best = 0;
   for (final day in days) {
-    if (day.overallProgress >= 0.60) {
+    if (day.overallProgress >= 0.85) {
       current++;
       if (current > best) best = current;
     } else {

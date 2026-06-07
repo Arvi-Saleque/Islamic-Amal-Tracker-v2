@@ -9,6 +9,7 @@ class PremiumDropdownField<T> extends StatelessWidget {
     this.value,
     this.labelText,
     this.validator,
+    this.menuMaxHeight = 250.0,
   });
 
   final List<T> items;
@@ -17,6 +18,7 @@ class PremiumDropdownField<T> extends StatelessWidget {
   final T? value;
   final String? labelText;
   final FormFieldValidator<T>? validator;
+  final double? menuMaxHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,7 @@ class PremiumDropdownField<T> extends StatelessWidget {
       initialValue: value,
       decoration: InputDecoration(labelText: labelText),
       validator: validator,
+      menuMaxHeight: menuMaxHeight,
       items: [
         for (final item in items)
           DropdownMenuItem<T>(value: item, child: Text(itemLabelBuilder(item))),

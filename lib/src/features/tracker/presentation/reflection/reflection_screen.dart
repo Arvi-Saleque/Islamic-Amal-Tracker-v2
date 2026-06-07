@@ -12,6 +12,7 @@ import '../../../../shared/widgets/premium_widgets.dart';
 import '../../data/tracker_repository.dart';
 import 'providers/selected_reflection_date_controller.dart';
 import 'widgets/reflection_date_switcher.dart';
+import 'widgets/reflection_screen_header.dart';
 
 export 'models/reflection_item_action.dart';
 export 'providers/selected_reflection_date_controller.dart';
@@ -22,6 +23,7 @@ export 'widgets/reflection_date_switcher.dart';
 export 'widgets/reflection_item_card.dart';
 export 'widgets/reflection_item_menu.dart';
 export 'widgets/reflection_list_title.dart';
+export 'widgets/reflection_screen_header.dart';
 export 'widgets/status_pill.dart';
 
 class ReflectionScreen extends ConsumerStatefulWidget {
@@ -72,14 +74,14 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
   int? _lastLoadedLogVersion;
 
   final List<Map<String, String>> _moodPresets = const [
-    {'key': 'peaceful', 'label': '🕊️ Peaceful'},
-    {'key': 'grateful', 'label': '🌸 Grateful'},
-    {'key': 'struggling', 'label': '🌊 Struggling'},
-    {'key': 'guilty', 'label': '😔 Guilty'},
-    {'key': 'motivated', 'label': '🔥 Motivated'},
-    {'key': 'tired', 'label': '💤 Tired'},
-    {'key': 'hopeful', 'label': '✨ Hopeful'},
-    {'key': 'custom', 'label': '✍️ Custom'},
+    {'key': 'peaceful', 'label': 'Peaceful'},
+    {'key': 'grateful', 'label': 'Grateful'},
+    {'key': 'struggling', 'label': 'Struggling'},
+    {'key': 'guilty', 'label': 'Guilty'},
+    {'key': 'motivated', 'label': 'Motivated'},
+    {'key': 'tired', 'label': 'Tired'},
+    {'key': 'hopeful', 'label': 'Hopeful'},
+    {'key': 'custom', 'label': 'Custom'},
   ];
 
   final List<String> _intentionPresets = const [
@@ -564,12 +566,7 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
         ref.invalidate(reflectionReminderRulesProvider);
       },
       children: [
-        PremiumScreenHeader(
-          title: l10n.reflection,
-          subtitle: l10n.reflectionSubtitle,
-          icon: Icons.shield_outlined,
-          accent: tokens.reflectionAccent,
-        ),
+        const ReflectionScreenHeader(),
         const SizedBox(height: AppSpacing.lg),
 
         // Custom Premium Tab Bar Selector
@@ -610,35 +607,19 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.muhasabahMood,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: tokens.textPrimary,
+                PremiumDropdownField<Map<String, String>>(
+                  labelText: l10n.muhasabahMood,
+                  value: _moodPresets.cast<Map<String, String>?>().firstWhere(
+                    (m) => m?['key'] == _selectedMood,
+                    orElse: () => null,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final mood in _moodPresets)
-                      PremiumSelectablePill(
-                        label: mood['label']!,
-                        selected: _selectedMood == mood['key'],
-                        accent: tokens.reflectionAccent,
-                        dense: true,
-                        onTap: () {
-                          setState(() {
-                            if (_selectedMood == mood['key']) {
-                              _selectedMood = null;
-                            } else {
-                              _selectedMood = mood['key'];
-                            }
-                          });
-                        },
-                      ),
-                  ],
+                  items: _moodPresets,
+                  itemLabelBuilder: (mood) => mood['label']!,
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedMood = val?['key'];
+                    });
+                  },
                 ),
                 if (_selectedMood == 'custom') ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -661,40 +642,23 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                Text(
-                  l10n.reflectionIntention,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final intention in _intentionPresets)
-                      PremiumSelectablePill(
-                        label: intention,
-                        selected: _selectedIntention == intention,
-                        accent: tokens.reflectionAccent,
-                        dense: true,
-                        onTap: () {
-                          setState(() {
-                            if (_selectedIntention == intention) {
-                              _selectedIntention = null;
-                            } else {
-                              _selectedIntention = intention;
-                              if (intention != 'Custom') {
-                                _customIntentionController.text = intention;
-                              } else {
-                                _customIntentionController.clear();
-                              }
-                            }
-                          });
-                        },
-                      ),
-                  ],
+                PremiumDropdownField<String>(
+                  labelText: l10n.reflectionIntention,
+                  value: _intentionPresets.contains(_selectedIntention)
+                      ? _selectedIntention
+                      : null,
+                  items: _intentionPresets,
+                  itemLabelBuilder: (intention) => intention,
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedIntention = val;
+                      if (val != 'Custom' && val != null) {
+                        _customIntentionController.text = val;
+                      } else {
+                        _customIntentionController.clear();
+                      }
+                    });
+                  },
                 ),
                 if (_selectedIntention == 'Custom' ||
                     _selectedIntention != null) ...[
@@ -945,40 +909,23 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Log Mistake / Sin',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final mistake in _mistakePresets)
-                      PremiumSelectablePill(
-                        label: mistake,
-                        selected: _selectedMistakePreset == mistake,
-                        accent: tokens.reflectionAccent,
-                        dense: true,
-                        onTap: () {
-                          setState(() {
-                            if (_selectedMistakePreset == mistake) {
-                              _selectedMistakePreset = null;
-                            } else {
-                              _selectedMistakePreset = mistake;
-                              if (mistake != 'Custom') {
-                                _mistakeTextController.text = mistake;
-                              } else {
-                                _mistakeTextController.clear();
-                              }
-                            }
-                          });
-                        },
-                      ),
-                  ],
+                PremiumDropdownField<String>(
+                  labelText: 'Log Mistake / Sin Preset',
+                  value: _mistakePresets.contains(_selectedMistakePreset)
+                      ? _selectedMistakePreset
+                      : null,
+                  items: _mistakePresets,
+                  itemLabelBuilder: (mistake) => mistake,
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedMistakePreset = val;
+                      if (val != 'Custom' && val != null) {
+                        _mistakeTextController.text = val;
+                      } else {
+                        _mistakeTextController.clear();
+                      }
+                    });
+                  },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 PremiumTextField(
@@ -990,40 +937,23 @@ class _ReflectionScreenState extends ConsumerState<ReflectionScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                Text(
-                  'Correction Action Plan',
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: tokens.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final act in _actionPresets)
-                      PremiumSelectablePill(
-                        label: act,
-                        selected: _selectedActionPreset == act,
-                        accent: tokens.reflectionAccent,
-                        dense: true,
-                        onTap: () {
-                          setState(() {
-                            if (_selectedActionPreset == act) {
-                              _selectedActionPreset = null;
-                            } else {
-                              _selectedActionPreset = act;
-                              if (act != 'Custom') {
-                                _correctionActionTextController.text = act;
-                              } else {
-                                _correctionActionTextController.clear();
-                              }
-                            }
-                          });
-                        },
-                      ),
-                  ],
+                PremiumDropdownField<String>(
+                  labelText: 'Correction Action Plan Preset',
+                  value: _actionPresets.contains(_selectedActionPreset)
+                      ? _selectedActionPreset
+                      : null,
+                  items: _actionPresets,
+                  itemLabelBuilder: (act) => act,
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedActionPreset = val;
+                      if (val != 'Custom' && val != null) {
+                        _correctionActionTextController.text = val;
+                      } else {
+                        _correctionActionTextController.clear();
+                      }
+                    });
+                  },
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 PremiumTextField(
