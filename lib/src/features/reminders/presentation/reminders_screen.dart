@@ -32,6 +32,8 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   String _prayerAmalFilter = 'All';
   bool _prayersAndAmalsExpanded = false;
   bool _customsExpanded = false;
+  bool _rulesExpanded = false;
+  bool _customRulesExpanded = false;
 
 
   @override
@@ -726,29 +728,52 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildReminderSectionHeader(
+                _buildCollapsibleReminderSectionHeader(
                   context: context,
                   title: l10n.prayerAndAmalRemindersTitle,
                   subtitle: l10n.prayerAndAmalRemindersSubtitle,
                   accent: tokens.prayer,
+                  isExpanded: _rulesExpanded,
+                  onTap: () => setState(() => _rulesExpanded = !_rulesExpanded),
                 ),
-                _buildFilterChips(context, tokens),
-                const SizedBox(height: AppSpacing.xs),
-                ...filteredCoreRules.map((rule) => _buildFixedReminderRow(context, ref, rule, tokens)),
+                AnimatedCrossFade(
+                  firstChild: const SizedBox.shrink(),
+                  secondChild: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: AppSpacing.xs),
+                      _buildFilterChips(context, tokens),
+                      const SizedBox(height: AppSpacing.xs),
+                      ...filteredCoreRules.map((rule) => _buildFixedReminderRow(context, ref, rule, tokens)),
+                    ],
+                  ),
+                  crossFadeState: _rulesExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                  duration: const Duration(milliseconds: 200),
+                ),
                 const SizedBox(height: AppSpacing.xl),
-                _buildReminderSectionHeader(
+                _buildCollapsibleReminderSectionHeader(
                   context: context,
                   title: l10n.customRemindersTitle,
                   subtitle: l10n.customRemindersSubtitle,
                   accent: tokens.settingsAccent,
                   count: customRules.length,
+                  isExpanded: _customRulesExpanded,
+                  onTap: () => setState(() => _customRulesExpanded = !_customRulesExpanded),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                if (customRules.isEmpty) ...[
-                  _buildEmptyCustomRemindersRow(context, tokens),
-                ] else ...[
-                  ...customRules.map((rule) => _buildCustomReminderRow(context, ref, rule, tokens)),
-                ],
+                AnimatedCrossFade(
+                  firstChild: const SizedBox.shrink(),
+                  secondChild: Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.md),
+                    child: customRules.isEmpty
+                        ? _buildEmptyCustomRemindersRow(context, tokens)
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: customRules.map((rule) => _buildCustomReminderRow(context, ref, rule, tokens)).toList(),
+                          ),
+                  ),
+                  crossFadeState: _customRulesExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                  duration: const Duration(milliseconds: 200),
+                ),
               ],
             );
           },
@@ -821,6 +846,93 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCollapsibleReminderSectionHeader({
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required Color accent,
+    required bool isExpanded,
+    required VoidCallback onTap,
+    int? count,
+  }) {
+    final tokens = context.tokens;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(tokens.cardRadius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: tokens.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (count != null && count > 0) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(tokens.pillRadius),
+                            border: Border.all(color: accent.withValues(alpha: 0.22)),
+                          ),
+                          child: Text(
+                            count.toString(),
+                            style: TextStyle(
+                              color: accent,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(
+                  isExpanded ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                  color: tokens.textSecondary,
+                  size: 20,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.only(left: 12.0),
+              child: Text(
+                subtitle,
+                style: TextStyle(
+                  color: tokens.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
