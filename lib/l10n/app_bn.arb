@@ -2512,5 +2512,17 @@
   "passwordRuleLowercase": "একটি ছোট হাতের অক্ষর যুক্ত",
   "passwordRuleUppercase": "একটি বড় হাতের অক্ষর যুক্ত",
   "passwordRuleNumber": "একটি সংখ্যা যুক্ত",
-  "passwordRuleSymbol": "একটি চিহ্ন যুক্ত"
+  "passwordRuleSymbol": "একটি চিহ্ন যুক্ত",
+  "todayAmal": "আজকের আমল",
+  "@todayAmal": {},
+  "itemsPlannedToday": "আজকে {total}টি আমল পরিকল্পনা করা হয়েছে",
+  "@itemsPlannedToday": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streak": "স্ট্রিক",
+  "@streak": {}
 }

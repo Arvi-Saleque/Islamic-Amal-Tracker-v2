@@ -5253,4 +5253,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRuleSymbol => 'Contains a symbol';
+
+  @override
+  String get todayAmal => 'Today\'s Amal';
+
+  @override
+  String itemsPlannedToday(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total items planned today',
+      one: '1 item planned today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streak => 'Streak';
 }

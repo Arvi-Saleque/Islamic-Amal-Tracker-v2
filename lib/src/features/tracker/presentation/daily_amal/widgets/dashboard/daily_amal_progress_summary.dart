@@ -95,15 +95,12 @@ class DailyAmalProgressSummary extends ConsumerWidget {
       loading: () => 0,
     );
 
-    final isBengali = Localizations.localeOf(context).languageCode == 'bn';
     final completedLabel = l10n.completed;
     final completedLabelCapitalized = completedLabel.isNotEmpty
         ? completedLabel[0].toUpperCase() + completedLabel.substring(1)
         : '';
     final remainingLabel = l10n.widgetTimeRemainingPrefix;
-    final streakLabel = isBengali ? 'স্ট্রিক' : 'Streak';
-    final nextPrefix = isBengali ? 'পরবর্তী' : 'Next';
-    final allCompletedText = isBengali ? 'সব আমল সম্পন্ন!' : 'All amals completed!';
+    final streakLabel = l10n.streak;
 
     final remainingCount = (total - completed).clamp(0, total);
 
@@ -140,7 +137,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isBengali ? 'আজকের আমল' : "Today's Amal",
+                            l10n.todayAmal,
                             style: textTheme.titleLarge?.copyWith(
                               color: tokens.textPrimary,
                               fontWeight: FontWeight.w900,
@@ -148,9 +145,7 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            isBengali
-                                ? 'আজকে $totalটি আমল পরিকল্পনা করা হয়েছে'
-                                : '$total items planned today',
+                            l10n.itemsPlannedToday(total),
                             style: textTheme.bodySmall?.copyWith(
                               color: tokens.textSecondary,
                             ),

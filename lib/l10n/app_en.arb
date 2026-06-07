@@ -2618,5 +2618,17 @@
   "passwordRuleLowercase": "Contains a lowercase letter",
   "passwordRuleUppercase": "Contains an uppercase letter",
   "passwordRuleNumber": "Contains a number",
-  "passwordRuleSymbol": "Contains a symbol"
+  "passwordRuleSymbol": "Contains a symbol",
+  "todayAmal": "Today's Amal",
+  "@todayAmal": {},
+  "itemsPlannedToday": "{total, plural, =1{1 item planned today} other{{total} items planned today}}",
+  "@itemsPlannedToday": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "streak": "Streak",
+  "@streak": {}
 }

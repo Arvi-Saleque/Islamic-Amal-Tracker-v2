@@ -5228,4 +5228,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get passwordRuleSymbol => 'একটি চিহ্ন যুক্ত';
+
+  @override
+  String get todayAmal => 'আজকের আমল';
+
+  @override
+  String itemsPlannedToday(int total) {
+    return 'আজকে $totalটি আমল পরিকল্পনা করা হয়েছে';
+  }
+
+  @override
+  String get streak => 'স্ট্রিক';
 }

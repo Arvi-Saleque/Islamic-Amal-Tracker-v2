@@ -9305,6 +9305,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contains a symbol'**
   String get passwordRuleSymbol;
+
+  /// No description provided for @todayAmal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Amal'**
+  String get todayAmal;
+
+  /// No description provided for @itemsPlannedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{1 item planned today} other{{total} items planned today}}'**
+  String itemsPlannedToday(int total);
+
+  /// No description provided for @streak.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get streak;
 }
 
 class _AppLocalizationsDelegate
