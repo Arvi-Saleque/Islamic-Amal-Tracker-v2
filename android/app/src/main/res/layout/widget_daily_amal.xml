@@ -26,7 +26,7 @@
         <LinearLayout
             android:id="@+id/amal_widget_header"
             android:layout_width="match_parent"
-            android:layout_height="34dp"
+            android:layout_height="@dimen/widget_header_badge_size"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -38,10 +38,10 @@
 
                 <ImageView
                     android:id="@+id/iv_amal_header_icon"
-                    android:layout_width="23dp"
-                    android:layout_height="23dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_widget_shield_check" />
+                    android:src="@drawable/ic_widget_checklist" />
             </FrameLayout>
 
             <TextView
@@ -136,6 +136,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="1dp"
             android:alpha="0.45"
-            android:src="@drawable/ic_widget_flourish" />
+            android:src="@drawable/ic_widget_flourish"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

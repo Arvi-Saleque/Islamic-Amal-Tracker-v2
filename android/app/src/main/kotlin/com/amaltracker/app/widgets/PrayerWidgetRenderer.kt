@@ -217,8 +217,9 @@ object PrayerWidgetRenderer {
         views.setViewVisibility(R.id.pb_prayer_progress, View.GONE)
         views.setViewVisibility(R.id.active_controls_container, View.GONE)
         views.setViewVisibility(R.id.fallback_container, View.VISIBLE)
-        views.setTextViewText(R.id.tv_missed_label, "MISSED")
-        views.setTextViewText(R.id.tv_missed_prayers_fallback, "None")
+        views.setTextViewText(R.id.tv_missed_label, context.getString(R.string.widget_missed))
+        views.setTextViewText(R.id.tv_missed_label_fallback, context.getString(R.string.widget_missed))
+        views.setTextViewText(R.id.tv_missed_prayers_fallback, context.getString(R.string.widget_none))
 
         views.setTextViewText(R.id.btn_fallback_action, context.getString(R.string.widget_open_iam))
         views.setOnClickPendingIntent(

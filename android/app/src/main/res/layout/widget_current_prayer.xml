@@ -39,8 +39,8 @@
 
                 <ImageView
                     android:id="@+id/iv_prayer_header_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_widget_mosque" />
             </FrameLayout>
@@ -112,8 +112,8 @@
 
                     <ImageView
                         android:id="@+id/iv_fard_icon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_shield_check" />
                 </FrameLayout>
@@ -127,13 +127,13 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="FARD"
+                    android:text="@string/widget_fard"
                     android:textColor="@color/iam_widget_primary_text"
                     android:textSize="@dimen/widget_text_size_label"
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    android:layout_width="130dp"
+                    android:layout_width="105dp"
                     android:layout_height="match_parent"
                     android:orientation="horizontal">
 
@@ -200,8 +200,8 @@
 
                     <ImageView
                         android:id="@+id/iv_extra_icon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_sparkle" />
                 </FrameLayout>
@@ -215,14 +215,14 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="EXTRA"
+                    android:text="@string/widget_extra"
                     android:textColor="@color/iam_widget_primary_text"
                     android:textSize="@dimen/widget_text_size_label"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/secondary_parts_container"
-                    android:layout_width="130dp"
+                    android:layout_width="105dp"
                     android:layout_height="match_parent"
                     android:orientation="horizontal">
 
@@ -280,8 +280,8 @@
 
                     <ImageView
                         android:id="@+id/iv_missed_icon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_bell" />
                 </FrameLayout>
@@ -295,14 +295,14 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="MISSED"
+                    android:text="@string/widget_missed"
                     android:textColor="@color/iam_widget_primary_text"
                     android:textSize="@dimen/widget_text_size_label"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_missed_prayers"
-                    android:layout_width="130dp"
+                    android:layout_width="105dp"
                     android:layout_height="match_parent"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"
@@ -339,8 +339,8 @@
 
                     <ImageView
                         android:id="@+id/iv_missed_fallback_icon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_widget_bell" />
                 </FrameLayout>
@@ -354,14 +354,14 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="MISSED"
+                    android:text="@string/widget_missed"
                     android:textColor="@color/iam_widget_primary_text"
                     android:textSize="@dimen/widget_text_size_label"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_missed_prayers_fallback"
-                    android:layout_width="130dp"
+                    android:layout_width="105dp"
                     android:layout_height="match_parent"
                     android:background="@drawable/widget_value_pill_light"
                     android:ellipsize="end"

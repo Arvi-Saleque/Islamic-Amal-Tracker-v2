@@ -4,6 +4,15 @@
     <string name="daily_amal_widget_description">Track pending daily Amal from your home screen</string>
     <string name="widget_prayer_title">Prayer Widget</string>
     <string name="widget_amal_title">AMAL</string>
+    <string name="widget_fard">FARD</string>
+    <string name="widget_extra">EXTRA</string>
+    <string name="widget_missed">MISSED</string>
+    <string name="widget_remaining">Remaining</string>
+    <string name="widget_left">left</string>
+    <string name="widget_dhikr">DHIKR</string>
+    <string name="widget_none">None</string>
+    <string name="widget_dhikr_empty_title">No Dhikr</string>
+    <string name="widget_dhikr_empty_subtitle">Open app</string>
     <string name="widget_amal_done">Done</string>
     <string name="widget_amal_all_completed">All completed ✓</string>
     <string name="widget_open_app_to_update">Open app to update</string>

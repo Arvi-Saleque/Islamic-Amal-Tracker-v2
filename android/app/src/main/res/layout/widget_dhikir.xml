@@ -26,7 +26,7 @@
         <LinearLayout
             android:id="@+id/dhikir_widget_header"
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="@dimen/widget_header_badge_size"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -38,8 +38,8 @@
 
                 <ImageView
                     android:id="@+id/iv_dhikir_header_icon"
-                    android:layout_width="23dp"
-                    android:layout_height="23dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_widget_leaf" />
             </FrameLayout>
@@ -69,12 +69,7 @@
                     android:id="@+id/tv_widget_subtitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="Remember Allah, find peace."
-                    android:textColor="@color/iam_widget_secondary_text"
-                    android:textSize="@dimen/widget_text_size_subtitle" />
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 
