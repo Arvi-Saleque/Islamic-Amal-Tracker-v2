@@ -134,56 +134,6 @@ class DailyAmalProgressSummary extends ConsumerWidget {
                 // Top Row: Emblem, Text, Circular Progress
                 Row(
                   children: [
-                    // Mosque Emblem
-                    Container(
-                      width: 62,
-                      height: 62,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: tokens.amalAccent.withValues(alpha: 0.08),
-                        border: Border.all(
-                          color: tokens.amalAccent.withValues(alpha: 0.15),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                        ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Icon(
-                              Icons.mosque,
-                              color: tokens.amalAccent,
-                              size: 26,
-                            ),
-                            Positioned(
-                              top: 6,
-                              left: 8,
-                              child: Icon(
-                                Icons.star_rounded,
-                                color: tokens.amalAccent.withValues(alpha: 0.5),
-                                size: 6,
-                              ),
-                            ),
-                            Positioned(
-                              top: 10,
-                              right: 8,
-                              child: Icon(
-                                Icons.star_rounded,
-                                color: tokens.amalAccent.withValues(alpha: 0.5),
-                                size: 8,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md + 2),
-
                     // Title & Subtitle
                     Expanded(
                       child: Column(
