@@ -49,6 +49,7 @@ class _PrayerFocusCardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final summary = state.summary;
     final tokens = context.tokens;
+    final l10n = AppLocalizations.of(context);
 
     return Material(
       color: tokens.cardBackground.withValues(alpha: 0),
@@ -81,8 +82,44 @@ class _PrayerFocusCardSurface extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (state.status == HomePrayerHeroStatus.ready && state.isOfflineCache) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: tokens.homePrayerCardMuted.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: tokens.homePrayerCardMuted.withValues(alpha: 0.3),
+                        width: 0.5,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.cloud_off_outlined,
+                          color: tokens.homePrayerCardText.withValues(alpha: 0.7),
+                          size: 11,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          l10n.homePrayerTimesOfflineSaved,
+                          style: TextStyle(
+                            color: tokens.homePrayerCardText.withValues(alpha: 0.7),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: _HeroMessagePanel(
@@ -208,39 +245,6 @@ class _NextPrayerPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (state.isOfflineCache) ...[
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: tokens.homePrayerCardMuted.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: tokens.homePrayerCardMuted.withValues(alpha: 0.3),
-                width: 0.5,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.cloud_off_outlined,
-                  color: tokens.homePrayerCardText.withValues(alpha: 0.7),
-                  size: 11,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.homePrayerTimesOfflineSaved,
-                  style: TextStyle(
-                    color: tokens.homePrayerCardText.withValues(alpha: 0.7),
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
         Text(
           l10n.prayerTimes.toUpperCase(),
           style: TextStyle(
@@ -859,19 +863,19 @@ class _ForbiddenTimesInsidePrayerCard extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _ForbiddenTimeCardItem(
           icon: Icons.wb_twilight_rounded,
           label: l10n.prayerForbiddenSunrise,
           time: sunriseRange,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         _ForbiddenTimeCardItem(
           icon: Icons.wb_sunny_rounded,
           label: l10n.prayerForbiddenZawal,
           time: zawalRange,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 14),
         _ForbiddenTimeCardItem(
           icon: Icons.nights_stay_rounded,
           label: l10n.prayerForbiddenSunset,
@@ -898,9 +902,10 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
     final tokens = context.tokens;
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 14, color: tokens.primaryAccent),
-        const SizedBox(width: 6),
+        Icon(icon, size: 18, color: tokens.primaryAccent),
+        const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -909,17 +914,17 @@ class _ForbiddenTimeCardItem extends StatelessWidget {
               label,
               style: TextStyle(
                 color: tokens.homePrayerCardMuted,
-                fontSize: 9.0,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 height: 1.1,
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
             Text(
               time,
               style: TextStyle(
                 color: tokens.homePrayerCardText,
-                fontSize: 11.5,
+                fontSize: 13.0,
                 fontWeight: FontWeight.w800,
                 height: 1.1,
               ),
