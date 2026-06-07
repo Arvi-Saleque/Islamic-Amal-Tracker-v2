@@ -4579,7 +4579,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reminderTabSetup => 'সেটআপ';
 
   @override
-  String get addCustomReminder => '+ কাস্টম রিমাইন্ডার';
+  String get addCustomReminder => 'কাস্টম রিমাইন্ডার';
 
   @override
   String get todaysRemindersTitle => 'আজকের রিমাইন্ডার';
@@ -4777,6 +4777,40 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get remindersOtherGroupTitle => 'অন্যান্য রিমাইন্ডার';
+
+  @override
+  String get upcomingPrayerRemindersTitle => 'আসন্ন সালাতের রিমাইন্ডার';
+
+  @override
+  String get upcomingAmalRemindersTitle => 'আসন্ন আমলের রিমাইন্ডার';
+
+  @override
+  String get upcomingCustomRemindersTitle => 'আসন্ন কাস্টম রিমাইন্ডার';
+
+  @override
+  String get upcomingPrayersAndAmalsTitle => 'আসন্ন সালাত ও আমলের রিমাইন্ডার';
+
+  @override
+  String get prayerAndAmalRemindersTitle => 'সালাত ও আমল রিমাইন্ডার';
+
+  @override
+  String get prayerAndAmalRemindersSubtitle =>
+      '৫ ওয়াক্ত সালাত এবং ৩টি দৈনন্দিন আমল রিমাইন্ডার পরিচালনা করুন।';
+
+  @override
+  String get customRemindersTitle => 'কাস্টম রিমাইন্ডার';
+
+  @override
+  String get customRemindersSubtitle => 'আপনার ব্যক্তিগত রিমাইন্ডারসমূহ।';
+
+  @override
+  String get noCustomRemindersYet => 'এখনো কোনো কাস্টম রিমাইন্ডার নেই।';
+
+  @override
+  String get newCustomReminderTitle => 'নতুন কাস্টম রিমাইন্ডার';
+
+  @override
+  String get editCustomReminderTitle => 'কাস্টম রিমাইন্ডার পরিবর্তন';
 
   @override
   String get reminderDeliverySilentTitle => 'নীরব';

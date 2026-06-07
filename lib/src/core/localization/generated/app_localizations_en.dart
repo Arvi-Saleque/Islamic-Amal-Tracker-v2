@@ -4605,7 +4605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTabSetup => 'Setup';
 
   @override
-  String get addCustomReminder => '+ Custom Reminder';
+  String get addCustomReminder => 'Custom Reminder';
 
   @override
   String get todaysRemindersTitle => 'Today\'s Reminders';
@@ -4801,6 +4801,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersOtherGroupTitle => 'Other Reminders';
+
+  @override
+  String get upcomingPrayerRemindersTitle => 'Upcoming Prayers';
+
+  @override
+  String get upcomingAmalRemindersTitle => 'Upcoming Amal Reminders';
+
+  @override
+  String get upcomingCustomRemindersTitle => 'Upcoming Custom Reminders';
+
+  @override
+  String get upcomingPrayersAndAmalsTitle => 'Upcoming Prayers & Amals';
+
+  @override
+  String get prayerAndAmalRemindersTitle => 'Prayer & Amal Reminders';
+
+  @override
+  String get prayerAndAmalRemindersSubtitle =>
+      'Manage the 5 prayers and 3 daily Amal reminders.';
+
+  @override
+  String get customRemindersTitle => 'Custom Reminders';
+
+  @override
+  String get customRemindersSubtitle => 'Your personal reminders.';
+
+  @override
+  String get noCustomRemindersYet => 'No custom reminders yet.';
+
+  @override
+  String get newCustomReminderTitle => 'New Custom Reminder';
+
+  @override
+  String get editCustomReminderTitle => 'Edit Custom Reminder';
 
   @override
   String get reminderDeliverySilentTitle => 'Silent';

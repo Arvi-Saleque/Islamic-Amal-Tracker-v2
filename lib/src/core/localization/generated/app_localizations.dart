@@ -8199,7 +8199,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCustomReminder.
   ///
   /// In en, this message translates to:
-  /// **'+ Custom Reminder'**
+  /// **'Custom Reminder'**
   String get addCustomReminder;
 
   /// No description provided for @todaysRemindersTitle.
@@ -8537,6 +8537,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other Reminders'**
   String get remindersOtherGroupTitle;
+
+  /// No description provided for @upcomingPrayerRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Prayers'**
+  String get upcomingPrayerRemindersTitle;
+
+  /// No description provided for @upcomingAmalRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Amal Reminders'**
+  String get upcomingAmalRemindersTitle;
+
+  /// No description provided for @upcomingCustomRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Custom Reminders'**
+  String get upcomingCustomRemindersTitle;
+
+  /// No description provided for @upcomingPrayersAndAmalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Prayers & Amals'**
+  String get upcomingPrayersAndAmalsTitle;
+
+  /// No description provided for @prayerAndAmalRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer & Amal Reminders'**
+  String get prayerAndAmalRemindersTitle;
+
+  /// No description provided for @prayerAndAmalRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage the 5 prayers and 3 daily Amal reminders.'**
+  String get prayerAndAmalRemindersSubtitle;
+
+  /// No description provided for @customRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Reminders'**
+  String get customRemindersTitle;
+
+  /// No description provided for @customRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal reminders.'**
+  String get customRemindersSubtitle;
+
+  /// No description provided for @noCustomRemindersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom reminders yet.'**
+  String get noCustomRemindersYet;
+
+  /// No description provided for @newCustomReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Custom Reminder'**
+  String get newCustomReminderTitle;
+
+  /// No description provided for @editCustomReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Custom Reminder'**
+  String get editCustomReminderTitle;
 
   /// No description provided for @reminderDeliverySilentTitle.
   ///
