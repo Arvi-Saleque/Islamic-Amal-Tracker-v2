@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme_tokens.dart';
 import '../../../shared/widgets/premium_widgets.dart';
+import '../../../core/onboarding/application/showcase_tour_providers.dart';
+import 'home_showcase.dart';
 import 'widgets/home_continue_today_card.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_hero_progress_card.dart';
@@ -14,12 +16,32 @@ import 'widgets/home_prayer_focus_card.dart';
 import 'widgets/home_quick_actions_row.dart';
 
 /// Premium Islamic daily dashboard — the main Today screen.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Safely attempt to start the Home tour if it hasn't been completed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final tourController = ref.read(showcaseTourControllerProvider);
+      final config = HomeShowcase.config;
+
+      tourController.startTourIfNeeded(context, config);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final bottomPad = MediaQuery.paddingOf(context).bottom + AppSpacing.md;
+    final tokens = context.tokens;
 
     return PremiumPageScaffold(
       onRefresh: () async {
@@ -33,24 +55,42 @@ class HomeScreen extends ConsumerWidget {
         ref.invalidate(homePrayerHeroProvider);
       },
       bottomPadding: bottomPad,
-      children: const [
+      children: [
         // ── Greeting + Cover image ────────────────────────────────────────
-        HomeHeader(),
-        SizedBox(height: AppSpacing.md),
+        const HomeHeader(),
+        const SizedBox(height: AppSpacing.md),
 
         // ── Prayer focus hero (prominent) ─────────────────────────────────
-        HomePrayerFocusCard(),
-        SizedBox(height: AppSpacing.md),
+        HomeShowcase.buildTarget(
+          1,
+          const HomePrayerFocusCard(),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+        ),
+        const SizedBox(height: AppSpacing.md),
 
-        HomeContinueTodayCard(),
-        SizedBox(height: AppSpacing.md),
+        HomeShowcase.buildTarget(
+          2,
+          const HomeContinueTodayCard(),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+        ),
+        const SizedBox(height: AppSpacing.md),
 
         // ── Today's Progress (3 mini arc rings) ─────────────────────────────
-        HomeHeroProgressCard(),
-        SizedBox(height: AppSpacing.lg),
+        HomeShowcase.buildTarget(
+          3,
+          const HomeHeroProgressCard(),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+        ),
+        const SizedBox(height: AppSpacing.lg),
 
         // ── Quick Access (Reading, Dua, Reflection, Stats) ─────────────────
-        HomeQuickActionsRow(),
+        HomeShowcase.buildTarget(
+          4,
+          const HomeQuickActionsRow(),
+          borderRadius: BorderRadius.circular(
+            tokens.cardRadius,
+          ), // Or leave null
+        ),
       ],
     );
   }
