@@ -264,13 +264,7 @@ class ProfileDetailPage extends ConsumerWidget {
                 label: 'Email',
                 value: user.email,
               ),
-              const Divider(height: AppSpacing.lg),
-              _buildProfileRow(
-                context,
-                icon: Icons.vpn_key_rounded,
-                label: 'User ID',
-                value: user.id,
-              ),
+
               const Divider(height: AppSpacing.lg),
               _buildProfileRow(
                 context,
