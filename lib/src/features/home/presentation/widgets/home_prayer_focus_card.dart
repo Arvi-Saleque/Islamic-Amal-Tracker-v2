@@ -255,29 +255,26 @@ class _NextPrayerPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: Center(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _HalfRingProgressIndicator(
-                  progress: state.currentWindowProgress ?? 0.0,
-                  prayerName: PrayerNameLocalizer.localizeWindowType(
-                    context,
-                    currentWindow,
-                  ),
-                  timeRange: currentRange,
-                  isForbidden:
-                      currentWindow == PrayerWindowType.forbiddenSunrise ||
-                      currentWindow == PrayerWindowType.forbiddenSunset ||
-                      currentWindow == PrayerWindowType.forbiddenZawal,
+        Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HalfRingProgressIndicator(
+                progress: state.currentWindowProgress ?? 0.0,
+                prayerName: PrayerNameLocalizer.localizeWindowType(
+                  context,
+                  currentWindow,
                 ),
-                const SizedBox(height: 12),
-                _CountdownPillSection(state: state),
-              ],
-            ),
+                timeRange: currentRange,
+                isForbidden:
+                    currentWindow == PrayerWindowType.forbiddenSunrise ||
+                    currentWindow == PrayerWindowType.forbiddenSunset ||
+                    currentWindow == PrayerWindowType.forbiddenZawal,
+              ),
+              const SizedBox(height: 12),
+              _CountdownPillSection(state: state),
+            ],
           ),
         ),
       ],
@@ -322,31 +319,33 @@ class _CountdownPillSection extends StatelessWidget {
               size: 13.5,
             ),
             const SizedBox(width: 6),
-            Text.rich(
-              TextSpan(
-                style: const TextStyle(fontSize: 9.5),
-                children: [
-                  TextSpan(
-                    text: l10n.prayerNextIn(
-                      PrayerNameLocalizer.localizeWindowType(
-                        context,
-                        nextWindow,
+            Flexible(
+              child: Text.rich(
+                TextSpan(
+                  style: const TextStyle(fontSize: 9.5),
+                  children: [
+                    TextSpan(
+                      text: l10n.prayerNextIn(
+                        PrayerNameLocalizer.localizeWindowType(
+                          context,
+                          nextWindow,
+                        ),
+                      ),
+                      style: TextStyle(
+                        color: tokens.homePrayerCardMuted,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    style: TextStyle(
-                      color: tokens.homePrayerCardMuted,
-                      fontWeight: FontWeight.w600,
+                    const TextSpan(text: ' '),
+                    TextSpan(
+                      text: countdownStr,
+                      style: TextStyle(
+                        color: tokens.homePrayerCardText,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const TextSpan(text: ' '),
-                  TextSpan(
-                    text: countdownStr,
-                    style: TextStyle(
-                      color: tokens.homePrayerCardText,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
