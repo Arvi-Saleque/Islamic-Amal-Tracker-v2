@@ -220,6 +220,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             final upcomingPrayersAndAmals = upcomingTimeline
                 .where((occ) =>
                     occ.rule.isCore ||
+                    occ.rule.id.startsWith('core_') ||
                     occ.rule.targetType == ReminderTargetType.prayer.value ||
                     occ.rule.targetType == ReminderTargetType.trackerItem.value ||
                     occ.rule.targetType == ReminderTargetType.duaEntry.value)
@@ -227,6 +228,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             final upcomingCustoms = upcomingTimeline
                 .where((occ) =>
                     !occ.rule.isCore &&
+                    !occ.rule.id.startsWith('core_') &&
                     occ.rule.targetType == ReminderTargetType.custom.value)
                 .toList();
 
