@@ -182,7 +182,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   onTap: () => context.go('/prayer'),
                 ),
               ),
-              Container(height: 36, width: 1, color: tokens.dividerColor),
+              Container(height: 48, width: 1, color: tokens.dividerColor),
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons.layers_outlined, // Layers represent Amal
@@ -196,7 +196,7 @@ class HomeHeroProgressCard extends ConsumerWidget {
                   onTap: () => context.go('/amal'),
                 ),
               ),
-              Container(height: 36, width: 1, color: tokens.dividerColor),
+              Container(height: 48, width: 1, color: tokens.dividerColor),
               Expanded(
                 child: _ProgressRingItem(
                   icon: Icons
@@ -284,8 +284,8 @@ class _ProgressRingItem extends StatelessWidget {
             children: [
               // Ring around the icon background
               SizedBox(
-                width: 36,
-                height: 36,
+                width: 50,
+                height: 50,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -295,29 +295,29 @@ class _ProgressRingItem extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       builder: (context, animValue, _) {
                         return CustomPaint(
-                          size: const Size(36, 36),
+                          size: const Size(50, 50),
                           painter: _RingPainter(
                             progress: animValue,
                             color: color,
                             trackColor: tokens.dividerColor,
-                            strokeWidth: 3.5,
+                            strokeWidth: 4.5,
                           ),
                         );
                       },
                     ),
                     Container(
-                      width: 26,
-                      height: 26,
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
                         color: backgroundColor,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, color: color, size: 13),
+                      child: Icon(icon, color: color, size: 18),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               // Label & Count Column
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -327,15 +327,15 @@ class _ProgressRingItem extends StatelessWidget {
                     label,
                     style: TextStyle(
                       color: tokens.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14.5,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   if (isLoading)
                     SizedBox(
-                      width: 10,
-                      height: 10,
+                      width: 12,
+                      height: 12,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: color,
@@ -347,7 +347,7 @@ class _ProgressRingItem extends StatelessWidget {
                       style: TextStyle(
                         color: tokens.textMuted,
                         fontWeight: FontWeight.w800,
-                        fontSize: 11.5,
+                        fontSize: 13.5,
                       ),
                     )
                   else
@@ -355,8 +355,8 @@ class _ProgressRingItem extends StatelessWidget {
                       "$completed / $total",
                       style: TextStyle(
                         color: color,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13.5,
                       ),
                     ),
                 ],
