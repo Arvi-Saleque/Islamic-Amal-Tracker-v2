@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import 'iam_showcase_actions.dart';
 import 'iam_showcase_progress.dart';
@@ -59,6 +60,7 @@ class IamShowcaseTooltip extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               IconButton(
                 icon: const Icon(Icons.close, size: 20),
+                tooltip: AppLocalizations.of(context).showcaseClose,
                 onPressed: () {
                   onSkip();
                 },

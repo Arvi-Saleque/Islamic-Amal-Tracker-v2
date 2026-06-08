@@ -799,12 +799,12 @@
   "noRoutinesDescription": "যেকোনো আমল, যিকর, পাঠ বা আত্মপর্যালোচনা আইটেম খুলে রুটিন স্লটে যুক্ত করুন।",
   "routineSlotLabel": "রুটিন স্লট",
   "routineSlotNone": "কোনোটি নয়",
-  "routineSlotAfterFajr": "ফজরের পরে",
+  "routineSlotAfterFajr": "ফজরের পর",
   "routineSlotMorning": "সকাল",
-  "routineSlotAfterAsr": "আসরের পরে",
-  "routineSlotAfterMaghrib": "মাগরিবের পরে",
+  "routineSlotAfterAsr": "আসরের পর",
+  "routineSlotAfterMaghrib": "মাগরিবের পর",
   "routineSlotBeforeSleep": "ঘুমানোর আগে",
-  "routineSlotFriday": "জুমার দিন",
+  "routineSlotFriday": "শুক্রবার",
   "assignToRoutine": "রুটিনে যোগ করুন",
   "routineSlotAssigned": "{slot}-এ যোগ করা হয়েছে",
   "@routineSlotAssigned": {
@@ -2349,8 +2349,7 @@
       }
     }
   },
-  "widgetTimeRemainingPrefix": "বাকি"
-,
+  "widgetTimeRemainingPrefix": "বাকি",
   "homeSmartPrayerEndingTitle": "{prayerName} এর সময় প্রায় শেষ",
   "@homeSmartPrayerEndingTitle": {
     "placeholders": {
@@ -2361,7 +2360,6 @@
   },
   "homeSmartPrayerEndingSubtitle": "সময় শেষ হওয়ার আগে আপনার নামাজ আদায় করুন।",
   "homeSmartPrayerEndingReason": "বর্তমানের নামাজের সময় প্রায় শেষ হওয়ার কারণে এটি দেখাচ্ছে।",
-  "homeSmartOpenPrayerAction": "নামাজ খুলুন",
   "homeSmartPrayerWindowRoutineTitle": "আপনার {routineSlotLabel} রুটিন সম্পন্ন করুন",
   "@homeSmartPrayerWindowRoutineTitle": {
     "placeholders": {
@@ -2379,8 +2377,6 @@
     }
   },
   "homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8": "এই রুটিনটি বর্তমান নামাজের সময়ের সাথে মিলে যায় বলে এটি দেখাচ্ছে।",
-  "homeSmartContinueAction": "চালিয়ে যান",
-  "homeSmartStartAction": "শুরু করুন",
   "homeSmartPostPrayerTitle": "নামাজের পর চালিয়ে যান",
   "homeSmartPostPrayerSubtitle": "{itemName} এখনও বাকি আছে।",
   "@homeSmartPostPrayerSubtitle": {
@@ -2449,14 +2445,7 @@
   "homeSmartSilentSuccessTitle": "আজকের মূল রুটিন সম্পন্ন হয়েছে",
   "homeSmartSilentSuccessSubtitle": "আপনি আজকের জন্য সঠিক পথে আছেন।",
   "homeSmartSilentSuccessReason": "আপনার মূল ট্র্যাক করা আইটেমগুলো সম্পন্ন হয়েছে বলে এটি দেখাচ্ছে।",
-  "homeSmartViewProgressAction": "অগ্রগতি দেখুন",
-  "routineSlotMorning": "সকাল",
-  "routineSlotAfterFajr": "ফজরের পর",
-  "routineSlotAfterAsr": "আসরের পর",
-  "routineSlotAfterMaghrib": "মাগরিবের পর",
   "routineSlotAfterIsha": "এশার পর",
-  "routineSlotBeforeSleep": "ঘুমানোর আগে",
-  "routineSlotFriday": "শুক্রবার",
   "routineSlotCustom": "কাস্টম",
   "reminderChannelSoftName": "নীরব রিমাইন্ডার",
   "reminderChannelSoftDescription": "শব্দ ছাড়া শান্ত রিমাইন্ডার নোটিফিকেশন।",
@@ -2524,5 +2513,29 @@
     }
   },
   "streak": "স্ট্রিক",
-  "@streak": {}
+  "@streak": {},
+  "homeShowcaseTodayPrayerTitle": "আজকের নামাজ",
+  "homeShowcaseTodayPrayerDescription": "আজকের নামাজের অবস্থা, পরবর্তী নামাজের সময় এবং আজকের প্রগ্রেস এখানে দেখুন।",
+  "homeShowcaseNextBestActionTitle": "পরবর্তী করণীয়",
+  "homeShowcaseNextBestActionDescription": "নামাজের সময়, রিমাইন্ডার এবং আজকের প্রগ্রেস অনুযায়ী করণীয় সাজেশন দেখুন।",
+  "homeShowcaseTodayProgressTitle": "আজকের অগ্রগতি",
+  "homeShowcaseTodayProgressDescription": "নামাজ, আমল, যিকির এবং পড়ার অগ্রগতি এক নজরে দেখুন।",
+  "homeShowcaseQuickActionsTitle": "দ্রুত অ্যাকশন",
+  "homeShowcaseQuickActionsDescription": "গুরুত্বপূর্ণ ট্র্যাকিং সেকশনে দ্রুত যেতে এখান থেকে ব্যবহার করুন।",
+  "showcaseSkip": "এড়িয়ে যান",
+  "showcasePrevious": "পূর্ববর্তী",
+  "showcaseNext": "পরবর্তী",
+  "showcaseDone": "শেষ",
+  "showcaseClose": "বন্ধ করুন",
+  "showcaseProgressLabel": "{totalSteps}টির মধ্যে {currentStep}",
+  "@showcaseProgressLabel": {
+    "placeholders": {
+      "currentStep": {
+        "type": "int"
+      },
+      "totalSteps": {
+        "type": "int"
+      }
+    }
+  }
 }

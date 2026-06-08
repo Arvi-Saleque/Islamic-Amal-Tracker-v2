@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islamic_amal_tracker_v2/src/core/localization/generated/app_localizations.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 import 'package:islamic_amal_tracker_v2/src/core/onboarding/application/showcase_tour_providers.dart';
@@ -26,6 +27,8 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.fromPreset(AppThemePreset.iamLight), // Provides context.tokens
         home: IamShowcaseScope(
           child: Scaffold(

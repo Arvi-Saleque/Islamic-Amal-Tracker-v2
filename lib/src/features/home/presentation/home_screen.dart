@@ -32,7 +32,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
 
       final tourController = ref.read(showcaseTourControllerProvider);
-      final config = HomeShowcase.config;
+      final config = HomeShowcase.config(context);
 
       tourController.startTourIfNeeded(context, config);
     });
@@ -62,34 +62,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
         // ── Prayer focus hero (prominent) ─────────────────────────────────
         HomeShowcase.buildTarget(
-          1,
-          const HomePrayerFocusCard(),
+          context,
+          stepIndex: 1,
+          child: const HomePrayerFocusCard(),
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         const SizedBox(height: AppSpacing.md),
 
         HomeShowcase.buildTarget(
-          2,
-          const HomeContinueTodayCard(),
+          context,
+          stepIndex: 2,
+          child: const HomeContinueTodayCard(),
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         const SizedBox(height: AppSpacing.md),
 
         // ── Today's Progress (3 mini arc rings) ─────────────────────────────
         HomeShowcase.buildTarget(
-          3,
-          const HomeHeroProgressCard(),
+          context,
+          stepIndex: 3,
+          child: const HomeHeroProgressCard(),
           borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         const SizedBox(height: AppSpacing.lg),
 
         // ── Quick Access (Reading, Dua, Reflection, Stats) ─────────────────
         HomeShowcase.buildTarget(
-          4,
-          const HomeQuickActionsRow(),
-          borderRadius: BorderRadius.circular(
-            tokens.cardRadius,
-          ), // Or leave null
+          context,
+          stepIndex: 4,
+          child: const HomeQuickActionsRow(),
+          borderRadius: BorderRadius.circular(tokens.cardRadius), // Or leave null
         ),
       ],
     );

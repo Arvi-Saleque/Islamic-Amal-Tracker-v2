@@ -5270,4 +5270,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streak => 'Streak';
+
+  @override
+  String get homeShowcaseTodayPrayerTitle => 'Today’s Prayer';
+
+  @override
+  String get homeShowcaseTodayPrayerDescription =>
+      'See the current prayer, next prayer time, and your prayer progress for today.';
+
+  @override
+  String get homeShowcaseNextBestActionTitle => 'Next Best Action';
+
+  @override
+  String get homeShowcaseNextBestActionDescription =>
+      'This card suggests what to do next based on your prayer time, reminders, and daily progress.';
+
+  @override
+  String get homeShowcaseTodayProgressTitle => 'Today’s Progress';
+
+  @override
+  String get homeShowcaseTodayProgressDescription =>
+      'Track your daily amal, dhikr, reading, and prayer completion at a glance.';
+
+  @override
+  String get homeShowcaseQuickActionsTitle => 'Quick Actions';
+
+  @override
+  String get homeShowcaseQuickActionsDescription =>
+      'Jump quickly to the most important tracking sections from here.';
+
+  @override
+  String get showcaseSkip => 'Skip';
+
+  @override
+  String get showcasePrevious => 'Previous';
+
+  @override
+  String get showcaseNext => 'Next';
+
+  @override
+  String get showcaseDone => 'Done';
+
+  @override
+  String get showcaseClose => 'Close';
+
+  @override
+  String showcaseProgressLabel(int currentStep, int totalSteps) {
+    return '$currentStep of $totalSteps';
+  }
 }

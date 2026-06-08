@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 
 /// Renders the bottom action row for the tooltip.
@@ -24,13 +25,14 @@ class IamShowcaseActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final isFirst = currentStep == 1;
     final isLast = currentStep == totalSteps;
+    final l10n = AppLocalizations.of(context);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         TextButton(
           onPressed: onSkip,
-          child: const Text('Skip'),
+          child: Text(l10n.showcaseSkip),
         ),
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -38,12 +40,12 @@ class IamShowcaseActions extends StatelessWidget {
             if (!isFirst)
               TextButton(
                 onPressed: onPrevious,
-                child: const Text('Previous'),
+                child: Text(l10n.showcasePrevious),
               ),
             if (!isFirst) const SizedBox(width: AppSpacing.xs),
             FilledButton(
               onPressed: isLast ? onComplete : onNext,
-              child: Text(isLast ? 'Done' : 'Next'),
+              child: Text(isLast ? l10n.showcaseDone : l10n.showcaseNext),
             ),
           ],
         ),

@@ -9323,6 +9323,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Streak'**
   String get streak;
+
+  /// No description provided for @homeShowcaseTodayPrayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s Prayer'**
+  String get homeShowcaseTodayPrayerTitle;
+
+  /// No description provided for @homeShowcaseTodayPrayerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'See the current prayer, next prayer time, and your prayer progress for today.'**
+  String get homeShowcaseTodayPrayerDescription;
+
+  /// No description provided for @homeShowcaseNextBestActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Best Action'**
+  String get homeShowcaseNextBestActionTitle;
+
+  /// No description provided for @homeShowcaseNextBestActionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This card suggests what to do next based on your prayer time, reminders, and daily progress.'**
+  String get homeShowcaseNextBestActionDescription;
+
+  /// No description provided for @homeShowcaseTodayProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s Progress'**
+  String get homeShowcaseTodayProgressTitle;
+
+  /// No description provided for @homeShowcaseTodayProgressDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your daily amal, dhikr, reading, and prayer completion at a glance.'**
+  String get homeShowcaseTodayProgressDescription;
+
+  /// No description provided for @homeShowcaseQuickActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get homeShowcaseQuickActionsTitle;
+
+  /// No description provided for @homeShowcaseQuickActionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump quickly to the most important tracking sections from here.'**
+  String get homeShowcaseQuickActionsDescription;
+
+  /// No description provided for @showcaseSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get showcaseSkip;
+
+  /// No description provided for @showcasePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get showcasePrevious;
+
+  /// No description provided for @showcaseNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get showcaseNext;
+
+  /// No description provided for @showcaseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get showcaseDone;
+
+  /// No description provided for @showcaseClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get showcaseClose;
+
+  /// No description provided for @showcaseProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{currentStep} of {totalSteps}'**
+  String showcaseProgressLabel(int currentStep, int totalSteps);
 }
 
 class _AppLocalizationsDelegate

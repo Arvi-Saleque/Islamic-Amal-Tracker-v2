@@ -5239,4 +5239,52 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get streak => 'স্ট্রিক';
+
+  @override
+  String get homeShowcaseTodayPrayerTitle => 'আজকের নামাজ';
+
+  @override
+  String get homeShowcaseTodayPrayerDescription =>
+      'আজকের নামাজের অবস্থা, পরবর্তী নামাজের সময় এবং আজকের প্রগ্রেস এখানে দেখুন।';
+
+  @override
+  String get homeShowcaseNextBestActionTitle => 'পরবর্তী করণীয়';
+
+  @override
+  String get homeShowcaseNextBestActionDescription =>
+      'নামাজের সময়, রিমাইন্ডার এবং আজকের প্রগ্রেস অনুযায়ী করণীয় সাজেশন দেখুন।';
+
+  @override
+  String get homeShowcaseTodayProgressTitle => 'আজকের অগ্রগতি';
+
+  @override
+  String get homeShowcaseTodayProgressDescription =>
+      'নামাজ, আমল, যিকির এবং পড়ার অগ্রগতি এক নজরে দেখুন।';
+
+  @override
+  String get homeShowcaseQuickActionsTitle => 'দ্রুত অ্যাকশন';
+
+  @override
+  String get homeShowcaseQuickActionsDescription =>
+      'গুরুত্বপূর্ণ ট্র্যাকিং সেকশনে দ্রুত যেতে এখান থেকে ব্যবহার করুন।';
+
+  @override
+  String get showcaseSkip => 'এড়িয়ে যান';
+
+  @override
+  String get showcasePrevious => 'পূর্ববর্তী';
+
+  @override
+  String get showcaseNext => 'পরবর্তী';
+
+  @override
+  String get showcaseDone => 'শেষ';
+
+  @override
+  String get showcaseClose => 'বন্ধ করুন';
+
+  @override
+  String showcaseProgressLabel(int currentStep, int totalSteps) {
+    return '$totalStepsটির মধ্যে $currentStep';
+  }
 }

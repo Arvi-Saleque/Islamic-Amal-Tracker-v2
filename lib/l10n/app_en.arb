@@ -1454,7 +1454,7 @@
   "homeSmartUnavailableTitle": "Guidance will return shortly",
   "homeSmartUnavailableSubtitle": "Your trackers could not be read right now. Your saved data is still on this device.",
   "homeSmartUnavailableReason": "The section pauses recommendations when today's records are temporarily unavailable.",
-  "homeSmartOpenPrayerAction": "Open prayer",
+  "homeSmartOpenPrayerAction": "Open Prayer",
   "homeSmartOpenKazaAction": "Open kaza plan",
   "homeSmartSetPrayerTimesAction": "Set prayer times",
   "homeSmartUpdatingAction": "Updating",
@@ -2454,8 +2454,7 @@
       }
     }
   },
-  "widgetTimeRemainingPrefix": "Remaining"
-,
+  "widgetTimeRemainingPrefix": "Remaining",
   "homeSmartPrayerEndingTitle": "{prayerName} time is almost ending",
   "@homeSmartPrayerEndingTitle": {
     "placeholders": {
@@ -2466,7 +2465,6 @@
   },
   "homeSmartPrayerEndingSubtitle": "Mark your prayer before the time ends.",
   "homeSmartPrayerEndingReason": "This appears because the current prayer window is close to ending.",
-  "homeSmartOpenPrayerAction": "Open Prayer",
   "homeSmartPrayerWindowRoutineTitle": "Complete your {routineSlotLabel} routine",
   "@homeSmartPrayerWindowRoutineTitle": {
     "placeholders": {
@@ -2484,8 +2482,6 @@
     }
   },
   "homeSmar9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8": "This appears because this routine matches the current prayer time.",
-  "homeSmartContinueAction": "Continue",
-  "homeSmartStartAction": "Start",
   "homeSmartPostPrayerTitle": "Continue after your prayer",
   "homeSmartPostPrayerSubtitle": "{itemName} is still pending.",
   "@homeSmartPostPrayerSubtitle": {
@@ -2519,8 +2515,7 @@
       }
     }
   },
-  "homeSmartRoutineSlotReason": "This appears because this routine fits the current time."
-,
+  "homeSmartRoutineSlotReason": "This appears because this routine fits the current time.",
   "homeSmartDayEndingTitle": "One small step before the day ends",
   "homeSmartDayEndingSubtitle": "{itemName} is still pending.",
   "@homeSmartDayEndingSubtitle": {
@@ -2555,14 +2550,7 @@
   "homeSmartSilentSuccessTitle": "Your main routine is complete today",
   "homeSmartSilentSuccessSubtitle": "You are on track for today.",
   "homeSmartSilentSuccessReason": "This appears because your main tracked items are completed.",
-  "homeSmartViewProgressAction": "View progress",
-  "routineSlotMorning": "Morning",
-  "routineSlotAfterFajr": "After Fajr",
-  "routineSlotAfterAsr": "After Asr",
-  "routineSlotAfterMaghrib": "After Maghrib",
   "routineSlotAfterIsha": "After Isha",
-  "routineSlotBeforeSleep": "Before Sleep",
-  "routineSlotFriday": "Friday",
   "routineSlotCustom": "Custom",
   "reminderChannelSoftName": "Soft Reminders",
   "reminderChannelSoftDescription": "Quiet reminder notifications without sound.",
@@ -2630,5 +2618,29 @@
     }
   },
   "streak": "Streak",
-  "@streak": {}
+  "@streak": {},
+  "homeShowcaseTodayPrayerTitle": "Today’s Prayer",
+  "homeShowcaseTodayPrayerDescription": "See the current prayer, next prayer time, and your prayer progress for today.",
+  "homeShowcaseNextBestActionTitle": "Next Best Action",
+  "homeShowcaseNextBestActionDescription": "This card suggests what to do next based on your prayer time, reminders, and daily progress.",
+  "homeShowcaseTodayProgressTitle": "Today’s Progress",
+  "homeShowcaseTodayProgressDescription": "Track your daily amal, dhikr, reading, and prayer completion at a glance.",
+  "homeShowcaseQuickActionsTitle": "Quick Actions",
+  "homeShowcaseQuickActionsDescription": "Jump quickly to the most important tracking sections from here.",
+  "showcaseSkip": "Skip",
+  "showcasePrevious": "Previous",
+  "showcaseNext": "Next",
+  "showcaseDone": "Done",
+  "showcaseClose": "Close",
+  "showcaseProgressLabel": "{currentStep} of {totalSteps}",
+  "@showcaseProgressLabel": {
+    "placeholders": {
+      "currentStep": {
+        "type": "int"
+      },
+      "totalSteps": {
+        "type": "int"
+      }
+    }
+  }
 }

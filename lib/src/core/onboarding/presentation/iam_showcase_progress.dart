@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/localization/generated/app_localizations.dart';
 import '../../../core/theme/app_theme_tokens.dart';
 import 'iam_showcase_theme.dart';
 
@@ -24,7 +25,7 @@ class IamShowcaseProgress extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '$currentStep of $totalSteps',
+          AppLocalizations.of(context).showcaseProgressLabel(currentStep, totalSteps),
           style: IamShowcaseTheme.progressTextStyle(context),
         ),
         const SizedBox(height: AppSpacing.xs),
