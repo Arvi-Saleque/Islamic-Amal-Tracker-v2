@@ -154,37 +154,52 @@ class StatsHeroSummaryCard extends StatelessWidget {
                 caption: l10n.statsCompletedLowercase,
                 size: 80,
               ),
-              _buildDivider(tokens),
-              _buildMetricTile(
-                icon: Icons.track_changes,
-                value: '${report.completedCount}/${report.targetCount}',
-                label: l10n.statsCompleted,
-                tokens: tokens,
-                textTheme: textTheme,
-              ),
-              _buildDivider(tokens),
-              _buildMetricTile(
-                icon: Icons.local_fire_department_rounded,
-                value: l10n.statsDaysCount(report.currentStreak),
-                label: l10n.statsCurrentStreak,
-                tokens: tokens,
-                textTheme: textTheme,
-              ),
-              _buildDivider(tokens),
-              _buildMetricTile(
-                icon: Icons.emoji_events_rounded,
-                value: l10n.statsDaysCount(report.bestStreak),
-                label: l10n.statsBestStreak,
-                tokens: tokens,
-                textTheme: textTheme,
-              ),
-              _buildDivider(tokens),
-              _buildMetricTile(
-                icon: Icons.calendar_month_rounded,
-                value: '${report.activeDays}/${report.totalDays}',
-                label: l10n.activeDays,
-                tokens: tokens,
-                textTheme: textTheme,
+              _buildMainDivider(tokens),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        _buildMetricTile(
+                          icon: Icons.track_changes,
+                          value: '${report.completedCount}/${report.targetCount}',
+                          label: l10n.statsCompleted,
+                          tokens: tokens,
+                          textTheme: textTheme,
+                        ),
+                        _buildVerticalDivider(tokens),
+                        _buildMetricTile(
+                          icon: Icons.local_fire_department_rounded,
+                          value: l10n.statsDaysCount(report.currentStreak),
+                          label: l10n.statsCurrentStreak,
+                          tokens: tokens,
+                          textTheme: textTheme,
+                        ),
+                      ],
+                    ),
+                    _buildHorizontalDivider(tokens),
+                    Row(
+                      children: [
+                        _buildMetricTile(
+                          icon: Icons.emoji_events_rounded,
+                          value: l10n.statsDaysCount(report.bestStreak),
+                          label: l10n.statsBestStreak,
+                          tokens: tokens,
+                          textTheme: textTheme,
+                        ),
+                        _buildVerticalDivider(tokens),
+                        _buildMetricTile(
+                          icon: Icons.calendar_month_rounded,
+                          value: '${report.activeDays}/${report.totalDays}',
+                          label: l10n.activeDays,
+                          tokens: tokens,
+                          textTheme: textTheme,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -205,23 +220,29 @@ class StatsHeroSummaryCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            color: tokens.primaryAccent,
-            size: 18,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: textTheme.bodyMedium?.copyWith(
-                color: tokens.textPrimary,
-                fontWeight: FontWeight.w900,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: tokens.primaryAccent,
+                size: 15,
               ),
-            ),
+              const SizedBox(width: AppSpacing.xs),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: tokens.textPrimary,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -238,12 +259,28 @@ class StatsHeroSummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider(AppThemeTokens tokens) {
+  Widget _buildMainDivider(AppThemeTokens tokens) {
     return Container(
       width: 1,
-      height: 40,
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      height: 80,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       color: tokens.dividerColor.withValues(alpha: 0.15),
+    );
+  }
+
+  Widget _buildVerticalDivider(AppThemeTokens tokens) {
+    return Container(
+      width: 1,
+      height: 24,
+      color: tokens.dividerColor.withValues(alpha: 0.12),
+    );
+  }
+
+  Widget _buildHorizontalDivider(AppThemeTokens tokens) {
+    return Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      color: tokens.dividerColor.withValues(alpha: 0.12),
     );
   }
 }
