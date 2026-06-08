@@ -10047,7 +10047,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsActivityInfoContent.
   ///
   /// In en, this message translates to:
-  /// **'This strip shows your overall daily progress across all tracked prayers and amals for each day of the month.\n\nProgress calculation:\n• Bad (Red): < 34% completed\n• Good (Orange): 34% - 59% completed\n• Better (Blue): 60% - 84% completed\n• Best (Green): > 84% completed\n\nGrey dots represent untracked days or days with no records.'**
+  /// **'This strip shows your overall daily progress across all tracked prayers and amals for each day of the month.\n\nProgress calculation (monochromatic intensity):\n• Bad: Very light accent (< 34% completed)\n• Good: Light-medium accent (34% - 59% completed)\n• Better: Medium-dark accent (60% - 84% completed)\n• Best: Strong accent (> 84% completed with gold highlight)\n\nGrey dots represent untracked days or days with no records.'**
   String get statsActivityInfoContent;
 
   /// No description provided for @statsShowcaseTodayTitle.

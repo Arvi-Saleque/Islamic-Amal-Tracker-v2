@@ -43,20 +43,20 @@ class StatsCalendarDayCell extends StatelessWidget {
       );
       borderColor = Colors.transparent;
     } else if (progress < 0.34) {
-      // Bad day: red progress fill
-      bgColor = tokens.dangerColor.withValues(alpha: 0.12);
-      borderColor = tokens.dangerColor.withValues(alpha: 0.25);
+      // Bad day: lightest reportsAccent fill
+      bgColor = tokens.reportsAccent.withValues(alpha: 0.08);
+      borderColor = tokens.reportsAccent.withValues(alpha: 0.15);
     } else if (progress < 0.60) {
-      // Good day: orange progress fill
-      bgColor = tokens.warningColor.withValues(alpha: 0.18);
-      borderColor = tokens.warningColor.withValues(alpha: 0.35);
+      // Good day: light-medium reportsAccent fill
+      bgColor = tokens.reportsAccent.withValues(alpha: 0.22);
+      borderColor = tokens.reportsAccent.withValues(alpha: 0.35);
     } else if (progress <= 0.84) {
-      // Better day: blue progress fill
-      bgColor = tokens.infoColor.withValues(alpha: 0.18);
-      borderColor = tokens.infoColor.withValues(alpha: 0.35);
+      // Better day: medium-dark reportsAccent fill
+      bgColor = tokens.reportsAccent.withValues(alpha: 0.48);
+      borderColor = tokens.reportsAccent.withValues(alpha: 0.65);
     } else {
-      // Best day: green progress fill, gold border/glow
-      bgColor = tokens.successColor.withValues(alpha: 0.25);
+      // Best day: strong reportsAccent fill, gold border/glow
+      bgColor = tokens.reportsAccent.withValues(alpha: 0.8);
       borderColor = tokens.warningColor;
       shadows = [
         BoxShadow(
@@ -163,16 +163,16 @@ class StatsCalendarDayCell extends StatelessWidget {
 }
 
 Color _dayAccent(AppThemeTokens tokens, CalendarDaySummary summary) {
-  if (!summary.hasAnyRecord) return tokens.textMuted;
+  if (!summary.hasAnyRecord) return tokens.textMuted.withValues(alpha: 0.15);
 
   final progress = summary.overallProgress;
   if (progress < 0.34) {
-    return tokens.dangerColor; // Bad
+    return tokens.reportsAccent.withValues(alpha: 0.25); // Bad
   } else if (progress < 0.60) {
-    return tokens.warningColor; // Good
+    return tokens.reportsAccent.withValues(alpha: 0.48); // Good
   } else if (progress <= 0.84) {
-    return tokens.infoColor; // Better
+    return tokens.reportsAccent.withValues(alpha: 0.72); // Better
   } else {
-    return tokens.successColor; // Best
+    return tokens.reportsAccent; // Best
   }
 }

@@ -104,23 +104,27 @@ class MonthlyActivityStrip extends StatelessWidget {
                     alignment: WrapAlignment.end,
                     children: [
                       _ActivityLegendDot(
-                        color: tokens.textMuted.withValues(alpha: 0.2),
+                        color: tokens.textMuted.withValues(alpha: 0.15),
                         label: l10n.statsNone,
                       ),
                       _ActivityLegendDot(
-                        color: tokens.dangerColor.withValues(alpha: 0.8),
+                        color: tokens.reportsAccent.withValues(alpha: 0.25),
                         label: l10n.statsLegendBad,
                       ),
                       _ActivityLegendDot(
-                        color: tokens.warningColor.withValues(alpha: 0.8),
+                        color: tokens.reportsAccent.withValues(alpha: 0.48),
                         label: l10n.statsLegendGood,
                       ),
                       _ActivityLegendDot(
-                        color: tokens.infoColor.withValues(alpha: 0.8),
+                        color: tokens.reportsAccent.withValues(alpha: 0.72),
                         label: l10n.statsLegendBetter,
                       ),
                       _ActivityLegendDot(
-                        color: tokens.successColor.withValues(alpha: 0.8),
+                        color: tokens.reportsAccent,
+                        border: Border.all(
+                          color: tokens.warningColor.withValues(alpha: 0.7),
+                          width: 1.0,
+                        ),
                         label: l10n.statsLegendBest,
                       ),
                     ],
@@ -158,24 +162,19 @@ class _ActivityDot extends StatelessWidget {
     final tokens = context.tokens;
     final isToday = _isToday;
     final isFuture = _isFuture;
-    final alpha = isFuture
-        ? 0.08
-        : (summary.hasAnyRecord
-              ? (0.3 + summary.overallProgress * 0.6).clamp(0.3, 0.92)
-              : 0.14);
     final size = isFuture
         ? 9.0
         : (summary.overallProgress > 0.84
               ? 14.0
               : (summary.hasAnyRecord ? 12.0 : 9.0));
-    final dotColor = isFuture ? tokens.progressTrack : accent;
+    final dotColor = isFuture ? tokens.progressTrack.withValues(alpha: 0.08) : accent;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: dotColor.withValues(alpha: alpha),
+        color: dotColor,
         borderRadius: BorderRadius.circular(AppRadius.badge),
         border: isToday
             ? Border.all(color: tokens.reportsAccent, width: 1.5)
@@ -192,17 +191,29 @@ class _ActivityDot extends StatelessWidget {
                   blurRadius: 5,
                 ),
               ]
-            : null,
+            : (!isFuture && summary.overallProgress > 0.84
+                  ? [
+                      BoxShadow(
+                        color: tokens.warningColor.withValues(alpha: 0.25),
+                        blurRadius: 6,
+                      ),
+                    ]
+                  : null),
       ),
     );
   }
 }
 
 class _ActivityLegendDot extends StatelessWidget {
-  const _ActivityLegendDot({required this.color, required this.label});
+  const _ActivityLegendDot({
+    required this.color,
+    required this.label,
+    this.border,
+  });
 
   final Color color;
   final String label;
+  final BoxBorder? border;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +227,7 @@ class _ActivityLegendDot extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(AppRadius.badge),
+            border: border,
           ),
         ),
         const SizedBox(width: AppSpacing.xs),

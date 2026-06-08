@@ -15,29 +15,33 @@ class StatsCalendarLegend extends StatelessWidget {
       children: [
         _LegendPill(
           label: l10n.statsEmpty,
-          color: tokens.cardBackgroundSoft,
-          borderColor: tokens.dividerColor,
+          color: tokens.cardBackgroundSoft.withValues(alpha: 0.3),
+          borderColor: tokens.dividerColor.withValues(alpha: 0.2),
+          dotColor: tokens.textMuted.withValues(alpha: 0.4),
         ),
         _LegendPill(
           label: l10n.statsLegendBad,
-          color: tokens.dangerColor,
-          alpha: 0.12,
+          color: tokens.reportsAccent.withValues(alpha: 0.08),
+          borderColor: tokens.reportsAccent.withValues(alpha: 0.15),
+          dotColor: tokens.reportsAccent.withValues(alpha: 0.25),
         ),
         _LegendPill(
           label: l10n.statsLegendGood,
-          color: tokens.warningColor,
-          alpha: 0.18,
+          color: tokens.reportsAccent.withValues(alpha: 0.22),
+          borderColor: tokens.reportsAccent.withValues(alpha: 0.35),
+          dotColor: tokens.reportsAccent.withValues(alpha: 0.48),
         ),
         _LegendPill(
           label: l10n.statsLegendBetter,
-          color: tokens.infoColor,
-          alpha: 0.18,
+          color: tokens.reportsAccent.withValues(alpha: 0.48),
+          borderColor: tokens.reportsAccent.withValues(alpha: 0.65),
+          dotColor: tokens.reportsAccent.withValues(alpha: 0.72),
         ),
         _LegendPill(
           label: l10n.statsLegendBest,
-          color: tokens.successColor,
-          alpha: 0.22,
+          color: tokens.reportsAccent.withValues(alpha: 0.8),
           borderColor: tokens.warningColor,
+          dotColor: tokens.reportsAccent,
           glow: true,
         ),
       ],
@@ -49,35 +53,35 @@ class _LegendPill extends StatelessWidget {
   const _LegendPill({
     required this.label,
     required this.color,
-    this.alpha = 0.12,
-    this.borderColor,
+    required this.borderColor,
+    required this.dotColor,
     this.glow = false,
   });
 
   final String label;
   final Color color;
-  final double alpha;
-  final Color? borderColor;
+  final Color borderColor;
+  final Color dotColor;
   final bool glow;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final effectiveBorder = borderColor ?? color;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: alpha),
+        color: color,
         borderRadius: BorderRadius.circular(tokens.pillRadius),
         border: Border.all(
-          color: effectiveBorder.withValues(alpha: glow ? 0.8 : 0.28),
+          color: borderColor,
           width: glow ? 1.5 : 1.0,
         ),
         boxShadow: glow
             ? [
                 BoxShadow(
-                  color: tokens.warningColor.withValues(alpha: 0.25),
-                  blurRadius: 6,
+                  color: tokens.warningColor.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  spreadRadius: 1,
                 ),
               ]
             : null,
@@ -94,7 +98,7 @@ class _LegendPill extends StatelessWidget {
               width: 7,
               height: 7,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: glow ? 0.9 : 0.75),
+                color: dotColor,
                 shape: BoxShape.circle,
               ),
             ),
